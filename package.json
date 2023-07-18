@@ -1,0 +1,8 @@
+{
+  "name": "modgut_corporate_partner",
+  "version": "1.0.0",
+  "main": "index.js",
+  "repository": "https://tanssw@bitbucket.org/teerapong_lee/modgut_corporate_partner.git",
+  "author": "Tasanai Srisawat <tasanai.srisawat@gmail.com>",
+  "license": "MIT"
+}
