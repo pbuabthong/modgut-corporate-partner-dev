@@ -1,4 +1,5 @@
 import { createRouter, createWebHistory } from 'vue-router'
+import metadata from '@/configs/metadata.json'
 
 const router = createRouter({
   history: createWebHistory(),
@@ -38,7 +39,7 @@ const router = createRouter({
 
 router.beforeEach((to, _, next) => {
   // Assign web title
-  const TITLE = `Modgut | ${import.meta.env.VITE_PARTNER_NAME}`
+  const TITLE = `Modgut | ${metadata.name}`
   window.document.title = to.meta.title ? `${TITLE} - ${to.meta.title}` : TITLE
   next()
 })

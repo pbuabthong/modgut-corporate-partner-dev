@@ -1,7 +1,7 @@
 /** @type {import('tailwindcss').Config} */
 import { colors as defaultColors } from 'tailwindcss/defaultTheme'
 import { screens as defaultScreens } from 'tailwindcss/defaultTheme'
-import customColors from './configs/colors.json'
+import customColors from './src/configs/colors.json'
 
 export default {
   content: ['./index.html', './src/**/*.{vue,js,ts,jsx,tsx}'],
