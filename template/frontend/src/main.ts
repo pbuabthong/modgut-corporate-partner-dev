@@ -1,4 +1,5 @@
 import { createApp } from 'vue'
+import i18n from './i18n'
 import router from './router'
 import App from './App.vue'
 
@@ -16,6 +17,12 @@ import 'bootstrap/dist/js/bootstrap.bundle'
 import 'primevue/resources/primevue.min.css'
 import 'primeicons/primeicons.css'
 // Custom CSS
-import './style.css'
+import './assets/style.css'
 
-createApp(App).use(router).mount('#app')
+const app = createApp(App)
+
+// PrimeVue Components
+import Tooltip from 'primevue/tooltip'
+app.directive('tooltip', Tooltip)
+
+app.use(i18n).use(router).mount('#app')

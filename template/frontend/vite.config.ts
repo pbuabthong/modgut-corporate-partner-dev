@@ -1,13 +1,22 @@
 /// <reference types="vite/client" />
 
 import { defineConfig, loadEnv } from 'vite'
+import { resolve, dirname } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import vue from '@vitejs/plugin-vue'
+import VueI18nPlugin from '@intlify/unplugin-vue-i18n/vite'
 
 // https://vitejs.dev/config/
 export default ({ mode }) => {
   process.env = { ...process.env, ...loadEnv(mode, process.cwd()) }
   return defineConfig({
-    plugins: [vue()],
+    plugins: [
+      vue(),
+      VueI18nPlugin({
+        include: resolve(dirname(fileURLToPath(import.meta.url)), './src/locales/**'),
+        defaultSFCLang: 'json5',
+      }),
+    ],
     resolve: {
       alias: {
         '@': '/src',

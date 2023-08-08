@@ -18,7 +18,7 @@
                   <div class="widget-heading">
                     <!-- TODO: {{ $store.state.user_info?.first_name }} {{ $store.state.user_info?.last_name }} -->
                   </div>
-                  <div class="widget-subheading">Researcher</div>
+                  <!-- TODO: <div class="widget-subheading">Researcher</div> -->
                 </div>
                 <div class="widget-content-right">
                   <a href="/api/auth/logout">

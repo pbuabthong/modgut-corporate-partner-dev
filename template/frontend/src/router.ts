@@ -1,4 +1,5 @@
 import { createRouter, createWebHistory } from 'vue-router'
+import i18n from './i18n'
 import metadata from '@/configs/metadata.json'
 
 const router = createRouter({
@@ -41,6 +42,11 @@ router.beforeEach((to, _, next) => {
   // Assign web title
   const TITLE = `Modgut | ${metadata.name}`
   window.document.title = to.meta.title ? `${TITLE} - ${to.meta.title}` : TITLE
+  // Locale
+  const SUPPORTED_LOCALES = ['en', 'th']
+  let locale = localStorage.getItem('locale') || 'en'
+  if (!SUPPORTED_LOCALES.includes(locale)) locale = 'en'
+  i18n.global.locale.value = locale as 'en' | 'th'
   next()
 })
 

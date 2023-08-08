@@ -44,6 +44,7 @@
       </div>
       <div class="app-header__content rounded">
         <div class="app-header-right">
+          <LocaleSwitch />
           <div class="header-btn-lg pl-3 ml-3">
             <div class="widget-content p-0">
               <div class="widget-content-wrapper">
@@ -51,7 +52,7 @@
                   <div class="widget-heading">
                     <!-- TODO: {{ $store.state.user_info?.first_name }} {{ $store.state.user_info?.last_name }} -->
                   </div>
-                  <div class="widget-subheading">Researcher</div>
+                  <!-- TODO: <div class="widget-subheading">Researcher</div> -->
                 </div>
                 <user-dropdown />
               </div>
@@ -148,6 +149,7 @@ import { watch, onMounted } from 'vue'
 import './assets/js/demo'
 import './assets/js/scrollbar'
 import UserDropdown from './components/UserDropdown.vue'
+import LocaleSwitch from './components/LocaleSwitch.vue'
 
 // Apply behavior of sidebar menus
 // @ts-ignore

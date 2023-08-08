@@ -1,0 +1,31 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body {
+  font-size: 16px;
+}
+
+.c-btn {
+  @apply enabled:active:tw-scale-95 tw-duration-200;
+}
+
+.c-btn:disabled {
+  @apply tw-opacity-50 tw-cursor-not-allowed;
+}
+
+.c-btn-pri {
+  @apply c-btn tw-text-white tw-bg-pri-700 enabled:hover:tw-text-pri-100 enabled:hover:tw-bg-pri-900;
+}
+
+.c-btn-pri-text {
+  @apply c-btn tw-text-pri-700 enabled:hover:tw-text-pri-900;
+}
+
+.c-btn-white {
+  @apply c-btn tw-text-pri-700 tw-bg-white enabled:hover:tw-bg-slate-300;
+}
+
+.c-btn-white-text {
+  @apply c-btn tw-text-pri-700 enabled:hover:tw-text-pri-900;
+}

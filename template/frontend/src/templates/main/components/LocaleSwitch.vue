@@ -1,0 +1,32 @@
+<template>
+  <div>
+    <button
+      @click="changeLocale"
+      v-tooltip.bottom="t('navbar.localeTooltip')"
+      class="c-btn c-btn-white tw-rounded-full tw-px-4 tw-py-2 tw-font-medium tw-flex tw-items-center"
+    >
+      <span>{{ currentLocale }}</span>
+      <span class="tw-mx-2">
+        <i class="fa-solid fa-caret-right -tw-ml-0.5"></i>
+      </span>
+      <span>{{ oppositeLocale }}</span>
+    </button>
+  </div>
+</template>
+<script lang="ts" setup>
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
+const { t, locale } = useI18n()
+
+const currentLocale = computed(() => (locale.value === 'th' ? 'ไทย' : 'ENG'))
+const oppositeLocale = computed(() => (locale.value === 'th' ? 'ENG' : 'ไทย'))
+
+// Function: Change current locale to the opposite one and save it to localStorage
+const SUPPORTED_LOCALES = ['en', 'th']
+function changeLocale() {
+  let toLocale = locale.value === 'en' ? 'th' : 'en'
+  if (!SUPPORTED_LOCALES.includes(locale.value)) toLocale = 'en'
+  localStorage.setItem('locale', toLocale)
+  locale.value = toLocale
+}
+</script>
