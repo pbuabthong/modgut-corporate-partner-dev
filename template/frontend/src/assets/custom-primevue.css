@@ -1,0 +1,9 @@
+.p-component,
+.p-inputtext {
+  font-family: inherit;
+}
+
+/* Force smaller font-size */
+.p-tooltip {
+  font-size: 14px;
+}

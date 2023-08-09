@@ -3,7 +3,7 @@
     <button
       @click="changeLocale"
       v-tooltip.bottom="t('navbar.localeTooltip')"
-      class="c-btn c-btn-white tw-rounded-full tw-px-4 tw-py-2 tw-font-medium tw-flex tw-items-center"
+      class="c-btn c-btn-white-outline tw-rounded-full tw-text-xs tw-px-4 tw-py-2 tw-flex tw-items-center"
     >
       <span>{{ currentLocale }}</span>
       <span class="tw-mx-2">

@@ -16,6 +16,8 @@ import 'bootstrap/dist/js/bootstrap.bundle'
 // PrimeVue
 import 'primevue/resources/primevue.min.css'
 import 'primeicons/primeicons.css'
+import './assets/theme-nhealth.css'
+import './assets/custom-primevue.css'
 // Custom CSS
 import './assets/style.css'
 

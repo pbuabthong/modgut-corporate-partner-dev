@@ -27,5 +27,9 @@ body {
 }
 
 .c-btn-white-text {
-  @apply c-btn tw-text-pri-700 enabled:hover:tw-text-pri-900;
+  @apply c-btn tw-text-white enabled:hover:tw-text-slate-300;
+}
+
+.c-btn-white-outline {
+  @apply c-btn tw-text-white tw-border-white tw-border enabled:hover:tw-text-slate-300 enabled:hover:tw-border-slate-300;
 }
