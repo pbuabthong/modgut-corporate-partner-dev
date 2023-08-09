@@ -7,7 +7,7 @@
     >
       <span>{{ currentLocale }}</span>
       <span class="tw-mx-2">
-        <i class="fa-solid fa-caret-right -tw-ml-0.5"></i>
+        <i class="fa-solid fa-arrow-right-arrow-left -tw-ml-0.5"></i>
       </span>
       <span>{{ oppositeLocale }}</span>
     </button>
