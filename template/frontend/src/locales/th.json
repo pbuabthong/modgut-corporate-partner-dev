@@ -3,5 +3,8 @@
   "template": "{th}",
   "navbar": {
     "localeTooltip": "กดเพื่อเปลี่ยนภาษา"
+  },
+  "button": {
+    "removeAll": "นำออกทั้งหมด"
   }
 }

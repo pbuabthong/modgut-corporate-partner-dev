@@ -2,6 +2,9 @@
   "helloWorld": "Hello, World!",
   "template": "{en}",
   "navbar": {
-    "localeTooltip": "Press to change language"
+    "localeTooltip": "Click to change language"
+  },
+  "button": {
+    "removeAll": "Remove All"
   }
 }

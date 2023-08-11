@@ -37,16 +37,21 @@
   </div>
 </template>
 <script lang="ts" setup>
-import { PropType, ref, watch } from 'vue'
+import { PropType, onMounted, ref, watch } from 'vue'
 import InputText from 'primevue/inputtext'
 import Dropdown from 'primevue/dropdown'
 
 import { DEFAULT_LIMIT_OPTIONS } from '@/assets/default'
 
+const TYPES = {
+  INPUT_TEXT: ['floatLabel'],
+  DROPDOWN: ['floatLabelDropdown'],
+}
+
 const props = defineProps({
   modelValue: { required: true, default: undefined },
   default: { default: undefined },
-  type: { type: String, required: true, default: 'text' },
+  type: { type: String, default: '' },
   id: { type: String, required: true },
   label: { type: String, default: '' },
   placeholder: { type: String, default: undefined },
@@ -56,12 +61,22 @@ const props = defineProps({
     default: DEFAULT_LIMIT_OPTIONS,
   },
 })
-const emit = defineEmits(['update:modelValue'])
+const emit = defineEmits(['update:modelValue', 'onPressEnter'])
 
 const data = ref(null as any)
-// Initial data with incoming modelValue
-data.value = props.modelValue
 
-// Watch data change and emit to parent
-watch(data.value, (val) => emit('update:modelValue', val))
+// Initial data with modelValue or default
+data.value = props.modelValue || props.default
+
+// Watch data change
+watch(() => props.modelValue, val => (data.value = val))
+watch(data, (val) => emit('update:modelValue', val))
+
+// Listen to 'ENTER' keypress and emit to parent
+onMounted(() => {
+  const element = document.getElementById(props.id)
+  if (!element || !TYPES.INPUT_TEXT.includes(props.type)) return
+  const onKeydown = (e: KeyboardEvent) => e.key === 'Enter' && emit('onPressEnter')
+  element.addEventListener('keydown', onKeydown)
+})
 </script>

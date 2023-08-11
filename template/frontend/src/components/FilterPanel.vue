@@ -3,6 +3,7 @@
     <div class="tw-grid tw-grid-cols-12 tw-gap-6 tw-items-end">
       <InputBox
         v-model="searchText"
+        @onPressEnter="addSearchText"
         type="floatLabel"
         id="searchText"
         :placeholder="t('template', { th: 'ค้นหา', en: 'Search' })"
@@ -17,22 +18,43 @@
       />
       <div class="tw-col-span-12 sm:tw-col-span-3 xl:tw-col-span-2">
         <Button
+          @click="addSearchText"
           :label="t('template', { th: 'ค้นหา', en: 'Search' })"
           icon="pi pi-search"
           class="tw-w-full"
         />
       </div>
     </div>
+    <Badges @interact="removeSearchText" :texts="searches" :interactable="true" class="tw-my-3" />
+    <div v-if="searches.length" @click="clearSearches" class="c-btn-slate-text tw-flex">{{ t('button.removeAll') }}</div>
   </div>
 </template>
 <script lang="ts" setup>
 import { ref } from 'vue'
+import Badges from './Badges.vue'
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
 
-const searchText = ref('')
-
 import { DEFAULT_LIMIT_SELECTED } from '@/assets/default'
+const searches = ref([] as string[])
+const searchText = ref('')
 const limit = ref(DEFAULT_LIMIT_SELECTED)
+
+// Add new search text to searches
+function addSearchText() {
+  if (!searchText.value) return
+  if (!searches.value.includes(searchText.value)) searches.value.push(searchText.value)
+  searchText.value = ''
+}
+
+// Remove search text from searches
+function removeSearchText(_: string, index: number) {
+  searches.value.splice(index, 1)
+}
+
+// Remove all search text from searches
+function clearSearches() {
+  searches.value = []
+}
 </script>

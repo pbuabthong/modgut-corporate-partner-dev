@@ -30,6 +30,6 @@ test('remove all texts from searches list', () => {
   wrapper.vm.addSearchText()
   wrapper.vm.searchText = 'inputB'
   wrapper.vm.addSearchText()
-  wrapper.vm.removeAllSearchTexts()
+  wrapper.vm.clearSearches()
   expect(wrapper.vm.searches).toHaveLength(0)
 })
