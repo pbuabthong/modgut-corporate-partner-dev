@@ -1,4 +1,5 @@
 /// <reference types="vite/client" />
+/// <reference types="vitest" />
 
 import { defineConfig, loadEnv } from 'vite'
 import { resolve, dirname } from 'node:path'
@@ -32,6 +33,11 @@ export default ({ mode }) => {
           rewrite: (path) => path.replace(/^\/api/, ''),
         },
       },
+    },
+    test: {
+      globals: true,
+      environment: 'happy-dom',
+      setupFiles: 'vitest.setup.ts',
     },
     build: {
       sourcemap: true,
