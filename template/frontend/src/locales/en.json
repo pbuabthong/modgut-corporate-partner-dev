@@ -1,5 +1,6 @@
 {
   "helloWorld": "Hello, World!",
+  "template": "{en}",
   "navbar": {
     "localeTooltip": "Press to change language"
   }

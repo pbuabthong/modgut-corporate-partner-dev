@@ -12,12 +12,18 @@ const router = createRouter({
         {
           path: 'home',
           name: 'home',
-          component: () => import('./views/Home.vue'),
+          component: () => import('./views/home/Home.vue'),
           meta: { title: 'Home' },
         },
         {
-          path: '',
-          redirect: { name: 'projects' },
+          path: 'component-preview',
+          name: 'component-preview',
+          component: () => import('./views/component-preview/ComponentPreview.vue'),
+          meta: { title: 'Component Preview' },
+        },
+        {
+          path: '/:pathMatch(.*)*',
+          redirect: { name: 'component-preview' },
         },
       ],
     },

@@ -1,5 +1,6 @@
 {
   "helloWorld": "สวัสดีชาวโลก!",
+  "template": "{th}",
   "navbar": {
     "localeTooltip": "กดเพื่อเปลี่ยนภาษา"
   }
