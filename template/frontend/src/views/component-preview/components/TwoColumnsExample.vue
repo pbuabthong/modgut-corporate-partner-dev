@@ -3,8 +3,19 @@
     <Container
       :title="t('template', { th: 'ตัวอย่างคอลัมน์คู่', en: '2 Columns Container Example' })"
       type="2Columns"
+      icon="fa-solid fa-object-ungroup"
     >
       <template #left>
+        <div class="tw-mb-6">
+          <InlineDisplay :title="t('title.partnerName')">
+            <div class="tw-font-medium">Rosa Wagner</div>
+          </InlineDisplay>
+          <TitleBox :title="t('title.dataBeforeChange')" class="tw-my-6" />
+          <InlineDisplay :title="t('title.role')">
+            <div class="tw-font-medium">BML Manager</div>
+            <div class="tw-text-xs tw-text-slate-500">Super Admin</div>
+          </InlineDisplay>
+        </div>
         <DataTable :data="data" :headers="headers" size="sm" :paginator="false">
           <template v-for="(_, key) in headers" #[key]="slotProps">
             <div
@@ -51,6 +62,8 @@ import { computed, ref } from 'vue'
 import Container from '@/components/Container.vue'
 import DataTable from '@/components/DataTable.vue'
 import InputBox from '@/components/InputBox.vue'
+import InlineDisplay from '@/components/InlineDisplay.vue'
+import TitleBox from '@/components/TitleBox.vue'
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()

@@ -2,7 +2,7 @@
   <div class="tw-bg-white tw-shadow tw-w-full tw-p-6 tw-mb-6">
     <div class="tw-grid tw-grid-cols-12 tw-items-center tw-mb-6">
       <div class="tw-col-span-full tw-flex tw-items-center">
-        <i :class="icon" class="tw-text-6xl tw-mr-6"></i>
+        <i :class="icon" class="tw-text-4xl tw-mr-6"></i>
         <div class="tw-text-2xl tw-font-medium">{{ title }}</div>
       </div>
       <div></div>

@@ -1,6 +1,6 @@
 <template>
   <div>
-    <Container :title="t('template', { th: 'ตัวอย่างคอนเทนเนอร์', en: 'Container Example' })">
+    <Container :title="t('template', { th: 'ตัวอย่างคอนเทนเนอร์', en: 'Container Example' })" icon="fa-solid fa-box-open">
       <FilterPanel class="tw-mb-3" />
       <DataTable :data="data" :headers="headers">
         <template #action="slotProps">

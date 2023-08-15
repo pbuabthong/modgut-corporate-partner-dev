@@ -2,6 +2,7 @@
   "helloWorld": "Hello, World!",
   "template": "{en}",
   "title": {
+    "partnerName": "Partner Name",
     "affiliationName": "Affiliation Name",
     "type": "Type"
   },

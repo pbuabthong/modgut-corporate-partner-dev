@@ -2,8 +2,11 @@
   "helloWorld": "สวัสดีชาวโลก!",
   "template": "{th}",
   "title": {
+    "partnerName": "ชื่อพาร์ทเนอร์",
     "affiliationName": "ชื่อบริษัท/โรงพยาบาล",
-    "type": "ประเภท"
+    "type": "ประเภท",
+    "role": "บทบาท",
+    "dataBeforeChange": "ข้อมูลก่อนเปลี่ยน"
   },
   "navbar": {
     "localeTooltip": "กดเพื่อเปลี่ยนภาษา"
