@@ -26,6 +26,10 @@ body {
   @apply c-btn-text tw-text-pri-700 enabled:hover:tw-text-pri-900;
 }
 
+.c-btn-slate {
+  @apply c-btn tw-text-slate-500 tw-bg-slate-100 enabled:hover:tw-text-slate-900 enabled:hover:tw-bg-slate-300;
+}
+
 .c-btn-slate-text {
   @apply c-btn-text tw-text-slate-500 enabled:hover:tw-text-slate-900;
 }

@@ -1,0 +1,47 @@
+{
+  "data": [
+    {
+      "id": 1,
+      "name": "Flora Carlson",
+      "email": "dece@nulo.km",
+      "phone": "(908) 555-5555",
+      "address": "1234 Main St, Anytown, USA"
+    },
+    {
+      "id": 2,
+      "name": "Lucille Shaw",
+      "email": "ahood@waife.nc",
+      "phone": "(908) 555-6666",
+      "address": "1234 Main St, Anytown, USA"
+    },
+    {
+      "id": 3,
+      "name": "Lily Mccormick",
+      "email": "bi@da.su",
+      "phone": "(908) 555-7777",
+      "address": "1234 Main St, Anytown, USA"
+    }
+  ],
+  "headers": {
+    "id": {
+      "title": "ID",
+      "sortable": true
+    },
+    "name": {
+      "title": "Fullname",
+      "sortable": true
+    },
+    "email": {
+      "title": "E-mail",
+      "sortable": true
+    },
+    "phone": {
+      "title": "Mobile Phone",
+      "sortable": true
+    },
+    "address": {
+      "title": "Address",
+      "sortable": true
+    }
+  }
+}
