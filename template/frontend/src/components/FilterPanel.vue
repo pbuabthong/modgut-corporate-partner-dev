@@ -26,7 +26,7 @@
       </div>
     </div>
     <Badges @interact="removeSearchText" :texts="searches" :interactable="true" class="tw-my-3" />
-    <div v-if="searches.length" @click="clearSearches" class="c-btn-slate-text tw-flex">{{ t('button.removeAll') }}</div>
+    <div v-if="searches.length" @click="clearSearches" class="c-btn-slate-text tw-flex">{{ t('title.removeAll') }}</div>
   </div>
 </template>
 <script lang="ts" setup>

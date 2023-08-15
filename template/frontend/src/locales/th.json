@@ -6,12 +6,13 @@
     "affiliationName": "ชื่อบริษัท/โรงพยาบาล",
     "type": "ประเภท",
     "role": "บทบาท",
-    "dataBeforeChange": "ข้อมูลก่อนเปลี่ยน"
+    "dataBeforeChange": "ข้อมูลก่อนเปลี่ยน",
+    "removeAll": "นำออกทั้งหมด",
+    "search": "ค้นหา",
+    "cancel": "ยกเลิก",
+    "done": "เสร็จสิ้น"
   },
   "navbar": {
     "localeTooltip": "กดเพื่อเปลี่ยนภาษา"
-  },
-  "button": {
-    "removeAll": "นำออกทั้งหมด"
   }
 }

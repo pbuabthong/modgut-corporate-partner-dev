@@ -7,7 +7,7 @@
           <div class="tw-text-right">
             <button
               @click="alert(slotProps.meta.data.id)"
-              class="c-btn-slate tw-w-8 tw-h-8 tw-rounded-lg tw-shadow"
+              class="c-btn-slate-light tw-w-8 tw-h-8 tw-rounded-lg tw-shadow"
             >
               <i class="fa-regular fa-pen-to-square"></i>
             </button>

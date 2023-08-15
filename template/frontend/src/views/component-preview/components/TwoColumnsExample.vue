@@ -35,22 +35,30 @@
         </DataTable>
       </template>
       <template #right>
-        <div
-          class="tw-flex tw-flex-col tw-justify-center tw-items-center tw-h-full tw-w-2/3 tw-mx-auto"
-        >
-          <InputBox
-            id="name"
-            :label="t('title.affiliationName')"
-            placeholder="test"
-            class="tw-w-full tw-mb-6"
-          />
-          <InputBox
-            id="type"
-            type="dropdown"
-            :label="t('title.type')"
-            placeholder="test"
-            class="tw-w-full"
-          />
+        <div class="tw-flex tw-flex-col tw-h-full tw-gap-6">
+          <div class="tw-w-2/3 tw-mx-auto">
+            <InputBox
+              id="name"
+              :label="t('title.affiliationName')"
+              placeholder="test"
+              class="tw-w-full tw-mb-6"
+            />
+            <InputBox
+              id="type"
+              type="dropdown"
+              :label="t('title.type')"
+              placeholder="test"
+              class="tw-w-full"
+            />
+          </div>
+          <div class="tw-flex tw-justify-end tw-gap-3 tw-mt-auto">
+            <Button class="c-btn-slate">
+              {{ t('title.cancel') }}
+            </Button>
+            <Button class="c-btn-pri">
+              {{ t('title.done') }}
+            </Button>
+          </div>
         </div>
       </template>
     </Container>

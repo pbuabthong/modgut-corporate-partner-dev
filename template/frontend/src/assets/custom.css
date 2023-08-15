@@ -27,6 +27,10 @@ body {
 }
 
 .c-btn-slate {
+  @apply c-btn tw-border-slate-500 tw-bg-slate-500 enabled:hover:tw-border-slate-700 enabled:hover:tw-bg-slate-700;
+}
+
+.c-btn-slate-light {
   @apply c-btn tw-text-slate-500 tw-bg-slate-100 enabled:hover:tw-text-slate-900 enabled:hover:tw-bg-slate-300;
 }
 

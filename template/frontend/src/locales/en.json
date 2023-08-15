@@ -4,12 +4,15 @@
   "title": {
     "partnerName": "Partner Name",
     "affiliationName": "Affiliation Name",
-    "type": "Type"
+    "type": "Type",
+    "role": "Role",
+    "dataBeforeChange": "Data Before Change",
+    "removeAll": "Remove All",
+    "search": "Search",
+    "cancel": "Cancel",
+    "done": "Done"
   },
   "navbar": {
     "localeTooltip": "Click to change language"
-  },
-  "button": {
-    "removeAll": "Remove All"
   }
 }
