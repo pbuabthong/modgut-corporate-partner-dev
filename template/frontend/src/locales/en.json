@@ -1,6 +1,10 @@
 {
   "helloWorld": "Hello, World!",
   "template": "{en}",
+  "title": {
+    "affiliationName": "Affiliation Name",
+    "type": "Type"
+  },
   "navbar": {
     "localeTooltip": "Click to change language"
   },

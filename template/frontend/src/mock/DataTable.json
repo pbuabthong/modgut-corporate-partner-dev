@@ -43,5 +43,15 @@
       "title": "Address",
       "sortable": true
     }
+  },
+  "headersShort": {
+    "name": {
+      "title": "Fullname",
+      "sortable": false
+    },
+    "email": {
+      "title": "E-mail",
+      "sortable": false
+    }
   }
 }

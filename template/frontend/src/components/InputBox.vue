@@ -18,7 +18,7 @@
     </template>
     <template v-else-if="type === 'floatLabelDropdown'">
       <div class="tw-relative tw-h-12 tw-border tw-rounded-md tw-flex tw-flex-col tw-px-2 tw-py-1">
-        <label :for="id" class="tw-text-slate-500 tw-text-xs">{{ placeholder }}</label>
+        <label class="tw-text-slate-500 tw-text-xs">{{ placeholder }}</label>
         <Dropdown
           v-model="data"
           :options="options"
@@ -27,12 +27,13 @@
         />
       </div>
     </template>
+    <template v-else-if="type === 'dropdown'">
+      <label>{{ label }}</label>
+      <Dropdown v-model="data" :options="options" optionLabel="label" class="tw-w-full" />
+    </template>
     <template v-else>
       <label :for="id">{{ label }}</label>
-      <span class="p-input-icon-left tw-w-full">
-        <i class="pi pi-search"></i>
-        <InputText :id="id" type="text" v-model="data" class="tw-w-full" />
-      </span>
+      <InputText :id="id" type="text" v-model="data" class="tw-w-full" />
     </template>
   </div>
 </template>
@@ -45,7 +46,7 @@ import { DEFAULT_LIMIT_OPTIONS } from '@/assets/default'
 
 const TYPES = {
   INPUT_TEXT: ['floatLabel'],
-  DROPDOWN: ['floatLabelDropdown'],
+  DROPDOWN: ['floatLabelDropdown', 'dropdown'],
 }
 
 const props = defineProps({
@@ -69,7 +70,10 @@ const data = ref(null as any)
 data.value = props.modelValue || props.default
 
 // Watch data change
-watch(() => props.modelValue, val => (data.value = val))
+watch(
+  () => props.modelValue,
+  (val) => (data.value = val)
+)
 watch(data, (val) => emit('update:modelValue', val))
 
 // Listen to 'ENTER' keypress and emit to parent

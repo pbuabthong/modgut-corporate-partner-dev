@@ -1,6 +1,6 @@
 <template>
   <div>
-    <DataTable :value="data" paginator :rows="10">
+    <DataTable :value="data" :paginator="paginator" :rows="10" :class="{ 'p-datatable-sm tw-text-sm': size === 'sm' }">
       <Column
         v-for="(header, key) of headers"
         :field="(key as string)"
@@ -37,5 +37,7 @@ defineProps({
   data: { type: Array as PropType<{ [key: string]: any }[]>, required: true },
   // {a: 'A', b: 'B', c: 'C', ...}
   headers: { type: Object as PropType<IHeaders>, required: true },
+  size: { type: String as PropType<'sm' | 'lg'>, default: '' },
+  paginator: { type: Boolean, default: true }
 })
 </script>

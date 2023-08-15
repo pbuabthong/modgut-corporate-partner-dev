@@ -45,3 +45,11 @@ body {
 .c-btn-white-outline {
   @apply c-btn tw-text-white tw-border-white tw-border enabled:hover:tw-text-slate-300 enabled:hover:tw-border-slate-300;
 }
+
+.c-btn-rose {
+  @apply c-btn tw-text-white tw-bg-rose-500 enabled:hover:tw-bg-rose-700;
+}
+
+.c-btn-rose-text {
+  @apply c-btn-text tw-text-rose-500 enabled:hover:tw-text-rose-700;
+}

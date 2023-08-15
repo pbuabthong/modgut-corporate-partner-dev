@@ -1,6 +1,10 @@
 {
   "helloWorld": "สวัสดีชาวโลก!",
   "template": "{th}",
+  "title": {
+    "affiliationName": "ชื่อบริษัท/โรงพยาบาล",
+    "type": "ประเภท"
+  },
   "navbar": {
     "localeTooltip": "กดเพื่อเปลี่ยนภาษา"
   },
