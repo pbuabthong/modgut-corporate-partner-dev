@@ -5,6 +5,9 @@
       type="2Columns"
       icon="fa-solid fa-object-ungroup"
     >
+      <template #subtitle>{{
+        t('template', { th: 'ตัวอย่างการใช้ซับไตเติ้ล', en: 'Example of subtitle usage' })
+      }}</template>
       <template #left>
         <div class="tw-mb-6">
           <InlineDisplay :title="t('title.partnerName')">
@@ -52,10 +55,31 @@
             />
           </div>
           <div class="tw-flex tw-justify-end tw-gap-3 tw-mt-auto">
-            <Button :label="t('title.cancel')" icon="fa-solid fa-xmark" rounded buttonType="rightSlash" class="c-btn-slate" />
-            <Button :label="t('title.done')" icon="fa-solid fa-floppy-disk" rounded buttonType="rightSlash" class="c-btn-pri" />
+            <Button
+              :label="t('title.cancel')"
+              icon="fa-solid fa-xmark"
+              rounded
+              buttonType="rightSlash"
+              class="c-btn-slate"
+            />
+            <Button
+              @click="dialogVisible = true"
+              :label="t('title.done')"
+              icon="fa-solid fa-floppy-disk"
+              rounded
+              buttonType="rightSlash"
+              class="c-btn-pri"
+            />
           </div>
         </div>
+        <Dialog v-model:visible="dialogVisible">
+          <template #body>
+            <div class="tw-text-center">
+              twice coach stage land frequently allow poor stove simple bend trade yard hope flat
+              family creature wish thank mill sell exercise cattle nest typical
+            </div>
+          </template>
+        </Dialog>
       </template>
     </Container>
   </div>
@@ -68,6 +92,7 @@ import DataTable from '@/components/DataTable.vue'
 import InputBox from '@/components/InputBox.vue'
 import InlineDisplay from '@/components/InlineDisplay.vue'
 import TitleBox from '@/components/TitleBox.vue'
+import Dialog from '@/components/Dialog.vue'
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
@@ -88,4 +113,6 @@ const data = computed(() => [...newRows.value, ...mock.data])
 const newRowIds = computed(() => {
   return newRows.value.map((row) => row.id)
 })
+
+const dialogVisible = ref(false)
 </script>

@@ -10,7 +10,9 @@
     "removeAll": "Remove All",
     "search": "Search",
     "cancel": "Cancel",
-    "done": "Done"
+    "done": "Done",
+    "no": "No",
+    "yes": "Yes"
   },
   "navbar": {
     "localeTooltip": "Click to change language"

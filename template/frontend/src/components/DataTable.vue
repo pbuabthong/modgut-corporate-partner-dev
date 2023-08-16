@@ -11,7 +11,7 @@
       <Column
         v-for="(header, key) of headers"
         :field="(key as string)"
-        :header="header.title"
+        :header="t('template', header.title)"
         :sortable="header.sortable"
       >
         <template #body="slotProps">
@@ -33,10 +33,13 @@ import Column from 'primevue/column'
 
 interface IHeaders {
   [key: string]: {
-    title: string
+    title: { th: string, en: string }
     sortable: boolean
   }
 }
+
+import { useI18n } from 'vue-i18n'
+const { t } = useI18n()
 
 defineProps({
   // {a:1, b:2, c:z, ...}

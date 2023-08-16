@@ -24,33 +24,33 @@
   ],
   "headers": {
     "id": {
-      "title": "ID",
+      "title": { "th": "ID", "en": "ID"},
       "sortable": true
     },
     "name": {
-      "title": "Fullname",
+      "title": { "th": "ชื่อ-สกุล", "en": "Fullname"},
       "sortable": true
     },
     "email": {
-      "title": "E-mail",
+      "title": { "th": "อีเมล", "en": "E-mail"},
       "sortable": true
     },
     "phone": {
-      "title": "Mobile Phone",
+      "title": { "th": "เบอร์โทร", "en": "Mobile Phone"},
       "sortable": true
     },
     "address": {
-      "title": "Address",
+      "title": { "th": "ที่อยู่", "en": "Address"},
       "sortable": true
     }
   },
   "headersShort": {
     "name": {
-      "title": "Fullname",
+      "title": { "th": "ชื่อ-สกุล", "en": "Fullname"},
       "sortable": false
     },
     "email": {
-      "title": "E-mail",
+      "title": { "th": "อีเมล", "en": "E-mail"},
       "sortable": false
     }
   }

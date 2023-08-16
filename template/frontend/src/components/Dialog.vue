@@ -1,0 +1,69 @@
+<template>
+  <div>
+    <Dialog v-model:visible="visible" modal :draggable="false" class="tw-w-1/3">
+      <div
+        :class="{
+          'tw-bg-emerald-300': type === 'success',
+          'tw-bg-rose-500': type === 'error',
+          'tw-bg-amber-400': type === 'warning',
+          'tw-bg-pri-500': type === 'info',
+        }"
+        class="tw-w-24 tw-h-24 tw-rounded-full tw-text-white tw-flex tw-items-center tw-justify-center tw-mx-auto"
+      >
+        <i
+          :class="{
+            'fa-check': type === 'success',
+            'fa-times': type === 'error',
+            'fa-exclamation': type === 'warning',
+            'fa-info': type === 'info',
+          }"
+          class="fa-solid tw-text-6xl"
+        ></i>
+      </div>
+      <div class="tw-my-6">
+        <slot name="body"></slot>
+      </div>
+      <slot name="action">
+        <div class="tw-flex tw-items-center tw-justify-center tw-gap-2 tw-mt-6">
+          <Button
+            :label="t('title.no')"
+            icon="fa-solid fa-caret-left"
+            rounded
+            buttonType="leftSlash"
+            class="c-btn-slate"
+          />
+          <Button
+            :label="t('title.yes')"
+            icon="fa-solid fa-caret-right"
+            rounded
+            buttonType="rightSlash"
+            class="c-btn-pri"
+          />
+        </div>
+      </slot>
+    </Dialog>
+  </div>
+</template>
+<script lang="ts" setup>
+import { PropType, ref, watch } from 'vue'
+import Dialog from 'primevue/dialog'
+
+import { Severity } from '@/types/severity'
+
+import { useI18n } from 'vue-i18n'
+const { t } = useI18n()
+
+const props = defineProps({
+  visible: { type: Boolean, required: true },
+  type: { type: String as PropType<Severity>, default: 'info' },
+})
+
+const emit = defineEmits(['update:visible'])
+
+const visible = ref(false)
+watch(
+  () => props.visible,
+  (val) => (visible.value = val)
+)
+watch(visible, (val) => emit('update:visible', val))
+</script>
