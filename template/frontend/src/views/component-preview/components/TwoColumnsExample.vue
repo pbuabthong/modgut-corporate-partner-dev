@@ -19,15 +19,15 @@
         <DataTable :data="data" :headers="headers" size="sm" :paginator="false">
           <template v-for="(_, key) in headers" #[key]="slotProps">
             <div
-              v-if="newRowIds.includes(slotProps.meta.data.id)"
+              v-if="newRowIds.includes(slotProps.datatable.data.id)"
               class="tw-font-medium tw-text-rose-500"
             >
-              {{ slotProps.meta.data[key] }}
+              {{ slotProps.datatable.data[key] }}
             </div>
           </template>
           <template #action="slotProps">
-            <div class="tw-text-right">
-              <button v-if="newRowIds.includes(slotProps.meta.data.id)" class="c-btn-rose-text">
+            <div v-if="newRowIds.includes(slotProps.datatable.data.id)" class="tw-text-right">
+              <button class="c-btn-rose-text">
                 <i class="fa-solid fa-trash-can"></i>
               </button>
             </div>

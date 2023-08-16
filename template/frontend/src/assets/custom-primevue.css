@@ -26,3 +26,7 @@
 .p-trigger-right > .p-dropdown-trigger {
   width: auto !important;
 }
+
+.p-datatable .p-datatable-tbody > tr {
+  position: relative;
+}
