@@ -6,6 +6,10 @@ body {
   @apply enabled:active:tw-scale-95 tw-duration-150;
 }
 
+.c-btn-border-thick {
+  @apply tw-border-2;
+}
+
 .c-btn:disabled {
   @apply tw-opacity-50 tw-cursor-not-allowed;
 }
@@ -19,7 +23,7 @@ body {
 }
 
 .c-btn-pri {
-  @apply c-btn tw-text-white tw-bg-pri-700 enabled:hover:tw-text-pri-100 enabled:hover:tw-bg-pri-900;
+  @apply c-btn tw-border-pri-800 tw-text-white tw-bg-pri-800 enabled:hover:tw-text-pri-100 enabled:hover:tw-bg-pri-900 enabled:hover:tw-border-pri-900;
 }
 
 .c-btn-pri-text {
@@ -27,7 +31,7 @@ body {
 }
 
 .c-btn-slate {
-  @apply c-btn tw-border-slate-500 tw-bg-slate-500 enabled:hover:tw-border-slate-700 enabled:hover:tw-bg-slate-700;
+  @apply c-btn tw-text-white tw-border-slate-500 tw-bg-slate-500 enabled:hover:tw-border-slate-700 enabled:hover:tw-bg-slate-700;
 }
 
 .c-btn-slate-light {

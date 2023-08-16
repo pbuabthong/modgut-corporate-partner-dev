@@ -28,12 +28,12 @@ const app = createApp(App)
 
 // PrimeVue Components
 import Tooltip from 'primevue/tooltip'
-import Button from 'primevue/button'
 app.directive('tooltip', Tooltip)
-app.component('Button', Button)
 
 // Custom Components
+import Button from './components/Button.vue'
 import InputBox from './components/InputBox.vue'
+app.component('Button', Button)
 app.component('InputBox', InputBox)
 
 app.use(i18n)

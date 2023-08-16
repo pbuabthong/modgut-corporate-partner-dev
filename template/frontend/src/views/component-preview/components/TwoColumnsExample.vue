@@ -52,12 +52,8 @@
             />
           </div>
           <div class="tw-flex tw-justify-end tw-gap-3 tw-mt-auto">
-            <Button class="c-btn-slate">
-              {{ t('title.cancel') }}
-            </Button>
-            <Button class="c-btn-pri">
-              {{ t('title.done') }}
-            </Button>
+            <Button :label="t('title.cancel')" icon="fa-solid fa-xmark" rounded buttonType="rightSlash" class="c-btn-slate" />
+            <Button :label="t('title.done')" icon="fa-solid fa-floppy-disk" rounded buttonType="rightSlash" class="c-btn-pri" />
           </div>
         </div>
       </template>

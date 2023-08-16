@@ -19,14 +19,16 @@
       <div class="tw-col-span-12 sm:tw-col-span-3 xl:tw-col-span-2">
         <Button
           @click="addSearchText"
-          :label="t('template', { th: 'ค้นหา', en: 'Search' })"
+          :label="t('title.search')"
           icon="pi pi-search"
-          class="tw-w-full"
+          class="c-btn-pri c-btn-border-thick tw-w-full"
         />
       </div>
     </div>
     <Badges @interact="removeSearchText" :texts="searches" :interactable="true" class="tw-my-3" />
-    <div v-if="searches.length" @click="clearSearches" class="c-btn-slate-text tw-flex">{{ t('title.removeAll') }}</div>
+    <div v-if="searches.length" @click="clearSearches" class="c-btn-slate-text tw-flex">
+      {{ t('title.removeAll') }}
+    </div>
   </div>
 </template>
 <script lang="ts" setup>
