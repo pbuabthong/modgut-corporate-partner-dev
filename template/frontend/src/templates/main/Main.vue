@@ -104,16 +104,18 @@
           <div class="app-sidebar__inner">
             <ul class="vertical-nav-menu metismenu">
               <div v-for="(category, cindex) in sidebarMenus" :key="`c${cindex}`">
-                <li class="app-sidebar__heading">{{ category.title }}</li>
+                <li class="app-sidebar__heading">{{ t(category.title) }}</li>
                 <li
                   v-for="(group, gindex) in category.groups"
                   :key="`c${cindex}-g${gindex}`"
                   :data-nav-group="group.id"
                   class="mm-active"
                 >
-                  <a href="#">
-                    <i :class="group.icon" class="metismenu-icon"></i>
-                    <span class="tw-font-bold">{{ group.title }}</span>
+                  <a href="#" class="tw-flex tw-items-center tw-pl-0">
+                    <div class="tw-w-11 tw-flex tw-items-center tw-justify-center">
+                      <i :class="group.icon" class="tw-text-lg"></i>
+                    </div>
+                    <span class="tw-font-bold">{{ t(group.title) }}</span>
                     <i class="metismenu-state-icon pe-7s-angle-down caret-left"></i>
                   </a>
                   <ul>
@@ -121,11 +123,10 @@
                       v-for="(menu, mindex) in group.menus"
                       :key="`c${cindex}-g${gindex}-m${mindex}`"
                       class="mb-n2"
-                      data-cy=""
                     >
                       <router-link tag="a" :to="{ name: menu.routeName }" class="px-3 h-auto mb-3">
                         <i class="metismenu-icon"></i>
-                        {{ menu.title }}
+                        {{ t(menu.title) }}
                       </router-link>
                     </li>
                   </ul>
@@ -185,4 +186,7 @@ watch(route, () => {
   isActive = dropdownElement.classList.contains('show')
   if (isActive) dropdownElement.classList.remove('show')
 })
+
+import { useI18n } from 'vue-i18n'
+const { t } = useI18n()
 </script>

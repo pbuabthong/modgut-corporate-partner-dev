@@ -8,8 +8,11 @@
     "affiliateName": "ชื่อบริษัท/โรงพยาบาล",
     "customer": "ลูกค้า",
     "customers": "รายการลูกค้า",
+    "kit": "ชุดตรวจ",
     "kits": "รายการชุดตรวจ",
     "kitRegisteredAmount": "จำนวนชุดตรวจที่ลงทะเบียน",
+    "profile": "โปรไฟล์",
+    "myProfile": "โปรไฟล์ของฉัน",
     "fullname": "ชื่อ-นามสกุล",
     "email": "อีเมล",
     "type": "ประเภท",
@@ -40,6 +43,9 @@
     "yes": "ใช่"
   },
   "navbar": {
-    "localeTooltip": "กดเพื่อเปลี่ยนภาษา"
+    "localeTooltip": "กดเพื่อเปลี่ยนภาษา",
+    "title": {
+      "user": "เมนูผู้ใช้"
+    }
   }
 }

@@ -9,8 +9,11 @@
     "affiliateName": "Affiliate Name",
     "customer": "Customer",
     "customers": "Customers",
+    "kit": "Test Kit",
     "kits": "Test Kits",
     "kitRegisteredAmount": "Amount of Registered Kits",
+    "profile": "Profile",
+    "myProfile": "My Profile",
     "fullname": "Full Name",
     "email": "Email",
     "type": "Type",
@@ -41,6 +44,9 @@
     "yes": "Yes"
   },
   "navbar": {
-    "localeTooltip": "Click to change language"
+    "localeTooltip": "Click to change language",
+    "title": {
+      "user": "User Menu"
+    }
   }
 }

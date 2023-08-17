@@ -1,37 +1,37 @@
 [
   {
-    "title": "เมนูนักวิจัย",
+    "title": "navbar.title.user",
     "groups": [
       {
-        "id": "registration",
-        "title": "ชุดเก็บตัวอย่าง",
-        "icon": "pe-7s-portfolio",
+        "id": "affiliate",
+        "title": "title.affiliate",
+        "icon": "fa-solid fa-building",
         "menus": [
           {
-            "title": "เช็คสถานะ/ลงทะเบียน",
+            "title": "PLEASE ADD TITLE",
             "routeName": "home"
           }
         ]
       },
       {
-        "id": "researchProject",
-        "title": "โครงการวิจัย",
-        "icon": "pe-7s-science",
+        "id": "kit",
+        "title": "title.kit",
+        "icon": "fa-solid fa-vial",
         "menus": [
           {
-            "title": "โครงการวิจัยของฉัน",
+            "title": "PLEASE ADD TITLE",
             "routeName": "home"
           }
         ]
       },
       {
-        "id": "personal",
-        "title": "ส่วนตัว",
-        "icon": "pe-7s-user",
+        "id": "profile",
+        "title": "title.profile",
+        "icon": "fa-solid fa-user",
         "menus": [
           {
-            "title": "โปรไฟล์นักวิจัย",
-            "routeName": "home"
+            "title": "title.myProfile",
+            "routeName": "profile"
           }
         ]
       }
