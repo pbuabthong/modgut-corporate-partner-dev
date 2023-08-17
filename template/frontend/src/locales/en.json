@@ -4,11 +4,33 @@
     "order": "Order",
     "partnerId": "Partner ID",
     "partnerName": "Partner Name",
+    "affiliate": "Affiliate",
     "affiliates": "Affiliates",
     "affiliateName": "Affiliate Name",
+    "customer": "Customer",
+    "customers": "Customers",
+    "kits": "Test Kits",
+    "kitRegisteredAmount": "Amount of Registered Kits",
+    "fullname": "Full Name",
+    "email": "Email",
     "type": "Type",
     "role": "Role",
+    "status": "Status",
     "dataBeforeChange": "Data Before Change"
+  },
+  "id": {
+    "user": "User ID",
+    "partner": "Partner ID",
+    "customer": "Customer ID",
+    "kit": "Kit Code"
+  },
+  "date": {
+    "register": "Registration Date"
+  },
+  "action": {
+    "addUser": "Add new user",
+    "addAffiliate": "Add new affiliate",
+    "addCustomer": "Add new customer"
   },
   "common": {
     "removeAll": "Remove All",
