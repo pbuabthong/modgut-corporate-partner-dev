@@ -13,6 +13,7 @@
         :field="(key as string)"
         :header="t('template', header.title)"
         :sortable="header.sortable"
+        :style="{ minWidth: `${6 * header.scale}rem` }"
       >
         <template #body="slotProps">
           <slot :name="key" :datatable="slotProps">{{ slotProps.data[key] }}</slot>
@@ -33,8 +34,9 @@ import Column from 'primevue/column'
 
 interface IHeaders {
   [key: string]: {
-    title: { th: string, en: string }
+    title: { th: string; en: string }
     sortable: boolean
+    scale: number
   }
 }
 
