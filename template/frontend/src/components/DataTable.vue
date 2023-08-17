@@ -13,7 +13,7 @@
         :field="(key as string)"
         :header="getTitle(header)"
         :sortable="header.sortable"
-        :style="{ minWidth: `${6 * header.scale}rem` }"
+        :style="{ minWidth: `${96 * header.scale}px` }"
       >
         <template #body="slotProps">
           <slot :name="key" :datatable="slotProps">{{ slotProps.data[key] }}</slot>
