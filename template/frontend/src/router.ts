@@ -16,6 +16,31 @@ const router = createRouter({
           meta: { title: 'Home' },
         },
         {
+          path: '/affiliates',
+          name: 'affiliates',
+          component: () => import('./views/affiliates/Affiliates.vue'),
+          meta: { title: 'Affiliates' },
+        },
+        {
+          path: '/kits',
+          name: 'kits',
+          component: () => import('./views/kits/Kits.vue'),
+          meta: { title: 'Kits' },
+        },
+        {
+          path: '/users',
+          name: 'users',
+          component: () => import('./views/users/Users.vue'),
+          meta: { title: 'Users' },
+        },
+        {
+          path: '/customers',
+          name: 'customers',
+          component: () => import('./views/customers/Customers.vue'),
+          meta: { title: 'Customers' },
+        },
+        // TODO: Remove
+        {
           path: 'component-preview',
           name: 'component-preview',
           component: () => import('./views/component-preview/ComponentPreview.vue'),
