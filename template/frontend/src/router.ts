@@ -39,6 +39,12 @@ const router = createRouter({
           component: () => import('./views/customers/Customers.vue'),
           meta: { title: 'Customers' },
         },
+        {
+          path: '/profile',
+          name: 'profile',
+          component: () => import('./views/profile/Profile.vue'),
+          meta: { title: 'Profile' },
+        },
         // TODO: Remove
         {
           path: 'component-preview',
