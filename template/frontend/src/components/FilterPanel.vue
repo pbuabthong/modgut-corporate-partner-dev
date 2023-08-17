@@ -32,7 +32,7 @@
   </div>
 </template>
 <script lang="ts" setup>
-import { ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import Badges from './Badges.vue'
 
 import { useI18n } from 'vue-i18n'
@@ -43,8 +43,18 @@ const searches = ref([] as string[])
 const searchText = ref('')
 const limit = ref(DEFAULT_LIMIT_SELECTED)
 
+// Emit searches and limit on searches change
+import { IFilters } from '@/types'
+const emit = defineEmits<{ search: [search: IFilters] }>()
+const filters = computed(() => ({
+  searches: searches.value,
+  limit: parseInt(limit.value.value),
+})).value
+watch(searches, () => emit('search', filters))
+
 // Add new search text to searches
 function addSearchText() {
+  emit('search', filters)
   if (!searchText.value) return
   if (!searches.value.includes(searchText.value)) searches.value.push(searchText.value)
   searchText.value = ''

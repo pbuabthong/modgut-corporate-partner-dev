@@ -2,9 +2,9 @@
   <div>
     <DataTable
       ref="datatable"
-      :value="data"
-      :paginator="paginator"
+      :value="filteredData"
       :rows="10"
+      :paginator="paginator"
       scrollable
       :class="{ 'p-datatable-sm tw-text-sm': size === 'sm' }"
     >
@@ -28,9 +28,11 @@
   </div>
 </template>
 <script lang="ts" setup>
-import { PropType } from 'vue'
+import { PropType, computed } from 'vue'
 import DataTable from 'primevue/datatable'
 import Column from 'primevue/column'
+
+import { IFilters } from '@/types'
 
 interface IHeaders {
   [key: string]: {
@@ -44,18 +46,31 @@ interface IHeaders {
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
 
-defineProps({
+const props = defineProps({
   // {a:1, b:2, c:z, ...}
   data: { type: Array as PropType<{ [key: string]: any }[]>, required: true },
   // {a: 'A', b: 'B', c: 'C', ...}
   headers: { type: Object as PropType<IHeaders>, required: true },
   size: { type: String as PropType<'sm' | 'lg'>, default: '' },
+  filters: { type: Object as PropType<IFilters> },
   paginator: { type: Boolean, default: true },
 })
 
+// Get title from header config
 function getTitle(header: IHeaders[keyof IHeaders]) {
   if (header.titleKey) return t(header.titleKey)
   if (header.title) return t('template', header.title)
   return ''
 }
+
+// Filter the data by filters
+const filteredData = computed(() => {
+  const searches = props.filters?.searches
+  if (!searches?.length) return props.data
+  return props.data.filter((row) =>
+    searches.some((searchText) =>
+      Object.values(row).join(',').toUpperCase().includes(searchText.toUpperCase())
+    )
+  )
+})
 </script>

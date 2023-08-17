@@ -5,8 +5,8 @@
       icon="fa-solid fa-box-open"
     >
       <Timeline :events="events" />
-      <FilterPanel class="tw-mb-3" />
-      <DataTable :data="data" :headers="headers" rowHover>
+      <FilterPanel @search="handleSearch" class="tw-mb-3" />
+      <DataTable :data="data" :headers="headers" :filters="filters">
         <template #action="slotProps">
           <div class="tw-text-right">
             <button
@@ -32,9 +32,15 @@ import Timeline from '@/components/Timeline.vue'
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
 
+// Data on the table
 import mockTable from '@/mock/DataTable.json'
-const data = ref(mockTable.data)
 const headers = ref(mockTable.headers)
+const data = ref(mockTable.data)
+
+// Handle filters
+import { IFilters } from '@/types'
+const filters = ref({ searches: [], limit: 0 } as IFilters)
+const handleSearch = ({ searches, limit }: IFilters) => (filters.value = { searches, limit })
 
 import mockTimeline from '@/mock/Timeline.json'
 const events = ref(mockTimeline)
