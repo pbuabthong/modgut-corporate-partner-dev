@@ -1,0 +1,32 @@
+{
+  "order": {
+    "titleKey": "title.order",
+    "sortable": false,
+    "scale": 1
+  },
+  "id": {
+    "titleKey": "id.user",
+    "sortable": true,
+    "scale": 1
+  },
+  "fullname": {
+    "titleKey": "title.fullname",
+    "sortable": true,
+    "scale": 3
+  },
+  "role": {
+    "titleKey": "title.role",
+    "sortable": true,
+    "scale": 2
+  },
+  "affilate": {
+    "titleKey": "title.affiliate",
+    "sortable": true,
+    "scale": 3
+  },
+  "email": {
+    "titleKey": "title.email",
+    "sortable": true,
+    "scale": 3
+  }
+}

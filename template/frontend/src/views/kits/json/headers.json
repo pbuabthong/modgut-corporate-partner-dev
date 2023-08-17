@@ -1,0 +1,27 @@
+{
+  "order": {
+    "titleKey": "title.order",
+    "sortable": false,
+    "scale": 1
+  },
+  "id": {
+    "titleKey": "id.kit",
+    "sortable": true,
+    "scale": 3
+  },
+  "customer": {
+    "titleKey": "title.customer",
+    "sortable": true,
+    "scale": 3
+  },
+  "registerDate": {
+    "titleKey": "date.register",
+    "sortable": true,
+    "scale": 1
+  },
+  "status": {
+    "titleKey": "title.status",
+    "sortable": true,
+    "scale": 1
+  }
+}

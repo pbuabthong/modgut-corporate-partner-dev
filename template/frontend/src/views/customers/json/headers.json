@@ -1,0 +1,27 @@
+{
+  "order": {
+    "titleKey": "title.order",
+    "sortable": false,
+    "scale": 1
+  },
+  "id": {
+    "titleKey": "id.customer",
+    "sortable": true,
+    "scale": 1
+  },
+  "fullname": {
+    "titleKey": "title.fullname",
+    "sortable": true,
+    "scale": 3
+  },
+  "role": {
+    "titleKey": "title.affiliate",
+    "sortable": true,
+    "scale": 3
+  },
+  "affilate": {
+    "titleKey": "title.kitRegisteredAmount",
+    "sortable": true,
+    "scale": 1
+  }
+}

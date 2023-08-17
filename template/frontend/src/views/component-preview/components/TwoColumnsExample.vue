@@ -42,7 +42,7 @@
           <div class="tw-w-2/3 tw-mx-auto">
             <InputBox
               id="name"
-              :label="t('title.affiliationName')"
+              :label="t('title.affiliateName')"
               placeholder="test"
               class="tw-w-full tw-mb-6"
             />
@@ -56,7 +56,7 @@
           </div>
           <div class="tw-flex tw-justify-end tw-gap-3 tw-mt-auto">
             <Button
-              :label="t('title.cancel')"
+              :label="t('common.cancel')"
               icon="fa-solid fa-xmark"
               rounded
               buttonType="rightSlash"
@@ -64,7 +64,7 @@
             />
             <Button
               @click="dialogVisible = true"
-              :label="t('title.done')"
+              :label="t('common.done')"
               icon="fa-solid fa-floppy-disk"
               rounded
               buttonType="rightSlash"

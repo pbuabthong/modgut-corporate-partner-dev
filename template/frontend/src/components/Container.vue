@@ -1,12 +1,14 @@
 <template>
   <div class="tw-bg-white tw-shadow tw-w-full tw-p-6 tw-mb-6">
-    <div class="tw-grid tw-grid-cols-12 tw-items-center tw-mb-6">
-      <Header :title="title" :icon="icon" class="tw-col-span-full">
+    <div class="tw-flex tw-justify-between tw-items-center tw-mb-6">
+      <Header :title="title" :icon="icon">
         <template #subtitle>
           <slot name="subtitle"></slot>
         </template>
       </Header>
-      <slot name="headerRight"></slot>
+      <div>
+        <slot name="headerRight"></slot>
+      </div>
     </div>
     <div v-if="type === '2Columns'" class="tw-grid tw-grid-cols-12 tw-gap-6">
       <div class="tw-col-span-6">

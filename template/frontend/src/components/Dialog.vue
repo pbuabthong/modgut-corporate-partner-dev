@@ -26,14 +26,14 @@
       <slot name="action">
         <div class="tw-flex tw-items-center tw-justify-center tw-gap-2 tw-mt-6">
           <Button
-            :label="t('title.no')"
+            :label="t('common.no')"
             icon="fa-solid fa-caret-left"
             rounded
             buttonType="leftSlash"
             class="c-btn-slate"
           />
           <Button
-            :label="t('title.yes')"
+            :label="t('common.yes')"
             icon="fa-solid fa-caret-right"
             rounded
             buttonType="rightSlash"

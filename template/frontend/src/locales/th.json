@@ -1,12 +1,37 @@
 {
-  "helloWorld": "สวัสดีชาวโลก!",
   "template": "{th}",
   "title": {
+    "order": "ลำดับ",
     "partnerName": "ชื่อพาร์ทเนอร์",
-    "affiliationName": "ชื่อบริษัท/โรงพยาบาล",
+    "affiliate": "บริษัท/โรงพยาบาล",
+    "affiliates": "รายการบริษัท/โรงพยาบาล",
+    "affiliateName": "ชื่อบริษัท/โรงพยาบาล",
+    "customer": "ลูกค้า",
+    "customers": "รายการลูกค้า",
+    "kits": "รายการชุดตรวจ",
+    "kitRegisteredAmount": "จำนวนชุดตรวจที่ลงทะเบียน",
+    "fullname": "ชื่อ-นามสกุล",
+    "email": "อีเมล",
     "type": "ประเภท",
     "role": "บทบาท",
-    "dataBeforeChange": "ข้อมูลก่อนเปลี่ยน",
+    "status": "สถานะ",
+    "dataBeforeChange": "ข้อมูลก่อนเปลี่ยน"
+  },
+  "id": {
+    "user": "รหัสผู้ใช้",
+    "partner": "รหัสพาร์ทเนอร์",
+    "customer": "รหัสลูกค้า",
+    "kit": "รหัสชุดตรวจ"
+  },
+  "date": {
+    "register": "วันที่ลงทะเบียน"
+  },
+  "action": {
+    "addUser": "เพิ่มบัญชีผู้ใช้ใหม่",
+    "addAffiliate": "เพิ่มบริษัท/โรงพยาบาล",
+    "addCustomer": "เพิ่มลูกค้าใหม่"
+  },
+  "common": {
     "removeAll": "นำออกทั้งหมด",
     "search": "ค้นหา",
     "cancel": "ยกเลิก",
