@@ -1,6 +1,20 @@
 {
   "helloWorld": "Hello, World!",
+  "template": "{en}",
+  "title": {
+    "partnerName": "Partner Name",
+    "affiliationName": "Affiliation Name",
+    "type": "Type",
+    "role": "Role",
+    "dataBeforeChange": "Data Before Change",
+    "removeAll": "Remove All",
+    "search": "Search",
+    "cancel": "Cancel",
+    "done": "Done",
+    "no": "No",
+    "yes": "Yes"
+  },
   "navbar": {
-    "localeTooltip": "Press to change language"
+    "localeTooltip": "Click to change language"
   }
 }

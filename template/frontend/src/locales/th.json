@@ -1,5 +1,19 @@
 {
   "helloWorld": "สวัสดีชาวโลก!",
+  "template": "{th}",
+  "title": {
+    "partnerName": "ชื่อพาร์ทเนอร์",
+    "affiliationName": "ชื่อบริษัท/โรงพยาบาล",
+    "type": "ประเภท",
+    "role": "บทบาท",
+    "dataBeforeChange": "ข้อมูลก่อนเปลี่ยน",
+    "removeAll": "นำออกทั้งหมด",
+    "search": "ค้นหา",
+    "cancel": "ยกเลิก",
+    "done": "เสร็จสิ้น",
+    "no": "ไม่",
+    "yes": "ใช่"
+  },
   "navbar": {
     "localeTooltip": "กดเพื่อเปลี่ยนภาษา"
   }

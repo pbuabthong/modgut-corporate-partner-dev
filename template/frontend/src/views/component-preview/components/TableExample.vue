@@ -1,0 +1,45 @@
+<template>
+  <div>
+    <Container
+      :title="t('template', { th: 'ตัวอย่างคอนเทนเนอร์', en: 'Container Example' })"
+      icon="fa-solid fa-box-open"
+    >
+      <Timeline :events="events" />
+      <FilterPanel class="tw-mb-3" />
+      <DataTable :data="data" :headers="headers" rowHover>
+        <template #action="slotProps">
+          <div class="tw-text-right">
+            <button
+              @click="alert(slotProps.datatable.data.id)"
+              class="c-btn-slate-light tw-w-8 tw-h-8 tw-rounded-lg tw-shadow"
+            >
+              <i class="fa-regular fa-pen-to-square"></i>
+            </button>
+          </div>
+        </template>
+      </DataTable>
+    </Container>
+  </div>
+</template>
+<script lang="ts" setup>
+import { ref } from 'vue'
+
+import Container from '@/components/Container.vue'
+import FilterPanel from '@/components/FilterPanel.vue'
+import DataTable from '@/components/DataTable.vue'
+import Timeline from '@/components/Timeline.vue'
+
+import { useI18n } from 'vue-i18n'
+const { t } = useI18n()
+
+import mockTable from '@/mock/DataTable.json'
+const data = ref(mockTable.data)
+const headers = ref(mockTable.headers)
+
+import mockTimeline from '@/mock/Timeline.json'
+const events = ref(mockTimeline)
+
+const alert = (id: number) => {
+  window.alert(id)
+}
+</script>

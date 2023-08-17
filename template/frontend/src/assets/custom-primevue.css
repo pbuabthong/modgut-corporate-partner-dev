@@ -7,3 +7,26 @@
 .p-tooltip {
   font-size: 14px;
 }
+
+/* Custom Classes for PrimeVue Component */
+
+/* No Box Shadow Outline */
+.p-outline-none {
+  box-shadow: none !important;
+  -webkit-box-shadow: none !important;
+  -moz-box-shadow: none !important;
+}
+
+/* No Padding for Input Field */
+.p-padding-none > .p-inputtext {
+  padding: 0 !important;
+}
+
+/* Dropdown Trigger fully align right */
+.p-trigger-right > .p-dropdown-trigger {
+  width: auto !important;
+}
+
+.p-datatable .p-datatable-tbody > tr {
+  position: relative;
+}

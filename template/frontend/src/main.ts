@@ -13,13 +13,16 @@ import '@icon/linearicons/linearicons.css'
 import 'ionicons/css/ionicons.min.css'
 // Bootstrap
 import 'bootstrap/dist/js/bootstrap.bundle'
+// TailwindCSS
+import './assets/tailwind.css'
 // PrimeVue
+import PrimeVue from 'primevue/config'
+import './assets/theme-nhealth.css'
 import 'primevue/resources/primevue.min.css'
 import 'primeicons/primeicons.css'
-import './assets/theme-nhealth.css'
 import './assets/custom-primevue.css'
 // Custom CSS
-import './assets/style.css'
+import './assets/custom.css'
 
 const app = createApp(App)
 
@@ -27,4 +30,13 @@ const app = createApp(App)
 import Tooltip from 'primevue/tooltip'
 app.directive('tooltip', Tooltip)
 
-app.use(i18n).use(router).mount('#app')
+// Custom Components
+import Button from './components/Button.vue'
+import InputBox from './components/InputBox.vue'
+app.component('Button', Button)
+app.component('InputBox', InputBox)
+
+app.use(i18n)
+app.use(router)
+app.use(PrimeVue)
+app.mount('#app')
