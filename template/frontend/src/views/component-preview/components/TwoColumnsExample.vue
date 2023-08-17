@@ -5,9 +5,9 @@
       type="2Columns"
       icon="fa-solid fa-object-ungroup"
     >
-      <template #subtitle>{{
-        t('template', { th: 'ตัวอย่างการใช้ซับไตเติ้ล', en: 'Example of subtitle usage' })
-      }}</template>
+      <template #subtitle>
+        {{ t('template', { th: 'ตัวอย่างการใช้ซับไตเติ้ล', en: 'Example of subtitle usage' }) }}
+      </template>
       <template #left>
         <div class="tw-mb-6">
           <InlineDisplay :title="t('title.partnerName')">
