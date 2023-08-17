@@ -11,7 +11,7 @@
       <Column
         v-for="(header, key) of headers"
         :field="(key as string)"
-        :header="t('template', header.title)"
+        :header="getTitle(header)"
         :sortable="header.sortable"
         :style="{ minWidth: `${6 * header.scale}rem` }"
       >
@@ -34,7 +34,8 @@ import Column from 'primevue/column'
 
 interface IHeaders {
   [key: string]: {
-    title: { th: string; en: string }
+    title?: { th: string; en: string }
+    titleKey?: string
     sortable: boolean
     scale: number
   }
@@ -51,4 +52,10 @@ defineProps({
   size: { type: String as PropType<'sm' | 'lg'>, default: '' },
   paginator: { type: Boolean, default: true },
 })
+
+function getTitle(header: IHeaders[keyof IHeaders]) {
+  if (header.titleKey) return t(header.titleKey)
+  if (header.title) return t('template', header.title)
+  return ''
+}
 </script>
