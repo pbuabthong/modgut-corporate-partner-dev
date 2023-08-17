@@ -19,7 +19,7 @@
       <div class="tw-col-span-12 sm:tw-col-span-3 xl:tw-col-span-2">
         <Button
           @click="addSearchText"
-          :label="t('title.search')"
+          :label="t('common.search')"
           icon="pi pi-search"
           class="c-btn-pri c-btn-border-thick tw-w-full"
         />
@@ -27,7 +27,7 @@
     </div>
     <Badges @interact="removeSearchText" :texts="searches" :interactable="true" class="tw-my-3" />
     <div v-if="searches.length" @click="clearSearches" class="c-btn-slate-text tw-flex">
-      {{ t('title.removeAll') }}
+      {{ t('common.removeAll') }}
     </div>
   </div>
 </template>

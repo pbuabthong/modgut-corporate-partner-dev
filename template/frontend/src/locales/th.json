@@ -1,12 +1,16 @@
 {
-  "helloWorld": "สวัสดีชาวโลก!",
   "template": "{th}",
   "title": {
+    "order": "ลำดับ",
+    "partnerId": "รหัสพาร์ทเนอร์",
     "partnerName": "ชื่อพาร์ทเนอร์",
-    "affiliationName": "ชื่อบริษัท/โรงพยาบาล",
+    "affiliates": "รายการบริษัท/โรงพยาบาล",
+    "affiliateName": "ชื่อบริษัท/โรงพยาบาล",
     "type": "ประเภท",
     "role": "บทบาท",
-    "dataBeforeChange": "ข้อมูลก่อนเปลี่ยน",
+    "dataBeforeChange": "ข้อมูลก่อนเปลี่ยน"
+  },
+  "common": {
     "removeAll": "นำออกทั้งหมด",
     "search": "ค้นหา",
     "cancel": "ยกเลิก",

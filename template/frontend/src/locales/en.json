@@ -1,12 +1,16 @@
 {
-  "helloWorld": "Hello, World!",
   "template": "{en}",
   "title": {
+    "order": "Order",
+    "partnerId": "Partner ID",
     "partnerName": "Partner Name",
-    "affiliationName": "Affiliation Name",
+    "affiliates": "Affiliates",
+    "affiliateName": "Affiliate Name",
     "type": "Type",
     "role": "Role",
-    "dataBeforeChange": "Data Before Change",
+    "dataBeforeChange": "Data Before Change"
+  },
+  "common": {
     "removeAll": "Remove All",
     "search": "Search",
     "cancel": "Cancel",
