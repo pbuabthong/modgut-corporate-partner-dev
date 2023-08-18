@@ -27,7 +27,7 @@
 import Header from './Header.vue'
 
 defineProps({
-  icon: { type: String, required: false, default: 'fa-regular fa-circle-question' },
+  icon: { type: String, default: 'fa-regular fa-circle-question' },
   title: { type: String, required: true, default: 'Title' },
   type: { type: String },
 })
