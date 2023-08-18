@@ -7,6 +7,7 @@
     "affiliate": "บริษัท/โรงพยาบาล",
     "affiliates": "รายการบริษัท/โรงพยาบาล",
     "affiliateName": "ชื่อบริษัท/โรงพยาบาล",
+    "affiliateAmount": "จำนวนบริษัท/โรงพยาบาล",
     "customer": "ลูกค้า",
     "customers": "รายการลูกค้า",
     "kit": "ชุดตรวจ",
@@ -40,7 +41,8 @@
     "addUser": "เพิ่มบัญชีผู้ใช้ใหม่",
     "addAffiliate": "เพิ่มบริษัท/โรงพยาบาล",
     "addCustomer": "เพิ่มลูกค้าใหม่",
-    "editProfile": "แก้ไขโปรไฟล์"
+    "editProfile": "แก้ไขโปรไฟล์",
+    "editAffiliate": "แก้ไขบริษัท/โรงพยาบาล"
   },
   "common": {
     "removeAll": "นำออกทั้งหมด",

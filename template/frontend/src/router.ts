@@ -15,6 +15,7 @@ const router = createRouter({
           component: () => import('./views/home/Home.vue'),
           meta: { title: 'Home' },
         },
+        // Affiliate Routes
         {
           path: '/affiliates',
           name: 'affiliates',
@@ -22,23 +23,39 @@ const router = createRouter({
           meta: { title: 'Affiliates' },
         },
         {
+          path: '/affiliate/add',
+          name: 'addAffiliate',
+          component: () => import('./views/affiliate-form/AffiliateForm.vue'),
+          meta: { title: 'Add new Affiliate' },
+        },
+        {
+          path: '/affiliate/edit/:id',
+          name: 'editAffiliate',
+          component: () => import('./views/affiliate-form/AffiliateForm.vue'),
+          meta: { title: 'Edit Affiliate' },
+        },
+        // Kit Routes
+        {
           path: '/kits',
           name: 'kits',
           component: () => import('./views/kits/Kits.vue'),
           meta: { title: 'Kits' },
         },
+        // User Routes
         {
           path: '/users',
           name: 'users',
           component: () => import('./views/users/Users.vue'),
           meta: { title: 'Users' },
         },
+        // Customer Routes
         {
           path: '/customers',
           name: 'customers',
           component: () => import('./views/customers/Customers.vue'),
           meta: { title: 'Customers' },
         },
+        // User Profile Routes
         {
           path: '/profile',
           name: 'profile',

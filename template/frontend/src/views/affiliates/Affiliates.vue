@@ -3,6 +3,7 @@
     <Container :title="t('title.affiliates')" icon="fa-solid fa-building">
       <template #headerRight>
         <Button
+          @click="router.push({ name: 'addAffiliate' })"
           :label="t('action.addAffiliate')"
           icon="fa-solid fa-plus"
           buttonType="rightSlash"
