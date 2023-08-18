@@ -33,7 +33,7 @@
     </template>
     <template v-else>
       <label :for="id">{{ label }}</label>
-      <InputText :id="id" type="text" v-model="data" class="tw-w-full" />
+      <InputText :id="id" type="text" v-model="data" class="tw-w-full" :disabled="disabled" />
     </template>
   </div>
 </template>
@@ -61,6 +61,7 @@ const props = defineProps({
     type: Array as PropType<{ label: string; value: string }[] | undefined>,
     default: DEFAULT_LIMIT_OPTIONS,
   },
+  disabled: { type: Boolean, default: false },
 })
 const emit = defineEmits(['update:modelValue', 'onPressEnter'])
 

@@ -2,7 +2,7 @@
   "template": "{en}",
   "title": {
     "order": "Order",
-    "partnerId": "Partner ID",
+    "partner": "Partner",
     "partnerName": "Partner Name",
     "affiliate": "Affiliate",
     "affiliates": "Affiliates",
@@ -14,8 +14,14 @@
     "kitRegisteredAmount": "Amount of Registered Kits",
     "profile": "Profile",
     "myProfile": "My Profile",
+    "namePrefix": "Name Prefix",
     "fullname": "Full Name",
+    "firstname": "First Name",
+    "middlename": "Middle Name",
+    "lastname": "Last Name",
     "email": "Email",
+    "phone": "Phone",
+    "primaryContactChannel": "Primary Contact Channel",
     "type": "Type",
     "role": "Role",
     "status": "Status",
@@ -33,12 +39,14 @@
   "action": {
     "addUser": "Add new user",
     "addAffiliate": "Add new affiliate",
-    "addCustomer": "Add new customer"
+    "addCustomer": "Add new customer",
+    "editProfile": "Edit profile"
   },
   "common": {
     "removeAll": "Remove All",
     "search": "Search",
     "cancel": "Cancel",
+    "save": "Save",
     "done": "Done",
     "no": "No",
     "yes": "Yes"

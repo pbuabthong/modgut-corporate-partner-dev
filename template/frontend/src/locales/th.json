@@ -2,6 +2,7 @@
   "template": "{th}",
   "title": {
     "order": "ลำดับ",
+    "partner": "พาร์ทเนอร์",
     "partnerName": "ชื่อพาร์ทเนอร์",
     "affiliate": "บริษัท/โรงพยาบาล",
     "affiliates": "รายการบริษัท/โรงพยาบาล",
@@ -13,8 +14,14 @@
     "kitRegisteredAmount": "จำนวนชุดตรวจที่ลงทะเบียน",
     "profile": "โปรไฟล์",
     "myProfile": "โปรไฟล์ของฉัน",
+    "namePrefix": "คำนำหน้าชื่อ",
     "fullname": "ชื่อ-นามสกุล",
+    "firstname": "ชื่อจริง",
+    "middlename": "ชื่อกลาง",
+    "lastname": "นามสกุล",
     "email": "อีเมล",
+    "phone": "เบอร์โทรศัพท์",
+    "primaryContactChannel": "ช่องทางการติดต่อหลัก",
     "type": "ประเภท",
     "role": "บทบาท",
     "status": "สถานะ",
@@ -32,12 +39,14 @@
   "action": {
     "addUser": "เพิ่มบัญชีผู้ใช้ใหม่",
     "addAffiliate": "เพิ่มบริษัท/โรงพยาบาล",
-    "addCustomer": "เพิ่มลูกค้าใหม่"
+    "addCustomer": "เพิ่มลูกค้าใหม่",
+    "editProfile": "แก้ไขโปรไฟล์"
   },
   "common": {
     "removeAll": "นำออกทั้งหมด",
     "search": "ค้นหา",
     "cancel": "ยกเลิก",
+    "save": "บันทึก",
     "done": "เสร็จสิ้น",
     "no": "ไม่",
     "yes": "ใช่"

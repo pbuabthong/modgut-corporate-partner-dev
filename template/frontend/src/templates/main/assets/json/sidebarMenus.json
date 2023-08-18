@@ -8,8 +8,8 @@
         "icon": "fa-solid fa-building",
         "menus": [
           {
-            "title": "PLEASE ADD TITLE",
-            "routeName": "home"
+            "title": "title.affiliates",
+            "routeName": "affiliates"
           }
         ]
       },
@@ -19,8 +19,8 @@
         "icon": "fa-solid fa-vial",
         "menus": [
           {
-            "title": "PLEASE ADD TITLE",
-            "routeName": "home"
+            "title": "title.kits",
+            "routeName": "kits"
           }
         ]
       },
