@@ -27,19 +27,28 @@
       <template #right>
         <div class="tw-w-2/3 tw-mx-auto">
           <InputBox
+            v-model="dataBeforeChange.name"
             id="name"
             :label="t('title.affiliateName')"
             placeholder="test"
             class="tw-w-full tw-mb-6"
           />
           <InputBox
+            v-model="dataBeforeChange.type"
             id="type"
             type="dropdown"
+            :options="AFFILIATE_OPTIONS"
             :label="t('title.type')"
             placeholder="test"
             class="tw-w-full tw-mb-6"
           />
-          <InputBox id="email" :label="t('title.email')" placeholder="test" class="tw-w-full" />
+          <InputBox
+            v-model="dataBeforeChange.email"
+            id="email"
+            :label="t('title.email')"
+            placeholder="test"
+            class="tw-w-full"
+          />
         </div>
       </template>
       <template #bottom>
@@ -72,6 +81,7 @@ import DataTable from '@/components/DataTable.vue'
 import TitleBox from '@/components/TitleBox.vue'
 
 import type { IAffiliate } from '@/types/data'
+import { AFFILIATE_OPTIONS } from '@/assets/default'
 
 interface IAffiliateTableRow {
   name: string

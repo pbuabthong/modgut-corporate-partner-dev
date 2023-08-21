@@ -48,7 +48,7 @@ import { IFilters } from '@/types'
 const emit = defineEmits<{ search: [search: IFilters] }>()
 const filters = computed(() => ({
   searches: searches.value,
-  limit: parseInt(limit.value.value),
+  limit: limit.value,
 })).value
 watch(searches, () => emit('search', filters))
 

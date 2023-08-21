@@ -20,7 +20,8 @@
       <div class="tw-relative tw-h-12 tw-border tw-rounded-md tw-flex tw-flex-col tw-px-2 tw-py-1">
         <label class="tw-text-slate-500 tw-text-xs">{{ placeholder }}</label>
         <Dropdown
-          v-model="data"
+          :modelValue="dropdownFormattedData"
+          @update:modelValue="handleDropdownValueChange"
           :options="options"
           optionLabel="label"
           class="tw-w-full -tw-mt-2 p-padding-none p-outline-none p-trigger-right tw-border-none"
@@ -29,7 +30,13 @@
     </template>
     <template v-else-if="type === 'dropdown'">
       <label>{{ label }}</label>
-      <Dropdown v-model="data" :options="options" optionLabel="label" class="tw-w-full" />
+      <Dropdown
+        :modelValue="dropdownFormattedData"
+        @update:modelValue="handleDropdownValueChange"
+        :options="options"
+        optionLabel="label"
+        class="tw-w-full"
+      />
     </template>
     <template v-else>
       <label :for="id">{{ label }}</label>
@@ -38,7 +45,7 @@
   </div>
 </template>
 <script lang="ts" setup>
-import { PropType, onMounted, ref, watch } from 'vue'
+import { PropType, computed, onMounted, ref, watch } from 'vue'
 import InputText from 'primevue/inputtext'
 import Dropdown from 'primevue/dropdown'
 
@@ -76,6 +83,18 @@ watch(
   (val) => (data.value = val)
 )
 watch(data, (val) => emit('update:modelValue', val))
+
+// Get Dropdown option from modelValue
+const dropdownFormattedData = computed(() => {
+  const EMPTY = { label: '', value: '' }
+  if (!props.options) return EMPTY
+  return props.options.find((option) => option.value === props.modelValue) || EMPTY
+})
+
+// Handle Dropdown change, update data
+function handleDropdownValueChange(modelValue: { label: string; value: any }) {
+  data.value = modelValue.value
+}
 
 // Listen to 'ENTER' keypress and emit to parent
 onMounted(() => {
