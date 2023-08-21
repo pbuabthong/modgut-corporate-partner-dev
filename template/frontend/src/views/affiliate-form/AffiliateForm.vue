@@ -27,14 +27,14 @@
       <template #right>
         <div class="tw-w-2/3 tw-mx-auto">
           <InputBox
-            v-model="dataBeforeChange.name"
+            v-model="data.name"
             id="name"
             :label="t('title.affiliateName')"
             placeholder="test"
             class="tw-w-full tw-mb-6"
           />
           <InputBox
-            v-model="dataBeforeChange.type"
+            v-model="data.type"
             id="type"
             type="dropdown"
             :options="AFFILIATE_OPTIONS"
@@ -43,7 +43,7 @@
             class="tw-w-full tw-mb-6"
           />
           <InputBox
-            v-model="dataBeforeChange.email"
+            v-model="data.email"
             id="email"
             :label="t('title.email')"
             placeholder="test"
@@ -104,13 +104,15 @@ const pageTitle = computed(() => {
   if (route.name === 'editAffiliate') return t('action.editAffiliate')
 })
 
-// Data before change
-const dataBeforeChange = ref<IAffiliate>({
-  id: 'abc',
-  name: 'Foo Bar',
-  type: 'Hospital',
-  email: 'a@b.com',
-})
+const data = ref<IAffiliate>({ id: '', name: '', type: '', email: '' })
+const dataBeforeChange = JSON.parse(JSON.stringify(data.value)) as IAffiliate
 if (route.name === 'editAffiliate') {
+  // TODO: Remove and get from API
+  data.value = {
+    id: 'abc',
+    name: 'Foo Bar',
+    type: 'Hospital',
+    email: 'a@b.com',
+  }
 }
 </script>

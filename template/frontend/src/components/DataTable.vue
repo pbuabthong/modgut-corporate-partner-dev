@@ -8,6 +8,11 @@
       scrollable
       :class="{ 'p-datatable-sm tw-text-sm': size === 'sm' }"
     >
+      <template #empty>
+        <div class="tw-text-center tw-p-3 tw-text-slate-500">
+          {{ emptyText || t('empty.defaultDatatable') }}
+        </div>
+      </template>
       <Column
         v-for="(header, key) of headers"
         :field="(key as string)"
@@ -54,6 +59,7 @@ const props = defineProps({
   size: { type: String as PropType<'sm' | 'lg'>, default: '' },
   filters: { type: Object as PropType<IFilters> },
   paginator: { type: Boolean, default: true },
+  emptyText: { type: String, default: '' }
 })
 
 // Get title from header config

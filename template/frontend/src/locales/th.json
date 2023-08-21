@@ -37,6 +37,9 @@
   "date": {
     "register": "วันที่ลงทะเบียน"
   },
+  "empty": {
+    "defaultDatatable": "ไม่พบข้อมูล"
+  },
   "action": {
     "addUser": "เพิ่มบัญชีผู้ใช้ใหม่",
     "addAffiliate": "เพิ่มบริษัท/โรงพยาบาล",
