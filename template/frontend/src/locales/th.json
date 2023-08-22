@@ -4,10 +4,10 @@
     "order": "ลำดับ",
     "partner": "พาร์ทเนอร์",
     "partnerName": "ชื่อพาร์ทเนอร์",
-    "affiliate": "บริษัท/โรงพยาบาล",
-    "affiliates": "รายการบริษัท/โรงพยาบาล",
-    "affiliateName": "ชื่อบริษัท/โรงพยาบาล",
-    "affiliateAmount": "จำนวนบริษัท/โรงพยาบาล",
+    "affiliate": "หน่วยงาน",
+    "affiliates": "รายการหน่วยงาน",
+    "affiliateName": "ชื่อหน่วยงาน",
+    "affiliateAmount": "จำนวนหน่วยงาน",
     "customer": "ลูกค้า",
     "customers": "รายการลูกค้า",
     "kit": "ชุดตรวจ",
@@ -45,10 +45,10 @@
   },
   "action": {
     "addUser": "เพิ่มบัญชีผู้ใช้ใหม่",
-    "addAffiliate": "เพิ่มบริษัท/โรงพยาบาล",
+    "addAffiliate": "เพิ่มหน่วยงาน",
     "addCustomer": "เพิ่มลูกค้าใหม่",
     "editProfile": "แก้ไขโปรไฟล์",
-    "editAffiliate": "แก้ไขบริษัท/โรงพยาบาล"
+    "editAffiliate": "แก้ไขหน่วยงาน"
   },
   "common": {
     "removeAll": "นำออกทั้งหมด",
