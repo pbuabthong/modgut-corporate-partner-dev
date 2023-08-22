@@ -30,7 +30,7 @@
             v-model="data.name"
             id="name"
             :label="t('title.affiliateName')"
-            placeholder="test"
+            required
             class="tw-w-full tw-mb-6"
           />
           <InputBox
@@ -39,16 +39,25 @@
             type="dropdown"
             :options="AFFILIATE_OPTIONS"
             :label="t('title.type')"
-            placeholder="test"
+            required
             class="tw-w-full tw-mb-6"
           />
           <InputBox
             v-model="data.email"
             id="email"
             :label="t('title.email')"
-            placeholder="test"
+            :helpText="t('note.affiliateEmailForContact')"
             class="tw-w-full"
           />
+          <div class="tw-mt-6 tw-pt-6 tw-border-t">
+            <Button
+              @click="addAffiliate"
+              :label="t('common.add')"
+              icon="fa-solid fa-plus"
+              :disabled="isIncompleteForm"
+              class="c-btn-pri tw-p-1 tw-w-full"
+            />
+          </div>
         </div>
       </template>
       <template #bottom>
@@ -74,19 +83,14 @@
   </div>
 </template>
 <script lang="ts" setup>
-import { computed, ref } from 'vue'
+import { computed, reactive, ref } from 'vue'
 import Container from '@/components/Container.vue'
 import InlineDisplay from '@/components/InlineDisplay.vue'
 import DataTable from '@/components/DataTable.vue'
 import TitleBox from '@/components/TitleBox.vue'
 
 import type { IAffiliate } from '@/types/data'
-import { AFFILIATE_OPTIONS } from '@/assets/default'
-
-interface IAffiliateTableRow {
-  name: string
-  type: string
-}
+import { AFFILIATE_OPTIONS, AFFILIATE_FORM_INITIATE_STATE } from '@/assets/default'
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
@@ -95,24 +99,50 @@ import { useRouter, useRoute } from 'vue-router'
 const router = useRouter()
 const route = useRoute()
 
-const amount = ref(0)
-const affiliates = ref<IAffiliateTableRow[]>([])
 import headers from './json/headers.json'
+const affiliates = ref<IAffiliate[]>([])
+const amount = computed(() => affiliates.value.length)
 
 const pageTitle = computed(() => {
   if (route.name === 'addAffiliate') return t('action.addAffiliate')
   if (route.name === 'editAffiliate') return t('action.editAffiliate')
 })
 
-const data = ref<IAffiliate>({ id: '', name: '', type: '', email: '' })
-const dataBeforeChange = JSON.parse(JSON.stringify(data.value)) as IAffiliate
+const data = reactive<IAffiliate>({ ...AFFILIATE_FORM_INITIATE_STATE })
+const dataBeforeChange = JSON.parse(JSON.stringify(data)) as IAffiliate
+const EXCEPT_FIELDS = ['id', 'email']
+const isIncompleteForm = computed(() =>
+  Object.entries(data).some(([key, val]) => {
+    if (EXCEPT_FIELDS.includes(key)) return false
+    return AFFILIATE_FORM_INITIATE_STATE[key as keyof IAffiliate] === val
+  })
+)
+
+// Reset data of the form to initial state
+function resetFormData() {
+  data.id = null
+  data.name = ''
+  data.type = ''
+  data.email = ''
+}
+
+// Add new affiliate to the table (unsave)
+function addAffiliate() {
+  const dataInstance = JSON.parse(JSON.stringify(data)) as IAffiliate
+  affiliates.value.push(dataInstance)
+  resetFormData()
+}
+
+if (route.name === 'addAffiliate') {
+  // TODO: Getting list of affiliates from API
+  affiliates.value = [{ id: 1, name: 'Foo Bar', type: 'Hospital', email: '' }]
+}
+
 if (route.name === 'editAffiliate') {
-  // TODO: Remove and get from API
-  data.value = {
-    id: 'abc',
-    name: 'Foo Bar',
-    type: 'Hospital',
-    email: 'a@b.com',
-  }
+  // TODO: Getting current affiliate data from API
+  data.id = 999
+  data.name = 'Foo Bar'
+  data.type = 'Hospital'
+  data.email = 'a@b.com'
 }
 </script>

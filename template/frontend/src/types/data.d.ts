@@ -1,5 +1,5 @@
 export interface IAffiliate {
-  id: string
+  id: number | null
   name: string
   type: string
   email: string

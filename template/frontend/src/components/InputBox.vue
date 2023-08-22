@@ -12,13 +12,19 @@
             size="small"
             class="p-outline-none tw-border-0 tw-w-full tw-p-0 tw-pl-3"
           />
-          <label :for="id" class="tw-leading-6">{{ placeholder }}</label>
+          <label :for="id" class="tw-leading-6">
+            {{ placeholder }}
+            <span v-if="required" class="tw-text-rose-500">*</span>
+          </label>
         </div>
       </div>
     </template>
     <template v-else-if="type === 'floatLabelDropdown'">
       <div class="tw-relative tw-h-12 tw-border tw-rounded-md tw-flex tw-flex-col tw-px-2 tw-py-1">
-        <label class="tw-text-slate-500 tw-text-xs">{{ placeholder }}</label>
+        <label class="tw-text-slate-500 tw-text-xs">
+          {{ placeholder }}
+          <span v-if="required" class="tw-text-rose-500">*</span>
+        </label>
         <Dropdown
           :modelValue="dropdownFormattedData"
           @update:modelValue="handleDropdownValueChange"
@@ -29,7 +35,10 @@
       </div>
     </template>
     <template v-else-if="type === 'dropdown'">
-      <label>{{ label }}</label>
+      <label>
+        {{ label }}
+        <span v-if="required" class="tw-text-rose-500">*</span>
+      </label>
       <Dropdown
         :modelValue="dropdownFormattedData"
         @update:modelValue="handleDropdownValueChange"
@@ -39,9 +48,15 @@
       />
     </template>
     <template v-else>
-      <label :for="id">{{ label }}</label>
+      <label :for="id">
+        {{ label }}
+        <span v-if="required" class="tw-text-rose-500">*</span>
+      </label>
       <InputText :id="id" type="text" v-model="data" class="tw-w-full" :disabled="disabled" />
     </template>
+    <div v-if="helpText" class="tw-text-slate-500 tw-text-xs tw-mt-3 tw-italic">
+      * {{ helpText }}
+    </div>
   </div>
 </template>
 <script lang="ts" setup>
@@ -63,12 +78,14 @@ const props = defineProps({
   id: { type: String, required: true },
   label: { type: String, default: '' },
   placeholder: { type: String, default: undefined },
+  helpText: { type: String, default: undefined },
+  required: { type: Boolean, default: false },
+  disabled: { type: Boolean, default: false },
   // TYPE: floatLabelDropdown
   options: {
     type: Array as PropType<{ label: string; value: string }[] | undefined>,
     default: DEFAULT_LIMIT_OPTIONS,
   },
-  disabled: { type: Boolean, default: false },
 })
 const emit = defineEmits(['update:modelValue', 'onPressEnter'])
 

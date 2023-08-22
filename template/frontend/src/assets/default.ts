@@ -1,3 +1,5 @@
+import { IAffiliate } from '@/types/data'
+
 export const DEFAULT_LIMIT_SELECTED = 50
 export const DEFAULT_LIMIT_OPTIONS = [
   { label: '50', value: 50 },
@@ -13,3 +15,4 @@ export const AFFILIATE_OPTIONS = [
   { label: 'Wellness', value: 'Wellness' },
   { label: 'Others', value: 'Others' },
 ]
+export const AFFILIATE_FORM_INITIATE_STATE: IAffiliate = { id: null, name: '', type: '', email: '' }
