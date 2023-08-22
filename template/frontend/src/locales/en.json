@@ -14,6 +14,7 @@
     "kit": "Test Kit",
     "kits": "Test Kits",
     "kitRegisteredAmount": "Amount of Registered Kits",
+    "users": "User Accounts",
     "profile": "Profile",
     "myProfile": "My Profile",
     "namePrefix": "Name Prefix",
@@ -48,6 +49,7 @@
     "addUser": "Add new user",
     "addAffiliate": "Add new affiliate",
     "addCustomer": "Add new customer",
+    "editUser": "Edit user",
     "editProfile": "Edit profile",
     "editAffiliate": "Edit affiliate"
   },

@@ -3,6 +3,7 @@
     <Container :title="t('title.users')" icon="fa-solid fa-building">
       <template #headerRight>
         <Button
+          @click="router.push({ name: 'addUser' })"
           :label="t('action.addUser')"
           icon="fa-solid fa-user-plus"
           buttonType="rightSlash"

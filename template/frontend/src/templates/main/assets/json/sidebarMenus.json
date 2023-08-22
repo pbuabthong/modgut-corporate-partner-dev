@@ -10,6 +10,10 @@
           {
             "title": "title.affiliates",
             "routeName": "affiliates"
+          },
+          {
+            "title": "title.users",
+            "routeName": "users"
           }
         ]
       },

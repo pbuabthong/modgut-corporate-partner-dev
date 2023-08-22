@@ -1,0 +1,49 @@
+{
+  "addTable": {
+    "fullname": {
+      "titleKey": "title.fullname",
+      "sortable": false,
+      "scale": 2
+    },
+    "email": {
+      "titleKey": "title.email",
+      "sortable": false,
+      "scale": 1.5
+    },
+    "tel": {
+      "titleKey": "title.tel",
+      "sortable": false,
+      "scale": 1.5
+    },
+    "affiliate": {
+      "titleKey": "title.affiliate",
+      "sortable": false,
+      "scale": 2
+    },
+    "role": {
+      "titleKey": "title.role",
+      "sortable": false,
+      "scale": 1
+    }
+  },
+  "editDisplay": {
+    "id": {
+      "titleKey": "id.user"
+    },
+    "fullname": {
+      "titleKey": "title.fullname"
+    },
+    "email": {
+      "titleKey": "title.email"
+    },
+    "tel": {
+      "titleKey": "title.tel"
+    },
+    "affiliate": {
+      "titleKey": "title.affiliate"
+    },
+    "role": {
+      "titleKey": "title.role"
+    }
+  }
+}

@@ -15,4 +15,22 @@ export const AFFILIATE_OPTIONS = [
   { label: 'Wellness', value: 'Wellness' },
   { label: 'Others', value: 'Others' },
 ]
-export const AFFILIATE_FORM_INITIATE_STATE: IAffiliate = { id: null, name: '', location: '', type: '', email: '' }
+export const AFFILIATE_FORM_INITIATE_STATE: IAffiliate = {
+  id: null,
+  name: '',
+  location: '',
+  type: '',
+  email: '',
+}
+
+export const USER_FORM_INITIATE_STATE = {
+  id: null,
+  firstname: '',
+  middlename: '',
+  lastname: '',
+  fullname: '',
+  email: '',
+  tel: '',
+  affiliate: null,
+  role: '',
+}
