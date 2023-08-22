@@ -23,6 +23,9 @@
     "name": {
       "titleKey": "title.affiliateName"
     },
+    "location": {
+      "titleKey": "title.affiliateLocation"
+    },
     "type": {
       "titleKey": "title.type"
     },

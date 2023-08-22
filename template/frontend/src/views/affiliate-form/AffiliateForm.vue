@@ -43,13 +43,19 @@
             class="tw-w-full tw-mb-6"
           />
           <InputBox
+            v-model="data.location"
+            id="location"
+            :label="t('title.affiliateLocation')"
+            class="tw-w-full tw-mb-6"
+          />
+          <InputBox
             v-model="data.email"
             id="email"
             :label="t('title.email')"
             :helpText="t('note.affiliateEmailForContact')"
             class="tw-w-full"
           />
-          <div class="tw-mt-6 tw-pt-6 tw-border-t">
+          <div v-if="route.name === 'addAffiliate'" class="tw-mt-6 tw-pt-6 tw-border-t">
             <Button
               @click="addAffiliate"
               :label="t('common.add')"
@@ -109,8 +115,8 @@ const pageTitle = computed(() => {
 })
 
 const data = reactive<IAffiliate>({ ...AFFILIATE_FORM_INITIATE_STATE })
-const dataBeforeChange = JSON.parse(JSON.stringify(data)) as IAffiliate
-const EXCEPT_FIELDS = ['id', 'email']
+const dataBeforeChange = ref<IAffiliate>()
+const EXCEPT_FIELDS = ['id', 'location', 'email']
 const isIncompleteForm = computed(() =>
   Object.entries(data).some(([key, val]) => {
     if (EXCEPT_FIELDS.includes(key)) return false
@@ -120,10 +126,9 @@ const isIncompleteForm = computed(() =>
 
 // Reset data of the form to initial state
 function resetFormData() {
-  data.id = null
-  data.name = ''
-  data.type = ''
-  data.email = ''
+  Object.entries(AFFILIATE_FORM_INITIATE_STATE).forEach(([key, val]) => {
+    data[key as keyof IAffiliate] = val as never
+  })
 }
 
 // Add new affiliate to the table (unsave)
@@ -135,14 +140,18 @@ function addAffiliate() {
 
 if (route.name === 'addAffiliate') {
   // TODO: Getting list of affiliates from API
-  affiliates.value = [{ id: 1, name: 'Foo Bar', type: 'Hospital', email: '' }]
+  affiliates.value = [
+    { id: 1, name: 'Foo Bar', location: 'John Smith', type: 'Hospital', email: '' },
+  ]
 }
 
 if (route.name === 'editAffiliate') {
   // TODO: Getting current affiliate data from API
   data.id = 999
   data.name = 'Foo Bar'
+  data.location = 'John Smith'
   data.type = 'Hospital'
   data.email = 'a@b.com'
+  dataBeforeChange.value = JSON.parse(JSON.stringify(data))
 }
 </script>

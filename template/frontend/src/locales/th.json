@@ -8,6 +8,7 @@
     "affiliates": "รายการหน่วยงาน",
     "affiliateName": "ชื่อหน่วยงาน",
     "affiliateAmount": "จำนวนหน่วยงาน",
+    "affiliateLocation": "สถานที่ตั้ง",
     "customer": "ลูกค้า",
     "customers": "รายการลูกค้า",
     "kit": "ชุดตรวจ",
