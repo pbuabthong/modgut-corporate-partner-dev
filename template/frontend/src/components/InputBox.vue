@@ -74,9 +74,9 @@ const TYPES = {
 const props = defineProps({
   modelValue: { required: true, default: undefined },
   default: { default: undefined },
-  type: { type: String, default: '' },
+  type: { type: String, default: 'default' },
   id: { type: String, required: true },
-  label: { type: String, default: '' },
+  label: { type: String, default: undefined },
   placeholder: { type: String, default: undefined },
   helpText: { type: String, default: undefined },
   required: { type: Boolean, default: false },

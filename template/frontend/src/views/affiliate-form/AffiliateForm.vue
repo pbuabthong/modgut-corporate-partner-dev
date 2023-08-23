@@ -27,33 +27,14 @@
       <template #right>
         <div class="tw-w-2/3 tw-mx-auto">
           <InputBox
-            v-model="data.name"
-            id="name"
-            :label="t('title.affiliateName')"
-            required
+            v-for="(field, key) in form"
+            v-model="data[field.dataKey]"
+            :id="key"
+            :label="t(field.label)"
+            :type="field.type"
+            :options="field.options"
+            :required="field.required"
             class="tw-w-full tw-mb-6"
-          />
-          <InputBox
-            v-model="data.type"
-            id="type"
-            type="dropdown"
-            :options="AFFILIATE_OPTIONS"
-            :label="t('title.type')"
-            required
-            class="tw-w-full tw-mb-6"
-          />
-          <InputBox
-            v-model="data.location"
-            id="location"
-            :label="t('title.affiliateLocation')"
-            class="tw-w-full tw-mb-6"
-          />
-          <InputBox
-            v-model="data.email"
-            id="email"
-            :label="t('title.email')"
-            :helpText="t('note.affiliateEmailForContact')"
-            class="tw-w-full"
           />
           <div v-if="route.name === 'addAffiliate'" class="tw-mt-6 tw-pt-6 tw-border-t">
             <Button
@@ -96,7 +77,7 @@ import DataTable from '@/components/DataTable.vue'
 import TitleBox from '@/components/TitleBox.vue'
 
 import type { IAffiliate } from '@/types/data'
-import { AFFILIATE_OPTIONS, AFFILIATE_FORM_INITIATE_STATE } from '@/assets/default'
+import { AFFILIATE_FORM_INITIATE_STATE } from '@/assets/default'
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
@@ -105,7 +86,7 @@ import { useRouter, useRoute } from 'vue-router'
 const router = useRouter()
 const route = useRoute()
 
-import headers from './json/headers.json'
+import headers from './configs/headers.json'
 const affiliates = ref<IAffiliate[]>([])
 const amount = computed(() => affiliates.value.length)
 
@@ -154,4 +135,9 @@ if (route.name === 'editAffiliate') {
   data.email = 'a@b.com'
   dataBeforeChange.value = JSON.parse(JSON.stringify(data))
 }
+
+// Form config
+import { IAffiliateForm } from '@/types/form'
+import formConfig from './configs/formConfig'
+const form = reactive<IAffiliateForm>(formConfig)
 </script>

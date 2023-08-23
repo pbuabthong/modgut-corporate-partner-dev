@@ -29,9 +29,9 @@
           <div class="tw-grid tw-grid-cols-6 tw-gap-3">
             <InputBox
               v-for="(field, key) in form"
-              v-model="field.data"
+              v-model="data[field.dataKey]"
               :id="key"
-              :label="field.label"
+              :label="t(field.label)"
               :required="field.required"
               :class="field.span"
               class="tw-w-full"
@@ -87,7 +87,7 @@ import { useRouter, useRoute } from 'vue-router'
 const router = useRouter()
 const route = useRoute()
 
-import headers from './json/headers.json'
+import headers from './configs/headers.json'
 const users = ref<IUser[]>([])
 const amount = computed(() => users.value.length)
 
@@ -107,52 +107,6 @@ const isIncompleteForm = computed(() =>
     return USER_FORM_INITIATE_STATE[key as keyof IUser] === val
   })
 )
-
-// Form config
-const form = reactive({
-  firstname: {
-    data: data.firstname,
-    label: t('title.firstname'),
-    required: true,
-    span: 'tw-col-span-2'
-  },
-  middlename: {
-    data: data.middlename,
-    label: t('title.middlename'),
-    required: false,
-    span: 'tw-col-span-2'
-  },
-  lastname: {
-    data: data.lastname,
-    label: t('title.lastname'),
-    required: true,
-    span: 'tw-col-span-2'
-  },
-  email: {
-    data: data.email,
-    label: t('title.email'),
-    required: true,
-    span: 'tw-col-span-3'
-  },
-  tel: {
-    data: data.tel,
-    label: t('title.tel'),
-    required: true,
-    span: 'tw-col-span-3'
-  },
-  affiliate: {
-    data: data.affiliate,
-    label: t('title.affiliate'),
-    required: true,
-    span: 'tw-col-span-6'
-  },
-  role: {
-    data: data.role,
-    label: t('title.role'),
-    required: true,
-    span: 'tw-col-span-6'
-  },
-})
 
 // Reset data of the form to initial state
 function resetFormData() {
@@ -203,4 +157,9 @@ if (route.name === 'editUser') {
     role: data.role,
   }
 }
+
+// Form config
+import { IUserForm } from '@/types/form'
+import formConfig from './configs/formConfig'
+const form = reactive<IUserForm>(formConfig)
 </script>

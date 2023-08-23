@@ -38,7 +38,7 @@ const { t } = useI18n()
 import { useRouter } from 'vue-router'
 const router = useRouter()
 
-import headers from './json/headers.json'
+import headers from './configs/headers.json'
 import Container from '@/components/Container.vue'
 const users = ref([])
 
