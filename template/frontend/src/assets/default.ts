@@ -1,14 +1,15 @@
+import { IDropdownOption } from '@/types'
 import { IAffiliate } from '@/types/data'
 
 export const DEFAULT_LIMIT_SELECTED = 50
-export const DEFAULT_LIMIT_OPTIONS = [
+export const DEFAULT_LIMIT_OPTIONS: IDropdownOption[] = [
   { label: '50', value: 50 },
   { label: '100', value: 100 },
   { label: '150', value: 150 },
   { label: 'ALL', value: -1 },
 ]
 
-export const AFFILIATE_OPTIONS = [
+export const AFFILIATE_OPTIONS: IDropdownOption[] = [
   { label: 'Hospital', value: 'Hospital' },
   { label: 'Clinic', value: 'Clinic' },
   { label: 'Pharmacy', value: 'Pharmacy' },
@@ -34,3 +35,11 @@ export const USER_FORM_INITIATE_STATE = {
   affiliate: null,
   role: '',
 }
+
+export const USER_ROLE_OPTIONS: IDropdownOption[] = [
+  { label: 'Super Super Admin', value: 'Super Super Admin' },
+  { label: 'Super Admin', value: 'Super Admin' },
+  { label: 'Admin', value: 'Admin' },
+  { label: 'Doctor', value: 'Doctor' },
+  { label: 'Nurse', value: 'Nurse' },
+]

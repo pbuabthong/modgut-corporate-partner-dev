@@ -32,6 +32,9 @@
               v-model="data[field.dataKey]"
               :id="key"
               :label="t(field.label)"
+              :type="field.type"
+              :options="field.options"
+              :showFilter="field.showFilter"
               :required="field.required"
               :class="field.span"
               class="tw-w-full"
@@ -160,6 +163,6 @@ if (route.name === 'editUser') {
 
 // Form config
 import { IUserForm } from '@/types/form'
-import formConfig from './configs/formConfig'
-const form = reactive<IUserForm>(formConfig)
+import { config } from './configs/formConfig'
+const form = reactive<IUserForm>(config)
 </script>

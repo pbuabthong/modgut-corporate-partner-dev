@@ -44,6 +44,7 @@
         @update:modelValue="handleDropdownValueChange"
         :options="options"
         optionLabel="label"
+        :filter="showFilter"
         class="tw-w-full"
       />
     </template>
@@ -64,6 +65,7 @@ import { PropType, computed, onMounted, ref, watch } from 'vue'
 import InputText from 'primevue/inputtext'
 import Dropdown from 'primevue/dropdown'
 
+import { IDropdownOption, InputBoxType } from '@/types'
 import { DEFAULT_LIMIT_OPTIONS } from '@/assets/default'
 
 const TYPES = {
@@ -74,16 +76,17 @@ const TYPES = {
 const props = defineProps({
   modelValue: { required: true, default: undefined },
   default: { default: undefined },
-  type: { type: String, default: 'default' },
+  type: { type: String as PropType<InputBoxType>, default: 'default' },
   id: { type: String, required: true },
   label: { type: String, default: undefined },
   placeholder: { type: String, default: undefined },
   helpText: { type: String, default: undefined },
   required: { type: Boolean, default: false },
   disabled: { type: Boolean, default: false },
-  // TYPE: floatLabelDropdown
+  // Dropdown options
+  showFilter: { type: Boolean, default: false },
   options: {
-    type: Array as PropType<{ label: string; value: string }[] | undefined>,
+    type: Array as PropType<IDropdownOption[] | undefined>,
     default: DEFAULT_LIMIT_OPTIONS,
   },
 })
@@ -109,7 +112,7 @@ const dropdownFormattedData = computed(() => {
 })
 
 // Handle Dropdown change, update data
-function handleDropdownValueChange(modelValue: { label: string; value: any }) {
+function handleDropdownValueChange(modelValue: IDropdownOption) {
   data.value = modelValue.value
 }
 

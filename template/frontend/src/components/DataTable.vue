@@ -3,6 +3,7 @@
     <DataTable
       ref="datatable"
       :value="filteredData"
+      :frozenValue="frozenData"
       :rows="10"
       :paginator="paginator"
       scrollable
@@ -54,7 +55,8 @@ const { t } = useI18n()
 const props = defineProps({
   // {a:1, b:2, c:z, ...}
   data: { type: Array as PropType<{ [key: string]: any }[]>, required: true },
-  // {a: 'A', b: 'B', c: 'C', ...}
+  frozenData: { type: Array as PropType<{ [key: string]: any }[]> },
+  // {a: {}, b: {}, c: {}, ...}
   headers: { type: Object as PropType<IHeaders>, required: true },
   size: { type: String as PropType<'sm' | 'lg'>, default: '' },
   filters: { type: Object as PropType<IFilters> },

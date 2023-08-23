@@ -8,10 +8,21 @@
           </InlineDisplay>
           <DataTable
             :data="affiliates"
+            :frozenData="newAffiliates"
             :headers="headers.addTable"
             size="sm"
             :paginator="false"
-          ></DataTable>
+          >
+            <template #action="slotProps">
+              <button
+                v-if="slotProps.datatable.frozenRow"
+                @click="removeNewAffiliate(slotProps.datatable.data.id)"
+                class="c-btn-rose tw-w-8 tw-h-8 tw-rounded-lg tw-shadow"
+              >
+                <i class="fa-regular fa-trash-alt"></i>
+              </button>
+            </template>
+          </DataTable>
         </template>
         <template v-else-if="route.name === 'editAffiliate'">
           <TitleBox :title="t('title.dataBeforeChange')" class="tw-mb-6" />
@@ -86,15 +97,18 @@ import { useRouter, useRoute } from 'vue-router'
 const router = useRouter()
 const route = useRoute()
 
-import headers from './configs/headers.json'
-const affiliates = ref<IAffiliate[]>([])
-const amount = computed(() => affiliates.value.length)
-
 const pageTitle = computed(() => {
   if (route.name === 'addAffiliate') return t('action.addAffiliate')
   if (route.name === 'editAffiliate') return t('action.editAffiliate')
 })
 
+// Data of the table
+import headers from './configs/headers.json'
+const affiliates = ref<IAffiliate[]>([])
+const newAffiliates = ref<IAffiliate[]>([])
+const amount = computed(() => affiliates.value.length)
+
+// Data of the form
 const data = reactive<IAffiliate>({ ...AFFILIATE_FORM_INITIATE_STATE })
 const dataBeforeChange = ref<IAffiliate>()
 const EXCEPT_FIELDS = ['id', 'location', 'email']
@@ -114,9 +128,17 @@ function resetFormData() {
 
 // Add new affiliate to the table (unsave)
 function addAffiliate() {
+  // Generate temporary id
+  data.id = -(newAffiliates.value.length + 1)
   const dataInstance = JSON.parse(JSON.stringify(data)) as IAffiliate
-  affiliates.value.push(dataInstance)
+  newAffiliates.value.push(dataInstance)
   resetFormData()
+}
+
+// Remove new affiliate from the table (unsave)
+function removeNewAffiliate(id: number) {
+  console.log(id)
+  newAffiliates.value = newAffiliates.value.filter((affiliate) => affiliate.id !== id)
 }
 
 if (route.name === 'addAffiliate') {
@@ -138,6 +160,6 @@ if (route.name === 'editAffiliate') {
 
 // Form config
 import { IAffiliateForm } from '@/types/form'
-import formConfig from './configs/formConfig'
-const form = reactive<IAffiliateForm>(formConfig)
+import { config } from './configs/formConfig'
+const form = reactive<IAffiliateForm>(config)
 </script>

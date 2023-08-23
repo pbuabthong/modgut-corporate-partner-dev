@@ -1,5 +1,18 @@
+import { USER_ROLE_OPTIONS } from '@/assets/default'
+
+import { IDropdownOption } from '@/types'
+import { IAffiliate } from '@/types/data'
 import { IUserForm } from '@/types/form'
-export default {
+
+// List of affiliates
+export const AFFILIATE_OPTIONS: IDropdownOption[] = []
+export function setAffiliates(inputList: IAffiliate[]) {
+  const options = inputList.map((item) => ({ label: item.name, value: item.id }))
+  AFFILIATE_OPTIONS.splice(0, AFFILIATE_OPTIONS.length, ...options)
+}
+
+// Config
+export const config = {
   firstname: {
     dataKey: 'firstname',
     label: 'title.firstname',
@@ -21,24 +34,29 @@ export default {
   email: {
     dataKey: 'email',
     label: 'title.email',
-    required: true,
+    required: false,
     span: 'tw-col-span-3',
   },
   tel: {
     dataKey: 'tel',
     label: 'title.tel',
-    required: true,
+    required: false,
     span: 'tw-col-span-3',
   },
   affiliate: {
     dataKey: 'affiliate',
     label: 'title.affiliate',
+    type: 'dropdown',
+    options: AFFILIATE_OPTIONS,
+    showFilter: true,
     required: true,
     span: 'tw-col-span-6',
   },
   role: {
     dataKey: 'role',
     label: 'title.role',
+    type: 'dropdown',
+    options: USER_ROLE_OPTIONS,
     required: true,
     span: 'tw-col-span-6',
   },
