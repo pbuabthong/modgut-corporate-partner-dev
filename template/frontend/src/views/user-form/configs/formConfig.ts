@@ -56,6 +56,7 @@ export const config = {
     dataKey: 'role',
     label: 'title.role',
     type: 'dropdown',
+    // TODO: Display both system role and display role
     options: USER_ROLE_OPTIONS,
     required: true,
     span: 'tw-col-span-6',

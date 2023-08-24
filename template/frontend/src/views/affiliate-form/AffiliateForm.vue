@@ -5,6 +5,7 @@
         <template v-if="route.name === 'addAffiliate'">
           <InlineDisplay :title="t('title.affiliateAmount')" size="lg" class="tw-mb-6">
             {{ amount }}
+            <span v-if="additional" class="tw-text-slate-500 tw-ml-1">(+{{ additional }})</span>
           </InlineDisplay>
           <DataTable
             :data="affiliates"
@@ -107,6 +108,7 @@ import headers from './configs/headers.json'
 const affiliates = ref<IAffiliate[]>([])
 const newAffiliates = ref<IAffiliate[]>([])
 const amount = computed(() => affiliates.value.length)
+const additional = computed(() => newAffiliates.value.length)
 
 // Data of the form
 const data = reactive<IAffiliate>({ ...AFFILIATE_FORM_INITIATE_STATE })

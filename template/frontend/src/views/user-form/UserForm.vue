@@ -5,13 +5,13 @@
         <template v-if="route.name === 'addUser'">
           <InlineDisplay :title="t('title.affiliateAmount')" size="lg" class="tw-mb-6">
             {{ amount }}
+            <span v-if="additional" class="tw-text-slate-500 tw-ml-1">(+{{ additional }})</span>
           </InlineDisplay>
-          <DataTable
-            :data="users"
-            :headers="headers.addTable"
-            size="sm"
-            :paginator="false"
-          ></DataTable>
+          <DataTable :data="users" :headers="headers.addTable" size="sm" :paginator="false">
+            <template #fullname="slotProps">
+              {{ getFullname(slotProps.datatable.data) }}
+            </template>
+          </DataTable>
         </template>
         <template v-else-if="route.name === 'editUser'">
           <TitleBox :title="t('title.dataBeforeChange')" class="tw-mb-6" />
@@ -90,18 +90,26 @@ import { useRouter, useRoute } from 'vue-router'
 const router = useRouter()
 const route = useRoute()
 
-import headers from './configs/headers.json'
-const users = ref<IUser[]>([])
-const amount = computed(() => users.value.length)
-
 const pageTitle = computed(() => {
   if (route.name === 'addUser') return t('action.addUser')
   if (route.name === 'editUser') return t('action.editUser')
 })
 
+// Data of the table
+import headers from './configs/headers.json'
+const users = ref<IUser[]>([])
+const newUsers = ref<IUser[]>([])
+const amount = computed(() => users.value.length)
+const additional = computed(() => newUsers.value.length)
+
+// Get fullname of the user
+function getFullname(user: IUser) {
+  return `${user.firstname} ${user.middlename} ${user.lastname}`
+}
+
+// Data of the form
 const data = reactive<IUser>({ ...USER_FORM_INITIATE_STATE })
 const dataBeforeChange = ref<IUserDisplay>()
-const dataFullname = computed(() => `${data.firstname} ${data.middlename} ${data.lastname}`)
 // TODO: Computed dataBeforeChange to format names to fullname
 const EXCEPT_FIELDS = ['id', 'middlename', 'email', 'tel']
 const isIncompleteForm = computed(() =>
@@ -120,8 +128,10 @@ function resetFormData() {
 
 // Add new affiliate to the table (unsave)
 function addUser() {
+  // Generate temporary id
+  data.id = -(newUsers.value.length + 1)
   const dataInstance = JSON.parse(JSON.stringify(data)) as IUser
-  users.value.push(dataInstance)
+  newUsers.value.push(dataInstance)
   resetFormData()
 }
 
@@ -151,14 +161,7 @@ if (route.name === 'editUser') {
   data.tel = '1234567890'
   data.affiliate = null
   data.role = 'admin'
-  dataBeforeChange.value = {
-    id: data.id,
-    fullname: dataFullname.value,
-    email: data.email,
-    tel: data.tel,
-    affiliate: data.affiliate,
-    role: data.role,
-  }
+  dataBeforeChange.value = JSON.parse(JSON.stringify(data))
 }
 
 // Form config
