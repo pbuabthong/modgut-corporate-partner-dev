@@ -38,7 +38,10 @@
             :title="t(headers.editDisplay[key].titleKey)"
             class="tw-my-6"
           >
-            {{ data }}
+            <template v-if="key === 'affiliate'">
+              {{ affiliates.find((a) => a.id === data)?.name }}
+            </template>
+            <template v-else>{{ data }}</template>
           </InlineDisplay>
         </template>
       </template>
@@ -180,9 +183,16 @@ if (route.name === 'editUser') {
   data.middlename = 'Baz'
   data.email = 'a@bc.com'
   data.tel = '1234567890'
-  data.affiliate = null
-  data.role = 'admin'
-  dataBeforeChange.value = JSON.parse(JSON.stringify(data))
+  data.affiliate = 0
+  data.role = 'Admin'
+  // Replace with fullname
+  const duplicated = JSON.parse(JSON.stringify(data))
+  delete duplicated.firstname
+  delete duplicated.lastname
+  delete duplicated.middlename
+  const duplicatedEntries: [string, any][] = Object.entries(duplicated)
+  duplicatedEntries.splice(1, 0, ['fullname', getFullname(data)])
+  dataBeforeChange.value = Object.fromEntries(duplicatedEntries) as IUserDisplay
 }
 
 // Form config
