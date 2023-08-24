@@ -2,17 +2,17 @@
   <div>
     <Container :title="pageTitle" icon="fa-solid fa-user" type="2Columns">
       <template #left>
-        <template v-if="route.name === 'addUser'">
+        <template v-if="route.name === 'addAccount'">
           <InlineDisplay :title="t('title.partner')" size="lg" class="tw-mb-6">
             {{ partner }}
           </InlineDisplay>
-          <InlineDisplay :title="t('title.userAmount')" size="lg" class="tw-mb-6">
+          <InlineDisplay :title="t('title.accountAmount')" size="lg" class="tw-mb-6">
             {{ amount }}
             <span v-if="additional" class="tw-text-slate-500 tw-ml-1">(+{{ additional }})</span>
           </InlineDisplay>
           <DataTable
-            :data="users"
-            :frozenData="newUsers"
+            :data="accounts"
+            :frozenData="newAccounts"
             :headers="headers.addTable"
             size="sm"
             :paginator="false"
@@ -23,7 +23,7 @@
             <template #action="slotProps">
               <button
                 v-if="slotProps.datatable.frozenRow"
-                @click="removeNewUser(slotProps.datatable.data.id)"
+                @click="removeNewAccount(slotProps.datatable.data.id)"
                 class="c-btn-rose tw-w-8 tw-h-8 tw-rounded-lg tw-shadow"
               >
                 <i class="fa-regular fa-trash-alt"></i>
@@ -31,7 +31,7 @@
             </template>
           </DataTable>
         </template>
-        <template v-else-if="route.name === 'editUser'">
+        <template v-else-if="route.name === 'editAccount'">
           <TitleBox :title="t('title.dataBeforeChange')" class="tw-mb-6" />
           <InlineDisplay
             v-for="(data, key) in dataBeforeChange"
@@ -61,9 +61,9 @@
               class="tw-w-full"
             />
           </div>
-          <div v-if="route.name === 'addUser'" class="tw-mt-6 tw-pt-6 tw-border-t">
+          <div v-if="route.name === 'addAccount'" class="tw-mt-6 tw-pt-6 tw-border-t">
             <Button
-              @click="addUser"
+              @click="addAccount"
               :label="t('common.add')"
               icon="fa-solid fa-plus"
               :disabled="isIncompleteForm"
@@ -75,7 +75,7 @@
       <template #bottom>
         <div class="tw-flex tw-items-center tw-justify-end tw-gap-3 tw-mt-12">
           <Button
-            @click="router.push({ name: 'users' })"
+            @click="router.push({ name: 'accounts' })"
             :label="t('common.cancel')"
             icon="fa-solid fa-xmark"
             buttonType="rightSlash"
@@ -101,7 +101,7 @@ import InlineDisplay from '@/components/InlineDisplay.vue'
 import DataTable from '@/components/DataTable.vue'
 import TitleBox from '@/components/TitleBox.vue'
 
-import { IAffiliateIdentifier, IUser, IUserDisplay } from '@/types/data'
+import { IAffiliateIdentifier, IAccount, IAccountDisplay } from '@/types/data'
 import { USER_FORM_INITIATE_STATE } from '@/assets/default'
 
 import { useI18n } from 'vue-i18n'
@@ -112,30 +112,30 @@ const router = useRouter()
 const route = useRoute()
 
 const pageTitle = computed(() => {
-  if (route.name === 'addUser') return t('action.addUser')
-  if (route.name === 'editUser') return t('action.editUser')
+  if (route.name === 'addAccount') return t('action.addAccount')
+  if (route.name === 'editAccount') return t('action.editAccount')
 })
 
 // Data of the table
 import headers from './configs/headers.json'
-const users = ref<IUser[]>([])
-const newUsers = ref<IUser[]>([])
-const amount = computed(() => users.value.length)
-const additional = computed(() => newUsers.value.length)
+const accounts = ref<IAccount[]>([])
+const newAccounts = ref<IAccount[]>([])
+const amount = computed(() => accounts.value.length)
+const additional = computed(() => newAccounts.value.length)
 const partner = ref<string>('Foo Bar') // TODO: Getting main affiliate
-// Get fullname of the user
-function getFullname(user: IUser) {
-  return `${user.firstname} ${user.middlename} ${user.lastname}`
+// Get fullname of the account
+function getFullname(account: IAccount) {
+  return `${account.firstname} ${account.middlename} ${account.lastname}`
 }
-// Remove new user from the table (unsave)
-function removeNewUser(id: number) {
-  const index = newUsers.value.findIndex((user) => user.id === id)
-  newUsers.value.splice(index, 1)
+// Remove new account from the table (unsave)
+function removeNewAccount(id: number) {
+  const index = newAccounts.value.findIndex((account) => account.id === id)
+  newAccounts.value.splice(index, 1)
 }
 // On adding page
-if (route.name === 'addUser') {
-  // TODO: Getting list of users from API
-  users.value = [
+if (route.name === 'addAccount') {
+  // TODO: Getting list of accounts from API
+  accounts.value = [
     {
       id: 1,
       firstname: 'Foo',
@@ -150,32 +150,32 @@ if (route.name === 'addUser') {
 }
 
 // Data of the form
-const data = reactive<IUser>({ ...USER_FORM_INITIATE_STATE })
-const dataBeforeChange = ref<IUserDisplay>()
+const data = reactive<IAccount>({ ...USER_FORM_INITIATE_STATE })
+const dataBeforeChange = ref<IAccountDisplay>()
 // TODO: Computed dataBeforeChange to format names to fullname
 const EXCEPT_FIELDS = ['id', 'middlename', 'email', 'tel']
 const isIncompleteForm = computed(() =>
   Object.entries(data).some(([key, val]) => {
     if (EXCEPT_FIELDS.includes(key)) return false
-    return USER_FORM_INITIATE_STATE[key as keyof IUser] === val
+    return USER_FORM_INITIATE_STATE[key as keyof IAccount] === val
   })
 )
 // Reset data of the form to initial state
 function resetFormData() {
   Object.entries(USER_FORM_INITIATE_STATE).forEach(([key, val]) => {
-    data[key as keyof IUser] = val as never
+    data[key as keyof IAccount] = val as never
   })
 }
 // Add new affiliate to the table (unsave)
-function addUser() {
+function addAccount() {
   // Generate temporary id
-  data.id = -(newUsers.value.length + 1)
-  const dataInstance = JSON.parse(JSON.stringify(data)) as IUser
-  newUsers.value.push(dataInstance)
+  data.id = -(newAccounts.value.length + 1)
+  const dataInstance = JSON.parse(JSON.stringify(data)) as IAccount
+  newAccounts.value.push(dataInstance)
   resetFormData()
 }
 // On editing page
-if (route.name === 'editUser') {
+if (route.name === 'editAccount') {
   // TODO: Getting current affiliate data from API
   data.id = 1
   data.firstname = 'Foo'
@@ -192,13 +192,13 @@ if (route.name === 'editUser') {
   delete duplicated.middlename
   const duplicatedEntries: [string, any][] = Object.entries(duplicated)
   duplicatedEntries.splice(1, 0, ['fullname', getFullname(data)])
-  dataBeforeChange.value = Object.fromEntries(duplicatedEntries) as IUserDisplay
+  dataBeforeChange.value = Object.fromEntries(duplicatedEntries) as IAccountDisplay
 }
 
 // Form config
-import { IUserForm } from '@/types/form'
+import { IAccountForm } from '@/types/form'
 import { config, setAffiliates } from './configs/formConfig'
-const form = reactive<IUserForm>(config)
+const form = reactive<IAccountForm>(config)
 // Getting list of affiliates
 const affiliates = ref<IAffiliateIdentifier[]>([
   { id: 0, name: 'Matthew Morris' },

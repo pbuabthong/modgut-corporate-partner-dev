@@ -12,8 +12,8 @@
             "routeName": "affiliates"
           },
           {
-            "title": "title.users",
-            "routeName": "users"
+            "title": "title.accounts",
+            "routeName": "accounts"
           }
         ]
       },

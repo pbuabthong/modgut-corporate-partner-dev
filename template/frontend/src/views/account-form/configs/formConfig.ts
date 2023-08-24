@@ -1,8 +1,8 @@
-import { USER_ROLE_OPTIONS } from '@/assets/default'
+import { ACCOUNT_ROLE_OPTIONS } from '@/assets/default'
 
 import { IDropdownOption } from '@/types'
 import { IAffiliateIdentifier } from '@/types/data'
-import { IUserForm } from '@/types/form'
+import { IAccountForm } from '@/types/form'
 
 // List of affiliates
 export const AFFILIATE_OPTIONS: IDropdownOption[] = []
@@ -57,8 +57,8 @@ export const config = {
     label: 'title.role',
     type: 'dropdown',
     // TODO: Display both system role and display role
-    options: USER_ROLE_OPTIONS,
+    options: ACCOUNT_ROLE_OPTIONS,
     required: true,
     span: 'tw-col-span-6',
   },
-} as IUserForm
+} as IAccountForm

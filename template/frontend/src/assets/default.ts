@@ -35,7 +35,7 @@ export const USER_FORM_INITIATE_STATE = {
   role: '',
 }
 
-export const USER_ROLE_OPTIONS: IDropdownOption[] = [
+export const ACCOUNT_ROLE_OPTIONS: IDropdownOption[] = [
   { label: 'Super Super Admin', value: 'Super Super Admin' },
   { label: 'Super Admin', value: 'Super Admin' },
   { label: 'Admin', value: 'Admin' },

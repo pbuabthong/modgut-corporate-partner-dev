@@ -11,7 +11,7 @@ export interface IAffiliateIdentifier {
   name: string
 }
 
-export interface IUser {
+export interface IAccount {
   id: number | null
   firstname: string
   middlename: string
@@ -22,7 +22,7 @@ export interface IUser {
   role: string
 }
 
-export interface IUserDisplay {
+export interface IAccountDisplay {
   id: number | null
   fullname: string
   email: string

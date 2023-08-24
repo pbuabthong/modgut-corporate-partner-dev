@@ -28,7 +28,7 @@
   },
   "editDisplay": {
     "id": {
-      "titleKey": "id.user"
+      "titleKey": "id.account"
     },
     "fullname": {
       "titleKey": "title.fullname"

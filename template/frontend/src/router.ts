@@ -41,24 +41,24 @@ const router = createRouter({
           component: () => import('./views/kits/Kits.vue'),
           meta: { title: 'Kits' },
         },
-        // User Routes
+        // Account Routes
         {
-          path: '/users',
-          name: 'users',
-          component: () => import('./views/users/Users.vue'),
-          meta: { title: 'Users' },
+          path: '/accounts',
+          name: 'accounts',
+          component: () => import('./views/accounts/Accounts.vue'),
+          meta: { title: 'Accounts' },
         },
         {
-          path: '/user/add',
-          name: 'addUser',
-          component: () => import('./views/user-form/UserForm.vue'),
-          meta: { title: 'Add new User Account' },
+          path: '/account/add',
+          name: 'addAccount',
+          component: () => import('./views/account-form/AccountForm.vue'),
+          meta: { title: 'Add new Account Account' },
         },
         {
-          path: '/user/edit/:id',
-          name: 'editUser',
-          component: () => import('./views/user-form/UserForm.vue'),
-          meta: { title: 'Edit User Account' },
+          path: '/account/edit/:id',
+          name: 'editAccount',
+          component: () => import('./views/account-form/AccountForm.vue'),
+          meta: { title: 'Edit Account Account' },
         },
         // Customer Routes
         {
