@@ -109,6 +109,17 @@ const affiliates = ref<IAffiliate[]>([])
 const newAffiliates = ref<IAffiliate[]>([])
 const amount = computed(() => affiliates.value.length)
 const additional = computed(() => newAffiliates.value.length)
+// Remove new affiliate from the table (unsave)
+function removeNewAffiliate(id: number) {
+  newAffiliates.value = newAffiliates.value.filter((affiliate) => affiliate.id !== id)
+}
+// On adding page
+if (route.name === 'addAffiliate') {
+  // TODO: Getting list of affiliates from API
+  affiliates.value = [
+    { id: 1, name: 'Foo Bar', location: 'John Smith', type: 'Hospital', email: '' },
+  ]
+}
 
 // Data of the form
 const data = reactive<IAffiliate>({ ...AFFILIATE_FORM_INITIATE_STATE })
@@ -120,14 +131,12 @@ const isIncompleteForm = computed(() =>
     return AFFILIATE_FORM_INITIATE_STATE[key as keyof IAffiliate] === val
   })
 )
-
 // Reset data of the form to initial state
 function resetFormData() {
   Object.entries(AFFILIATE_FORM_INITIATE_STATE).forEach(([key, val]) => {
     data[key as keyof IAffiliate] = val as never
   })
 }
-
 // Add new affiliate to the table (unsave)
 function addAffiliate() {
   // Generate temporary id
@@ -136,20 +145,7 @@ function addAffiliate() {
   newAffiliates.value.push(dataInstance)
   resetFormData()
 }
-
-// Remove new affiliate from the table (unsave)
-function removeNewAffiliate(id: number) {
-  console.log(id)
-  newAffiliates.value = newAffiliates.value.filter((affiliate) => affiliate.id !== id)
-}
-
-if (route.name === 'addAffiliate') {
-  // TODO: Getting list of affiliates from API
-  affiliates.value = [
-    { id: 1, name: 'Foo Bar', location: 'John Smith', type: 'Hospital', email: '' },
-  ]
-}
-
+// On editing page
 if (route.name === 'editAffiliate') {
   // TODO: Getting current affiliate data from API
   data.id = 999

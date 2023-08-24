@@ -6,6 +6,11 @@ export interface IAffiliate {
   email: string
 }
 
+export interface IAffiliateIdentifier {
+  id: number | null
+  name: string
+}
+
 export interface IUser {
   id: number | null
   firstname: string

@@ -29,7 +29,6 @@ export const USER_FORM_INITIATE_STATE = {
   firstname: '',
   middlename: '',
   lastname: '',
-  fullname: '',
   email: '',
   tel: '',
   affiliate: null,

@@ -23,7 +23,7 @@
     "role": {
       "titleKey": "title.role",
       "sortable": false,
-      "scale": 1
+      "scale": 2
     }
   },
   "editDisplay": {

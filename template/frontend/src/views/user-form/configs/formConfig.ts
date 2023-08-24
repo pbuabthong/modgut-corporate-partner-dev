@@ -1,12 +1,12 @@
 import { USER_ROLE_OPTIONS } from '@/assets/default'
 
 import { IDropdownOption } from '@/types'
-import { IAffiliate } from '@/types/data'
+import { IAffiliateIdentifier } from '@/types/data'
 import { IUserForm } from '@/types/form'
 
 // List of affiliates
 export const AFFILIATE_OPTIONS: IDropdownOption[] = []
-export function setAffiliates(inputList: IAffiliate[]) {
+export function setAffiliates(inputList: IAffiliateIdentifier[]) {
   const options = inputList.map((item) => ({ label: item.name, value: item.id }))
   AFFILIATE_OPTIONS.splice(0, AFFILIATE_OPTIONS.length, ...options)
 }
