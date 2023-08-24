@@ -10,13 +10,16 @@
         <slot name="headerRight"></slot>
       </div>
     </div>
-    <div v-if="type === '2Columns'" class="tw-grid tw-grid-cols-12 tw-gap-6">
-      <div class="tw-col-span-6">
-        <slot name="left"></slot>
+    <div v-if="type === '2Columns'">
+      <div class="tw-grid tw-grid-cols-12">
+        <div class="tw-col-span-6 tw-border-r tw-pr-6">
+          <slot name="left"></slot>
+        </div>
+        <div class="tw-col-span-6 tw-pl-6">
+          <slot name="right"></slot>
+        </div>
       </div>
-      <div class="tw-col-span-6">
-        <slot name="right"></slot>
-      </div>
+      <slot name="bottom"></slot>
     </div>
     <template v-else>
       <slot></slot>
@@ -24,11 +27,12 @@
   </div>
 </template>
 <script lang="ts" setup>
+import { PropType } from 'vue'
 import Header from './Header.vue'
 
 defineProps({
   icon: { type: String, default: 'fa-regular fa-circle-question' },
   title: { type: String, required: true, default: 'Title' },
-  type: { type: String },
+  type: { type: String as PropType<'2Columns'>, default: '' },
 })
 </script>

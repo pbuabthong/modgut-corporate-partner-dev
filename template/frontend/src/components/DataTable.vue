@@ -3,11 +3,17 @@
     <DataTable
       ref="datatable"
       :value="filteredData"
+      :frozenValue="frozenData"
       :rows="10"
       :paginator="paginator"
       scrollable
       :class="{ 'p-datatable-sm tw-text-sm': size === 'sm' }"
     >
+      <template #empty>
+        <div class="tw-text-center tw-p-3 tw-text-slate-500">
+          {{ emptyText || t('empty.defaultDatatable') }}
+        </div>
+      </template>
       <Column
         v-for="(header, key) of headers"
         :field="(key as string)"
@@ -49,11 +55,13 @@ const { t } = useI18n()
 const props = defineProps({
   // {a:1, b:2, c:z, ...}
   data: { type: Array as PropType<{ [key: string]: any }[]>, required: true },
-  // {a: 'A', b: 'B', c: 'C', ...}
+  frozenData: { type: Array as PropType<{ [key: string]: any }[]> },
+  // {a: {}, b: {}, c: {}, ...}
   headers: { type: Object as PropType<IHeaders>, required: true },
   size: { type: String as PropType<'sm' | 'lg'>, default: '' },
   filters: { type: Object as PropType<IFilters> },
   paginator: { type: Boolean, default: true },
+  emptyText: { type: String, default: '' }
 })
 
 // Get title from header config

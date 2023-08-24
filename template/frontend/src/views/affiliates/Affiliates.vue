@@ -3,6 +3,7 @@
     <Container :title="t('title.affiliates')" icon="fa-solid fa-building">
       <template #headerRight>
         <Button
+          @click="router.push({ name: 'addAffiliate' })"
           :label="t('action.addAffiliate')"
           icon="fa-solid fa-plus"
           buttonType="rightSlash"
@@ -37,7 +38,7 @@ const { t } = useI18n()
 import { useRouter } from 'vue-router'
 const router = useRouter()
 
-import headers from './json/headers.json'
+import headers from './configs/headers.json'
 import Container from '@/components/Container.vue'
 const affiliates = ref([])
 

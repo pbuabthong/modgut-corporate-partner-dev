@@ -1,9 +1,10 @@
 <template>
   <div>
-    <Container :title="t('title.users')" icon="fa-solid fa-building">
+    <Container :title="t('title.accounts')" icon="fa-solid fa-building">
       <template #headerRight>
         <Button
-          :label="t('action.addUser')"
+          @click="router.push({ name: 'addAccount' })"
+          :label="t('action.addAccount')"
           icon="fa-solid fa-user-plus"
           buttonType="rightSlash"
           rounded
@@ -11,7 +12,7 @@
         />
       </template>
       <FilterPanel @search="handleSearch" class="tw-mb-3" />
-      <DataTable :data="users" :headers="headers" :filters="filters">
+      <DataTable :data="accounts" :headers="headers" :filters="filters">
         <template #action="slotProps">
           <div class="tw-text-right">
             <button
@@ -37,9 +38,9 @@ const { t } = useI18n()
 import { useRouter } from 'vue-router'
 const router = useRouter()
 
-import headers from './json/headers.json'
+import headers from './configs/headers.json'
 import Container from '@/components/Container.vue'
-const users = ref([])
+const accounts = ref([])
 
 // Handle filters
 import { IFilters } from '@/types'

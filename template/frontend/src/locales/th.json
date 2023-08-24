@@ -4,14 +4,18 @@
     "order": "ลำดับ",
     "partner": "พาร์ทเนอร์",
     "partnerName": "ชื่อพาร์ทเนอร์",
-    "affiliate": "บริษัท/โรงพยาบาล",
-    "affiliates": "รายการบริษัท/โรงพยาบาล",
-    "affiliateName": "ชื่อบริษัท/โรงพยาบาล",
+    "affiliate": "หน่วยงาน",
+    "affiliates": "รายการหน่วยงาน",
+    "affiliateName": "ชื่อหน่วยงาน",
+    "affiliateAmount": "จำนวนหน่วยงาน",
+    "affiliateLocation": "สถานที่ตั้ง",
     "customer": "ลูกค้า",
     "customers": "รายการลูกค้า",
     "kit": "ชุดตรวจ",
     "kits": "รายการชุดตรวจ",
     "kitRegisteredAmount": "จำนวนชุดตรวจที่ลงทะเบียน",
+    "accounts": "รายการบัญชีผู้ใช้",
+    "accountAmount": "จำนวนบัญชีผู้ใช้",
     "profile": "โปรไฟล์",
     "myProfile": "โปรไฟล์ของฉัน",
     "namePrefix": "คำนำหน้าชื่อ",
@@ -20,7 +24,7 @@
     "middlename": "ชื่อกลาง",
     "lastname": "นามสกุล",
     "email": "อีเมล",
-    "phone": "เบอร์โทรศัพท์",
+    "tel": "เบอร์โทรศัพท์",
     "primaryContactChannel": "ช่องทางการติดต่อหลัก",
     "type": "ประเภท",
     "role": "บทบาท",
@@ -28,7 +32,7 @@
     "dataBeforeChange": "ข้อมูลก่อนเปลี่ยน"
   },
   "id": {
-    "user": "รหัสผู้ใช้",
+    "account": "รหัสผู้ใช้",
     "partner": "รหัสพาร์ทเนอร์",
     "customer": "รหัสลูกค้า",
     "kit": "รหัสชุดตรวจ"
@@ -36,17 +40,26 @@
   "date": {
     "register": "วันที่ลงทะเบียน"
   },
+  "empty": {
+    "defaultDatatable": "ไม่พบข้อมูล"
+  },
+  "note": {
+    "affiliateEmailForContact": "อีเมลนี้จะถูกใช้เป็นช่องทางการติดต่อจากมดกัต เช่น การส่งแจ้งเดือน การติดต่อจากเจ้าหน้าที่ ฯลฯ"
+  },
   "action": {
-    "addUser": "เพิ่มบัญชีผู้ใช้ใหม่",
-    "addAffiliate": "เพิ่มบริษัท/โรงพยาบาล",
+    "addAccount": "เพิ่มบัญชีผู้ใช้ใหม่",
+    "addAffiliate": "เพิ่มหน่วยงานใหม่",
     "addCustomer": "เพิ่มลูกค้าใหม่",
-    "editProfile": "แก้ไขโปรไฟล์"
+    "editAccount": "แก้ไขบัญชีผู้ใช้",
+    "editProfile": "แก้ไขโปรไฟล์",
+    "editAffiliate": "แก้ไขหน่วยงาน"
   },
   "common": {
     "removeAll": "นำออกทั้งหมด",
     "search": "ค้นหา",
     "cancel": "ยกเลิก",
     "save": "บันทึก",
+    "add": "เพิ่ม",
     "done": "เสร็จสิ้น",
     "no": "ไม่",
     "yes": "ใช่"

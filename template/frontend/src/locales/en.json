@@ -7,11 +7,15 @@
     "affiliate": "Affiliate",
     "affiliates": "Affiliates",
     "affiliateName": "Affiliate Name",
+    "affiliateAmount": "Amount of Affiliates",
+    "affiliateLocation": "Location",
     "customer": "Customer",
     "customers": "Customers",
     "kit": "Test Kit",
     "kits": "Test Kits",
     "kitRegisteredAmount": "Amount of Registered Kits",
+    "accounts": "Accounts",
+    "accountAmount": "Amount of Accounts",
     "profile": "Profile",
     "myProfile": "My Profile",
     "namePrefix": "Name Prefix",
@@ -28,7 +32,7 @@
     "dataBeforeChange": "Data Before Change"
   },
   "id": {
-    "user": "User ID",
+    "account": "Account ID",
     "partner": "Partner ID",
     "customer": "Customer ID",
     "kit": "Kit Code"
@@ -36,17 +40,26 @@
   "date": {
     "register": "Registration Date"
   },
+  "empty": {
+    "defaultDatatable": "No data available"
+  },
+  "note": {
+    "affiliateEmailForContact": "This email will be used to receive contact from ModGut. Ex: notification email, service contact, etc."
+  },
   "action": {
-    "addUser": "Add new user",
+    "addAccount": "Add new account",
     "addAffiliate": "Add new affiliate",
     "addCustomer": "Add new customer",
-    "editProfile": "Edit profile"
+    "editAccount": "Edit account",
+    "editProfile": "Edit profile",
+    "editAffiliate": "Edit affiliate"
   },
   "common": {
     "removeAll": "Remove All",
     "search": "Search",
     "cancel": "Cancel",
     "save": "Save",
+    "add": "Add",
     "done": "Done",
     "no": "No",
     "yes": "Yes"

@@ -35,7 +35,7 @@
                   value="phone"
                   :disabled="!isEditing"
                 />
-                <label for="pcc-phone" class="tw-mb-0 tw-ml-2">{{ t('title.phone') }}</label>
+                <label for="pcc-phone" class="tw-mb-0 tw-ml-2">{{ t('title.tel') }}</label>
               </div>
             </div>
           </div>
@@ -102,7 +102,7 @@ const fields: IProfileFields = reactive({
     value: '',
   },
   email: { labelKey: 'title.email', colspan: 'tw-col-span-6', value: '' },
-  phone: { labelKey: 'title.phone', colspan: 'tw-col-span-6', value: '' },
+  phone: { labelKey: 'title.tel', colspan: 'tw-col-span-6', value: '' },
 })
 
 // Profile Editing

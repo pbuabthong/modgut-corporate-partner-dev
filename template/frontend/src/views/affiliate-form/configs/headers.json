@@ -1,0 +1,36 @@
+{
+  "addTable": {
+    "name": {
+      "titleKey": "title.affiliateName",
+      "sortable": false,
+      "scale": 2
+    },
+    "type": {
+      "titleKey": "title.type",
+      "sortable": false,
+      "scale": 1
+    },
+    "email": {
+      "titleKey": "title.email",
+      "sortable": false,
+      "scale": 2
+    }
+  },
+  "editDisplay": {
+    "id": {
+      "titleKey": "id.partner"
+    },
+    "name": {
+      "titleKey": "title.affiliateName"
+    },
+    "location": {
+      "titleKey": "title.affiliateLocation"
+    },
+    "type": {
+      "titleKey": "title.type"
+    },
+    "email": {
+      "titleKey": "title.email"
+    }
+  }
+}

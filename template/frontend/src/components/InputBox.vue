@@ -12,15 +12,22 @@
             size="small"
             class="p-outline-none tw-border-0 tw-w-full tw-p-0 tw-pl-3"
           />
-          <label :for="id" class="tw-leading-6">{{ placeholder }}</label>
+          <label :for="id" class="tw-leading-6">
+            {{ placeholder }}
+            <span v-if="required" class="tw-text-rose-500">*</span>
+          </label>
         </div>
       </div>
     </template>
     <template v-else-if="type === 'floatLabelDropdown'">
       <div class="tw-relative tw-h-12 tw-border tw-rounded-md tw-flex tw-flex-col tw-px-2 tw-py-1">
-        <label class="tw-text-slate-500 tw-text-xs">{{ placeholder }}</label>
+        <label class="tw-text-slate-500 tw-text-xs">
+          {{ placeholder }}
+          <span v-if="required" class="tw-text-rose-500">*</span>
+        </label>
         <Dropdown
-          v-model="data"
+          :modelValue="dropdownFormattedData"
+          @update:modelValue="handleDropdownValueChange"
           :options="options"
           optionLabel="label"
           class="tw-w-full -tw-mt-2 p-padding-none p-outline-none p-trigger-right tw-border-none"
@@ -28,20 +35,37 @@
       </div>
     </template>
     <template v-else-if="type === 'dropdown'">
-      <label>{{ label }}</label>
-      <Dropdown v-model="data" :options="options" optionLabel="label" class="tw-w-full" />
+      <label>
+        {{ label }}
+        <span v-if="required" class="tw-text-rose-500">*</span>
+      </label>
+      <Dropdown
+        :modelValue="dropdownFormattedData"
+        @update:modelValue="handleDropdownValueChange"
+        :options="options"
+        optionLabel="label"
+        :filter="showFilter"
+        class="tw-w-full"
+      />
     </template>
     <template v-else>
-      <label :for="id">{{ label }}</label>
+      <label :for="id">
+        {{ label }}
+        <span v-if="required" class="tw-text-rose-500">*</span>
+      </label>
       <InputText :id="id" type="text" v-model="data" class="tw-w-full" :disabled="disabled" />
     </template>
+    <div v-if="helpText" class="tw-text-slate-500 tw-text-xs tw-mt-3 tw-italic">
+      * {{ helpText }}
+    </div>
   </div>
 </template>
 <script lang="ts" setup>
-import { PropType, onMounted, ref, watch } from 'vue'
+import { PropType, computed, onMounted, ref, watch } from 'vue'
 import InputText from 'primevue/inputtext'
 import Dropdown from 'primevue/dropdown'
 
+import { IDropdownOption, InputBoxType } from '@/types'
 import { DEFAULT_LIMIT_OPTIONS } from '@/assets/default'
 
 const TYPES = {
@@ -52,16 +76,19 @@ const TYPES = {
 const props = defineProps({
   modelValue: { required: true, default: undefined },
   default: { default: undefined },
-  type: { type: String, default: '' },
+  type: { type: String as PropType<InputBoxType>, default: 'default' },
   id: { type: String, required: true },
-  label: { type: String, default: '' },
+  label: { type: String, default: undefined },
   placeholder: { type: String, default: undefined },
-  // TYPE: floatLabelDropdown
+  helpText: { type: String, default: undefined },
+  required: { type: Boolean, default: false },
+  disabled: { type: Boolean, default: false },
+  // Dropdown options
+  showFilter: { type: Boolean, default: false },
   options: {
-    type: Array as PropType<{ label: string; value: string }[] | undefined>,
+    type: Array as PropType<IDropdownOption[] | undefined>,
     default: DEFAULT_LIMIT_OPTIONS,
   },
-  disabled: { type: Boolean, default: false },
 })
 const emit = defineEmits(['update:modelValue', 'onPressEnter'])
 
@@ -76,6 +103,18 @@ watch(
   (val) => (data.value = val)
 )
 watch(data, (val) => emit('update:modelValue', val))
+
+// Get Dropdown option from modelValue
+const dropdownFormattedData = computed(() => {
+  const EMPTY = { label: '', value: '' }
+  if (!props.options) return EMPTY
+  return props.options.find((option) => option.value === props.modelValue) || EMPTY
+})
+
+// Handle Dropdown change, update data
+function handleDropdownValueChange(modelValue: IDropdownOption) {
+  data.value = modelValue.value
+}
 
 // Listen to 'ENTER' keypress and emit to parent
 onMounted(() => {
