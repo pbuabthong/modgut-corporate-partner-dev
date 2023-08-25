@@ -1,15 +1,6 @@
 <template>
   <div>
-    <Container :title="t('title.customers')" icon="fa-solid fa-building">
-      <template #headerRight>
-        <Button
-          :label="t('action.addCustomer')"
-          icon="fa-solid fa-plus"
-          buttonType="rightSlash"
-          rounded
-          class="c-btn-pri"
-        />
-      </template>
+    <Container :title="t('title.customers')" icon="fa-solid fa-users">
       <FilterPanel @search="handleSearch" class="tw-mb-3" />
       <DataTable :data="users" :headers="headers" :filters="filters">
         <template #action="slotProps">

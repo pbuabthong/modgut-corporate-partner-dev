@@ -73,6 +73,12 @@ const router = createRouter({
           component: () => import('./views/customers/Customers.vue'),
           meta: { title: 'Customers' },
         },
+        {
+          path: '/customer/info/:id',
+          name: 'customerInfo',
+          component: () => import('./views/customer-info/CustomerInfo.vue'),
+          meta: { title: 'Customer Info' },
+        },
         // User Profile Routes
         {
           path: '/profile',
