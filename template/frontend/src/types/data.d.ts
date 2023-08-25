@@ -30,3 +30,8 @@ export interface IAccountDisplay {
   affiliate: IAffiliate.id | null
   role: string
 }
+
+export interface ICustomerHealth {
+  underlyingDiseases: string[]
+  abnormalities: string[]
+}

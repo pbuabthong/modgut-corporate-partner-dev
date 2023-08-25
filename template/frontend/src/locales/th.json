@@ -1,7 +1,7 @@
 {
   "template": "{th}",
   "title": {
-    "order": "ลำดับ",
+    "ordering": "ลำดับ",
     "partner": "พาร์ทเนอร์",
     "partnerName": "ชื่อพาร์ทเนอร์",
     "affiliate": "หน่วยงาน",
@@ -9,20 +9,45 @@
     "affiliateName": "ชื่อหน่วยงาน",
     "affiliateAmount": "จำนวนหน่วยงาน",
     "affiliateLocation": "สถานที่ตั้ง",
+    "customerInfo": "ข้อมูลลูกค้า",
     "customer": "ลูกค้า",
     "customers": "รายการลูกค้า",
+    "kitInfo": "ข้อมูลชุดตรวจที่ลงทะเบียน",
     "kit": "ชุดตรวจ",
     "kits": "รายการชุดตรวจ",
+    "kitCode": "รหัสชุดตรวจ",
+    "kitPackage": "แพ็คเกจการตรวจ",
     "kitRegisteredAmount": "จำนวนชุดตรวจที่ลงทะเบียน",
+    "orderInfo": "ข้อมูลคำสั่งส่งตรวจ",
+    "orderId": "หมายเลขคำสั่งส่งตรวจ",
+    "healthInfo": "ข้อมูลสุขภาพ",
+    "questionnaire": "แบบสอบถาม",
+    "labNumber": "Lab Number",
+    "testReport": "รายงานผลการตรวจ",
     "accounts": "รายการบัญชีผู้ใช้",
     "accountAmount": "จำนวนบัญชีผู้ใช้",
+    "healthUnderlyingDiseases": "โรคประจำตัว",
+    "healthAbnormalities": "อาการผิดปกติ",
     "profile": "โปรไฟล์",
     "myProfile": "โปรไฟล์ของฉัน",
+    "hn": "HN",
+    "citizenId": "เลขประจำตัวประชาชน",
+    "nationality": "สัญชาติ",
     "namePrefix": "คำนำหน้าชื่อ",
     "fullname": "ชื่อ-นามสกุล",
     "firstname": "ชื่อจริง",
     "middlename": "ชื่อกลาง",
     "lastname": "นามสกุล",
+    "birthDate": "วันเกิด",
+    "birthMonth": "เดือนเกิด",
+    "birthYear": "ปีเกิด",
+    "age": "อายุ",
+    "gender": "เพศ",
+    "religion": "ศาสนา",
+    "weight": "น้ำหนัก (กก.)",
+    "height": "ส่วนสูง (ซม.)",
+    "bmi": "BMI",
+    "callCode": "รหัสโทรศัพท์ระหว่างประเทศ",
     "email": "อีเมล",
     "tel": "เบอร์โทรศัพท์",
     "primaryContactChannel": "ช่องทางการติดต่อหลัก",
@@ -38,7 +63,17 @@
     "kit": "รหัสชุดตรวจ"
   },
   "date": {
-    "register": "วันที่ลงทะเบียน"
+    "consent": "วันที่ให้ความยินยอม",
+    "register": "วันที่ลงทะเบียน",
+    "received": "วันที่รับเข้าแลป",
+    "genReport": "วันที่ออกรายงาน",
+    "sendReport2Partner": "วันที่ส่งรายงานให้แพทย์พาร์ทเนอร์"
+  },
+  "status": {
+    "kitRegister": "ลงทะเบียนชุดตรวจ",
+    "received": "รับชุดตรวจเข้าแลป",
+    "sendReport2Partner": "ส่งรายงานผลตรวจ",
+    "partnerReceivedReport": "ได้รับรายงานผลตรวจ"
   },
   "empty": {
     "defaultDatatable": "ไม่พบข้อมูล"
@@ -62,7 +97,11 @@
     "add": "เพิ่ม",
     "done": "เสร็จสิ้น",
     "no": "ไม่",
-    "yes": "ใช่"
+    "yes": "ใช่",
+    "thai": "ไทย",
+    "other": "อื่น ๆ",
+    "have": "มี",
+    "notHave": "ไม่มี"
   },
   "navbar": {
     "localeTooltip": "กดเพื่อเปลี่ยนภาษา",

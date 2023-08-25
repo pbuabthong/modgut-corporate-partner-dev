@@ -41,6 +41,12 @@ const router = createRouter({
           component: () => import('./views/kits/Kits.vue'),
           meta: { title: 'Kits' },
         },
+        {
+          path: '/order/info/:id',
+          name: 'orderInfo',
+          component: () => import('./views/order-info/OrderInfo.vue'),
+          meta: { title: 'Order Info' },
+        },
         // Account Routes
         {
           path: '/accounts',

@@ -1,6 +1,7 @@
 <template>
   <div class="tw-flex tw-items-center">
     <div
+      v-if="icon"
       :key="icon"
       class="tw-w-14 tw-h-14 tw-bg-slate-200 tw-flex tw-items-center tw-justify-center tw-rounded-full tw-mr-6"
     >
@@ -16,7 +17,7 @@
 </template>
 <script lang="ts" setup>
 defineProps({
-  icon: { type: String, required: false, default: 'fa-regular fa-circle-question' },
+  icon: { type: String },
   title: { type: String, required: true, default: 'Title' },
 })
 </script>

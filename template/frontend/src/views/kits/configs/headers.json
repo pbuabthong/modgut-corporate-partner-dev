@@ -1,6 +1,6 @@
 {
   "order": {
-    "titleKey": "title.order",
+    "titleKey": "title.ordering",
     "sortable": false,
     "scale": 1
   },
@@ -15,7 +15,7 @@
     "scale": 3
   },
   "registerDate": {
-    "titleKey": "date.register",
+    "titleKey": "date.kitRegister",
     "sortable": true,
     "scale": 1
   },

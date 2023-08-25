@@ -1,17 +1,19 @@
 <template>
-  <div class="-tw-mt-12">
-    <Timeline :value="events" layout="horizontal" align="top">
+  <div class="tw-mb-12 tw-mx-12">
+    <Timeline :value="events" layout="horizontal" align="top" class="-tw-mt-8">
       <template #marker="slotProps">
-        <div class="tw-flex tw-flex-col tw-items-center tw-mt-12">
+        <div class="tw-relative tw-flex tw-flex-col tw-items-center">
           <div
-            :class="slotProps.item.colorClass || 'tw-bg-slate-200'"
+            :class="isActiveEventClass(slotProps.index)"
             class="tw-w-16 tw-h-16 tw-flex tw-items-center tw-justify-center tw-rounded-full"
           >
             <i :class="slotProps.item.icon" class="tw-text-2xl"></i>
           </div>
-          <div class="text-center tw-mt-3">
-            <div>{{ slotProps.item.title }}</div>
-            <div class="tw-text-slate-500 tw-text-xs">{{ slotProps.item.subtitle }}</div>
+          <div class="tw-absolute tw-w-48 -tw-bottom-12 text-center">
+            <div class="">{{ t(slotProps.item.title) || '&nbsp;' }}</div>
+            <div class="tw-text-slate-500 tw-text-xs">
+              {{ t(slotProps.item.subtitle) || '&nbsp;' }}
+            </div>
           </div>
         </div>
       </template>
@@ -21,15 +23,19 @@
 <script lang="ts" setup>
 import { PropType } from 'vue'
 import Timeline from 'primevue/timeline'
+import { ITimelineEvent } from '@/types'
 
-interface IEvent {
-  title: string
-  subtitle: string
-  icon: string
-  colorClass: string
-}
+import { useI18n } from 'vue-i18n'
+const { t } = useI18n()
 
-defineProps({
-  events: { type: Array as PropType<IEvent[]>, required: true },
+const props = defineProps({
+  events: { type: Array as PropType<ITimelineEvent[]>, required: true },
+  currentIndex: { type: Number, default: -1 },
 })
+
+function isActiveEventClass(index: number) {
+  if (index <= props.currentIndex) return 'tw-bg-emerald-500 tw-text-white'
+  if (props.events[index].colorClass) return props.events[index].colorClass
+  return 'tw-bg-slate-200'
+}
 </script>

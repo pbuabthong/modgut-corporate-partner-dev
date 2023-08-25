@@ -10,6 +10,7 @@
         <slot name="headerRight"></slot>
       </div>
     </div>
+    <hr v-if="bordered" class="tw-mb-6" />
     <div v-if="type === '2Columns'">
       <div class="tw-grid tw-grid-cols-12">
         <div class="tw-col-span-6 tw-border-r tw-pr-6">
@@ -31,8 +32,9 @@ import { PropType } from 'vue'
 import Header from './Header.vue'
 
 defineProps({
-  icon: { type: String, default: 'fa-regular fa-circle-question' },
+  icon: { type: String },
   title: { type: String, required: true, default: 'Title' },
   type: { type: String as PropType<'2Columns'>, default: '' },
+  bordered: { type: Boolean, default: false },
 })
 </script>

@@ -1,0 +1,35 @@
+{
+  "underlyingDiseases": {
+    "โรคเบาหวาน": "Type 2 Diabetes",
+    "ภาวะไขมันพอกตับ": "Non-Alcoholic Fatty Liver Disease (NAFLD)",
+    "ภาวะความดันโลหิตสูง": "Hypertension",
+    "ภาวะไขมันในเลือดสูง": "Hyperlipidemia",
+    "ภาวะหลอดเลือดแข็ง": "Arteriosclerosis",
+    "ภาวะหลอดเลือดมีลิ่มเลือด": "Venous Thrombosis",
+    "โรคหลอดเลือดสมอง": "Cerebrovascular Disease",
+    "โรคตับแข็ง": "Cirrhosis",
+    "โรคซึมเศร้า": "Depressive Mood Disorder",
+    "โรควิตกกังวล": "Anxiety Disorder",
+    "โรคไบโพล่าร์": "Bipolar Disorder",
+    "โรคลำไส้แปรปรวน (IBS)": "Irritable Bowel Syndrome (IBS)",
+    "โรคลำไส้อักเสบเรื้อรัง (IBD)": "Inflammatory Bowel Disease (IBD)",
+    "โรคแผลในกระเพาะอาหาร": "Peptic Ulcer",
+    "โรคกระเพาะอาหารแปรปรวน (FD)": "Functional Dyspepsia (FD)",
+    "โรคมะเร็งลำไส้ใหญ่ (CRC)": "Colorectal Cancer (CRC)"
+  },
+  "abnormalities": {
+    "ปวดหัว": "headache",
+    "ท้องอืดท้องเฟ้อ": "bloating and flatulence",
+    "ท้องเสีย": "diarrhea",
+    "ท้องผูก": "constipation",
+    "เหนื่อยและไม่มีแรงบ่อย ๆ": "chronic fatigue syndrome",
+    "ผื่นแพ้": "allergic rash",
+    "ภูมิแพ้": "allergy",
+    "กรดไหลย้อน": "acid reflux",
+    "นอนหลับไม่สนิท": "poor sleep",
+    "นอนกรน": "snoring",
+    "ปวดเมื่อยกล้ามเนื้อ": "muscle aches",
+    "ไมเกรน": "migraine",
+    "ซึมเศร้า": "depression"
+  }
+}
