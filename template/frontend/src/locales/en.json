@@ -64,10 +64,16 @@
   },
   "date": {
     "consent": "Consent Date",
-    "register": "Registration Date",
+    "kitRegister": "Registration Date",
     "received": "Received Date",
     "genReport": "Generate Report Date",
     "sendReport2Partner": "Send Report to Partner Date"
+  },
+  "status": {
+    "kitRegister": "Registered Kit",
+    "received": "Received to Lab",
+    "sendReport2Partner": "Sent Report",
+    "partnerReceivedReport": "Received Report"
   },
   "empty": {
     "defaultDatatable": "No data available"

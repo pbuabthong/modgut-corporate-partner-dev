@@ -69,6 +69,12 @@
     "genReport": "วันที่ออกรายงาน",
     "sendReport2Partner": "วันที่ส่งรายงานให้แพทย์พาร์ทเนอร์"
   },
+  "status": {
+    "kitRegister": "ลงทะเบียนชุดตรวจ",
+    "received": "รับชุดตรวจเข้าแลป",
+    "sendReport2Partner": "ส่งรายงานผลตรวจ",
+    "partnerReceivedReport": "ได้รับรายงานผลตรวจ"
+  },
   "empty": {
     "defaultDatatable": "ไม่พบข้อมูล"
   },

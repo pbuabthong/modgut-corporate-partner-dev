@@ -15,7 +15,7 @@
     "scale": 3
   },
   "registerDate": {
-    "titleKey": "date.register",
+    "titleKey": "date.kitRegister",
     "sortable": true,
     "scale": 1
   },

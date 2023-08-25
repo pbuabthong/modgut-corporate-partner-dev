@@ -17,7 +17,15 @@
         </div>
         <div v-for="(en, th) in health.underlyingDiseases" class="tw-mb-2">
           <Checkbox :id="en" disabled />
-          <label :for="en" class="tw-mb-0 tw-ml-3 tw-capitalize">{{ t('template', { en, th }) }}</label>
+          <label :for="en" class="tw-mb-0 tw-ml-3 tw-capitalize">{{
+            t('template', { en, th })
+          }}</label>
+        </div>
+        <div class="tw-mt-6">
+          <label for="">{{ t('common.other') }}</label>
+          <div class="tw-border tw-rounded-lg tw-p-3">
+            <Badges :texts="otherList.underlyingDiseases" />
+          </div>
         </div>
       </template>
       <template #right>
@@ -36,19 +44,38 @@
         </div>
         <div v-for="(en, th) in health.abnormalities" class="tw-mb-2">
           <Checkbox :id="en" disabled />
-          <label :for="en" class="tw-mb-0 tw-ml-3 tw-capitalize">{{ t('template', { en, th }) }}</label>
+          <label :for="en" class="tw-mb-0 tw-ml-3 tw-capitalize">{{
+            t('template', { en, th })
+          }}</label>
+        </div>
+        <div class="tw-mt-6">
+          <label for="">{{ t('common.other') }}</label>
+          <div class="tw-border tw-rounded-lg tw-p-3">
+            <Badges :texts="otherList.abnormalities" />
+          </div>
         </div>
       </template>
     </Container>
   </div>
 </template>
 <script lang="ts" setup>
+import { ref } from 'vue'
+
 import Checkbox from 'primevue/checkbox'
 import RadioButton from 'primevue/radiobutton'
 import Container from '@/components/Container.vue'
+import Badges from '@/components/Badges.vue'
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
 
+// Health data
 import health from '../configs/health.json'
+import { ICustomerHealth } from '@/types/data'
+const haveList = ref<ICustomerHealth>({ underlyingDiseases: [], abnormalities: [] })
+const otherList = ref<ICustomerHealth>({ underlyingDiseases: [], abnormalities: [] })
+
+// TODO: Getting data from API
+otherList.value.underlyingDiseases = ['diabetes', 'hypertension']
+otherList.value.abnormalities = ['asthma', 'allergy']
 </script>

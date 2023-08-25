@@ -9,3 +9,10 @@ export interface IDropdownOption {
   label: string
   value: any
 }
+
+export interface ITimelineEvent {
+  title: string
+  subtitle: string
+  icon: string
+  colorClass?: string
+}
