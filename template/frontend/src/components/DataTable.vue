@@ -11,7 +11,7 @@
     >
       <template #empty>
         <div class="tw-text-center tw-p-3 tw-text-slate-500">
-          {{ emptyText || t('empty.defaultDatatable') }}
+          {{ emptyText || t('empty.default') }}
         </div>
       </template>
       <Column

@@ -31,6 +31,11 @@ export interface IAccountDisplay {
   role: string
 }
 
+export interface ICustomerIdentifier {
+  hn: string
+  fullname: string
+}
+
 export interface ICustomerHealth {
   underlyingDiseases: string[]
   abnormalities: string[]

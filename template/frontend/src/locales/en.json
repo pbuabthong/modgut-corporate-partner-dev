@@ -12,9 +12,10 @@
     "customerInfo": "Customer Information",
     "customer": "Customer",
     "customers": "Customers",
-    "kitInfo": "Registered Test Kit Information",
     "kit": "Test Kit",
     "kits": "Test Kits",
+    "kitsRegistered": "Registered Test Kits",
+    "kitInfo": "Registered Test Kit Information",
     "kitCode": "Test Kit Code",
     "kitPackage": "Test Package",
     "kitRegisteredAmount": "Amount of Registered Kits",
@@ -76,7 +77,7 @@
     "partnerReceivedReport": "Received Report"
   },
   "empty": {
-    "defaultDatatable": "No data available"
+    "default": "No data available"
   },
   "note": {
     "affiliateEmailForContact": "This email will be used to receive contact from ModGut. Ex: notification email, service contact, etc."

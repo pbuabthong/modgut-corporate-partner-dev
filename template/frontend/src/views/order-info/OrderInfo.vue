@@ -3,7 +3,17 @@
     <Timeline :events="processes" />
     <OrderDetail />
     <KitDetail />
-    <CustomerDetail />
+    <CustomerDetail>
+      <template #headerRight>
+        <Button
+          :label="t('title.kits')"
+          icon="fa-solid fa-vial"
+          buttonType="rightSlash"
+          rounded
+          class="c-btn-pri"
+        />
+      </template>
+    </CustomerDetail>
     <HealthDetail />
   </div>
 </template>
@@ -17,6 +27,9 @@ import OrderDetail from './components/OrderDetail.vue'
 import KitDetail from './components/KitDetail.vue'
 
 import { ITimelineEvent } from '@/types'
+
+import { useI18n } from 'vue-i18n'
+const { t } = useI18n()
 
 const processes = ref<ITimelineEvent[]>([
   { title: 'status.kitRegister', subtitle: '', icon: 'fa-solid fa-id-card-clip' },

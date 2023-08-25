@@ -7,7 +7,7 @@
           <div class="tw-text-right">
             <button
               @click="router.push({ name: '', params: { id: slotProps.datatable.data.id } })"
-              class="c-btn-slate-light tw-w-8 tw-h-8 tw-rounded-lg tw-shadow"
+              class="c-btn-slate-light c-btn-square tw-rounded-lg tw-shadow"
             >
               <i class="fa-regular fa-pen-to-square"></i>
             </button>

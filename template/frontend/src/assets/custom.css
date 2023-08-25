@@ -6,6 +6,10 @@ body {
   @apply enabled:active:tw-scale-95 tw-duration-150;
 }
 
+.c-btn-square {
+  @apply tw-w-8 tw-h-8;
+}
+
 .c-btn-border-thick {
   @apply tw-border-2;
 }

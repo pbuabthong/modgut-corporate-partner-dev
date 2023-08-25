@@ -1,5 +1,6 @@
 export type Severity = 'info' | 'success' | 'warning' | 'error'
 export type InputBoxType = 'default' | 'dropdown' | 'floatLabelDropdown' | 'floatLabel'
+export type CustomerSectionType = 'info' | 'kits'
 export interface IFilters {
   searches: string[]
   limit: number
@@ -15,4 +16,9 @@ export interface ITimelineEvent {
   subtitle: string
   icon: string
   colorClass?: string
+}
+
+export interface ISelectButtonOption {
+  title: string
+  value: any
 }
