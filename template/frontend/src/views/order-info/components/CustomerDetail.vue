@@ -11,19 +11,29 @@
         />
       </template>
       <div class="tw-grid tw-grid-cols-12 tw-gap-3">
-        <InputBox
-          v-for="(field, key) in form"
-          :id="key"
-          :label="t(field.label)"
-          disabled
-          :class="field.span"
-        />
+        <template v-for="(field, key) in form">
+          <div v-if="key === 'nationality'" :class="field.span" class="tw-my-3">
+            <label>{{ t(field.label) }}</label>
+            <div class="tw-flex tw-items-center tw-gap-6">
+              <div>
+                <RadioButton inputId="nation-thai" name="nation" value="thai" disabled />
+                <label for="nation-thai" class="tw-mb-0 tw-ml-2">{{ t('common.thai') }}</label>
+              </div>
+              <div>
+                <RadioButton inputId="nation-other" name="nation" value="other" disabled />
+                <label for="nation-other" class="tw-mb-0 tw-ml-2">{{ t('common.other') }}</label>
+              </div>
+            </div>
+          </div>
+          <InputBox v-else :id="key" :label="t(field.label)" disabled :class="field.span" />
+        </template>
       </div>
     </Container>
   </div>
 </template>
 <script lang="ts" setup>
 import { ref } from 'vue'
+import RadioButton from 'primevue/radiobutton'
 import Container from '@/components/Container.vue'
 
 import { useI18n } from 'vue-i18n'

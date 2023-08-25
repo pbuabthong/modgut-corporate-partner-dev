@@ -4,6 +4,11 @@ export const config = {
     label: 'title.hn',
     span: 'tw-col-span-12',
   },
+  nationality: {
+    dataKey: '',
+    label: 'title.nationality',
+    span: 'tw-col-span-12',
+  },
   identification_card_number: {
     dataKey: '',
     label: 'title.citizenId',
