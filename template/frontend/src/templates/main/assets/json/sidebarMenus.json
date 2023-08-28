@@ -3,6 +3,17 @@
     "title": "navbar.title.user",
     "groups": [
       {
+        "id": "customer",
+        "title": "title.customer",
+        "icon": "fa-solid fa-users",
+        "menus": [
+          {
+            "title": "title.customers",
+            "routeName": "customers"
+          }
+        ]
+      },
+      {
         "id": "affiliate",
         "title": "title.affiliate",
         "icon": "fa-solid fa-building",
@@ -31,7 +42,7 @@
       {
         "id": "profile",
         "title": "title.profile",
-        "icon": "fa-solid fa-user",
+        "icon": "fa-solid fa-user-tie",
         "menus": [
           {
             "title": "title.myProfile",

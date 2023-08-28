@@ -2,13 +2,7 @@
   <div>
     <Container :title="t('title.customerInfo')" bordered>
       <template #headerRight>
-        <Button
-          :label="t('title.kits')"
-          icon="fa-solid fa-vial"
-          buttonType="rightSlash"
-          rounded
-          class="c-btn-pri"
-        />
+        <slot name="headerRight"></slot>
       </template>
       <div class="tw-grid tw-grid-cols-12 tw-gap-3">
         <template v-for="(field, key) in form">

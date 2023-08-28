@@ -24,7 +24,7 @@
               <button
                 v-if="slotProps.datatable.frozenRow"
                 @click="removeNewAccount(slotProps.datatable.data.id)"
-                class="c-btn-rose tw-w-8 tw-h-8 tw-rounded-lg tw-shadow"
+                class="c-btn-rose c-btn-square tw-rounded-lg tw-shadow"
               >
                 <i class="fa-regular fa-trash-alt"></i>
               </button>

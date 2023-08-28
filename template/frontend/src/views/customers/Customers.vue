@@ -1,22 +1,13 @@
 <template>
   <div>
-    <Container :title="t('title.customers')" icon="fa-solid fa-building">
-      <template #headerRight>
-        <Button
-          :label="t('action.addCustomer')"
-          icon="fa-solid fa-plus"
-          buttonType="rightSlash"
-          rounded
-          class="c-btn-pri"
-        />
-      </template>
+    <Container :title="t('title.customers')" icon="fa-solid fa-users">
       <FilterPanel @search="handleSearch" class="tw-mb-3" />
       <DataTable :data="users" :headers="headers" :filters="filters">
         <template #action="slotProps">
           <div class="tw-text-right">
             <button
               @click="router.push({ name: '', params: { id: slotProps.datatable.data.id } })"
-              class="c-btn-slate-light tw-w-8 tw-h-8 tw-rounded-lg tw-shadow"
+              class="c-btn-slate-light c-btn-square tw-rounded-lg tw-shadow"
             >
               <i class="fa-regular fa-pen-to-square"></i>
             </button>

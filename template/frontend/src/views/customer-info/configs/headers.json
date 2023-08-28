@@ -1,0 +1,27 @@
+{
+  "order": {
+    "titleKey": "title.ordering",
+    "sortable": false,
+    "scale": 0.5
+  },
+  "received_date": {
+    "titleKey": "date.received",
+    "sortable": false,
+    "scale": 1.5
+  },
+  "labNumber": {
+    "titleKey": "title.labNumber",
+    "sortable": false,
+    "scale": 2
+  },
+  "status": {
+    "titleKey": "title.status",
+    "sortable": false,
+    "scale": 2
+  },
+  "test_kit_code": {
+    "titleKey": "id.kit",
+    "sortable": false,
+    "scale": 2
+  }
+}
