@@ -3,9 +3,7 @@
     <button
       v-for="(text, index) in texts"
       @click="$emit('interact', text, index)"
-      v-tooltip.bottom="
-        !interactable || t('template', { th: 'คลิกเพื่อลบ', en: 'Click to remove' })
-      "
+      v-tooltip.bottom="{ value: t('template', { th: 'คลิกเพื่อลบ', en: 'Click to remove' }), disabled: !interactable }"
       :class="{
         'hover:tw-bg-slate-200 active:tw-scale-95': interactable,
         'tw-cursor-default': !interactable,
