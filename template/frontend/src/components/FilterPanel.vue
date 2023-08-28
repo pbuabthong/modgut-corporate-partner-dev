@@ -67,6 +67,6 @@ function removeSearchText(_: string, index: number) {
 
 // Remove all search text from searches
 function clearSearches() {
-  searches.value = []
+  searches.value.length = 0
 }
 </script>
