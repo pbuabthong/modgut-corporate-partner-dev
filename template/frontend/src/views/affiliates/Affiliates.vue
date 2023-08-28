@@ -15,7 +15,7 @@
       <DataTable :data="affiliates" :headers="headers" :filters="filters">
         <template #col(name)="slotProps">
           <div>{{ slotProps.datatable.data.name }}</div>
-          <div class="tw-text-xs tw-text-slate-500">{{ slotProps.datatable.data.location }}</div>
+          <div class="tw-text-sm tw-text-slate-500">{{ slotProps.datatable.data.location }}</div>
         </template>
         <template #col(status)="slotProps">
           <div

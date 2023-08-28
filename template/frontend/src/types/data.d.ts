@@ -12,6 +12,15 @@ export interface IAffiliateIdentifier {
   name: string
 }
 
+export interface ITestKit {
+  labNumber: string
+  customer: ICustomer
+  affiliate: IAffiliate
+  status: string
+  estimate_date: string
+  received_date: string
+}
+
 export interface IAccount {
   id: number | null
   firstname: string
@@ -19,7 +28,7 @@ export interface IAccount {
   lastname: string
   email: string
   tel: string
-  affiliate: IAffiliate.id | null
+  affiliate: IAffiliate | null
   role: string
 }
 
@@ -28,8 +37,15 @@ export interface IAccountDisplay {
   fullname: string
   email: string
   tel: string
-  affiliate: IAffiliate.id | null
+  affiliate: IAffiliate | null
   role: string
+}
+
+export interface ICustomer {
+  hn: string
+  firstname: string
+  middlename: string
+  lastname: string
 }
 
 export interface ICustomerIdentifier {

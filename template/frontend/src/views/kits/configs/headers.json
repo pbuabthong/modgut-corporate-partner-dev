@@ -2,26 +2,31 @@
   "order": {
     "titleKey": "title.ordering",
     "sortable": false,
-    "scale": 1
+    "scale": 0.5
   },
-  "id": {
-    "titleKey": "id.kit",
+  "labNumber": {
+    "titleKey": "title.labNumber",
     "sortable": true,
-    "scale": 3
+    "scale": 1
   },
   "customer": {
-    "titleKey": "title.customer",
+    "titleKey": "title.hn",
     "sortable": true,
-    "scale": 3
+    "scale": 2
   },
-  "registerDate": {
-    "titleKey": "date.kitRegister",
+  "affiliate": {
+    "titleKey": "title.affiliate",
     "sortable": true,
-    "scale": 1
+    "scale": 2
   },
   "status": {
     "titleKey": "title.status",
     "sortable": true,
     "scale": 1
+  },
+  "received_date": {
+    "titleKey": "date.received",
+    "sortable": true,
+    "scale": 0.75
   }
 }

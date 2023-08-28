@@ -2,7 +2,43 @@
   <div>
     <Container :title="t('title.kits')" icon="fa-solid fa-vial">
       <FilterPanel @search="handleSearch" class="tw-mb-3" />
-      <DataTable :data="kits" :headers="headers" :filters="filters" />
+      <DataTable :data="kits" :headers="headers" :filters="filters">
+        <template #col(customer)="slotProps">
+          <div>{{ slotProps.datatable.data.customer.hn }}</div>
+          <div class="tw-text-slate-500 tw-text-sm">
+            {{ getCustomerFullname(slotProps.datatable.data.customer) }}
+          </div>
+        </template>
+        <template #col(affiliate)="slotProps">
+          <div>{{ slotProps.datatable.data.affiliate.name }}</div>
+          <div class="tw-text-slate-500 tw-text-sm">
+            {{ slotProps.datatable.data.affiliate.location }}
+          </div>
+        </template>
+        <template #col(status)="slotProps">
+          <div
+            v-if="isEstimatedStatus(slotProps.datatable.data.status)"
+            :class="getEstimatedClasses(slotProps.datatable.data.estimate_date).color"
+            class="tw-flex tw-items-center"
+          >
+            <i
+              :class="getEstimatedClasses(slotProps.datatable.data.estimate_date).icon"
+              class="fa-solid tw-text-2xl tw-mr-3"
+            ></i>
+            <div>
+              <div class="tw-font-medium">{{ slotProps.datatable.data.status }}</div>
+              <div class="tw-text-sm">
+                {{
+                  t('misc.reportDateDiff', {
+                    diff: getEstimatedDiff(slotProps.datatable.data.estimate_date),
+                  })
+                }}
+              </div>
+            </div>
+          </div>
+          <div v-else>{{ slotProps.datatable.data.status }}</div>
+        </template>
+      </DataTable>
     </Container>
   </div>
 </template>
@@ -11,12 +47,42 @@ import { ref } from 'vue'
 import DataTable from '@/components/DataTable.vue'
 import FilterPanel from '@/components/FilterPanel.vue'
 
+import { getCustomerFullname } from '@/utilities/customer'
+
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
 
+import { ITestKit } from '@/types/data'
 import headers from './configs/headers.json'
 import Container from '@/components/Container.vue'
-const kits = ref([])
+const kits = ref<ITestKit[]>([])
+
+// Get kits
+// TODO: Remove mocked
+import kitsMock from '@/mock/kits.json'
+kits.value = kitsMock as ITestKit[]
+
+// Status
+import { ESTIMATED_STATUSES } from '@/assets/default'
+// Check if status use estimated date
+function isEstimatedStatus(status: string) {
+  return ESTIMATED_STATUSES.includes(status)
+}
+// Get classes for each estimated range of time
+import dayjs from 'dayjs'
+// Get estimated report date difference
+function getEstimatedDiff(estimateDate: string) {
+  const estimate = dayjs(estimateDate)
+  const today = dayjs()
+  const diff = estimate.diff(today, 'day')
+  return diff
+}
+function getEstimatedClasses(estimateDate: string) {
+  const diff = getEstimatedDiff(estimateDate)
+  if (diff <= 3) return { color: 'tw-text-rose-500', icon: 'fa-triangle-exclamation' }
+  if (diff <= 10) return { color: 'tw-text-amber-500', icon: 'fa-circle-exclamation' }
+  else return { color: '', icon: 'fa-triangle-exclamation' }
+}
 
 // Handle filters
 import { IFilters } from '@/types'

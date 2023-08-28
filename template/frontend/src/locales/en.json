@@ -90,6 +90,9 @@
     "editProfile": "Edit profile",
     "editAffiliate": "Edit affiliate"
   },
+  "misc": {
+    "reportDateDiff": "Report will be sent in {diff} day(s)"
+  },
   "common": {
     "removeAll": "Remove All",
     "search": "Search",

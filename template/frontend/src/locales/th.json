@@ -90,6 +90,9 @@
     "editProfile": "แก้ไขโปรไฟล์",
     "editAffiliate": "แก้ไขหน่วยงาน"
   },
+  "misc": {
+    "reportDateDiff": "รายงานจะออกภายใน {diff} วัน"
+  },
   "common": {
     "removeAll": "นำออกทั้งหมด",
     "search": "ค้นหา",
