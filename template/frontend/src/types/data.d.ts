@@ -4,6 +4,7 @@ export interface IAffiliate {
   location: string
   type: string
   email: string
+  status?: string
 }
 
 export interface IAffiliateIdentifier {

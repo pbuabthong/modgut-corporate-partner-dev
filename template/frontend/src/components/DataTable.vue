@@ -22,7 +22,7 @@
         :style="{ minWidth: `${96 * header.scale}px` }"
       >
         <template #body="slotProps">
-          <slot :name="key" :datatable="slotProps">{{ slotProps.data[key] }}</slot>
+          <slot :name="`col(${key})`" :datatable="slotProps">{{ slotProps.data[key] }}</slot>
         </template>
       </Column>
       <Column field="id" alignFrozen="right" frozen>

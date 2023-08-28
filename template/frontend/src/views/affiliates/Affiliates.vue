@@ -13,6 +13,22 @@
       </template>
       <FilterPanel @search="handleSearch" class="tw-mb-3" />
       <DataTable :data="affiliates" :headers="headers" :filters="filters">
+        <template #col(name)="slotProps">
+          <div>{{ slotProps.datatable.data.name }}</div>
+          <div class="tw-text-xs tw-text-slate-500">{{ slotProps.datatable.data.location }}</div>
+        </template>
+        <template #col(status)="slotProps">
+          <div
+            :class="getStatusClasses(slotProps.datatable.data.status)?.color"
+            class="tw-flex tw-items-center tw-capitalize"
+          >
+            <i
+              :class="getStatusClasses(slotProps.datatable.data.status)?.icon"
+              class="fa-solid tw-mr-1"
+            ></i>
+            <span>{{ slotProps.datatable.data.status }}</span>
+          </div>
+        </template>
         <template #action="slotProps">
           <div class="tw-text-right">
             <button
@@ -31,6 +47,7 @@
 import { ref } from 'vue'
 import DataTable from '@/components/DataTable.vue'
 import FilterPanel from '@/components/FilterPanel.vue'
+import Container from '@/components/Container.vue'
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
@@ -38,12 +55,23 @@ const { t } = useI18n()
 import { useRouter } from 'vue-router'
 const router = useRouter()
 
+import { IAffiliate } from '@/types/data'
 import headers from './configs/headers.json'
-import Container from '@/components/Container.vue'
-const affiliates = ref([])
+const affiliates = ref<IAffiliate[]>([])
+
+// Get affiliates
+// TODO: Remove mocked
+import affiliatesMock from '@/mock/affiliates.json'
+affiliates.value = affiliatesMock as IAffiliate[]
 
 // Handle filters
 import { IFilters } from '@/types'
 const filters = ref({ searches: [], limit: 0 } as IFilters)
 const handleSearch = ({ searches, limit }: IFilters) => (filters.value = { searches, limit })
+
+// Column 'Status'
+function getStatusClasses(status: string) {
+  if (status === 'active') return { color: 'tw-text-emerald-500', icon: 'fa-circle-check' }
+  if (status === 'inactive') return { color: 'tw-text-rose-500', icon: 'fa-circle-xmark' }
+}
 </script>
