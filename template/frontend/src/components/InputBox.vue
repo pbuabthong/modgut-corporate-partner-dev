@@ -26,10 +26,10 @@
           <span v-if="required" class="tw-text-rose-500">*</span>
         </label>
         <Dropdown
-          :modelValue="dropdownFormattedData"
-          @update:modelValue="handleDropdownValueChange"
+          v-model="data"
           :options="options"
           optionLabel="label"
+          optionValue="value"
           class="tw-w-full -tw-mt-2 p-padding-none p-outline-none p-trigger-right tw-border-none"
         />
       </div>
@@ -40,10 +40,10 @@
         <span v-if="required" class="tw-text-rose-500">*</span>
       </label>
       <Dropdown
-        :modelValue="dropdownFormattedData"
-        @update:modelValue="handleDropdownValueChange"
+        v-model="data"
         :options="options"
         optionLabel="label"
+        optionValue="value"
         :filter="showFilter"
         class="tw-w-full"
       />
@@ -61,7 +61,7 @@
   </div>
 </template>
 <script lang="ts" setup>
-import { PropType, computed, onMounted, ref, watch } from 'vue'
+import { PropType, onMounted, ref, watch } from 'vue'
 import InputText from 'primevue/inputtext'
 import Dropdown from 'primevue/dropdown'
 
@@ -103,18 +103,6 @@ watch(
   (val) => (data.value = val)
 )
 watch(data, (val) => emit('update:modelValue', val))
-
-// Get Dropdown option from modelValue
-const dropdownFormattedData = computed(() => {
-  const EMPTY = { label: '', value: '' }
-  if (!props.options) return EMPTY
-  return props.options.find((option) => option.value === props.modelValue) || EMPTY
-})
-
-// Handle Dropdown change, update data
-function handleDropdownValueChange(modelValue: IDropdownOption) {
-  data.value = modelValue.value
-}
 
 // Listen to 'ENTER' keypress and emit to parent
 onMounted(() => {
