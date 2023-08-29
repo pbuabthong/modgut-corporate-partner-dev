@@ -31,13 +31,13 @@
             <span>{{ slotProps.datatable.data.status }}</span>
           </div>
         </template>
-        <template #action="slotProps">
-          <div class="tw-text-right">
-            <button
-              @click="router.push({ name: '', params: { id: slotProps.datatable.data.id } })"
-              class="c-btn-slate-light c-btn-square tw-rounded-lg tw-shadow"
-            >
-              <i class="fa-regular fa-pen-to-square"></i>
+        <template #action>
+          <div class="tw-flex tw-justify-end tw-gap-2">
+            <button class="c-btn-slate-light c-btn-square tw-rounded-lg tw-shadow">
+              <i class="fa-solid fa-user-plus"></i>
+            </button>
+            <button class="c-btn-slate-light c-btn-square tw-rounded-lg tw-shadow">
+              <i class="fa-solid fa-edit"></i>
             </button>
           </div>
         </template>

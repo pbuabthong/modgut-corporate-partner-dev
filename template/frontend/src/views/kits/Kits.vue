@@ -37,6 +37,16 @@
         <template #col(received_date)="slotProps">
           {{ formatDate(slotProps.datatable.data.received_date) }}
         </template>
+        <template #action>
+          <div class="tw-flex tw-justify-end tw-gap-2">
+            <button class="c-btn-slate-light c-btn-square tw-rounded-lg tw-shadow">
+              <i class="fa-solid fa-clipboard-question"></i>
+            </button>
+            <button class="c-btn-slate-light c-btn-square tw-rounded-lg tw-shadow">
+              <i class="fa-solid fa-file-waveform"></i>
+            </button>
+          </div>
+        </template>
       </DataTable>
     </Container>
   </div>

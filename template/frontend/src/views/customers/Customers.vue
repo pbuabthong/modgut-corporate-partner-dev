@@ -4,12 +4,18 @@
       <FilterPanel @search="handleSearch" class="tw-mb-3" />
       <DataTable :data="customers" :headers="headers" :filters="filters">
         <template #action="slotProps">
-          <div class="tw-text-right">
+          <div class="tw-flex tw-justify-end tw-gap-2">
+            <button class="c-btn-slate-light c-btn-square tw-rounded-lg tw-shadow">
+              <i class="fa-solid fa-pen-to-square"></i>
+            </button>
             <button
-              @click="router.push({ name: '', params: { id: slotProps.datatable.data.id } })"
+              v-if="slotProps.datatable.data.status === 'Consented'"
               class="c-btn-slate-light c-btn-square tw-rounded-lg tw-shadow"
             >
-              <i class="fa-regular fa-pen-to-square"></i>
+              <i class="fa-solid fa-vial"></i>
+            </button>
+            <button v-else class="c-btn-slate-light c-btn-square tw-rounded-lg tw-shadow">
+              <i class="fa-solid fa-file-pdf"></i>
             </button>
           </div>
         </template>

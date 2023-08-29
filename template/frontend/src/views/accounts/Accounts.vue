@@ -19,16 +19,6 @@
             <template #subtitle>{{ slotProps.datatable.data.location }}</template>
           </RichCell>
         </template>
-        <template #action="slotProps">
-          <div class="tw-text-right">
-            <button
-              @click="router.push({ name: '', params: { id: slotProps.datatable.data.id } })"
-              class="c-btn-slate-light c-btn-square tw-rounded-lg tw-shadow"
-            >
-              <i class="fa-regular fa-pen-to-square"></i>
-            </button>
-          </div>
-        </template>
       </DataTable>
     </Container>
   </div>
