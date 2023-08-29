@@ -125,7 +125,10 @@ const router = createRouter({
 // Before the route is resolved (Global)
 router.beforeEach((to, from, next) => {
   // Handle unsave changes
-  if (from.meta.isDirty) return next(false)
+  if (from.meta.isDirty) {
+    next(false)
+    return location.href = to.fullPath
+  }
   // Assign web title
   const TITLE = `Modgut | ${metadata.name}`
   window.document.title = to.meta.title ? `${TITLE} - ${to.meta.title}` : TITLE

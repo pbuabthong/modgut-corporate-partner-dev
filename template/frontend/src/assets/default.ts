@@ -1,5 +1,5 @@
 import { IDropdownOption } from '@/types'
-import { IAffiliate } from '@/types/data'
+import { IAccount, IAffiliate } from '@/types/data'
 
 export const DEFAULT_LIMIT_SELECTED = 50
 export const DEFAULT_LIMIT_OPTIONS: IDropdownOption[] = [
@@ -24,7 +24,7 @@ export const AFFILIATE_FORM_INITIATE_STATE: IAffiliate = {
   email: '',
 }
 
-export const USER_FORM_INITIATE_STATE = {
+export const ACCOUNT_FORM_INITIATE_STATE: IAccount = {
   id: null,
   firstname: '',
   middlename: '',

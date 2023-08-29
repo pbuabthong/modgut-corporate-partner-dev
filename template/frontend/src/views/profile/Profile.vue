@@ -113,12 +113,12 @@ const route = useRoute()
 const isEditing = computed(() => route.name === 'editProfile')
 
 // Handle unsave changes
+import UnsaveDialog from '@/components/built-in/UnsaveDialog.vue'
 import { isDirty, setDirty } from '@/utilities/form'
 const isShownUnsave = ref(false)
 watch(fields, () => isEditing && !isDirty && setDirty(route))
 
 // Handle cancle editing
-import UnsaveDialog from '@/components/built-in/UnsaveDialog.vue'
 function handleCancelEditing() {
   if (route.meta.isDirty) return (isShownUnsave.value = true)
   router.push({ name: 'profile' })

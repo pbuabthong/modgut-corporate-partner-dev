@@ -1,5 +1,5 @@
 export interface IAffiliate {
-  id: number
+  id: number | null
   name: string
   location: string
   type: string
@@ -33,13 +33,13 @@ export interface ITestKitDT {
 }
 
 export interface IAccount {
-  id: number
+  id: number | null
   firstname: string
   middlename: string
   lastname: string
   email: string | undefined
   tel: string | undefined
-  affiliate: IAffiliate | undefined
+  affiliate: IAffiliate | null | undefined
   role: string
 }
 
@@ -48,17 +48,8 @@ export interface IAccountDT {
   fullname: string
   email: string | undefined
   tel: string | undefined
-  affiliate: string | undefined
-  location: string | undefined
-  role: string
-}
-
-export interface IAccountDisplay {
-  id: number
-  fullname: string
-  email: string
-  tel: string
-  affiliate: IAffiliate | undefined
+  affiliate: string | null | undefined
+  location: string | null | undefined
   role: string
 }
 
