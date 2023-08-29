@@ -4,15 +4,17 @@
       <FilterPanel @search="handleSearch" class="tw-mb-3" />
       <DataTable :data="kits" :headers="headers" :filters="filters">
         <template #col(customer)="slotProps">
-          <div>{{ slotProps.datatable.data.customer.hn }}</div>
-          <div class="tw-text-slate-500 tw-text-sm">
-            {{ getCustomerFullname(slotProps.datatable.data.customer) }}
+          <div>
+            <div>{{ slotProps.datatable.data.hn }}</div>
+            <div class="tw-text-slate-500 tw-text-sm">{{ slotProps.datatable.data.customer }}</div>
           </div>
         </template>
         <template #col(affiliate)="slotProps">
-          <div>{{ slotProps.datatable.data.affiliate.name }}</div>
-          <div class="tw-text-slate-500 tw-text-sm">
-            {{ slotProps.datatable.data.affiliate.location }}
+          <div>
+            <div>{{ slotProps.datatable.data.affiliate }}</div>
+            <div class="tw-text-slate-500 tw-text-sm">
+              {{ slotProps.datatable.data.location }}
+            </div>
           </div>
         </template>
         <template #col(status)="slotProps">
@@ -21,10 +23,6 @@
             :class="getEstimatedClasses(slotProps.datatable.data.estimate_date).color"
             class="tw-flex tw-items-center"
           >
-            <i
-              :class="getEstimatedClasses(slotProps.datatable.data.estimate_date).icon"
-              class="fa-solid tw-text-2xl tw-mr-3"
-            ></i>
             <div>
               <div class="tw-font-medium">{{ slotProps.datatable.data.status }}</div>
               <div class="tw-text-sm">
@@ -37,6 +35,9 @@
             </div>
           </div>
           <div v-else>{{ slotProps.datatable.data.status }}</div>
+        </template>
+        <template #col(received_date)="slotProps">
+          {{ formatDate(slotProps.datatable.data.received_date) }}
         </template>
       </DataTable>
     </Container>
@@ -52,15 +53,25 @@ import { getCustomerFullname } from '@/utilities/customer'
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
 
-import { ITestKit } from '@/types/data'
+import { ITestKit, ITestKitDT } from '@/types/data'
 import headers from './configs/headers.json'
 import Container from '@/components/Container.vue'
-const kits = ref<ITestKit[]>([])
+const kits = ref<ITestKitDT[]>([])
 
 // Get kits
 // TODO: Remove mocked
 import kitsMock from '@/mock/kits.json'
-kits.value = kitsMock as ITestKit[]
+const result = kitsMock as ITestKit[]
+kits.value = result.map((kit) => ({
+  labNumber: kit.labNumber,
+  hn: kit.customer.hn,
+  customer: getCustomerFullname(kit.customer),
+  affiliate: kit.affiliate.name,
+  location: kit.affiliate.location,
+  status: kit.status,
+  receivedDate: kit.received_date,
+  estimateDate: kit.estimate_date,
+}))
 
 // Status
 import { ESTIMATED_STATUSES } from '@/assets/default'
@@ -79,13 +90,14 @@ function getEstimatedDiff(estimateDate: string) {
 }
 function getEstimatedClasses(estimateDate: string) {
   const diff = getEstimatedDiff(estimateDate)
-  if (diff <= 3) return { color: 'tw-text-rose-500', icon: 'fa-triangle-exclamation' }
-  if (diff <= 10) return { color: 'tw-text-amber-500', icon: 'fa-circle-exclamation' }
-  else return { color: '', icon: 'fa-triangle-exclamation' }
+  if (diff <= 3) return { color: 'tw-text-rose-500' }
+  if (diff <= 10) return { color: 'tw-text-amber-500' }
+  else return { color: '' }
 }
 
 // Handle filters
 import { IFilters } from '@/types'
+import { formatDate } from '@/utilities/date'
 const filters = ref({ searches: [], limit: 0 } as IFilters)
 const handleSearch = ({ searches, limit }: IFilters) => (filters.value = { searches, limit })
 </script>

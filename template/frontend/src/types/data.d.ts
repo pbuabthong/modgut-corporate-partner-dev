@@ -21,6 +21,17 @@ export interface ITestKit {
   received_date: string
 }
 
+export interface ITestKitDT {
+  labNumber: string
+  hn: string
+  customer: string
+  affiliate: string
+  location: string
+  status: string
+  estimateDate: string
+  receivedDate: string
+}
+
 export interface IAccount {
   id: number | null
   firstname: string
