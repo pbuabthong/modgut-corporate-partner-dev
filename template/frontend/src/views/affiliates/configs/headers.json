@@ -1,9 +1,4 @@
 {
-  "order": {
-    "titleKey": "title.ordering",
-    "sortable": false,
-    "scale": 0.5
-  },
   "id": {
     "titleKey": "id.partner",
     "sortable": true,

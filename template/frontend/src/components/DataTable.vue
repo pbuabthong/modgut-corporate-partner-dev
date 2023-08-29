@@ -14,6 +14,9 @@
           {{ emptyText || t('empty.default') }}
         </div>
       </template>
+      <Column v-if="!noorder" :header="t('title.ordering')">
+        <template #body="slotProps">{{ slotProps.index + 1 }}</template>
+      </Column>
       <Column
         v-for="(header, key) of headers"
         :field="(key as string)"
@@ -61,7 +64,8 @@ const props = defineProps({
   size: { type: String as PropType<'sm' | 'lg'>, default: '' },
   filters: { type: Object as PropType<IFilters> },
   paginator: { type: Boolean, default: true },
-  emptyText: { type: String, default: '' }
+  noorder: { type: Boolean, default: false },
+  emptyText: { type: String, default: '' },
 })
 
 // Get title from header config

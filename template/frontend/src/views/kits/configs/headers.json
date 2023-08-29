@@ -1,9 +1,4 @@
 {
-  "order": {
-    "titleKey": "title.ordering",
-    "sortable": false,
-    "scale": 0.5
-  },
   "labNumber": {
     "titleKey": "title.labNumber",
     "sortable": true,
