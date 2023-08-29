@@ -1,34 +1,81 @@
 export interface IAffiliate {
-  id: number | null
+  id: number
   name: string
   location: string
   type: string
   email: string
+  status?: string
 }
 
 export interface IAffiliateIdentifier {
-  id: number | null
+  id: number
   name: string
 }
 
+export interface ITestKit {
+  labNumber: string
+  customer: ICustomer
+  affiliate: IAffiliate
+  status: string
+  estimate_date: string
+  received_date: string
+}
+
+export interface ITestKitDT {
+  labNumber: string
+  hn: string
+  customer: string
+  affiliate: string
+  location: string
+  status: string
+  estimateDate: string
+  receivedDate: string
+}
+
 export interface IAccount {
-  id: number | null
+  id: number
   firstname: string
   middlename: string
   lastname: string
-  email: string
-  tel: string
-  affiliate: IAffiliate.id | null
+  email: string | undefined
+  tel: string | undefined
+  affiliate: IAffiliate | undefined
+  role: string
+}
+
+export interface IAccountDT {
+  id: number
+  fullname: string
+  email: string | undefined
+  tel: string | undefined
+  affiliate: string | undefined
+  location: string | undefined
   role: string
 }
 
 export interface IAccountDisplay {
-  id: number | null
+  id: number
   fullname: string
   email: string
   tel: string
-  affiliate: IAffiliate.id | null
+  affiliate: IAffiliate | undefined
   role: string
+}
+
+export interface ICustomer {
+  hn: string
+  firstname: string
+  middlename: string
+  lastname: string
+  registeredKitAmount: number
+  status: string
+}
+
+export interface ICustomerDT {
+  hn: string
+  fullname: string
+  registeredKitAmount: number
+  status: string
 }
 
 export interface ICustomerIdentifier {

@@ -1,26 +1,26 @@
 {
-  "order": {
-    "titleKey": "title.ordering",
-    "sortable": false,
-    "scale": 1
-  },
   "id": {
     "titleKey": "id.partner",
     "sortable": true,
-    "scale": 1
+    "scale": 0.5
   },
-  "affiliateName": {
+  "name": {
     "titleKey": "title.affiliateName",
-    "sortable": true,
-    "scale": 2
-  },
-  "location": {
-    "titleKey": "title.affiliateLocation",
     "sortable": true,
     "scale": 2
   },
   "type": {
     "titleKey": "title.type",
+    "sortable": true,
+    "scale": 1
+  },
+  "status": {
+    "titleKey": "title.status",
+    "sortable": true,
+    "scale": 1.5
+  },
+  "email": {
+    "titleKey": "title.email",
     "sortable": true,
     "scale": 1
   }

@@ -1,9 +1,4 @@
 {
-  "order": {
-    "titleKey": "title.ordering",
-    "sortable": false,
-    "scale": 0.5
-  },
   "received_date": {
     "titleKey": "date.received",
     "sortable": false,

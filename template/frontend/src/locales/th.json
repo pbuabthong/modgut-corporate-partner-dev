@@ -49,6 +49,7 @@
     "height": "ส่วนสูง (ซม.)",
     "bmi": "BMI",
     "callCode": "รหัสโทรศัพท์ระหว่างประเทศ",
+    "contactChannel": "ช่องทางการติดต่อ",
     "email": "อีเมล",
     "tel": "เบอร์โทรศัพท์",
     "primaryContactChannel": "ช่องทางการติดต่อหลัก",
@@ -89,6 +90,9 @@
     "editAccount": "แก้ไขบัญชีผู้ใช้",
     "editProfile": "แก้ไขโปรไฟล์",
     "editAffiliate": "แก้ไขหน่วยงาน"
+  },
+  "misc": {
+    "reportDateDiff": "รายงานจะออกภายใน {diff} วัน"
   },
   "common": {
     "removeAll": "นำออกทั้งหมด",

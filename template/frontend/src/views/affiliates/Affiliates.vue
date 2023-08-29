@@ -13,13 +13,31 @@
       </template>
       <FilterPanel @search="handleSearch" class="tw-mb-3" />
       <DataTable :data="affiliates" :headers="headers" :filters="filters">
-        <template #action="slotProps">
-          <div class="tw-text-right">
-            <button
-              @click="router.push({ name: '', params: { id: slotProps.datatable.data.id } })"
-              class="c-btn-slate-light c-btn-square tw-rounded-lg tw-shadow"
-            >
-              <i class="fa-regular fa-pen-to-square"></i>
+        <template #col(name)="slotProps">
+          <RichCell>
+            <template #title>{{ slotProps.datatable.data.name }}</template>
+            <template #subtitle>{{ slotProps.datatable.data.location }}</template>
+          </RichCell>
+        </template>
+        <template #col(status)="slotProps">
+          <div
+            :class="getStatusClasses(slotProps.datatable.data.status)?.color"
+            class="tw-flex tw-items-center tw-capitalize"
+          >
+            <i
+              :class="getStatusClasses(slotProps.datatable.data.status)?.icon"
+              class="fa-solid tw-mr-1"
+            ></i>
+            <span>{{ slotProps.datatable.data.status }}</span>
+          </div>
+        </template>
+        <template #action>
+          <div class="tw-flex tw-justify-end tw-gap-2">
+            <button class="c-btn-slate-light c-btn-square tw-rounded-lg tw-shadow">
+              <i class="fa-solid fa-user-plus"></i>
+            </button>
+            <button class="c-btn-slate-light c-btn-square tw-rounded-lg tw-shadow">
+              <i class="fa-solid fa-edit"></i>
             </button>
           </div>
         </template>
@@ -29,8 +47,10 @@
 </template>
 <script lang="ts" setup>
 import { ref } from 'vue'
+import RichCell from '@/components/RichCell.vue'
 import DataTable from '@/components/DataTable.vue'
 import FilterPanel from '@/components/FilterPanel.vue'
+import Container from '@/components/Container.vue'
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
@@ -38,12 +58,23 @@ const { t } = useI18n()
 import { useRouter } from 'vue-router'
 const router = useRouter()
 
+import { IAffiliate } from '@/types/data'
 import headers from './configs/headers.json'
-import Container from '@/components/Container.vue'
-const affiliates = ref([])
+const affiliates = ref<IAffiliate[]>([])
+
+// Get affiliates
+// TODO: Remove mocked
+import affiliatesMock from '@/mock/affiliates.json'
+affiliates.value = affiliatesMock as IAffiliate[]
 
 // Handle filters
 import { IFilters } from '@/types'
 const filters = ref({ searches: [], limit: 0 } as IFilters)
 const handleSearch = ({ searches, limit }: IFilters) => (filters.value = { searches, limit })
+
+// Column 'Status'
+function getStatusClasses(status: string) {
+  if (status === 'active') return { color: 'tw-text-emerald-500', icon: 'fa-circle-check' }
+  if (status === 'inactive') return { color: 'tw-text-rose-500', icon: 'fa-circle-xmark' }
+}
 </script>

@@ -49,6 +49,7 @@
     "height": "Height (cm)",
     "bmi": "BMI",
     "callCode": "International Call Code",
+    "contactChannel": "Contact Channel",
     "email": "Email",
     "tel": "Phone Number",
     "primaryContactChannel": "Primary Contact Channel",
@@ -89,6 +90,9 @@
     "editAccount": "Edit account",
     "editProfile": "Edit profile",
     "editAffiliate": "Edit affiliate"
+  },
+  "misc": {
+    "reportDateDiff": "Report will be sent in {diff} day(s)"
   },
   "common": {
     "removeAll": "Remove All",

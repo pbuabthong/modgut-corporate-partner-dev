@@ -42,3 +42,5 @@ export const ACCOUNT_ROLE_OPTIONS: IDropdownOption[] = [
   { label: 'Doctor', value: 'Doctor' },
   { label: 'Nurse', value: 'Nurse' },
 ]
+
+export const ESTIMATED_STATUSES = ["In Process of Analysis"]

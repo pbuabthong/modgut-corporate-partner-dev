@@ -2,14 +2,20 @@
   <div>
     <Container :title="t('title.customers')" icon="fa-solid fa-users">
       <FilterPanel @search="handleSearch" class="tw-mb-3" />
-      <DataTable :data="users" :headers="headers" :filters="filters">
+      <DataTable :data="customers" :headers="headers" :filters="filters">
         <template #action="slotProps">
-          <div class="tw-text-right">
+          <div class="tw-flex tw-justify-end tw-gap-2">
+            <button class="c-btn-slate-light c-btn-square tw-rounded-lg tw-shadow">
+              <i class="fa-solid fa-pen-to-square"></i>
+            </button>
             <button
-              @click="router.push({ name: '', params: { id: slotProps.datatable.data.id } })"
+              v-if="slotProps.datatable.data.status === 'Consented'"
               class="c-btn-slate-light c-btn-square tw-rounded-lg tw-shadow"
             >
-              <i class="fa-regular fa-pen-to-square"></i>
+              <i class="fa-solid fa-vial"></i>
+            </button>
+            <button v-else class="c-btn-slate-light c-btn-square tw-rounded-lg tw-shadow">
+              <i class="fa-solid fa-file-pdf"></i>
             </button>
           </div>
         </template>
@@ -28,9 +34,22 @@ const { t } = useI18n()
 import { useRouter } from 'vue-router'
 const router = useRouter()
 
+import { ICustomer, ICustomerDT } from '@/types/data'
 import headers from './configs/headers.json'
 import Container from '@/components/Container.vue'
-const users = ref([])
+const customers = ref<ICustomerDT[]>([])
+
+// Get affiliates
+// TODO: Remove mocked
+import { getFullname } from '@/utilities/profile'
+import customersMock from '@/mock/customers.json'
+const result = customersMock as ICustomer[]
+customers.value = result.map((user) => ({
+  hn: user.hn,
+  fullname: getFullname(user),
+  registeredKitAmount: user.registeredKitAmount,
+  status: user.status,
+}))
 
 // Handle filters
 import { IFilters } from '@/types'
