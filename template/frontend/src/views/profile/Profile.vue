@@ -1,5 +1,5 @@
 <template>
-  <div>
+  <div :key="route.fullPath">
     <Container :title="page.title" :icon="page.icon">
       <template #headerRight>
         <Button
@@ -50,7 +50,7 @@
       </div>
       <div v-if="isEditing" class="tw-flex tw-items-center tw-justify-end tw-gap-3 tw-mt-6">
         <Button
-          @click="router.push({ name: 'profile' })"
+          @click="handleCancelEditing"
           :label="t('common.cancel')"
           icon="fa-solid fa-xmark"
           buttonType="rightSlash"
@@ -67,10 +67,11 @@
         />
       </div>
     </Container>
+    <UnsaveDialog v-model:visible="isShownUnsave" @leave="router.push({ name: 'profile' })" />
   </div>
 </template>
 <script lang="ts" setup>
-import { computed, reactive } from 'vue'
+import { computed, reactive, ref, watch } from 'vue'
 import RadioButton from 'primevue/radiobutton'
 import Button from '@/components/Button.vue'
 import Container from '@/components/Container.vue'
@@ -110,6 +111,18 @@ import { useRoute, useRouter } from 'vue-router'
 const router = useRouter()
 const route = useRoute()
 const isEditing = computed(() => route.name === 'editProfile')
+
+// Handle unsave changes
+import { isDirty, setDirty } from '@/utilities/form'
+const isShownUnsave = ref(false)
+watch(fields, () => isEditing && !isDirty && setDirty(route))
+
+// Handle cancle editing
+import UnsaveDialog from '@/components/built-in/UnsaveDialog.vue'
+function handleCancelEditing() {
+  if (route.meta.isDirty) return (isShownUnsave.value = true)
+  router.push({ name: 'profile' })
+}
 
 // Page Data
 const page = computed(() => ({

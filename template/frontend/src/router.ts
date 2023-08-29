@@ -32,7 +32,7 @@ const router = createRouter({
           path: '/affiliate/edit/:id',
           name: 'editAffiliate',
           component: () => import('./views/affiliate-form/AffiliateForm.vue'),
-          meta: { title: 'Edit Affiliate' },
+          meta: { title: 'Edit Affiliate', isForm: true },
         },
         // Kit Routes
         {
@@ -64,7 +64,7 @@ const router = createRouter({
           path: '/account/edit/:id',
           name: 'editAccount',
           component: () => import('./views/account-form/AccountForm.vue'),
-          meta: { title: 'Edit Account Account' },
+          meta: { title: 'Edit Account Account', isForm: true },
         },
         // Customer Routes
         {
@@ -90,7 +90,7 @@ const router = createRouter({
           path: '/profile/edit',
           name: 'editProfile',
           component: () => import('./views/profile/Profile.vue'),
-          meta: { title: 'Edit Profile' },
+          meta: { title: 'Edit Profile', isForm: true },
         },
         // TODO: Remove
         {
@@ -122,7 +122,10 @@ const router = createRouter({
   ],
 })
 
-router.beforeEach((to, _, next) => {
+// Before the route is resolved (Global)
+router.beforeEach((to, from, next) => {
+  // Handle unsave changes
+  if (from.meta.isDirty) return next(false)
   // Assign web title
   const TITLE = `Modgut | ${metadata.name}`
   window.document.title = to.meta.title ? `${TITLE} - ${to.meta.title}` : TITLE
