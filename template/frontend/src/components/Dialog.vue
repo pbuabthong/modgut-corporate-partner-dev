@@ -1,6 +1,6 @@
 <template>
   <div>
-    <Dialog v-model:visible="visible" modal :draggable="false" class="tw-w-1/3">
+    <Dialog v-model:visible="visible" modal :draggable="false" :closable="false" class="tw-w-1/4">
       <div
         :class="{
           'tw-bg-emerald-300': type === 'success',
@@ -20,12 +20,13 @@
           class="fa-solid tw-text-6xl"
         ></i>
       </div>
-      <div class="tw-my-6">
-        <slot name="body"></slot>
+      <div class="tw-my-8">
+        <slot></slot>
       </div>
       <slot name="action">
         <div class="tw-flex tw-items-center tw-justify-center tw-gap-2 tw-mt-6">
           <Button
+            @click="visible = false"
             :label="t('common.no')"
             icon="fa-solid fa-caret-left"
             rounded

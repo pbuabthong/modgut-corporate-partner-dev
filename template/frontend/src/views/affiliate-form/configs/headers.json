@@ -5,15 +5,15 @@
       "sortable": false,
       "scale": 2
     },
+    "location": {
+      "titleKey": "title.affiliateLocation",
+      "sortable": false,
+      "scale": 1.5
+    },
     "type": {
       "titleKey": "title.type",
       "sortable": false,
       "scale": 1
-    },
-    "email": {
-      "titleKey": "title.email",
-      "sortable": false,
-      "scale": 2
     }
   },
   "editDisplay": {
@@ -31,6 +31,9 @@
     },
     "email": {
       "titleKey": "title.email"
+    },
+    "status": {
+      "titleKey": "title.status"
     }
   }
 }

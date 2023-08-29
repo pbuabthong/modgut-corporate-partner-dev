@@ -31,12 +31,25 @@
             <span>{{ slotProps.datatable.data.status }}</span>
           </div>
         </template>
-        <template #action>
+        <template #action="slotProps">
           <div class="tw-flex tw-justify-end tw-gap-2">
-            <button class="c-btn-slate-light c-btn-square tw-rounded-lg tw-shadow">
+            <button
+              @click="
+                router.push({
+                  name: 'addAccount',
+                  query: { affiliate: slotProps.datatable.data.id },
+                })
+              "
+              class="c-btn-slate-light c-btn-square tw-rounded-lg tw-shadow"
+            >
               <i class="fa-solid fa-user-plus"></i>
             </button>
-            <button class="c-btn-slate-light c-btn-square tw-rounded-lg tw-shadow">
+            <button
+              @click="
+                router.push({ name: 'editAffiliate', params: { id: slotProps.datatable.data.id } })
+              "
+              class="c-btn-slate-light c-btn-square tw-rounded-lg tw-shadow"
+            >
               <i class="fa-solid fa-edit"></i>
             </button>
           </div>

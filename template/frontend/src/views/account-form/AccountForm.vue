@@ -16,6 +16,7 @@
             :headers="headers.addTable"
             size="sm"
             :paginator="false"
+            noorder
           >
             <template #fullname="slotProps">
               {{ getFullname(slotProps.datatable.data) }}
@@ -38,10 +39,7 @@
             :title="t(headers.editDisplay[key].titleKey)"
             class="tw-my-6"
           >
-            <template v-if="key === 'affiliate'">
-              {{ affiliates.find((a) => a.id === data)?.name }}
-            </template>
-            <template v-else>{{ data }}</template>
+            {{ data }}
           </InlineDisplay>
         </template>
       </template>
@@ -75,7 +73,7 @@
       <template #bottom>
         <div class="tw-flex tw-items-center tw-justify-end tw-gap-3 tw-mt-12">
           <Button
-            @click="router.push({ name: 'accounts' })"
+            @click="handleCancelEditing"
             :label="t('common.cancel')"
             icon="fa-solid fa-xmark"
             buttonType="rightSlash"
@@ -92,17 +90,18 @@
         </div>
       </template>
     </Container>
+    <UnsaveDialog v-model:visible="isShownUnsave" @leave="router.push({ name: 'accounts' })" />
   </div>
 </template>
 <script lang="ts" setup>
-import { computed, reactive, ref } from 'vue'
+import { computed, reactive, ref, watch } from 'vue'
 import Container from '@/components/Container.vue'
 import InlineDisplay from '@/components/InlineDisplay.vue'
 import DataTable from '@/components/DataTable.vue'
 import TitleBox from '@/components/TitleBox.vue'
 
-import { IAffiliateIdentifier, IAccount, IAccountDisplay } from '@/types/data'
-import { USER_FORM_INITIATE_STATE } from '@/assets/default'
+import { IAffiliateIdentifier, IAccount, IAccountDT } from '@/types/data'
+import { ACCOUNT_FORM_INITIATE_STATE } from '@/assets/default'
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
@@ -118,7 +117,7 @@ const pageTitle = computed(() => {
 
 // Data of the table
 import headers from './configs/headers.json'
-const accounts = ref<IAccount[]>([])
+const accounts = ref<IAccountDT[]>([])
 const newAccounts = ref<IAccount[]>([])
 const amount = computed(() => accounts.value.length)
 const additional = computed(() => newAccounts.value.length)
@@ -133,36 +132,35 @@ function removeNewAccount(id: number) {
   newAccounts.value.splice(index, 1)
 }
 // On adding page
+import mockAccounts from '@/mock/accounts.json'
 if (route.name === 'addAccount') {
   // TODO: Getting list of accounts from API
-  accounts.value = [
-    {
-      id: 1,
-      firstname: 'Foo',
-      lastname: 'Bar',
-      middlename: 'Baz',
-      email: 'a@bc.com',
-      tel: '1234567890',
-      affiliate: null,
-      role: 'admin',
-    },
-  ]
+  const result = mockAccounts as IAccount[]
+  accounts.value = result.map((account) => ({
+    id: account.id,
+    fullname: getFullname(account),
+    email: account.email,
+    tel: account.tel,
+    affiliate: account.affiliate?.name,
+    location: account.affiliate?.location,
+    role: account.role,
+  })) as IAccountDT[]
 }
 
 // Data of the form
-const data = reactive<IAccount>({ ...USER_FORM_INITIATE_STATE })
-const dataBeforeChange = ref<IAccountDisplay>()
+const data = reactive<IAccount>({ ...ACCOUNT_FORM_INITIATE_STATE })
+const dataBeforeChange = ref<IAccountDT>()
 // TODO: Computed dataBeforeChange to format names to fullname
 const EXCEPT_FIELDS = ['id', 'middlename', 'email', 'tel']
 const isIncompleteForm = computed(() =>
   Object.entries(data).some(([key, val]) => {
     if (EXCEPT_FIELDS.includes(key)) return false
-    return USER_FORM_INITIATE_STATE[key as keyof IAccount] === val
+    return ACCOUNT_FORM_INITIATE_STATE[key as keyof IAccount] === val
   })
 )
 // Reset data of the form to initial state
 function resetFormData() {
-  Object.entries(USER_FORM_INITIATE_STATE).forEach(([key, val]) => {
+  Object.entries(ACCOUNT_FORM_INITIATE_STATE).forEach(([key, val]) => {
     data[key as keyof IAccount] = val as never
   })
 }
@@ -174,25 +172,35 @@ function addAccount() {
   newAccounts.value.push(dataInstance)
   resetFormData()
 }
+
 // On editing page
 if (route.name === 'editAccount') {
   // TODO: Getting current affiliate data from API
-  data.id = 1
-  data.firstname = 'Foo'
-  data.lastname = 'Bar'
-  data.middlename = 'Baz'
-  data.email = 'a@bc.com'
-  data.tel = '1234567890'
-  data.affiliate = 0
-  data.role = 'Admin'
-  // Replace with fullname
-  const duplicated = JSON.parse(JSON.stringify(data))
-  delete duplicated.firstname
-  delete duplicated.lastname
-  delete duplicated.middlename
-  const duplicatedEntries: [string, any][] = Object.entries(duplicated)
-  duplicatedEntries.splice(1, 0, ['fullname', getFullname(data)])
-  dataBeforeChange.value = Object.fromEntries(duplicatedEntries) as IAccountDisplay
+  const id = parseInt(route.params.id as string)
+  const result = mockAccounts.find((account) => account.id === id) as IAccount
+  Object.assign(data, result as IAccount)
+  // Assign to dataBeforeChange
+  dataBeforeChange.value = {
+    id: result.id as number,
+    fullname: getFullname(result),
+    email: result.email,
+    tel: result.tel,
+    affiliate: result.affiliate?.name,
+    location: result.affiliate?.location,
+    role: result.role,
+  }
+}
+
+// Handle unsave changes
+import UnsaveDialog from '@/components/built-in/UnsaveDialog.vue'
+import { isDirty, setDirty } from '@/utilities/form'
+const isShownUnsave = ref(false)
+watch(data, () => !isDirty && setDirty(route))
+
+// Handle cancle editing
+function handleCancelEditing() {
+  if (route.meta.isDirty) return (isShownUnsave.value = true)
+  router.push({ name: 'accounts' })
 }
 
 // Form config

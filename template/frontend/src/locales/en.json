@@ -81,7 +81,9 @@
     "default": "No data available"
   },
   "note": {
-    "affiliateEmailForContact": "This email will be used to receive contact from ModGut. Ex: notification email, service contact, etc."
+    "affiliateEmailForContact": "This email will be used to receive contact from ModGut. Ex: notification email, service contact, etc.",
+    "unsaveChange": "You have unsaved changes.",
+    "willNotSaveChange": "If you leave this page, your changes will not be saved."
   },
   "action": {
     "addAccount": "Add new account",
@@ -106,7 +108,9 @@
     "thai": "Thai",
     "other": "Other",
     "have": "Have",
-    "notHave": "Do not have"
+    "notHave": "Do not have",
+    "leave": "Leave",
+    "continue": "Continue"
   },
   "navbar": {
     "localeTooltip": "Click to change language",

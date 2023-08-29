@@ -42,6 +42,9 @@
     "affiliate": {
       "titleKey": "title.affiliate"
     },
+    "location": {
+      "titleKey": "title.affiliateLocation"
+    },
     "role": {
       "titleKey": "title.role"
     }

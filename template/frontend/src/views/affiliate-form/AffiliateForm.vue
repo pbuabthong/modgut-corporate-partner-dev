@@ -13,6 +13,7 @@
             :headers="headers.addTable"
             size="sm"
             :paginator="false"
+            noorder
           >
             <template #action="slotProps">
               <button
@@ -46,6 +47,7 @@
             :type="field.type"
             :options="field.options"
             :required="field.required"
+            :helpText="field.helpText && t(field.helpText)"
             class="tw-w-full tw-mb-6"
           />
           <div v-if="route.name === 'addAffiliate'" class="tw-mt-6 tw-pt-6 tw-border-t">
@@ -62,7 +64,7 @@
       <template #bottom>
         <div class="tw-flex tw-items-center tw-justify-end tw-gap-3 tw-mt-12">
           <Button
-            @click="router.push({ name: 'affiliates' })"
+            @click="handleCancelEditing"
             :label="t('common.cancel')"
             icon="fa-solid fa-xmark"
             buttonType="rightSlash"
@@ -79,10 +81,11 @@
         </div>
       </template>
     </Container>
+    <UnsaveDialog v-model:visible="isShownUnsave" @leave="router.push({ name: 'affiliates' })" />
   </div>
 </template>
 <script lang="ts" setup>
-import { computed, reactive, ref } from 'vue'
+import { computed, reactive, ref, watch } from 'vue'
 import Container from '@/components/Container.vue'
 import InlineDisplay from '@/components/InlineDisplay.vue'
 import DataTable from '@/components/DataTable.vue'
@@ -114,11 +117,11 @@ function removeNewAffiliate(id: number) {
   newAffiliates.value = newAffiliates.value.filter((affiliate) => affiliate.id !== id)
 }
 // On adding page
+import mockAffiliates from '@/mock/affiliates.json'
 if (route.name === 'addAffiliate') {
   // TODO: Getting list of affiliates from API
-  affiliates.value = [
-    { id: 1, name: 'Foo Bar', location: 'John Smith', type: 'Hospital', email: '' },
-  ]
+  const result = mockAffiliates as IAffiliate[]
+  affiliates.value = result
 }
 
 // Data of the form
@@ -148,12 +151,23 @@ function addAffiliate() {
 // On editing page
 if (route.name === 'editAffiliate') {
   // TODO: Getting current affiliate data from API
-  data.id = 999
-  data.name = 'Foo Bar'
-  data.location = 'John Smith'
-  data.type = 'Hospital'
-  data.email = 'a@b.com'
-  dataBeforeChange.value = JSON.parse(JSON.stringify(data))
+  const id = parseInt(route.params.id as string)
+  const result = mockAffiliates.find((affiliate) => affiliate.id === id) as IAffiliate
+  Object.assign(data, result)
+  // Assign to dataBeforeChange
+  dataBeforeChange.value = result
+}
+
+// Handle unsave changes
+import UnsaveDialog from '@/components/built-in/UnsaveDialog.vue'
+import { isDirty, setDirty } from '@/utilities/form'
+const isShownUnsave = ref(false)
+watch(data, () => !isDirty && setDirty(route))
+
+// Handle cancle editing
+function handleCancelEditing() {
+  if (route.meta.isDirty) return (isShownUnsave.value = true)
+  router.push({ name: 'affiliates' })
 }
 
 // Form config
