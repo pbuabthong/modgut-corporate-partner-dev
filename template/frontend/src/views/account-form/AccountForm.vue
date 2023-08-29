@@ -16,6 +16,7 @@
             :headers="headers.addTable"
             size="sm"
             :paginator="false"
+            noorder
           >
             <template #fullname="slotProps">
               {{ getFullname(slotProps.datatable.data) }}

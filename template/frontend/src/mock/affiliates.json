@@ -4,15 +4,15 @@
     "name": "โรงพยาบาลกรุงเทพ ซอยศูนย์วิจัย",
     "location": "กรุงเทพฯ",
     "type": "Hospital",
-    "status": "active",
-    "email": "test@hospital.com"
+    "email": "test@hospital.com",
+    "status": "active"
   },
   {
     "id": 2,
     "name": "โรงพยาบาลกรุงเทพ ซอยศูนย์หนึ่งสอง",
     "location": "สระน้ำ",
     "type": "Clinic",
-    "status": "inactive",
-    "email": "test@hospital.com"
+    "email": "test@hospital.com",
+    "status": "inactive"
   }
 ]

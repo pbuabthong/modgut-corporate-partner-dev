@@ -1,5 +1,5 @@
 <template>
-  <div>
+  <div :key="locale">
     <RouterView :key="isForm" />
   </div>
 </template>
@@ -11,6 +11,9 @@ const route = useRoute()
 const isForm = ref<number>(0)
 watch(
   () => route.meta.isForm,
-  () => isForm.value = +!!route.meta.isForm
+  () => (isForm.value = +!!route.meta.isForm)
 )
+
+import { useI18n } from 'vue-i18n'
+const { locale } = useI18n()
 </script>

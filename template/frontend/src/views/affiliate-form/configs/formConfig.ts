@@ -6,6 +6,10 @@ export const config = {
     label: 'title.affiliateName',
     required: true,
   },
+  location: {
+    dataKey: 'location',
+    label: 'title.affiliateLocation',
+  },
   type: {
     dataKey: 'type',
     label: 'title.type',
@@ -13,12 +17,9 @@ export const config = {
     options: AFFILIATE_OPTIONS,
     required: true,
   },
-  location: {
-    dataKey: 'location',
-    label: 'title.affiliateLocation',
-  },
   email: {
     dataKey: 'email',
     label: 'title.email',
+    helpText: 'note.affiliateEmailForContact',
   },
 } as IAffiliateForm
