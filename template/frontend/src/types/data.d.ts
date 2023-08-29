@@ -67,6 +67,15 @@ export interface ICustomer {
   firstname: string
   middlename: string
   lastname: string
+  registeredKitAmount: number
+  status: string
+}
+
+export interface ICustomerDT {
+  hn: string
+  fullname: string
+  registeredKitAmount: number
+  status: string
 }
 
 export interface ICustomerIdentifier {

@@ -1,0 +1,18 @@
+[
+  {
+    "hn": "01-02-123456",
+    "firstname": "Olga",
+    "middlename": "Carrie",
+    "lastname": "Mable",
+    "registeredKitAmount": 1,
+    "status": "Consented"
+  },
+  {
+    "hn": "01-02-999999",
+    "firstname": "Nathaniel",
+    "middlename": "Thomas",
+    "lastname": "Alexander",
+    "registeredKitAmount": 0,
+    "status": "Unconsented"
+  }
+]
