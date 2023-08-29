@@ -14,8 +14,10 @@
       <FilterPanel @search="handleSearch" class="tw-mb-3" />
       <DataTable :data="affiliates" :headers="headers" :filters="filters">
         <template #col(name)="slotProps">
-          <div>{{ slotProps.datatable.data.name }}</div>
-          <div class="tw-text-sm tw-text-slate-500">{{ slotProps.datatable.data.location }}</div>
+          <RichCell>
+            <template #title>{{ slotProps.datatable.data.name }}</template>
+            <template #subtitle>{{ slotProps.datatable.data.location }}</template>
+          </RichCell>
         </template>
         <template #col(status)="slotProps">
           <div
@@ -45,6 +47,7 @@
 </template>
 <script lang="ts" setup>
 import { ref } from 'vue'
+import RichCell from '@/components/RichCell.vue'
 import DataTable from '@/components/DataTable.vue'
 import FilterPanel from '@/components/FilterPanel.vue'
 import Container from '@/components/Container.vue'

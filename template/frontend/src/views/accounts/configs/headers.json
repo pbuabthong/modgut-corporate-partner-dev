@@ -2,7 +2,7 @@
   "order": {
     "titleKey": "title.ordering",
     "sortable": false,
-    "scale": 1
+    "scale": 0.5
   },
   "id": {
     "titleKey": "id.account",
@@ -19,14 +19,14 @@
     "sortable": true,
     "scale": 2
   },
-  "affilate": {
+  "affiliate": {
     "titleKey": "title.affiliate",
     "sortable": true,
     "scale": 3
   },
-  "email": {
-    "titleKey": "title.email",
+  "contact": {
+    "titleKey": "title.contactChannel",
     "sortable": true,
-    "scale": 3
+    "scale": 2
   }
 }

@@ -10,12 +10,10 @@
           </div>
         </template>
         <template #col(affiliate)="slotProps">
-          <div>
-            <div>{{ slotProps.datatable.data.affiliate }}</div>
-            <div class="tw-text-slate-500 tw-text-sm">
-              {{ slotProps.datatable.data.location }}
-            </div>
-          </div>
+          <RichCell>
+            <template #title>{{ slotProps.datatable.data.affiliate }}</template>
+            <template #subtitle>{{ slotProps.datatable.data.location }}</template>
+          </RichCell>
         </template>
         <template #col(status)="slotProps">
           <div
@@ -45,10 +43,11 @@
 </template>
 <script lang="ts" setup>
 import { ref } from 'vue'
+import RichCell from '@/components/RichCell.vue'
 import DataTable from '@/components/DataTable.vue'
 import FilterPanel from '@/components/FilterPanel.vue'
 
-import { getCustomerFullname } from '@/utilities/customer'
+import { getFullname } from '@/utilities/profile'
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
@@ -65,7 +64,7 @@ const result = kitsMock as ITestKit[]
 kits.value = result.map((kit) => ({
   labNumber: kit.labNumber,
   hn: kit.customer.hn,
-  customer: getCustomerFullname(kit.customer),
+  customer: getFullname(kit.customer),
   affiliate: kit.affiliate.name,
   location: kit.affiliate.location,
   status: kit.status,

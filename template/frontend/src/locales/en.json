@@ -49,6 +49,7 @@
     "height": "Height (cm)",
     "bmi": "BMI",
     "callCode": "International Call Code",
+    "contactChannel": "Contact Channel",
     "email": "Email",
     "tel": "Phone Number",
     "primaryContactChannel": "Primary Contact Channel",

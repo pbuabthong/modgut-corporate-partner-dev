@@ -1,6 +1,6 @@
 <template>
   <div>
-    <Container :title="t('title.accounts')" icon="fa-solid fa-building">
+    <Container :title="t('title.accounts')" icon="fa-solid fa-user-doctor">
       <template #headerRight>
         <Button
           @click="router.push({ name: 'addAccount' })"
@@ -13,6 +13,12 @@
       </template>
       <FilterPanel @search="handleSearch" class="tw-mb-3" />
       <DataTable :data="accounts" :headers="headers" :filters="filters">
+        <template #col(affiliate)="slotProps">
+          <RichCell>
+            <template #title>{{ slotProps.datatable.data.affiliate }}</template>
+            <template #subtitle>{{ slotProps.datatable.data.location }}</template>
+          </RichCell>
+        </template>
         <template #action="slotProps">
           <div class="tw-text-right">
             <button
@@ -29,6 +35,7 @@
 </template>
 <script lang="ts" setup>
 import { ref } from 'vue'
+import RichCell from '@/components/RichCell.vue'
 import DataTable from '@/components/DataTable.vue'
 import FilterPanel from '@/components/FilterPanel.vue'
 
@@ -38,9 +45,25 @@ const { t } = useI18n()
 import { useRouter } from 'vue-router'
 const router = useRouter()
 
+import { IAccount, IAccountDT } from '@/types/data'
 import headers from './configs/headers.json'
 import Container from '@/components/Container.vue'
-const accounts = ref([])
+const accounts = ref<IAccountDT[]>([])
+
+// Get accounts
+// TODO: Remove mocked
+import { getFullname } from '@/utilities/profile'
+import accountsMock from '@/mock/accounts.json'
+const result = accountsMock as IAccount[]
+accounts.value = result.map((account) => ({
+  id: account.id,
+  fullname: getFullname(account),
+  email: account.email,
+  tel: account.tel,
+  affiliate: account.affiliate?.name,
+  location: account.affiliate?.location,
+  role: account.role,
+}))
 
 // Handle filters
 import { IFilters } from '@/types'
