@@ -117,7 +117,7 @@ function removeNewAffiliate(id: number) {
   newAffiliates.value = newAffiliates.value.filter((affiliate) => affiliate.id !== id)
 }
 // On adding page
-import mockAffiliates from '@/mock/affiliates.json'
+import mockAffiliates from '@/mocks/affiliates.json'
 if (route.name === 'addAffiliate') {
   // TODO: Getting list of affiliates from API
   const result = mockAffiliates as IAffiliate[]

@@ -106,7 +106,7 @@ const newRows = ref([
     address: '1234 Main St, Anytown, USA',
   },
 ])
-import mock from '@/mock/DataTable.json'
+import mock from '@/mocks/DataTable.json'
 const headers = ref(mock.headersShort)
 
 const data = computed(() => [...newRows.value, ...mock.data])

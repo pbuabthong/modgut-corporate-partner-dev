@@ -43,7 +43,7 @@ const accounts = ref<IAccountDT[]>([])
 // Get accounts
 // TODO: Remove mocked
 import { getFullname } from '@/utilities/profile'
-import accountsMock from '@/mock/accounts.json'
+import accountsMock from '@/mocks/accounts.json'
 const result = accountsMock as IAccount[]
 accounts.value = result.map((account) => ({
   id: account.id,

@@ -69,7 +69,7 @@ const kits = ref<ITestKitDT[]>([])
 
 // Get kits
 // TODO: Remove mocked
-import kitsMock from '@/mock/kits.json'
+import kitsMock from '@/mocks/kits.json'
 const result = kitsMock as ITestKit[]
 kits.value = result.map((kit) => ({
   labNumber: kit.labNumber,

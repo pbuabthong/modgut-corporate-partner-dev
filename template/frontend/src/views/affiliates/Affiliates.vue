@@ -77,7 +77,7 @@ const affiliates = ref<IAffiliate[]>([])
 
 // Get affiliates
 // TODO: Remove mocked
-import affiliatesMock from '@/mock/affiliates.json'
+import affiliatesMock from '@/mocks/affiliates.json'
 affiliates.value = affiliatesMock as IAffiliate[]
 
 // Handle filters

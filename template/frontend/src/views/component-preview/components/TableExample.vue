@@ -33,7 +33,7 @@ import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
 
 // Data on the table
-import mockTable from '@/mock/DataTable.json'
+import mockTable from '@/mocks/DataTable.json'
 const headers = ref(mockTable.headers)
 const data = ref(mockTable.data)
 
@@ -42,7 +42,7 @@ import { IFilters } from '@/types'
 const filters = ref({ searches: [], limit: 0 } as IFilters)
 const handleSearch = ({ searches, limit }: IFilters) => (filters.value = { searches, limit })
 
-import mockTimeline from '@/mock/Timeline.json'
+import mockTimeline from '@/mocks/Timeline.json'
 const events = ref(mockTimeline)
 
 const alert = (id: number) => {

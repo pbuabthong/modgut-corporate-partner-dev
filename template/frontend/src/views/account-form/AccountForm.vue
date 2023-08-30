@@ -132,7 +132,7 @@ function removeNewAccount(id: number) {
   newAccounts.value.splice(index, 1)
 }
 // On adding page
-import mockAccounts from '@/mock/accounts.json'
+import mockAccounts from '@/mocks/accounts.json'
 if (route.name === 'addAccount') {
   // TODO: Getting list of accounts from API
   const result = mockAccounts as IAccount[]

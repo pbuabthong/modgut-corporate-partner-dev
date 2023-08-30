@@ -42,7 +42,7 @@ const customers = ref<ICustomerDT[]>([])
 // Get affiliates
 // TODO: Remove mocked
 import { getFullname } from '@/utilities/profile'
-import customersMock from '@/mock/customers.json'
+import customersMock from '@/mocks/customers.json'
 const result = customersMock as ICustomer[]
 customers.value = result.map((user) => ({
   hn: user.hn,
