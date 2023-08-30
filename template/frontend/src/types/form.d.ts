@@ -2,33 +2,31 @@ import { IDropdownOption, InputBoxType } from '.'
 import { IAffiliate, IAccount, ICustomerProfile } from './data'
 
 interface IFormConfig {
-  [key: string]: {
-    label: string
-    type: InputBoxType
-    span: string
-    disabled?: boolean
-    required?: boolean
-    helpText?: string
-    // Dropdown
-    options?: IDropdownOption[]
-    showFilter?: boolean
-  }
+  label: string
+  type: InputBoxType
+  span: string
+  disabled?: boolean
+  required?: boolean
+  helpText?: string
+  // Dropdown
+  options?: IDropdownOption[]
+  showFilter?: boolean
 }
 
-export interface IAffiliateForm extends IFormConfig {
+export interface IAffiliateForm {
   [key: string]: {
     dataKey: keyof IAffiliate
-  }
+  } & IFormConfig
 }
 
-export interface IAccountForm extends IFormConfig {
+export interface IAccountForm {
   [key: string]: {
     dataKey: keyof IAccount
-  }
+  } & IFormConfig
 }
 
-export interface ICustomerForm extends IFormConfig {
+export interface ICustomerForm {
   [key: string]: {
     dataKey: keyof ICustomerProfile
-  }
+  } & IFormConfig
 }
