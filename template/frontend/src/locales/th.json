@@ -15,6 +15,7 @@
     "kit": "ชุดตรวจ",
     "kits": "รายการชุดตรวจ",
     "kitsRegistered": "รายการชุดตรวจที่ลงทะเบียน",
+    "kitRegister": "ลงทะเบียนชุดตรวจ",
     "kitInfo": "ข้อมูลชุดตรวจที่ลงทะเบียน",
     "kitCode": "รหัสชุดตรวจ",
     "kitPackage": "แพ็คเกจการตรวจ",
@@ -29,6 +30,7 @@
     "accountAmount": "จำนวนบัญชีผู้ใช้",
     "healthUnderlyingDiseases": "โรคประจำตัว",
     "healthAbnormalities": "อาการผิดปกติ",
+    "setting": "ตั้งค่า",
     "profile": "โปรไฟล์",
     "myProfile": "โปรไฟล์ของฉัน",
     "hn": "HN",
@@ -116,6 +118,10 @@
     "localeTooltip": "กดเพื่อเปลี่ยนภาษา",
     "title": {
       "user": "เมนูผู้ใช้"
+    },
+    "dropdown": {
+      "profile": "โปรไฟล์ของฉัน",
+      "logout": "ออกจากระบบ"
     }
   }
 }

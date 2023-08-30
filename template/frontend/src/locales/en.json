@@ -15,6 +15,7 @@
     "kit": "Test Kit",
     "kits": "Test Kits",
     "kitsRegistered": "Registered Test Kits",
+    "kitRegister": "Register Test Kit",
     "kitInfo": "Registered Test Kit Information",
     "kitCode": "Test Kit Code",
     "kitPackage": "Test Package",
@@ -29,6 +30,7 @@
     "accountAmount": "Amount of Accounts",
     "healthUnderlyingDiseases": "Underlying Disease",
     "healthAbnormalities": "Abnormalities",
+    "setting": "Setting",
     "profile": "Profile",
     "myProfile": "My Profile",
     "hn": "HN",
@@ -116,6 +118,10 @@
     "localeTooltip": "Click to change language",
     "title": {
       "user": "User Menu"
+    },
+    "dropdown": {
+      "profile": "My Profile",
+      "logout": "Logout"
     }
   }
 }

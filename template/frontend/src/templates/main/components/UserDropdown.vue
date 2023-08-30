@@ -22,7 +22,7 @@
                 </div>
                 <div class="widget-content-right">
                   <a href="/api/auth/logout">
-                    <button class="btn btn-light tw-text-pri-900 tw-rounded-xl">Log Out</button>
+                    <button class="btn btn-light tw-text-pri-900 tw-rounded-xl">{{ t('navbar.dropdown.logout') }}</button>
                   </a>
                 </div>
               </div>
@@ -36,10 +36,10 @@
               :class="{ 'tw-rounded-b-3xl': index + 1 === menus.length }"
               class="tw-p-6 tw-flex tw-items-center hover:tw-bg-slate-100 tw-duration-150 tw-cursor-pointer"
             >
-              <span class="tw-w-6">
-                <i :class="menu.icon"></i>
+              <span class="tw-w-8">
+                <i :class="menu.icon" class="tw-text-lg"></i>
               </span>
-              {{ menu.title }}
+              {{ t(menu.title) }}
             </div>
           </div>
         </div>
@@ -47,12 +47,13 @@
     </div>
   </div>
 </template>
-<script lang="ts">
-export default {
-  data() {
-    return {
-      menus: [{ title: 'จัดการบัญชีผู้ใช้', icon: 'fas fa-user', pathName: 'accountSetting' }],
-    }
-  },
-}
+<script lang="ts" setup>
+import { reactive } from 'vue'
+
+import { useI18n } from 'vue-i18n'
+const { t } = useI18n()
+
+const menus = reactive([
+  { title: 'navbar.dropdown.profile', icon: 'fa-solid fa-id-card-clip', pathName: 'profile' },
+])
 </script>
