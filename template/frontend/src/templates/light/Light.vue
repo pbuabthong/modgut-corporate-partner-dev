@@ -33,6 +33,6 @@ import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
 
 import { useRouter } from 'vue-router'
-import LocaleSwitch from '@/components/LocaleSwitch.vue'
+import LocaleSwitch from '@/components/built-in/LocaleSwitch.vue'
 const router = useRouter()
 </script>

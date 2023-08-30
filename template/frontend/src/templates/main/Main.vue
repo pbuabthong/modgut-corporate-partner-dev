@@ -167,7 +167,7 @@ import { watch, onMounted } from 'vue'
 import './js/demo'
 import './js/scrollbar'
 import UserDropdown from './components/UserDropdown.vue'
-import LocaleSwitch from '@/components/LocaleSwitch.vue'
+import LocaleSwitch from '@/components/built-in/LocaleSwitch.vue'
 
 // Apply behavior of sidebar menus
 // @ts-ignore
