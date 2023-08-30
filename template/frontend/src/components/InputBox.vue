@@ -48,6 +48,13 @@
         class="tw-w-full"
       />
     </template>
+    <template v-else-if="type == 'number'">
+      <label :for="id">
+        {{ label }}
+        <span v-if="required" class="tw-text-rose-500">*</span>
+      </label>
+      <InputNumber :id="id" v-model="data" class="tw-w-full" :disabled="disabled" />
+    </template>
     <template v-else>
       <label :for="id">
         {{ label }}
@@ -63,6 +70,7 @@
 <script lang="ts" setup>
 import { PropType, onMounted, ref, watch } from 'vue'
 import InputText from 'primevue/inputtext'
+import InputNumber from 'primevue/inputnumber'
 import Dropdown from 'primevue/dropdown'
 
 import { IDropdownOption, InputBoxType } from '@/types'
@@ -76,7 +84,7 @@ const TYPES = {
 const props = defineProps({
   modelValue: { required: true, default: undefined },
   default: { default: undefined },
-  type: { type: String as PropType<InputBoxType>, default: 'default' },
+  type: { type: String as PropType<InputBoxType>, default: 'text' },
   id: { type: String, required: true },
   label: { type: String, default: undefined },
   placeholder: { type: String, default: undefined },

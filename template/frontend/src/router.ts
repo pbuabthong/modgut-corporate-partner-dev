@@ -104,6 +104,18 @@ const router = createRouter({
           component: () => import('./views/register/Register.vue'),
           meta: { title: 'Choose Registration Type' },
         },
+        {
+          path: 'new',
+          name: 'registerNew',
+          component: () => import('./views/register-new/RegisterNew.vue'),
+          meta: { title: 'Register New Customer' },
+        },
+        {
+          path: 'existing',
+          name: 'registerExisting',
+          component: () => import('./views/register-existing/RegisterExisting.vue'),
+          meta: { title: 'Choose Existing Customer' },
+        },
       ],
     },
     {

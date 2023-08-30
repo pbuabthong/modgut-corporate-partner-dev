@@ -117,7 +117,8 @@
     "have": "มี",
     "notHave": "ไม่มี",
     "leave": "ออก",
-    "continue": "ดำเนินการต่อ"
+    "continue": "ดำเนินการต่อ",
+    "previous": "ย้อนกลับ"
   },
   "navbar": {
     "localeTooltip": "กดเพื่อเปลี่ยนภาษา",

@@ -117,7 +117,8 @@
     "have": "Have",
     "notHave": "Do not have",
     "leave": "Leave",
-    "continue": "Continue"
+    "continue": "Continue",
+    "previous": "Previous"
   },
   "navbar": {
     "localeTooltip": "Click to change language",

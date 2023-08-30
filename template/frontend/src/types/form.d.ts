@@ -1,5 +1,5 @@
 import { InputBoxType } from '.'
-import { IAffiliate, IAccount } from './data'
+import { IAffiliate, IAccount, ICustomerProfile } from './data'
 
 export interface IAffiliateForm {
   [key: string]: {
@@ -14,5 +14,15 @@ export interface IAccountForm {
     dataKey: keyof IAccount
     type?: InputBoxType
     [key: string]: any
+  }
+}
+
+export interface ICustomerForm {
+  [key: string]: {
+    dataKey: keyof ICustomerProfile
+    label: string
+    type: string
+    span: string
+    disabled?: boolean
   }
 }

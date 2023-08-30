@@ -4,7 +4,10 @@
       {{ t('instruction.chooseRegisterType') }}
     </div>
     <div class="tw-grid tw-grid-cols-2 tw-gap-12 tw-w-1/3 tw-mx-auto">
-      <button class="c-btn c-btn-customer-dark tw-flex tw-flex-col tw-justify-start">
+      <button
+        @click="router.push({ name: 'registerNew' })"
+        class="c-btn c-btn-customer-dark tw-flex tw-flex-col tw-justify-start"
+      >
         <div
           class="tw-w-32 tw-aspect-square tw-rounded-full tw-flex tw-items-center tw-justify-center tw-border-2 tw-relative"
         >
@@ -13,7 +16,10 @@
         </div>
         <div class="tw-text-2xl tw-font-medium tw-mt-6">{{ t('title.customerNew') }}</div>
       </button>
-      <button class="c-btn c-btn-customer-light tw-flex tw-flex-col tw-justify-start">
+      <button
+        @click="router.push({ name: 'registerExisting' })"
+        class="c-btn c-btn-customer-light tw-flex tw-flex-col tw-justify-start"
+      >
         <div
           class="tw-w-32 tw-aspect-square tw-rounded-full tw-flex tw-items-center tw-justify-center tw-border-2 tw-border-pri-800 hover:tw-border-pri-900 tw-relative"
         >
@@ -38,4 +44,7 @@
 <script lang="ts" setup>
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
+
+import { useRouter } from 'vue-router'
+const router = useRouter()
 </script>

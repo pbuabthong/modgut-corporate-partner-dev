@@ -10,28 +10,66 @@
             <label>{{ t(field.label) }}</label>
             <div class="tw-flex tw-items-center tw-gap-6">
               <div>
-                <RadioButton inputId="nation-thai" name="nation" value="thai" disabled />
+                <RadioButton
+                  v-model="formData[field.dataKey]"
+                  inputId="nation-thai"
+                  name="nation"
+                  value="thai"
+                  :disabled="!editable || field.disabled"
+                />
                 <label for="nation-thai" class="tw-mb-0 tw-ml-2">{{ t('common.thai') }}</label>
               </div>
               <div>
-                <RadioButton inputId="nation-other" name="nation" value="other" disabled />
+                <RadioButton
+                  v-model="formData[field.dataKey]"
+                  inputId="nation-other"
+                  name="nation"
+                  value="other"
+                  :disabled="!editable || field.disabled"
+                />
                 <label for="nation-other" class="tw-mb-0 tw-ml-2">{{ t('common.other') }}</label>
               </div>
             </div>
           </div>
-          <InputBox v-else :id="key" :label="t(field.label)" disabled :class="field.span" />
+          <InputBox
+            v-else
+            v-model="formData[field.dataKey]"
+            :id="key"
+            :label="t(field.label)"
+            :type="field.type"
+            :disabled="!editable || field.disabled"
+            :class="field.span"
+          />
         </template>
       </div>
     </Container>
   </div>
 </template>
 <script lang="ts" setup>
-import { ref } from 'vue'
+import { reactive, ref, watch } from 'vue'
 import RadioButton from 'primevue/radiobutton'
 import Container from '@/components/Container.vue'
 
+import { ICustomerProfile } from '@/types/data'
+
+defineProps({
+  // TODO data: { type: Object as PropType<ICustomerProfile>, required: true },
+  editable: { type: Boolean, default: false },
+})
+
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
+
+import { CUSTOMER_PROFILE_FORM_INITIATE_STATE } from '@/assets/default'
+const formData = reactive<ICustomerProfile>(CUSTOMER_PROFILE_FORM_INITIATE_STATE)
+
+// Auto calculation
+import { getBMI } from '@/utilities/profile'
+watch([() => formData.weight, () => formData.height], () => {
+  console.log(formData)
+  if (!formData.weight || !formData.height) return
+  formData.bmi = getBMI(formData.weight, formData.height)
+})
 
 // Form Config
 import { config } from '../configs/customerConfig'

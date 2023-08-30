@@ -1,5 +1,5 @@
 import { IDropdownOption } from '@/types'
-import { IAccount, IAffiliate } from '@/types/data'
+import { IAccount, IAffiliate, ICustomerProfile } from '@/types/data'
 
 export const DEFAULT_LIMIT_SELECTED = 50
 export const DEFAULT_LIMIT_OPTIONS: IDropdownOption[] = [
@@ -35,6 +35,27 @@ export const ACCOUNT_FORM_INITIATE_STATE: IAccount = {
   role: '',
 }
 
+export const CUSTOMER_PROFILE_FORM_INITIATE_STATE: ICustomerProfile = {
+  hn: '',
+  nationality: '',
+  identification_card_number: '',
+  title: '',
+  firstname: '',
+  middlename: '',
+  lastname: '',
+  birth_date: '',
+  birth_month: '',
+  birth_year: '',
+  age: '',
+  gender: '',
+  religion: '',
+  weight: '',
+  height: '',
+  bmi: '',
+  inter_call_code: '',
+  mobile: '',
+}
+
 export const ACCOUNT_ROLE_OPTIONS: IDropdownOption[] = [
   { label: 'Super Super Admin', value: 'Super Super Admin' },
   { label: 'Super Admin', value: 'Super Admin' },
@@ -43,4 +64,4 @@ export const ACCOUNT_ROLE_OPTIONS: IDropdownOption[] = [
   { label: 'Nurse', value: 'Nurse' },
 ]
 
-export const ESTIMATED_STATUSES = ["In Process of Analysis"]
+export const ESTIMATED_STATUSES = ['In Process of Analysis']

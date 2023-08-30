@@ -69,6 +69,27 @@ export interface ICustomerDT {
   status: string
 }
 
+export interface ICustomerProfile {
+  hn: string
+  nationality: string
+  identification_card_number: string
+  title: string
+  firstname: string
+  middlename: string
+  lastname: string
+  birth_date: string
+  birth_month: string
+  birth_year: string
+  age: string
+  gender: string
+  religion: string
+  weight: number
+  height: number
+  bmi: number
+  inter_call_code: string
+  mobile: string
+}
+
 export interface ICustomerIdentifier {
   hn: string
   fullname: string
