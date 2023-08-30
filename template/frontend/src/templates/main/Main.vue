@@ -44,7 +44,7 @@
       </div>
       <div class="app-header__content rounded">
         <div class="app-header-right">
-          <LocaleSwitch />
+          <LocaleSwitch :dark="true" />
           <div class="header-btn-lg pl-3 ml-3">
             <div class="widget-content p-0">
               <div class="widget-content-wrapper">
@@ -167,7 +167,7 @@ import { watch, onMounted } from 'vue'
 import './js/demo'
 import './js/scrollbar'
 import UserDropdown from './components/UserDropdown.vue'
-import LocaleSwitch from './components/LocaleSwitch.vue'
+import LocaleSwitch from '@/components/LocaleSwitch.vue'
 
 // Apply behavior of sidebar menus
 // @ts-ignore

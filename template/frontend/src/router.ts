@@ -92,9 +92,17 @@ const router = createRouter({
           component: () => import('./views/profile/Profile.vue'),
           meta: { title: 'Edit Profile', isForm: true },
         },
+      ],
+    },
+    {
+      path: '/register/',
+      component: () => import('./templates/light/Light.vue'),
+      children: [
         {
-          path: '/:pathMatch(.*)*',
-          redirect: { name: 'component-preview' },
+          path: '',
+          name: 'register',
+          component: () => import('./views/register/Register.vue'),
+          meta: { title: 'Choose Registration Type' },
         },
       ],
     },

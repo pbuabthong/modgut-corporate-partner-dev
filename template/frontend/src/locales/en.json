@@ -12,6 +12,8 @@
     "customerInfo": "Customer Information",
     "customer": "Customer",
     "customers": "Customers",
+    "customerNew": "New Customer",
+    "customerExisting": "Existing Customer",
     "kit": "Test Kit",
     "kits": "Test Kits",
     "kitsRegistered": "Registered Test Kits",

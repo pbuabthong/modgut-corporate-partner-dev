@@ -29,7 +29,7 @@
       },
       {
         "title": "title.kitRegister",
-        "routeName": "kitRegister",
+        "routeName": "register",
         "icon": "fa-solid fa-qrcode"
       }
     ]

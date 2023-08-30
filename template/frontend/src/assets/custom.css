@@ -30,6 +30,10 @@ body {
   @apply c-btn tw-border-pri-800 tw-text-white tw-bg-pri-800 enabled:hover:tw-text-pri-100 enabled:hover:tw-bg-pri-900 enabled:hover:tw-border-pri-900;
 }
 
+.c-btn-pri-outline {
+  @apply c-btn tw-text-pri-800 tw-border-pri-800 tw-border enabled:hover:tw-text-pri-900 enabled:hover:tw-border-pri-900;
+}
+
 .c-btn-pri-text {
   @apply c-btn-text tw-text-pri-700 enabled:hover:tw-text-pri-900;
 }

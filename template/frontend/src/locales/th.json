@@ -12,6 +12,8 @@
     "customerInfo": "ข้อมูลลูกค้า",
     "customer": "ลูกค้า",
     "customers": "รายการลูกค้า",
+    "customerNew": "ลูกค้าใหม่",
+    "customerExisting": "ลูกค้าเดิม",
     "kit": "ชุดตรวจ",
     "kits": "รายการชุดตรวจ",
     "kitsRegistered": "รายการชุดตรวจที่ลงทะเบียน",
@@ -97,6 +99,9 @@
   },
   "misc": {
     "reportDateDiff": "รายงานจะออกภายใน {diff} วัน"
+  },
+  "instruction": {
+    "chooseRegisterType": "กรุณาเลือกประเภทการลงทะเบียน"
   },
   "common": {
     "removeAll": "นำออกทั้งหมด",

@@ -2,6 +2,9 @@
   <div class="tw-bg-white tw-shadow tw-w-full tw-p-6 tw-mb-6">
     <div v-if="!notitle" class="tw-flex tw-justify-between tw-items-center tw-mb-6">
       <Header :title="title" :icon="icon">
+        <template #title>
+          <slot name="title"></slot>
+        </template>
         <template #subtitle>
           <slot name="subtitle"></slot>
         </template>
