@@ -11,6 +11,11 @@ interface IFormConfig {
   // Dropdown
   options?: IDropdownOption[]
   showFilter?: boolean
+  isI18nOption?: boolean
+  // Date
+  lqPresent?: boolean
+  // Mask
+  mask?: string
 }
 
 export interface IAffiliateForm {

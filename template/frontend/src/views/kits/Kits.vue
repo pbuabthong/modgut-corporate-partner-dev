@@ -25,7 +25,7 @@
               <div class="tw-font-medium">{{ slotProps.datatable.data.status }}</div>
               <div class="tw-text-sm">
                 {{
-                  t('misc.reportDateDiff', {
+                  t('instruction.reportDateDiff', {
                     diff: getEstimatedDiff(slotProps.datatable.data.estimate_date),
                   })
                 }}

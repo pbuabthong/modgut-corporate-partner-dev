@@ -4,7 +4,7 @@ import messages from '@intlify/unplugin-vue-i18n/messages'
 
 export default createI18n({
   legacy: false,
-  locale: 'th',
+  locale: localStorage.getItem('locale') || 'th',
   fallbackLocale: 'en',
   messages,
 })

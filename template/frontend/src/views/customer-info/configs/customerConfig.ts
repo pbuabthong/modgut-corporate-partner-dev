@@ -1,10 +1,12 @@
+import { PROFILE_PREFIX_OPTIONS, PROFILE_RELIGION_OPTIONS } from '@/assets/default'
 import { ICustomerForm } from '@/types/form'
 
 export const config = {
   hn: {
     dataKey: 'hn',
     label: 'title.hn',
-    type: 'text',
+    type: 'mask',
+    mask: '99-99-999999',
     span: 'tw-col-span-12',
   },
   nationality: {
@@ -22,7 +24,9 @@ export const config = {
   title: {
     dataKey: 'title',
     label: 'title.namePrefix',
-    type: 'text',
+    type: 'dropdown',
+    options: PROFILE_PREFIX_OPTIONS,
+    isI18nOption: true,
     span: 'tw-col-span-2',
   },
   firstname: {
@@ -43,22 +47,11 @@ export const config = {
     type: 'text',
     span: 'tw-col-span-4',
   },
-  birth_date: {
-    dataKey: 'birth_date',
-    label: 'title.birthDate',
-    type: 'text',
-    span: 'tw-col-span-3',
-  },
-  birth_month: {
-    dataKey: 'birth_month',
-    label: 'title.birthMonth',
-    type: 'text',
-    span: 'tw-col-span-3',
-  },
-  birth_year: {
-    dataKey: 'birth_year',
-    label: 'title.birthYear',
-    type: 'text',
+  dob: {
+    dataKey: 'dob',
+    label: 'title.dob',
+    type: 'date',
+    lqPresent: true,
     span: 'tw-col-span-3',
   },
   age: {
@@ -72,14 +65,16 @@ export const config = {
     dataKey: 'gender',
     label: 'title.gender',
     type: 'text',
-    span: 'tw-col-span-6',
+    span: 'tw-col-span-3',
     disabled: true,
   },
   religion: {
     dataKey: 'religion',
     label: 'title.religion',
-    type: 'text',
-    span: 'tw-col-span-6',
+    type: 'dropdown',
+    options: PROFILE_RELIGION_OPTIONS,
+    isI18nOption: true,
+    span: 'tw-col-span-3',
   },
   weight: {
     dataKey: 'weight',

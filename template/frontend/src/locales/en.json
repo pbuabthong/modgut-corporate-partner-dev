@@ -43,6 +43,7 @@
     "firstname": "First Name",
     "middlename": "Middle Name",
     "lastname": "Last Name",
+    "dob": "Date of Birth",
     "birthDate": "Birth Date",
     "birthMonth": "Birth Month",
     "birthYear": "Birth Year",
@@ -81,13 +82,24 @@
     "sendReport2Partner": "Sent Report",
     "partnerReceivedReport": "Received Report"
   },
+  "namePrefix": {
+    "mr": "Mr.",
+    "mrs": "Mrs.",
+    "ms": "Ms.",
+    "miss": "Miss",
+    "master": "Master"
+  },
+  "religion": {
+    "buddhism": "Buddhism",
+    "christianity": "Christianity",
+    "islam": "Islam",
+    "hinduism": "Hinduism",
+    "sikhism": "Sikhism",
+    "judaism": "Judaism",
+    "not-specified": "Not-Specified"
+  },
   "empty": {
     "default": "No data available"
-  },
-  "note": {
-    "affiliateEmailForContact": "This email will be used to receive contact from ModGut. Ex: notification email, service contact, etc.",
-    "unsaveChange": "You have unsaved changes.",
-    "willNotSaveChange": "If you leave this page, your changes will not be saved."
   },
   "action": {
     "addAccount": "Add new account",
@@ -97,11 +109,12 @@
     "editProfile": "Edit profile",
     "editAffiliate": "Edit affiliate"
   },
-  "misc": {
-    "reportDateDiff": "Report will be sent in {diff} day(s)"
-  },
   "instruction": {
-    "chooseRegisterType": "Please choose the type of registration."
+    "reportDateDiff": "Report will be sent in {diff} day(s)",
+    "chooseRegisterType": "Please choose the type of registration.",
+    "affiliateEmailForContact": "This email will be used to receive contact from ModGut. Ex: notification email, service contact, etc.",
+    "unsaveChange": "You have unsaved changes.",
+    "willNotSaveChange": "If you leave this page, your changes will not be saved."
   },
   "common": {
     "removeAll": "Remove All",

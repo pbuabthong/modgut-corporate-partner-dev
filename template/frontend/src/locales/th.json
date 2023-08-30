@@ -43,6 +43,7 @@
     "firstname": "ชื่อจริง",
     "middlename": "ชื่อกลาง",
     "lastname": "นามสกุล",
+    "dob": "วัน/เดือน/ปี เกิด",
     "birthDate": "วันเกิด",
     "birthMonth": "เดือนเกิด",
     "birthYear": "ปีเกิด",
@@ -81,13 +82,24 @@
     "sendReport2Partner": "ส่งรายงานผลตรวจ",
     "partnerReceivedReport": "ได้รับรายงานผลตรวจ"
   },
+  "namePrefix": {
+    "mr": "นาย",
+    "mrs": "นาง",
+    "ms": "นางสาว",
+    "miss": "เด็กหญิง",
+    "master": "เด็กชาย"
+  },
+  "religion": {
+    "buddhism": "พุทธ",
+    "christianity": "คริสต์",
+    "islam": "อิสลาม",
+    "hinduism": "ฮินดู",
+    "sikhism": "ซิกข์",
+    "judaism": "ยูดาห์",
+    "not-specified": "ไม่ระบุ"
+  },
   "empty": {
     "default": "ไม่พบข้อมูล"
-  },
-  "note": {
-    "affiliateEmailForContact": "อีเมลนี้จะถูกใช้เป็นช่องทางการติดต่อจากมดกัต เช่น การส่งแจ้งเดือน การติดต่อจากเจ้าหน้าที่ ฯลฯ",
-    "unsaveChange": "คุณยังไม่ได้บันทึกการเปลี่ยนแปลง",
-    "willNotSaveChange": "หากคุณออกจากหน้านี้ การเปลี่ยนแปลงจะไม่ถูกบันทึก"
   },
   "action": {
     "addAccount": "เพิ่มบัญชีผู้ใช้ใหม่",
@@ -97,11 +109,12 @@
     "editProfile": "แก้ไขโปรไฟล์",
     "editAffiliate": "แก้ไขหน่วยงาน"
   },
-  "misc": {
-    "reportDateDiff": "รายงานจะออกภายใน {diff} วัน"
-  },
   "instruction": {
-    "chooseRegisterType": "กรุณาเลือกประเภทการลงทะเบียน"
+    "reportDateDiff": "รายงานจะออกภายใน {diff} วัน",
+    "chooseRegisterType": "กรุณาเลือกประเภทการลงทะเบียน",
+    "affiliateEmailForContact": "อีเมลนี้จะถูกใช้เป็นช่องทางการติดต่อจากมดกัต เช่น การส่งแจ้งเดือน การติดต่อจากเจ้าหน้าที่ ฯลฯ",
+    "unsaveChange": "คุณยังไม่ได้บันทึกการเปลี่ยนแปลง",
+    "willNotSaveChange": "หากคุณออกจากหน้านี้ การเปลี่ยนแปลงจะไม่ถูกบันทึก"
   },
   "common": {
     "removeAll": "นำออกทั้งหมด",

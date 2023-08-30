@@ -20,6 +20,6 @@ export const config = {
   email: {
     dataKey: 'email',
     label: 'title.email',
-    helpText: 'note.affiliateEmailForContact',
+    helpText: 'instruction.affiliateEmailForContact',
   },
 } as IAffiliateForm

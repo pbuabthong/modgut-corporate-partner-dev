@@ -2,8 +2,8 @@
   <div>
     <Dialog v-model:visible="value" type="warning">
       <div class="tw-text-center">
-        <div class="tw-font-medium tw-text-lg tw-mb-2">{{ t('note.unsaveChange') }}</div>
-        <div>{{ t('note.willNotSaveChange') }}</div>
+        <div class="tw-font-medium tw-text-lg tw-mb-2">{{ t('instruction.unsaveChange') }}</div>
+        <div>{{ t('instruction.willNotSaveChange') }}</div>
       </div>
       <template #action>
         <div class="tw-flex tw-items-center tw-justify-center tw-gap-2">

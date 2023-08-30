@@ -77,10 +77,8 @@ export interface ICustomerProfile {
   firstname: string
   middlename: string
   lastname: string
-  birth_date: string
-  birth_month: string
-  birth_year: string
-  age: string
+  dob: string
+  age: number
   gender: string
   religion: string
   weight: number

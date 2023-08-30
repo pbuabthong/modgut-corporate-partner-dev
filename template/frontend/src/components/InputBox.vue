@@ -48,19 +48,45 @@
         class="tw-w-full"
       />
     </template>
-    <template v-else-if="type == 'number'">
-      <label :for="id">
-        {{ label }}
-        <span v-if="required" class="tw-text-rose-500">*</span>
-      </label>
-      <InputNumber :id="id" v-model="data" class="tw-w-full" :disabled="disabled" />
-    </template>
     <template v-else>
       <label :for="id">
         {{ label }}
         <span v-if="required" class="tw-text-rose-500">*</span>
       </label>
-      <InputText :id="id" type="text" v-model="data" class="tw-w-full" :disabled="disabled" />
+      <InputNumber
+        v-if="type === 'number'"
+        :id="id"
+        v-model="data"
+        :disabled="disabled"
+        class="tw-w-full"
+      />
+      <Calendar
+        v-else-if="type === 'date'"
+        :id="id"
+        v-model="data"
+        :dateFormat="DEFAULT_DATE_PRIMEVUE_FORMAT"
+        :maxDate="lqPresent ? new Date() : undefined"
+        showIcon
+        :disabled="disabled"
+        class="tw-w-full"
+      />
+      <InputMask
+        v-else-if="type === 'mask'"
+        :id="id"
+        v-model="data"
+        :mask="mask"
+        :placeholder="mask"
+        :disabled="disabled"
+        class="tw-w-full"
+      />
+      <InputText
+        v-else
+        :id="id"
+        type="text"
+        v-model="data"
+        :disabled="disabled"
+        class="tw-w-full"
+      />
     </template>
     <div v-if="helpText" class="tw-text-slate-500 tw-text-xs tw-mt-3 tw-italic">
       * {{ helpText }}
@@ -71,10 +97,12 @@
 import { PropType, onMounted, ref, watch } from 'vue'
 import InputText from 'primevue/inputtext'
 import InputNumber from 'primevue/inputnumber'
+import InputMask from 'primevue/inputmask'
+import Calendar from 'primevue/calendar'
 import Dropdown from 'primevue/dropdown'
 
 import { IDropdownOption, InputBoxType } from '@/types'
-import { DEFAULT_LIMIT_OPTIONS } from '@/assets/default'
+import { DEFAULT_DATE_PRIMEVUE_FORMAT, DEFAULT_LIMIT_OPTIONS } from '@/assets/default'
 
 const TYPES = {
   INPUT_TEXT: ['floatLabel'],
@@ -97,6 +125,10 @@ const props = defineProps({
     type: Array as PropType<IDropdownOption[] | undefined>,
     default: DEFAULT_LIMIT_OPTIONS,
   },
+  // Calendar
+  lqPresent: { type: Boolean, default: false },
+  // Mask
+  mask: { type: String, default: undefined },
 })
 const emit = defineEmits(['update:modelValue', 'onPressEnter'])
 
