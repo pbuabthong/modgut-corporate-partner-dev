@@ -41,7 +41,7 @@
       </label>
       <Dropdown
         v-model="data"
-        :options="options"
+        :options="formatI18nOptions(options)"
         optionLabel="label"
         optionValue="value"
         :filter="showFilter"
@@ -125,12 +125,16 @@ const props = defineProps({
     type: Array as PropType<IDropdownOption[] | undefined>,
     default: DEFAULT_LIMIT_OPTIONS,
   },
+  isI18nOption: { type: Boolean, default: false },
   // Calendar
   lqPresent: { type: Boolean, default: false },
   // Mask
   mask: { type: String, default: undefined },
 })
 const emit = defineEmits(['update:modelValue', 'onPressEnter'])
+
+import { useI18n } from 'vue-i18n'
+const { t } = useI18n()
 
 const data = ref(null as any)
 
@@ -151,4 +155,14 @@ onMounted(() => {
   const onKeydown = (e: KeyboardEvent) => e.key === 'Enter' && emit('onPressEnter')
   element.addEventListener('keydown', onKeydown)
 })
+
+// Format options if label need i18n
+function formatI18nOptions(options: IDropdownOption[] | undefined) {
+  if (!options) return options
+  if (!props.isI18nOption) return options
+  return options.map((option) => ({
+    value: option.value,
+    label: t(option.label),
+  }))
+}
 </script>

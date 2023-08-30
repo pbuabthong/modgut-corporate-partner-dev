@@ -5,7 +5,7 @@
         <slot name="headerRight"></slot>
       </template>
       <div class="tw-grid tw-grid-cols-12 tw-gap-3">
-        <template v-for="(field, key) in form" :key="locale">
+        <template v-for="(field, key) in form">
           <div v-if="key === 'nationality'" :class="field.span" class="tw-my-3">
             <label>{{ t(field.label) }}</label>
             <div class="tw-flex tw-items-center tw-gap-6">
@@ -37,7 +37,8 @@
             :id="key"
             :label="t(field.label)"
             :type="field.type"
-            :options="formatI18nOptions(field.options)"
+            :options="field.options"
+            :isI18nOption="field.isI18nOption"
             :lqPresent="field.lqPresent"
             :mask="field.mask"
             :disabled="!editable || field.disabled"
@@ -70,20 +71,9 @@ const formData = reactive<ICustomerProfile>(CUSTOMER_PROFILE_FORM_INITIATE_STATE
 // BMI
 import { getBMI } from '@/utilities/profile'
 watch([() => formData.weight, () => formData.height], () => {
-  console.log(formData)
   if (!formData.weight || !formData.height) return
   formData.bmi = getBMI(formData.weight, formData.height)
 })
-
-// Format options if label need i18n
-import { IDropdownOption } from '@/types'
-function formatI18nOptions(options: IDropdownOption[] | undefined) {
-  if (!options) return options
-  return options.map((option) => ({
-    value: option.value,
-    label: t(option.label),
-  }))
-}
 
 // Form Config
 import { config } from '../configs/customerConfig'
