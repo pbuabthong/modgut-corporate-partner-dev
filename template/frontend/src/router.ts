@@ -92,13 +92,6 @@ const router = createRouter({
           component: () => import('./views/profile/Profile.vue'),
           meta: { title: 'Edit Profile', isForm: true },
         },
-        // TODO: Remove
-        {
-          path: 'component-preview',
-          name: 'component-preview',
-          component: () => import('./views/component-preview/ComponentPreview.vue'),
-          meta: { title: 'Component Preview' },
-        },
         {
           path: '/:pathMatch(.*)*',
           redirect: { name: 'component-preview' },
