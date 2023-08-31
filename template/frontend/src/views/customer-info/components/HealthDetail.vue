@@ -29,7 +29,13 @@
         </div>
         <template v-if="having.underlyingDiseases">
           <div v-for="(en, th) in health.underlyingDiseases" class="tw-mb-2">
-            <Checkbox :inputId="en" :binary="true" :disabled="!editable" />
+            <Checkbox
+              v-model="haveList.underlyingDiseases"
+              :inputId="en"
+              :value="en"
+              name="underlyingDiseases"
+              :disabled="!editable"
+            />
             <label :for="en" class="tw-mb-0 tw-ml-3 tw-capitalize">{{
               t('template', { en, th })
             }}</label>
@@ -85,7 +91,13 @@
         </div>
         <template v-if="having.abnormalities">
           <div v-for="(en, th) in health.abnormalities" class="tw-mb-2">
-            <Checkbox :inputId="en" :binary="true" :disabled="!editable" />
+            <Checkbox
+              v-model="haveList.abnormalities"
+              :inputId="en"
+              :value="en"
+              name="abnormalities"
+              :disabled="!editable"
+            />
             <label :for="en" class="tw-mb-0 tw-ml-3 tw-capitalize">{{
               t('template', { en, th })
             }}</label>
