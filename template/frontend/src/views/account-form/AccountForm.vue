@@ -55,6 +55,7 @@
               :options="field.options"
               :showFilter="field.showFilter"
               :required="field.required"
+              :disabled="checkDisableField(field.dataKey)"
               :class="field.span"
               class="tw-w-full"
             />
@@ -100,7 +101,7 @@ import InlineDisplay from '@/components/InlineDisplay.vue'
 import DataTable from '@/components/DataTable.vue'
 import TitleBox from '@/components/TitleBox.vue'
 
-import { IAffiliateIdentifier, IAccount, IAccountDT } from '@/types/data'
+import { IAffiliate, IAffiliateIdentifier, IAccount, IAccountDT } from '@/types/data'
 import { ACCOUNT_FORM_INITIATE_STATE } from '@/assets/default'
 
 import { useI18n } from 'vue-i18n'
@@ -114,6 +115,15 @@ const pageTitle = computed(() => {
   if (route.name === 'addAccount') return t('action.addAccount')
   if (route.name === 'editAccount') return t('action.editAccount')
 })
+
+// Form config
+import { IAccountForm } from '@/types/form'
+import { config, setAffiliates } from './configs/formConfig'
+import mockAffiliates from '@/mocks/affiliates.json'
+const form = reactive<IAccountForm>(config)
+// TODO Getting list of affiliates from API
+const affiliates = ref<IAffiliate[]>(mockAffiliates)
+setAffiliates(affiliates.value as IAffiliateIdentifier[])
 
 // Data of the table
 import headers from './configs/headers.json'
@@ -131,6 +141,19 @@ function removeNewAccount(id: number) {
   const index = newAccounts.value.findIndex((account) => account.id === id)
   newAccounts.value.splice(index, 1)
 }
+
+// Data of the form
+const data = reactive<IAccount>({ ...ACCOUNT_FORM_INITIATE_STATE })
+const dataBeforeChange = ref<IAccountDT>()
+// TODO: Computed dataBeforeChange to format names to fullname
+const EXCEPT_FIELDS = ['id', 'middlename', 'email', 'tel']
+const isIncompleteForm = computed(() =>
+  Object.entries(data).some(([key, val]) => {
+    if (EXCEPT_FIELDS.includes(key)) return false
+    return ACCOUNT_FORM_INITIATE_STATE[key as keyof IAccount] === val
+  })
+)
+
 // On adding page
 import mockAccounts from '@/mocks/accounts.json'
 if (route.name === 'addAccount') {
@@ -145,19 +168,17 @@ if (route.name === 'addAccount') {
     location: account.affiliate?.location,
     role: account.role,
   })) as IAccountDT[]
+  // Specify affiliate coming from query params
+  const affiliateId = parseInt(route.query.affiliate as string)
+  data.affiliate = affiliates.value.find((affiliate) => affiliate.id === affiliateId)
 }
 
-// Data of the form
-const data = reactive<IAccount>({ ...ACCOUNT_FORM_INITIATE_STATE })
-const dataBeforeChange = ref<IAccountDT>()
-// TODO: Computed dataBeforeChange to format names to fullname
-const EXCEPT_FIELDS = ['id', 'middlename', 'email', 'tel']
-const isIncompleteForm = computed(() =>
-  Object.entries(data).some(([key, val]) => {
-    if (EXCEPT_FIELDS.includes(key)) return false
-    return ACCOUNT_FORM_INITIATE_STATE[key as keyof IAccount] === val
-  })
-)
+// Check if field is disabled
+function checkDisableField(dataKey: string) {
+  // Disable affiliate field if affiliate is specified in query params
+  if (route.name === 'addAccount' && route.query.affiliate) return dataKey === 'affiliate'
+}
+
 // Reset data of the form to initial state
 function resetFormData() {
   Object.entries(ACCOUNT_FORM_INITIATE_STATE).forEach(([key, val]) => {
@@ -202,17 +223,4 @@ function handleCancelEditing() {
   if (route.meta.isDirty) return (isShownUnsave.value = true)
   router.push({ name: 'accounts' })
 }
-
-// Form config
-import { IAccountForm } from '@/types/form'
-import { config, setAffiliates } from './configs/formConfig'
-const form = reactive<IAccountForm>(config)
-// Getting list of affiliates
-const affiliates = ref<IAffiliateIdentifier[]>([
-  { id: 0, name: 'Matthew Morris' },
-  { id: 1, name: 'John Smith' },
-  { id: 2, name: 'Allen McBride' },
-  { id: 3, name: 'Irene Peterson' },
-])
-setAffiliates(affiliates.value)
 </script>
