@@ -1,4 +1,8 @@
-import { PROFILE_TITLE_OPTIONS, PROFILE_RELIGION_OPTIONS } from '@/assets/default'
+import {
+  PROFILE_TITLE_OPTIONS,
+  PROFILE_RELIGION_OPTIONS,
+  INTER_CALL_CODE_OPTIONS,
+} from '@/assets/default'
 import { ICustomerForm } from '@/types/form'
 
 export const config = {
@@ -99,7 +103,9 @@ export const config = {
   inter_call_code: {
     dataKey: 'inter_call_code',
     label: 'title.callCode',
-    type: 'text',
+    type: 'dropdown',
+    options: INTER_CALL_CODE_OPTIONS,
+    showFilter: true,
     span: 'tw-col-span-3',
   },
   mobile: {

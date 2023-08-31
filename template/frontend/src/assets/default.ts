@@ -1,4 +1,3 @@
-import { reactive } from 'vue'
 import { IDropdownOption } from '@/types'
 import { IAccount, IAffiliate, ICustomerProfile, ITitleGenderMap } from '@/types/data'
 
@@ -6,16 +5,6 @@ import { IAccount, IAffiliate, ICustomerProfile, ITitleGenderMap } from '@/types
 
 export const DEFAULT_DATE_DISPLAY_FORMAT = 'DD/MM/YYYY'
 export const DEFAULT_DATE_PRIMEVUE_FORMAT = 'dd/mm/yy'
-
-// GENDER
-
-export const TITLE_GENDER_MAP: ITitleGenderMap = {
-  'Mr.': 'male',
-  'Mrs.': 'female',
-  'Ms.': 'female',
-  'Miss': 'female',
-  'Master': 'male',
-}
 
 // LIMIT
 
@@ -67,13 +56,13 @@ export const CUSTOMER_PROFILE_FORM_INITIATE_STATE: ICustomerProfile = {
   mobile: '',
 }
 
-export const PROFILE_TITLE_OPTIONS: IDropdownOption[] = reactive([
+export const PROFILE_TITLE_OPTIONS: IDropdownOption[] = [
   { label: 'nameTitle.mr', value: 'Mr.' },
   { label: 'nameTitle.mrs', value: 'Mrs.' },
   { label: 'nameTitle.ms', value: 'Ms.' },
   { label: 'nameTitle.miss', value: 'Miss' },
   { label: 'nameTitle.master', value: 'Master' },
-])
+]
 
 export const PROFILE_RELIGION_OPTIONS: IDropdownOption[] = [
   { label: 'religion.buddhism', value: 'buddhism' },
@@ -84,6 +73,20 @@ export const PROFILE_RELIGION_OPTIONS: IDropdownOption[] = [
   { label: 'religion.judaism', value: 'judaism' },
   { label: 'religion.not-specified', value: 'not-specified' },
 ]
+
+export const TITLE_GENDER_MAP: ITitleGenderMap = {
+  'Mr.': 'male',
+  'Mrs.': 'female',
+  'Ms.': 'female',
+  'Miss': 'female',
+  'Master': 'male',
+}
+
+import INTER_CALL_CODE_LIST from '@/assets/json/callcode.json'
+export const INTER_CALL_CODE_OPTIONS: IDropdownOption[] = INTER_CALL_CODE_LIST.map((code) => ({
+  label: code,
+  value: code,
+}))
 
 // ACCOUNT
 

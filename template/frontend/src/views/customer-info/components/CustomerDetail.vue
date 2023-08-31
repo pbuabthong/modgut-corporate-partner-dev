@@ -38,6 +38,7 @@
             :label="t(field.label)"
             :type="field.type"
             :options="field.options"
+            :showFilter="field.showFilter"
             :isI18n="field.isI18n"
             :lqPresent="field.lqPresent"
             :mask="field.mask"
