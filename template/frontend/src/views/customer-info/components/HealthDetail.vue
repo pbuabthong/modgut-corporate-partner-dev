@@ -122,7 +122,6 @@ import { computed, reactive } from 'vue'
 import Checkbox from 'primevue/checkbox'
 import RadioButton from 'primevue/radiobutton'
 import Container from '@/components/Container.vue'
-import Tags from '@/components/Tags.vue'
 import InputBox from '@/components/InputBox.vue'
 
 defineProps({
