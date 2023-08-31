@@ -15,6 +15,9 @@
         class="tw-relative tw-px-4 tw-py-1 tw-rounded-full tw-duration-150 tw-bg-pri-100"
       >
         {{ text }}
+        <span v-if="interactable" class="tw-ml-2">
+          <i class="fa-solid fa-xmark fa-xs tw-text-slate-500"></i>
+        </span>
       </button>
     </template>
     <div v-if="showEmpty" class="tw-text-slate-500">{{ t('empty.default') }}</div>
