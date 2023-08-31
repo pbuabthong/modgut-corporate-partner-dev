@@ -114,7 +114,9 @@
     "chooseRegisterType": "Please choose the type of registration.",
     "affiliateEmailForContact": "This email will be used to receive contact from ModGut. Ex: notification email, service contact, etc.",
     "unsaveChange": "You have unsaved changes.",
-    "willNotSaveChange": "If you leave this page, your changes will not be saved."
+    "willNotSaveChange": "If you leave this page, your changes will not be saved.",
+    "inputAbnormalities": "Please specify abnormalities",
+    "inputUnderlying": "Please specify underlying diseases"
   },
   "common": {
     "removeAll": "Remove All",
