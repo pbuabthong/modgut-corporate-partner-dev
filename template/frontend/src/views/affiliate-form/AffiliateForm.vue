@@ -64,7 +64,7 @@
       <template #bottom>
         <div class="tw-flex tw-items-center tw-justify-end tw-gap-3 tw-mt-12">
           <Button
-            @click="handleCancelEditing"
+            @click="handleCancelChange"
             :label="t('common.cancel')"
             icon="fa-solid fa-xmark"
             buttonType="rightSlash"
@@ -164,8 +164,8 @@ import { isDirty, setDirty } from '@/utils/form'
 const isShownUnsave = ref(false)
 watch(data, () => !isDirty && setDirty(route))
 
-// Handle cancle editing
-function handleCancelEditing() {
+// Handle cancle change
+function handleCancelChange() {
   if (route.meta.isDirty) return (isShownUnsave.value = true)
   router.push({ name: 'affiliates' })
 }

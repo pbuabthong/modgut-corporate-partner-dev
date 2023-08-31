@@ -14,33 +14,7 @@
       </template>
       <div class="tw-grid tw-grid-cols-12 tw-gap-3">
         <div v-for="(field, key) in fields" :class="field.colspan">
-          <div v-if="key === 'primaryContactChannel'" class="tw-my-3">
-            <label>{{ t(field.labelKey) }}</label>
-            <div class="tw-flex tw-items-center tw-gap-6">
-              <div>
-                <RadioButton
-                  v-model="field.value"
-                  inputId="pcc-email"
-                  name="pcc"
-                  value="email"
-                  :disabled="!isEditing"
-                />
-                <label for="pcc-email" class="tw-mb-0 tw-ml-2">{{ t('title.email') }}</label>
-              </div>
-              <div>
-                <RadioButton
-                  v-model="field.value"
-                  inputId="pcc-phone"
-                  name="pcc"
-                  value="phone"
-                  :disabled="!isEditing"
-                />
-                <label for="pcc-phone" class="tw-mb-0 tw-ml-2">{{ t('title.tel') }}</label>
-              </div>
-            </div>
-          </div>
           <InputBox
-            v-else
             :id="(key as string)"
             :label="t(field.labelKey)"
             v-model="field.value"
@@ -50,7 +24,7 @@
       </div>
       <div v-if="isEditing" class="tw-flex tw-items-center tw-justify-end tw-gap-3 tw-mt-6">
         <Button
-          @click="handleCancelEditing"
+          @click="handleCancelChange"
           :label="t('common.cancel')"
           icon="fa-solid fa-xmark"
           buttonType="rightSlash"
@@ -72,7 +46,6 @@
 </template>
 <script lang="ts" setup>
 import { computed, reactive, ref, watch } from 'vue'
-import RadioButton from 'primevue/radiobutton'
 import Button from '@/components/Button.vue'
 import Container from '@/components/Container.vue'
 import InputBox from '@/components/InputBox.vue'
@@ -97,11 +70,6 @@ const fields: IProfileFields = reactive({
   lastname: { labelKey: 'title.lastname', colspan: 'tw-col-span-4', value: '' },
   partner: { labelKey: 'title.partner', colspan: 'tw-col-span-6', value: '' },
   affiliate: { labelKey: 'title.affiliate', colspan: 'tw-col-span-6', value: '' },
-  primaryContactChannel: {
-    labelKey: 'title.primaryContactChannel',
-    colspan: 'tw-col-span-12',
-    value: '',
-  },
   email: { labelKey: 'title.email', colspan: 'tw-col-span-6', value: '' },
   phone: { labelKey: 'title.tel', colspan: 'tw-col-span-6', value: '' },
 })
@@ -118,8 +86,8 @@ import { isDirty, setDirty } from '@/utils/form'
 const isShownUnsave = ref(false)
 watch(fields, () => isEditing && !isDirty && setDirty(route))
 
-// Handle cancle editing
-function handleCancelEditing() {
+// Handle cancle change
+function handleCancelChange() {
   if (route.meta.isDirty) return (isShownUnsave.value = true)
   router.push({ name: 'profile' })
 }
