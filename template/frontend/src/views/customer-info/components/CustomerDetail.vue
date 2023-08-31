@@ -68,12 +68,14 @@ import { CUSTOMER_PROFILE_FORM_INITIATE_STATE } from '@/assets/default'
 const formData = reactive<ICustomerProfile>(CUSTOMER_PROFILE_FORM_INITIATE_STATE)
 
 // Auto calculation
-// BMI
-import { getBMI } from '@/utilities/profile'
+// [BMI] from weight and height
+import { getBMI } from '@/utils/profile'
 watch([() => formData.weight, () => formData.height], () => {
   if (!formData.weight || !formData.height) return
   formData.bmi = getBMI(formData.weight, formData.height)
 })
+// [Gender] from title
+
 
 // Form Config
 import { config } from '../configs/customerConfig'

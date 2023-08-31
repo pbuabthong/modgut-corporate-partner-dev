@@ -193,7 +193,7 @@ if (route.name === 'editAccount') {
 
 // Handle unsave changes
 import UnsaveDialog from '@/components/built-in/UnsaveDialog.vue'
-import { isDirty, setDirty } from '@/utilities/form'
+import { isDirty, setDirty } from '@/utils/form'
 const isShownUnsave = ref(false)
 watch(data, () => !isDirty && setDirty(route))
 

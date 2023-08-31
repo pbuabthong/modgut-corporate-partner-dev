@@ -57,7 +57,7 @@ import RichCell from '@/components/RichCell.vue'
 import DataTable from '@/components/DataTable.vue'
 import FilterPanel from '@/components/FilterPanel.vue'
 
-import { getFullname } from '@/utilities/profile'
+import { getFullname } from '@/utils/profile'
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
@@ -106,7 +106,7 @@ function getEstimatedClasses(estimateDate: string) {
 
 // Handle filters
 import { IFilters } from '@/types'
-import { formatDate } from '@/utilities/date'
+import { formatDate } from '@/utils/date'
 const filters = ref({ searches: [], limit: 0 } as IFilters)
 const handleSearch = ({ searches, limit }: IFilters) => (filters.value = { searches, limit })
 </script>
