@@ -11,6 +11,7 @@ export const config = {
     label: 'title.hn',
     type: 'mask',
     mask: '99-99-999999',
+    required: true,
     span: 'tw-col-span-12',
   },
   nationality: {
@@ -23,6 +24,7 @@ export const config = {
     dataKey: 'identification_card_number',
     label: 'title.citizenId',
     type: 'text',
+    required: true,
     span: 'tw-col-span-12',
   },
   title: {
@@ -31,12 +33,14 @@ export const config = {
     type: 'dropdown',
     options: PROFILE_TITLE_OPTIONS,
     isI18n: true,
+    required: true,
     span: 'tw-col-span-2',
   },
   firstname: {
     dataKey: 'firstname',
     label: 'title.firstname',
     type: 'text',
+    required: true,
     span: 'tw-col-span-3',
   },
   middlename: {
@@ -49,6 +53,7 @@ export const config = {
     dataKey: 'lastname',
     label: 'title.lastname',
     type: 'text',
+    required: true,
     span: 'tw-col-span-4',
   },
   dob: {
@@ -56,6 +61,7 @@ export const config = {
     label: 'title.dob',
     type: 'date',
     lqPresent: true,
+    required: true,
     span: 'tw-col-span-3',
   },
   age: {
@@ -79,18 +85,21 @@ export const config = {
     type: 'dropdown',
     options: PROFILE_RELIGION_OPTIONS,
     isI18n: true,
+    required: true,
     span: 'tw-col-span-3',
   },
   weight: {
     dataKey: 'weight',
     label: 'title.weight',
     type: 'number',
+    required: true,
     span: 'tw-col-span-4',
   },
   height: {
     dataKey: 'height',
     label: 'title.height',
     type: 'number',
+    required: true,
     span: 'tw-col-span-4',
   },
   bmi: {

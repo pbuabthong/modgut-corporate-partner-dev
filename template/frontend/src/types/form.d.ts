@@ -3,7 +3,7 @@ import { IAffiliate, IAccount, ICustomerProfile } from './data'
 
 interface IFormConfig {
   label: string
-  type: InputBoxType
+  type?: InputBoxType
   span: string
   disabled?: boolean
   required?: boolean

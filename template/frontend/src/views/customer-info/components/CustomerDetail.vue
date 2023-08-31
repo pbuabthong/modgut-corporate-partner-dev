@@ -42,6 +42,7 @@
             :isI18n="field.isI18n"
             :lqPresent="field.lqPresent"
             :mask="field.mask"
+            :required="field.required"
             :disabled="!editable || field.disabled"
             :class="field.span"
           />

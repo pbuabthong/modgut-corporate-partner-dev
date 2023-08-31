@@ -7,7 +7,7 @@ import { IAccountForm } from '@/types/form'
 // List of affiliates
 export const AFFILIATE_OPTIONS: IDropdownOption[] = []
 export function setAffiliates(inputList: IAffiliateIdentifier[]) {
-  const options = inputList.map((item) => ({ label: item.name, value: item.id }))
+  const options = inputList.map((item) => ({ label: item.name, value: item }))
   AFFILIATE_OPTIONS.splice(0, AFFILIATE_OPTIONS.length, ...options)
 }
 

@@ -45,6 +45,7 @@
         optionLabel="label"
         optionValue="value"
         :filter="showFilter"
+        :disabled="disabled"
         class="tw-w-full"
       />
     </template>
