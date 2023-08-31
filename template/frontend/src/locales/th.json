@@ -12,9 +12,12 @@
     "customerInfo": "ข้อมูลลูกค้า",
     "customer": "ลูกค้า",
     "customers": "รายการลูกค้า",
+    "customerNew": "ลูกค้าใหม่",
+    "customerExisting": "ลูกค้าเดิม",
     "kit": "ชุดตรวจ",
     "kits": "รายการชุดตรวจ",
     "kitsRegistered": "รายการชุดตรวจที่ลงทะเบียน",
+    "kitRegister": "ลงทะเบียนชุดตรวจ",
     "kitInfo": "ข้อมูลชุดตรวจที่ลงทะเบียน",
     "kitCode": "รหัสชุดตรวจ",
     "kitPackage": "แพ็คเกจการตรวจ",
@@ -29,16 +32,18 @@
     "accountAmount": "จำนวนบัญชีผู้ใช้",
     "healthUnderlyingDiseases": "โรคประจำตัว",
     "healthAbnormalities": "อาการผิดปกติ",
+    "setting": "ตั้งค่า",
     "profile": "โปรไฟล์",
     "myProfile": "โปรไฟล์ของฉัน",
     "hn": "HN",
     "citizenId": "เลขประจำตัวประชาชน",
     "nationality": "สัญชาติ",
-    "namePrefix": "คำนำหน้าชื่อ",
+    "nameTitle": "คำนำหน้าชื่อ",
     "fullname": "ชื่อ-นามสกุล",
     "firstname": "ชื่อจริง",
     "middlename": "ชื่อกลาง",
     "lastname": "นามสกุล",
+    "dob": "วัน/เดือน/ปี เกิด",
     "birthDate": "วันเกิด",
     "birthMonth": "เดือนเกิด",
     "birthYear": "ปีเกิด",
@@ -77,13 +82,24 @@
     "sendReport2Partner": "ส่งรายงานผลตรวจ",
     "partnerReceivedReport": "ได้รับรายงานผลตรวจ"
   },
-  "empty": {
-    "default": "ไม่พบข้อมูล"
+  "nameTitle": {
+    "mr": "นาย",
+    "mrs": "นาง",
+    "ms": "นางสาว",
+    "miss": "เด็กหญิง",
+    "master": "เด็กชาย"
   },
-  "note": {
-    "affiliateEmailForContact": "อีเมลนี้จะถูกใช้เป็นช่องทางการติดต่อจากมดกัต เช่น การส่งแจ้งเดือน การติดต่อจากเจ้าหน้าที่ ฯลฯ",
-    "unsaveChange": "คุณยังไม่ได้บันทึกการเปลี่ยนแปลง",
-    "willNotSaveChange": "หากคุณออกจากหน้านี้ การเปลี่ยนแปลงจะไม่ถูกบันทึก"
+  "religion": {
+    "buddhism": "พุทธ",
+    "christianity": "คริสต์",
+    "islam": "อิสลาม",
+    "hinduism": "ฮินดู",
+    "sikhism": "ซิกข์",
+    "judaism": "ยูดาห์",
+    "not-specified": "ไม่ระบุ"
+  },
+  "empty": {
+    "default": "ไม่มีข้อมูล"
   },
   "action": {
     "addAccount": "เพิ่มบัญชีผู้ใช้ใหม่",
@@ -93,8 +109,14 @@
     "editProfile": "แก้ไขโปรไฟล์",
     "editAffiliate": "แก้ไขหน่วยงาน"
   },
-  "misc": {
-    "reportDateDiff": "รายงานจะออกภายใน {diff} วัน"
+  "instruction": {
+    "reportDateDiff": "รายงานจะออกภายใน {diff} วัน",
+    "chooseRegisterType": "กรุณาเลือกประเภทการลงทะเบียน",
+    "affiliateEmailForContact": "อีเมลนี้จะถูกใช้เป็นช่องทางการติดต่อจากมดกัต เช่น การส่งแจ้งเดือน การติดต่อจากเจ้าหน้าที่ ฯลฯ",
+    "unsaveChange": "คุณยังไม่ได้บันทึกการเปลี่ยนแปลง",
+    "willNotSaveChange": "หากคุณออกจากหน้านี้ การเปลี่ยนแปลงจะไม่ถูกบันทึก",
+    "inputAbnormalities": "กรุณาระบุอาการผิดปกติ",
+    "inputUnderlying": "กรุณาระบุโรคประจำตัว"
   },
   "common": {
     "removeAll": "นำออกทั้งหมด",
@@ -110,12 +132,17 @@
     "have": "มี",
     "notHave": "ไม่มี",
     "leave": "ออก",
-    "continue": "ดำเนินการต่อ"
+    "continue": "ดำเนินการต่อ",
+    "previous": "ย้อนกลับ"
   },
   "navbar": {
     "localeTooltip": "กดเพื่อเปลี่ยนภาษา",
     "title": {
       "user": "เมนูผู้ใช้"
+    },
+    "dropdown": {
+      "profile": "โปรไฟล์ของฉัน",
+      "logout": "ออกจากระบบ"
     }
   }
 }

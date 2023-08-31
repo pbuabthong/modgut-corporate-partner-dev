@@ -12,9 +12,12 @@
     "customerInfo": "Customer Information",
     "customer": "Customer",
     "customers": "Customers",
+    "customerNew": "New Customer",
+    "customerExisting": "Existing Customer",
     "kit": "Test Kit",
     "kits": "Test Kits",
     "kitsRegistered": "Registered Test Kits",
+    "kitRegister": "Register Test Kit",
     "kitInfo": "Registered Test Kit Information",
     "kitCode": "Test Kit Code",
     "kitPackage": "Test Package",
@@ -29,16 +32,18 @@
     "accountAmount": "Amount of Accounts",
     "healthUnderlyingDiseases": "Underlying Disease",
     "healthAbnormalities": "Abnormalities",
+    "setting": "Setting",
     "profile": "Profile",
     "myProfile": "My Profile",
     "hn": "HN",
     "citizenId": "Citizen ID Number",
     "nationality": "Nationality",
-    "namePrefix": "Name Prefix",
+    "nameTitle": "Name Title",
     "fullname": "Full Name",
     "firstname": "First Name",
     "middlename": "Middle Name",
     "lastname": "Last Name",
+    "dob": "Date of Birth",
     "birthDate": "Birth Date",
     "birthMonth": "Birth Month",
     "birthYear": "Birth Year",
@@ -77,13 +82,24 @@
     "sendReport2Partner": "Sent Report",
     "partnerReceivedReport": "Received Report"
   },
+  "nameTitle": {
+    "mr": "Mr.",
+    "mrs": "Mrs.",
+    "ms": "Ms.",
+    "miss": "Miss",
+    "master": "Master"
+  },
+  "religion": {
+    "buddhism": "Buddhism",
+    "christianity": "Christianity",
+    "islam": "Islam",
+    "hinduism": "Hinduism",
+    "sikhism": "Sikhism",
+    "judaism": "Judaism",
+    "not-specified": "Not-Specified"
+  },
   "empty": {
     "default": "No data available"
-  },
-  "note": {
-    "affiliateEmailForContact": "This email will be used to receive contact from ModGut. Ex: notification email, service contact, etc.",
-    "unsaveChange": "You have unsaved changes.",
-    "willNotSaveChange": "If you leave this page, your changes will not be saved."
   },
   "action": {
     "addAccount": "Add new account",
@@ -93,8 +109,14 @@
     "editProfile": "Edit profile",
     "editAffiliate": "Edit affiliate"
   },
-  "misc": {
-    "reportDateDiff": "Report will be sent in {diff} day(s)"
+  "instruction": {
+    "reportDateDiff": "Report will be sent in {diff} day(s)",
+    "chooseRegisterType": "Please choose the type of registration.",
+    "affiliateEmailForContact": "This email will be used to receive contact from ModGut. Ex: notification email, service contact, etc.",
+    "unsaveChange": "You have unsaved changes.",
+    "willNotSaveChange": "If you leave this page, your changes will not be saved.",
+    "inputAbnormalities": "Please specify abnormalities",
+    "inputUnderlying": "Please specify underlying diseases"
   },
   "common": {
     "removeAll": "Remove All",
@@ -110,12 +132,17 @@
     "have": "Have",
     "notHave": "Do not have",
     "leave": "Leave",
-    "continue": "Continue"
+    "continue": "Continue",
+    "previous": "Previous"
   },
   "navbar": {
     "localeTooltip": "Click to change language",
     "title": {
       "user": "User Menu"
+    },
+    "dropdown": {
+      "profile": "My Profile",
+      "logout": "Logout"
     }
   }
 }

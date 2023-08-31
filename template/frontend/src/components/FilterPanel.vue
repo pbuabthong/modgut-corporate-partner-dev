@@ -25,7 +25,7 @@
         />
       </div>
     </div>
-    <Badges @interact="removeSearchText" :texts="searches" :interactable="true" class="tw-my-3" />
+    <Tags @interact="removeSearchText" :texts="searches" :interactable="true" class="tw-my-3" />
     <div v-if="searches.length" @click="clearSearches" class="c-btn-slate-text tw-flex">
       {{ t('common.removeAll') }}
     </div>
@@ -33,7 +33,7 @@
 </template>
 <script lang="ts" setup>
 import { computed, ref, watch } from 'vue'
-import Badges from './Badges.vue'
+import Tags from './Tags.vue'
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()

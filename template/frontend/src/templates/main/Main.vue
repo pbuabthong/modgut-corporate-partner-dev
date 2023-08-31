@@ -44,15 +44,17 @@
       </div>
       <div class="app-header__content rounded">
         <div class="app-header-right">
-          <LocaleSwitch />
+          <LocaleSwitch :dark="true" />
           <div class="header-btn-lg pl-3 ml-3">
             <div class="widget-content p-0">
               <div class="widget-content-wrapper">
                 <div class="widget-content-left pr-2 d-none d-lg-inline">
                   <div class="widget-heading">
-                    <!-- TODO: {{ $store.state.user_info?.first_name }} {{ $store.state.user_info?.last_name }} -->
+                    <!-- TODO Getting user fullname -->
+                    Leroy Bates
                   </div>
-                  <!-- TODO: <div class="widget-subheading">Researcher</div> -->
+                  <!-- TODO Getting user display role -->
+                  <div class="widget-subheading">Super Admin</div>
                 </div>
                 <user-dropdown />
               </div>
@@ -105,32 +107,47 @@
             <ul class="vertical-nav-menu metismenu">
               <div v-for="(category, cindex) in sidebarMenus" :key="`c${cindex}`">
                 <li class="app-sidebar__heading">{{ t(category.title) }}</li>
-                <li
-                  v-for="(group, gindex) in category.groups"
-                  :key="`c${cindex}-g${gindex}`"
-                  :data-nav-group="group.id"
-                  class="mm-active"
+                <template
+                  v-for="(menu, mindex) in (category.menus as IMainNavigation[])"
+                  :key="`c${cindex}-g${mindex}`"
                 >
-                  <a href="#" class="tw-flex tw-items-center tw-pl-0">
-                    <div class="tw-w-11 tw-flex tw-items-center tw-justify-center">
-                      <i :class="group.icon" class="tw-text-lg"></i>
-                    </div>
-                    <span class="tw-font-bold">{{ t(group.title) }}</span>
-                    <i class="metismenu-state-icon pe-7s-angle-down caret-left"></i>
-                  </a>
-                  <ul>
-                    <li
-                      v-for="(menu, mindex) in group.menus"
-                      :key="`c${cindex}-g${gindex}-m${mindex}`"
-                      class="mb-n2"
+                  <li v-if="menu.submenus" :data-nav-group="menu.id" class="mm-active">
+                    <a href="#" class="tw-flex tw-items-center tw-pl-0">
+                      <div class="tw-w-11 tw-flex tw-items-center tw-justify-center">
+                        <i :class="menu.icon" class="tw-text-lg"></i>
+                      </div>
+                      <span class="tw-font-bold">{{ t(menu.title) }}</span>
+                      <i class="metismenu-state-icon pe-7s-angle-down caret-left"></i>
+                    </a>
+                    <ul>
+                      <li
+                        v-for="(sub, sindex) in menu.submenus"
+                        :key="`c${cindex}-g${mindex}-m${sindex}`"
+                        class="mb-n2"
+                      >
+                        <router-link tag="a" :to="{ name: sub.routeName }" class="px-3 h-auto mb-3">
+                          <i class="metismenu-icon"></i>
+                          {{ t(sub.title) }}
+                        </router-link>
+                      </li>
+                    </ul>
+                  </li>
+                  <li
+                    v-else
+                    :class="{ 'mm-active': menu.routeName === route.name }"
+                    class="tw-py-1"
+                  >
+                    <a
+                      @click="$router.push({ name: menu.routeName })"
+                      class="tw-flex tw-items-center tw-pl-0"
                     >
-                      <router-link tag="a" :to="{ name: menu.routeName }" class="px-3 h-auto mb-3">
-                        <i class="metismenu-icon"></i>
-                        {{ t(menu.title) }}
-                      </router-link>
-                    </li>
-                  </ul>
-                </li>
+                      <div class="tw-w-8 tw-flex tw-items-center tw-justify-center tw-pl-6">
+                        <i :class="menu.icon" class="metismenu-icon tw-text-lg"></i>
+                      </div>
+                      <span class="tw-pl-6">{{ t(menu.title) }}</span>
+                    </a>
+                  </li>
+                </template>
               </div>
             </ul>
           </div>
@@ -147,19 +164,20 @@
 <script setup lang="ts">
 import { watch, onMounted } from 'vue'
 
-import './assets/js/demo'
-import './assets/js/scrollbar'
+import './js/demo'
+import './js/scrollbar'
 import UserDropdown from './components/UserDropdown.vue'
-import LocaleSwitch from './components/LocaleSwitch.vue'
+import LocaleSwitch from '@/components/built-in/LocaleSwitch.vue'
 
 // Apply behavior of sidebar menus
 // @ts-ignore
-import app from './assets/js/app'
+import app from './js/app'
 // @ts-ignore
-import sidebar from './assets/js/sidebar'
+import sidebar from './js/sidebar'
 // @ts-ignore
-import { registerPersistMetisMenu } from './assets/modules/persistMenu'
-import sidebarMenus from './assets/json/sidebarMenus.json'
+import { registerPersistMetisMenu } from './modules/persistMenu'
+import { IMainNavigation } from '@/types'
+import sidebarMenus from './configs/sidebarMenus.json'
 onMounted(() => {
   app()
   sidebar()

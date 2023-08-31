@@ -1,3 +1,14 @@
+export type NameTitle = 'Mr.' | 'Mrs.' | 'Ms.' | 'Miss' | 'Master'
+export type Gender = 'male' | 'female'
+
+export interface ITitleGenderMap {
+  'Mr.': Gender
+  'Mrs.': Gender
+  'Ms.': Gender
+  'Miss': Gender
+  'Master': Gender
+}
+
 export interface IAffiliate {
   id: number | null
   name: string
@@ -67,6 +78,25 @@ export interface ICustomerDT {
   fullname: string
   registeredKitAmount: number
   status: string
+}
+
+export interface ICustomerProfile {
+  hn: string
+  nationality: string
+  identification_card_number: string
+  title: string
+  firstname: string
+  middlename: string
+  lastname: string
+  dob: string
+  age: number
+  gender: string
+  religion: string
+  weight: number
+  height: number
+  bmi: number
+  inter_call_code: string
+  mobile: string
 }
 
 export interface ICustomerIdentifier {

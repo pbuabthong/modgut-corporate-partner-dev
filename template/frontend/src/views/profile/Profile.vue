@@ -91,7 +91,7 @@ interface IProfileFields {
 }
 
 const fields: IProfileFields = reactive({
-  prefix: { labelKey: 'title.namePrefix', colspan: 'tw-col-span-2', value: '' },
+  title: { labelKey: 'title.nameTitle', colspan: 'tw-col-span-2', value: '' },
   firstname: { labelKey: 'title.firstname', colspan: 'tw-col-span-3', value: '' },
   middlename: { labelKey: 'title.middlename', colspan: 'tw-col-span-3', value: '' },
   lastname: { labelKey: 'title.lastname', colspan: 'tw-col-span-4', value: '' },
@@ -114,7 +114,7 @@ const isEditing = computed(() => route.name === 'editProfile')
 
 // Handle unsave changes
 import UnsaveDialog from '@/components/built-in/UnsaveDialog.vue'
-import { isDirty, setDirty } from '@/utilities/form'
+import { isDirty, setDirty } from '@/utils/form'
 const isShownUnsave = ref(false)
 watch(fields, () => isEditing && !isDirty && setDirty(route))
 

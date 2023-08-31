@@ -41,19 +41,81 @@
       </label>
       <Dropdown
         v-model="data"
-        :options="options"
+        :options="formatI18nOptions(options)"
         optionLabel="label"
         optionValue="value"
         :filter="showFilter"
         class="tw-w-full"
       />
     </template>
+    <template v-else-if="type === 'tags'">
+      <label
+        :for="id"
+        class="tw-block tw-border tw-rounded-lg tw-p-3 tw-mt-2 tw-mb-0 tw-cursor-text"
+      >
+        <Tags
+          :texts="tags"
+          :showEmpty="disabled"
+          interactable
+          @interact="(t, i) => emit('onTagRemove', t, i, id)"
+        >
+          <template #tail>
+            <div class="tw-flex tw-items-center tw-flex-grow">
+              <span v-if="tags.length" :class="{ 'tw-ml-1 tw-mr-3': tags.length }">
+                <i class="fa-solid fa-plus tw-text-slate-500"></i>
+              </span>
+              <input
+                :id="id"
+                v-model="data"
+                type="text"
+                @keypress.enter="(e) => emit('onPressEnter', e)"
+                :placeholder="placeholder"
+                class="tw-w-full focus:tw-outline-none"
+              />
+            </div>
+          </template>
+        </Tags>
+      </label>
+    </template>
     <template v-else>
       <label :for="id">
         {{ label }}
         <span v-if="required" class="tw-text-rose-500">*</span>
       </label>
-      <InputText :id="id" type="text" v-model="data" class="tw-w-full" :disabled="disabled" />
+      <InputNumber
+        v-if="type === 'number'"
+        :id="id"
+        v-model="data"
+        :disabled="disabled"
+        class="tw-w-full"
+      />
+      <Calendar
+        v-else-if="type === 'date'"
+        :id="id"
+        v-model="data"
+        :dateFormat="DEFAULT_DATE_PRIMEVUE_FORMAT"
+        :maxDate="lqPresent ? new Date() : undefined"
+        showIcon
+        :disabled="disabled"
+        class="tw-w-full"
+      />
+      <InputMask
+        v-else-if="type === 'mask'"
+        :id="id"
+        v-model="data"
+        :mask="mask"
+        :placeholder="mask"
+        :disabled="disabled"
+        class="tw-w-full"
+      />
+      <InputText
+        v-else
+        :id="id"
+        type="text"
+        v-model="data"
+        :disabled="disabled"
+        class="tw-w-full"
+      />
     </template>
     <div v-if="helpText" class="tw-text-slate-500 tw-text-xs tw-mt-3 tw-italic">
       * {{ helpText }}
@@ -63,10 +125,14 @@
 <script lang="ts" setup>
 import { PropType, onMounted, ref, watch } from 'vue'
 import InputText from 'primevue/inputtext'
+import InputNumber from 'primevue/inputnumber'
+import InputMask from 'primevue/inputmask'
+import Calendar from 'primevue/calendar'
 import Dropdown from 'primevue/dropdown'
+import Tags from './Tags.vue'
 
 import { IDropdownOption, InputBoxType } from '@/types'
-import { DEFAULT_LIMIT_OPTIONS } from '@/assets/default'
+import { DEFAULT_DATE_PRIMEVUE_FORMAT, DEFAULT_LIMIT_OPTIONS } from '@/assets/default'
 
 const TYPES = {
   INPUT_TEXT: ['floatLabel'],
@@ -76,21 +142,31 @@ const TYPES = {
 const props = defineProps({
   modelValue: { required: true, default: undefined },
   default: { default: undefined },
-  type: { type: String as PropType<InputBoxType>, default: 'default' },
+  type: { type: String as PropType<InputBoxType>, default: 'text' },
   id: { type: String, required: true },
   label: { type: String, default: undefined },
   placeholder: { type: String, default: undefined },
   helpText: { type: String, default: undefined },
   required: { type: Boolean, default: false },
   disabled: { type: Boolean, default: false },
+  isI18n: { type: Boolean, default: false },
   // Dropdown options
   showFilter: { type: Boolean, default: false },
   options: {
     type: Array as PropType<IDropdownOption[] | undefined>,
     default: DEFAULT_LIMIT_OPTIONS,
   },
+  // Calendar
+  lqPresent: { type: Boolean, default: false },
+  // Mask
+  mask: { type: String, default: undefined },
+  // Tags
+  tags: { type: Array as PropType<string[]>, default: [] },
 })
-const emit = defineEmits(['update:modelValue', 'onPressEnter'])
+const emit = defineEmits(['update:modelValue', 'onPressEnter', 'onTagRemove'])
+
+import { useI18n } from 'vue-i18n'
+const { t } = useI18n()
 
 const data = ref(null as any)
 
@@ -111,4 +187,14 @@ onMounted(() => {
   const onKeydown = (e: KeyboardEvent) => e.key === 'Enter' && emit('onPressEnter')
   element.addEventListener('keydown', onKeydown)
 })
+
+// Format options if label need i18n
+function formatI18nOptions(options: IDropdownOption[] | undefined) {
+  if (!options) return options
+  if (!props.isI18n) return options
+  return options.map((option) => ({
+    value: option.value,
+    label: t(option.label),
+  }))
+}
 </script>

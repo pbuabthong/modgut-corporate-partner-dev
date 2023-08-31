@@ -92,16 +92,29 @@ const router = createRouter({
           component: () => import('./views/profile/Profile.vue'),
           meta: { title: 'Edit Profile', isForm: true },
         },
-        // TODO: Remove
+      ],
+    },
+    {
+      path: '/register/',
+      component: () => import('./templates/light/Light.vue'),
+      children: [
         {
-          path: 'component-preview',
-          name: 'component-preview',
-          component: () => import('./views/component-preview/ComponentPreview.vue'),
-          meta: { title: 'Component Preview' },
+          path: '',
+          name: 'register',
+          component: () => import('./views/register/Register.vue'),
+          meta: { title: 'Choose Registration Type' },
         },
         {
-          path: '/:pathMatch(.*)*',
-          redirect: { name: 'component-preview' },
+          path: 'new',
+          name: 'registerNew',
+          component: () => import('./views/register-new/RegisterNew.vue'),
+          meta: { title: 'Register New Customer' },
+        },
+        {
+          path: 'existing',
+          name: 'registerExisting',
+          component: () => import('./views/register-existing/RegisterExisting.vue'),
+          meta: { title: 'Choose Existing Customer' },
         },
       ],
     },

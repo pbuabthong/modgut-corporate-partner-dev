@@ -1,7 +1,15 @@
 import { IDropdownOption } from '@/types'
-import { IAccount, IAffiliate } from '@/types/data'
+import { IAccount, IAffiliate, ICustomerProfile, ITitleGenderMap } from '@/types/data'
+
+// DATE
+
+export const DEFAULT_DATE_DISPLAY_FORMAT = 'DD/MM/YYYY'
+export const DEFAULT_DATE_PRIMEVUE_FORMAT = 'dd/mm/yy'
+
+// LIMIT
 
 export const DEFAULT_LIMIT_SELECTED = 50
+
 export const DEFAULT_LIMIT_OPTIONS: IDropdownOption[] = [
   { label: '50', value: 50 },
   { label: '100', value: 100 },
@@ -16,6 +24,9 @@ export const AFFILIATE_OPTIONS: IDropdownOption[] = [
   { label: 'Wellness', value: 'Wellness' },
   { label: 'Others', value: 'Others' },
 ]
+
+// AFFILIATE
+
 export const AFFILIATE_FORM_INITIATE_STATE: IAffiliate = {
   id: null,
   name: '',
@@ -23,6 +34,61 @@ export const AFFILIATE_FORM_INITIATE_STATE: IAffiliate = {
   type: '',
   email: '',
 }
+
+// CUSTOMER
+
+export const CUSTOMER_PROFILE_FORM_INITIATE_STATE: ICustomerProfile = {
+  hn: '',
+  nationality: '',
+  identification_card_number: '',
+  title: '',
+  firstname: '',
+  middlename: '',
+  lastname: '',
+  dob: '',
+  age: 0,
+  gender: '',
+  religion: '',
+  weight: 0,
+  height: 0,
+  bmi: 0,
+  inter_call_code: '',
+  mobile: '',
+}
+
+export const PROFILE_TITLE_OPTIONS: IDropdownOption[] = [
+  { label: 'nameTitle.mr', value: 'Mr.' },
+  { label: 'nameTitle.mrs', value: 'Mrs.' },
+  { label: 'nameTitle.ms', value: 'Ms.' },
+  { label: 'nameTitle.miss', value: 'Miss' },
+  { label: 'nameTitle.master', value: 'Master' },
+]
+
+export const PROFILE_RELIGION_OPTIONS: IDropdownOption[] = [
+  { label: 'religion.buddhism', value: 'buddhism' },
+  { label: 'religion.christianity', value: 'christianity' },
+  { label: 'religion.islam', value: 'islam' },
+  { label: 'religion.hinduism', value: 'hinduism' },
+  { label: 'religion.sikhism', value: 'sikhism' },
+  { label: 'religion.judaism', value: 'judaism' },
+  { label: 'religion.not-specified', value: 'not-specified' },
+]
+
+export const TITLE_GENDER_MAP: ITitleGenderMap = {
+  'Mr.': 'male',
+  'Mrs.': 'female',
+  'Ms.': 'female',
+  'Miss': 'female',
+  'Master': 'male',
+}
+
+import INTER_CALL_CODE_LIST from '@/assets/json/callcode.json'
+export const INTER_CALL_CODE_OPTIONS: IDropdownOption[] = INTER_CALL_CODE_LIST.map((code) => ({
+  label: code,
+  value: code,
+}))
+
+// ACCOUNT
 
 export const ACCOUNT_FORM_INITIATE_STATE: IAccount = {
   id: null,
@@ -43,4 +109,6 @@ export const ACCOUNT_ROLE_OPTIONS: IDropdownOption[] = [
   { label: 'Nurse', value: 'Nurse' },
 ]
 
-export const ESTIMATED_STATUSES = ["In Process of Analysis"]
+// KITS
+
+export const ESTIMATED_STATUSES = ['In Process of Analysis']

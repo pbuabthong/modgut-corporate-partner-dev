@@ -1,0 +1,37 @@
+[
+  {
+    "title": "navbar.title.user",
+    "menus": [
+      {
+        "title": "title.customers",
+        "routeName": "customers",
+        "icon": "fa-solid fa-users"
+      },
+      {
+        "title": "title.affiliates",
+        "routeName": "affiliates",
+        "icon": "fa-solid fa-building"
+      },
+      {
+        "title": "title.accounts",
+        "routeName": "accounts",
+        "icon": "fa-solid fa-user-doctor"
+      },
+      {
+        "title": "title.kits",
+        "routeName": "kits",
+        "icon": "fa-solid fa-vial"
+      },
+      {
+        "title": "title.setting",
+        "routeName": "editWeb",
+        "icon": "fa-solid fa-globe"
+      },
+      {
+        "title": "title.kitRegister",
+        "routeName": "register",
+        "icon": "fa-solid fa-qrcode"
+      }
+    ]
+  }
+]

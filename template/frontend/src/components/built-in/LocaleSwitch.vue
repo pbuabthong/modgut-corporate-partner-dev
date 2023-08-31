@@ -3,7 +3,8 @@
     <button
       @click="changeLocale"
       v-tooltip.bottom="t('navbar.localeTooltip')"
-      class="c-btn c-btn-white-outline tw-rounded-full tw-text-xs tw-px-4 tw-py-2 tw-flex tw-items-center"
+      :class="{ 'c-btn-white-outline': dark, 'c-btn-pri-outline': !dark }"
+      class="c-btn tw-rounded-full tw-text-xs tw-px-4 tw-py-2 tw-flex tw-items-center"
     >
       <span>{{ currentLocale }}</span>
       <span class="tw-mx-2">
@@ -15,6 +16,12 @@
 </template>
 <script lang="ts" setup>
 import { computed } from 'vue'
+
+defineProps({
+  dark: { type: Boolean, default: false },
+})
+
+import i18n from '@/i18n'
 import { useI18n } from 'vue-i18n'
 const { t, locale } = useI18n()
 
@@ -28,5 +35,7 @@ function changeLocale() {
   if (!SUPPORTED_LOCALES.includes(locale.value)) toLocale = 'en'
   localStorage.setItem('locale', toLocale)
   locale.value = toLocale
+  // Update global i18n locale
+  i18n.global.locale.value = toLocale
 }
 </script>

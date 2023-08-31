@@ -8,7 +8,9 @@
       <i :class="icon" class="tw-text-3xl"></i>
     </div>
     <div>
-      <div class="tw-text-2xl tw-font-medium tw-capitalize">{{ title }}</div>
+      <slot name="title">
+        <div class="tw-text-2xl tw-font-medium tw-capitalize">{{ title }}</div>
+      </slot>
       <div class="tw-text-xs tw-text-slate-700">
         <slot name="subtitle"></slot>
       </div>
