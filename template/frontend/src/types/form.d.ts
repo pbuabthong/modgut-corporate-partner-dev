@@ -8,10 +8,10 @@ interface IFormConfig {
   disabled?: boolean
   required?: boolean
   helpText?: string
+  isI18n?: boolean
   // Dropdown
   options?: IDropdownOption[]
   showFilter?: boolean
-  isI18nOption?: boolean
   // Date
   lqPresent?: boolean
   // Mask

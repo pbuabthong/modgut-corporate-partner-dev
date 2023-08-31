@@ -38,7 +38,7 @@
             :label="t(field.label)"
             :type="field.type"
             :options="field.options"
-            :isI18nOption="field.isI18nOption"
+            :isI18n="field.isI18n"
             :lqPresent="field.lqPresent"
             :mask="field.mask"
             :disabled="!editable || field.disabled"
@@ -54,7 +54,7 @@ import { reactive, ref, watch } from 'vue'
 import RadioButton from 'primevue/radiobutton'
 import Container from '@/components/Container.vue'
 
-import { ICustomerProfile } from '@/types/data'
+import { ICustomerProfile, NameTitle } from '@/types/data'
 
 defineProps({
   // TODO data: { type: Object as PropType<ICustomerProfile>, required: true },
@@ -68,14 +68,20 @@ import { CUSTOMER_PROFILE_FORM_INITIATE_STATE } from '@/assets/default'
 const formData = reactive<ICustomerProfile>(CUSTOMER_PROFILE_FORM_INITIATE_STATE)
 
 // Auto calculation
+import { getBMI, getGender } from '@/utils/profile'
 // [BMI] from weight and height
-import { getBMI } from '@/utils/profile'
 watch([() => formData.weight, () => formData.height], () => {
   if (!formData.weight || !formData.height) return
   formData.bmi = getBMI(formData.weight, formData.height)
 })
 // [Gender] from title
-
+watch(
+  () => formData.title,
+  () => {
+    if (!formData.title) return
+    formData.gender = getGender(formData.title as NameTitle)
+  }
+)
 
 // Form Config
 import { config } from '../configs/customerConfig'

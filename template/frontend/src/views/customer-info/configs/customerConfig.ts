@@ -1,4 +1,4 @@
-import { PROFILE_PREFIX_OPTIONS, PROFILE_RELIGION_OPTIONS } from '@/assets/default'
+import { PROFILE_TITLE_OPTIONS, PROFILE_RELIGION_OPTIONS } from '@/assets/default'
 import { ICustomerForm } from '@/types/form'
 
 export const config = {
@@ -23,10 +23,10 @@ export const config = {
   },
   title: {
     dataKey: 'title',
-    label: 'title.namePrefix',
+    label: 'title.nameTitle',
     type: 'dropdown',
-    options: PROFILE_PREFIX_OPTIONS,
-    isI18nOption: true,
+    options: PROFILE_TITLE_OPTIONS,
+    isI18n: true,
     span: 'tw-col-span-2',
   },
   firstname: {
@@ -65,6 +65,7 @@ export const config = {
     dataKey: 'gender',
     label: 'title.gender',
     type: 'text',
+    isI18n: true,
     span: 'tw-col-span-3',
     disabled: true,
   },
@@ -73,7 +74,7 @@ export const config = {
     label: 'title.religion',
     type: 'dropdown',
     options: PROFILE_RELIGION_OPTIONS,
-    isI18nOption: true,
+    isI18n: true,
     span: 'tw-col-span-3',
   },
   weight: {

@@ -38,7 +38,7 @@
     "hn": "HN",
     "citizenId": "Citizen ID Number",
     "nationality": "Nationality",
-    "namePrefix": "Name Prefix",
+    "nameTitle": "Name Title",
     "fullname": "Full Name",
     "firstname": "First Name",
     "middlename": "Middle Name",
@@ -82,7 +82,7 @@
     "sendReport2Partner": "Sent Report",
     "partnerReceivedReport": "Received Report"
   },
-  "namePrefix": {
+  "nameTitle": {
     "mr": "Mr.",
     "mrs": "Mrs.",
     "ms": "Ms.",

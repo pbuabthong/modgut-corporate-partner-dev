@@ -1,3 +1,14 @@
+export type NameTitle = 'Mr.' | 'Mrs.' | 'Ms.' | 'Miss' | 'Master'
+export type Gender = 'male' | 'female'
+
+export interface ITitleGenderMap {
+  'Mr.': Gender
+  'Mrs.': Gender
+  'Ms.': Gender
+  'Miss': Gender
+  'Master': Gender
+}
+
 export interface IAffiliate {
   id: number | null
   name: string

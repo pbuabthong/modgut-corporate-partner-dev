@@ -119,13 +119,13 @@ const props = defineProps({
   helpText: { type: String, default: undefined },
   required: { type: Boolean, default: false },
   disabled: { type: Boolean, default: false },
+  isI18n: { type: Boolean, default: false },
   // Dropdown options
   showFilter: { type: Boolean, default: false },
   options: {
     type: Array as PropType<IDropdownOption[] | undefined>,
     default: DEFAULT_LIMIT_OPTIONS,
   },
-  isI18nOption: { type: Boolean, default: false },
   // Calendar
   lqPresent: { type: Boolean, default: false },
   // Mask
@@ -159,7 +159,7 @@ onMounted(() => {
 // Format options if label need i18n
 function formatI18nOptions(options: IDropdownOption[] | undefined) {
   if (!options) return options
-  if (!props.isI18nOption) return options
+  if (!props.isI18n) return options
   return options.map((option) => ({
     value: option.value,
     label: t(option.label),

@@ -1,11 +1,21 @@
 import { reactive } from 'vue'
 import { IDropdownOption } from '@/types'
-import { IAccount, IAffiliate, ICustomerProfile } from '@/types/data'
+import { IAccount, IAffiliate, ICustomerProfile, ITitleGenderMap } from '@/types/data'
 
 // DATE
 
 export const DEFAULT_DATE_DISPLAY_FORMAT = 'DD/MM/YYYY'
 export const DEFAULT_DATE_PRIMEVUE_FORMAT = 'dd/mm/yy'
+
+// GENDER
+
+export const TITLE_GENDER_MAP: ITitleGenderMap = {
+  'Mr.': 'male',
+  'Mrs.': 'female',
+  'Ms.': 'female',
+  'Miss': 'female',
+  'Master': 'male',
+}
 
 // LIMIT
 
@@ -57,12 +67,12 @@ export const CUSTOMER_PROFILE_FORM_INITIATE_STATE: ICustomerProfile = {
   mobile: '',
 }
 
-export const PROFILE_PREFIX_OPTIONS: IDropdownOption[] = reactive([
-  { label: 'namePrefix.mr', value: 'Mr.' },
-  { label: 'namePrefix.mrs', value: 'Mrs.' },
-  { label: 'namePrefix.ms', value: 'Ms.' },
-  { label: 'namePrefix.miss', value: 'Miss' },
-  { label: 'namePrefix.master', value: 'Master' },
+export const PROFILE_TITLE_OPTIONS: IDropdownOption[] = reactive([
+  { label: 'nameTitle.mr', value: 'Mr.' },
+  { label: 'nameTitle.mrs', value: 'Mrs.' },
+  { label: 'nameTitle.ms', value: 'Ms.' },
+  { label: 'nameTitle.miss', value: 'Miss' },
+  { label: 'nameTitle.master', value: 'Master' },
 ])
 
 export const PROFILE_RELIGION_OPTIONS: IDropdownOption[] = [

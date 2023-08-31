@@ -91,7 +91,7 @@ interface IProfileFields {
 }
 
 const fields: IProfileFields = reactive({
-  prefix: { labelKey: 'title.namePrefix', colspan: 'tw-col-span-2', value: '' },
+  title: { labelKey: 'title.nameTitle', colspan: 'tw-col-span-2', value: '' },
   firstname: { labelKey: 'title.firstname', colspan: 'tw-col-span-3', value: '' },
   middlename: { labelKey: 'title.middlename', colspan: 'tw-col-span-3', value: '' },
   lastname: { labelKey: 'title.lastname', colspan: 'tw-col-span-4', value: '' },
