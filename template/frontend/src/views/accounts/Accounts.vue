@@ -19,6 +19,18 @@
             <template #subtitle>{{ slotProps.datatable.data.location }}</template>
           </RichCell>
         </template>
+        <template #action="slotProps">
+          <div class="tw-flex tw-justify-end tw-gap-2">
+            <button
+              @click="
+                router.push({ name: 'account', params: { id: slotProps.datatable.data.id } })
+              "
+              class="c-btn-slate-light c-btn-square tw-rounded-lg tw-shadow"
+            >
+              <i class="fa-solid fa-address-card"></i>
+            </button>
+          </div>
+        </template>
       </DataTable>
     </Container>
   </div>
@@ -46,7 +58,7 @@ import { getFullname } from '@/utils/profile'
 import accountsMock from '@/mocks/accounts.json'
 const result = accountsMock as IAccount[]
 accounts.value = result.map((account) => ({
-  id: account.id,
+  id: account.id as number,
   fullname: getFullname(account),
   email: account.email,
   tel: account.tel,

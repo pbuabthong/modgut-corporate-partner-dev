@@ -1,5 +1,5 @@
 import { IDropdownOption } from '@/types'
-import { IAccount, IAffiliate, ICustomerProfile, ITitleGenderMap } from '@/types/data'
+import { IAccount, IAccountProfile, IAffiliate, ICustomerProfile, ITitleGenderMap } from '@/types/data'
 
 // DATE
 
@@ -98,6 +98,18 @@ export const ACCOUNT_FORM_INITIATE_STATE: IAccount = {
   email: '',
   tel: '',
   affiliate: null,
+  role: '',
+}
+
+export const ACCOUNT_PROFILE_INITIATE_STATE: IAccountProfile = {
+  id: 0,
+  firstname: '',
+  middlename: '',
+  lastname: '',
+  email: '',
+  tel: '',
+  affiliate: null,
+  location: null,
   role: '',
 }
 

@@ -4,7 +4,7 @@
       <template #headerRight>
         <Button
           v-if="!isEditing"
-          @click="router.push({ name: 'editProfile' })"
+          @click="handleGoToEdit"
           :label="t('action.editProfile')"
           icon="fa-solid fa-pen-to-square"
           buttonType="rightSlash"
@@ -13,11 +13,11 @@
         />
       </template>
       <div class="tw-grid tw-grid-cols-12 tw-gap-3">
-        <div v-for="(field, key) in fields" :class="field.colspan">
+        <div v-for="(field, key) in fields" :class="field.span">
           <InputBox
             :id="(key as string)"
-            :label="t(field.labelKey)"
-            v-model="field.value"
+            :label="t(field.label)"
+            v-model="data[field.dataKey]"
             :disabled="!isEditing"
           />
         </div>
@@ -41,7 +41,7 @@
         />
       </div>
     </Container>
-    <UnsaveDialog v-model:visible="isShownUnsave" @leave="router.push({ name: 'profile' })" />
+    <UnsaveDialog v-model:visible="isShownUnsave" @leave="handleGoingBack" />
   </div>
 </template>
 <script lang="ts" setup>
@@ -53,32 +53,35 @@ import InputBox from '@/components/InputBox.vue'
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
 
-interface IProfileField {
-  labelKey: string
-  colspan: string
-  value: any
-}
+// Form config
+import { config } from './configs/formConfig'
+const fields = reactive(config)
 
-interface IProfileFields {
-  [key: string]: IProfileField
-}
+// Data
+import { IAccountProfile, IAccount } from '@/types/data'
+import { ACCOUNT_PROFILE_INITIATE_STATE } from '@/assets/default'
+const data = reactive<IAccountProfile>(ACCOUNT_PROFILE_INITIATE_STATE)
 
-const fields: IProfileFields = reactive({
-  title: { labelKey: 'title.nameTitle', colspan: 'tw-col-span-2', value: '' },
-  firstname: { labelKey: 'title.firstname', colspan: 'tw-col-span-3', value: '' },
-  middlename: { labelKey: 'title.middlename', colspan: 'tw-col-span-3', value: '' },
-  lastname: { labelKey: 'title.lastname', colspan: 'tw-col-span-4', value: '' },
-  partner: { labelKey: 'title.partner', colspan: 'tw-col-span-6', value: '' },
-  affiliate: { labelKey: 'title.affiliate', colspan: 'tw-col-span-6', value: '' },
-  email: { labelKey: 'title.email', colspan: 'tw-col-span-6', value: '' },
-  phone: { labelKey: 'title.tel', colspan: 'tw-col-span-6', value: '' },
+// TODO Get data from API
+import mockAccounts from '@/mocks/accounts.json'
+const result = mockAccounts[0] as IAccount
+Object.assign(data, {
+  firstname: result.firstname,
+  middlename: result.middlename,
+  lastname: result.lastname,
+  email: result.email,
+  tel: result.tel,
+  affiliate: result.affiliate?.name,
+  location: result.affiliate?.location,
+  role: result.role,
 })
 
 // Profile Editing
 import { useRoute, useRouter } from 'vue-router'
 const router = useRouter()
 const route = useRoute()
-const isEditing = computed(() => route.name === 'editProfile')
+const EDITING_ROUTES = ['editProfile', 'editAccount']
+const isEditing = computed(() => EDITING_ROUTES.includes(route.name as string))
 
 // Handle unsave changes
 import UnsaveDialog from '@/components/built-in/UnsaveDialog.vue'
@@ -89,12 +92,39 @@ watch(fields, () => isEditing && !isDirty && setDirty(route))
 // Handle cancle change
 function handleCancelChange() {
   if (route.meta.isDirty) return (isShownUnsave.value = true)
-  router.push({ name: 'profile' })
+  handleGoingBack()
+}
+
+function handleGoingBack() {
+  switch (route.name) {
+    case 'editProfile':
+      return router.push({ name: 'profile' })
+    case 'editAccount':
+      return router.push({ name: 'account' })
+  }
+}
+
+function handleGoToEdit() {
+  switch (route.name) {
+    case 'profile':
+      return router.push({ name: 'editProfile' })
+    case 'account':
+      return router.push({ name: 'editAccount', params: { id: route.params.id } })
+  }
 }
 
 // Page Data
-const page = computed(() => ({
-  title: isEditing.value ? t('action.editProfile') : t('title.myProfile'),
-  icon: isEditing.value ? 'fa-solid fa-pen-to-square' : 'fa-solid fa-user',
-}))
+const page = computed(() => {
+  switch (route.name) {
+    case 'editProfile':
+      return { title: t('action.editProfile'), icon: 'fa-solid fa-pen-to-square' }
+    case 'account':
+      return { title: t('title.account'), icon: 'fa-solid fa-address-card' }
+    case 'editAccount':
+      return { title: t('action.editAccount'), icon: 'fa-solid fa-pen-to-square' }
+    case 'profile':
+    default:
+      return { title: t('title.myProfile'), icon: 'fa-solid fa-user' }
+  }
+})
 </script>

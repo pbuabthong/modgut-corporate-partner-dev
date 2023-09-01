@@ -64,6 +64,18 @@ export interface IAccountDT {
   role: string
 }
 
+export interface IAccountProfile {
+  id: number
+  firstname: string
+  middlename: string
+  lastname: string
+  email: string | undefined
+  tel: string | undefined
+  affiliate: string | null | undefined
+  location: string | null | undefined
+  role: string
+}
+
 export interface ICustomer {
   hn: string
   firstname: string

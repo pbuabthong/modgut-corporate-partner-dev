@@ -29,6 +29,7 @@
     "labNumber": "Lab Number",
     "testReport": "Test Report",
     "accounts": "Accounts",
+    "account": "User Account",
     "accountAmount": "Amount of Accounts",
     "healthUnderlyingDiseases": "Underlying Disease",
     "healthAbnormalities": "Abnormalities",
