@@ -1,5 +1,6 @@
 export type NameTitle = 'Mr.' | 'Mrs.' | 'Ms.' | 'Miss' | 'Master'
 export type Gender = 'male' | 'female'
+export type AffiliateStatus = 'active' | 'inactive'
 
 export interface ITitleGenderMap {
   'Mr.': Gender

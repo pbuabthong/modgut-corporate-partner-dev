@@ -1,5 +1,12 @@
 import { IDropdownOption } from '@/types'
-import { IAccount, IAccountProfile, IAffiliate, ICustomerProfile, ITitleGenderMap } from '@/types/data'
+import {
+  AffiliateStatus,
+  IAccount,
+  IAccountProfile,
+  IAffiliate,
+  ICustomerProfile,
+  ITitleGenderMap,
+} from '@/types/data'
 
 // DATE
 
@@ -27,12 +34,15 @@ export const AFFILIATE_OPTIONS: IDropdownOption[] = [
 
 // AFFILIATE
 
+export const AFFILIATE_STATUSES: AffiliateStatus[] = ['inactive', 'active']
+
 export const AFFILIATE_FORM_INITIATE_STATE: IAffiliate = {
   id: null,
   name: '',
   location: '',
   type: '',
   email: '',
+  status: 'active',
 }
 
 // CUSTOMER

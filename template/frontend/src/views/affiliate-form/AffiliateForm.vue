@@ -80,6 +80,15 @@
           />
         </div>
       </template>
+      <template #headerRight>
+        <SwitchToggler
+          v-model="data.status"
+          :offLabel="AFFILIATE_STATUSES[0]"
+          :onLabel="AFFILIATE_STATUSES[1]"
+          :offValue="AFFILIATE_STATUSES[0]"
+          :onValue="AFFILIATE_STATUSES[1]"
+        />
+      </template>
     </Container>
     <UnsaveDialog v-model:visible="isShownUnsave" @leave="router.push({ name: 'affiliates' })" />
   </div>
@@ -92,7 +101,7 @@ import DataTable from '@/components/DataTable.vue'
 import TitleBox from '@/components/TitleBox.vue'
 
 import type { IAffiliate } from '@/types/data'
-import { AFFILIATE_FORM_INITIATE_STATE } from '@/assets/default'
+import { AFFILIATE_FORM_INITIATE_STATE, AFFILIATE_STATUSES } from '@/assets/default'
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
@@ -106,16 +115,24 @@ const pageTitle = computed(() => {
   if (route.name === 'editAffiliate') return t('action.editAffiliate')
 })
 
+// Form config
+import { IAffiliateForm } from '@/types/form'
+import { config } from './configs/formConfig'
+import SwitchToggler from '@/components/SwitchToggler.vue'
+const form = reactive<IAffiliateForm>(config)
+
 // Data of the table
 import headers from './configs/headers.json'
 const affiliates = ref<IAffiliate[]>([])
 const newAffiliates = ref<IAffiliate[]>([])
 const amount = computed(() => affiliates.value.length)
 const additional = computed(() => newAffiliates.value.length)
+
 // Remove new affiliate from the table (unsave)
 function removeNewAffiliate(id: number) {
   newAffiliates.value = newAffiliates.value.filter((affiliate) => affiliate.id !== id)
 }
+
 // On adding page
 import mockAffiliates from '@/mocks/affiliates.json'
 if (route.name === 'addAffiliate') {
@@ -134,12 +151,14 @@ const isIncompleteForm = computed(() =>
     return AFFILIATE_FORM_INITIATE_STATE[key as keyof IAffiliate] === val
   })
 )
+
 // Reset data of the form to initial state
 function resetFormData() {
   Object.entries(AFFILIATE_FORM_INITIATE_STATE).forEach(([key, val]) => {
     data[key as keyof IAffiliate] = val as never
   })
 }
+
 // Add new affiliate to the table (unsave)
 function addAffiliate() {
   // Generate temporary id
@@ -148,6 +167,7 @@ function addAffiliate() {
   newAffiliates.value.push(dataInstance)
   resetFormData()
 }
+
 // On editing page
 if (route.name === 'editAffiliate') {
   // TODO: Getting current affiliate data from API
@@ -169,9 +189,4 @@ function handleCancelChange() {
   if (route.meta.isDirty) return (isShownUnsave.value = true)
   router.push({ name: 'affiliates' })
 }
-
-// Form config
-import { IAffiliateForm } from '@/types/form'
-import { config } from './configs/formConfig'
-const form = reactive<IAffiliateForm>(config)
 </script>
