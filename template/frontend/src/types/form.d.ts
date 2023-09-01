@@ -1,5 +1,5 @@
 import { IDropdownOption, InputBoxType } from '.'
-import { IAffiliate, IAccount, ICustomerProfile } from './data'
+import { IAffiliate, IAccount, ICustomerProfile, IAccountProfile } from './data'
 
 interface IFormConfig {
   label: string
@@ -27,6 +27,12 @@ export interface IAffiliateForm {
 export interface IAccountForm {
   [key: string]: {
     dataKey: keyof IAccount
+  } & IFormConfig
+}
+
+export interface IAccountProfileForm {
+  [key: string]: {
+    dataKey: keyof IAccountProfile
   } & IFormConfig
 }
 

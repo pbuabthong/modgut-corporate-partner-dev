@@ -141,7 +141,7 @@ const TYPES = {
 }
 
 const props = defineProps({
-  modelValue: { required: true, default: undefined },
+  modelValue: { required: true },
   default: { default: undefined },
   type: { type: String as PropType<InputBoxType>, default: 'text' },
   id: { type: String, required: true },
