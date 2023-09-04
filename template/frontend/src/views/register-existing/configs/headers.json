@@ -1,0 +1,22 @@
+{
+  "hn": {
+    "titleKey": "title.hn",
+    "sortable": true,
+    "scale": 2
+  },
+  "fullname": {
+    "titleKey": "title.fullname",
+    "sortable": true,
+    "scale": 3
+  },
+  "affiliate": {
+    "titleKey": "title.affiliate",
+    "sortable": true,
+    "scale": 2
+  },
+  "registeredKitAmount": {
+    "titleKey": "title.kitRegisteredAmount",
+    "sortable": true,
+    "scale": 0.5
+  }
+}

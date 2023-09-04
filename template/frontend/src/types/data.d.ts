@@ -83,6 +83,7 @@ export interface ICustomer {
   middlename: string
   lastname: string
   registeredKitAmount: number
+  affiliate: IAffiliate
   status: string
 }
 
@@ -91,6 +92,14 @@ export interface ICustomerDT {
   fullname: string
   registeredKitAmount: number
   status: string
+}
+
+export interface ICustomerExistingDT {
+  hn: string
+  fullname: string
+  affiliate: string
+  location: string
+  registeredKitAmount: number
 }
 
 export interface ICustomerProfile {

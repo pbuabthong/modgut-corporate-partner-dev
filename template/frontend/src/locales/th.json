@@ -134,7 +134,8 @@
     "notHave": "ไม่มี",
     "leave": "ออก",
     "continue": "ดำเนินการต่อ",
-    "previous": "ย้อนกลับ"
+    "previous": "ย้อนกลับ",
+    "select": "เลือก"
   },
   "navbar": {
     "localeTooltip": "กดเพื่อเปลี่ยนภาษา",
