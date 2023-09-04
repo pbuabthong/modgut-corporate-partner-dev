@@ -10,7 +10,7 @@
       <div class="dropdown-menu-header tw-rounded-3xl m-0">
         <div class="dropdown-menu-header-inner p-0 tw-rounded-3xl">
           <div
-            class="menu-header-content text-left tw-bg-gradient-to-r tw-from-pri-900 tw-to-pri-700 p-4 tw-rounded-t-3xl"
+            class="menu-header-content text-left tw-bg-pri-900 p-4 tw-rounded-t-3xl"
           >
             <div class="widget-content p-0">
               <div class="widget-content-wrapper">

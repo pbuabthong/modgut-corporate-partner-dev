@@ -17,7 +17,7 @@ import 'bootstrap/dist/js/bootstrap.bundle'
 import './assets/tailwind.css'
 // PrimeVue
 import PrimeVue from 'primevue/config'
-import './assets/theme-nhealth.css'
+import './assets/theme-modgut.css'
 import 'primevue/resources/primevue.min.css'
 import 'primeicons/primeicons.css'
 import './assets/custom-primevue.css'
