@@ -37,7 +37,7 @@ body {
 }
 
 .c-btn-pri-text {
-  @apply c-btn-text tw-text-pri-700 enabled:hover:tw-text-pri-900;
+  @apply c-btn-text tw-text-pri-800 enabled:hover:tw-text-pri-900;
 }
 
 /* Secondary */
@@ -51,7 +51,7 @@ body {
 }
 
 .c-btn-sec-text {
-  @apply c-btn-text tw-text-sec-700 enabled:hover:tw-text-sec-900;
+  @apply c-btn-text tw-text-sec-800 enabled:hover:tw-text-sec-900;
 }
 
 /* Tertiary */
@@ -65,7 +65,7 @@ body {
 }
 
 .c-btn-tri-text {
-  @apply c-btn-text tw-text-tri-700 enabled:hover:tw-text-tri-900;
+  @apply c-btn-text tw-text-tri-800 enabled:hover:tw-text-tri-900;
 }
 
 /* Tetra */
@@ -79,7 +79,7 @@ body {
 }
 
 .c-btn-tet-text {
-  @apply c-btn-text tw-text-tet-700 enabled:hover:tw-text-tet-900;
+  @apply c-btn-text tw-text-tet-800 enabled:hover:tw-text-tet-900;
 }
 
 /* Pen */
@@ -93,7 +93,7 @@ body {
 }
 
 .c-btn-pen-text {
-  @apply c-btn-text tw-text-pen-700 enabled:hover:tw-text-pen-900;
+  @apply c-btn-text tw-text-pen-800 enabled:hover:tw-text-pen-900;
 }
 
 /* ------------- */

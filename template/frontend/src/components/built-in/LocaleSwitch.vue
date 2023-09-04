@@ -4,7 +4,7 @@
       @click="changeLocale"
       v-tooltip.bottom="t('navbar.localeTooltip')"
       :class="{ 'c-btn-white-outline': dark, 'c-btn-pri-outline': !dark }"
-      class="c-btn tw-rounded-full tw-text-xs tw-px-4 tw-py-2 tw-flex tw-items-center"
+      class="c-btn tw-rounded-full tw-text-xs tw-font-medium tw-px-4 tw-py-2 tw-flex tw-items-center"
     >
       <span>{{ currentLocale }}</span>
       <span class="tw-mx-2">
