@@ -26,6 +26,8 @@ body {
   @apply tw-opacity-50 tw-cursor-not-allowed;
 }
 
+/* Primary */
+
 .c-btn-pri {
   @apply c-btn tw-border-pri-800 tw-text-white tw-bg-pri-800 enabled:hover:tw-text-pri-100 enabled:hover:tw-bg-pri-900 enabled:hover:tw-border-pri-900;
 }
@@ -35,8 +37,66 @@ body {
 }
 
 .c-btn-pri-text {
-  @apply c-btn-text tw-text-pri-700 enabled:hover:tw-text-pri-900;
+  @apply c-btn-text tw-text-pri-800 enabled:hover:tw-text-pri-900;
 }
+
+/* Secondary */
+
+.c-btn-sec {
+  @apply c-btn tw-border-sec-800 tw-text-white tw-bg-sec-800 enabled:hover:tw-text-sec-100 enabled:hover:tw-bg-sec-900 enabled:hover:tw-border-sec-900;
+}
+
+.c-btn-sec-outline {
+  @apply c-btn tw-text-sec-800 tw-border-sec-800 tw-border enabled:hover:tw-text-sec-900 enabled:hover:tw-border-sec-900;
+}
+
+.c-btn-sec-text {
+  @apply c-btn-text tw-text-sec-800 enabled:hover:tw-text-sec-900;
+}
+
+/* Tertiary */
+
+.c-btn-tri {
+  @apply c-btn tw-border-tri-800 tw-text-white tw-bg-tri-800 enabled:hover:tw-text-tri-100 enabled:hover:tw-bg-tri-900 enabled:hover:tw-border-tri-900;
+}
+
+.c-btn-tri-outline {
+  @apply c-btn tw-text-tri-800 tw-border-tri-800 tw-border enabled:hover:tw-text-tri-900 enabled:hover:tw-border-tri-900;
+}
+
+.c-btn-tri-text {
+  @apply c-btn-text tw-text-tri-800 enabled:hover:tw-text-tri-900;
+}
+
+/* Tetra */
+
+.c-btn-tet {
+  @apply c-btn tw-border-tet-800 tw-text-white tw-bg-tet-800 enabled:hover:tw-text-tet-100 enabled:hover:tw-bg-tet-900 enabled:hover:tw-border-tet-900;
+}
+
+.c-btn-tet-outline {
+  @apply c-btn tw-text-tet-800 tw-border-tet-800 tw-border enabled:hover:tw-text-tet-900 enabled:hover:tw-border-tet-900;
+}
+
+.c-btn-tet-text {
+  @apply c-btn-text tw-text-tet-800 enabled:hover:tw-text-tet-900;
+}
+
+/* Pen */
+
+.c-btn-pen {
+  @apply c-btn tw-border-pen-800 tw-text-white tw-bg-pen-800 enabled:hover:tw-text-pen-100 enabled:hover:tw-bg-pen-900 enabled:hover:tw-border-pen-900;
+}
+
+.c-btn-pen-outline {
+  @apply c-btn tw-text-pen-800 tw-border-pen-800 tw-border enabled:hover:tw-text-pen-900 enabled:hover:tw-border-pen-900;
+}
+
+.c-btn-pen-text {
+  @apply c-btn-text tw-text-pen-800 enabled:hover:tw-text-pen-900;
+}
+
+/* ------------- */
 
 .c-btn-slate {
   @apply c-btn tw-text-white tw-border-slate-500 tw-bg-slate-500 enabled:hover:tw-border-slate-700 enabled:hover:tw-bg-slate-700;
