@@ -50,7 +50,7 @@ export interface IAccount {
   middlename: string
   lastname: string
   email: string | undefined
-  mobileile: string | undefined
+  mobile: string | undefined
   affiliate: IAffiliate | null | undefined
   role: string
 }
