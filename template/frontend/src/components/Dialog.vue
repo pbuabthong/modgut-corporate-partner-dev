@@ -5,7 +5,7 @@
         :class="{
           'tw-bg-emerald-300': type === 'success',
           'tw-bg-rose-500': type === 'error',
-          'tw-bg-amber-400': type === 'warning',
+          'tw-bg-amber-300': type === 'warning',
           'tw-bg-pri-500': type === 'info',
         }"
         class="tw-w-24 tw-h-24 tw-rounded-full tw-text-white tw-flex tw-items-center tw-justify-center tw-mx-auto"

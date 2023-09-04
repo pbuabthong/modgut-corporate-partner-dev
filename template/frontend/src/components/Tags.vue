@@ -12,7 +12,7 @@
           'hover:tw-bg-slate-200 active:tw-scale-95': interactable,
           'tw-cursor-default': !interactable,
         }"
-        class="tw-relative tw-px-4 tw-py-1 tw-rounded-full tw-duration-150 tw-bg-pri-100"
+        class="tw-relative tw-px-4 tw-py-1 tw-rounded-full tw-duration-150 tw-bg-tri-100"
       >
         {{ text }}
         <span v-if="interactable" class="tw-ml-2">
