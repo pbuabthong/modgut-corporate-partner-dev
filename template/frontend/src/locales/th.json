@@ -135,7 +135,9 @@
     "leave": "ออก",
     "continue": "ดำเนินการต่อ",
     "previous": "ย้อนกลับ",
-    "select": "เลือก"
+    "select": "เลือก",
+    "selected": "เลือกแล้ว",
+    "next": "ถัดไป"
   },
   "navbar": {
     "localeTooltip": "กดเพื่อเปลี่ยนภาษา",

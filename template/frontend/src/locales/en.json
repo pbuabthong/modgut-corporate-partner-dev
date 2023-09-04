@@ -135,7 +135,9 @@
     "leave": "Leave",
     "continue": "Continue",
     "previous": "Previous",
-    "select": "Select"
+    "select": "Select",
+    "selected": "Selected",
+    "next": "Next"
   },
   "navbar": {
     "localeTooltip": "Click to change language",
