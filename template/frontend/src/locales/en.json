@@ -57,7 +57,7 @@
     "callCode": "International Call Code",
     "contactChannel": "Contact Channel",
     "email": "Email",
-    "tel": "Phone Number",
+    "mobile": "Phone Number",
     "primaryContactChannel": "Primary Contact Channel",
     "type": "Type",
     "role": "Role",

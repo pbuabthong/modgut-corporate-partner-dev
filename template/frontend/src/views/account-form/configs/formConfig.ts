@@ -37,9 +37,9 @@ export const config = {
     required: false,
     span: 'tw-col-span-3',
   },
-  tel: {
-    dataKey: 'tel',
-    label: 'title.tel',
+  mobile: {
+    dataKey: 'mobile',
+    label: 'title.mobile',
     required: false,
     span: 'tw-col-span-3',
   },

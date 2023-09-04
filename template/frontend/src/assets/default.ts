@@ -106,7 +106,7 @@ export const ACCOUNT_FORM_INITIATE_STATE: IAccount = {
   middlename: '',
   lastname: '',
   email: '',
-  tel: '',
+  mobile: '',
   affiliate: null,
   role: '',
 }
@@ -117,7 +117,7 @@ export const ACCOUNT_PROFILE_INITIATE_STATE: IAccountProfile = {
   middlename: '',
   lastname: '',
   email: '',
-  tel: '',
+  mobile: '',
   affiliate: null,
   location: null,
   role: '',
