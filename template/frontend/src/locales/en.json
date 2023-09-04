@@ -134,7 +134,11 @@
     "notHave": "Do not have",
     "leave": "Leave",
     "continue": "Continue",
-    "previous": "Previous"
+    "previous": "Previous",
+    "select": "Select",
+    "selected": "Selected",
+    "selecting": "Selecting",
+    "next": "Next"
   },
   "navbar": {
     "localeTooltip": "Click to change language",

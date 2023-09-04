@@ -4,6 +4,8 @@
       ref="datatable"
       :value="filteredData"
       :frozenValue="frozenData"
+      :selection="selected"
+      :dataKey="dataKey"
       :rows="10"
       :paginator="paginator"
       scrollable
@@ -61,12 +63,17 @@ const props = defineProps({
   frozenData: { type: Array as PropType<{ [key: string]: any }[]> },
   // {a: {}, b: {}, c: {}, ...}
   headers: { type: Object as PropType<IHeaders>, required: true },
+  // Selecting
+  selected: { type: Object as PropType<any | null>, default: null },
+  selectable: { type: Boolean, default: false },
+  dataKey: { type: String, default: 'id' },
   size: { type: String as PropType<'sm' | 'lg'>, default: '' },
   filters: { type: Object as PropType<IFilters> },
   paginator: { type: Boolean, default: true },
   noorder: { type: Boolean, default: false },
   emptyText: { type: String, default: '' },
 })
+defineEmits(['update:selected'])
 
 // Get title from header config
 function getTitle(header: IHeaders[keyof IHeaders]) {

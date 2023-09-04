@@ -122,6 +122,12 @@ const router = createRouter({
           component: () => import('./views/register-existing/RegisterExisting.vue'),
           meta: { title: 'Choose Existing Customer' },
         },
+        {
+          path: 'kit',
+          name: 'registerKit',
+          component: () => import('./views/register-kit/RegisterKit.vue'),
+          meta: { title: 'Register Test Kit' },
+        }
       ],
     },
     {

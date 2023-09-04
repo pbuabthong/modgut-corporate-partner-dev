@@ -134,7 +134,11 @@
     "notHave": "ไม่มี",
     "leave": "ออก",
     "continue": "ดำเนินการต่อ",
-    "previous": "ย้อนกลับ"
+    "previous": "ย้อนกลับ",
+    "select": "เลือก",
+    "selected": "เลือกแล้ว",
+    "selecting": "กำลังเลือก",
+    "next": "ถัดไป"
   },
   "navbar": {
     "localeTooltip": "กดเพื่อเปลี่ยนภาษา",

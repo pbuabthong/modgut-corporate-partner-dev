@@ -5,6 +5,14 @@
     "middlename": "Carrie",
     "lastname": "Mable",
     "registeredKitAmount": 1,
+    "affiliate": {
+      "id": 1,
+      "name": "โรงพยาบาลกรุงเทพ ซอยศูนย์วิจัย",
+      "location": "กรุงเทพฯ",
+      "type": "Hospital",
+      "email": "test@hospital.com",
+      "status": "active"
+    },
     "status": "Consented"
   },
   {
@@ -13,6 +21,14 @@
     "middlename": "Thomas",
     "lastname": "Alexander",
     "registeredKitAmount": 0,
+    "affiliate": {
+      "id": 1,
+      "name": "โรงพยาบาลกรุงเทพ ซอยศูนย์วิจัย",
+      "location": "กรุงเทพฯ",
+      "type": "Hospital",
+      "email": "test@hospital.com",
+      "status": "active"
+    },
     "status": "Unconsented"
   }
 ]
