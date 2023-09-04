@@ -1,9 +1,10 @@
 <template>
   <div>
-    <FilterPanel />
+    <FilterPanel @search="handleSearch" class="tw-mb-3" />
     <DataTable
       :data="customers"
       :headers="headers"
+      :filters="filters"
       v-model:selected="selected"
       dataKey="hn"
       selectable
@@ -47,15 +48,20 @@
         rounded
         class="c-btn-slate"
       />
-      <Button
-        @click="router.push({ name: 'registerKit', query: { hn: selected?.hn } })"
-        buttonType="rightSlash"
-        :label="t('common.next')"
-        icon="fa-solid fa-caret-right"
-        rounded
-        :disabled="!selected"
-        class="c-btn-pri"
-      />
+      <div class="tw-flex tw-items-center tw-gap-3">
+        <div v-if="selected" class="tw-text-xs tw-text-slate-500">
+          {{ t('common.selecting') }} {{ selected?.fullname }} (HN: {{ selected?.hn }})
+        </div>
+        <Button
+          @click="router.push({ name: 'registerKit', query: { hn: selected?.hn } })"
+          buttonType="rightSlash"
+          :label="t('common.next')"
+          icon="fa-solid fa-caret-right"
+          rounded
+          :disabled="!selected"
+          class="c-btn-pri"
+        />
+      </div>
     </div>
   </div>
 </template>
@@ -98,4 +104,9 @@ function toggleSelect(hn: string) {
   if (checkSelected(hn)) return (selected.value = undefined)
   selected.value = customers.value.find((customer) => customer.hn === hn)
 }
+
+// Handle filters
+import { IFilters } from '@/types'
+const filters = ref({ searches: [], limit: 0 } as IFilters)
+const handleSearch = ({ searches, limit }: IFilters) => (filters.value = { searches, limit })
 </script>
