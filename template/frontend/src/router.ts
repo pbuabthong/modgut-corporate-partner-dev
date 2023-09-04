@@ -123,6 +123,16 @@ const router = createRouter({
           meta: { title: 'Choose Existing Customer' },
         },
         {
+          path: 'consent',
+          name: 'consentChannels',
+          component: () => import('./views/consent-channels/ConsentChannels.vue'),
+        },
+        {
+          path: 'consent/request',
+          name: 'consentRequest',
+          component: () => import('./views/consent-request/ConsentRequest.vue'),
+        },
+        {
           path: 'kit',
           name: 'registerKit',
           component: () => import('./views/register-kit/RegisterKit.vue'),
