@@ -62,7 +62,14 @@
     "type": "ประเภท",
     "role": "บทบาท",
     "status": "สถานะ",
-    "dataBeforeChange": "ข้อมูลก่อนเปลี่ยน"
+    "dataBeforeChange": "ข้อมูลก่อนเปลี่ยน",
+    "consent": "การให้คำยินยอม",
+    "consentCantReceive": "ไม่สามารถรับเอกสารได้",
+    "consentChangeToEmail": "เปลี่ยนเป็นอีเมล",
+    "consentChangeToMobile": "เปลี่ยนเป็นเบอร์โทรศัพท์",
+    "consentCantEmail": "ไม่สามารถใช้อีเมล",
+    "consentCantMobile": "ไม่สามารถใช้โทรศัพท์",
+    "consentPaper": "เอกสารกระดาษ"
   },
   "id": {
     "account": "รหัสผู้ใช้",
@@ -102,6 +109,14 @@
   "empty": {
     "default": "ไม่มีข้อมูล"
   },
+  "error": {
+    "cannotSendMobile": "ระบบไม่สามารถส่ง SMS ไปยังเบอร์โทรศัพท์ข้างต้นได้ กรุณาลองใหม่อีกครั้ง",
+    "cannotSendEmail": "ระบบไม่สามารถส่งอีเมลไปยังอีเมลข้างต้นได้ กรุณาลองใหม่อีกครั้ง"
+  },
+  "success": {
+    "sentMobile": "ระบบได้ส่ง SMS ไปยังเบอร์โทรศัพท์ข้างต้นแล้ว",
+    "sentEmail": "ระบบได้ส่งอีเมลไปยังอีเมลข้างต้นแล้ว"
+  },
   "action": {
     "addAccount": "เพิ่มบัญชีผู้ใช้ใหม่",
     "addAffiliate": "เพิ่มหน่วยงานใหม่",
@@ -117,7 +132,12 @@
     "unsaveChange": "คุณยังไม่ได้บันทึกการเปลี่ยนแปลง",
     "willNotSaveChange": "หากคุณออกจากหน้านี้ การเปลี่ยนแปลงจะไม่ถูกบันทึก",
     "inputAbnormalities": "กรุณาระบุอาการผิดปกติ",
-    "inputUnderlying": "กรุณาระบุโรคประจำตัว"
+    "inputUnderlying": "กรุณาระบุโรคประจำตัว",
+    "fillInCosentChannel": ["กรุณากรอก", "ของลูกค้า เพื่อใช้ในการส่งเอกสารให้คำยินยอม"],
+    "onlyForConsentSending": "ใช้เพื่อการส่งเอกสารในครั้งนี้เท่านั้น",
+    "paperConsent": "ใช้เอกสารให้คำยินยอมแบบกระดาษ",
+    "chooseConsentChannels": "เลือกช่องทางในการส่งเอกสาร",
+    "chooseConsentAlternativeChannels": "เลือกช่องทางอื่นในการส่งเอกสาร"
   },
   "common": {
     "removeAll": "นำออกทั้งหมด",
@@ -138,7 +158,9 @@
     "select": "เลือก",
     "selected": "เลือกแล้ว",
     "selecting": "กำลังเลือก",
-    "next": "ถัดไป"
+    "next": "ถัดไป",
+    "send": "ส่ง",
+    "resend": "ส่งอีกครั้ง"
   },
   "navbar": {
     "localeTooltip": "กดเพื่อเปลี่ยนภาษา",

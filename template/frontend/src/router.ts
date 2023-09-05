@@ -133,11 +133,21 @@ const router = createRouter({
           component: () => import('./views/consent-request/ConsentRequest.vue'),
         },
         {
+          path: 'consent/request/alternative',
+          name: 'consentAlternative',
+          component: () => import('./views/consent-alternative/ConsentAlternative.vue'),
+        },
+        {
+          path: 'consent/print',
+          name: 'consentPrint',
+          component: () => import('./views/consent-print/ConsentPrint.vue'),
+        },
+        {
           path: 'kit',
           name: 'registerKit',
           component: () => import('./views/register-kit/RegisterKit.vue'),
           meta: { title: 'Register Test Kit' },
-        }
+        },
       ],
     },
     {
@@ -162,7 +172,7 @@ router.beforeEach((to, from, next) => {
   // Handle unsave changes
   if (from.meta.isDirty) {
     next(false)
-    return location.href = to.fullPath
+    return (location.href = to.fullPath)
   }
   // Assign web title
   const TITLE = `Modgut | ${metadata.name}`

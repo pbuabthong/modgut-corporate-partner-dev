@@ -1,5 +1,183 @@
 <template>
   <div>
-    
+    <Header :title="t('title.consent')" :icon="detail.icon">
+      <template #subtitle>
+        {{ t('instruction.fillInCosentChannel[0]') }}
+        <span class="tw-font-medium tw-underline tw-lowercase">{{ detail.channel }}</span>
+        {{ t('instruction.fillInCosentChannel[1]') }}
+      </template>
+    </Header>
+    <div class="tw-my-12 tw-w-1/3 tw-mx-auto">
+      <InputBox
+        v-model="destination"
+        id="destination"
+        :label="detail.channel"
+        :type="detail.type"
+        :mask="detail.mask"
+        :placeholder="detail.placeholder"
+        :helpText="t('instruction.onlyForConsentSending')"
+      />
+      <div class="tw-text-right tw-mt-3">
+        <Button
+          @click="sendConsentRequest"
+          :label="buttonConfig.label"
+          :icon="buttonConfig.icon"
+          size="large"
+          class="c-btn-pri c-btn-border-thick"
+        />
+      </div>
+      <div v-if="displayMessage.isShown" class="tw-mt-6">
+        <Message :severity="displayMessage.severity" :closable="false">
+          {{ displayMessage.message }}
+        </Message>
+      </div>
+      <div v-if="state.success" class="tw-mt-12 tw-flex tw-justify-center tw-gap-3">
+        <Button
+          v-if="!state.alternative"
+          @click="state.alternative = true"
+          buttonType="rightSlash"
+          :label="t('title.consentCantReceive')"
+          icon="fa-solid fa-circle-exclamation"
+          rounded
+          class="c-btn-amber tw-capitalize"
+        />
+        <template v-else>
+          <Button
+            @click="changeChannel"
+            buttonType="leftSlash"
+            :label="detail.change"
+            :icon="detail.changeIcon"
+            rounded
+            class="c-btn-pri tw-capitalize"
+          />
+          <Button
+            @click="router.push({ name: 'consentAlternative' })"
+            buttonType="rightSlash"
+            :label="detail.cant"
+            icon="fa-solid fa-circle-exclamation"
+            rounded
+            class="c-btn-amber tw-capitalize"
+          />
+        </template>
+      </div>
+    </div>
+    <div class="tw-flex tw-justify-between tw-items-center">
+      <Button
+        @click="router.push({ name: 'consentChannels' })"
+        buttonType="leftSlash"
+        :label="t('common.previous')"
+        icon="fa-solid fa-caret-left"
+        rounded
+        class="c-btn-slate"
+      />
+      <Button
+        @click="router.push({ name: 'consentChannels' })"
+        buttonType="rightSlash"
+        :label="t('common.save')"
+        icon="fa-solid fa-caret-right"
+        rounded
+        :disabled="true"
+        class="c-btn-pri"
+      />
+    </div>
   </div>
 </template>
+<script lang="ts" setup>
+import { computed, reactive, ref } from 'vue'
+import Header from '@/components/Header.vue'
+import Button from '@/components/Button.vue'
+import InputBox from '@/components/InputBox.vue'
+import Message from 'primevue/message'
+
+import { useI18n } from 'vue-i18n'
+const { t } = useI18n()
+
+import { useRoute, useRouter } from 'vue-router'
+const route = useRoute()
+const router = useRouter()
+
+import { InputBoxType } from '@/types'
+
+// Detail on the page
+interface IDetail {
+  icon: string
+  channel: string
+  type: InputBoxType
+  error: string
+  success: string
+  change: string
+  changeIcon: string
+  cant: string
+  mask?: string
+  placeholder?: string
+}
+const detail = computed(() => {
+  if (route.query.via === 'mobile') {
+    return {
+      icon: 'fas fa-comment-sms',
+      channel: t('title.mobile'),
+      type: 'mask',
+      mask: '999-999-9999',
+      error: t('error.cannotSendMobile'),
+      success: t('success.sentMobile'),
+      change: t('title.consentChangeToEmail'),
+      changeIcon: 'fas fa-envelope',
+      cant: t('title.consentCantEmail'),
+    } as IDetail
+  }
+  return {
+    icon: 'fas fa-envelope',
+    channel: t('title.email'),
+    type: 'text',
+    placeholder: 'example@email.com',
+    error: t('error.cannotSendEmail'),
+    success: t('success.sentEmail'),
+    change: t('title.consentChangeToMobile'),
+    changeIcon: 'fas fa-comment-sms',
+    cant: t('title.consentCantMobile'),
+  } as IDetail
+})
+const otherVia = computed(() => {
+  if (route.query.via === 'mobile') return 'email'
+  return 'mobile'
+})
+
+// Destination & Send State
+const INITIAL_STATE = { sent: false, success: false, alternative: false }
+const INITIAL_DISPLAY_STATE = { severity: 'error', message: '', isShown: false }
+const destination = ref('')
+const state = reactive({ ...INITIAL_STATE })
+const displayMessage = reactive({ ...INITIAL_DISPLAY_STATE })
+
+// Button Config
+const buttonConfig = computed(() => {
+  if (state.sent) return { label: t('common.resend'), icon: 'fa-solid fa-redo' }
+  return { label: t('common.send'), icon: 'fa-solid fa-paper-plane' }
+})
+
+// Send consent request
+import axios from 'axios'
+async function sendConsentRequest() {
+  try {
+    const result = axios.post('', { destination: destination.value }) // TODO: Add API endpoint
+    state.sent = true
+    displayMessage.severity = 'success'
+    displayMessage.message = detail.value.success
+    state.success = true
+  } catch (error) {
+    displayMessage.severity = 'error'
+    displayMessage.message = detail.value.error
+  }
+  displayMessage.isShown = true
+}
+
+// Change channel to request consent
+function changeChannel() {
+  // Reset state
+  Object.assign(state, { ...INITIAL_STATE })
+  Object.assign(displayMessage, { ...INITIAL_DISPLAY_STATE })
+  destination.value = ''
+  // Change route
+  router.push({ name: 'consentRequest', query: { via: otherVia.value } })
+}
+</script>

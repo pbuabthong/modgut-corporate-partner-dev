@@ -1,5 +1,6 @@
 <template>
   <button
+    :key="icon"
     type="button"
     :class="{
       'tw-rounded-lg': !rounded,
@@ -22,7 +23,7 @@
         ]"
         class="tw-relative tw-flex-1 tw-flex tw-items-center tw-my-auto tw-justify-center tw-font-medium"
       >
-        <span class="tw-z-10">{{ label }}</span>
+        <span :class="{'tw-mx-3': buttonType === 'default'}" class="tw-z-10">{{ label }}</span>
         <div
           v-if="['rightSlash', 'leftSlash'].includes(buttonType)"
           :class="[

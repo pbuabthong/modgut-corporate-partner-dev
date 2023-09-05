@@ -108,7 +108,7 @@ body {
   @apply c-btn-text tw-text-pen-800 enabled:hover:tw-text-pen-900;
 }
 
-/* ------------- */
+/* Slate */
 
 .c-btn-slate {
   @apply c-btn tw-text-white tw-border-slate-500 tw-bg-slate-500 enabled:hover:tw-border-slate-700 enabled:hover:tw-bg-slate-700;
@@ -122,6 +122,8 @@ body {
   @apply c-btn-text tw-text-slate-500 enabled:hover:tw-text-slate-900;
 }
 
+/* White */
+
 .c-btn-white {
   @apply c-btn tw-text-pri-700 tw-bg-white enabled:hover:tw-bg-slate-300;
 }
@@ -134,10 +136,18 @@ body {
   @apply c-btn tw-text-white tw-border-white tw-border enabled:hover:tw-text-slate-300 enabled:hover:tw-border-slate-300;
 }
 
+/* Rose */
+
 .c-btn-rose {
   @apply c-btn tw-text-white tw-bg-rose-500 enabled:hover:tw-bg-rose-700;
 }
 
 .c-btn-rose-text {
   @apply c-btn-text tw-text-rose-500 enabled:hover:tw-text-rose-700;
+}
+
+/* Amber */
+
+.c-btn-amber {
+  @apply c-btn tw-text-white tw-bg-amber-500 enabled:hover:tw-bg-amber-600;
 }

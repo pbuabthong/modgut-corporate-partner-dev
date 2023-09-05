@@ -62,7 +62,14 @@
     "type": "Type",
     "role": "Role",
     "status": "Status",
-    "dataBeforeChange": "Data Before Change"
+    "dataBeforeChange": "Data Before Change",
+    "consent": "Consent",
+    "consentCantReceive": "Cannot receive document",
+    "consentChangeToEmail": "Change to email",
+    "consentChangeToMobile": "Change to mobile",
+    "consentCantEmail": "Cannot use email",
+    "consentCantMobile": "Cannot use mobile",
+    "consentPaper": "Paper Document"
   },
   "id": {
     "account": "Account ID",
@@ -102,6 +109,14 @@
   "empty": {
     "default": "No data available"
   },
+  "error": {
+    "cannotSendMobile": "Cannot send SMS to this phone number. Please try again.",
+    "cannotSendEmail": "Cannot send email to this email address. Please try again."
+  },
+  "success": {
+    "sentMobile": "SMS has been sent to this phone number.",
+    "sentEmail": "Email has been sent to this email address."
+  },
   "action": {
     "addAccount": "Add new account",
     "addAffiliate": "Add new affiliate",
@@ -117,7 +132,12 @@
     "unsaveChange": "You have unsaved changes.",
     "willNotSaveChange": "If you leave this page, your changes will not be saved.",
     "inputAbnormalities": "Please specify abnormalities",
-    "inputUnderlying": "Please specify underlying diseases"
+    "inputUnderlying": "Please specify underlying diseases",
+    "fillInCosentChannel": ["Please fill in", "of customer to send consent document."],
+    "onlyForConsentSending": "Used for sending documents this time only.",
+    "paperConsent": "Use paper consent",
+    "chooseConsentChannels": "Choose channels to send consent document",
+    "chooseConsentAlternativeChannels": "Choose alternative channels to send consent document"
   },
   "common": {
     "removeAll": "Remove All",
@@ -138,7 +158,9 @@
     "select": "Select",
     "selected": "Selected",
     "selecting": "Selecting",
-    "next": "Next"
+    "next": "Next",
+    "send": "Send",
+    "resend": "Resend"
   },
   "navbar": {
     "localeTooltip": "Click to change language",
