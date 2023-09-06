@@ -134,3 +134,8 @@ export const ACCOUNT_ROLE_OPTIONS: IDropdownOption[] = [
 // KITS
 
 export const ESTIMATED_STATUSES = ['In Process of Analysis']
+
+// MOBILE
+
+export const MOBILE_MASK = '999999999?9'
+export const MOBILE_PLACEHOLDER = '0XX XXX XXXX'

@@ -91,6 +91,7 @@ import InputBox from '@/components/InputBox.vue'
 import Message from 'primevue/message'
 
 import { ConsentChannel, InputBoxType } from '@/types'
+import { MOBILE_MASK, MOBILE_PLACEHOLDER } from '@/assets/default'
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
@@ -118,7 +119,8 @@ const detail = computed(() => {
       icon: 'fas fa-comment-sms',
       channel: t('title.mobile'),
       type: 'mask',
-      mask: '999-999-9999',
+      mask: MOBILE_MASK,
+      placeholder: MOBILE_PLACEHOLDER,
       error: t('error.cannotSendMobile'),
       success: t('success.sentMobile'),
       change: t('title.consentChangeToEmail'),
@@ -176,8 +178,11 @@ async function sendConsentRequest() {
     const validation = validateDestination(destination.value, route.query.channel as ConsentChannel)
     if (validation.error) throw validation.error
     // Send Request
-    const result = await axios.post('', { destination: destination.value, channel: route.query.channel }) // TODO: Add API endpoint
     state.sent = true
+    const result = await axios.post('', {
+      destination: destination.value,
+      channel: route.query.channel,
+    }) // TODO: Add API endpoint
     displayMessage.severity = 'success'
     displayMessage.message = detail.value.success
     state.success = true

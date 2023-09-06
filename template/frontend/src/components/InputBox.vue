@@ -105,7 +105,8 @@
         :id="id"
         v-model="data"
         :mask="mask"
-        :placeholder="placeholder || mask"
+        :placeholder="placeholder"
+        slotChar=""
         :disabled="disabled"
         class="tw-w-full"
       />
