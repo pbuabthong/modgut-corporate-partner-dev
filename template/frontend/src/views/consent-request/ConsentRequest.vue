@@ -32,7 +32,10 @@
           {{ displayMessage.message }}
         </Message>
       </div>
-      <div v-if="state.success" class="tw-mt-12 tw-flex tw-justify-center tw-gap-3">
+      <div
+        v-if="state.success || state.failCount > 1"
+        class="tw-mt-12 tw-flex tw-justify-center tw-gap-3"
+      >
         <Button
           v-if="!state.alternative"
           @click="state.alternative = true"
@@ -91,7 +94,7 @@ import InputBox from '@/components/InputBox.vue'
 import Message from 'primevue/message'
 
 import { ConsentChannel, InputBoxType } from '@/types'
-import { MOBILE_MASK, MOBILE_PLACEHOLDER } from '@/assets/default'
+import { EMAIL_PLACEHOLDER, MOBILE_MASK, MOBILE_PLACEHOLDER } from '@/assets/default'
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
@@ -132,7 +135,7 @@ const detail = computed(() => {
     icon: 'fas fa-envelope',
     channel: t('title.email'),
     type: 'text',
-    placeholder: 'example@email.com',
+    placeholder: EMAIL_PLACEHOLDER,
     error: t('error.cannotSendEmail'),
     success: t('success.sentEmail'),
     change: t('title.consentChangeToMobile'),
@@ -147,7 +150,13 @@ const otherVia = computed(() => {
 
 // Send State
 const destination = ref('')
-const INITIAL_STATE = { sent: false, success: false, alternative: false }
+const INITIAL_STATE = {
+  sent: false,
+  success: false,
+  alternative: false,
+  failCount: 0,
+  sentCount: 0,
+}
 const INITIAL_DISPLAY_STATE = { severity: 'error', message: '', isShown: false }
 const state = reactive({ ...INITIAL_STATE })
 const displayMessage = reactive({ ...INITIAL_DISPLAY_STATE })
@@ -179,10 +188,13 @@ async function sendConsentRequest() {
     if (validation.error) throw validation.error
     // Send Request
     state.sent = true
+    // TODO: Add API endpoint
     const result = await axios.post('', {
       destination: destination.value,
       channel: route.query.channel,
-    }) // TODO: Add API endpoint
+    })
+    // Update states
+    state.sentCount++
     displayMessage.severity = 'success'
     displayMessage.message = detail.value.success
     state.success = true
@@ -192,6 +204,7 @@ async function sendConsentRequest() {
     if (error instanceof ValidationError) {
       displayMessage.message = error.message
     } else {
+      state.failCount++
       displayMessage.message = detail.value.error
     }
   } finally {

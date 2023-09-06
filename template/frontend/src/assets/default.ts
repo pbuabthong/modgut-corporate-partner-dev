@@ -139,3 +139,8 @@ export const ESTIMATED_STATUSES = ['In Process of Analysis']
 
 export const MOBILE_MASK = '999999999?9'
 export const MOBILE_PLACEHOLDER = '0XX XXX XXXX'
+export const MOBILE_REGEX = /^[0-9]{9,10}$/
+
+// EMAIL
+
+export const EMAIL_PLACEHOLDER = 'example@email.com'
