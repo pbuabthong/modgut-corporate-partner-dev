@@ -10,6 +10,7 @@
             :id="id"
             v-model="data"
             size="small"
+            :class="{'p-invalid': invalid}"
             class="p-outline-none tw-border-0 tw-w-full tw-p-0 tw-pl-3"
           />
           <label :for="id" class="tw-leading-6">
@@ -30,6 +31,7 @@
           :options="options"
           optionLabel="label"
           optionValue="value"
+          :class="{'p-invalid': invalid}"
           class="tw-w-full -tw-mt-2 p-padding-none p-outline-none p-trigger-right tw-border-none"
         />
       </div>
@@ -46,6 +48,7 @@
         optionValue="value"
         :filter="showFilter"
         :disabled="disabled"
+        :class="{'p-invalid': invalid}"
         class="tw-w-full"
       />
     </template>
@@ -88,6 +91,7 @@
         :id="id"
         v-model="data"
         :disabled="disabled"
+        :class="{'p-invalid': invalid}"
         class="tw-w-full"
       />
       <Calendar
@@ -98,6 +102,7 @@
         :maxDate="lqPresent ? new Date() : undefined"
         showIcon
         :disabled="disabled"
+        :class="{'p-invalid': invalid}"
         class="tw-w-full"
       />
       <InputMask
@@ -108,6 +113,7 @@
         :placeholder="placeholder"
         slotChar=""
         :disabled="disabled"
+        :class="{'p-invalid': invalid}"
         class="tw-w-full"
       />
       <InputText
@@ -117,6 +123,7 @@
         v-model="data"
         :placeholder="placeholder"
         :disabled="disabled"
+        :class="{'p-invalid': invalid}"
         class="tw-w-full"
       />
     </template>
@@ -153,6 +160,7 @@ const props = defineProps({
   required: { type: Boolean, default: false },
   disabled: { type: Boolean, default: false },
   isI18n: { type: Boolean, default: false },
+  invalid: { type: Boolean, default: false },
   // Dropdown options
   showFilter: { type: Boolean, default: false },
   options: {

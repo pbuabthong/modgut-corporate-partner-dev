@@ -9,13 +9,14 @@
     </Header>
     <div class="tw-my-12 tw-w-1/3 tw-mx-auto">
       <InputBox
-        v-model="destination"
         id="destination"
+        v-model="destination"
         :label="detail.channel"
         :type="detail.type"
         :mask="detail.mask"
         :placeholder="detail.placeholder"
         :helpText="t('instruction.onlyForConsentSending')"
+        :invalid="state.invalid"
         required
       />
       <div class="tw-text-right tw-mt-3">
@@ -87,7 +88,7 @@
   </div>
 </template>
 <script lang="ts" setup>
-import { computed, reactive, ref } from 'vue'
+import { computed, reactive, ref, watch } from 'vue'
 import Header from '@/components/Header.vue'
 import Button from '@/components/Button.vue'
 import InputBox from '@/components/InputBox.vue'
@@ -152,6 +153,7 @@ const otherVia = computed(() => {
 const destination = ref('')
 const INITIAL_STATE = {
   sent: false,
+  invalid: false,
   success: false,
   alternative: false,
   failCount: 0,
@@ -176,6 +178,9 @@ function changeChannel() {
   // Change route
   router.push({ name: 'consentRequest', query: { channel: otherVia.value } })
 }
+
+// Validation Display
+watch(destination, () => (state.invalid = false))
 
 // Send consent request
 import axios from 'axios'
@@ -202,6 +207,7 @@ async function sendConsentRequest() {
     displayMessage.severity = 'error'
     // Handle Error by type
     if (error instanceof ValidationError) {
+      state.invalid = true
       displayMessage.message = t(error.message)
     } else {
       state.failCount++
