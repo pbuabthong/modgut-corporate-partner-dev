@@ -12,6 +12,7 @@
         class="c-btn-slate"
       />
       <Button
+        @click="router.push({ name: 'consentChannels' })"
         buttonType="rightSlash"
         :label="t('common.save')"
         icon="fa-solid fa-caret-right"

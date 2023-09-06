@@ -10,8 +10,8 @@
       "sortable": false,
       "scale": 1.5
     },
-    "tel": {
-      "titleKey": "title.tel",
+    "mobile": {
+      "titleKey": "title.mobile",
       "sortable": false,
       "scale": 1.5
     },
@@ -36,8 +36,8 @@
     "email": {
       "titleKey": "title.email"
     },
-    "tel": {
-      "titleKey": "title.tel"
+    "mobile": {
+      "titleKey": "title.mobile"
     },
     "affiliate": {
       "titleKey": "title.affiliate"

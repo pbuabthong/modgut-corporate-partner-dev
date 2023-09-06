@@ -105,7 +105,8 @@
         :id="id"
         v-model="data"
         :mask="mask"
-        :placeholder="mask"
+        :placeholder="placeholder"
+        slotChar=""
         :disabled="disabled"
         class="tw-w-full"
       />
@@ -114,6 +115,7 @@
         :id="id"
         type="text"
         v-model="data"
+        :placeholder="placeholder"
         :disabled="disabled"
         class="tw-w-full"
       />

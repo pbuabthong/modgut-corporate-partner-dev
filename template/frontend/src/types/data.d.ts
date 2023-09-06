@@ -50,7 +50,7 @@ export interface IAccount {
   middlename: string
   lastname: string
   email: string | undefined
-  tel: string | undefined
+  mobile: string | undefined
   affiliate: IAffiliate | null | undefined
   role: string
 }
@@ -59,7 +59,7 @@ export interface IAccountDT {
   id: number
   fullname: string
   email: string | undefined
-  tel: string | undefined
+  mobile: string | undefined
   affiliate: string | null | undefined
   location: string | null | undefined
   role: string
@@ -71,7 +71,7 @@ export interface IAccountProfile {
   middlename: string
   lastname: string
   email: string | undefined
-  tel: string | undefined
+  mobile: string | undefined
   affiliate: string | null | undefined
   location: string | null | undefined
   role: string

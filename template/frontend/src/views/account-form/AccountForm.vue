@@ -132,7 +132,7 @@ function removeNewAccount(id: number) {
 // Data of the form
 const data = reactive<IAccount>({ ...ACCOUNT_FORM_INITIATE_STATE })
 // TODO: Computed dataBeforeChange to format names to fullname
-const EXCEPT_FIELDS = ['id', 'middlename', 'email', 'tel']
+const EXCEPT_FIELDS = ['id', 'middlename', 'email', 'mobile']
 const isIncompleteForm = computed(() =>
   Object.entries(data).some(([key, val]) => {
     if (EXCEPT_FIELDS.includes(key)) return false
@@ -149,7 +149,7 @@ if (route.name === 'addAccount') {
     id: account.id,
     fullname: getFullname(account),
     email: account.email,
-    tel: account.tel,
+    mobile: account.mobile,
     affiliate: account.affiliate?.name,
     location: account.affiliate?.location,
     role: account.role,

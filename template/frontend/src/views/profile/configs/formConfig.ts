@@ -36,9 +36,9 @@ export const config = {
     label: 'title.email',
     span: 'tw-col-span-6',
   },
-  tel: {
-    dataKey: 'tel',
-    label: 'title.tel',
+  mobile: {
+    dataKey: 'mobile',
+    label: 'title.mobile',
     span: 'tw-col-span-6',
   },
 } as IAccountProfileForm

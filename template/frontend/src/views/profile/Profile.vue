@@ -70,7 +70,7 @@ Object.assign(data, {
   middlename: result.middlename,
   lastname: result.lastname,
   email: result.email,
-  tel: result.tel,
+  mobile: result.mobile,
   affiliate: result.affiliate?.name,
   location: result.affiliate?.location,
   role: result.role,

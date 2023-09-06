@@ -119,7 +119,7 @@ export const config = {
   },
   mobile: {
     dataKey: 'mobile',
-    label: 'title.tel',
+    label: 'title.mobile',
     type: 'text',
     span: 'tw-col-span-9',
   },

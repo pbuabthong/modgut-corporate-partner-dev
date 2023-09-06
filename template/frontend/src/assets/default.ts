@@ -106,7 +106,7 @@ export const ACCOUNT_FORM_INITIATE_STATE: IAccount = {
   middlename: '',
   lastname: '',
   email: '',
-  tel: '',
+  mobile: '',
   affiliate: null,
   role: '',
 }
@@ -117,7 +117,7 @@ export const ACCOUNT_PROFILE_INITIATE_STATE: IAccountProfile = {
   middlename: '',
   lastname: '',
   email: '',
-  tel: '',
+  mobile: '',
   affiliate: null,
   location: null,
   role: '',
@@ -134,3 +134,13 @@ export const ACCOUNT_ROLE_OPTIONS: IDropdownOption[] = [
 // KITS
 
 export const ESTIMATED_STATUSES = ['In Process of Analysis']
+
+// MOBILE
+
+export const MOBILE_MASK = '999999999?9'
+export const MOBILE_PLACEHOLDER = '0XX XXX XXXX'
+export const MOBILE_REGEX = /^[0-9]{9,10}$/
+
+// EMAIL
+
+export const EMAIL_PLACEHOLDER = 'example@email.com'
