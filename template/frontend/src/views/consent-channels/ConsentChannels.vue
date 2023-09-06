@@ -6,13 +6,13 @@
       </div>
       <div class="tw-flex tw-items-stretch tw-justify-center tw-gap-12">
         <JumboButton
-          @click="router.push({ name: 'consentRequest', query: { via: 'mobile' } })"
+          @click="router.push({ name: 'consentRequest', query: { channel: 'mobile' } })"
           :label="t('title.mobile')"
         >
           <i class="fa-solid fa-comment-sms tw-text-6xl"></i>
         </JumboButton>
         <JumboButton
-          @click="router.push({ name: 'consentRequest', query: { via: 'email' } })"
+          @click="router.push({ name: 'consentRequest', query: { channel: 'email' } })"
           :label="t('title.email')"
           outlined
         >

@@ -1,6 +1,7 @@
 export type Severity = 'info' | 'success' | 'warning' | 'error'
 export type InputBoxType = 'text' | 'number' | 'date' | 'mask' | 'tags' | 'dropdown' | 'floatLabelDropdown' | 'floatLabel'
 export type CustomerSectionType = 'info' | 'kits'
+export type ConsentChannel = 'mobile' | 'email'
 
 export interface IFilters {
   searches: string[]

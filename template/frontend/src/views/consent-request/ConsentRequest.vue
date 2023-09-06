@@ -16,6 +16,7 @@
         :mask="detail.mask"
         :placeholder="detail.placeholder"
         :helpText="t('instruction.onlyForConsentSending')"
+        required
       />
       <div class="tw-text-right tw-mt-3">
         <Button
@@ -89,14 +90,14 @@ import Button from '@/components/Button.vue'
 import InputBox from '@/components/InputBox.vue'
 import Message from 'primevue/message'
 
+import { ConsentChannel, InputBoxType } from '@/types'
+
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
 
 import { useRoute, useRouter } from 'vue-router'
 const route = useRoute()
 const router = useRouter()
-
-import { InputBoxType } from '@/types'
 
 // Detail on the page
 interface IDetail {
@@ -112,7 +113,7 @@ interface IDetail {
   placeholder?: string
 }
 const detail = computed(() => {
-  if (route.query.via === 'mobile') {
+  if (route.query.channel === 'mobile') {
     return {
       icon: 'fas fa-comment-sms',
       channel: t('title.mobile'),
@@ -138,14 +139,14 @@ const detail = computed(() => {
   } as IDetail
 })
 const otherVia = computed(() => {
-  if (route.query.via === 'mobile') return 'email'
+  if (route.query.channel === 'mobile') return 'email'
   return 'mobile'
 })
 
-// Destination & Send State
+// Send State
+const destination = ref('')
 const INITIAL_STATE = { sent: false, success: false, alternative: false }
 const INITIAL_DISPLAY_STATE = { severity: 'error', message: '', isShown: false }
-const destination = ref('')
 const state = reactive({ ...INITIAL_STATE })
 const displayMessage = reactive({ ...INITIAL_DISPLAY_STATE })
 
@@ -155,22 +156,6 @@ const buttonConfig = computed(() => {
   return { label: t('common.send'), icon: 'fa-solid fa-paper-plane' }
 })
 
-// Send consent request
-import axios from 'axios'
-async function sendConsentRequest() {
-  try {
-    const result = axios.post('', { destination: destination.value }) // TODO: Add API endpoint
-    state.sent = true
-    displayMessage.severity = 'success'
-    displayMessage.message = detail.value.success
-    state.success = true
-  } catch (error) {
-    displayMessage.severity = 'error'
-    displayMessage.message = detail.value.error
-  }
-  displayMessage.isShown = true
-}
-
 // Change channel to request consent
 function changeChannel() {
   // Reset state
@@ -178,6 +163,34 @@ function changeChannel() {
   Object.assign(displayMessage, { ...INITIAL_DISPLAY_STATE })
   destination.value = ''
   // Change route
-  router.push({ name: 'consentRequest', query: { via: otherVia.value } })
+  router.push({ name: 'consentRequest', query: { channel: otherVia.value } })
+}
+
+// Send consent request
+import axios from 'axios'
+import { ValidationError } from 'joi'
+import { validateDestination } from './validators/destination'
+async function sendConsentRequest() {
+  try {
+    // Validation
+    const validation = validateDestination(destination.value, route.query.channel as ConsentChannel)
+    if (validation.error) throw validation.error
+    // Send Request
+    const result = await axios.post('', { destination: destination.value, channel: route.query.channel }) // TODO: Add API endpoint
+    state.sent = true
+    displayMessage.severity = 'success'
+    displayMessage.message = detail.value.success
+    state.success = true
+  } catch (error) {
+    displayMessage.severity = 'error'
+    // Handle Error by type
+    if (error instanceof ValidationError) {
+      displayMessage.message = error.message
+    } else {
+      displayMessage.message = detail.value.error
+    }
+  } finally {
+    displayMessage.isShown = true
+  }
 }
 </script>
