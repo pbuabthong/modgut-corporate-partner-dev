@@ -201,8 +201,9 @@ async function sendConsentRequest() {
   } catch (error) {
     displayMessage.severity = 'error'
     // Handle Error by type
+    console.log(error)
     if (error instanceof ValidationError) {
-      displayMessage.message = error.message
+      displayMessage.message = t(error.message)
     } else {
       state.failCount++
       displayMessage.message = detail.value.error

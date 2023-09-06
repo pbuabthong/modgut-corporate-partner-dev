@@ -113,6 +113,16 @@
     "cannotSendMobile": "Cannot send SMS to this phone number. Please try again.",
     "cannotSendEmail": "Cannot send email to this email address. Please try again."
   },
+  "validation": {
+    "invalid": {
+      "email": "Invalid email address.",
+      "mobile": "Invalid phone number."
+    },
+    "empty": {
+      "email": "Please enter email address.",
+      "mobile": "Please enter phone number."
+    }
+  },
   "success": {
     "sentMobile": "SMS has been sent to this phone number.",
     "sentEmail": "Email has been sent to this email address."
