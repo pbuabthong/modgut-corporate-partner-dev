@@ -54,7 +54,6 @@ export const customerSchema = Joi.object({
   .messages({ 'string.empty': 'validation.empty.any' })
 
 function validateThaiCitizenId(value: string, helpers: Joi.CustomHelpers) {
-  console.log(value)
   const valid = checkValidThaiCitizenId(value)
   if (valid) return true
   return helpers.error('custom.invalid.thaiCitizenId')

@@ -11,6 +11,7 @@ export function setDirty(route: RouteLocationNormalizedLoaded) {
 }
 
 export function getInvalidKeys(ve: ValidationError) {
+  if (!ve.details) return []
   return ve.details.map((d) => d.context?.label)
 }
 

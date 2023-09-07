@@ -57,7 +57,7 @@ function submit() {
   try {
     const validation = validateCustomer(customer)
     if (validation.error) throw validation.error
-    // router.push({ name: 'consentChannels' })
+    router.push({ name: 'consentChannels' })
   } catch (error) {
     displayMessage.severity = 'error'
     if (error instanceof ValidationError) {

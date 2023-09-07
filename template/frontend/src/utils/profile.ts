@@ -15,7 +15,6 @@ export function getFullname(customer: SeparatedName) {
 
 export function getBMI(weight: number, height: number) {
   const bmi = weight / (height / 100) ** 2
-  console.log(bmi)
   return parseFloat(bmi.toFixed(2))
 }
 
