@@ -80,7 +80,7 @@ import { config } from '../configs/customerConfig'
 const form = ref(config)
 
 // Auto calculation ------------------------------------------
-import { getBMI, getGender } from '@/utils/profile'
+import { getAge, getBMI, getGender } from '@/utils/profile'
 
 // [BMI] from weight and height
 watch([() => formData.weight, () => formData.height], () => {
@@ -94,6 +94,15 @@ watch(
   () => {
     if (!formData.title) return
     formData.gender = getGender(formData.title as NameTitle)
+  }
+)
+
+// [Age] from birthdate
+watch(
+  () => formData.dob,
+  () => {
+    if (!formData.dob) return 0
+    formData.age = getAge(formData.dob)
   }
 )
 // -----------------------------------------------------------

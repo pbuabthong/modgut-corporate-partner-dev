@@ -4,7 +4,7 @@ import { checkValidThaiCitizenId } from '@/utils/profile'
 import nation from '@/assets/json/nation-wo-th.json'
 import { TITLE_GENDER_MAP, PROFILE_RELIGION_OPTIONS, MOBILE_REGEX } from '@/assets/default'
 
-// Validation schema (except: age, bmi)
+// Validation schema (except: age, bmi, gender)
 export const customerSchema = Joi.object({
   hn: Joi.string().required().max(10),
   nationality: Joi.string()
@@ -30,11 +30,10 @@ export const customerSchema = Joi.object({
   middlename: Joi.string().allow(''),
   lastname: Joi.string().required(),
   dob: Joi.string().required(),
-  gender: Joi.string().allow(...Object.values(TITLE_GENDER_MAP)),
   religion: Joi.string().allow(...PROFILE_RELIGION_OPTIONS.map((option) => option.value)),
   weight: Joi.number().positive().messages({ 'number.positive': 'validation.number.positive' }),
   height: Joi.number().positive().messages({ 'number.positive': 'validation.number.positive' }),
-  inter_call_code: Joi.string(),
+  inter_call_code: Joi.string().allow(''),
   mobile: Joi.alternatives().conditional('callcode', {
     is: 'Thailand +66',
     // Thai Calling Code

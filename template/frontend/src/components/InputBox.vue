@@ -193,7 +193,7 @@ const { t } = useI18n()
 const data = ref(null as any)
 
 // Initial data with modelValue or default
-data.value = props.modelValue || props.default
+data.value = props.modelValue === undefined ? props.default : props.modelValue
 
 // Watch data change
 watch(

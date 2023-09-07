@@ -68,7 +68,7 @@ export const config = {
   age: {
     dataKey: 'age',
     label: 'title.age',
-    type: 'text',
+    type: 'number',
     span: 'tw-col-span-3',
     disabled: true,
   },

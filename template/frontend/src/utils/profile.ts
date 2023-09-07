@@ -1,3 +1,4 @@
+import dayjs from 'dayjs'
 import { TITLE_GENDER_MAP } from '@/assets/default'
 import { NameTitle } from '@/types/data'
 
@@ -37,4 +38,8 @@ export function checkValidThaiCitizenId(cid: string) {
   // STEP 6 - if check is match the digit 13th is correct
   if (check == parseInt(cid.charAt(12))) return true
   return false
+}
+
+export function getAge(dob: string) {
+  return dayjs().diff(dayjs(dob), 'year')
 }
