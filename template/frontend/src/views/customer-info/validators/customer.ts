@@ -29,7 +29,7 @@ export const customerSchema = Joi.object({
   firstname: Joi.string().required(),
   middlename: Joi.string().allow(''),
   lastname: Joi.string().required(),
-  dob: Joi.string().required(),
+  dob: Joi.date().required().messages({ 'date.base': 'validation.empty.any' }),
   religion: Joi.string().allow(...PROFILE_RELIGION_OPTIONS.map((option) => option.value)),
   weight: Joi.number().positive().messages({ 'number.positive': 'validation.number.positive' }),
   height: Joi.number().positive().messages({ 'number.positive': 'validation.number.positive' }),
@@ -61,6 +61,5 @@ function validateThaiCitizenId(value: string, helpers: Joi.CustomHelpers) {
 }
 
 export function validateCustomer(customer: ICustomerProfile) {
-  console.log(customer)
   return customerSchema.validate(customer, { abortEarly: false })
 }
