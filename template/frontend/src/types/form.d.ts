@@ -1,6 +1,13 @@
 import { IDropdownOption, InputBoxType } from '.'
 import { IAffiliate, IAccount, ICustomerProfile, IAccountProfile } from './data'
 
+interface IFormValidationState {
+  [key: string]: {
+    state: boolean
+    message: string
+  }
+}
+
 interface IFormConfig {
   label: string
   type?: InputBoxType

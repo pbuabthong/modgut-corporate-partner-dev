@@ -14,7 +14,7 @@
                   v-model="formData[field.dataKey]"
                   inputId="nation-thai"
                   name="nation"
-                  value="thai"
+                  value="Thai"
                   :disabled="!editable || field.disabled"
                 />
                 <label for="nation-thai" class="tw-mb-0 tw-ml-2">{{ t('common.thai') }}</label>
@@ -44,6 +44,8 @@
             :mask="field.mask"
             :required="field.required"
             :disabled="!editable || field.disabled"
+            v-model:invalid="validationState[field.dataKey].state"
+            v-model:errorMessage="validationState[field.dataKey].message"
             :class="field.span"
           />
         </template>
@@ -52,16 +54,20 @@
   </div>
 </template>
 <script lang="ts" setup>
-import { reactive, ref, watch } from 'vue'
+import { PropType, reactive, ref, watch } from 'vue'
+
 import RadioButton from 'primevue/radiobutton'
 import Container from '@/components/Container.vue'
 
 import { ICustomerProfile, NameTitle } from '@/types/data'
+import { ValidationError } from 'joi'
 
-defineProps({
-  // TODO data: { type: Object as PropType<ICustomerProfile>, required: true },
+const props = defineProps({
+  data: { type: Object as PropType<ICustomerProfile>, required: true },
+  validationError: { type: Object as PropType<ValidationError>, default: {} },
   editable: { type: Boolean, default: false },
 })
+defineEmits(['update:data'])
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
@@ -69,13 +75,19 @@ const { t } = useI18n()
 import { CUSTOMER_PROFILE_FORM_INITIATE_STATE } from '@/assets/default'
 const formData = reactive<ICustomerProfile>(CUSTOMER_PROFILE_FORM_INITIATE_STATE)
 
-// Auto calculation
+// Form Config
+import { config } from '../configs/customerConfig'
+const form = ref(config)
+
+// Auto calculation ------------------------------------------
 import { getBMI, getGender } from '@/utils/profile'
+
 // [BMI] from weight and height
 watch([() => formData.weight, () => formData.height], () => {
   if (!formData.weight || !formData.height) return
   formData.bmi = getBMI(formData.weight, formData.height)
 })
+
 // [Gender] from title
 watch(
   () => formData.title,
@@ -84,8 +96,23 @@ watch(
     formData.gender = getGender(formData.title as NameTitle)
   }
 )
+// -----------------------------------------------------------
 
-// Form Config
-import { config } from '../configs/customerConfig'
-const form = ref(config)
+// Validation
+import { IFormValidationState } from '@/types/form'
+import { getInvalidKeys, setFormValidationStates } from '@/utils/form'
+const dataKeys = Object.keys(CUSTOMER_PROFILE_FORM_INITIATE_STATE)
+const validationState = reactive<IFormValidationState>(setFormValidationStates(dataKeys))
+watch(
+  () => props.validationError,
+  (ve: ValidationError) => {
+    if (!ve) return
+    const invalidKeys = getInvalidKeys(ve)
+    invalidKeys.forEach((k) => {
+      validationState[k as string].state = true
+      const message = ve.details.find((d) => d.context?.label === k)?.message
+      validationState[k as string].message = message as string
+    })
+  }
+)
 </script>

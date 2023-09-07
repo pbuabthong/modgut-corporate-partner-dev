@@ -1,3 +1,4 @@
+import { ValidationError } from 'joi'
 import { RouteLocationNormalizedLoaded } from 'vue-router'
 
 export let isDirty = false
@@ -7,4 +8,12 @@ export function setDirty(route: RouteLocationNormalizedLoaded) {
   isDirty = true
   window.onbeforeunload = () => ''
   route.meta.isDirty = true
+}
+
+export function getInvalidKeys(ve: ValidationError) {
+  return ve.details.map((d) => d.context?.label)
+}
+
+export function setFormValidationStates(keys: string[], state = false) {
+  return keys.reduce((acc, key) => ({ ...acc, [key]: { state, message: '' } }), {})
 }

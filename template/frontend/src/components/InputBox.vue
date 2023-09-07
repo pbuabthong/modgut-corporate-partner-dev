@@ -10,7 +10,7 @@
             :id="id"
             v-model="data"
             size="small"
-            :class="{'p-invalid': invalid}"
+            :class="{ 'p-invalid': invalid }"
             class="p-outline-none tw-border-0 tw-w-full tw-p-0 tw-pl-3"
           />
           <label :for="id" class="tw-leading-6">
@@ -31,7 +31,7 @@
           :options="options"
           optionLabel="label"
           optionValue="value"
-          :class="{'p-invalid': invalid}"
+          :class="{ 'p-invalid': invalid }"
           class="tw-w-full -tw-mt-2 p-padding-none p-outline-none p-trigger-right tw-border-none"
         />
       </div>
@@ -48,7 +48,7 @@
         optionValue="value"
         :filter="showFilter"
         :disabled="disabled"
-        :class="{'p-invalid': invalid}"
+        :class="{ 'p-invalid': invalid }"
         class="tw-w-full"
       />
     </template>
@@ -91,7 +91,7 @@
         :id="id"
         v-model="data"
         :disabled="disabled"
-        :class="{'p-invalid': invalid}"
+        :class="{ 'p-invalid': invalid }"
         class="tw-w-full"
       />
       <Calendar
@@ -102,7 +102,7 @@
         :maxDate="lqPresent ? new Date() : undefined"
         showIcon
         :disabled="disabled"
-        :class="{'p-invalid': invalid}"
+        :class="{ 'p-invalid': invalid }"
         class="tw-w-full"
       />
       <InputMask
@@ -111,9 +111,9 @@
         v-model="data"
         :mask="mask"
         :placeholder="placeholder"
-        slotChar=""
         :disabled="disabled"
-        :class="{'p-invalid': invalid}"
+        unmask
+        :class="{ 'p-invalid': invalid }"
         class="tw-w-full"
       />
       <InputText
@@ -123,12 +123,16 @@
         v-model="data"
         :placeholder="placeholder"
         :disabled="disabled"
-        :class="{'p-invalid': invalid}"
+        :class="{ 'p-invalid': invalid }"
         class="tw-w-full"
       />
     </template>
     <div v-if="helpText" class="tw-text-slate-500 tw-text-xs tw-mt-3 tw-italic">
       * {{ helpText }}
+    </div>
+    <div v-if="invalid" class="tw-text-rose-500 tw-text-xs tw-mt-3">
+      <i class="fa-solid fa-circle-exclamation tw-mr-1"></i>
+      {{ t(errorMessage) }}
     </div>
   </div>
 </template>
@@ -161,6 +165,7 @@ const props = defineProps({
   disabled: { type: Boolean, default: false },
   isI18n: { type: Boolean, default: false },
   invalid: { type: Boolean, default: false },
+  errorMessage: { type: String, default: '' },
   // Dropdown options
   showFilter: { type: Boolean, default: false },
   options: {
@@ -174,7 +179,13 @@ const props = defineProps({
   // Tags
   tags: { type: Array as PropType<string[]>, default: [] },
 })
-const emit = defineEmits(['update:modelValue', 'onPressEnter', 'onTagRemove'])
+const emit = defineEmits([
+  'update:modelValue',
+  'update:invalid',
+  'update:errorMessage',
+  'onPressEnter',
+  'onTagRemove',
+])
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
@@ -189,7 +200,12 @@ watch(
   () => props.modelValue,
   (val) => (data.value = val)
 )
-watch(data, (val) => emit('update:modelValue', val))
+watch(data, (val) => {
+  emit('update:modelValue', val)
+  if (!props.invalid) return
+  emit('update:invalid', false)
+  emit('update:errorMessage', '')
+})
 
 // Listen to 'ENTER' keypress and emit to parent
 onMounted(() => {

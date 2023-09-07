@@ -23,7 +23,8 @@ export const config = {
   identification_card_number: {
     dataKey: 'identification_card_number',
     label: 'title.citizenId',
-    type: 'text',
+    type: 'mask',
+    mask: '9-9999-99999-99-9',
     required: true,
     span: 'tw-col-span-12',
   },

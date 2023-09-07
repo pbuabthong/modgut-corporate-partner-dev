@@ -49,7 +49,7 @@ export const AFFILIATE_FORM_INITIATE_STATE: IAffiliate = {
 
 export const CUSTOMER_PROFILE_FORM_INITIATE_STATE: ICustomerProfile = {
   hn: '',
-  nationality: '',
+  nationality: 'Thai',
   identification_card_number: '',
   title: '',
   firstname: '',
