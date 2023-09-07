@@ -8,6 +8,10 @@ import {
   ITitleGenderMap,
 } from '@/types/data'
 
+// DISPLAY MESSAGE
+
+export const INITIAL_DISPLAY_STATE = { severity: 'error', message: '', isShown: false }
+
 // DATE
 
 export const DEFAULT_DATE_DISPLAY_FORMAT = 'DD/MM/YYYY'

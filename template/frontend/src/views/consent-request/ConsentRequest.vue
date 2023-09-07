@@ -95,7 +95,12 @@ import InputBox from '@/components/InputBox.vue'
 import Message from 'primevue/message'
 
 import { ConsentChannel, InputBoxType } from '@/types'
-import { EMAIL_PLACEHOLDER, MOBILE_MASK, MOBILE_PLACEHOLDER } from '@/assets/default'
+import {
+  EMAIL_PLACEHOLDER,
+  MOBILE_MASK,
+  MOBILE_PLACEHOLDER,
+  INITIAL_DISPLAY_STATE,
+} from '@/assets/default'
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
@@ -150,7 +155,6 @@ const otherVia = computed(() => {
 })
 
 // Send State
-const destination = ref('')
 const INITIAL_STATE = {
   sent: false,
   invalid: false,
@@ -159,7 +163,7 @@ const INITIAL_STATE = {
   failCount: 0,
   sentCount: 0,
 }
-const INITIAL_DISPLAY_STATE = { severity: 'error', message: '', isShown: false }
+const destination = ref('')
 const state = reactive({ ...INITIAL_STATE })
 const displayMessage = reactive({ ...INITIAL_DISPLAY_STATE })
 
