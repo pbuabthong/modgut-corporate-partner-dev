@@ -55,6 +55,7 @@
     <template v-else-if="type === 'tags'">
       <label
         :for="id"
+        :class="{'tw-border-rose-500': invalid}"
         class="tw-block tw-border tw-rounded-lg tw-p-3 tw-mt-2 tw-mb-0 tw-cursor-text"
       >
         <Tags

@@ -28,7 +28,7 @@
           </div>
           <div v-if="validationState.underlying_diseases.state" class="tw-text-rose-500 tw-mt-3">
             <i class="fa-solid fa-circle-exclamation tw-mr-1"></i>
-            {{ validationState.underlying_diseases.message }}
+            {{ t(validationState.underlying_diseases.message) }}
           </div>
         </div>
         <template v-if="having.underlyingDiseases">
@@ -61,6 +61,8 @@
               id="underlyingDiseases-other-input"
               :tags="otherList.underlyingDiseases"
               :placeholder="!haveUnderlying ? t('instruction.inputUnderlying') : undefined"
+              v-model:invalid="validationState.other_underlying_diseases.state"
+              v-model:errorMessage="validationState.other_underlying_diseases.message"
               @onPressEnter="handleOtherInput"
               @onTagRemove="handleOtherRemove"
             />
@@ -94,7 +96,7 @@
           </div>
           <div v-if="validationState.abnormalities.state" class="tw-text-rose-500 tw-mt-3">
             <i class="fa-solid fa-circle-exclamation tw-mr-1"></i>
-            {{ validationState.abnormalities.message }}
+            {{ t(validationState.abnormalities.message) }}
           </div>
         </div>
         <template v-if="having.abnormalities">
@@ -127,6 +129,8 @@
               id="abnormalities-other-input"
               :tags="otherList.abnormalities"
               :placeholder="!haveAbnormalities ? t('instruction.inputAbnormalities') : undefined"
+              v-model:invalid="validationState.other_abnormalities.state"
+              v-model:errorMessage="validationState.other_abnormalities.message"
               @onPressEnter="handleOtherInput"
               @onTagRemove="handleOtherRemove"
             />
@@ -178,31 +182,54 @@ otherList.underlyingDiseases = extractOtherHealthData(props.data.other_underlyin
 otherList.abnormalities = extractOtherHealthData(props.data.other_abnormalities)
 haveList.underlyingDiseases = simplifyHealthData(props.data.underlying_diseases)
 haveList.abnormalities = simplifyHealthData(props.data.abnormalities)
+havingOther.underlyingDiseases = props.data.other_underlying_diseases !== ''
+havingOther.abnormalities = props.data.other_abnormalities !== ''
 
 // Watch for changes in health data and update profile
-watch([haveList, having, otherList], () => {
+watch([haveList, having, otherList, havingOther], () => {
   props.data.have_underlying_disease = having.underlyingDiseases
   props.data.underlying_diseases = formatHealthData(haveList.underlyingDiseases)
   props.data.other_underlying_diseases = otherList.underlyingDiseases.join(',')
   props.data.have_abnormality = having.abnormalities
   props.data.abnormalities = formatHealthData(haveList.abnormalities)
   props.data.other_abnormalities = otherList.abnormalities.join(',')
+  props.data.have_other_underlying_diseases = havingOther.underlyingDiseases
+  props.data.have_other_abnomalities = havingOther.abnormalities
   emit('update:data', props.data)
 })
 
+// Reset validation on change
 watch(
-  () => [haveList.abnormalities, having.abnormalities, otherList.abnormalities],
+  () => [
+    haveList.abnormalities,
+    having.abnormalities,
+    otherList.abnormalities,
+    havingOther.abnormalities,
+  ],
   () => {
     validationState.abnormalities.state = false
     validationState.abnormalities.message = ''
   }
 )
-
 watch(
-  () => [haveList.underlyingDiseases, having.underlyingDiseases, otherList.underlyingDiseases],
+  () => [
+    haveList.underlyingDiseases,
+    having.underlyingDiseases,
+    otherList.underlyingDiseases,
+    havingOther.underlyingDiseases,
+  ],
   () => {
     validationState.underlying_diseases.state = false
     validationState.underlying_diseases.message = ''
+  }
+)
+watch(
+  () => [havingOther.underlyingDiseases, havingOther.abnormalities],
+  () => {
+    validationState.other_underlying_diseases.state = false
+    validationState.other_underlying_diseases.message = ''
+    validationState.other_abnormalities.state = false
+    validationState.other_abnormalities.message = ''
   }
 )
 

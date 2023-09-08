@@ -76,6 +76,8 @@ export const CUSTOMER_PROFILE_FORM_INITIATE_STATE: ICustomerProfile = {
   abnormalities: { ...ABNORMALITIES_LIST },
   other_underlying_diseases: '',
   other_abnormalities: '',
+  have_other_underlying_diseases: false,
+  have_other_abnomalities: false,
 }
 
 import NATIONALITY_LIST from '@/assets/json/nation-wo-th.json'

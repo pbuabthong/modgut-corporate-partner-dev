@@ -125,6 +125,8 @@ export interface ICustomerProfile {
   abnormalities: {[key: string]: boolean},
   other_underlying_diseases: string,
   other_abnormalities: string,
+  have_other_underlying_diseases?: boolean,
+  have_other_abnomalities?: boolean
 }
 
 export interface ICustomerIdentifier {

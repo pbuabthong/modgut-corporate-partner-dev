@@ -118,7 +118,8 @@
     "invalid": {
       "email": "Invalid email address.",
       "mobile": "Invalid phone number.",
-      "thaiCitizenId": "Invalid Thai citizen ID number."
+      "thaiCitizenId": "Invalid Thai citizen ID number.",
+      "healthData": "Please choose at least one option."
     },
     "empty": {
       "any": "Please fill in this field.",
