@@ -102,6 +102,5 @@ function validateHealthData(value: { [key: string]: boolean }, helpers: Joi.Cust
 }
 
 export function validateCustomer(customer: ICustomerProfile) {
-  console.log(customer.have_other_abnomalities)
   return customerSchema.validate(customer, { abortEarly: false })
 }
