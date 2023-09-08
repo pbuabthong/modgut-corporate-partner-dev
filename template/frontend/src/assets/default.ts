@@ -51,6 +51,8 @@ export const AFFILIATE_FORM_INITIATE_STATE: IAffiliate = {
 
 // CUSTOMER
 
+import UNDERLYING_DISEASES_LIST from '@/assets/json/underlying-diseases.json'
+import ABNORMALITIES_LIST from '@/assets/json/abnormalities.json'
 export const CUSTOMER_PROFILE_FORM_INITIATE_STATE: ICustomerProfile = {
   hn: '',
   nationality: 'Thai',
@@ -68,6 +70,12 @@ export const CUSTOMER_PROFILE_FORM_INITIATE_STATE: ICustomerProfile = {
   bmi: 0,
   inter_call_code: '',
   mobile: '',
+  have_underlying_disease: true,
+  have_abnormality: true,
+  underlying_diseases: { ...UNDERLYING_DISEASES_LIST },
+  abnormalities: { ...ABNORMALITIES_LIST },
+  other_underlying_diseases: '',
+  other_abnormalities: '',
 }
 
 import NATIONALITY_LIST from '@/assets/json/nation-wo-th.json'

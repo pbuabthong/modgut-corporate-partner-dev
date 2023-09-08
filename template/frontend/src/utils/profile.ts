@@ -42,3 +42,23 @@ export function checkValidThaiCitizenId(cid: string) {
 export function getAge(dob: string) {
   return dayjs().diff(dayjs(dob), 'year')
 }
+
+// Simplify health data from {key: boolean} to [key]
+export function simplifyHealthData(health: { [key: string]: boolean }) {
+  return Object.entries(health)
+    .filter(([_, state]) => state)
+    .map(([key, _]) => key)
+}
+
+// Format back to {key: boolean} from [key]
+export function formatHealthData(health: string[]) {
+  return health.reduce((acc, cur) => {
+    acc[cur] = true
+    return acc
+  }, {} as { [key: string]: boolean })
+}
+
+// Extract other health data from string to string[]
+export function extractOtherHealthData(health: string) {
+  return health.split(',').filter((item) => item !== '')
+}

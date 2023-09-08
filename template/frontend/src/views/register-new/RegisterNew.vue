@@ -1,10 +1,11 @@
 <template>
   <div>
+    {{ customer }}
     <Message v-if="displayMessage.isShown" :severity="displayMessage.severity" :closable="false">
       {{ displayMessage.message }}
     </Message>
-    <CustomerDetail editable :data="customer" :validationError="validationError" />
-    <HealthDetail editable />
+    <CustomerDetail editable v-model:data="customer" :validationError="validationError" />
+    <HealthDetail editable v-model:data="customer" :validationError="validationError" />
     <div class="tw-flex tw-justify-between tw-items-center">
       <Button
         @click="router.push({ name: 'register' })"

@@ -32,7 +32,7 @@
             <Checkbox
               v-model="haveList.underlyingDiseases"
               :inputId="en"
-              :value="en"
+              :value="th"
               name="underlyingDiseases"
               :disabled="!editable"
             />
@@ -94,7 +94,7 @@
             <Checkbox
               v-model="haveList.abnormalities"
               :inputId="en"
-              :value="en"
+              :value="th"
               name="abnormalities"
               :disabled="!editable"
             />
@@ -129,33 +129,60 @@
   </div>
 </template>
 <script lang="ts" setup>
-import { computed, reactive } from 'vue'
+import { PropType, computed, reactive, watch } from 'vue'
+import { ValidationError } from 'joi'
+import { ICustomerProfile } from '@/types/data'
+
+interface ICustomerHealth {
+  underlyingDiseases: string[]
+  abnormalities: string[]
+}
 
 import Checkbox from 'primevue/checkbox'
 import RadioButton from 'primevue/radiobutton'
 import Container from '@/components/Container.vue'
 import InputBox from '@/components/InputBox.vue'
 
-defineProps({
-  // TODO data: { type: Object as PropType<ICustomerProfile>, required: true },
-  editable: { type: Boolean, default: false },
-})
-
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
 
+const props = defineProps({
+  data: { type: Object as PropType<ICustomerProfile>, required: true },
+  validationError: { type: Object as PropType<ValidationError>, default: {} },
+  editable: { type: Boolean, default: false },
+})
+const emit = defineEmits(['update:data', 'update:validationError'])
+
 // Health data
 import health from '../configs/health.json'
-import { ICustomerHealth } from '@/types/data'
-const haveList = reactive<ICustomerHealth>({ underlyingDiseases: [], abnormalities: [] })
-const otherList = reactive<ICustomerHealth>({ underlyingDiseases: [], abnormalities: [] })
+import { extractOtherHealthData, formatHealthData, simplifyHealthData } from '@/utils/profile'
 const haveUnderlying = computed(() => !!otherList.underlyingDiseases.length)
 const haveAbnormalities = computed(() => !!otherList.abnormalities.length)
-
-// TODO Update back to FALSE
 const having = reactive({ underlyingDiseases: true, abnormalities: true })
-const havingOther = reactive({ underlyingDiseases: false, abnormalities: true })
+const haveList = reactive<ICustomerHealth>({ underlyingDiseases: [], abnormalities: [] })
+const havingOther = reactive({ underlyingDiseases: false, abnormalities: false })
+const otherList = reactive<ICustomerHealth>({ underlyingDiseases: [], abnormalities: [] })
 
+// Assign data from profile to health
+having.underlyingDiseases = props.data.have_underlying_disease
+having.abnormalities = props.data.have_abnormality
+otherList.underlyingDiseases = extractOtherHealthData(props.data.other_underlying_diseases)
+otherList.abnormalities = extractOtherHealthData(props.data.other_abnormalities)
+haveList.underlyingDiseases = simplifyHealthData(props.data.underlying_diseases)
+haveList.abnormalities = simplifyHealthData(props.data.abnormalities)
+
+// Watch for changes in health data and update profile
+watch([haveList, having, otherList], () => {
+  props.data.have_underlying_disease = having.underlyingDiseases
+  props.data.underlying_diseases = formatHealthData(haveList.underlyingDiseases)
+  props.data.other_underlying_diseases = otherList.underlyingDiseases.join(',')
+  props.data.have_abnormality = having.abnormalities
+  props.data.abnormalities = formatHealthData(haveList.abnormalities)
+  props.data.other_abnormalities = otherList.abnormalities.join(',')
+  emit('update:data', props.data)
+})
+
+// Handle input of other underlying diseases and abnormalities
 const otherInput = reactive({ underlyingDiseases: undefined, abnormalities: undefined })
 function handleOtherInput(e: KeyboardEvent) {
   const target = e.target as HTMLInputElement
@@ -165,6 +192,8 @@ function handleOtherInput(e: KeyboardEvent) {
   otherList[key].push(target.value)
   otherInput[key] = undefined
 }
+
+// Handle remove tag of other underlying diseases and abnormalities
 function handleOtherRemove(_: string, index: number, id: string) {
   const key = id.split('-')[0] as keyof ICustomerHealth
   otherList[key].splice(index, 1)
