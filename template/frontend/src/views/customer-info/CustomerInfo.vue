@@ -16,7 +16,7 @@
       </div>
     </Container>
     <template v-if="section === 'info'">
-      <CustomerDetail />
+      <CustomerDetail :data="customer" />
       <HealthDetail />
     </template>
     <template v-else-if="section === 'kits'">
@@ -34,7 +34,7 @@ import HealthDetail from './components/HealthDetail.vue'
 import InlineDisplay from '@/components/InlineDisplay.vue'
 import SelectButton from '@/components/SelectButton.vue'
 
-import { ICustomerIdentifier } from '@/types/data'
+import { ICustomerIdentifier, ICustomerProfile } from '@/types/data'
 
 import { useRoute, useRouter } from 'vue-router'
 const route = useRoute()
@@ -43,6 +43,8 @@ const router = useRouter()
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
 
+import { CUSTOMER_PROFILE_FORM_INITIATE_STATE } from '@/assets/default'
+const customer = ref<ICustomerProfile>(CUSTOMER_PROFILE_FORM_INITIATE_STATE)
 const identifier = ref<ICustomerIdentifier>()
 
 // Section selector

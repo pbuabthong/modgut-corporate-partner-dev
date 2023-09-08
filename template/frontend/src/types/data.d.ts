@@ -119,14 +119,17 @@ export interface ICustomerProfile {
   bmi: number
   inter_call_code: string
   mobile: string
+  have_underlying_disease: boolean,
+  have_abnormality: boolean,
+  underlying_diseases: {[key: string]: boolean},
+  abnormalities: {[key: string]: boolean},
+  other_underlying_diseases: string,
+  other_abnormalities: string,
+  have_other_underlying_diseases?: boolean,
+  have_other_abnomalities?: boolean
 }
 
 export interface ICustomerIdentifier {
   hn: string
   fullname: string
-}
-
-export interface ICustomerHealth {
-  underlyingDiseases: string[]
-  abnormalities: string[]
 }

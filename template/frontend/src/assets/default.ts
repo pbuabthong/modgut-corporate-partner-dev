@@ -8,6 +8,10 @@ import {
   ITitleGenderMap,
 } from '@/types/data'
 
+// DISPLAY MESSAGE
+
+export const INITIAL_DISPLAY_STATE = { severity: 'error', message: '', isShown: false }
+
 // DATE
 
 export const DEFAULT_DATE_DISPLAY_FORMAT = 'DD/MM/YYYY'
@@ -47,9 +51,14 @@ export const AFFILIATE_FORM_INITIATE_STATE: IAffiliate = {
 
 // CUSTOMER
 
+export const THAI_NAME_REGEX = /^[ก-๏\s]+$/
+export const ENGLISH_NAME_REGEX = /^[a-zA-Z\s]+$/
+
+import UNDERLYING_DISEASES_LIST from '@/assets/json/underlying-diseases.json'
+import ABNORMALITIES_LIST from '@/assets/json/abnormalities.json'
 export const CUSTOMER_PROFILE_FORM_INITIATE_STATE: ICustomerProfile = {
   hn: '',
-  nationality: '',
+  nationality: 'Thai',
   identification_card_number: '',
   title: '',
   firstname: '',
@@ -64,7 +73,23 @@ export const CUSTOMER_PROFILE_FORM_INITIATE_STATE: ICustomerProfile = {
   bmi: 0,
   inter_call_code: '',
   mobile: '',
+  have_underlying_disease: true,
+  have_abnormality: true,
+  underlying_diseases: { ...UNDERLYING_DISEASES_LIST },
+  abnormalities: { ...ABNORMALITIES_LIST },
+  other_underlying_diseases: '',
+  other_abnormalities: '',
+  have_other_underlying_diseases: false,
+  have_other_abnomalities: false,
 }
+
+import NATIONALITY_LIST from '@/assets/json/nation-wo-th.json'
+export const PROFILE_NATIONALITY_OTHER_OPTIONS: IDropdownOption[] = NATIONALITY_LIST.map(
+  (nation) => ({
+    label: nation,
+    value: nation,
+  })
+)
 
 export const PROFILE_TITLE_OPTIONS: IDropdownOption[] = [
   { label: 'nameTitle.mr', value: 'Mr.' },

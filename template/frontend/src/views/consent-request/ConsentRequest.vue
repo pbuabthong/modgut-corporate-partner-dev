@@ -9,13 +9,14 @@
     </Header>
     <div class="tw-my-12 tw-w-1/3 tw-mx-auto">
       <InputBox
-        v-model="destination"
         id="destination"
+        v-model="destination"
         :label="detail.channel"
         :type="detail.type"
         :mask="detail.mask"
         :placeholder="detail.placeholder"
         :helpText="t('instruction.onlyForConsentSending')"
+        :invalid="state.invalid"
         required
       />
       <div class="tw-text-right tw-mt-3">
@@ -87,14 +88,19 @@
   </div>
 </template>
 <script lang="ts" setup>
-import { computed, reactive, ref } from 'vue'
+import { computed, reactive, ref, watch } from 'vue'
 import Header from '@/components/Header.vue'
 import Button from '@/components/Button.vue'
 import InputBox from '@/components/InputBox.vue'
 import Message from 'primevue/message'
 
 import { ConsentChannel, InputBoxType } from '@/types'
-import { EMAIL_PLACEHOLDER, MOBILE_MASK, MOBILE_PLACEHOLDER } from '@/assets/default'
+import {
+  EMAIL_PLACEHOLDER,
+  MOBILE_MASK,
+  MOBILE_PLACEHOLDER,
+  INITIAL_DISPLAY_STATE,
+} from '@/assets/default'
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
@@ -149,15 +155,15 @@ const otherVia = computed(() => {
 })
 
 // Send State
-const destination = ref('')
 const INITIAL_STATE = {
   sent: false,
+  invalid: false,
   success: false,
   alternative: false,
   failCount: 0,
   sentCount: 0,
 }
-const INITIAL_DISPLAY_STATE = { severity: 'error', message: '', isShown: false }
+const destination = ref('')
 const state = reactive({ ...INITIAL_STATE })
 const displayMessage = reactive({ ...INITIAL_DISPLAY_STATE })
 
@@ -176,6 +182,9 @@ function changeChannel() {
   // Change route
   router.push({ name: 'consentRequest', query: { channel: otherVia.value } })
 }
+
+// Validation Display
+watch(destination, () => (state.invalid = false))
 
 // Send consent request
 import axios from 'axios'
@@ -202,6 +211,7 @@ async function sendConsentRequest() {
     displayMessage.severity = 'error'
     // Handle Error by type
     if (error instanceof ValidationError) {
+      state.invalid = true
       displayMessage.message = t(error.message)
     } else {
       state.failCount++

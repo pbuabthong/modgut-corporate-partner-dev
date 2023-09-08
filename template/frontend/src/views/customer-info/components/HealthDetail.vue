@@ -26,13 +26,17 @@
               <label for="disease-false" class="tw-mb-0 tw-ml-2">{{ t('common.notHave') }}</label>
             </div>
           </div>
+          <div v-if="validationState.underlying_diseases.state" class="tw-text-rose-500 tw-mt-3">
+            <i class="fa-solid fa-circle-exclamation tw-mr-1"></i>
+            {{ t(validationState.underlying_diseases.message) }}
+          </div>
         </div>
         <template v-if="having.underlyingDiseases">
           <div v-for="(en, th) in health.underlyingDiseases" class="tw-mb-2">
             <Checkbox
               v-model="haveList.underlyingDiseases"
               :inputId="en"
-              :value="en"
+              :value="th"
               name="underlyingDiseases"
               :disabled="!editable"
             />
@@ -57,6 +61,8 @@
               id="underlyingDiseases-other-input"
               :tags="otherList.underlyingDiseases"
               :placeholder="!haveUnderlying ? t('instruction.inputUnderlying') : undefined"
+              v-model:invalid="validationState.other_underlying_diseases.state"
+              v-model:errorMessage="validationState.other_underlying_diseases.message"
               @onPressEnter="handleOtherInput"
               @onTagRemove="handleOtherRemove"
             />
@@ -88,13 +94,17 @@
               <label for="abnormal-false" class="tw-mb-0 tw-ml-2">{{ t('common.notHave') }}</label>
             </div>
           </div>
+          <div v-if="validationState.abnormalities.state" class="tw-text-rose-500 tw-mt-3">
+            <i class="fa-solid fa-circle-exclamation tw-mr-1"></i>
+            {{ t(validationState.abnormalities.message) }}
+          </div>
         </div>
         <template v-if="having.abnormalities">
           <div v-for="(en, th) in health.abnormalities" class="tw-mb-2">
             <Checkbox
               v-model="haveList.abnormalities"
               :inputId="en"
-              :value="en"
+              :value="th"
               name="abnormalities"
               :disabled="!editable"
             />
@@ -119,6 +129,8 @@
               id="abnormalities-other-input"
               :tags="otherList.abnormalities"
               :placeholder="!haveAbnormalities ? t('instruction.inputAbnormalities') : undefined"
+              v-model:invalid="validationState.other_abnormalities.state"
+              v-model:errorMessage="validationState.other_abnormalities.message"
               @onPressEnter="handleOtherInput"
               @onTagRemove="handleOtherRemove"
             />
@@ -129,33 +141,99 @@
   </div>
 </template>
 <script lang="ts" setup>
-import { computed, reactive } from 'vue'
+import { PropType, computed, reactive, watch } from 'vue'
+import { ValidationError } from 'joi'
+import { ICustomerProfile } from '@/types/data'
+
+interface ICustomerHealth {
+  underlyingDiseases: string[]
+  abnormalities: string[]
+}
 
 import Checkbox from 'primevue/checkbox'
 import RadioButton from 'primevue/radiobutton'
 import Container from '@/components/Container.vue'
 import InputBox from '@/components/InputBox.vue'
 
-defineProps({
-  // TODO data: { type: Object as PropType<ICustomerProfile>, required: true },
-  editable: { type: Boolean, default: false },
-})
-
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
 
+const props = defineProps({
+  data: { type: Object as PropType<ICustomerProfile>, required: true },
+  validationError: { type: Object as PropType<ValidationError>, default: {} },
+  editable: { type: Boolean, default: false },
+})
+const emit = defineEmits(['update:data', 'update:validationError'])
+
 // Health data
 import health from '../configs/health.json'
-import { ICustomerHealth } from '@/types/data'
-const haveList = reactive<ICustomerHealth>({ underlyingDiseases: [], abnormalities: [] })
-const otherList = reactive<ICustomerHealth>({ underlyingDiseases: [], abnormalities: [] })
+import { extractOtherHealthData, formatHealthData, simplifyHealthData } from '@/utils/profile'
 const haveUnderlying = computed(() => !!otherList.underlyingDiseases.length)
 const haveAbnormalities = computed(() => !!otherList.abnormalities.length)
-
-// TODO Update back to FALSE
 const having = reactive({ underlyingDiseases: true, abnormalities: true })
-const havingOther = reactive({ underlyingDiseases: false, abnormalities: true })
+const haveList = reactive<ICustomerHealth>({ underlyingDiseases: [], abnormalities: [] })
+const havingOther = reactive({ underlyingDiseases: false, abnormalities: false })
+const otherList = reactive<ICustomerHealth>({ underlyingDiseases: [], abnormalities: [] })
 
+// Assign data from profile to health
+having.underlyingDiseases = props.data.have_underlying_disease
+having.abnormalities = props.data.have_abnormality
+otherList.underlyingDiseases = extractOtherHealthData(props.data.other_underlying_diseases)
+otherList.abnormalities = extractOtherHealthData(props.data.other_abnormalities)
+haveList.underlyingDiseases = simplifyHealthData(props.data.underlying_diseases)
+haveList.abnormalities = simplifyHealthData(props.data.abnormalities)
+havingOther.underlyingDiseases = props.data.other_underlying_diseases !== ''
+havingOther.abnormalities = props.data.other_abnormalities !== ''
+
+// Watch for changes in health data and update profile
+watch([haveList, having, otherList, havingOther], () => {
+  props.data.have_underlying_disease = having.underlyingDiseases
+  props.data.underlying_diseases = formatHealthData(haveList.underlyingDiseases)
+  props.data.other_underlying_diseases = otherList.underlyingDiseases.join(',')
+  props.data.have_abnormality = having.abnormalities
+  props.data.abnormalities = formatHealthData(haveList.abnormalities)
+  props.data.other_abnormalities = otherList.abnormalities.join(',')
+  props.data.have_other_underlying_diseases = havingOther.underlyingDiseases
+  props.data.have_other_abnomalities = havingOther.abnormalities
+  emit('update:data', props.data)
+})
+
+// Reset validation on change
+watch(
+  () => [
+    haveList.abnormalities,
+    having.abnormalities,
+    otherList.abnormalities,
+    havingOther.abnormalities,
+  ],
+  () => {
+    validationState.abnormalities.state = false
+    validationState.abnormalities.message = ''
+  }
+)
+watch(
+  () => [
+    haveList.underlyingDiseases,
+    having.underlyingDiseases,
+    otherList.underlyingDiseases,
+    havingOther.underlyingDiseases,
+  ],
+  () => {
+    validationState.underlying_diseases.state = false
+    validationState.underlying_diseases.message = ''
+  }
+)
+watch(
+  () => [havingOther.underlyingDiseases, havingOther.abnormalities],
+  () => {
+    validationState.other_underlying_diseases.state = false
+    validationState.other_underlying_diseases.message = ''
+    validationState.other_abnormalities.state = false
+    validationState.other_abnormalities.message = ''
+  }
+)
+
+// Handle input of other underlying diseases and abnormalities
 const otherInput = reactive({ underlyingDiseases: undefined, abnormalities: undefined })
 function handleOtherInput(e: KeyboardEvent) {
   const target = e.target as HTMLInputElement
@@ -165,8 +243,29 @@ function handleOtherInput(e: KeyboardEvent) {
   otherList[key].push(target.value)
   otherInput[key] = undefined
 }
+
+// Handle remove tag of other underlying diseases and abnormalities
 function handleOtherRemove(_: string, index: number, id: string) {
   const key = id.split('-')[0] as keyof ICustomerHealth
   otherList[key].splice(index, 1)
 }
+
+// Validation
+import { IFormValidationState } from '@/types/form'
+import { getInvalidKeys, setFormValidationStates } from '@/utils/form'
+import { CUSTOMER_PROFILE_FORM_INITIATE_STATE } from '@/assets/default'
+const dataKeys = Object.keys(CUSTOMER_PROFILE_FORM_INITIATE_STATE)
+const validationState = reactive<IFormValidationState>(setFormValidationStates(dataKeys))
+watch(
+  () => props.validationError,
+  (ve: ValidationError) => {
+    if (!ve) return
+    const invalidKeys = getInvalidKeys(ve)
+    invalidKeys.forEach((k) => {
+      validationState[k as string].state = true
+      const message = ve.details.find((d) => d.context?.label === k)?.message
+      validationState[k as string].message = message as string
+    })
+  }
+)
 </script>

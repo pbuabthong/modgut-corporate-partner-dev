@@ -1,0 +1,136 @@
+import Joi from 'joi'
+import { ICustomerProfile } from '@/types/data'
+import { checkValidThaiCitizenId } from '@/utils/profile'
+import nation from '@/assets/json/nation-wo-th.json'
+import {
+  TITLE_GENDER_MAP,
+  PROFILE_RELIGION_OPTIONS,
+  MOBILE_REGEX,
+  ENGLISH_NAME_REGEX,
+  THAI_NAME_REGEX,
+} from '@/assets/default'
+
+// Validation schema (except: age, bmi, gender)
+export const customerSchema = Joi.object({
+  hn: Joi.string().required().max(10),
+  nationality: Joi.string()
+    .required()
+    .allow('Thai', ...nation),
+  identification_card_number: Joi.alternatives().conditional('nationality', {
+    is: 'Thai',
+    // Thai Citizen ID
+    then: Joi.string()
+      .pattern(/^[0-9]*$/)
+      .length(13)
+      .custom(validateThaiCitizenId)
+      .messages({
+        'string.length': 'validation.format.thaiCitizenId',
+        'string.pattern.base': 'validation.format.thaiCitizenId',
+        'custom.invalid.thaiCitizenId': 'validation.invalid.thaiCitizenId',
+      }),
+    // Passport Number
+    otherwise: Joi.string().min(1).allow(''),
+  }),
+  title: Joi.string().allow(...Object.keys(TITLE_GENDER_MAP)),
+  firstname: Joi.alternatives().conditional('nationality', {
+    is: 'Thai',
+    then: Joi.string().regex(THAI_NAME_REGEX).required().messages({
+      'string.pattern.base': 'validation.format.thaiName',
+    }),
+    otherwise: Joi.string().regex(ENGLISH_NAME_REGEX).required().messages({
+      'string.pattern.base': 'validation.format.englishName',
+    }),
+  }),
+  middlename: Joi.alternatives().conditional('nationality', {
+    is: 'Thai',
+    then: Joi.string().regex(THAI_NAME_REGEX).allow('').messages({
+      'string.pattern.base': 'validation.format.thaiName',
+    }),
+    otherwise: Joi.string().regex(ENGLISH_NAME_REGEX).allow('').messages({
+      'string.pattern.base': 'validation.format.englishName',
+    }),
+  }),
+  lastname: Joi.alternatives().conditional('nationality', {
+    is: 'Thai',
+    then: Joi.string().regex(THAI_NAME_REGEX).required().messages({
+      'string.pattern.base': 'validation.format.thaiName',
+    }),
+    otherwise: Joi.string().regex(ENGLISH_NAME_REGEX).required().messages({
+      'string.pattern.base': 'validation.format.englishName',
+    }),
+  }),
+  dob: Joi.date().required().messages({ 'date.base': 'validation.empty.any' }),
+  religion: Joi.string().allow(...PROFILE_RELIGION_OPTIONS.map((option) => option.value)),
+  weight: Joi.number().positive().messages({ 'number.positive': 'validation.number.positive' }),
+  height: Joi.number().positive().messages({ 'number.positive': 'validation.number.positive' }),
+  inter_call_code: Joi.string().allow(''),
+  mobile: Joi.alternatives().conditional('callcode', {
+    is: 'Thailand +66',
+    // Thai Calling Code
+    then: Joi.string().min(9).max(10).pattern(MOBILE_REGEX).allow('').messages({
+      'string.min': 'validation.format.thaiMobile',
+      'string.max': 'validation.format.thaiMobile',
+      'string.pattern.base': 'validation.format.thaiMobile',
+    }),
+    // Other Calling Code
+    otherwise: Joi.string()
+      .min(1)
+      .pattern(/^[0-9]\d*$/)
+      .allow('')
+      .messages({ 'string.pattern.base': 'validation.format.otherMobile' }),
+  }),
+  // Health Data
+  have_underlying_disease: Joi.boolean().required(),
+  have_abnormality: Joi.boolean().required(),
+  underlying_diseases: Joi.alternatives().conditional('have_underlying_disease', {
+    is: true,
+    then: Joi.custom(validateHealthData).messages({
+      'custom.invalid.healthData': 'validation.invalid.healthData',
+    }),
+    otherwise: Joi.object().length(0),
+  }),
+  abnormalities: Joi.alternatives().conditional('have_abnormality', {
+    is: true,
+    then: Joi.custom(validateHealthData).messages({
+      'custom.invalid.healthData': 'validation.invalid.healthData',
+    }),
+    otherwise: Joi.object().length(0),
+  }),
+  have_other_abnomalities: Joi.boolean(),
+  have_other_underlying_diseases: Joi.boolean(),
+  other_underlying_diseases: Joi.alternatives().conditional('have_other_underlying_diseases', {
+    is: true,
+    then: Joi.string().required(),
+    otherwise: Joi.string().allow(''),
+  }),
+  other_abnormalities: Joi.alternatives().conditional('have_other_abnomalities', {
+    is: true,
+    then: Joi.string().required(),
+    otherwise: Joi.string().allow(''),
+  }),
+})
+  .unknown(true)
+  .messages({ 'string.empty': 'validation.empty.any' })
+
+function validateThaiCitizenId(value: string, helpers: Joi.CustomHelpers) {
+  const valid = checkValidThaiCitizenId(value)
+  if (valid) return true
+  return helpers.error('custom.invalid.thaiCitizenId')
+}
+
+function validateHealthData(value: { [key: string]: boolean }, helpers: Joi.CustomHelpers) {
+  if (!helpers.state.path) return false
+  const path = helpers.state.path[0]
+  const customer = helpers.state.ancestors[0]
+  let haveOther = false
+  if (path === 'underlying_diseases') haveOther = customer.have_other_underlying_diseases
+  else if (path === 'abnormalities') haveOther = customer.have_other_abnomalities
+  // Find any health data with state of true
+  const stated = !!Object.values(value).find((state) => state)
+  if (stated || haveOther) return true
+  return helpers.error('custom.invalid.healthData')
+}
+
+export function validateCustomer(customer: ICustomerProfile) {
+  return customerSchema.validate(customer, { abortEarly: false })
+}
