@@ -66,8 +66,8 @@ export const customerSchema = Joi.object({
     }),
     otherwise: Joi.object().length(0),
   }),
-  other_underlying_diseases: Joi.string(),
-  other_abnormalities: Joi.string(),
+  other_underlying_diseases: Joi.string().allow(''),
+  other_abnormalities: Joi.string().allow(''),
 })
   .unknown(true)
   .messages({ 'string.empty': 'validation.empty.any' })
