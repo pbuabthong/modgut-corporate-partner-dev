@@ -1,6 +1,5 @@
 <template>
   <div>
-    {{ validationError?.details }}
     <Message v-if="displayMessage.isShown" :severity="displayMessage.severity" :closable="false">
       {{ displayMessage.message }}
     </Message>

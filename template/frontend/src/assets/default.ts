@@ -51,6 +51,9 @@ export const AFFILIATE_FORM_INITIATE_STATE: IAffiliate = {
 
 // CUSTOMER
 
+export const THAI_NAME_REGEX = /^[ก-๏\s]+$/
+export const ENGLISH_NAME_REGEX = /^[a-zA-Z\s]+$/
+
 import UNDERLYING_DISEASES_LIST from '@/assets/json/underlying-diseases.json'
 import ABNORMALITIES_LIST from '@/assets/json/abnormalities.json'
 export const CUSTOMER_PROFILE_FORM_INITIATE_STATE: ICustomerProfile = {

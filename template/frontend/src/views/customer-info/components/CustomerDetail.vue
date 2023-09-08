@@ -55,6 +55,7 @@
             :mask="field.mask"
             :required="field.required"
             :disabled="!editable || field.disabled"
+            :helpText="getHelpText(field.dataKey)"
             v-model:invalid="validationState[field.dataKey].state"
             v-model:errorMessage="validationState[field.dataKey].message"
             :class="field.span"
@@ -92,15 +93,19 @@ const formData = reactive<ICustomerProfile>(CUSTOMER_PROFILE_FORM_INITIATE_STATE
 // Form Config
 import { config } from '../configs/customerConfig'
 const form = ref(config)
+const NAME_KEYS = ['firstname', 'lastname', 'middlename']
 
 // Auto calculation ------------------------------------------
 import { getAge, getBMI, getGender } from '@/utils/profile'
 
 // [BMI] from weight and height
-watch([() => formData.weight, () => formData.height], () => {
-  if (!formData.weight || !formData.height) return
-  formData.bmi = getBMI(formData.weight, formData.height)
-})
+watch(
+  () => [formData.weight, formData.height],
+  () => {
+    if (!formData.weight || !formData.height) return
+    formData.bmi = getBMI(formData.weight, formData.height)
+  }
+)
 
 // [Gender] from title
 watch(
@@ -121,6 +126,17 @@ watch(
 )
 // -----------------------------------------------------------
 
+// Reset validation on change
+watch(
+  () => formData.nationality,
+  () => {
+    NAME_KEYS.forEach(key => {
+      validationState[key].state = false
+      validationState[key].message = ''
+    })
+  }
+)
+
 // Validation
 import { IFormValidationState } from '@/types/form'
 import { getInvalidKeys, setFormValidationStates } from '@/utils/form'
@@ -138,4 +154,11 @@ watch(
     })
   }
 )
+
+// Get help text
+function getHelpText(key: keyof ICustomerProfile) {
+  if (!NAME_KEYS.includes(key)) return
+  if (formData.nationality === 'Thai') return t('instruction.thaiName')
+  return t('instruction.englishName')
+}
 </script>

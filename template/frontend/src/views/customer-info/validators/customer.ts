@@ -2,7 +2,13 @@ import Joi from 'joi'
 import { ICustomerProfile } from '@/types/data'
 import { checkValidThaiCitizenId } from '@/utils/profile'
 import nation from '@/assets/json/nation-wo-th.json'
-import { TITLE_GENDER_MAP, PROFILE_RELIGION_OPTIONS, MOBILE_REGEX } from '@/assets/default'
+import {
+  TITLE_GENDER_MAP,
+  PROFILE_RELIGION_OPTIONS,
+  MOBILE_REGEX,
+  ENGLISH_NAME_REGEX,
+  THAI_NAME_REGEX,
+} from '@/assets/default'
 
 // Validation schema (except: age, bmi, gender)
 export const customerSchema = Joi.object({
@@ -26,9 +32,33 @@ export const customerSchema = Joi.object({
     otherwise: Joi.string().min(1).allow(''),
   }),
   title: Joi.string().allow(...Object.keys(TITLE_GENDER_MAP)),
-  firstname: Joi.string().required(),
-  middlename: Joi.string().allow(''),
-  lastname: Joi.string().required(),
+  firstname: Joi.alternatives().conditional('nationality', {
+    is: 'Thai',
+    then: Joi.string().regex(THAI_NAME_REGEX).required().messages({
+      'string.pattern.base': 'validation.format.thaiName',
+    }),
+    otherwise: Joi.string().regex(ENGLISH_NAME_REGEX).required().messages({
+      'string.pattern.base': 'validation.format.englishName',
+    }),
+  }),
+  middlename: Joi.alternatives().conditional('nationality', {
+    is: 'Thai',
+    then: Joi.string().regex(THAI_NAME_REGEX).allow('').messages({
+      'string.pattern.base': 'validation.format.thaiName',
+    }),
+    otherwise: Joi.string().regex(ENGLISH_NAME_REGEX).allow('').messages({
+      'string.pattern.base': 'validation.format.englishName',
+    }),
+  }),
+  lastname: Joi.alternatives().conditional('nationality', {
+    is: 'Thai',
+    then: Joi.string().regex(THAI_NAME_REGEX).required().messages({
+      'string.pattern.base': 'validation.format.thaiName',
+    }),
+    otherwise: Joi.string().regex(ENGLISH_NAME_REGEX).required().messages({
+      'string.pattern.base': 'validation.format.englishName',
+    }),
+  }),
   dob: Joi.date().required().messages({ 'date.base': 'validation.empty.any' }),
   religion: Joi.string().allow(...PROFILE_RELIGION_OPTIONS.map((option) => option.value)),
   weight: Joi.number().positive().messages({ 'number.positive': 'validation.number.positive' }),

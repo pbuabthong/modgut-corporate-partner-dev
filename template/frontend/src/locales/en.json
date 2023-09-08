@@ -129,7 +129,9 @@
     "format": {
       "thaiMobile": "Must be numeric (0-9) and length 9-10 digits only",
       "otherMobile": "Must be numeric (0-9) only",
-      "thaiCitizenId": "Must be numeric (0-9) and length 13 digits only"
+      "thaiCitizenId": "Must be numeric (0-9) and length 13 digits only",
+      "englishName": "Must be English characters (A-Z, a-z) only",
+      "thaiName": "Must be Thai characters only"
     },
     "number": {
       "positive": "Must be positive number only."
@@ -159,7 +161,9 @@
     "onlyForConsentSending": "Used for sending documents this time only.",
     "paperConsent": "Use paper consent",
     "chooseConsentChannels": "Choose channels to send consent document",
-    "chooseConsentAlternativeChannels": "Choose alternative channels to send consent document"
+    "chooseConsentAlternativeChannels": "Choose alternative channels to send consent document",
+    "thaiName": "Name must be in Thai",
+    "englishName": "Name must be in English"
   },
   "common": {
     "removeAll": "Remove All",
