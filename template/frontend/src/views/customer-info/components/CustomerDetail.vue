@@ -24,12 +24,23 @@
                   v-model="formData[field.dataKey]"
                   inputId="nation-other"
                   name="nation"
-                  value="other"
+                  value=""
                   :disabled="!editable || field.disabled"
                 />
                 <label for="nation-other" class="tw-mb-0 tw-ml-2">{{ t('common.other') }}</label>
               </div>
             </div>
+            <InputBox
+              v-if="formData.nationality !== 'Thai'"
+              v-model="formData.nationality"
+              id="nationality-other"
+              type="dropdown"
+              :options="PROFILE_NATIONALITY_OTHER_OPTIONS"
+              showFilter
+              v-model:invalid="validationState.nationality.state"
+              v-model:errorMessage="validationState.nationality.message"
+              class="tw-mt-3"
+            />
           </div>
           <InputBox
             v-else
@@ -72,7 +83,10 @@ defineEmits(['update:data'])
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
 
-import { CUSTOMER_PROFILE_FORM_INITIATE_STATE } from '@/assets/default'
+import {
+  CUSTOMER_PROFILE_FORM_INITIATE_STATE,
+  PROFILE_NATIONALITY_OTHER_OPTIONS,
+} from '@/assets/default'
 const formData = reactive<ICustomerProfile>(CUSTOMER_PROFILE_FORM_INITIATE_STATE)
 
 // Form Config

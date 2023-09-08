@@ -70,6 +70,14 @@ export const CUSTOMER_PROFILE_FORM_INITIATE_STATE: ICustomerProfile = {
   mobile: '',
 }
 
+import NATIONALITY_LIST from '@/assets/json/nation-wo-th.json'
+export const PROFILE_NATIONALITY_OTHER_OPTIONS: IDropdownOption[] = NATIONALITY_LIST.map(
+  (nation) => ({
+    label: nation,
+    value: nation,
+  })
+)
+
 export const PROFILE_TITLE_OPTIONS: IDropdownOption[] = [
   { label: 'nameTitle.mr', value: 'Mr.' },
   { label: 'nameTitle.mrs', value: 'Mrs.' },
