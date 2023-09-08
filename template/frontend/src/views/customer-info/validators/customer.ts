@@ -49,6 +49,25 @@ export const customerSchema = Joi.object({
       .allow('')
       .messages({ 'string.pattern.base': 'validation.format.otherMobile' }),
   }),
+  // Health Data
+  have_underlying_disease: Joi.boolean().required(),
+  have_abnormality: Joi.boolean().required(),
+  underlying_diseases: Joi.alternatives().conditional('have_underlying_disease', {
+    is: true,
+    then: Joi.custom(validateHealthData).messages({
+      'custom.invalid.healthData': 'validation.invalid.healthData',
+    }),
+    otherwise: Joi.object().length(0),
+  }),
+  abnormalities: Joi.alternatives().conditional('have_abnormality', {
+    is: true,
+    then: Joi.custom(validateHealthData).messages({
+      'custom.invalid.healthData': 'validation.invalid.healthData',
+    }),
+    otherwise: Joi.object().length(0),
+  }),
+  other_underlying_diseases: Joi.string(),
+  other_abnormalities: Joi.string(),
 })
   .unknown(true)
   .messages({ 'string.empty': 'validation.empty.any' })
@@ -57,6 +76,13 @@ function validateThaiCitizenId(value: string, helpers: Joi.CustomHelpers) {
   const valid = checkValidThaiCitizenId(value)
   if (valid) return true
   return helpers.error('custom.invalid.thaiCitizenId')
+}
+
+function validateHealthData(value: { [key: string]: boolean }, helpers: Joi.CustomHelpers) {
+  // Find any health data with state of true
+  const stated = !!Object.values(value).find((state) => state)
+  if (stated) return true
+  return helpers.error('custom.invalid.healthData')
 }
 
 export function validateCustomer(customer: ICustomerProfile) {

@@ -1,6 +1,5 @@
 <template>
   <div>
-    {{ customer }}
     <Message v-if="displayMessage.isShown" :severity="displayMessage.severity" :closable="false">
       {{ displayMessage.message }}
     </Message>

@@ -26,6 +26,10 @@
               <label for="disease-false" class="tw-mb-0 tw-ml-2">{{ t('common.notHave') }}</label>
             </div>
           </div>
+          <div v-if="validationState.underlying_diseases.state" class="tw-text-rose-500 tw-mt-3">
+            <i class="fa-solid fa-circle-exclamation tw-mr-1"></i>
+            {{ validationState.underlying_diseases.message }}
+          </div>
         </div>
         <template v-if="having.underlyingDiseases">
           <div v-for="(en, th) in health.underlyingDiseases" class="tw-mb-2">
@@ -87,6 +91,10 @@
               />
               <label for="abnormal-false" class="tw-mb-0 tw-ml-2">{{ t('common.notHave') }}</label>
             </div>
+          </div>
+          <div v-if="validationState.abnormalities.state" class="tw-text-rose-500 tw-mt-3">
+            <i class="fa-solid fa-circle-exclamation tw-mr-1"></i>
+            {{ validationState.abnormalities.message }}
           </div>
         </div>
         <template v-if="having.abnormalities">
@@ -182,6 +190,22 @@ watch([haveList, having, otherList], () => {
   emit('update:data', props.data)
 })
 
+watch(
+  () => [haveList.abnormalities, having.abnormalities, otherList.abnormalities],
+  () => {
+    validationState.abnormalities.state = false
+    validationState.abnormalities.message = ''
+  }
+)
+
+watch(
+  () => [haveList.underlyingDiseases, having.underlyingDiseases, otherList.underlyingDiseases],
+  () => {
+    validationState.underlying_diseases.state = false
+    validationState.underlying_diseases.message = ''
+  }
+)
+
 // Handle input of other underlying diseases and abnormalities
 const otherInput = reactive({ underlyingDiseases: undefined, abnormalities: undefined })
 function handleOtherInput(e: KeyboardEvent) {
@@ -198,4 +222,23 @@ function handleOtherRemove(_: string, index: number, id: string) {
   const key = id.split('-')[0] as keyof ICustomerHealth
   otherList[key].splice(index, 1)
 }
+
+// Validation
+import { IFormValidationState } from '@/types/form'
+import { getInvalidKeys, setFormValidationStates } from '@/utils/form'
+import { CUSTOMER_PROFILE_FORM_INITIATE_STATE } from '@/assets/default'
+const dataKeys = Object.keys(CUSTOMER_PROFILE_FORM_INITIATE_STATE)
+const validationState = reactive<IFormValidationState>(setFormValidationStates(dataKeys))
+watch(
+  () => props.validationError,
+  (ve: ValidationError) => {
+    if (!ve) return
+    const invalidKeys = getInvalidKeys(ve)
+    invalidKeys.forEach((k) => {
+      validationState[k as string].state = true
+      const message = ve.details.find((d) => d.context?.label === k)?.message
+      validationState[k as string].message = message as string
+    })
+  }
+)
 </script>
