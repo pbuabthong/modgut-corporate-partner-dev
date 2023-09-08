@@ -131,7 +131,7 @@
     <div v-if="helpText" class="tw-text-slate-500 tw-text-xs tw-mt-3 tw-italic">
       * {{ helpText }}
     </div>
-    <div v-if="invalid" class="tw-text-rose-500 tw-text-xs tw-mt-3">
+    <div v-if="invalid && errorMessage" class="tw-text-rose-500 tw-text-xs tw-mt-3">
       <i class="fa-solid fa-circle-exclamation tw-mr-1"></i>
       {{ t(errorMessage) }}
     </div>
