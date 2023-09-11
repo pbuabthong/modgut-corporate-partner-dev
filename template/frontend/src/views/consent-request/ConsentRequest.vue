@@ -68,7 +68,7 @@
     </div>
     <div class="tw-flex tw-justify-between tw-items-center">
       <Button
-        @click="router.push({ name: 'consentChannels' })"
+        @click="router.push({ name: 'consentMethods' })"
         buttonType="leftSlash"
         :label="t('common.previous')"
         icon="fa-solid fa-caret-left"
@@ -76,7 +76,7 @@
         class="c-btn-slate"
       />
       <Button
-        @click="router.push({ name: 'consentChannels' })"
+        @click="router.push({ name: 'consentMethods' })"
         buttonType="rightSlash"
         :label="t('common.save')"
         icon="fa-solid fa-caret-right"

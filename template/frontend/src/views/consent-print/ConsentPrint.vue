@@ -2,7 +2,7 @@
   <div>
     <div class="tw-flex tw-justify-between tw-items-center tw-mb-6">
       <Button
-        @click="router.push({ name: 'registerNew' })"
+        @click="handleBack"
         buttonType="leftSlash"
         :label="t('common.previous')"
         icon="fa-solid fa-caret-left"
@@ -17,33 +17,119 @@
         class="c-btn-pri"
       />
       <Button
-        @click=""
+        @click="handleNext"
         buttonType="rightSlash"
         :label="t('common.next')"
         icon="fa-solid fa-caret-right"
         rounded
-        :disabled="!printed"
+        :disabled="enableGoingNext"
         class="c-btn-pri"
       />
     </div>
     <iframe id="consent" :src="consentFile" class="tw-w-full tw-aspect-video"></iframe>
+    <div>
+      <Message severity="success" :closable="false">{{ t('success.givenConsent') }}</Message>
+      <div class="tw-grid tw-grid-cols-2 tw-gap-6">
+        <InputBox
+          id="consent-number-given"
+          modelValue="Foo Bar"
+          :label="t('title.consentNumberGiven')"
+          :disabled="true"
+        />
+        <InputBox
+          id="consent-method"
+          modelValue="Foo Bar"
+          :label="t('title.consentMethod')"
+          :disabled="true"
+        />
+        <InputBox
+          id="consent-date"
+          modelValue="Foo Bar"
+          :label="t('title.consentDate')"
+          :disabled="true"
+        />
+        <InputBox
+          id="consent-supervisor"
+          modelValue="Foo Bar"
+          :label="t('title.consentAdvisor')"
+          :disabled="true"
+        />
+      </div>
+      <div class="tw-text-right tw-mt-6">
+        <Button
+          @click=""
+          :label="t('title.consentWithdraw')"
+          icon="fa-solid fa-times"
+          size="large"
+          class="c-btn-tri-light"
+        />
+      </div>
+    </div>
+    <Dialog
+      v-model:visible="confirming"
+      type="warning"
+      noLabel="common.cancel"
+      yesLabel="common.submit"
+      @confirm="preview"
+    >
+      <div class="tw-text-center">
+        <div class="tw-font-medium tw-mb-6">
+          ลูกค้าเซ็นให้คำยินยอมลงใน เอกสารคำยินยอมแบบกระดาษแล้วใช่หรือไม่?
+        </div>
+        <div>กรุณานำเอกสารคำยินยอมให้แก่ลูกค้าและกดปุ่มเพื่อยืนยัน</div>
+      </div>
+    </Dialog>
   </div>
 </template>
 <script lang="ts" setup>
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
+
+import Message from 'primevue/message'
+import Dialog from '@/components/Dialog.vue'
+import Button from '@/components/Button.vue'
+
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
 
-import { useRouter } from 'vue-router'
+import { useRouter, useRoute } from 'vue-router'
 const router = useRouter()
+const route = useRoute()
+
+const confirming = ref(false)
+const printed = ref(false)
+const enableGoingNext = computed(() => route.name === 'consentPrint' && !printed.value)
 
 // TODO: Receive from API
 const consentFile = '/consent/adult_th.pdf'
-const printed = ref(false)
 
 function print() {
   const iframeElement = document.getElementById('consent') as HTMLIFrameElement
   iframeElement.contentWindow?.print()
   printed.value = true
+}
+
+import { scrollToBottom } from '@/utils/screen'
+import InputBox from '@/components/InputBox.vue'
+function preview() {
+  router.push({ name: 'consentPreview' })
+  scrollToBottom()
+}
+
+function handleBack() {
+  switch (route.name) {
+    case 'consentPrint':
+      return router.push({ name: 'consent' })
+    case 'consentPreview':
+      return router.push({ name: 'consentPrint' })
+  }
+}
+
+function handleNext() {
+  switch (route.name) {
+    case 'consentPrint':
+      return (confirming.value = true)
+    case 'consentPreview':
+      return router.push({ name: 'registerKit' })
+  }
 }
 </script>

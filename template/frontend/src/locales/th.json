@@ -69,7 +69,12 @@
     "consentChangeToMobile": "เปลี่ยนเป็นเบอร์โทรศัพท์",
     "consentCantEmail": "ไม่สามารถใช้อีเมล",
     "consentCantMobile": "ไม่สามารถใช้โทรศัพท์",
-    "consentPaper": "เอกสารกระดาษ"
+    "consentPaper": "เอกสารกระดาษ",
+    "consentNumberGiven": "จำนวนครั้งที่ให้คำยินยอม",
+    "consentMethod": "ช่องทางในการส่งเอกสาร",
+    "consentDate": "วันที่ให้คำยินยอม",
+    "consentAdvisor": "ผู้ดูแลการให้คำยินยอม",
+    "consentWithdraw": "ถอนคำยินยอม"
   },
   "id": {
     "account": "รหัสผู้ใช้",
@@ -139,7 +144,8 @@
   },
   "success": {
     "sentMobile": "ระบบได้ส่ง SMS ไปยังเบอร์โทรศัพท์ข้างต้นแล้ว",
-    "sentEmail": "ระบบได้ส่งอีเมลไปยังอีเมลข้างต้นแล้ว"
+    "sentEmail": "ระบบได้ส่งอีเมลไปยังอีเมลข้างต้นแล้ว",
+    "givenConsent": "ให้คำยินยอมสำเร็จ"
   },
   "action": {
     "addAccount": "เพิ่มบัญชีผู้ใช้ใหม่",
@@ -160,10 +166,10 @@
     "fillInCosentChannel": ["กรุณากรอก", "ของลูกค้า เพื่อใช้ในการส่งเอกสารให้คำยินยอม"],
     "onlyForConsentSending": "ใช้เพื่อการส่งเอกสารในครั้งนี้เท่านั้น",
     "paperConsent": "ใช้เอกสารให้คำยินยอมแบบกระดาษ",
-    "chooseConsentChannels": "เลือกช่องทางในการส่งเอกสาร",
-    "chooseConsentAlternativeChannels": "เลือกช่องทางอื่นในการส่งเอกสาร",
+    "chooseConsentMethods": "เลือกช่องทางในการส่งเอกสาร",
+    "chooseConsentAlternativeMethods": "เลือกช่องทางอื่นในการส่งเอกสาร",
     "thaiName": "ต้องเป็นชื่อภาษาไทยเท่านั้น",
-    "englishName":"ต้องเป็นชื่อภาษาอังกฤษเท่านั้น"
+    "englishName": "ต้องเป็นชื่อภาษาอังกฤษเท่านั้น"
   },
   "common": {
     "removeAll": "นำออกทั้งหมด",
@@ -187,7 +193,8 @@
     "next": "ถัดไป",
     "send": "ส่ง",
     "resend": "ส่งอีกครั้ง",
-    "print": "พิมพ์เอกสาร"
+    "print": "พิมพ์เอกสาร",
+    "submit": "ยืนยัน"
   },
   "navbar": {
     "localeTooltip": "กดเพื่อเปลี่ยนภาษา",
