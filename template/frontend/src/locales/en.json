@@ -186,7 +186,8 @@
     "selecting": "Selecting",
     "next": "Next",
     "send": "Send",
-    "resend": "Resend"
+    "resend": "Resend",
+    "print": "Print the document"
   },
   "navbar": {
     "localeTooltip": "Click to change language",
