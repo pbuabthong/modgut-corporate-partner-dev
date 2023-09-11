@@ -198,7 +198,7 @@ async function sendConsentRequest() {
     // Send Request
     state.sent = true
     // TODO: Add API endpoint
-    const result = await axios.post('', {
+    await axios.post('', {
       destination: destination.value,
       channel: route.query.channel,
     })

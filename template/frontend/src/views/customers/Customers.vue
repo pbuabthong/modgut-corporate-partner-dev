@@ -31,9 +31,6 @@ import FilterPanel from '@/components/FilterPanel.vue'
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
 
-import { useRouter } from 'vue-router'
-const router = useRouter()
-
 import { ICustomer, ICustomerDT } from '@/types/data'
 import headers from './configs/headers.json'
 import Container from '@/components/Container.vue'

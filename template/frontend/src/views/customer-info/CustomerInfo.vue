@@ -17,7 +17,7 @@
     </Container>
     <template v-if="section === 'info'">
       <CustomerDetail :data="customer" />
-      <HealthDetail />
+      <HealthDetail :data="customer" />
     </template>
     <template v-else-if="section === 'kits'">
       <RegisteredKits />

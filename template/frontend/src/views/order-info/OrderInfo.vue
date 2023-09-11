@@ -3,7 +3,7 @@
     <Timeline :events="processes" />
     <OrderDetail />
     <KitDetail />
-    <CustomerDetail>
+    <CustomerDetail :data="customer">
       <template #headerRight>
         <Button
           :label="t('title.kits')"
@@ -14,7 +14,7 @@
         />
       </template>
     </CustomerDetail>
-    <HealthDetail />
+    <HealthDetail :data="customer" />
   </div>
 </template>
 <script lang="ts" setup>
@@ -37,4 +37,8 @@ const processes = ref<ITimelineEvent[]>([
   { title: 'status.sendReport2Partner', subtitle: '', icon: 'fa-solid fa-file-import' },
   { title: 'status.partnerReceivedReport', subtitle: '', icon: 'fa-solid fa-file-circle-check' },
 ])
+
+import { CUSTOMER_PROFILE_FORM_INITIATE_STATE } from '@/assets/default'
+import { ICustomerProfile } from '@/types/data'
+const customer = ref<ICustomerProfile>(CUSTOMER_PROFILE_FORM_INITIATE_STATE)
 </script>

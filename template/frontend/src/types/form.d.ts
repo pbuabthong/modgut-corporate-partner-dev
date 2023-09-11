@@ -11,7 +11,7 @@ interface IFormValidationState {
 interface IFormConfig {
   label: string
   type?: InputBoxType
-  span: string
+  span?: string
   disabled?: boolean
   required?: boolean
   helpText?: string

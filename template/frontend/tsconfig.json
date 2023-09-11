@@ -25,8 +25,7 @@
       "vite/client",
       "vitest/globals",
       "vue",
-      "@intlify/unplugin-vue-i18n/messages",
-      "./src/types/*.d.ts"
+      "@intlify/unplugin-vue-i18n/messages"
     ],
 
     /* alias */
