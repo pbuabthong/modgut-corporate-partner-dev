@@ -6,6 +6,7 @@ import {
   IAffiliate,
   ICustomerProfile,
   ITitleGenderMap,
+  IConsentInfo,
 } from '@/types/data'
 
 // DISPLAY MESSAGE
@@ -155,6 +156,15 @@ export const ACCOUNT_ROLE_OPTIONS: IDropdownOption[] = [
   { label: 'Doctor', value: 'Doctor' },
   { label: 'Nurse', value: 'Nurse' },
 ]
+
+// CONSENT
+
+export const CONSENT_INFO_INITIATE_STATE: IConsentInfo = {
+  amount: 0,
+  method: 'email',
+  consent_date: '',
+  advisor: ACCOUNT_PROFILE_INITIATE_STATE,
+}
 
 // KITS
 

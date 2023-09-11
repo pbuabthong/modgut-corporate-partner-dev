@@ -27,30 +27,32 @@
       />
     </div>
     <iframe id="consent" :src="consentFile" class="tw-w-full tw-aspect-video"></iframe>
-    <div>
-      <Message severity="success" :closable="false">{{ t('success.givenConsent') }}</Message>
+    <div v-if="route.name === 'consentPreview'" class="tw-mt-6">
+      <Message v-if="success" severity="success" :closable="false">
+        {{ t('success.givenConsent') }}
+      </Message>
       <div class="tw-grid tw-grid-cols-2 tw-gap-6">
         <InputBox
           id="consent-number-given"
-          modelValue="Foo Bar"
+          :modelValue="info.amount"
           :label="t('title.consentNumberGiven')"
           :disabled="true"
         />
         <InputBox
           id="consent-method"
-          modelValue="Foo Bar"
+          :modelValue="info.method"
           :label="t('title.consentMethod')"
           :disabled="true"
         />
         <InputBox
           id="consent-date"
-          modelValue="Foo Bar"
+          :modelValue="info.consent_date"
           :label="t('title.consentDate')"
           :disabled="true"
         />
         <InputBox
-          id="consent-supervisor"
-          modelValue="Foo Bar"
+          id="consent-advisor"
+          :modelValue="getFullname(info.advisor)"
           :label="t('title.consentAdvisor')"
           :disabled="true"
         />
@@ -82,11 +84,14 @@
   </div>
 </template>
 <script lang="ts" setup>
-import { computed, ref } from 'vue'
+import { computed, reactive, ref } from 'vue'
 
 import Message from 'primevue/message'
 import Dialog from '@/components/Dialog.vue'
 import Button from '@/components/Button.vue'
+import InputBox from '@/components/InputBox.vue'
+
+import { getFullname } from '@/utils/profile'
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
@@ -95,26 +100,39 @@ import { useRouter, useRoute } from 'vue-router'
 const router = useRouter()
 const route = useRoute()
 
+// States
 const confirming = ref(false)
 const printed = ref(false)
 const enableGoingNext = computed(() => route.name === 'consentPrint' && !printed.value)
 
-// TODO: Receive from API
-const consentFile = '/consent/adult_th.pdf'
+// TODO: Retreive from API
+import { CONSENT_INFO_INITIATE_STATE } from '@/assets/default'
+const consentFile = ref()
+const info = reactive<IConsentInfo>(CONSENT_INFO_INITIATE_STATE)
+if (route.name === 'consentPreview') {
+  consentFile.value = '/consent/adult_th.pdf'
+  // TODO: Retrieve consent info
+} else if (route.name === 'consentPrint') {
+  consentFile.value = '/consent/adult_th.pdf'
+}
 
+// Print consent
 function print() {
   const iframeElement = document.getElementById('consent') as HTMLIFrameElement
   iframeElement.contentWindow?.print()
   printed.value = true
 }
 
+// On success consent
 import { scrollToBottom } from '@/utils/screen'
-import InputBox from '@/components/InputBox.vue'
+import { IConsentInfo } from '@/types/data'
+const success = ref(false)
 function preview() {
   router.push({ name: 'consentPreview' })
-  scrollToBottom()
+  setTimeout(() => scrollToBottom(), 500)
 }
 
+// Handle going to previous page
 function handleBack() {
   switch (route.name) {
     case 'consentPrint':
@@ -124,12 +142,15 @@ function handleBack() {
   }
 }
 
+// Handle going to next page
 function handleNext() {
   switch (route.name) {
     case 'consentPrint':
-      return (confirming.value = true)
+      confirming.value = true
+      success.value = true
+      break
     case 'consentPreview':
-      return router.push({ name: 'registerKit' })
+      router.push({ name: 'registerKit' })
   }
 }
 </script>
