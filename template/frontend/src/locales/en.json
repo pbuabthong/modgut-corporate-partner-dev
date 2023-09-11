@@ -69,7 +69,12 @@
     "consentChangeToMobile": "Change to mobile",
     "consentCantEmail": "Cannot use email",
     "consentCantMobile": "Cannot use mobile",
-    "consentPaper": "Paper Document"
+    "consentPaper": "Paper Document",
+    "consentNumberGiven": "Number of given consent",
+    "consentMethod": "Consent Method",
+    "consentDate": "Consent Date",
+    "consentAdvisor": "Consent Advisor",
+    "consentWithdraw": "Withdraw Consent"
   },
   "id": {
     "account": "Account ID",
@@ -139,7 +144,8 @@
   },
   "success": {
     "sentMobile": "SMS has been sent to this phone number.",
-    "sentEmail": "Email has been sent to this email address."
+    "sentEmail": "Email has been sent to this email address.",
+    "givenConsent": "Give consent successfully."
   },
   "action": {
     "addAccount": "Add new account",
@@ -160,10 +166,16 @@
     "fillInCosentChannel": ["Please fill in", "of customer to send consent document."],
     "onlyForConsentSending": "Used for sending documents this time only.",
     "paperConsent": "Use paper consent",
-    "chooseConsentChannels": "Choose channels to send consent document",
-    "chooseConsentAlternativeChannels": "Choose alternative channels to send consent document",
+    "chooseConsentMethods": "Choose methods to send consent document",
+    "chooseConsentAlternativeMethods": "Choose alternative methods to send consent document",
     "thaiName": "Name must be in Thai",
-    "englishName": "Name must be in English"
+    "englishName": "Name must be in English",
+    "confirmConsent": [
+      "Name: ",
+      "would like to confirm that I have printed the consent letter. and has delivered",
+      "had already signed the paper consent form.",
+      "Please bring the consent document to the customer and press the button to confirm."
+    ]
   },
   "common": {
     "removeAll": "Remove All",
@@ -186,7 +198,10 @@
     "selecting": "Selecting",
     "next": "Next",
     "send": "Send",
-    "resend": "Resend"
+    "resend": "Resend",
+    "print": "Print the document",
+    "submit": "Submit",
+    "confirm": "Confirm"
   },
   "navbar": {
     "localeTooltip": "Click to change language",

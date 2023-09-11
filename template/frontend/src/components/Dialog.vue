@@ -27,17 +27,19 @@
         <div class="tw-flex tw-items-center tw-justify-center tw-gap-2 tw-mt-6">
           <Button
             @click="visible = false"
-            :label="t('common.no')"
+            :label="t(noLabel)"
             icon="fa-solid fa-caret-left"
             rounded
             buttonType="leftSlash"
             class="c-btn-slate"
           />
           <Button
-            :label="t('common.yes')"
+            @click=";(visible = false), $emit('confirm')"
+            :label="t(yesLabel)"
             icon="fa-solid fa-caret-right"
             rounded
             buttonType="rightSlash"
+            :disabled="disabled"
             class="c-btn-pri"
           />
         </div>
@@ -57,9 +59,12 @@ const { t } = useI18n()
 const props = defineProps({
   visible: { type: Boolean, required: true },
   type: { type: String as PropType<Severity>, default: 'info' },
+  noLabel: { type: String, default: 'common.no' },
+  yesLabel: { type: String, default: 'common.yes' },
+  disabled: { type: Boolean, default: false },
 })
 
-const emit = defineEmits(['update:visible'])
+const emit = defineEmits(['update:visible', 'confirm'])
 
 const visible = ref(false)
 watch(

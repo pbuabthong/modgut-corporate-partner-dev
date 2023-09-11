@@ -124,8 +124,8 @@ const router = createRouter({
         },
         {
           path: 'consent',
-          name: 'consentChannels',
-          component: () => import('./views/consent-channels/ConsentChannels.vue'),
+          name: 'consentMethods',
+          component: () => import('./views/consent-methods/ConsentMethods.vue'),
         },
         {
           path: 'consent/request',
@@ -140,6 +140,11 @@ const router = createRouter({
         {
           path: 'consent/print',
           name: 'consentPrint',
+          component: () => import('./views/consent-print/ConsentPrint.vue'),
+        },
+        {
+          path: 'consent/preview',
+          name: 'consentPreview',
           component: () => import('./views/consent-print/ConsentPrint.vue'),
         },
         {
