@@ -194,7 +194,8 @@
     "send": "Send",
     "resend": "Resend",
     "print": "Print the document",
-    "submit": "Submit"
+    "submit": "Submit",
+    "confirm": "Confirm"
   },
   "navbar": {
     "localeTooltip": "Click to change language",

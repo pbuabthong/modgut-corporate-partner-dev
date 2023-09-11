@@ -71,14 +71,22 @@
       v-model:visible="confirming"
       type="warning"
       noLabel="common.cancel"
-      yesLabel="common.submit"
+      yesLabel="common.save"
+      :disabled="!confirmSent"
       @confirm="preview"
     >
       <div class="tw-text-center">
-        <div class="tw-font-medium tw-mb-6">
-          ลูกค้าเซ็นให้คำยินยอมลงใน เอกสารคำยินยอมแบบกระดาษแล้วใช่หรือไม่?
+        <div class="tw-mb-6">
+          ข้าพเจ้า <span class="tw-font-medium">// TODO: Foo Bar</span><br />
+          ขอยืนยันว่าได้ดำเนินการพิมพ์หนังสือยินยอม และได้นำส่งให้<br />
+          <div class="tw-font-medium tw-text-lg tw-my-3">// TODO: John Smith</div>
+          เซ็นยินยอมในหนังสือยินยอมแบบกระดาษเรียบร้อยแล้ว
         </div>
-        <div>กรุณานำเอกสารคำยินยอมให้แก่ลูกค้าและกดปุ่มเพื่อยืนยัน</div>
+        <div class="tw-text-slate-500">กรุณานำเอกสารคำยินยอมให้แก่ลูกค้าและกดปุ่มเพื่อยืนยัน</div>
+        <div class="tw-mt-6">
+          <Checkbox inputId="confirm-sent" v-model="confirmSent" :binary="true" class="tw-mr-2" />
+          <label for="confirm-sent" class="tw-mb-0">{{ t('common.confirm') }}</label>
+        </div>
       </div>
     </Dialog>
   </div>
@@ -87,6 +95,7 @@
 import { computed, reactive, ref } from 'vue'
 
 import Message from 'primevue/message'
+import Checkbox from 'primevue/checkbox'
 import Dialog from '@/components/Dialog.vue'
 import Button from '@/components/Button.vue'
 import InputBox from '@/components/InputBox.vue'
@@ -115,6 +124,9 @@ if (route.name === 'consentPreview') {
 } else if (route.name === 'consentPrint') {
   consentFile.value = '/consent/adult_th.pdf'
 }
+
+// Confirmation Modal
+const confirmSent = ref(false)
 
 // Print consent
 function print() {

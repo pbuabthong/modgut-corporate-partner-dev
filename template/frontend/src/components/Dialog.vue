@@ -39,6 +39,7 @@
             icon="fa-solid fa-caret-right"
             rounded
             buttonType="rightSlash"
+            :disabled="disabled"
             class="c-btn-pri"
           />
         </div>
@@ -60,6 +61,7 @@ const props = defineProps({
   type: { type: String as PropType<Severity>, default: 'info' },
   noLabel: { type: String, default: 'common.no' },
   yesLabel: { type: String, default: 'common.yes' },
+  disabled: { type: Boolean, default: false },
 })
 
 const emit = defineEmits(['update:visible', 'confirm'])
