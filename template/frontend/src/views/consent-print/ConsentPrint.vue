@@ -149,7 +149,7 @@ function preview() {
 function handleBack() {
   switch (route.name) {
     case 'consentPrint':
-      return router.push({ name: 'consent' })
+      return router.push({ name: 'consentAlternative' })
     case 'consentPreview':
       return router.push({ name: 'consentPrint' })
   }
