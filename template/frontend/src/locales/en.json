@@ -169,7 +169,13 @@
     "chooseConsentMethods": "Choose methods to send consent document",
     "chooseConsentAlternativeMethods": "Choose alternative methods to send consent document",
     "thaiName": "Name must be in Thai",
-    "englishName": "Name must be in English"
+    "englishName": "Name must be in English",
+    "confirmConsent": [
+      "Name: ",
+      "would like to confirm that I have printed the consent letter. and has delivered",
+      "had already signed the paper consent form.",
+      "Please bring the consent document to the customer and press the button to confirm."
+    ]
   },
   "common": {
     "removeAll": "Remove All",

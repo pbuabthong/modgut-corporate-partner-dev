@@ -77,12 +77,13 @@
     >
       <div class="tw-text-center">
         <div class="tw-mb-6">
-          ข้าพเจ้า <span class="tw-font-medium">// TODO: Foo Bar</span><br />
-          ขอยืนยันว่าได้ดำเนินการพิมพ์หนังสือยินยอม และได้นำส่งให้<br />
+          {{ t('instruction.confirmConsent[0]') }}
+          <span class="tw-font-medium">// TODO: Foo Bar</span><br />
+          {{ t('instruction.confirmConsent[1]') }}<br />
           <div class="tw-font-medium tw-text-lg tw-my-3">// TODO: John Smith</div>
-          เซ็นยินยอมในหนังสือยินยอมแบบกระดาษเรียบร้อยแล้ว
+          {{ t('instruction.confirmConsent[2]') }}
         </div>
-        <div class="tw-text-slate-500">กรุณานำเอกสารคำยินยอมให้แก่ลูกค้าและกดปุ่มเพื่อยืนยัน</div>
+        <div class="tw-text-slate-500">{{ t('instruction.confirmConsent[3]') }}</div>
         <div class="tw-mt-6">
           <Checkbox inputId="confirm-sent" v-model="confirmSent" :binary="true" class="tw-mr-2" />
           <label for="confirm-sent" class="tw-mb-0">{{ t('common.confirm') }}</label>
