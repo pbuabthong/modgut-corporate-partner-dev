@@ -11,7 +11,6 @@ https://docs.djangoproject.com/en/4.2/ref/settings/
 """
 
 import os
-os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'corp_backend.settings')
 
 import environ
 env = environ.Env(DEBUG=(bool, False))
