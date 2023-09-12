@@ -11,6 +11,7 @@ https://docs.djangoproject.com/en/4.2/ref/settings/
 """
 
 import os
+os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'corp_backend.settings')
 
 import environ
 env = environ.Env(DEBUG=(bool, False))
@@ -45,7 +46,8 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
-    'account'
+    'account',
+    'authentication'
 ]
 
 MIDDLEWARE = [
@@ -57,6 +59,14 @@ MIDDLEWARE = [
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
+
+AUTHENTICATION_BACKENDS = [
+    'django.contrib.auth.backends.ModelBackend',
+    'sesame.backends.ModelBackend',
+]
+
+# TODO: remove
+SESAME_MAX_AGE = 30
 
 ROOT_URLCONF = 'corp_backend.urls'
 
@@ -79,6 +89,8 @@ TEMPLATES = [
 ]
 
 WSGI_APPLICATION = 'corp_backend.wsgi.application'
+
+ASGI_APPLICATION = 'corp_backend.asgi.application'
 
 # Database
 # https://docs.djangoproject.com/en/4.2/ref/settings/#databases

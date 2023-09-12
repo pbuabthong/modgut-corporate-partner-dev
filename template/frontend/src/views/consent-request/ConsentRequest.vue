@@ -221,4 +221,7 @@ async function sendConsentRequest() {
     displayMessage.isShown = true
   }
 }
+
+// Notify on consent given
+const websocket = new WebSocket(import.meta.env.WS_URL)
 </script>
