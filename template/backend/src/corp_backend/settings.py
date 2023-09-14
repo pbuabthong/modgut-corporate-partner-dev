@@ -46,7 +46,8 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'account',
-    'authentication'
+    'authentication',
+    'consents'
 ]
 
 MIDDLEWARE = [
@@ -63,9 +64,6 @@ AUTHENTICATION_BACKENDS = [
     'django.contrib.auth.backends.ModelBackend',
     'sesame.backends.ModelBackend',
 ]
-
-# TODO: remove
-SESAME_MAX_AGE = 30
 
 ROOT_URLCONF = 'corp_backend.urls'
 
@@ -175,3 +173,15 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 SESSION_COOKIE_AGE = 60*60
 SESSION_SAVE_EVERY_REQUEST = True
+
+# Websockets
+
+# TODO: remove
+SESAME_MAX_AGE = 30
+
+CACHES = {
+    "default": {
+        "BACKEND": "django_redis.cache.RedisCache",
+        "LOCATION": "redis://127.0.0.1:6379/1",
+    },
+}

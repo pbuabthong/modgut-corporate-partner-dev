@@ -14,6 +14,8 @@ django-environ = "^0.10.0"
 psycopg2 = "^2.9.7"
 websockets = "^11.0.3"
 django-sesame = "^3.2.1"
+django-redis = "^5.3.0"
+redis = "^5.0.0"
 
 
 [build-system]
