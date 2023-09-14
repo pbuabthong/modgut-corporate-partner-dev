@@ -190,6 +190,7 @@ watch(destination, () => (state.invalid = false))
 import axios from 'axios'
 import { ValidationError } from 'joi'
 import { validateDestination } from './validators/destination'
+import { getCSRFConfig } from '@/utils/auth'
 async function sendConsentRequest() {
   try {
     // Validation
@@ -198,15 +199,16 @@ async function sendConsentRequest() {
     // Send Request
     state.sent = true
     // TODO: Add API endpoint
-    await axios.post('', {
-      destination: destination.value,
-      channel: route.query.channel,
-    })
+    const body = { destination: destination.value, channel: route.query.channel }
+    const result = await axios.post('/api/consent/request', body, getCSRFConfig())
     // Update states
     state.sentCount++
     displayMessage.severity = 'success'
     displayMessage.message = detail.value.success
     state.success = true
+    // Create pipe to receive consent response
+    const token = result.data.token
+    createWSConnection(token)
   } catch (error) {
     displayMessage.severity = 'error'
     // Handle Error by type
@@ -222,6 +224,11 @@ async function sendConsentRequest() {
   }
 }
 
-// Notify on consent given
-const websocket = new WebSocket(import.meta.env.WS_URL)
+// Create websocket connection to receive consent response
+function createWSConnection(token: string) {
+  console.log(token)
+  const websocket = new WebSocket(import.meta.env.VITE_WEBSOCKET_URL)
+  websocket.onopen = () => websocket.send(token)
+  websocket.onmessage = (event) => console.log(event.data)
+}
 </script>
