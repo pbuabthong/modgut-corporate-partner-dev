@@ -88,7 +88,7 @@ async function getExistingCustomers(limit: number) {
   try {
     const result = await axios({
       method: 'GET',
-      url: `/api/user_account/list`,
+      url: `/api/customer_account/list`,
       params: { limit: limit },
     })
     customers.value = (result.data as ICustomer[]).map((customer) => ({
