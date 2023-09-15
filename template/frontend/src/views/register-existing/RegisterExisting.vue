@@ -84,18 +84,14 @@ const customers = ref<ICustomerExistingDT[]>([])
 const selected = ref<ICustomerExistingDT | undefined>(undefined)
 
 import { getFullname } from '@/utils/profile'
-var default_limit_50_customer: ICustomer[]
 async function getExistingCustomers(limit: number) {
   try {
     const result = await axios({
       method: 'GET',
       url: `/api/user_account/list`,
-      params: {
-        limit: limit,
-      },
+      params: { limit: limit },
     })
-    default_limit_50_customer = result.data
-    customers.value = default_limit_50_customer.map((customer) => ({
+    customers.value = (result.data as ICustomer[]).map((customer) => ({
       hn: customer.hn,
       fullname: getFullname(customer),
       affiliate: customer.affiliate.name,
@@ -103,6 +99,7 @@ async function getExistingCustomers(limit: number) {
       registeredKitAmount: customer.registeredKitAmount,
     }))
   } catch (error) {
+    // TODO: Handle error
     console.log(`Error getting existing customers.`)
   }
 }
