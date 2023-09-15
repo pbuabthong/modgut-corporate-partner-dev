@@ -226,9 +226,9 @@ async function sendConsentRequest() {
 
 // Create websocket connection to receive consent response
 function createWSConnection(token: string) {
-  console.log(token)
+  console.log('ON CREATE:', token)
   const websocket = new WebSocket(import.meta.env.VITE_WEBSOCKET_URL)
   websocket.onopen = () => websocket.send(token)
-  websocket.onmessage = (event) => console.log(event.data)
+  websocket.onmessage = (event) => console.log('FROM WS:', event.data)
 }
 </script>

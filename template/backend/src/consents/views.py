@@ -32,4 +32,5 @@ def response_to_consent(request):
     connection = get_redis_connection('default')
     data = json.dumps({'id': 1, 'status': 'accepted', 'token': token})
     connection.publish('notify_consent_responsed', data)
+    connection.close()
     return Response('OK')

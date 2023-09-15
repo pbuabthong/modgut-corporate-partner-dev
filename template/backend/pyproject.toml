@@ -16,6 +16,7 @@ websockets = "^11.0.3"
 django-sesame = "^3.2.1"
 django-redis = "^5.3.0"
 redis = "^5.0.0"
+watchdog = "^3.0.0"
 
 
 [build-system]
