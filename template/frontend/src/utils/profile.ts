@@ -3,14 +3,14 @@ import { TITLE_GENDER_MAP } from '@/assets/default'
 import { NameTitle } from '@/types/data'
 
 interface SeparatedName {
-  firstname: string
-  middlename: string
-  lastname: string
+  first_name: string
+  middle_name: string
+  last_name: string
   [key: string]: any
 }
 
 export function getFullname(customer: SeparatedName) {
-  return `${customer.firstname} ${customer.middlename} ${customer.lastname}`
+  return `${customer.first_name} ${customer.middle_name} ${customer.last_name}`
 }
 
 export function getBMI(weight: number, height: number) {
