@@ -3,7 +3,7 @@
     <Dialog v-model:visible="visible" modal :draggable="false" :closable="false" class="tw-w-1/4">
       <div
         :class="{
-          'tw-bg-emerald-300': type === 'success',
+          'tw-bg-emerald-500': type === 'success',
           'tw-bg-rose-500': type === 'error',
           'tw-bg-amber-300': type === 'warning',
           'tw-bg-pri-500': type === 'info',

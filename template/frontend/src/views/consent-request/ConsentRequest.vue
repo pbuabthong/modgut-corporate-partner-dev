@@ -76,15 +76,16 @@
         class="c-btn-slate"
       />
       <Button
-        @click="router.push({ name: 'consentMethods' })"
+        @click="router.push({ name: 'registerKit' })"
         buttonType="rightSlash"
         :label="t('common.save')"
         icon="fa-solid fa-caret-right"
         rounded
-        :disabled="true"
+        :disabled="receivedNotify"
         class="c-btn-pri"
       />
     </div>
+    <ReceivedDialog :receivedNotify="receivedNotify" />
   </div>
 </template>
 <script lang="ts" setup>
@@ -95,6 +96,7 @@ import InputBox from '@/components/InputBox.vue'
 import Message from 'primevue/message'
 
 import { ConsentChannel, InputBoxType } from '@/types'
+import { IConsentNotify } from '@/types/data'
 import {
   EMAIL_PLACEHOLDER,
   MOBILE_MASK,
@@ -190,6 +192,8 @@ watch(destination, () => (state.invalid = false))
 import axios from 'axios'
 import { ValidationError } from 'joi'
 import { validateDestination } from './validators/destination'
+import { getCSRFConfig } from '@/utils/auth'
+import ReceivedDialog from './components/ReceivedDialog.vue'
 async function sendConsentRequest() {
   try {
     // Validation
@@ -197,16 +201,16 @@ async function sendConsentRequest() {
     if (validation.error) throw validation.error
     // Send Request
     state.sent = true
-    // TODO: Add API endpoint
-    await axios.post('', {
-      destination: destination.value,
-      channel: route.query.channel,
-    })
+    const body = { destination: destination.value, channel: route.query.channel }
+    const result = await axios.post('/api/consent/request', body, getCSRFConfig())
     // Update states
     state.sentCount++
     displayMessage.severity = 'success'
     displayMessage.message = detail.value.success
     state.success = true
+    // Create pipe to receive consent response
+    const token = result.data.token
+    createWSConnection(token)
   } catch (error) {
     displayMessage.severity = 'error'
     // Handle Error by type
@@ -220,5 +224,21 @@ async function sendConsentRequest() {
   } finally {
     displayMessage.isShown = true
   }
+}
+
+// Create websocket connection to receive consent response
+function createWSConnection(token: string) {
+  console.log('ON CREATE:', token)
+  const websocket = new WebSocket(import.meta.env.VITE_WEBSOCKET_URL)
+  websocket.onopen = () => websocket.send(token)
+  websocket.onmessage = handleWSMessage
+}
+
+// Handle incoming consent status from websockets
+const receivedNotify = ref(false)
+function handleWSMessage(event: MessageEvent) {
+  const data: IConsentNotify = JSON.parse(event.data)
+  // TODO: Make use of data
+  receivedNotify.value = true
 }
 </script>

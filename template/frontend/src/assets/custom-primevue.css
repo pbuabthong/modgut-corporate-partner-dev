@@ -42,3 +42,14 @@
 .p-selectbutton > .p-button > .p-button-label {
   @apply tw-font-normal
 }
+
+/* Dialog Box */
+.p-dialog {
+  @apply tw-rounded-3xl
+}
+.p-dialog .p-dialog-header {
+  @apply tw-rounded-t-3xl
+}
+.p-dialog .p-dialog-content:last-of-type {
+  @apply tw-rounded-b-3xl
+}

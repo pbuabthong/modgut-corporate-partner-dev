@@ -45,11 +45,13 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
-    'account',
     'rest_framework',
+    'authentication',
+    'account',
     'user_account',
     'user_profile',
-    'mykits'
+    'consents'
+    'mykits',
 ]
 
 MIDDLEWARE = [
@@ -60,6 +62,11 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+]
+
+AUTHENTICATION_BACKENDS = [
+    'django.contrib.auth.backends.ModelBackend',
+    'sesame.backends.ModelBackend',
 ]
 
 ROOT_URLCONF = 'corp_backend.urls'
@@ -83,6 +90,8 @@ TEMPLATES = [
 ]
 
 WSGI_APPLICATION = 'corp_backend.wsgi.application'
+
+ASGI_APPLICATION = 'corp_backend.asgi.application'
 
 # Database
 # https://docs.djangoproject.com/en/4.2/ref/settings/#databases
@@ -168,3 +177,15 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 SESSION_COOKIE_AGE = 60*60
 SESSION_SAVE_EVERY_REQUEST = True
+
+# Websockets
+
+# TODO: remove
+SESAME_MAX_AGE = env.int('WS_TOKEN_LIFE_TIME')
+
+CACHES = {
+    "default": {
+        "BACKEND": "django_redis.cache.RedisCache",
+        "LOCATION": env('REDIS_URL'),
+    },
+}
