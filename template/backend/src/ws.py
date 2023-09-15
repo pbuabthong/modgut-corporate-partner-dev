@@ -38,6 +38,7 @@ async def handler(websocket):
     # Add the websocket to the list of connected nurses
     NURSE_WSS[token] = websocket
     print(f'New connection from nurse with token {token}')
+    # Wait for the websocket to be closed
     try:
         await websocket.wait_closed()
     finally:
@@ -55,8 +56,6 @@ async def process_consent_responsed():
         if message['type'] != 'message':
             continue
         data = json.loads(message['data'])
-        print(f'Incoming Data: {data}')
-
         # Check if the token is in the list of connected nurses
         token = data['token']
         if token not in NURSE_WSS.keys():

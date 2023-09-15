@@ -15,6 +15,7 @@ def send_consent_request(request):
     """
     Handle consent request from nurse and send a link to customer.
     """
+    # TODO: Check if customer has not already consented
     # TODO: Send consent request to customer
     destination = request.data.get('destination')
     channel = request.data.get('channel')
@@ -30,7 +31,7 @@ def response_to_consent(request):
     """
     token = request.data.get('token')
     connection = get_redis_connection('default')
-    data = json.dumps({'id': 1, 'status': 'accepted', 'token': token})
+    data = json.dumps({'id': 1, 'token': token}) # TODO: Replace hardcode id
     connection.publish('notify_consent_responsed', data)
     connection.close()
     return Response('OK')

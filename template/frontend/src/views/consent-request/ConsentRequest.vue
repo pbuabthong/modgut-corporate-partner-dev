@@ -76,15 +76,16 @@
         class="c-btn-slate"
       />
       <Button
-        @click="router.push({ name: 'consentMethods' })"
+        @click="router.push({ name: 'registerKit' })"
         buttonType="rightSlash"
         :label="t('common.save')"
         icon="fa-solid fa-caret-right"
         rounded
-        :disabled="true"
+        :disabled="receivedNotify"
         class="c-btn-pri"
       />
     </div>
+    <ReceivedDialog :receivedNotify="receivedNotify" />
   </div>
 </template>
 <script lang="ts" setup>
@@ -95,6 +96,7 @@ import InputBox from '@/components/InputBox.vue'
 import Message from 'primevue/message'
 
 import { ConsentChannel, InputBoxType } from '@/types'
+import { IConsentNotify } from '@/types/data'
 import {
   EMAIL_PLACEHOLDER,
   MOBILE_MASK,
@@ -191,6 +193,7 @@ import axios from 'axios'
 import { ValidationError } from 'joi'
 import { validateDestination } from './validators/destination'
 import { getCSRFConfig } from '@/utils/auth'
+import ReceivedDialog from './components/ReceivedDialog.vue'
 async function sendConsentRequest() {
   try {
     // Validation
@@ -198,7 +201,6 @@ async function sendConsentRequest() {
     if (validation.error) throw validation.error
     // Send Request
     state.sent = true
-    // TODO: Add API endpoint
     const body = { destination: destination.value, channel: route.query.channel }
     const result = await axios.post('/api/consent/request', body, getCSRFConfig())
     // Update states
@@ -229,6 +231,14 @@ function createWSConnection(token: string) {
   console.log('ON CREATE:', token)
   const websocket = new WebSocket(import.meta.env.VITE_WEBSOCKET_URL)
   websocket.onopen = () => websocket.send(token)
-  websocket.onmessage = (event) => console.log('FROM WS:', event.data)
+  websocket.onmessage = handleWSMessage
+}
+
+// Handle incoming consent status from websockets
+const receivedNotify = ref(false)
+function handleWSMessage(event: MessageEvent) {
+  const data: IConsentNotify = JSON.parse(event.data)
+  // TODO: Make use of data
+  receivedNotify.value = true
 }
 </script>

@@ -140,3 +140,8 @@ export interface IConsentInfo {
   consent_date: string
   advisor: IAccountProfile
 }
+
+export interface IConsentNotify {
+  id: number
+  token: string
+}
