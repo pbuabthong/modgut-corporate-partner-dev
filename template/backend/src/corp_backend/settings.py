@@ -177,11 +177,11 @@ SESSION_SAVE_EVERY_REQUEST = True
 # Websockets
 
 # TODO: remove
-SESAME_MAX_AGE = 30
+SESAME_MAX_AGE = env.int('WS_TOKEN_LIFE_TIME')
 
 CACHES = {
     "default": {
         "BACKEND": "django_redis.cache.RedisCache",
-        "LOCATION": "redis://127.0.0.1:6379/1",
+        "LOCATION": env('REDIS_URL'),
     },
 }

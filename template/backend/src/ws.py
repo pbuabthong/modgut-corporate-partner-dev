@@ -21,14 +21,23 @@ REDIS_URL = env('REDIS_URL')
 
 NURSE_WSS = {}
 
+async def validate_token(websocket, token):
+    user = await asyncio.to_thread(get_user, token)
+    if user is None:
+        print(f'Invalid token {token} (REJECTED)')
+        await websocket.close(1011, 'Authentication Failed: Expired token')
+        return False
+    return True
+
 async def handler(websocket):
+    # Check if the token is valid
     token = await websocket.recv()
-    print(f'New connection from nurse with token {token}')
-    # user = await asyncio.to_thread(get_user, sesame)
-    # if user is None:
-    #     await websocket.close(1011, 'Authentication Failed')
-    #     return
+    is_valid = await validate_token(websocket, token)
+    if not is_valid:
+        return
+    # Add the websocket to the list of connected nurses
     NURSE_WSS[token] = websocket
+    print(f'New connection from nurse with token {token}')
     try:
         await websocket.wait_closed()
     finally:
@@ -53,8 +62,12 @@ async def process_consent_responsed():
         if token not in NURSE_WSS.keys():
             print(f'Nurse with token {token} is not connected (REJECTED)')
             continue
-        # Send the token to the nurse and remove it from the list
+        # Check if the token is valid
         nurse_ws = NURSE_WSS[token]
+        is_valid = await validate_token(nurse_ws, token)
+        if not is_valid:
+            continue
+        # Send the token to the nurse and remove it from the list
         await nurse_ws.send(json.dumps(data))
         await nurse_ws.close()
         print(f'Consent responsed to nurse with token {token}')
