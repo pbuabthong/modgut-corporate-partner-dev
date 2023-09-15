@@ -46,9 +46,9 @@ export interface ITestKitDT {
 
 export interface IAccount {
   id: number | null
-  firstname: string
-  middlename: string
-  lastname: string
+  first_name: string
+  middle_name: string
+  last_name: string
   email: string | undefined
   mobile: string | undefined
   affiliate: IAffiliate | null | undefined
@@ -67,9 +67,9 @@ export interface IAccountDT {
 
 export interface IAccountProfile {
   id: number
-  firstname: string
-  middlename: string
-  lastname: string
+  first_name: string
+  middle_name: string
+  last_name: string
   email: string | undefined
   mobile: string | undefined
   affiliate: string | null | undefined
@@ -79,9 +79,9 @@ export interface IAccountProfile {
 
 export interface ICustomer {
   hn: string
-  firstname: string
-  middlename: string
-  lastname: string
+  first_name: string
+  middle_name: string
+  last_name: string
   registeredKitAmount: number
   affiliate: IAffiliate
   status: string
@@ -107,9 +107,9 @@ export interface ICustomerProfile {
   nationality: string
   identification_card_number: string
   title: string
-  firstname: string
-  middlename: string
-  lastname: string
+  first_name: string
+  middle_name: string
+  last_name: string
   dob: string
   age: number
   gender: string

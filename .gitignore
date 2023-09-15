@@ -55,3 +55,9 @@ Thumbs.db
 # Environment file
 .env*
 !.env.example
+
+# Django
+*.log
+*.pot
+*.pyc
+**/__pycache__
