@@ -1,8 +1,8 @@
 from django.urls import path
 
-from consents.views import send_consent_request, response_to_consent
+from consents.views import ConsentRequest, ConsentResponse
 
 urlpatterns = [
-    path('request', send_consent_request),
-    path('response', response_to_consent),
+    path('request', ConsentRequest.as_view()),
+    path('response', ConsentResponse.as_view()),
 ]
