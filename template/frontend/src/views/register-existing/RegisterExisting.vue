@@ -67,12 +67,12 @@
 </template>
 <script lang="ts" setup>
 import { ref } from 'vue'
-import { ICustomerExistingDT } from '@/types/data'
+import { ICustomerExistingDT, ICustomer } from '@/types/data'
 
 import FilterPanel from '@/components/FilterPanel.vue'
 import DataTable from '@/components/DataTable.vue'
 import RichCell from '@/components/RichCell.vue'
-
+import axios from 'axios'
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
 
@@ -83,16 +83,31 @@ import headers from './configs/headers.json'
 const customers = ref<ICustomerExistingDT[]>([])
 const selected = ref<ICustomerExistingDT | undefined>(undefined)
 
-// TODO replace with real data
-import customersMock from '@/mocks/customers.json'
 import { getFullname } from '@/utils/profile'
-customers.value = customersMock.map((customer) => ({
-  hn: customer.hn,
-  fullname: getFullname(customer),
-  affiliate: customer.affiliate.name,
-  location: customer.affiliate.location,
-  registeredKitAmount: customer.registeredKitAmount,
-}))
+var default_limit_50_customer: ICustomer[]
+async function getExistingCustomers(limit: number) {
+  try {
+    const result = await axios({
+      method: 'GET',
+      url: `/api/user_account/list`,
+      params: {
+        limit: limit,
+      },
+    })
+    default_limit_50_customer = result.data
+    customers.value = default_limit_50_customer.map((customer) => ({
+      hn: customer.hn,
+      fullname: getFullname(customer),
+      affiliate: customer.affiliate.name,
+      location: customer.affiliate.location,
+      registeredKitAmount: customer.registeredKitAmount,
+    }))
+  } catch (error) {
+    console.log(`Error getting existing customers.`)
+  }
+}
+// Initial default with limit 50
+getExistingCustomers(50)
 
 // Check if customer is selected
 function checkSelected(hn: string) {
@@ -108,5 +123,8 @@ function toggleSelect(hn: string) {
 // Handle filters
 import { IFilters } from '@/types'
 const filters = ref({ searches: [], limit: 0 } as IFilters)
-const handleSearch = ({ searches, limit }: IFilters) => (filters.value = { searches, limit })
+const handleSearch = ({ searches, limit }: IFilters) => {
+  filters.value = { searches, limit }
+  getExistingCustomers(limit)
+}
 </script>

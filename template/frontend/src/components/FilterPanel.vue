@@ -50,12 +50,13 @@ const emit = defineEmits<{ search: [search: IFilters] }>()
 const filters = computed(() => ({
   searches: searches.value,
   limit: limit.value,
-})).value
-watch(searches, () => emit('search', filters))
+}))
+watch(searches, () => emit('search', filters.value))
+watch(limit, () => emit('search', filters.value))
 
 // Add new search text to searches
 function addSearchText() {
-  emit('search', filters)
+  emit('search', filters.value)
   if (!searchText.value) return
   if (!searches.value.includes(searchText.value)) searches.value.push(searchText.value)
   searchText.value = ''
