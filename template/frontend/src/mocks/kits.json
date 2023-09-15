@@ -3,9 +3,9 @@
     "labNumber": "123-123-1234",
     "customer": {
       "hn": "01-02-123454",
-      "firstname": "Iva",
-      "middlename": "Francis",
-      "lastname": "Lily"
+      "first_name": "Iva",
+      "middle_name": "Francis",
+      "last_name": "Lily"
     },
     "affiliate": {
       "id": 1,
@@ -23,9 +23,9 @@
     "labNumber": "223-123-1234",
     "customer": {
       "hn": "01-02-123456",
-      "firstname": "Randall",
-      "middlename": "Stephen",
-      "lastname": "Leona"
+      "first_name": "Randall",
+      "middle_name": "Stephen",
+      "last_name": "Leona"
     },
     "affiliate": {
       "id": 2,
@@ -43,9 +43,9 @@
     "labNumber": "999-999-9999",
     "customer": {
       "hn": "01-02-999999",
-      "firstname": "Eleanor",
-      "middlename": "Glenn",
-      "lastname": "Franklin"
+      "first_name": "Eleanor",
+      "middle_name": "Glenn",
+      "last_name": "Franklin"
     },
     "affiliate": {
       "id": 3,

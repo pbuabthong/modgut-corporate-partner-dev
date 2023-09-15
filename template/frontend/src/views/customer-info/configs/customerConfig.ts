@@ -37,22 +37,22 @@ export const config = {
     required: true,
     span: 'tw-col-span-2',
   },
-  firstname: {
-    dataKey: 'firstname',
-    label: 'title.firstname',
+  first_name: {
+    dataKey: 'first_name',
+    label: 'title.first_name',
     type: 'text',
     required: true,
     span: 'tw-col-span-3',
   },
-  middlename: {
-    dataKey: 'middlename',
-    label: 'title.middlename',
+  middle_name: {
+    dataKey: 'middle_name',
+    label: 'title.middle_name',
     type: 'text',
     span: 'tw-col-span-3',
   },
-  lastname: {
-    dataKey: 'lastname',
-    label: 'title.lastname',
+  last_name: {
+    dataKey: 'last_name',
+    label: 'title.last_name',
     type: 'text',
     required: true,
     span: 'tw-col-span-4',

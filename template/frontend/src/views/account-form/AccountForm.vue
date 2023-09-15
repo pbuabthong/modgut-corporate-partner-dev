@@ -121,7 +121,7 @@ const additional = computed(() => newAccounts.value.length)
 const partner = ref<string>('Foo Bar') // TODO: Getting main affiliate
 // Get fullname of the account
 function getFullname(account: IAccount) {
-  return `${account.firstname} ${account.middlename} ${account.lastname}`
+  return `${account.first_name} ${account.middle_name} ${account.last_name}`
 }
 // Remove new account from the table (unsave)
 function removeNewAccount(id: number) {
@@ -132,7 +132,7 @@ function removeNewAccount(id: number) {
 // Data of the form
 const data = reactive<IAccount>({ ...ACCOUNT_FORM_INITIATE_STATE })
 // TODO: Computed dataBeforeChange to format names to fullname
-const EXCEPT_FIELDS = ['id', 'middlename', 'email', 'mobile']
+const EXCEPT_FIELDS = ['id', 'middle_name', 'email', 'mobile']
 const isIncompleteForm = computed(() =>
   Object.entries(data).some(([key, val]) => {
     if (EXCEPT_FIELDS.includes(key)) return false

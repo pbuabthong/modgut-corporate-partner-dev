@@ -1,9 +1,9 @@
 [
   {
     "id": 1,
-    "firstname": "Minnie",
-    "middlename": "Francis",
-    "lastname": "Norman",
+    "first_name": "Minnie",
+    "middle_name": "Francis",
+    "last_name": "Norman",
     "email": "zizuh@al.tk",
     "mobile": "",
     "affiliate": {
