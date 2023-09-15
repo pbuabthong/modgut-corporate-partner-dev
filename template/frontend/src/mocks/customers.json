@@ -1,9 +1,9 @@
 [
   {
     "hn": "01-02-123456",
-    "firstname": "Olga",
-    "middlename": "Carrie",
-    "lastname": "Mable",
+    "first_name": "Olga",
+    "middle_name": "Carrie",
+    "last_name": "Mable",
     "registeredKitAmount": 1,
     "affiliate": {
       "id": 1,
@@ -17,9 +17,9 @@
   },
   {
     "hn": "01-02-999999",
-    "firstname": "Nathaniel",
-    "middlename": "Thomas",
-    "lastname": "Alexander",
+    "first_name": "Nathaniel",
+    "middle_name": "Thomas",
+    "last_name": "Alexander",
     "registeredKitAmount": 0,
     "affiliate": {
       "id": 1,

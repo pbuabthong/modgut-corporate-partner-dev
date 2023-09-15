@@ -93,7 +93,7 @@ const formData = reactive<ICustomerProfile>(CUSTOMER_PROFILE_FORM_INITIATE_STATE
 // Form Config
 import { config } from '../configs/customerConfig'
 const form = ref(config)
-const NAME_KEYS = ['firstname', 'lastname', 'middlename']
+const NAME_KEYS = ['first_name', 'last_name', 'middle_name']
 
 // Auto calculation ------------------------------------------
 import { getAge, getBMI, getGender } from '@/utils/profile'

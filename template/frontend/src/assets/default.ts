@@ -62,9 +62,9 @@ export const CUSTOMER_PROFILE_FORM_INITIATE_STATE: ICustomerProfile = {
   nationality: 'Thai',
   identification_card_number: '',
   title: '',
-  firstname: '',
-  middlename: '',
-  lastname: '',
+  first_name: '',
+  middle_name: '',
+  last_name: '',
   dob: '',
   age: 0,
   gender: '',
@@ -128,9 +128,9 @@ export const INTER_CALL_CODE_OPTIONS: IDropdownOption[] = INTER_CALL_CODE_LIST.m
 
 export const ACCOUNT_FORM_INITIATE_STATE: IAccount = {
   id: null,
-  firstname: '',
-  middlename: '',
-  lastname: '',
+  first_name: '',
+  middle_name: '',
+  last_name: '',
   email: '',
   mobile: '',
   affiliate: null,
@@ -139,9 +139,9 @@ export const ACCOUNT_FORM_INITIATE_STATE: IAccount = {
 
 export const ACCOUNT_PROFILE_INITIATE_STATE: IAccountProfile = {
   id: 0,
-  firstname: '',
-  middlename: '',
-  lastname: '',
+  first_name: '',
+  middle_name: '',
+  last_name: '',
   email: '',
   mobile: '',
   affiliate: null,

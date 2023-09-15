@@ -1,19 +1,19 @@
 import { IAccountProfileForm } from '@/types/form'
 
 export const config = {
-  firstname: {
-    dataKey: 'firstname',
-    label: 'title.firstname',
+  first_name: {
+    dataKey: 'first_name',
+    label: 'title.first_name',
     span: 'tw-col-span-4',
   },
-  middlename: {
-    dataKey: 'middlename',
-    label: 'title.middlename',
+  middle_name: {
+    dataKey: 'middle_name',
+    label: 'title.middle_name',
     span: 'tw-col-span-4',
   },
-  lastname: {
-    dataKey: 'lastname',
-    label: 'title.lastname',
+  last_name: {
+    dataKey: 'last_name',
+    label: 'title.last_name',
     span: 'tw-col-span-4',
   },
   affiliate: {

@@ -66,9 +66,9 @@ const data = reactive<IAccountProfile>(ACCOUNT_PROFILE_INITIATE_STATE)
 import mockAccounts from '@/mocks/accounts.json'
 const result = mockAccounts[0] as IAccount
 Object.assign(data, {
-  firstname: result.firstname,
-  middlename: result.middlename,
-  lastname: result.lastname,
+  first_name: result.first_name,
+  middle_name: result.middle_name,
+  last_name: result.last_name,
   email: result.email,
   mobile: result.mobile,
   affiliate: result.affiliate?.name,

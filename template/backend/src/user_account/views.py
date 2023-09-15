@@ -31,4 +31,7 @@ class UserList(APIView):
             return JsonResponse(customers, safe=False)
         except Exception as e:
             logging.error(e)
-            return JsonResponse({'error': 'ไม่สามารถดึงรายชื่อผู้เข้าร่วมการวิจัยได้ กรุณาลองใหม่ในภายหลัง'}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+            return JsonResponse({
+                'error': 'Error occured while getting list of customers',
+                'error_i18n': 'error.getCustomerList'
+            }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
