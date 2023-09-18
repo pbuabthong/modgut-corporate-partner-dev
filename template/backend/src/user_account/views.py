@@ -8,9 +8,9 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.views import APIView
 
 from app_utils.query_request import get_query_limit, filter_by_parts
-from user_account.models import customer
 
-from user_account.serializers import UserAccountSerializer
+from user_account.models import customer
+from user_account.serializers import UserAccountSerializer, ExistingUserSerializer
 
 import logging
 
@@ -35,3 +35,21 @@ class UserList(APIView):
                 'error': 'Error occured while getting list of customers',
                 'error_i18n': 'error.getCustomerList'
             }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+        
+class ExistingUser(APIView):
+
+    def post(self, request):
+        identification_card_number = request.data.get('identification_card_number')
+        first_name = request.data.get('first_name')
+        last_name = request.data.get('last_name')
+        # Get all customers that is not minor and have some identifier field
+        related_customers = customer.objects.filter((
+            # Matched by first_name and last_name
+            ((~Q(first_name='') & ~Q(first_name=None) & Q(first_name=first_name)) & 
+             (~Q(last_name='') & ~Q(last_name=None) & Q(last_name=last_name))) |
+            # Matched by identification_card_number
+            (~Q(custom_user__identification_card_number='') & Q(custom_user__identification_card_number=identification_card_number))
+        ) & Q(parent_id=None)).distinct()
+        related_customers = ExistingUserSerializer(related_customers, many=True)
+        return JsonResponse(related_customers.data, safe=False)
+    
