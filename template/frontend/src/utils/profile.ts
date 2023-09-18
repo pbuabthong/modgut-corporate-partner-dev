@@ -13,7 +13,7 @@ export function getFullname(customer: SeparatedName) {
   const fn = customer.first_name
   const mn = customer.middle_name
   const ln = customer.last_name
-  if (mn === '') return `${fn} ${ln}`
+  if ([null, undefined, ''].includes(mn)) return `${fn} ${ln}`
   return `${fn} ${mn} ${ln}`
 }
 
