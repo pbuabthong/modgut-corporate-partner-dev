@@ -74,7 +74,9 @@
     "consentMethod": "Consent Method",
     "consentDate": "Consent Date",
     "consentAdvisor": "Consent Advisor",
-    "consentWithdraw": "Withdraw Consent"
+    "consentWithdraw": "Withdraw Consent",
+    "checkExistingCustomer": "Check Existing Data of Customer",
+    "checkedExistingCustomer": "Successfully Checked"
   },
   "id": {
     "account": "Account ID",

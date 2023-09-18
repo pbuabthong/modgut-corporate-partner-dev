@@ -74,7 +74,9 @@
     "consentMethod": "ช่องทางในการส่งเอกสาร",
     "consentDate": "วันที่ให้คำยินยอม",
     "consentAdvisor": "ผู้ดูแลการให้คำยินยอม",
-    "consentWithdraw": "ถอนคำยินยอม"
+    "consentWithdraw": "ถอนคำยินยอม",
+    "checkExistingCustomer": "ตรวจสอบข้อมูลเดิมของลูกค้า",
+    "checkedExistingCustomer": "ตรวจสอบเรียบร้อยแล้ว"
   },
   "id": {
     "account": "รหัสผู้ใช้",

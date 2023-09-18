@@ -70,6 +70,7 @@
         <div>2 — {{ t('instruction.findExistingName') }}</div>
       </div>
     </Container>
+    <CustomerExisting :formData="formData" />
   </div>
 </template>
 <script lang="ts" setup>
@@ -77,6 +78,7 @@ import { PropType, reactive, ref, watch } from 'vue'
 
 import RadioButton from 'primevue/radiobutton'
 import Container from '@/components/Container.vue'
+import CustomerExisting from './CustomerExisting.vue'
 
 import { ICustomerProfile, NameTitle } from '@/types/data'
 import { ValidationError } from 'joi'
@@ -133,18 +135,8 @@ watch(
 )
 // -----------------------------------------------------------
 
-// Reset validation on change
-watch(
-  () => formData.nationality,
-  () => {
-    NAME_KEYS.forEach((key) => {
-      validationState[key].state = false
-      validationState[key].message = ''
-    })
-  }
-)
+// Validation ------------------------------------------
 
-// Validation
 import { IFormValidationState } from '@/types/form'
 import { getInvalidKeys, setFormValidationStates } from '@/utils/form'
 const dataKeys = Object.keys(CUSTOMER_PROFILE_FORM_INITIATE_STATE)
@@ -161,6 +153,19 @@ watch(
     })
   }
 )
+
+// Reset validation on change
+watch(
+  () => formData.nationality,
+  () => {
+    NAME_KEYS.forEach((key) => {
+      validationState[key].state = false
+      validationState[key].message = ''
+    })
+  }
+)
+
+// -----------------------------------------------------------
 
 // Get help text
 function getHelpText(key: keyof ICustomerProfile) {
