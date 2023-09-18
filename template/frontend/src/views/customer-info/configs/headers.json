@@ -1,22 +1,36 @@
 {
-  "received_date": {
-    "titleKey": "date.received",
-    "sortable": false,
-    "scale": 1.5
+  "registeredKits": {
+    "received_date": {
+      "titleKey": "date.received",
+      "sortable": false,
+      "scale": 1.5
+    },
+    "labNumber": {
+      "titleKey": "title.labNumber",
+      "sortable": false,
+      "scale": 2
+    },
+    "status": {
+      "titleKey": "title.status",
+      "sortable": false,
+      "scale": 2
+    },
+    "test_kit_code": {
+      "titleKey": "id.kit",
+      "sortable": false,
+      "scale": 2
+    }
   },
-  "labNumber": {
-    "titleKey": "title.labNumber",
-    "sortable": false,
-    "scale": 2
-  },
-  "status": {
-    "titleKey": "title.status",
-    "sortable": false,
-    "scale": 2
-  },
-  "test_kit_code": {
-    "titleKey": "id.kit",
-    "sortable": false,
-    "scale": 2
+  "existingCustomers": {
+    "identification_card_number": {
+      "titleKey": "title.citizenId",
+      "sortable": true,
+      "scale": 1
+    },
+    "fullname": {
+      "titleKey": "title.fullname",
+      "sortable": true,
+      "scale": 1
+    }
   }
 }

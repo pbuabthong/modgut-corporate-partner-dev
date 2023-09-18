@@ -75,8 +75,10 @@
     "consentDate": "วันที่ให้คำยินยอม",
     "consentAdvisor": "ผู้ดูแลการให้คำยินยอม",
     "consentWithdraw": "ถอนคำยินยอม",
-    "checkExistingCustomer": "ตรวจสอบข้อมูลเดิมของลูกค้า",
-    "checkedExistingCustomer": "ตรวจสอบเรียบร้อยแล้ว"
+    "existingCustomerCheck": "ตรวจสอบข้อมูลเดิมของลูกค้า",
+    "existingCustomerChecked": "ตรวจสอบเรียบร้อยแล้ว",
+    "existingCustomerFound": "พบข้อมูลลูกค้าเดิม",
+    "existingCustomerNotUse": "ไม่ใช้ข้อมูลเดิม"
   },
   "id": {
     "account": "รหัสผู้ใช้",
@@ -181,7 +183,8 @@
       "กรุณานำเอกสารคำยินยอมให้แก่ลูกค้าและกดปุ่มเพื่อยืนยัน"
     ],
     "findExistingIDCard": "ใช้สำหรับค้นหาลูกค้าเดิมจากเลขประจำตัวประชาชน",
-    "findExistingName": "ใช้สำหรับค้นหาลูกค้าเดิมจากชื่อจริงและนามสกุล"
+    "findExistingName": "ใช้สำหรับค้นหาลูกค้าเดิมจากชื่อจริงและนามสกุล",
+    "chooseExistingCustomer": "มีบัญชีผู้ใช้ที่สอดคล้องกับข้อมูลข้างต้นแล้ว กรุณาเลือกบัญชีที่ต้องการนำเข้าข้อมูล"
   },
   "common": {
     "removeAll": "นำออกทั้งหมด",

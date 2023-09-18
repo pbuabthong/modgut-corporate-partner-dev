@@ -23,7 +23,7 @@ import FilterPanel from '@/components/FilterPanel.vue'
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
 
-import headers from '../configs/headers.json'
+import { registeredKits as headers } from '../configs/headers.json'
 import Container from '@/components/Container.vue'
 const kits = ref([])
 

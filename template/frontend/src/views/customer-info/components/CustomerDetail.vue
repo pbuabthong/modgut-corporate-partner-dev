@@ -15,7 +15,7 @@
                   inputId="nation-thai"
                   name="nation"
                   value="Thai"
-                  :disabled="!editable || field.disabled"
+                  :disabled="getDisabledConstraints(field.disabled)"
                 />
                 <label for="nation-thai" class="tw-mb-0 tw-ml-2">{{ t('common.thai') }}</label>
               </div>
@@ -25,7 +25,7 @@
                   inputId="nation-other"
                   name="nation"
                   value=""
-                  :disabled="!editable || field.disabled"
+                  :disabled="getDisabledConstraints(field.disabled)"
                 />
                 <label for="nation-other" class="tw-mb-0 tw-ml-2">{{ t('common.other') }}</label>
               </div>
@@ -54,7 +54,7 @@
             :lqPresent="field.lqPresent"
             :mask="field.mask"
             :required="field.required"
-            :disabled="!editable || field.disabled"
+            :disabled="getDisabledConstraints(field.disabled)"
             :helpText="getHelpText(field.dataKey)"
             :badge="field.badge"
             :badgeTooltip="field.badgeTooltip"
@@ -70,7 +70,7 @@
         <div>2 — {{ t('instruction.findExistingName') }}</div>
       </div>
     </Container>
-    <CustomerExisting :formData="formData" />
+    <CustomerExisting :formData="formData" @selectExisting="handleSelectedExisting" />
   </div>
 </template>
 <script lang="ts" setup>
@@ -103,6 +103,11 @@ const formData = reactive<ICustomerProfile>(CUSTOMER_PROFILE_FORM_INITIATE_STATE
 import { config } from '../configs/customerConfig'
 const form = ref(config)
 const NAME_KEYS = ['first_name', 'last_name', 'middle_name']
+
+// Get constraints to disable fields
+function getDisabledConstraints(disabled: boolean | undefined) {
+  return disabled || !props.editable || isExisting.value
+}
 
 // Auto calculation ------------------------------------------
 import { getAge, getBMI, getGender } from '@/utils/profile'
@@ -164,6 +169,23 @@ watch(
     })
   }
 )
+
+// -----------------------------------------------------------
+
+// Existing Customer ------------------------------------------
+
+import axios from 'axios'
+
+const isExisting = ref(false)
+
+// Handle existing customer selection
+async function handleSelectedExisting(id: number) {
+  isExisting.value = true
+  const param = { params: { id } }
+  const result = await axios.get('/api/customer_account/info', param)
+  const data = { hn: result.data.hn, ...result.data.custom_user } as ICustomerProfile
+  Object.assign(formData, data)
+}
 
 // -----------------------------------------------------------
 

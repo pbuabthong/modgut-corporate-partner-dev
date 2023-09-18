@@ -75,8 +75,10 @@
     "consentDate": "Consent Date",
     "consentAdvisor": "Consent Advisor",
     "consentWithdraw": "Withdraw Consent",
-    "checkExistingCustomer": "Check Existing Data of Customer",
-    "checkedExistingCustomer": "Successfully Checked"
+    "existingCustomerCheck": "Check Existing Data of Customer",
+    "existingCustomerChecked": "Successfully Checked",
+    "existingCustomerFound": "Found Existing Customer",
+    "existingCustomerNotUse": "Not Use Existing Data"
   },
   "id": {
     "account": "Account ID",
@@ -181,7 +183,8 @@
       "Please bring the consent document to the customer and press the button to confirm."
     ],
     "findExistingIDCard": "Used for searching an existing customer from ID card number",
-    "findExistingName": "Used for searching an existing customer from firstname and lastname"
+    "findExistingName": "Used for searching an existing customer from firstname and lastname",
+    "chooseExistingCustomer": "Already have an account that matches information. Please select the account you want to import data."
   },
   "common": {
     "removeAll": "Remove All",

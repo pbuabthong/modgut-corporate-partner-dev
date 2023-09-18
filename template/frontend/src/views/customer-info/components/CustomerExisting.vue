@@ -19,24 +19,81 @@
         <span v-else>
           <i class="fa-solid fa-user-check tw-mr-1"></i>
         </span>
-        {{ isChecked ? t('title.checkedExistingCustomer') : t('title.checkExistingCustomer') }}
+        {{ isChecked ? t('title.existingCustomerChecked') : t('title.existingCustomerCheck') }}
       </button>
     </div>
-    <template v-if="isExisting"></template>
+    <Dialog
+      :visible="isExisting && !chosen"
+      :header="t('title.existingCustomerFound')"
+      class="tw-min-w-[48rem]"
+    >
+      <div class="tw-text-center tw-mb-6">{{ t('instruction.chooseExistingCustomer') }}</div>
+      <DataTable
+        :data="existings"
+        :headers="headers"
+        v-model:selected="selected"
+        dataKey="id"
+        :paginator="false"
+        noorder
+        selectable
+      >
+        <template #action="slotProps">
+          <div class="tw-text-right">
+            <button
+              @click="toggleSelect(slotProps.datatable.data.id)"
+              :class="{
+                'c-btn-sec-light': !checkSelected(slotProps.datatable.data.id),
+                'c-btn-slate': checkSelected(slotProps.datatable.data.id),
+              }"
+              class="tw-px-4 tw-py-2 tw-rounded-lg tw-text-xs"
+            >
+              {{
+                checkSelected(slotProps.datatable.data.id) ? t('common.cancel') : t('common.select')
+              }}
+            </button>
+          </div>
+        </template>
+      </DataTable>
+      <div class="tw-flex tw-items-center tw-justify-between tw-gap-3 tw-mt-6">
+        <Button
+          @click="chosen = false"
+          :label="t('title.existingCustomerNotUse')"
+          icon="fa-solid fa-chevron-left"
+          buttonType="leftSlash"
+          :disabled="selected"
+          rounded
+          class="c-btn-slate"
+        />
+        <Button
+          @click="handleSelectExisting"
+          :label="t('common.submit')"
+          icon="fa-solid fa-user-check"
+          buttonType="rightSlash"
+          :disabled="!selected"
+          rounded
+          class="c-btn-pri"
+        />
+      </div>
+    </Dialog>
   </div>
 </template>
 <script lang="ts" setup>
 import { PropType, ref, watch } from 'vue'
 import axios from 'axios'
 
+import Dialog from 'primevue/dialog'
+import DataTable from '@/components/DataTable.vue'
+import Button from '@/components/Button.vue'
+
 import { ICustomerProfile } from '@/types/data'
 import { getCSRFConfig } from '@/utils/auth'
 
-interface IExistingCustomer {
+import { existingCustomers as headers } from '../configs/headers.json'
+
+interface IExistingCustomerDT {
   id: number
   identification_card_number: string
-  first_name: string
-  last_name: string
+  fullname: string
 }
 
 const props = defineProps({
@@ -45,14 +102,18 @@ const props = defineProps({
     required: true,
   },
 })
+const emit = defineEmits(['selectExisting'])
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
 
-const existings = ref<IExistingCustomer[]>([])
+const selected = ref()
 const isExisting = ref(false)
 const requireChecking = ref(false)
 const isChecked = ref(false)
+const chosen = ref(false)
+
+const existings = ref<IExistingCustomerDT[]>([])
 
 watch(
   () => [
@@ -61,6 +122,7 @@ watch(
     props.formData.last_name,
   ],
   () => {
+    if (chosen.value) return
     requireChecking.value = true
     isChecked.value = false
   }
@@ -74,7 +136,7 @@ async function checkExistingCustomer() {
     last_name: props.formData.last_name,
   }
   try {
-    const result = await axios.post('/api/customer/check', body, getCSRFConfig())
+    const result = await axios.post('/api/customer_account/existing', body, getCSRFConfig())
     existings.value = result.data
     if (!existings.value.length) return
     isExisting.value = true
@@ -82,7 +144,25 @@ async function checkExistingCustomer() {
     console.error(error)
   } finally {
     isChecked.value = true
-    setTimeout(() => (requireChecking.value = false), 3000)
+    setTimeout(() => (requireChecking.value = false), 1500)
   }
+}
+
+// Check if customer is selected
+function checkSelected(id: number) {
+  return selected.value?.id === id
+}
+
+// Toggle select/unselect customer
+function toggleSelect(id: number) {
+  if (checkSelected(id)) return (selected.value = undefined)
+  selected.value = existings.value.find((existing) => existing.id === id)
+}
+
+// Handle submit selected customer
+function handleSelectExisting() {
+  if (!selected.value) return
+  emit('selectExisting', selected.value.id)
+  chosen.value = true
 }
 </script>

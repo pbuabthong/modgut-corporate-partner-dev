@@ -4,6 +4,8 @@ from user_account.models import customer
 from user_profile.models import custom_user
 from mykits.models import lab_test
 
+from user_profile.serializers import CustomUserSerializer
+
 from app_utils.censor import censor_string
 
 class UserAccountSerializer(serializers.ModelSerializer):
@@ -28,7 +30,20 @@ class UserAccountSerializer(serializers.ModelSerializer):
             lab_test_obj = lab_test.objects.filter(custom_user=custom_user_obj[0])
             return len(lab_test_obj)
         return 0
-            
+
+class UserInfoSerializer(UserAccountSerializer):
+    custom_user = serializers.SerializerMethodField()
+    class Meta:
+        model = customer
+        fields = ['hn', 'custom_user']
+
+    def get_custom_user(self, obj):
+        custom_user_obj = custom_user.objects.filter(user_id = obj.id)
+        if not len(custom_user_obj):
+            return None
+        custom_user_obj = custom_user_obj[0]
+        return CustomUserSerializer(custom_user_obj).data
+
 class ExistingUserSerializer(serializers.ModelSerializer):
     fullname = serializers.SerializerMethodField()
     identification_card_number = serializers.SerializerMethodField()
