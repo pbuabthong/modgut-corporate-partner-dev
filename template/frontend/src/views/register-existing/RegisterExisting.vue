@@ -96,7 +96,7 @@ async function getExistingCustomers(limit: number) {
       fullname: getFullname(customer),
       affiliate: customer.affiliate.name,
       location: customer.affiliate.location,
-      registeredKitAmount: customer.registeredKitAmount,
+      registered_kit_amount: customer.registered_kit_amount,
     }))
   } catch (error) {
     // TODO: Handle error

@@ -11,10 +11,10 @@ from app_utils.censor import censor_string
 class UserAccountSerializer(serializers.ModelSerializer):
     affiliate = serializers.SerializerMethodField()
     hn = serializers.SerializerMethodField()
-    registeredKitAmount = serializers.SerializerMethodField()
+    registered_kit_amount = serializers.SerializerMethodField()
     class Meta:
         model = customer
-        fields = ['id', 'first_name', 'middle_name', 'last_name', 'affiliate', 'hn', 'registeredKitAmount']
+        fields = ['id', 'first_name', 'middle_name', 'last_name', 'affiliate', 'hn', 'registered_kit_amount']
     
     # TODO: when DB design confirmation
     def get_affiliate(self, obj):
@@ -24,7 +24,7 @@ class UserAccountSerializer(serializers.ModelSerializer):
     def get_hn(self, obj):
         return '01-02-%06d'%obj.id
     
-    def get_registeredKitAmount(self, obj):
+    def get_registered_kit_amount(self, obj):
         custom_user_obj = custom_user.objects.filter(user_id = obj.id)
         if len(custom_user_obj):
             lab_test_obj = lab_test.objects.filter(custom_user=custom_user_obj[0])
