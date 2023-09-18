@@ -56,11 +56,18 @@
             :required="field.required"
             :disabled="!editable || field.disabled"
             :helpText="getHelpText(field.dataKey)"
+            :badge="field.badge"
+            :badgeTooltip="field.badgeTooltip"
             v-model:invalid="validationState[field.dataKey].state"
             v-model:errorMessage="validationState[field.dataKey].message"
             :class="field.span"
           />
         </template>
+      </div>
+      <div class="tw-text-slate-500 tw-mt-6">
+        <div class="tw-underline">{{ t('common.annotation') }}</div>
+        <div>1 — {{ t('instruction.findExistingIDCard') }}</div>
+        <div>2 — {{ t('instruction.findExistingName') }}</div>
       </div>
     </Container>
   </div>
@@ -130,7 +137,7 @@ watch(
 watch(
   () => formData.nationality,
   () => {
-    NAME_KEYS.forEach(key => {
+    NAME_KEYS.forEach((key) => {
       validationState[key].state = false
       validationState[key].message = ''
     })

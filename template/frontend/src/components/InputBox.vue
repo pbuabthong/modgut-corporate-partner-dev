@@ -86,6 +86,7 @@
       <label :for="id">
         {{ label }}
         <span v-if="required" class="tw-text-rose-500">*</span>
+        <Badge v-if="badge" v-tooltip="t(badgeTooltip)" :value="badge" class="tw-ml-1 tw-font-light"></Badge>
       </label>
       <InputNumber
         v-if="type === 'number'"
@@ -144,6 +145,7 @@ import InputNumber from 'primevue/inputnumber'
 import InputMask from 'primevue/inputmask'
 import Calendar from 'primevue/calendar'
 import Dropdown from 'primevue/dropdown'
+import Badge from 'primevue/badge'
 import Tags from './Tags.vue'
 
 import { IDropdownOption, InputBoxType } from '@/types'
@@ -167,6 +169,8 @@ const props = defineProps({
   isI18n: { type: Boolean, default: false },
   invalid: { type: Boolean, default: false },
   errorMessage: { type: String, default: '' },
+  badge: { type: String, default: undefined },
+  badgeTooltip: { type: String, default: '' },
   // Dropdown options
   showFilter: { type: Boolean, default: false },
   options: {
