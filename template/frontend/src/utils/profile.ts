@@ -10,7 +10,11 @@ interface SeparatedName {
 }
 
 export function getFullname(customer: SeparatedName) {
-  return `${customer.first_name} ${customer.middle_name} ${customer.last_name}`
+  const fn = customer.first_name
+  const mn = customer.middle_name
+  const ln = customer.last_name
+  if ([null, undefined, ''].includes(mn)) return `${fn} ${ln}`
+  return `${fn} ${mn} ${ln}`
 }
 
 export function getBMI(weight: number, height: number) {
