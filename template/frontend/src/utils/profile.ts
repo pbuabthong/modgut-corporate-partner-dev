@@ -63,6 +63,7 @@ export function formatHealthData(health: string[]) {
 }
 
 // Extract other health data from string to string[]
-export function extractOtherHealthData(health: string) {
+export function extractOtherHealthData(health: string | undefined) {
+  if (!health) return []
   return health.split(',').filter((item) => item !== '')
 }

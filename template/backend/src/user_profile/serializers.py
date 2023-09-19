@@ -22,4 +22,11 @@ class CustomUserSerializer(serializers.ModelSerializer):
             'inter_call_code',
             'mobile',
             'nationality',
+            # Health Information
+            'have_underlying_disease',
+            'have_abnormality',
+            'underlying_diseases',
+            'other_underlying_diseases',
+            'abnormalities',
+            'other_abnormalities',
         ]

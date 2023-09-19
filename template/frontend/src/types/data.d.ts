@@ -123,8 +123,8 @@ export interface ICustomerProfile {
   have_abnormality: boolean
   underlying_diseases: { [key: string]: boolean }
   abnormalities: { [key: string]: boolean }
-  other_underlying_diseases: string
-  other_abnormalities: string
+  other_underlying_diseases: string | undefined
+  other_abnormalities: string | undefined
   have_other_underlying_diseases?: boolean
   have_other_abnomalities?: boolean
 }
