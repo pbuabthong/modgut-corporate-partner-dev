@@ -151,3 +151,17 @@ body {
 .c-btn-amber {
   @apply c-btn tw-text-white tw-bg-amber-500 enabled:hover:tw-bg-amber-600;
 }
+
+.c-btn-amber-light {
+  @apply c-btn tw-text-amber-900 tw-bg-amber-200 enabled:hover:tw-bg-amber-300;
+}
+
+/* Emerald */
+
+.c-btn-emerald {
+  @apply c-btn tw-text-white tw-bg-emerald-500 enabled:hover:tw-bg-emerald-600;
+}
+
+.c-btn-emerald-light {
+  @apply c-btn tw-text-emerald-900 tw-bg-emerald-200 enabled:hover:tw-bg-emerald-300;
+}

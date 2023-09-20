@@ -74,7 +74,11 @@
     "consentMethod": "Consent Method",
     "consentDate": "Consent Date",
     "consentAdvisor": "Consent Advisor",
-    "consentWithdraw": "Withdraw Consent"
+    "consentWithdraw": "Withdraw Consent",
+    "existingCustomerCheck": "Check Existing Data of Customer",
+    "existingCustomerChecked": "Successfully Checked",
+    "existingCustomerFound": "Found Existing Customer",
+    "existingCustomerNotUse": "Not Use Existing Data"
   },
   "id": {
     "account": "Account ID",
@@ -177,7 +181,10 @@
       "would like to confirm that I have printed the consent letter. and has delivered",
       "had already signed the paper consent form.",
       "Please bring the consent document to the customer and press the button to confirm."
-    ]
+    ],
+    "findExistingIDCard": "Used for searching an existing customer from ID card number",
+    "findExistingName": "Used for searching an existing customer from firstname and lastname",
+    "chooseExistingCustomer": "Already have an account that matches information. Please select the account you want to import data."
   },
   "common": {
     "removeAll": "Remove All",
@@ -203,7 +210,8 @@
     "resend": "Resend",
     "print": "Print the document",
     "submit": "Submit",
-    "confirm": "Confirm"
+    "confirm": "Confirm",
+    "annotation": "Annotation"
   },
   "navbar": {
     "localeTooltip": "Click to change language",

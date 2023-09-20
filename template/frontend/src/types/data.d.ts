@@ -82,7 +82,7 @@ export interface ICustomer {
   first_name: string
   middle_name: string
   last_name: string
-  registeredKitAmount: number
+  registered_kit_amount: number
   affiliate: IAffiliate
   status: string
 }
@@ -90,7 +90,7 @@ export interface ICustomer {
 export interface ICustomerDT {
   hn: string
   fullname: string
-  registeredKitAmount: number
+  registered_kit_amount: number
   status: string
 }
 
@@ -99,7 +99,7 @@ export interface ICustomerExistingDT {
   fullname: string
   affiliate: string
   location: string
-  registeredKitAmount: number
+  registered_kit_amount: number
 }
 
 export interface ICustomerProfile {
@@ -123,8 +123,8 @@ export interface ICustomerProfile {
   have_abnormality: boolean
   underlying_diseases: { [key: string]: boolean }
   abnormalities: { [key: string]: boolean }
-  other_underlying_diseases: string
-  other_abnormalities: string
+  other_underlying_diseases: string | undefined
+  other_abnormalities: string | undefined
   have_other_underlying_diseases?: boolean
   have_other_abnomalities?: boolean
 }

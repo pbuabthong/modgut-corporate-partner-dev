@@ -15,7 +15,7 @@
                   inputId="nation-thai"
                   name="nation"
                   value="Thai"
-                  :disabled="!editable || field.disabled"
+                  :disabled="getDisabledConstraints(field.disabled)"
                 />
                 <label for="nation-thai" class="tw-mb-0 tw-ml-2">{{ t('common.thai') }}</label>
               </div>
@@ -25,7 +25,7 @@
                   inputId="nation-other"
                   name="nation"
                   value=""
-                  :disabled="!editable || field.disabled"
+                  :disabled="getDisabledConstraints(field.disabled)"
                 />
                 <label for="nation-other" class="tw-mb-0 tw-ml-2">{{ t('common.other') }}</label>
               </div>
@@ -54,15 +54,23 @@
             :lqPresent="field.lqPresent"
             :mask="field.mask"
             :required="field.required"
-            :disabled="!editable || field.disabled"
+            :disabled="getDisabledConstraints(field.disabled)"
             :helpText="getHelpText(field.dataKey)"
+            :badge="field.badge"
+            :badgeTooltip="field.badgeTooltip"
             v-model:invalid="validationState[field.dataKey].state"
             v-model:errorMessage="validationState[field.dataKey].message"
             :class="field.span"
           />
         </template>
       </div>
+      <div class="tw-text-slate-500 tw-mt-6">
+        <div class="tw-underline">{{ t('common.annotation') }}</div>
+        <div>1 — {{ t('instruction.findExistingIDCard') }}</div>
+        <div>2 — {{ t('instruction.findExistingName') }}</div>
+      </div>
     </Container>
+    <CustomerExisting :formData="formData" @selectExisting="handleSelectedExisting" />
   </div>
 </template>
 <script lang="ts" setup>
@@ -70,6 +78,7 @@ import { PropType, reactive, ref, watch } from 'vue'
 
 import RadioButton from 'primevue/radiobutton'
 import Container from '@/components/Container.vue'
+import CustomerExisting from './CustomerExisting.vue'
 
 import { ICustomerProfile, NameTitle } from '@/types/data'
 import { ValidationError } from 'joi'
@@ -94,6 +103,11 @@ const formData = reactive<ICustomerProfile>(CUSTOMER_PROFILE_FORM_INITIATE_STATE
 import { config } from '../configs/customerConfig'
 const form = ref(config)
 const NAME_KEYS = ['first_name', 'last_name', 'middle_name']
+
+// Get constraints to disable fields
+function getDisabledConstraints(disabled: boolean | undefined) {
+  return disabled || !props.editable || isExisting.value
+}
 
 // Auto calculation ------------------------------------------
 import { getAge, getBMI, getGender } from '@/utils/profile'
@@ -126,18 +140,8 @@ watch(
 )
 // -----------------------------------------------------------
 
-// Reset validation on change
-watch(
-  () => formData.nationality,
-  () => {
-    NAME_KEYS.forEach(key => {
-      validationState[key].state = false
-      validationState[key].message = ''
-    })
-  }
-)
+// Validation ------------------------------------------
 
-// Validation
 import { IFormValidationState } from '@/types/form'
 import { getInvalidKeys, setFormValidationStates } from '@/utils/form'
 const dataKeys = Object.keys(CUSTOMER_PROFILE_FORM_INITIATE_STATE)
@@ -154,6 +158,36 @@ watch(
     })
   }
 )
+
+// Reset validation on change
+watch(
+  () => formData.nationality,
+  () => {
+    NAME_KEYS.forEach((key) => {
+      validationState[key].state = false
+      validationState[key].message = ''
+    })
+  }
+)
+
+// -----------------------------------------------------------
+
+// Existing Customer ------------------------------------------
+
+import axios from 'axios'
+
+const isExisting = ref(false)
+
+// Handle existing customer selection
+async function handleSelectedExisting(id: number) {
+  isExisting.value = true
+  const param = { params: { id } }
+  const result = await axios.get('/api/customer_account/info', param)
+  const data = { hn: result.data.hn, ...result.data.custom_user } as ICustomerProfile
+  Object.assign(formData, data)
+}
+
+// -----------------------------------------------------------
 
 // Get help text
 function getHelpText(key: keyof ICustomerProfile) {

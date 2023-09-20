@@ -16,6 +16,8 @@ interface IFormConfig {
   required?: boolean
   helpText?: string
   isI18n?: boolean
+  badge?: string
+  badgeTooltip?: string
   // Dropdown
   options?: IDropdownOption[]
   showFilter?: boolean

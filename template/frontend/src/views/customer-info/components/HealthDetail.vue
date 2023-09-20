@@ -141,7 +141,7 @@
   </div>
 </template>
 <script lang="ts" setup>
-import { PropType, computed, reactive, watch } from 'vue'
+import { PropType, computed, reactive, watch, ref, nextTick } from 'vue'
 import { ValidationError } from 'joi'
 import { ICustomerProfile } from '@/types/data'
 
@@ -175,18 +175,27 @@ const haveList = reactive<ICustomerHealth>({ underlyingDiseases: [], abnormaliti
 const havingOther = reactive({ underlyingDiseases: false, abnormalities: false })
 const otherList = reactive<ICustomerHealth>({ underlyingDiseases: [], abnormalities: [] })
 
-// Assign data from profile to health
-having.underlyingDiseases = props.data.have_underlying_disease
-having.abnormalities = props.data.have_abnormality
-otherList.underlyingDiseases = extractOtherHealthData(props.data.other_underlying_diseases)
-otherList.abnormalities = extractOtherHealthData(props.data.other_abnormalities)
-haveList.underlyingDiseases = simplifyHealthData(props.data.underlying_diseases)
-haveList.abnormalities = simplifyHealthData(props.data.abnormalities)
-havingOther.underlyingDiseases = props.data.other_underlying_diseases !== ''
-havingOther.abnormalities = props.data.other_abnormalities !== ''
+// Props <> Data Watcher --------------------------
+
+const completelyFilled = ref(false)
+
+watch(
+  () => [
+    props.data.have_underlying_disease,
+    props.data.have_abnormality,
+    props.data.underlying_diseases,
+    props.data.other_underlying_diseases,
+    props.data.abnormalities,
+    props.data.other_abnormalities,
+  ],
+  () => {
+    assignData()
+  }
+)
 
 // Watch for changes in health data and update profile
 watch([haveList, having, otherList, havingOther], () => {
+  if (!completelyFilled.value) return
   props.data.have_underlying_disease = having.underlyingDiseases
   props.data.underlying_diseases = formatHealthData(haveList.underlyingDiseases)
   props.data.other_underlying_diseases = otherList.underlyingDiseases.join(',')
@@ -197,6 +206,48 @@ watch([haveList, having, otherList, havingOther], () => {
   props.data.have_other_abnomalities = havingOther.abnormalities
   emit('update:data', props.data)
 })
+
+watch(
+  () => [having.underlyingDiseases, having.abnormalities],
+  (val) => {
+    completelyFilled.value = true
+    if (!val[0]) {
+      haveList.underlyingDiseases = []
+      otherList.underlyingDiseases = []
+      havingOther.underlyingDiseases = false
+    }
+    if (!val[1]) {
+      haveList.abnormalities = []
+      otherList.abnormalities = []
+      havingOther.abnormalities = false
+    }
+  }
+)
+
+// Assign data from profile to health
+async function assignData() {
+  // Block formatter from running while assigning data
+  completelyFilled.value = false
+  having.underlyingDiseases = props.data.have_underlying_disease
+  having.abnormalities = props.data.have_abnormality
+  otherList.underlyingDiseases = extractOtherHealthData(props.data.other_underlying_diseases)
+  otherList.abnormalities = extractOtherHealthData(props.data.other_abnormalities)
+  haveList.underlyingDiseases = simplifyHealthData(props.data.underlying_diseases)
+  haveList.abnormalities = simplifyHealthData(props.data.abnormalities)
+  if (!props.editable) {
+    havingOther.underlyingDiseases = props.data.other_underlying_diseases !== ''
+    havingOther.abnormalities = props.data.other_abnormalities !== ''
+  }
+  // Unblock formatter
+  await nextTick()
+  completelyFilled.value = true
+}
+
+assignData()
+
+// -----------------------------------------------------------
+
+// Validation -----------------------------------------------
 
 // Reset validation on change
 watch(
@@ -233,24 +284,6 @@ watch(
   }
 )
 
-// Handle input of other underlying diseases and abnormalities
-const otherInput = reactive({ underlyingDiseases: undefined, abnormalities: undefined })
-function handleOtherInput(e: KeyboardEvent) {
-  const target = e.target as HTMLInputElement
-  const key = target.id.split('-')[0] as keyof typeof otherInput
-  if (!target.value) return
-  if (otherList[key].includes(target.value)) return
-  otherList[key].push(target.value)
-  otherInput[key] = undefined
-}
-
-// Handle remove tag of other underlying diseases and abnormalities
-function handleOtherRemove(_: string, index: number, id: string) {
-  const key = id.split('-')[0] as keyof ICustomerHealth
-  otherList[key].splice(index, 1)
-}
-
-// Validation
 import { IFormValidationState } from '@/types/form'
 import { getInvalidKeys, setFormValidationStates } from '@/utils/form'
 import { CUSTOMER_PROFILE_FORM_INITIATE_STATE } from '@/assets/default'
@@ -268,4 +301,23 @@ watch(
     })
   }
 )
+
+// -----------------------------------------------------------
+
+// Handle input of other underlying diseases and abnormalities
+const otherInput = reactive({ underlyingDiseases: undefined, abnormalities: undefined })
+function handleOtherInput(e: KeyboardEvent) {
+  const target = e.target as HTMLInputElement
+  const key = target.id.split('-')[0] as keyof typeof otherInput
+  if (!target.value) return
+  if (otherList[key].includes(target.value)) return
+  otherList[key].push(target.value)
+  otherInput[key] = undefined
+}
+
+// Handle remove tag of other underlying diseases and abnormalities
+function handleOtherRemove(_: string, index: number, id: string) {
+  const key = id.split('-')[0] as keyof ICustomerHealth
+  otherList[key].splice(index, 1)
+}
 </script>

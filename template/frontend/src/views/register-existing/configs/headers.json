@@ -14,7 +14,7 @@
     "sortable": true,
     "scale": 2
   },
-  "registeredKitAmount": {
+  "registered_kit_amount": {
     "titleKey": "title.kitRegisteredAmount",
     "sortable": true,
     "scale": 0.5

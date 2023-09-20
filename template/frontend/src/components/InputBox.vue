@@ -55,7 +55,7 @@
     <template v-else-if="type === 'tags'">
       <label
         :for="id"
-        :class="{'tw-border-rose-500': invalid}"
+        :class="{ 'tw-border-rose-500': invalid }"
         class="tw-block tw-border tw-rounded-lg tw-p-3 tw-mt-2 tw-mb-0 tw-cursor-text"
       >
         <Tags
@@ -83,9 +83,16 @@
       </label>
     </template>
     <template v-else>
-      <label :for="id">
+      <label :for="id" class="tw-flex">
         {{ label }}
         <span v-if="required" class="tw-text-rose-500">*</span>
+
+        <div
+          v-if="badge"
+          v-tooltip="t(badgeTooltip)"
+          class="tw-ml-1 tw-text-xs tw-min-w-[1.5rem] tw-bg-slate-200 tw-rounded-lg tw-flex tw-items-center tw-justify-center"
+          >{{ badge }}</div
+        >
       </label>
       <InputNumber
         v-if="type === 'number'"
@@ -167,6 +174,8 @@ const props = defineProps({
   isI18n: { type: Boolean, default: false },
   invalid: { type: Boolean, default: false },
   errorMessage: { type: String, default: '' },
+  badge: { type: String, default: undefined },
+  badgeTooltip: { type: String, default: '' },
   // Dropdown options
   showFilter: { type: Boolean, default: false },
   options: {

@@ -1,16 +1,20 @@
 from rest_framework import serializers
 
 from user_account.models import customer
-from mykits.models import lab_test
 from user_profile.models import custom_user
+from mykits.models import lab_test
+
+from user_profile.serializers import CustomUserSerializer
+
+from app_utils.censor import censor_string
 
 class UserAccountSerializer(serializers.ModelSerializer):
     affiliate = serializers.SerializerMethodField()
     hn = serializers.SerializerMethodField()
-    registeredKitAmount = serializers.SerializerMethodField()
+    registered_kit_amount = serializers.SerializerMethodField()
     class Meta:
         model = customer
-        fields = ['id', 'first_name', 'middle_name', 'last_name', 'affiliate', 'hn', 'registeredKitAmount']
+        fields = ['id', 'first_name', 'middle_name', 'last_name', 'affiliate', 'hn', 'registered_kit_amount']
     
     # TODO: when DB design confirmation
     def get_affiliate(self, obj):
@@ -20,9 +24,47 @@ class UserAccountSerializer(serializers.ModelSerializer):
     def get_hn(self, obj):
         return '01-02-%06d'%obj.id
     
-    def get_registeredKitAmount(self, obj):
+    def get_registered_kit_amount(self, obj):
         custom_user_obj = custom_user.objects.filter(user_id = obj.id)
         if len(custom_user_obj):
             lab_test_obj = lab_test.objects.filter(custom_user=custom_user_obj[0])
             return len(lab_test_obj)
         return 0
+
+class UserInfoSerializer(UserAccountSerializer):
+    custom_user = serializers.SerializerMethodField()
+    class Meta:
+        model = customer
+        fields = ['hn', 'custom_user']
+
+    def get_custom_user(self, obj):
+        custom_user_obj = custom_user.objects.filter(user_id = obj.id)
+        if not len(custom_user_obj):
+            return None
+        custom_user_obj = custom_user_obj[0]
+        return CustomUserSerializer(custom_user_obj).data
+
+class ExistingUserSerializer(serializers.ModelSerializer):
+    fullname = serializers.SerializerMethodField()
+    identification_card_number = serializers.SerializerMethodField()
+    class Meta:
+        model = customer
+        fields = ['id', 'fullname', 'identification_card_number']
+
+    def get_fullname(self, obj):
+        if obj.middle_name:
+            return f'{obj.first_name} {obj.middle_name} {obj.last_name}'
+        else:
+            return f'{obj.first_name} {obj.last_name}'
+
+    def get_identification_card_number(self, obj):
+        """
+        Get identification_card_number with censoring (Show only 4 digits from the tail)
+        """
+        custom_user_objs = custom_user.objects.filter(user_id = obj.id)
+        if not len(custom_user_objs):
+            return None
+        custom_user_obj = custom_user_objs[0]
+        if not custom_user_obj.identification_card_number:
+            return None
+        return censor_string(custom_user_obj.identification_card_number, shown_count=4, shown_tail=True)

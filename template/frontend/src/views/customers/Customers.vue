@@ -44,7 +44,7 @@ const result = customersMock as ICustomer[]
 customers.value = result.map((user) => ({
   hn: user.hn,
   fullname: getFullname(user),
-  registeredKitAmount: user.registeredKitAmount,
+  registered_kit_amount: user.registered_kit_amount,
   status: user.status,
 }))
 
