@@ -67,18 +67,37 @@ import Container from '@/components/Container.vue'
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
-
+import axios from 'axios'
 import { useRouter } from 'vue-router'
 const router = useRouter()
 
-import { IAffiliate } from '@/types/data'
+import { IAffiliate, IAffiliateIdentifier } from '@/types/data'
 import headers from './configs/headers.json'
 const affiliates = ref<IAffiliate[]>([])
-
+import { setAffiliates } from '../profile/configs/formConfig'
 // Get affiliates
-// TODO: Remove mocked
-import affiliatesMock from '@/mocks/affiliates.json'
-affiliates.value = affiliatesMock as IAffiliate[]
+getAffiliateList()
+
+async function getAffiliateList() {
+  try {
+    const result = await axios({
+      method: 'GET',
+      url: `/api/affiliate/affiliate_list`,
+    })
+    affiliates.value = (result.data as IAffiliate[]).map((affiliate) => ({
+      id: affiliate.id,
+      name: affiliate.name,
+      location: affiliate.location,
+      type: affiliate.type,
+      email: affiliate.email,
+      status: affiliate.status,
+    }))
+    setAffiliates(affiliates.value as IAffiliateIdentifier[])
+  } catch (error) {
+    // TODO: Handle error
+    console.log(`Error getting affiliates.`)
+  }
+}
 
 // Handle filters
 import { IFilters } from '@/types'

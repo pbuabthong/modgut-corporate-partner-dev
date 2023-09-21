@@ -22,5 +22,6 @@ urlpatterns = [
     path('api/auth/', include('authentication.urls')),
     path('api/consent/', include('consents.urls')),
     path('api/customer_account/', include('user_account.urls')),
-    # path('api/account/', include('account.urls')),
+    path('api/staff_account/', include('account.urls')),
+    path('api/affiliate/', include('affiliate.urls')),
 ]
