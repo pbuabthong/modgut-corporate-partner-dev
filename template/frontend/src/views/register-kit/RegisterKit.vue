@@ -94,7 +94,6 @@ watch(
     Object.assign(kit, { ...KIT_INITIATE_STATE })
     // Validate test kit code pattern, on valid, checkKit()
     const validation = validateTestKitCode(val)
-    console.log(validation)
     if (validation.error) return
     await checkKit(val)
   }
