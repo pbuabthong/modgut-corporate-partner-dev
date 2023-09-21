@@ -1,5 +1,5 @@
 export const config = {
-  test_kit_code: {
+  hash_code: {
     dataKey: '',
     label: 'title.kitCode',
     span: 'tw-col-span-4',

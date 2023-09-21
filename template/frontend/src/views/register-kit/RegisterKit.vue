@@ -3,8 +3,8 @@
     <Header :title="t('title.kitRegister')" icon="fa-solid fa-vial" class="tw-mb-6" />
     <div class="tw-grid tw-grid-cols-12 tw-gap-3 tw-items-center">
       <InputBox
-        id="test_kit_code"
-        v-model="formData.test_kit_code"
+        id="hash_code"
+        v-model="formData.hash_code"
         :label="t('title.kitCode')"
         required
         :disabled="isChecking"
@@ -88,22 +88,23 @@ import { validateTestKitCode } from '@/validators/kit'
 const isChecking = ref(false)
 
 watch(
-  () => formData.test_kit_code,
+  () => formData.hash_code,
   async (val) => {
     // Reset old kit info
     Object.assign(kit, { ...KIT_INITIATE_STATE })
-    // Validate test kit code pattern, on valid, checkKit()
+    // Validate test kit code pattern, on valid, get kit package
     const validation = validateTestKitCode(val)
     if (validation.error) return
-    await checkKit(val)
+    await getKitPackage(val)
   }
 )
 
-async function checkKit(test_kit_code: string) {
+async function getKitPackage(hash_code: string) {
   isChecking.value = true
   try {
-    const params = { test_kit_code }
-    const result = await axios.get('/api/kit/check', { params })
+    const params = { hash_code }
+    const result = await axios.get('/api/kit/package', { params })
+    console.log(result)
   } catch (error) {
   } finally {
     isChecking.value = false

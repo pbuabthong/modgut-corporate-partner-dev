@@ -64,6 +64,7 @@ INSTALLED_APPS = [
     'user_profile',
     'consents',
     'mykits',
+    'qr_code'
 ]
 
 MIDDLEWARE = [
