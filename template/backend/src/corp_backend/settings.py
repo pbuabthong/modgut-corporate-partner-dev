@@ -36,6 +36,14 @@ CSRF_COOKIE_NAME = env('CSRF_COOKIE_NAME')
 SESSION_COOKIE_NAME = env('SESSION_COOKIE_NAME')
 INTERNAL_API_ALLOWED_IP = env.list('INTERNAL_API_ALLOWED_IP')
 
+# TODO: update permissions to more formal
+DEFAULT_GROUPS_AND_PERMISSIONS = {
+    'Super Super Admin': ['super_super_admin_perm', 'super_admin_perm', 'admin_perm', 'doctor_perm', 'nurse_perm'],
+    'Super Admin': ['super_admin_perm', 'admin_perm'],
+    'Admin': ['admin_perm'],
+    'Doctor': ['doctor_perm'],
+    'Nurse': ['nurse_perm'],
+}
 # Application definition
 
 INSTALLED_APPS = [
@@ -49,6 +57,8 @@ INSTALLED_APPS = [
     # Corporate Partner
     'authentication',
     'account',
+    'partner',
+    'affiliate',
     # Customer
     'user_account',
     'user_profile',
@@ -125,10 +135,18 @@ DATABASES = {
         'PASSWORD': env('POSTGRES_PASSWORD'),
         'HOST': env('POSTGRES_HOST'),
         'PORT': '5432'
+    },
+    'db_7': {
+        'ENGINE': 'django.db.backends.postgresql_psycopg2',
+        'NAME': env('DB_7_NAME'),
+        'USER': env('POSTGRES_USER'),
+        'PASSWORD': env('POSTGRES_PASSWORD'),
+        'HOST': env('POSTGRES_HOST'),
+        'PORT': '5432'
     }
 }
 
-DATABASE_ROUTERS = ['routers.db_routers.DB3Router', 'routers.db_routers.DB4Router', 'routers.db_routers.DB5Router']
+DATABASE_ROUTERS = ['routers.db_routers.DB3Router', 'routers.db_routers.DB4Router', 'routers.db_routers.DB5Router', 'routers.db_routers.DB7Router']
 
 # Password validation
 # https://docs.djangoproject.com/en/4.2/ref/settings/#auth-password-validators
