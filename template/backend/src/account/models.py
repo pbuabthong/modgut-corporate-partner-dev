@@ -1,9 +1,28 @@
 from django.db import models
-from django.contrib.auth.models import AbstractUser, BaseUserManager
-
+from django.contrib.auth.models import AbstractUser, BaseUserManager, Group
+from partner.models import partner
+from affiliate.models import affiliate
 # Create your models here.
+
+class display_role(models.Model):
+    partner = models.ForeignKey(partner, on_delete=models.CASCADE)
+    role =  models.ForeignKey(Group, on_delete=models.CASCADE, related_name='staff_roles_display_role')
+    name = models.CharField(max_length=64)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+# User >>> Staff
 class User(AbstractUser):
-    pass
+    first_name = models.CharField('first name', max_length=150, blank=True)
+    middle_name = models.CharField('middle name', max_length=150, blank=True, null=True)
+    last_name = models.CharField('last name', max_length=150, blank=True)
+    phone = models.CharField('account mobile', max_length=15, null=True, unique=True)
+    partner =  models.ForeignKey(partner, on_delete=models.CASCADE)
+    affiliate =  models.ForeignKey(affiliate, on_delete=models.CASCADE)
+    role =  models.ForeignKey(Group, on_delete=models.CASCADE, related_name='staff_roles_User')
+    display_role =  models.ForeignKey(display_role, on_delete=models.CASCADE)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
 
 class UserManager(BaseUserManager):
     pass

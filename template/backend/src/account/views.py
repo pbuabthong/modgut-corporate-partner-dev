@@ -1,3 +1,107 @@
-from django.shortcuts import render
+from django.http import JsonResponse
+from django.utils.decorators import method_decorator
+from django.views.decorators.csrf import csrf_protect
+from django.contrib.auth import get_user_model
+from account.validations.account import validate_account_info
+from rest_framework import status
+from rest_framework.permissions import IsAuthenticated
+from rest_framework.views import APIView
+from account.serializers import AccountSerializer
+from app_utils.query_request import filter_by_parts, get_query_limit
+from affiliate.models import affiliate
+# from app_utils.ldap import is_ldap_user
 
-# Create your views here.
+from django.contrib.auth.models import Group
+
+import logging, datetime
+
+User = get_user_model()
+logging = logging.getLogger(__name__)
+
+class AccountInfo(APIView):
+    # TODO: Uncomment when login is implemented
+    # permission_classes = [IsAuthenticated]
+    # TODO: Uncomment when login is implemented
+    # @method_decorator(csrf_protect)
+    def get(self, request):
+        try:
+            staff_id = request.query_params.get('staff_id')
+            staff_obj = User.objects.get(id=staff_id)
+            return JsonResponse({
+                'first_name':staff_obj.first_name, 
+                'middle_name':staff_obj.middle_name,
+                'last_name':staff_obj.last_name,
+                'role':str(staff_obj.role),
+                'affiliate':{
+                    'name':staff_obj.affiliate.name,
+                    'location':staff_obj.affiliate.location,
+                },
+                'email':staff_obj.email,
+                'mobile':staff_obj.phone,
+            })
+        except Exception as e:
+            logging.error(e)
+            return JsonResponse({
+                'error': 'Error occured while getting account info of staff',
+                'error_i18n': 'error.getStaffInfo'
+            }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+
+    def put(self, request):
+        # Get data
+        staff_id = request.query_params.get('staff_id')
+        first_name = request.query_params.get('first_name')
+        middle_name = request.query_params.get('middle_name')
+        last_name = request.query_params.get('last_name')
+        email = request.query_params.get('email')
+        mobile = request.query_params.get('mobile')
+        aff = request.query_params.get('affiliate')
+        role = request.query_params.get('role')
+        location = request.query_params.get('location')
+        try:
+            # Validate data
+            # TODO: Uncomment when login is implemented
+            # if int(staff_id) != request.user.id:
+            #     return JsonResponse({'message': 'You do not have permission to do this action.'}, status=status.HTTP_403_FORBIDDEN)
+            update_col = {'first_name':first_name, 'middle_name':middle_name, 'last_name':last_name, 'email':email, 'mobile':mobile,
+                    'affiliate':aff, 'role':role, 'location':location
+                    }
+            validate_account_info(update_col)
+            # TODO: Uncomment when implement
+            # Update data in database
+            account_user_obj = User.objects.get(id=int(staff_id))
+            account_user_obj.first_name = first_name
+            account_user_obj.middle_name = middle_name
+            account_user_obj.last_name = last_name
+            account_user_obj.email = email
+            account_user_obj.phone = mobile
+            account_user_obj.affiliate = affiliate.objects.get(name=aff)
+            account_user_obj.role = Group.objects.get(name=role)
+            account_user_obj.save()
+            return JsonResponse({'message': 'แก้ไขข้อมูลเรียบร้อยแล้ว'}, status=status.HTTP_200_OK)
+        except ValueError as e:
+            logging.error(f'Invalid account info to update: {str(e)}')
+            return JsonResponse({'message': str(e)}, status=status.HTTP_400_BAD_REQUEST)
+        except Exception as e:
+            logging.error(f'Cannot update account info: {str(e)}')
+            return JsonResponse({'message': 'ไม่สามารถแก้ไขข้อมูลได้ กรุณาติดต่อผู้ดูแลระบบ'}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+
+class StaffList(APIView):
+    # TODO: Uncomment when login is implemented
+    # permission_classes = [IsAuthenticated]
+    # TODO: Uncomment when login is implemented
+    # @method_decorator(csrf_protect)
+    def get(self, request):
+        try:
+            staffs = User.objects.all()
+            staffs = AccountSerializer(staffs, many=True)
+            fields = ['first_name', 'last_name', 'middle_name', 'role', 'affiliate', 'contact_channel']
+            staffs = filter_by_parts(staffs.data, request, fields)
+            staffs = get_query_limit(staffs, request)
+            return JsonResponse(staffs, safe=False)
+        except Exception as e:
+            logging.error(e)
+            return JsonResponse({
+                'error': 'Error occured while getting list of staffs',
+                'error_i18n': 'error.getStaffList'
+            }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+    

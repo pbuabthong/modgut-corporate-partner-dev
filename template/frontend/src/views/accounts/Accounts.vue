@@ -40,7 +40,7 @@ import { ref } from 'vue'
 import RichCell from '@/components/RichCell.vue'
 import DataTable from '@/components/DataTable.vue'
 import FilterPanel from '@/components/FilterPanel.vue'
-
+import axios from 'axios'
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
 
@@ -55,20 +55,34 @@ const accounts = ref<IAccountDT[]>([])
 // Get accounts
 // TODO: Remove mocked
 import { getFullname } from '@/utils/profile'
-import accountsMock from '@/mocks/accounts.json'
-const result = accountsMock as IAccount[]
-accounts.value = result.map((account) => ({
-  id: account.id as number,
-  fullname: getFullname(account),
-  email: account.email,
-  mobile: account.mobile,
-  affiliate: account.affiliate?.name,
-  location: account.affiliate?.location,
-  role: account.role,
-}))
+
+async function getAllStaffs(limit: number) {
+  try {
+    const result = await axios({
+      method: 'GET',
+      url: `/api/staff_account/staff_list`,
+      params: { limit: limit },
+    })
+    accounts.value = (result.data as IAccount[]).map((account) => ({
+      id: account.id as number,
+      fullname: getFullname(account),
+      email: account.email,
+      mobile: account.mobile,
+      affiliate: account.affiliate?.name,
+      location: account.affiliate?.location,
+      role: account.role,
+    }))
+  } catch (error) {
+    console.log(`Error getting existing staffs.`)
+  }
+}
+getAllStaffs(50)
 
 // Handle filters
 import { IFilters } from '@/types'
 const filters = ref({ searches: [], limit: 0 } as IFilters)
-const handleSearch = ({ searches, limit }: IFilters) => (filters.value = { searches, limit })
+const handleSearch = ({ searches, limit }: IFilters) => {
+  filters.value = { searches, limit }
+  getAllStaffs(limit)
+}
 </script>

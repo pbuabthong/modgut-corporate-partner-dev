@@ -1,0 +1,19 @@
+from django.db import models
+from partner.models import partner
+# Create your models here.
+class affiliate(models.Model):
+    TYPE_OF_AFFILIATES = [
+        ('Hospital', 'Hospital'),
+        ('Clinic', 'Clinic'),
+        ('Wellness', 'Wellness'),
+    ]
+    partner = models.ForeignKey(partner, on_delete=models.CASCADE)
+    name = models.CharField(max_length=256)
+    location = models.CharField(max_length=256)
+    primary_email = models.CharField(max_length=256)
+    type = models.CharField(max_length=30, choices=TYPE_OF_AFFILIATES)
+    max_site_admin = models.IntegerField()
+    max_doctor = models.IntegerField()
+    max_nurse = models.IntegerField()
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
