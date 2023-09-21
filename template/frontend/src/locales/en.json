@@ -22,6 +22,9 @@
     "kitCode": "Test Kit Code",
     "kitPackage": "Test Package",
     "kitRegisteredAmount": "Amount of Registered Kits",
+    "kitRegisterableAccountType": "Registerable Account Type",
+    "kitDoctorPartner": "Doctor",
+    "kitCustomer": "Customer",
     "orderInfo": "Test Order Information",
     "orderId": "Order ID",
     "healthInfo": "Health Information",
@@ -211,7 +214,8 @@
     "print": "Print the document",
     "submit": "Submit",
     "confirm": "Confirm",
-    "annotation": "Annotation"
+    "annotation": "Annotation",
+    "register": "Register"
   },
   "navbar": {
     "localeTooltip": "Click to change language",

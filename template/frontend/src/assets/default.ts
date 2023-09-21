@@ -169,6 +169,11 @@ export const CONSENT_INFO_INITIATE_STATE: IConsentInfo = {
 // KITS
 
 export const ESTIMATED_STATUSES = ['In Process of Analysis']
+export const KIT_REGISTRATION_INITIATE_STATE = {
+  test_kit_code: '',
+  lab_number: '',
+  doctor_partner_id: null,
+}
 
 // MOBILE
 
