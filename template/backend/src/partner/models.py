@@ -2,6 +2,7 @@ from django.db import models
 
 # Create your models here.
 class partner(models.Model):
+
     TYPE_OF_PARTNERS = [
         ('Group of Hospital', 'Group of Hospital'),
         ('Single Hospital', 'Single Hospital'),
@@ -9,13 +10,14 @@ class partner(models.Model):
         ('Single Wellness Center', 'Single Wellness Center'),
         ('Single Clinic', 'Single Clinic'),
     ]
-
+    
     LANGUAGE = [
         ('thai', 'Thai'),
         ('english', 'English'),
     ]
+
     name = models.CharField(max_length=256)
-    logo_image = models.CharField(max_length=64)
+    logo_image = models.CharField(max_length=64, null=True)
     type = models.CharField(max_length=30, choices=TYPE_OF_PARTNERS)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
@@ -34,4 +36,4 @@ class partner(models.Model):
     is_report_send_to_customer = models.BooleanField()
     required_modgut_doctor_approver = models.BooleanField()
     required_head_approver = models.BooleanField()
-    location = models.TextField()
+    location = models.TextField(null=True)

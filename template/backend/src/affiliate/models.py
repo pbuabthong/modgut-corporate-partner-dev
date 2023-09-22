@@ -2,11 +2,13 @@ from django.db import models
 from partner.models import partner
 # Create your models here.
 class affiliate(models.Model):
+
     TYPE_OF_AFFILIATES = [
         ('Hospital', 'Hospital'),
         ('Clinic', 'Clinic'),
         ('Wellness', 'Wellness'),
     ]
+    
     partner = models.ForeignKey(partner, on_delete=models.CASCADE)
     name = models.CharField(max_length=256)
     location = models.CharField(max_length=256)
