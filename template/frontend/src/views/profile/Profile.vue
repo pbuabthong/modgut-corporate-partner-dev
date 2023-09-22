@@ -43,7 +43,7 @@
           <div class="tw-flex tw-items-center tw-justify-center tw-gap-2 tw-mt-6">
             <Button
               @click="route.meta.isDirty=false;router.push({ name: 'account', params: { id: route.params.id } })"
-              :label="t('common.confirm')"
+              :label="t('common.close')"
               icon="fa-solid fa-xmark"
               rounded
               buttonType="rightSlash"

@@ -232,7 +232,8 @@
     "annotation": "Annotation",
     "register": "Register",
     "ordering": "Order",
-    "setting": "Setting"
+    "setting": "Setting",
+    "close": "Close",
   },
   "navbar": {
     "localeTooltip": "Click to change language",

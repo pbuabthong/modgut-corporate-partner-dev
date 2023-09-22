@@ -89,7 +89,7 @@
               route.meta.isDirty = false;
               router.push({ name: 'accounts' })
             "
-            :label="t('common.confirm')"
+            :label="t('common.close')"
             icon="fa-solid fa-xmark"
             rounded
             buttonType="rightSlash"
