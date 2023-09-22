@@ -44,6 +44,12 @@ export interface ITestKitDT {
   receivedDate: string
 }
 
+export interface ITestKitRegistration {
+  hash_code: string,
+  lab_number: string,
+  doctor_partner_id: number | null,
+}
+
 export interface IAccount {
   id: number | null
   first_name: string

@@ -1,11 +1,13 @@
 <template>
   <div>
     <Header :title="t('title.kitRegister')" icon="fa-solid fa-vial" class="tw-mb-6" />
-    <div class="tw-grid tw-grid-cols-12 tw-gap-3 tw-items-center">
+    <div class="tw-grid tw-grid-cols-12 tw-gap-3">
       <InputBox
         id="hash_code"
         v-model="formData.hash_code"
         :label="t('id.kit')"
+        v-model:invalid="validationState.hash_code.state"
+        v-model:errorMessage="validationState.hash_code.message"
         required
         :disabled="isChecking"
         class="tw-col-span-6"
@@ -16,10 +18,12 @@
         :label="t('title.labNumber')"
         type="mask"
         mask="999-999-9999"
+        v-model:invalid="validationState.lab_number.state"
+        v-model:errorMessage="validationState.lab_number.message"
         required
         class="tw-col-span-6"
       />
-      <div class="tw-col-span-6">
+      <div class="tw-col-span-6 tw-flex tw-flex-col tw-justify-center">
         <div class="tw-text-slate-500 tw-mb-1">{{ t('title.kitPackage') }}</div>
         <div>{{ kit.package_name || '—' }}</div>
       </div>
@@ -29,11 +33,13 @@
         :label="t('title.kitDoctorPartner')"
         type="dropdown"
         :options="doctors"
+        v-model:invalid="validationState.doctor_partner_id.state"
+        v-model:errorMessage="validationState.doctor_partner_id.message"
         showFilter
         required
         class="tw-col-span-6"
       />
-      <div class="tw-col-span-5">
+      <div class="tw-col-span-5 tw-flex tw-flex-col tw-justify-center">
         <div class="tw-text-slate-500 tw-mb-1">{{ t('title.kitRegisterableAccountType') }}</div>
         <div>
           {{
@@ -41,8 +47,10 @@
           }}
         </div>
       </div>
-      <div class="tw-text-right tw-text-slate-500">{{ t('title.kitCustomer') }}:</div>
-      <div class="tw-col-span-6">Foo Bar</div>
+      <div class="tw-text-right tw-text-slate-500 tw-flex tw-flex-col tw-justify-center">
+        {{ t('title.kitCustomer') }}:
+      </div>
+      <div class="tw-col-span-6 tw-flex tw-flex-col tw-justify-center">Foo Bar</div>
     </div>
     <div class="tw-flex tw-justify-between tw-items-center tw-mt-6">
       <Button
@@ -79,10 +87,12 @@ const { t } = useI18n()
 import { useRouter } from 'vue-router'
 const router = useRouter()
 
-import { KIT_REGISTRATION_INITIATE_STATE } from '@/assets/default'
-const formData = reactive({ ...KIT_REGISTRATION_INITIATE_STATE })
+import { TEST_KIT_REGISTRATION_INITIATE_STATE } from '@/assets/default'
+const formData = reactive({ ...TEST_KIT_REGISTRATION_INITIATE_STATE })
+const dataKeys = Object.keys(TEST_KIT_REGISTRATION_INITIATE_STATE)
 
 import axios from 'axios'
+import { getCSRFConfig } from '@/utils/auth'
 
 // Doctors ------------------------------------------------------
 
@@ -99,17 +109,15 @@ async function getDoctors() {
       label: getFullname(doctor),
       value: doctor.id,
     }))
-  } catch (error) {
-
-  }
+  } catch (error) {}
 }
 getDoctors()
 
 // --------------------------------------------------------------
 
-// Validate kit and show info -----------------------------------
+// Check kit and show info -----------------------------------
 
-import { validateTestKitCode } from './validators/kit'
+import { validateTestKitCode, validateKitRegistration } from './validators/kit'
 
 const KIT_INITIATE_STATE = { package_name: '', package_account_type: '' }
 const kit = reactive({ ...KIT_INITIATE_STATE })
@@ -142,7 +150,40 @@ async function getKitPackage(hash_code: string) {
 
 // –-------------------------------------------------------------
 
-function submit() {
+// Test kit registration ----------------------------------------
 
+import { ValidationError } from 'joi'
+import { scrollToTop } from '@/utils/screen'
+import { IFormValidationState } from '@/types/form'
+import { getInvalidKeys, setFormValidationStates } from '@/utils/form'
+
+const validationError = ref() // TODO: Assign type 'ValidationError' and fix type error on watching
+const validationState = reactive<IFormValidationState>(setFormValidationStates(dataKeys))
+
+watch(validationError, (ve: ValidationError) => {
+  if (!ve) return
+  const invalidKeys = getInvalidKeys(ve)
+  invalidKeys.forEach((k) => {
+    validationState[k as string].state = true
+    const message = ve.details.find((d) => d.context?.label === k)?.message
+    validationState[k as string].message = message as string
+  })
+})
+
+async function submit() {
+  validationError.value = undefined
+  try {
+    const validation = validateKitRegistration(formData)
+    if (validation.error) throw validation.error
+    // await axios.post('/api/kit/register', formData, getCSRFConfig())
+    router.push({name: 'registerKitConfirmProfile'})
+  } catch (error) {
+    if (error instanceof ValidationError) {
+      validationError.value = error
+      scrollToTop()
+    }
+  }
 }
+
+// –-------------------------------------------------------------
 </script>

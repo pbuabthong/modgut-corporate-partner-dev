@@ -144,18 +144,21 @@
     "empty": {
       "any": "Please fill in this field.",
       "email": "Please enter email address.",
-      "mobile": "Please enter phone number."
+      "mobile": "Please enter phone number.",
+      "doctorPartnerId": "Please choose the doctor."
     },
     "format": {
       "thaiMobile": "Must be numeric (0-9) and length 9-10 digits only",
       "otherMobile": "Must be numeric (0-9) only",
       "thaiCitizenId": "Must be numeric (0-9) and length 13 digits only",
       "englishName": "Must be English characters (A-Z, a-z) only",
-      "thaiName": "Must be Thai characters only"
+      "thaiName": "Must be Thai characters only",
+      "labNumber": "Must be numeric (0-9) and length 10 digits only"
     },
     "number": {
       "positive": "Must be positive number only."
-    }
+    },
+    "required": "Please fill in this field."
   },
   "success": {
     "sentMobile": "SMS has been sent to this phone number.",

@@ -1,5 +1,6 @@
 import Joi from 'joi'
 import { formatTestKitCode } from '@/utils/kit'
+import { ITestKitRegistration } from '@/types/data'
 
 // Validate test kit code should be like 'xxxx-xxxx-xxxx-xxxx'
 const hashCodeValidator = Joi.string()
@@ -8,7 +9,28 @@ const hashCodeValidator = Joi.string()
     'string.pattern.base': 'validation.invalid.hashCode',
   })
 
+// Validation schema of test kit registration
+const testKitRegistrationSchema = Joi.object({
+  hash_code: hashCodeValidator.required(),
+  lab_number: Joi.string()
+    .pattern(/^[0-9]{10}$/)
+    .required()
+    .messages({
+      'string.pattern.base': 'validation.format.labNumber',
+    }),
+  doctor_partner_id: Joi.number().required().messages({
+    'number.base': 'validation.empty.doctorPartnerId',
+  }),
+}).messages({
+  'any.required': 'validation.required',
+  'string.empty': 'validation.required',
+})
+
 export function validateTestKitCode(code: string) {
   code = formatTestKitCode(code)
   return hashCodeValidator.validate(code)
+}
+
+export function validateKitRegistration(reg: ITestKitRegistration) {
+  return testKitRegistrationSchema.validate(reg, { abortEarly: false })
 }
