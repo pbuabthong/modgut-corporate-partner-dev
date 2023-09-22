@@ -44,7 +44,7 @@
             <Button
               @click="route.meta.isDirty=false;router.push({ name: 'account', params: { id: route.params.id } })"
               :label="t('common.confirm')"
-              icon="fa-solid fa-caret-left"
+              icon="fa-solid fa-xmark"
               rounded
               buttonType="rightSlash"
               class="c-btn-slate"

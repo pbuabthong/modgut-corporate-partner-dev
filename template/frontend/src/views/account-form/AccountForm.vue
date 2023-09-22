@@ -90,7 +90,7 @@
               router.push({ name: 'accounts' })
             "
             :label="t('common.confirm')"
-            icon="fa-solid fa-caret-left"
+            icon="fa-solid fa-xmark"
             rounded
             buttonType="rightSlash"
             class="c-btn-slate"
