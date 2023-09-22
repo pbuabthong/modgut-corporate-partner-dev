@@ -153,6 +153,12 @@ const router = createRouter({
           component: () => import('./views/register-kit/RegisterKit.vue'),
           meta: { title: 'Register Test Kit' },
         },
+        {
+          path: 'kit/confirm',
+          name: 'registerKitConfirmProfile',
+          component: () => import('./views/register-confirm/RegisterConfirm.vue'),
+          meta: {title: 'Confirm Profile'}
+        }
       ],
     },
     {

@@ -15,7 +15,7 @@
                   inputId="nation-thai"
                   name="nation"
                   value="Thai"
-                  :disabled="getDisabledConstraints(field.disabled)"
+                  :disabled="getDisabledConstraints(field.disabled, field.dataKey)"
                 />
                 <label for="nation-thai" class="tw-mb-0 tw-ml-2">{{ t('common.thai') }}</label>
               </div>
@@ -25,7 +25,7 @@
                   inputId="nation-other"
                   name="nation"
                   value=""
-                  :disabled="getDisabledConstraints(field.disabled)"
+                  :disabled="getDisabledConstraints(field.disabled, field.dataKey)"
                 />
                 <label for="nation-other" class="tw-mb-0 tw-ml-2">{{ t('common.other') }}</label>
               </div>
@@ -54,7 +54,7 @@
             :lqPresent="field.lqPresent"
             :mask="field.mask"
             :required="field.required"
-            :disabled="getDisabledConstraints(field.disabled)"
+            :disabled="getDisabledConstraints(field.disabled, field.dataKey)"
             :helpText="getHelpText(field.dataKey)"
             :badge="field.badge"
             :badgeTooltip="field.badgeTooltip"
@@ -83,10 +83,12 @@ import CustomerExisting from './CustomerExisting.vue'
 import { ICustomerProfile, NameTitle } from '@/types/data'
 import { ValidationError } from 'joi'
 
+
 const props = defineProps({
   data: { type: Object as PropType<ICustomerProfile>, required: true },
   validationError: { type: Object as PropType<ValidationError>, default: {} },
   editable: { type: Boolean, default: false },
+  isConfirm: { type: Boolean, default: false }
 })
 defineEmits(['update:data'])
 
@@ -105,8 +107,9 @@ const form = ref(config)
 const NAME_KEYS = ['first_name', 'last_name', 'middle_name']
 
 // Get constraints to disable fields
-function getDisabledConstraints(disabled: boolean | undefined) {
-  return disabled || !props.editable || isExisting.value
+const EDITABLE_IN_CONFIRMS = ["title", "first_name", "middle_name", "last_name", "religion", "weight", "height", "inter_call_code", "mobile"]
+function getDisabledConstraints(disabled: boolean | undefined, dataKey: string) {
+  return disabled || !props.editable || isExisting.value || !EDITABLE_IN_CONFIRMS.includes(dataKey)
 }
 
 // Auto calculation ------------------------------------------
