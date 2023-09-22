@@ -14,6 +14,8 @@
         id="lab_number"
         v-model="formData.lab_number"
         :label="t('title.labNumber')"
+        type="mask"
+        mask="999-999-9999"
         required
         class="tw-col-span-6"
       />
@@ -34,7 +36,9 @@
       <div class="tw-col-span-5">
         <div class="tw-text-slate-500 tw-mb-1">{{ t('title.kitRegisterableAccountType') }}</div>
         <div>
-          {{ kit.package_account_type ? t(`title.kitAccountType.${kit.package_account_type}`) : '—' }}
+          {{
+            kit.package_account_type ? t(`title.kitAccountType.${kit.package_account_type}`) : '—'
+          }}
         </div>
       </div>
       <div class="tw-text-right tw-text-slate-500">{{ t('title.kitCustomer') }}:</div>
@@ -50,11 +54,11 @@
         class="c-btn-slate"
       />
       <Button
+        @click="submit"
         buttonType="rightSlash"
         :label="t('common.submit')"
         icon="fa-solid fa-caret-right"
         rounded
-        :disabled="true"
         class="c-btn-pri"
       />
     </div>
@@ -63,6 +67,8 @@
 <script lang="ts" setup>
 import { reactive, ref, watch } from 'vue'
 import { IDropdownOption } from '@/types'
+
+import { IAccount } from '@/types/data'
 
 import Header from '@/components/Header.vue'
 import InputBox from '@/components/InputBox.vue'
@@ -76,17 +82,37 @@ const router = useRouter()
 import { KIT_REGISTRATION_INITIATE_STATE } from '@/assets/default'
 const formData = reactive({ ...KIT_REGISTRATION_INITIATE_STATE })
 
-const KIT_INITIATE_STATE = { package_name: '', package_account_type: '' }
-const kit = reactive({ ...KIT_INITIATE_STATE })
+import axios from 'axios'
+
+// Doctors ------------------------------------------------------
+
+import { getFullname } from '@/utils/profile'
+
 const doctors = ref<IDropdownOption[]>([])
 
-import axios from 'axios'
-// TODO: Get list of doctors
+// Get list of doctors
+async function getDoctors() {
+  const params = { role_id: 4 }
+  try {
+    const result = await axios.get('/api/staff_account/staff_list', { params })
+    doctors.value = result.data.map((doctor: IAccount) => ({
+      label: getFullname(doctor),
+      value: doctor.id,
+    }))
+  } catch (error) {
+
+  }
+}
+getDoctors()
+
+// --------------------------------------------------------------
 
 // Validate kit and show info -----------------------------------
 
-import { validateTestKitCode } from '@/validators/kit'
+import { validateTestKitCode } from './validators/kit'
 
+const KIT_INITIATE_STATE = { package_name: '', package_account_type: '' }
+const kit = reactive({ ...KIT_INITIATE_STATE })
 const isChecking = ref(false)
 
 watch(
@@ -115,4 +141,8 @@ async function getKitPackage(hash_code: string) {
 }
 
 // –-------------------------------------------------------------
+
+function submit() {
+
+}
 </script>
