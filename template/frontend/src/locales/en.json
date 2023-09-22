@@ -233,7 +233,7 @@
     "register": "Register",
     "ordering": "Order",
     "setting": "Setting",
-    "close": "Close",
+    "close": "Close"
   },
   "navbar": {
     "localeTooltip": "Click to change language",
