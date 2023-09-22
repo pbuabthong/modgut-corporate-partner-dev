@@ -50,7 +50,9 @@
       <div class="tw-text-right tw-text-slate-500 tw-flex tw-flex-col tw-justify-center">
         {{ t('title.kitCustomer') }}:
       </div>
-      <div class="tw-col-span-6 tw-flex tw-flex-col tw-justify-center">Foo Bar</div>
+      <div class="tw-col-span-6 tw-flex tw-flex-col tw-justify-center">
+        {{ getFullname(customer) }}
+      </div>
     </div>
     <div class="tw-flex tw-justify-between tw-items-center tw-mt-6">
       <Button
@@ -84,15 +86,15 @@ import InputBox from '@/components/InputBox.vue'
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
 
-import { useRouter } from 'vue-router'
+import { useRouter, useRoute } from 'vue-router'
 const router = useRouter()
+const route = useRoute()
 
 import { TEST_KIT_REGISTRATION_INITIATE_STATE } from '@/assets/default'
 const formData = reactive({ ...TEST_KIT_REGISTRATION_INITIATE_STATE })
 const dataKeys = Object.keys(TEST_KIT_REGISTRATION_INITIATE_STATE)
 
 import axios from 'axios'
-import { getCSRFConfig } from '@/utils/auth'
 
 // Doctors ------------------------------------------------------
 
@@ -112,6 +114,28 @@ async function getDoctors() {
   } catch (error) {}
 }
 getDoctors()
+
+// --------------------------------------------------------------
+
+// Customer -----------------------------------------------------
+
+import { testKitRegistrationStore } from '@/stores/kit'
+const customer = ref(testKitRegistrationStore.customer)
+
+// Get customer info and set to store
+async function getCustomerInfo() {
+  const params = { id: route.query.cid }
+  try {
+    const result = await axios.get('/api/customer_account/info', { params })
+    Object.assign(testKitRegistrationStore.customer, {
+      hn: result.data.hn,
+      ...result.data.custom_user,
+    })
+  } catch (error) {
+    // TODO: Handle error on getting customer info
+  }
+}
+getCustomerInfo()
 
 // --------------------------------------------------------------
 
@@ -175,8 +199,9 @@ async function submit() {
   try {
     const validation = validateKitRegistration(formData)
     if (validation.error) throw validation.error
-    // await axios.post('/api/kit/register', formData, getCSRFConfig())
-    router.push({name: 'registerKitConfirmProfile'})
+    // Set test kit registration into a store
+    Object.assign(testKitRegistrationStore.registration, formData)
+    router.push({ name: 'registerKitConfirmProfile' })
   } catch (error) {
     if (error instanceof ValidationError) {
       validationError.value = error

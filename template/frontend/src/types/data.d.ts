@@ -50,6 +50,11 @@ export interface ITestKitRegistration {
   doctor_partner_id: number | null,
 }
 
+interface ITestKitRegistrationStore {
+  registration: ITestKitRegistration
+  customer: ICustomerProfile
+}
+
 export interface IAccount {
   id: number | null
   first_name: string
@@ -84,6 +89,7 @@ export interface IAccountProfile {
 }
 
 export interface ICustomer {
+  id: number
   hn: string
   first_name: string
   middle_name: string
@@ -94,6 +100,7 @@ export interface ICustomer {
 }
 
 export interface ICustomerDT {
+  id: number
   hn: string
   fullname: string
   registered_kit_amount: number
@@ -101,6 +108,7 @@ export interface ICustomerDT {
 }
 
 export interface ICustomerExistingDT {
+  id: number
   hn: string
   fullname: string
   affiliate: string
