@@ -5,7 +5,7 @@
       <InputBox
         id="hash_code"
         v-model="formData.hash_code"
-        :label="t('title.kitCode')"
+        :label="t('id.kit')"
         required
         :disabled="isChecking"
         class="tw-col-span-6"
@@ -19,7 +19,7 @@
       />
       <div class="tw-col-span-6">
         <div class="tw-text-slate-500 tw-mb-1">{{ t('title.kitPackage') }}</div>
-        <div>{{ kit.package || '—' }}</div>
+        <div>{{ kit.package_name || '—' }}</div>
       </div>
       <InputBox
         id="doctor_partner_id"
@@ -33,7 +33,9 @@
       />
       <div class="tw-col-span-5">
         <div class="tw-text-slate-500 tw-mb-1">{{ t('title.kitRegisterableAccountType') }}</div>
-        <div>{{ kit.accountType || '—' }}</div>
+        <div>
+          {{ kit.package_account_type ? t(`title.kitAccountType.${kit.package_account_type}`) : '—' }}
+        </div>
       </div>
       <div class="tw-text-right tw-text-slate-500">{{ t('title.kitCustomer') }}:</div>
       <div class="tw-col-span-6">Foo Bar</div>
@@ -74,7 +76,7 @@ const router = useRouter()
 import { KIT_REGISTRATION_INITIATE_STATE } from '@/assets/default'
 const formData = reactive({ ...KIT_REGISTRATION_INITIATE_STATE })
 
-const KIT_INITIATE_STATE = { package: '', accountType: '' }
+const KIT_INITIATE_STATE = { package_name: '', package_account_type: '' }
 const kit = reactive({ ...KIT_INITIATE_STATE })
 const doctors = ref<IDropdownOption[]>([])
 
@@ -104,7 +106,8 @@ async function getKitPackage(hash_code: string) {
   try {
     const params = { hash_code }
     const result = await axios.get('/api/kit/package', { params })
-    console.log(result)
+    kit.package_name = result.data.package_name
+    kit.package_account_type = result.data.package_account_type
   } catch (error) {
   } finally {
     isChecking.value = false

@@ -1,7 +1,6 @@
 {
   "template": "{th}",
   "title": {
-    "ordering": "ลำดับ",
     "partner": "องค์กรหลัก",
     "partnerName": "ชื่อองค์กรหลัก",
     "affiliate": "หน่วยงานย่อย",
@@ -9,34 +8,15 @@
     "affiliateName": "ชื่อหน่วยงานย่อย",
     "affiliateAmount": "จำนวนหน่วยงานย่อย",
     "affiliateLocation": "สถานที่ตั้ง",
+
     "customerInfo": "ข้อมูลลูกค้า",
     "customer": "ลูกค้า",
     "customers": "รายการลูกค้า",
     "customerNew": "ลูกค้าใหม่",
     "customerExisting": "ลูกค้าเดิม",
-    "kit": "ชุดเก็บตัวอย่าง",
-    "kits": "รายการชุดเก็บตัวอย่าง",
-    "kitsRegistered": "รายการชุดเก็บตัวอย่างที่ลงทะเบียน",
-    "kitRegister": "ลงทะเบียนชุดเก็บตัวอย่าง",
-    "kitInfo": "ข้อมูลชุดเก็บตัวอย่างที่ลงทะเบียน",
-    "kitCode": "รหัสชุดเก็บตัวอย่าง",
-    "kitPackage": "แพ็คเกจการตรวจ",
-    "kitRegisteredAmount": "จำนวนชุดเก็บตัวอย่างที่ลงทะเบียน",
-    "kitRegisterableAccountType": "ประเภทบัญชีที่ลงทะเบียนได้",
-    "kitDoctorPartner": "แพทย์ผู้ดูแล",
-    "kitCustomer": "ลูกค้า",
-    "orderInfo": "ข้อมูลคำสั่งส่งตรวจ",
-    "orderId": "หมายเลขคำสั่งส่งตรวจ",
     "healthInfo": "ข้อมูลสุขภาพ",
-    "questionnaire": "แบบสอบถาม",
-    "labNumber": "Lab Number",
-    "testReport": "รายงานผลการตรวจ",
-    "accounts": "รายการบัญชีผู้ใช้",
-    "account": "บัญชีผู้ใช้",
-    "accountAmount": "จำนวนบัญชีผู้ใช้",
     "healthUnderlyingDiseases": "โรคประจำตัว",
     "healthAbnormalities": "อาการผิดปกติ",
-    "setting": "ตั้งค่า",
     "profile": "โปรไฟล์",
     "myProfile": "โปรไฟล์ของฉัน",
     "hn": "HN",
@@ -62,10 +42,35 @@
     "email": "อีเมล",
     "mobile": "เบอร์โทรศัพท์",
     "primaryContactChannel": "ช่องทางการติดต่อหลัก",
+    
+    "kit": "ชุดเก็บตัวอย่าง",
+    "kits": "รายการชุดเก็บตัวอย่าง",
+    "kitsRegistered": "รายการชุดเก็บตัวอย่างที่ลงทะเบียน",
+    "kitRegister": "ลงทะเบียนชุดเก็บตัวอย่าง",
+    "kitInfo": "ข้อมูลชุดเก็บตัวอย่างที่ลงทะเบียน",
+    "kitPackage": "แพ็คเกจการตรวจ",
+    "kitRegisteredAmount": "จำนวนชุดเก็บตัวอย่างที่ลงทะเบียน",
+    "kitRegisterableAccountType": "ประเภทบัญชีที่ลงทะเบียนได้",
+    "kitDoctorPartner": "แพทย์ผู้ดูแล",
+    "kitCustomer": "ลูกค้า",
+    "kitAccountType": {
+      "my": "ผู้ใหญ่",
+      "family": "ผู้เยาว์"
+    },
+
+    "labNumber": "Lab Number",
+    "questionnaire": "แบบสอบถาม",
+    "orderInfo": "ข้อมูลคำสั่งส่งตรวจ",
+    "orderId": "หมายเลขคำสั่งส่งตรวจ",
+    "testReport": "รายงานผลการตรวจ",
+    
+    "accounts": "รายการบัญชีผู้ใช้",
+    "account": "บัญชีผู้ใช้",
+    "accountAmount": "จำนวนบัญชีผู้ใช้",
     "type": "ประเภท",
     "role": "บทบาท",
     "status": "สถานะ",
-    "dataBeforeChange": "ข้อมูลก่อนเปลี่ยน",
+    
     "consent": "การให้คำยินยอม",
     "consentCantReceive": "ไม่สามารถรับเอกสารได้",
     "consentChangeToEmail": "เปลี่ยนเป็นอีเมล",
@@ -78,10 +83,13 @@
     "consentDate": "วันที่ให้คำยินยอม",
     "consentAdvisor": "ผู้ดูแลการให้คำยินยอม",
     "consentWithdraw": "ถอนคำยินยอม",
+
     "existingCustomerCheck": "ตรวจสอบข้อมูลเดิมของลูกค้า",
     "existingCustomerChecked": "ตรวจสอบเรียบร้อยแล้ว",
     "existingCustomerFound": "พบข้อมูลลูกค้าเดิม",
-    "existingCustomerNotUse": "ไม่ใช้ข้อมูลเดิม"
+    "existingCustomerNotUse": "ไม่ใช้ข้อมูลเดิม",
+
+    "dataBeforeChange": "ข้อมูลก่อนเปลี่ยน"
   },
   "id": {
     "account": "รหัสผู้ใช้",
@@ -90,7 +98,7 @@
     "kit": "รหัสชุดเก็บตัวอย่าง"
   },
   "date": {
-    "consent": "วันที่ให้ความยินยอม",
+    "consent": "วันที่ให้คำยินยอม",
     "kitRegister": "วันที่ลงทะเบียน",
     "received": "วันที่รับเข้าแลป",
     "genReport": "วันที่ออกรายงาน",
@@ -216,7 +224,9 @@
     "submit": "ยืนยัน",
     "confirm": "ยืนยัน",
     "annotation": "หมายเหตุ",
-    "register": "ลงทะเบียน"
+    "register": "ลงทะเบียน",
+    "ordering": "ลำดับ",
+    "setting": "ตั้งค่า"
   },
   "navbar": {
     "localeTooltip": "กดเพื่อเปลี่ยนภาษา",

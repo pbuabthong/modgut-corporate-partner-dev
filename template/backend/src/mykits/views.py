@@ -17,11 +17,11 @@ class KitPackage(APIView):
             qr_table_obj = get_object_or_404(qr_table, hash_code=hash_code)
             package_id = qr_table_obj.test_package
             package_name = qr_table_obj.get_test_package_display()
-            package_account_type = "family" if qr_table_obj.test_package in MINOR_PACKAGES else "my"
+            package_account_type = 'family' if qr_table_obj.test_package in MINOR_PACKAGES else 'my'
 
             result = {
-                "package_name": f"{package_id} - {package_name}",
-                "package_account_type": package_account_type
+                'package_name': f'{package_id} - {package_name}',
+                'package_account_type': package_account_type
             }
 
             logging.info(f"user '{request.user}' was getting tube '{id}' package type")

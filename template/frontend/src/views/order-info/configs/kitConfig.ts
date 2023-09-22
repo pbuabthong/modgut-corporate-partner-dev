@@ -1,7 +1,7 @@
 export const config = {
   hash_code: {
     dataKey: '',
-    label: 'title.kitCode',
+    label: 'id.kit',
     span: 'tw-col-span-4',
   },
   package: {
