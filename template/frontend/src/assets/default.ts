@@ -7,6 +7,7 @@ import {
   ICustomerProfile,
   ITitleGenderMap,
   IConsentInfo,
+  ITestKitRegistration,
 } from '@/types/data'
 
 // DISPLAY MESSAGE
@@ -169,6 +170,11 @@ export const CONSENT_INFO_INITIATE_STATE: IConsentInfo = {
 // KITS
 
 export const ESTIMATED_STATUSES = ['In Process of Analysis']
+export const TEST_KIT_REGISTRATION_INITIATE_STATE: ITestKitRegistration = {
+  hash_code: '',
+  lab_number: '',
+  doctor_partner_id: null,
+}
 
 // MOBILE
 

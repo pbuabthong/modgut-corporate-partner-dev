@@ -1,7 +1,6 @@
 {
   "template": "{th}",
   "title": {
-    "ordering": "ลำดับ",
     "partner": "องค์กรหลัก",
     "partnerName": "ชื่อองค์กรหลัก",
     "affiliate": "หน่วยงานย่อย",
@@ -9,31 +8,15 @@
     "affiliateName": "ชื่อหน่วยงานย่อย",
     "affiliateAmount": "จำนวนหน่วยงานย่อย",
     "affiliateLocation": "สถานที่ตั้ง",
+
     "customerInfo": "ข้อมูลลูกค้า",
     "customer": "ลูกค้า",
     "customers": "รายการลูกค้า",
     "customerNew": "ลูกค้าใหม่",
     "customerExisting": "ลูกค้าเดิม",
-    "kit": "ชุดตรวจ",
-    "kits": "รายการชุดตรวจ",
-    "kitsRegistered": "รายการชุดตรวจที่ลงทะเบียน",
-    "kitRegister": "ลงทะเบียนชุดตรวจ",
-    "kitInfo": "ข้อมูลชุดตรวจที่ลงทะเบียน",
-    "kitCode": "รหัสชุดตรวจ",
-    "kitPackage": "แพ็คเกจการตรวจ",
-    "kitRegisteredAmount": "จำนวนชุดตรวจที่ลงทะเบียน",
-    "orderInfo": "ข้อมูลคำสั่งส่งตรวจ",
-    "orderId": "หมายเลขคำสั่งส่งตรวจ",
     "healthInfo": "ข้อมูลสุขภาพ",
-    "questionnaire": "แบบสอบถาม",
-    "labNumber": "Lab Number",
-    "testReport": "รายงานผลการตรวจ",
-    "accounts": "รายการบัญชีผู้ใช้",
-    "account": "บัญชีผู้ใช้",
-    "accountAmount": "จำนวนบัญชีผู้ใช้",
     "healthUnderlyingDiseases": "โรคประจำตัว",
     "healthAbnormalities": "อาการผิดปกติ",
-    "setting": "ตั้งค่า",
     "profile": "โปรไฟล์",
     "myProfile": "โปรไฟล์ของฉัน",
     "hn": "HN",
@@ -59,10 +42,35 @@
     "email": "อีเมล",
     "mobile": "เบอร์โทรศัพท์",
     "primaryContactChannel": "ช่องทางการติดต่อหลัก",
+    
+    "kit": "ชุดเก็บตัวอย่าง",
+    "kits": "รายการชุดเก็บตัวอย่าง",
+    "kitsRegistered": "รายการชุดเก็บตัวอย่างที่ลงทะเบียน",
+    "kitRegister": "ลงทะเบียนชุดเก็บตัวอย่าง",
+    "kitInfo": "ข้อมูลชุดเก็บตัวอย่างที่ลงทะเบียน",
+    "kitPackage": "แพ็คเกจการตรวจ",
+    "kitRegisteredAmount": "จำนวนชุดเก็บตัวอย่างที่ลงทะเบียน",
+    "kitRegisterableAccountType": "ประเภทบัญชีที่ลงทะเบียนได้",
+    "kitDoctorPartner": "แพทย์ผู้ดูแล",
+    "kitCustomer": "ลูกค้า",
+    "kitAccountType": {
+      "my": "ผู้ใหญ่",
+      "family": "ผู้เยาว์"
+    },
+
+    "labNumber": "Lab Number",
+    "questionnaire": "แบบสอบถาม",
+    "orderInfo": "ข้อมูลคำสั่งส่งตรวจ",
+    "orderId": "หมายเลขคำสั่งส่งตรวจ",
+    "testReport": "รายงานผลการตรวจ",
+    
+    "accounts": "รายการบัญชีผู้ใช้",
+    "account": "บัญชีผู้ใช้",
+    "accountAmount": "จำนวนบัญชีผู้ใช้",
     "type": "ประเภท",
     "role": "บทบาท",
     "status": "สถานะ",
-    "dataBeforeChange": "ข้อมูลก่อนเปลี่ยน",
+    
     "consent": "การให้คำยินยอม",
     "consentCantReceive": "ไม่สามารถรับเอกสารได้",
     "consentChangeToEmail": "เปลี่ยนเป็นอีเมล",
@@ -72,30 +80,32 @@
     "consentPaper": "เอกสารกระดาษ",
     "consentNumberGiven": "จำนวนครั้งที่ให้คำยินยอม",
     "consentMethod": "ช่องทางในการส่งเอกสาร",
-    "consentDate": "วันที่ให้คำยินยอม",
     "consentAdvisor": "ผู้ดูแลการให้คำยินยอม",
     "consentWithdraw": "ถอนคำยินยอม",
+
     "existingCustomerCheck": "ตรวจสอบข้อมูลเดิมของลูกค้า",
     "existingCustomerChecked": "ตรวจสอบเรียบร้อยแล้ว",
     "existingCustomerFound": "พบข้อมูลลูกค้าเดิม",
-    "existingCustomerNotUse": "ไม่ใช้ข้อมูลเดิม"
+    "existingCustomerNotUse": "ไม่ใช้ข้อมูลเดิม",
+
+    "dataBeforeChange": "ข้อมูลก่อนเปลี่ยน"
   },
   "id": {
     "account": "รหัสผู้ใช้",
     "partner": "รหัสพาร์ทเนอร์",
     "customer": "รหัสลูกค้า",
-    "kit": "รหัสชุดตรวจ"
+    "kit": "รหัสชุดเก็บตัวอย่าง"
   },
   "date": {
-    "consent": "วันที่ให้ความยินยอม",
+    "consent": "วันที่ให้คำยินยอม",
     "kitRegister": "วันที่ลงทะเบียน",
     "received": "วันที่รับเข้าแลป",
     "genReport": "วันที่ออกรายงาน",
     "sendReport2Partner": "วันที่ส่งรายงานให้แพทย์พาร์ทเนอร์"
   },
   "status": {
-    "kitRegister": "ลงทะเบียนชุดตรวจ",
-    "received": "รับชุดตรวจเข้าแลป",
+    "kitRegister": "ลงทะเบียนชุดเก็บตัวอย่าง",
+    "received": "รับชุดเก็บตัวอย่างเข้าแลป",
     "sendReport2Partner": "ส่งรายงานผลตรวจ",
     "partnerReceivedReport": "ได้รับรายงานผลตรวจ"
   },
@@ -128,23 +138,27 @@
       "email": "รูปแบบอีเมลไม่ถูกต้อง",
       "mobile": "รูปแบบเบอร์โทรศัพท์ไม่ถูกต้อง",
       "thaiCitizenId": "รูปแบบเลขประจำตัวประชาชนไม่ถูกต้อง",
-      "healthData": "กรุณาเลือกอย่างน้อย 1 หัวข้อ"
+      "healthData": "กรุณาเลือกอย่างน้อย 1 หัวข้อ",
+      "hashCode": "รูปแบบรหัสชุดเก็บตัวอย่างไม่ถูกต้อง"
     },
     "empty": {
       "any": "กรุณากรอกข้อมูลในช่องนี้",
       "email": "กรุณากรอกอีเมล",
-      "mobile": "กรุณากรอกเบอร์โทรศัพท์"
+      "mobile": "กรุณากรอกเบอร์โทรศัพท์",
+      "doctorPartnerId": "กรุณาเลือกแพทย์ผู้ดูแล"
     },
     "format": {
       "thaiMobile": "ต้องเป็นตัวเลข (0-9) และมีความยาว 9-10 หลักเท่านั้น",
       "otherMobile": "ต้องเป็นตัวเลข (0-9) เท่านั้น",
       "thaiCitizenId": "กรุณาใส่ตัวเลข (0-9) ให้ครบ 13 หลัก",
       "englishName": "ต้องเป็นภาษาอังกฤษ (A-Z, a-z) เท่านั้น",
-      "thaiName": "ต้องเป็นภาษาไทยเท่านั้น"
+      "thaiName": "ต้องเป็นภาษาไทยเท่านั้น",
+      "labNumber": "ต้องเป็นตัวเลข (0-9) และมีความยาว 10 หลักเท่านั้น"
     },
     "number": {
       "positive": "ต้องเป็นจำนวนบวกเท่านั้น"
-    }
+    },
+    "required": "จำเป็นต้องกรอก"
   },
   "success": {
     "sentMobile": "ระบบได้ส่ง SMS ไปยังเบอร์โทรศัพท์ข้างต้นแล้ว",
@@ -211,7 +225,10 @@
     "print": "พิมพ์เอกสาร",
     "submit": "ยืนยัน",
     "confirm": "ยืนยัน",
-    "annotation": "หมายเหตุ"
+    "annotation": "หมายเหตุ",
+    "register": "ลงทะเบียน",
+    "ordering": "ลำดับ",
+    "setting": "ตั้งค่า"
   },
   "navbar": {
     "localeTooltip": "กดเพื่อเปลี่ยนภาษา",

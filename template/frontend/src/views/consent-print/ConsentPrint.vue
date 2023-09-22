@@ -47,7 +47,7 @@
         <InputBox
           id="consent-date"
           :modelValue="info.consent_date"
-          :label="t('title.consentDate')"
+          :label="t('date.consent')"
           :disabled="true"
         />
         <InputBox

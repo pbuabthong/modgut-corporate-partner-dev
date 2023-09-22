@@ -23,7 +23,7 @@
         "icon": "fa-solid fa-vial"
       },
       {
-        "title": "title.setting",
+        "title": "common.setting",
         "routeName": "editWeb",
         "icon": "fa-solid fa-globe"
       },
