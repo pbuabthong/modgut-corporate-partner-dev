@@ -151,6 +151,12 @@ class StaffList(APIView):
             fields = ['affiliate']
             staffs = filter_by_parts(staffs.data, request, fields)
             staffs = get_query_limit(staffs, request)
+            # Filter by query params: role_id, affiliate
+            affiliate_id = request.query_params.get('affiliate_id', None)
+            role_id = request.query_params.get('role_id', None)
+            role_str = Group.objects.get(id=role_id).name if role_id else None
+            staffs = list(filter(lambda staff: staff['affiliate'] == affiliate_id, staffs)) if affiliate_id else staffs
+            staffs = list(filter(lambda staff: staff['role'] == role_str, staffs)) if role_str else staffs
             return JsonResponse(staffs, safe=False)
         except Exception as e:
             logging.error(e)

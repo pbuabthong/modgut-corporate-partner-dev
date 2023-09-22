@@ -25,4 +25,5 @@ urlpatterns = [
     path('api/staff_account/', include('account.urls')),
     path('api/affiliate/', include('affiliate.urls')),
     path('api/partner/', include('partner.urls')),
+    path('api/kit/', include('mykits.urls')),
 ]

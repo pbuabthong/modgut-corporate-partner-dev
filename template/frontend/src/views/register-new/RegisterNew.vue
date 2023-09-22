@@ -65,6 +65,7 @@ function submit() {
       scrollToTop()
       displayMessage.message = t('error.invalidCustomerProfile')
     } else {
+      // TODO: Handle other errors
     }
     displayMessage.isShown = true
   }

@@ -16,7 +16,7 @@
           {{ emptyText || t('empty.default') }}
         </div>
       </template>
-      <Column v-if="!noorder" :header="t('title.ordering')">
+      <Column v-if="!noorder" :header="t('common.ordering')">
         <template #body="slotProps">{{ slotProps.index + 1 }}</template>
       </Column>
       <Column

@@ -7,6 +7,7 @@
         <a href="https://www.modgut.com" target="_blank">
           <div class="logo-src"></div>
         </a>
+        <PartnerLogo src="\images\labMove_logo.png" class="tw-block lg:tw-hidden tw-ml-5" /> 
         <div class="header__pane tw-ml-auto">
           <div>
             <button
@@ -22,12 +23,13 @@
         </div>
       </div>
       <div class="app-header__mobile-menu">
-        <div>
-          <button type="button" class="hamburger hamburger--elastic mobile-toggle-nav">
+        <div class="tw-flex">
+          <button type="button" class="hamburger hamburger--elastic mobile-toggle-nav tw-mr-5">
             <span class="hamburger-box">
               <span class="hamburger-inner"></span>
             </span>
           </button>
+          <!-- <PartnerLogo src="\images\labMove_logo.png" />   -->
         </div>
       </div>
       <div class="app-header__menu">
@@ -43,6 +45,11 @@
         </span>
       </div>
       <div class="app-header__content rounded">
+      <!-- <PartnerLogo src="\images\logo.webp" />
+      <PartnerLogo src="\images\bria_logo.png" />
+      <PartnerLogo src="\images\n-health_logo.png" />
+      <PartnerLogo src="\images\valor_logo.png" />  -->
+      <PartnerLogo src="\images\labMove_logo.png" />   
         <div class="app-header-right">
           <LocaleSwitch :dark="true" />
           <div class="header-btn-lg pl-3 ml-3">
@@ -168,6 +175,7 @@ import './js/demo'
 import './js/scrollbar'
 import UserDropdown from './components/UserDropdown.vue'
 import LocaleSwitch from '@/components/built-in/LocaleSwitch.vue'
+import PartnerLogo from '@/components/built-in/PartnerLogo.vue'
 
 // Apply behavior of sidebar menus
 // @ts-ignore

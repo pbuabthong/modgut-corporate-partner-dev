@@ -1,39 +1,23 @@
 {
   "template": "{en}",
   "title": {
-    "ordering": "Order",
     "partner": "Partner",
     "partnerName": "Partner Name",
+
     "affiliate": "Affiliate",
     "affiliates": "Affiliates",
     "affiliateName": "Affiliate Name",
     "affiliateAmount": "Amount of Affiliates",
     "affiliateLocation": "Location",
+
     "customerInfo": "Customer Information",
     "customer": "Customer",
     "customers": "Customers",
     "customerNew": "New Customer",
     "customerExisting": "Existing Customer",
-    "kit": "Test Kit",
-    "kits": "Test Kits",
-    "kitsRegistered": "Registered Test Kits",
-    "kitRegister": "Register Test Kit",
-    "kitInfo": "Registered Test Kit Information",
-    "kitCode": "Test Kit Code",
-    "kitPackage": "Test Package",
-    "kitRegisteredAmount": "Amount of Registered Kits",
-    "orderInfo": "Test Order Information",
-    "orderId": "Order ID",
     "healthInfo": "Health Information",
-    "questionnaire": "Questionnaire",
-    "labNumber": "Lab Number",
-    "testReport": "Test Report",
-    "accounts": "Accounts",
-    "account": "User Account",
-    "accountAmount": "Amount of Accounts",
     "healthUnderlyingDiseases": "Underlying Disease",
     "healthAbnormalities": "Abnormalities",
-    "setting": "Setting",
     "profile": "Profile",
     "myProfile": "My Profile",
     "hn": "HN",
@@ -59,10 +43,35 @@
     "email": "Email",
     "mobile": "Phone Number",
     "primaryContactChannel": "Primary Contact Channel",
+
+    "kit": "Test Kit",
+    "kits": "Test Kits",
+    "kitsRegistered": "Registered Test Kits",
+    "kitRegister": "Register Test Kit",
+    "kitInfo": "Registered Test Kit Information",
+    "kitPackage": "Test Package",
+    "kitRegisteredAmount": "Amount of Registered Kits",
+    "kitRegisterableAccountType": "Registerable Account Type",
+    "kitDoctorPartner": "Doctor",
+    "kitCustomer": "Customer",
+    "kitAccountType": {
+      "my": "Adult",
+      "family": "Minor"
+    },
+
+    "labNumber": "Lab Number",
+    "questionnaire": "Questionnaire",
+    "orderInfo": "Test Order Information",
+    "orderId": "Order ID",
+    "testReport": "Test Report",
+
+    "accounts": "Accounts",
+    "account": "User Account",
+    "accountAmount": "Amount of Accounts",
     "type": "Type",
     "role": "Role",
     "status": "Status",
-    "dataBeforeChange": "Data Before Change",
+
     "consent": "Consent",
     "consentCantReceive": "Cannot receive document",
     "consentChangeToEmail": "Change to email",
@@ -72,19 +81,21 @@
     "consentPaper": "Paper Document",
     "consentNumberGiven": "Number of given consent",
     "consentMethod": "Consent Method",
-    "consentDate": "Consent Date",
     "consentAdvisor": "Consent Advisor",
     "consentWithdraw": "Withdraw Consent",
+    
     "existingCustomerCheck": "Check Existing Data of Customer",
     "existingCustomerChecked": "Successfully Checked",
     "existingCustomerFound": "Found Existing Customer",
-    "existingCustomerNotUse": "Not Use Existing Data"
+    "existingCustomerNotUse": "Not Use Existing Data",
+
+    "dataBeforeChange": "Data Before Change"
   },
   "id": {
     "account": "Account ID",
     "partner": "Partner ID",
     "customer": "Customer ID",
-    "kit": "Kit Code"
+    "kit": "Test Kit Code"
   },
   "date": {
     "consent": "Consent Date",
@@ -134,18 +145,21 @@
     "empty": {
       "any": "Please fill in this field.",
       "email": "Please enter email address.",
-      "mobile": "Please enter phone number."
+      "mobile": "Please enter phone number.",
+      "doctorPartnerId": "Please choose the doctor."
     },
     "format": {
       "thaiMobile": "Must be numeric (0-9) and length 9-10 digits only",
       "otherMobile": "Must be numeric (0-9) only",
       "thaiCitizenId": "Must be numeric (0-9) and length 13 digits only",
       "englishName": "Must be English characters (A-Z, a-z) only",
-      "thaiName": "Must be Thai characters only"
+      "thaiName": "Must be Thai characters only",
+      "labNumber": "Must be numeric (0-9) and length 10 digits only"
     },
     "number": {
       "positive": "Must be positive number only."
-    }
+    },
+    "required": "Please fill in this field."
   },
   "success": {
     "sentMobile": "SMS has been sent to this phone number.",
@@ -215,7 +229,10 @@
     "print": "Print the document",
     "submit": "Submit",
     "confirm": "Confirm",
-    "annotation": "Annotation"
+    "annotation": "Annotation",
+    "register": "Register",
+    "ordering": "Order",
+    "setting": "Setting"
   },
   "navbar": {
     "localeTooltip": "Click to change language",

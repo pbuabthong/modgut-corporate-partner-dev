@@ -18,22 +18,22 @@
       <template #action="slotProps">
         <div class="tw-text-right">
           <span
-            v-if="checkSelected(slotProps.datatable.data.hn)"
+            v-if="checkSelected(slotProps.datatable.data.id)"
             class="tw-mr-3 tw-text-slate-500 tw-text-xs"
           >
             <i class="fa-solid fa-check tw-mr-1"></i>
             <span>{{ t('common.selected') }}</span>
           </span>
           <button
-            @click="toggleSelect(slotProps.datatable.data.hn)"
+            @click="toggleSelect(slotProps.datatable.data.id)"
             :class="{
-              'c-btn-sec-light': !checkSelected(slotProps.datatable.data.hn),
-              'c-btn-slate': checkSelected(slotProps.datatable.data.hn),
+              'c-btn-sec-light': !checkSelected(slotProps.datatable.data.id),
+              'c-btn-slate': checkSelected(slotProps.datatable.data.id),
             }"
             class="tw-px-4 tw-py-2 tw-rounded-lg tw-text-xs"
           >
             {{
-              checkSelected(slotProps.datatable.data.hn) ? t('common.cancel') : t('common.select')
+              checkSelected(slotProps.datatable.data.id) ? t('common.cancel') : t('common.select')
             }}
           </button>
         </div>
@@ -50,10 +50,10 @@
       />
       <div class="tw-flex tw-items-center tw-gap-3">
         <div v-if="selected" class="tw-text-xs tw-text-slate-500">
-          {{ t('common.selecting') }} {{ selected?.fullname }} (HN: {{ selected?.hn }})
+          {{ t('common.selecting') }} {{ selected?.fullname }} (HN: {{ selected?.id }})
         </div>
         <Button
-          @click="router.push({ name: 'registerKit', query: { hn: selected?.hn } })"
+          @click="router.push({ name: 'registerKit', query: { cid: selected?.id } })"
           buttonType="rightSlash"
           :label="t('common.next')"
           icon="fa-solid fa-caret-right"
@@ -92,6 +92,7 @@ async function getExistingCustomers(limit: number) {
       params: { limit: limit },
     })
     customers.value = (result.data as ICustomer[]).map((customer) => ({
+      id: customer.id,
       hn: customer.hn,
       fullname: getFullname(customer),
       affiliate: customer.affiliate.name,
@@ -107,14 +108,14 @@ async function getExistingCustomers(limit: number) {
 getExistingCustomers(50)
 
 // Check if customer is selected
-function checkSelected(hn: string) {
-  return selected.value?.hn === hn
+function checkSelected(id: number) {
+  return selected.value?.id === id
 }
 
 // Toggle select/unselect customer
-function toggleSelect(hn: string) {
-  if (checkSelected(hn)) return (selected.value = undefined)
-  selected.value = customers.value.find((customer) => customer.hn === hn)
+function toggleSelect(id: number) {
+  if (checkSelected(id)) return (selected.value = undefined)
+  selected.value = customers.value.find((customer) => customer.id === id)
 }
 
 // Handle filters
