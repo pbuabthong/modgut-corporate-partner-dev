@@ -6,9 +6,10 @@ class AccountSerializer(serializers.ModelSerializer):
     role = serializers.SerializerMethodField()
     affiliate = serializers.SerializerMethodField()
     contact_channel = serializers.SerializerMethodField()
+    mobile = serializers.SerializerMethodField()
     class Meta:
         model = User
-        fields = ['id', 'first_name', 'last_name', 'middle_name', 'role', 'affiliate', 'contact_channel']
+        fields = ['id', 'first_name', 'last_name', 'middle_name', 'role', 'affiliate', 'contact_channel', 'email', 'mobile']
     def get_role(self, obj):
         return str(obj.role)
     def get_affiliate(self, obj):
@@ -22,3 +23,5 @@ class AccountSerializer(serializers.ModelSerializer):
           return 'email'
         if obj.phone:
           return 'phone'
+    def get_mobile(self, obj):
+        return obj.phone

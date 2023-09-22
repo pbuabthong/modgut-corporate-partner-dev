@@ -9,6 +9,8 @@ from rest_framework.views import APIView
 from account.serializers import AccountSerializer
 from app_utils.query_request import filter_by_parts, get_query_limit
 from affiliate.models import affiliate
+from account.models import display_role
+from partner.models import partner
 # from app_utils.ldap import is_ldap_user
 
 from django.contrib.auth.models import Group
@@ -38,6 +40,58 @@ class AccountInfo(APIView):
                 },
                 'email':staff_obj.email,
                 'mobile':staff_obj.phone,
+            })
+        except Exception as e:
+            logging.error(e)
+            return JsonResponse({
+                'error': 'Error occured while getting account info of staff',
+                'error_i18n': 'error.getStaffInfo'
+            }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+
+    def post(self, request):
+        try:
+            query_parameters = request.GET
+            partner_id = request.query_params.get('partner_id')
+            # Iterate through the query parameters and collect values
+            new_staff_list = []
+            for key, value in query_parameters.items():
+                if key.startswith('newAccountsList[') and key.endswith('][id]'):
+                    # Extract the 'id' value from the query parameter
+                    id = value
+                    first_name_key = key.replace('][id]', '][first_name]')
+                    last_name_key = key.replace('][id]', '][last_name]')
+                    middle_name_key = key.replace('][id]', '][middle_name]')
+                    email_key = key.replace('][id]', '][email]')
+                    mobile_key = key.replace('][id]', '][mobile]')
+                    affiliate_key = key.replace('][id]', '][affiliate]')
+                    role_key = key.replace('][id]', '][role]')
+
+                    first_name_value = query_parameters.get(first_name_key)
+                    last_name_value = query_parameters.get(last_name_key)
+                    middle_name_value = query_parameters.get(middle_name_key)
+                    email_value = query_parameters.get(email_key)
+                    mobile_value = query_parameters.get(mobile_key)
+                    affiliate_value = query_parameters.get(affiliate_key)
+                    role_value = query_parameters.get(role_key)
+
+                    new_staff_list.append({
+                        'id': id,
+                        'first_name': first_name_value,
+                        'last_name': last_name_value,
+                        'middle_name': middle_name_value,
+                        'email': email_value,
+                        'mobile': mobile_value,
+                        'affiliate': affiliate_value,
+                        'role': role_value,
+                    })
+            for staff in new_staff_list:
+                User.objects.create(first_name=staff['first_name'], middle_name=staff['middle_name'], last_name=staff['last_name'],
+                                    email=staff['email'], phone=staff['mobile'], affiliate=affiliate.objects.get(name=staff['affiliate']),
+                                    role=Group.objects.get(name=staff['role']), display_role=display_role.objects.get(role=Group.objects.get(name=staff['role'])),
+                                    partner=partner.objects.get(id=partner_id), username='gen_user' + str(User.objects.count() + 1)
+                                    )
+            return JsonResponse({
+                'new_staff_length':len(new_staff_list)
             })
         except Exception as e:
             logging.error(e)
@@ -94,7 +148,7 @@ class StaffList(APIView):
         try:
             staffs = User.objects.all()
             staffs = AccountSerializer(staffs, many=True)
-            fields = ['first_name', 'last_name', 'middle_name', 'role', 'affiliate', 'contact_channel']
+            fields = ['affiliate']
             staffs = filter_by_parts(staffs.data, request, fields)
             staffs = get_query_limit(staffs, request)
             return JsonResponse(staffs, safe=False)

@@ -11,15 +11,12 @@
         </InlineDisplay>
         <DataTable
           :data="accounts"
-          :frozenData="newAccounts"
+          :frozenData="newAccountsDT"
           :headers="headers.addTable"
           size="sm"
           :paginator="false"
           noorder
         >
-          <template #fullname="slotProps">
-            {{ getFullname(slotProps.datatable.data) }}
-          </template>
           <template #action="slotProps">
             <button
               v-if="slotProps.datatable.frozenRow"
@@ -75,10 +72,32 @@
             buttonType="rightSlash"
             rounded
             class="c-btn-pri"
+            @click="saveNewStaff"
+            :disabled="!newAccountsDT.length"
           />
         </div>
       </template>
     </Container>
+    <Dialog v-model:visible="confirming" type="success">
+      <div class="tw-text-center">
+        <div>{{ success_msg }}</div>
+      </div>
+      <template #action>
+        <div class="tw-flex tw-items-center tw-justify-center tw-gap-2 tw-mt-6">
+          <Button
+            @click="
+              route.meta.isDirty = false;
+              router.push({ name: 'accounts' })
+            "
+            :label="t('common.confirm')"
+            icon="fa-solid fa-caret-left"
+            rounded
+            buttonType="rightSlash"
+            class="c-btn-slate"
+          />
+        </div>
+      </template>
+    </Dialog>
     <UnsaveDialog v-model:visible="isShownUnsave" @leave="router.push({ name: 'accounts' })" />
   </div>
 </template>
@@ -102,27 +121,62 @@ const pageTitle = computed(() => {
   if (route.name === 'addAccount') return t('action.addAccount')
   if (route.name === 'editAccount') return t('action.editAccount')
 })
-
+const success_msg = ref<string>('')
+const confirming = ref(false)
 // Form config
 import { IAccountForm } from '@/types/form'
 import { config, setAffiliates } from './configs/formConfig'
-import mockAffiliates from '@/mocks/affiliates.json'
+import axios from 'axios'
 const form = reactive<IAccountForm>(config)
-// TODO Getting list of affiliates from API
-const affiliates = ref<IAffiliate[]>(mockAffiliates)
-setAffiliates(affiliates.value as IAffiliateIdentifier[])
-
+const affiliates = ref<IAffiliate[]>([])
+getAffiliateList()
+async function getAffiliateList() {
+  try {
+    const result = await axios({
+      method: 'GET',
+      url: `/api/affiliate/affiliate_list`,
+    })
+    affiliates.value = (result.data as IAffiliate[]).map((affiliate) => ({
+      id: affiliate.id,
+      name: affiliate.name,
+      location: affiliate.location,
+      type: affiliate.type,
+      email: affiliate.email,
+      status: affiliate.status,
+    }))
+    setAffiliates(affiliates.value as IAffiliateIdentifier[])
+  } catch (error) {
+    // TODO: Handle error
+    console.log(`Error getting affiliates.`)
+  }
+}
+import Dialog from '@/components/Dialog.vue'
 // Data of the table
 import headers from './configs/headers.json'
 const accounts = ref<IAccountDT[]>([])
 const newAccounts = ref<IAccount[]>([])
 const amount = computed(() => accounts.value.length)
 const additional = computed(() => newAccounts.value.length)
-const partner = ref<string>('Foo Bar') // TODO: Getting main affiliate
-// Get fullname of the account
-function getFullname(account: IAccount) {
-  return `${account.first_name} ${account.middle_name} ${account.last_name}`
+const partner = ref<string>('') // TODO: Getting main affiliate
+getPartner()
+async function getPartner() {
+  try {
+    const result = await axios({
+      method: 'GET',
+      url: `/api/partner/partner_name`,
+      params: {
+        // TODO: replace 1 with real data maybe route.params: partner id
+        partner_id: 1,
+      },
+    })
+    partner.value = result.data.name
+  } catch (error) {
+    // TODO: Handle error
+    console.log(`Error getting partner's name.`)
+  }
 }
+// Get fullname of the account
+import { getFullname } from '@/utils/profile'
 // Remove new account from the table (unsave)
 function removeNewAccount(id: number) {
   const index = newAccounts.value.findIndex((account) => account.id === id)
@@ -141,22 +195,65 @@ const isIncompleteForm = computed(() =>
 )
 
 // On adding page
-import mockAccounts from '@/mocks/accounts.json'
 if (route.name === 'addAccount') {
-  // TODO: Getting list of accounts from API
-  const result = mockAccounts as IAccount[]
-  accounts.value = result.map((account) => ({
-    id: account.id,
-    fullname: getFullname(account),
-    email: account.email,
-    mobile: account.mobile,
-    affiliate: account.affiliate?.name,
-    location: account.affiliate?.location,
-    role: account.role,
-  })) as IAccountDT[]
-  // Specify affiliate coming from query params
+  async function getAllStaffs(limit: number) {
+    try {
+      const result = await axios({
+        method: 'GET',
+        url: `/api/staff_account/staff_list`,
+        params: { limit: limit },
+      })
+      accounts.value = (result.data as IAccount[]).map((account) => ({
+        id: account.id as number,
+        fullname: getFullname(account),
+        email: account.email,
+        mobile: account.mobile,
+        affiliate: account.affiliate?.name,
+        location: account.affiliate?.location,
+        role: account.role,
+      }))
+    } catch (error) {
+      console.log(`Error getting existing staffs.`)
+    }
+  }
+
+  getAllStaffs(50)
   const affiliateId = parseInt(route.query.affiliate as string)
   data.affiliate = affiliates.value.find((affiliate) => affiliate.id === affiliateId)
+}
+async function saveNewStaff() {
+  try {
+    let newAccountsList = newAccounts.value.map((account) => ({
+      id: account.id as number,
+      first_name: account.first_name,
+      middle_name: account.middle_name,
+      last_name: account.last_name,
+      email: account.email,
+      mobile: account.mobile,
+      affiliate: account.affiliate?.name,
+      role: account.role,
+    }))
+    if (newAccountsList.length > 0) {
+      const result = await axios({
+        method: 'POST',
+        url: `/api/staff_account/info`,
+        params: {
+          // TODO: replace 1 with real data maybe route.params: partner id
+          newAccountsList: newAccountsList,
+          partner_id: 1,
+        },
+      })
+      confirming.value = true
+      success_msg.value =
+        t('success.addStaffAccount') +
+        ' ' +
+        result.data.new_staff_length +
+        ' ' +
+        t('success.accountAmount')
+    }
+  } catch (error) {
+    console.log(`Error getting existing staffs.`)
+  }
 }
 
 // Check if field is disabled
@@ -191,4 +288,17 @@ function handleCancelChange() {
   if (route.meta.isDirty) return (isShownUnsave.value = true)
   router.push({ name: 'accounts' })
 }
+
+const newAccountsDT = computed(() => {
+  return newAccounts.value.map((account) => {
+    return {
+      id: account.id,
+      fullname: getFullname(account),
+      email: account.email,
+      affiliate: account.affiliate.name,
+      mobile: account.mobile,
+      role: account.role,
+    } as IAccountDT
+  })
+})
 </script>

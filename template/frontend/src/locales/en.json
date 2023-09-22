@@ -121,7 +121,8 @@
   "error": {
     "cannotSendMobile": "Cannot send SMS to this phone number. Please try again.",
     "cannotSendEmail": "Cannot send email to this email address. Please try again.",
-    "invalidCustomerProfile": "There is some invalid data in customer profile. Please check again."
+    "invalidCustomerProfile": "There is some invalid data in customer profile. Please check again.",
+    "invalidStaffProfile": "There is some invalid data in staff profile. Please check again."
   },
   "validation": {
     "invalid": {
@@ -151,7 +152,10 @@
     "sentEmail": "Email has been sent to this email address.",
     "givenConsent": "Give consent successfully.",
     "consentAcceptedByCustomer": "Customer has accepted consent.",
-    "consentNoResponseByCustomer": "Customer has not responded to consent in time."
+    "consentNoResponseByCustomer": "Customer has not responded to consent in time.",
+    "addStaffAccount": "Add new staff account success",
+    "accountAmount": "account(s).",
+    "editStaffAccount": "Edit staff account success."
   },
   "action": {
     "addAccount": "Add new account",

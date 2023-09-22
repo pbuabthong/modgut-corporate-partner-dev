@@ -22,9 +22,7 @@
         <template #action="slotProps">
           <div class="tw-flex tw-justify-end tw-gap-2">
             <button
-              @click="
-                router.push({ name: 'account', params: { id: slotProps.datatable.data.id } })
-              "
+              @click="router.push({ name: 'account', params: { id: slotProps.datatable.data.id } })"
               class="c-btn-slate-light c-btn-square tw-rounded-lg tw-shadow"
             >
               <i class="fa-solid fa-address-card"></i>
@@ -52,8 +50,6 @@ import headers from './configs/headers.json'
 import Container from '@/components/Container.vue'
 const accounts = ref<IAccountDT[]>([])
 
-// Get accounts
-// TODO: Remove mocked
 import { getFullname } from '@/utils/profile'
 
 async function getAllStaffs(limit: number) {

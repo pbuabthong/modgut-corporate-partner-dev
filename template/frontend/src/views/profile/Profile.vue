@@ -2,6 +2,9 @@
   <div :key="route.fullPath">
     <Container :title="page.title" :icon="page.icon">
       <template #headerRight>
+        <Message v-if="displayMessage.isShown" :severity="displayMessage.severity" :closable="false" class="tw-text-rose-500">
+      {{ displayMessage.message }}
+    </Message>
         <Button
           v-if="!isEditing"
           @click="handleGoToEdit"
@@ -12,38 +15,7 @@
           class="c-btn-pri"
         />
       </template>
-      <div class="tw-grid tw-grid-cols-12 tw-gap-3">
-        <div v-for="(field, key) in fields" :class="field.span">
-          <InputBox
-            :id="(key as string)"
-            :type="field.type"
-            :options="field.options"
-            :showFilter="field.showFilter"
-            :required="field.required"
-            :label="t(field.label)"
-            v-model="data[field.dataKey]"
-            :disabled="!isEditing"
-          />
-          <div v-if="isEditing">
-            <div v-if="field.required">
-              <span
-                :id="`${field.dataKey}_warning`"
-                :class="{
-                  'tw-text-rose-500':
-                    data[field.dataKey]?.trim() === null ||
-                    data[field.dataKey]?.trim() === undefined ||
-                    data[field.dataKey]?.trim() === '',
-                  'd-none':
-                    data[field.dataKey]?.trim() !== null &&
-                    data[field.dataKey]?.trim() !== undefined &&
-                    data[field.dataKey]?.trim() !== '',
-                }"
-                >กรุณาระบุข้อมูลนี้</span
-              >
-            </div>
-          </div>
-        </div>
-      </div>
+      <ProfileDetail editable v-model:data="data" :validationError="validationError" />
       <div v-if="isEditing" class="tw-flex tw-items-center tw-justify-end tw-gap-3 tw-mt-6">
         <Button
           @click="handleCancelChange"
@@ -54,7 +26,7 @@
           class="c-btn-slate"
         />
         <Button
-          @click="saveSpecificStaff(parseInt(route.params.id, 10))"
+          @click="submit"
           :label="t('common.save')"
           icon="fa-solid fa-floppy-disk"
           buttonType="rightSlash"
@@ -63,25 +35,31 @@
         />
       </div>
     </Container>
-    <Modal v-model:visible="errorConfirming" type="error" noLabel="common.leave">
+    <Dialog v-model:visible="confirming" type="success">
       <div class="tw-text-center">
-        <div>กรุณาตรวจสอบข้อมูลอีกครั้ง</div>
-        <span class="text-danger">{{ errorFromBackend }}</span>
-      </div>
-    </Modal>
-    <Modal v-model:visible="confirming" type="success" noLabel="common.confirm">
-      <div class="tw-text-center">
-        <div>ยืนยันการแก้ไขข้อมูล</div>
-      </div>
-    </Modal>
+          <div>{{ success_msg }}</div>
+        </div>
+        <template #action>
+          <div class="tw-flex tw-items-center tw-justify-center tw-gap-2 tw-mt-6">
+            <Button
+              @click="route.meta.isDirty=false;router.push({ name: 'account', params: { id: route.params.id } })"
+              :label="t('common.confirm')"
+              icon="fa-solid fa-caret-left"
+              rounded
+              buttonType="rightSlash"
+              class="c-btn-slate"
+            />
+          </div>          
+        </template>
+    </Dialog>
     <UnsaveDialog v-model:visible="isShownUnsave" @leave="handleGoingBack" />
   </div>
 </template>
 <script lang="ts" setup>
+import ProfileDetail from '@/views/profile/components/ProfileDetail.vue'
 import { computed, reactive, ref, watch } from 'vue'
 import Button from '@/components/Button.vue'
 import Container from '@/components/Container.vue'
-import InputBox from '@/components/InputBox.vue'
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
@@ -116,7 +94,7 @@ async function getAffiliateList() {
     setAffiliates(affiliates.value as IAffiliateIdentifier[])
   } catch (error) {
     // TODO: Handle error
-    console.log(`Error getting specific staff.`)
+    console.log(`Error getting affiliates.`)
   }
 }
 
@@ -128,12 +106,9 @@ const EDITING_ROUTES = ['editProfile', 'editAccount']
 const isEditing = computed(() => EDITING_ROUTES.includes(route.name as string))
 
 // Confirmation Modal
-const confirmSent = ref(false)
 const confirming = ref(false)
-const errorConfirming = ref(false)
-const errorFromBackend = ref('')
-
-let staff_id = parseInt(route.params.id, 10)
+const success_msg = ref<string>('')
+const staff_id = parseInt(route.params.id, 10)
 async function getSpecificStaff(staff_id: number) {
   try {
     const result = await axios({
@@ -175,25 +150,17 @@ async function saveSpecificStaff(staff_id: number) {
         mobile: data.mobile,
       },
     })
-    confirmSent.value = true
-    errorConfirming.value = false
     confirming.value = true
-    errorFromBackend.value = ''
-
+    success_msg.value = t('success.editStaffAccount')
     console.log(result)
-    setTimeout(() => router.push({ name: 'account', params: { id: route.params.id } }), 5000)
   } catch (error) {
     console.log(error.response.data.message)
-    errorFromBackend.value = error.response.data.message
-    confirmSent.value = false
-    confirming.value = false
-    errorConfirming.value = true
   }
 }
 
 // Handle unsave changes
 import UnsaveDialog from '@/components/built-in/UnsaveDialog.vue'
-import Modal from '@/components/Modal.vue'
+import Dialog from '@/components/Dialog.vue'
 import { isDirty, setDirty } from '@/utils/form'
 const isShownUnsave = ref(false)
 watch(fields, () => isEditing && !isDirty && setDirty(route))
@@ -237,29 +204,29 @@ const page = computed(() => {
   }
 })
 
-// Get back and continue to do this
-// Submit Form
-// import { ValidationError } from 'joi'
-// import { validateAccount } from '../accounts/validators/account'
-// import { scrollToTop } from '@/utils/screen'
-// const validationError = ref<ValidationError>()
-// const displayMessage = reactive({ ...INITIAL_DISPLAY_STATE })
-// function submit() {
-//   validationError.value = undefined
-//   try {
-//     const validation = validateAccount(data)
-//     if (validation.error) throw validation.error
-//     router.push({ name: 'consentMethods' })
-//   } catch (error) {
-//     displayMessage.severity = 'error'
-//     if (error instanceof ValidationError) {
-//       validationError.value = error
-//       scrollToTop()
-//       displayMessage.message = t('error.invalidCustomerProfile')
-//     } else {
-//     }
-//     displayMessage.isShown = true
-//   }
-// }
-//
+// Validation + Submit Form
+import { ValidationError } from 'joi'
+import { validateAccountProfile } from '../accounts/validators/account'
+import { scrollToTop } from '@/utils/screen'
+const validationError = ref<ValidationError>()
+const displayMessage = reactive({ ...INITIAL_DISPLAY_STATE })
+function submit() {
+  validationError.value = undefined
+  try {
+    const validation = validateAccountProfile(data)
+    if (validation.error) throw validation.error
+    displayMessage.isShown = false
+    saveSpecificStaff(staff_id)
+  } catch (error) {
+    displayMessage.severity = 'error'
+    if (error instanceof ValidationError) {
+      validationError.value = error
+      scrollToTop()
+      displayMessage.message = t('error.invalidStaffProfile')
+    } else {
+    }
+    displayMessage.isShown = true
+  }
+}
+
 </script>
