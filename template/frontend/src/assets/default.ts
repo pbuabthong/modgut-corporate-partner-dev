@@ -59,6 +59,7 @@ export const ENGLISH_NAME_REGEX = /^[a-zA-Z\s]+$/
 import UNDERLYING_DISEASES_LIST from '@/assets/json/underlying-diseases.json'
 import ABNORMALITIES_LIST from '@/assets/json/abnormalities.json'
 export const CUSTOMER_PROFILE_FORM_INITIATE_STATE: ICustomerProfile = {
+  id: null,
   hn: '',
   nationality: 'Thai',
   identification_card_number: '',

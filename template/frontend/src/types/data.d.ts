@@ -117,6 +117,7 @@ export interface ICustomerExistingDT {
 }
 
 export interface ICustomerProfile {
+  id: number | null
   hn: string
   nationality: string
   identification_card_number: string

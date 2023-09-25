@@ -83,7 +83,7 @@
     "consentMethod": "Consent Method",
     "consentAdvisor": "Consent Advisor",
     "consentWithdraw": "Withdraw Consent",
-    
+
     "existingCustomerCheck": "Check Existing Data of Customer",
     "existingCustomerChecked": "Successfully Checked",
     "existingCustomerFound": "Found Existing Customer",
@@ -202,7 +202,11 @@
     ],
     "findExistingIDCard": "Used for searching an existing customer from ID card number",
     "findExistingName": "Used for searching an existing customer from firstname and lastname",
-    "chooseExistingCustomer": "Already have an account that matches information. Please select the account you want to import data."
+    "chooseExistingCustomer": "Already have an account that matches information. Please select the account you want to import data.",
+    "confirmCustomerProfileOnKitRegister": [
+      "Confirm the correctness of the customer information?",
+      "This customer information will be part of the sample collection kit information and cannot be changed later."
+    ]
   },
   "common": {
     "removeAll": "Remove All",
@@ -233,7 +237,8 @@
     "register": "Register",
     "ordering": "Order",
     "setting": "Setting",
-    "close": "Close"
+    "close": "Close",
+    "ps": "PS."
   },
   "navbar": {
     "localeTooltip": "Click to change language",

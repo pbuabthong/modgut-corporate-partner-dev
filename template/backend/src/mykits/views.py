@@ -9,8 +9,10 @@ import logging
 
 class KitPackage(APIView):
 
-    # Get tube information
     def get(self, request):
+        """
+        Getting test kit's package information from D4:qr_table
+        """
         try:
             # Get package information from D4:qr_table
             hash_code = request.GET.get('hash_code', None)
@@ -42,3 +44,10 @@ class KitPackage(APIView):
                 'error': 'Error occured while getting tube dietary package type',
                 'error_i18n': 'error.getTubePackageType'
             }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+
+class KitRegistration(APIView):
+
+    def post(self, request):
+        """
+        Register new test kit into D3:lab_test
+        """
