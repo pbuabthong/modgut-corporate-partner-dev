@@ -11,7 +11,7 @@
       class="c-btn-slate"
     />
     <Button
-      @click="confirming = true"
+      @click="handleConfirm"
       buttonType="rightSlash"
       :label="t('common.save')"
       icon="fa-solid fa-caret-right"
@@ -19,29 +19,16 @@
       class="c-btn-pri"
     />
   </div>
-  <Dialog
-    :visible="true"
-    noLabel="common.cancel"
-    yesLabel="common.submit"
-    type="warning"
-    @confirm="submit"
-  >
-    <div class="tw-text-center">
-      <div class="tw-font-medium tw-mb-6">
-        {{ t('instruction.confirmCustomerProfileOnKitRegister[0]') }}
-      </div>
-      <div class="tw-text-slate-500">
-        {{ t('common.ps') }}: {{ t('instruction.confirmCustomerProfileOnKitRegister[1]') }}
-      </div>
-    </div>
-  </Dialog>
+  <ConfirmDialog ref="confirmDialog" @confirm="submit" />
+  <CompleteDialog ref="completeDialog" @next="router.push({ name: 'registerKitComplete' })" />
 </template>
 <script setup lang="ts">
 import { reactive, ref } from 'vue'
 import CustomerDetail from '../customer-info/components/CustomerDetail.vue'
 import HealthDetail from '../customer-info/components/HealthDetail.vue'
 import Button from '@/components/Button.vue'
-import Dialog from '@/components/Dialog.vue'
+import ConfirmDialog from './components/ConfirmDialog.vue'
+import CompleteDialog from './components/CompleteDialog.vue'
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
@@ -62,12 +49,18 @@ const customer = reactive({ ...testKitRegistrationStore.customer })
 import axios from 'axios'
 import { getCSRFConfig } from '@/utils/auth'
 
-const confirming = ref(false)
+const confirmDialog = ref()
+const completeDialog = ref()
+
+function handleConfirm() {
+  confirmDialog.value.visible = true
+}
 
 async function submit() {
   const body = { ...registration, ...customer }
   try {
-    const result = await axios.post('/api/kit/register', body, getCSRFConfig())
+    // const result = await axios.post('/api/kit/register', body, getCSRFConfig())
+    completeDialog.value.visible = true
   } catch (error) {
     // TODO: handle error
     console.error(error)

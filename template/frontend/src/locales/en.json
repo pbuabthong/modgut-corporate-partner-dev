@@ -213,7 +213,8 @@
     "confirmCustomerProfileOnKitRegister": [
       "Confirm the correctness of the customer information?",
       "This customer information will be part of the sample collection kit information and cannot be changed later."
-    ]
+    ],
+    "successfulKitRegistration": "Successfully registered sample collection kit"
   },
   "common": {
     "removeAll": "Remove All",

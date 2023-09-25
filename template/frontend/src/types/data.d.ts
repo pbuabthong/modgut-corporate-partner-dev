@@ -45,14 +45,19 @@ export interface ITestKitDT {
 }
 
 export interface ITestKitRegistration {
-  hash_code: string,
-  lab_number: string,
-  doctor_partner_id: number | null,
+  hash_code: string
+  lab_number: string
+  doctor_partner_id: number | null
 }
 
-interface ITestKitRegistrationStore {
+export interface ITestKitRegistrationStore {
   registration: ITestKitRegistration
   customer: ICustomerProfile
+}
+
+export interface ITestKitPackage {
+  package_name: string
+  package_account_type: string
 }
 
 export interface IAccount {

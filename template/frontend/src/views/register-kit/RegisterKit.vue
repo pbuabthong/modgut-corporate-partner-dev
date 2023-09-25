@@ -72,47 +72,24 @@
         class="c-btn-pri"
       />
     </div>
-    <Dialog
-      v-model:visible="confirming"
-      noLabel="common.cancel"
-      yesLabel="common.submit"
-      type="warning"
+    <ConfirmDialog
+      ref="confirmDialog"
+      :registration="formData"
+      :kit="kit"
+      :customer="customer"
       @confirm="submit"
-    >
-      <div class="tw-text-center">
-        <div class="tw-border-b tw-pb-6 tw-mb-6">
-          <div>{{ t('instruction.confirmKitRegistration[0]') }}</div>
-          <div class="tw-font-medium tw-my-3">
-            <div class="tw-mb-1">{{ formData.hash_code }}</div>
-            <div class="tw-text-sm">({{ t('title.labNumber') }}: {{ formData.lab_number }})</div>
-          </div>
-          <div>{{ t('instruction.confirmKitRegistration[1]') }}</div>
-          <div
-            class="tw-font-medium tw-text-xl tw-my-3 tw-bg-slate-200 tw-text-pri-900 tw-rounded-lg tw-p-3"
-          >
-            {{ kit.package_name }}
-          </div>
-          <div>
-            {{ t('instruction.confirmKitRegistration[2]') }}
-            {{ t('title.hn') }}: {{ customer.hn }}
-          </div>
-          <div>{{ t('title.fullname') }}: {{ getFullname(customer) }}</div>
-        </div>
-        <div class="tw-font-medium tw-my-3">{{ t('instruction.confirmKitRegistration[3]') }}</div>
-        <div class="tw-text-slate-500">{{ t('instruction.confirmKitRegistration[4]') }}</div>
-      </div>
-    </Dialog>
+    />
   </div>
 </template>
 <script lang="ts" setup>
 import { reactive, ref, watch } from 'vue'
 import { IDropdownOption } from '@/types'
 
-import { IAccount } from '@/types/data'
+import { IAccount, ITestKitPackage } from '@/types/data'
 
 import Header from '@/components/Header.vue'
 import InputBox from '@/components/InputBox.vue'
-import Dialog from '@/components/Dialog.vue'
+import ConfirmDialog from './components/ConfirmDialog.vue'
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
@@ -176,7 +153,7 @@ getCustomerInfo()
 import { validateTestKitCode, validateKitRegistration } from './validators/kit'
 
 const KIT_INITIATE_STATE = { package_name: '', package_account_type: '' }
-const kit = reactive({ ...KIT_INITIATE_STATE })
+const kit = reactive<ITestKitPackage>({ ...KIT_INITIATE_STATE })
 const isChecking = ref(false)
 
 watch(
@@ -213,7 +190,7 @@ import { scrollToTop } from '@/utils/screen'
 import { IFormValidationState } from '@/types/form'
 import { getInvalidKeys, setFormValidationStates } from '@/utils/form'
 
-const confirming = ref(false)
+const confirmDialog = ref()
 
 const validationError = ref() // TODO: Assign type 'ValidationError' and fix type error on watching
 const validationState = reactive<IFormValidationState>(setFormValidationStates(dataKeys))
@@ -233,7 +210,7 @@ function confirm() {
   try {
     const validation = validateKitRegistration(formData)
     if (validation.error) throw validation.error
-    confirming.value = true
+    confirmDialog.value.visible = true
   } catch (error) {
     if (error instanceof ValidationError) {
       validationError.value = error
