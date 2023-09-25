@@ -64,7 +64,7 @@
         class="c-btn-slate"
       />
       <Button
-        @click="submit"
+        @click="confirm"
         buttonType="rightSlash"
         :label="t('common.submit')"
         icon="fa-solid fa-caret-right"
@@ -72,6 +72,36 @@
         class="c-btn-pri"
       />
     </div>
+    <Dialog
+      v-model:visible="confirming"
+      noLabel="common.cancel"
+      yesLabel="common.submit"
+      type="warning"
+      @confirm="submit"
+    >
+      <div class="tw-text-center">
+        <div class="tw-border-b tw-pb-6 tw-mb-6">
+          <div>{{ t('instruction.confirmKitRegistration[0]') }}</div>
+          <div class="tw-font-medium tw-my-3">
+            <div class="tw-mb-1">{{ formData.hash_code }}</div>
+            <div class="tw-text-sm">({{ t('title.labNumber') }}: {{ formData.lab_number }})</div>
+          </div>
+          <div>{{ t('instruction.confirmKitRegistration[1]') }}</div>
+          <div
+            class="tw-font-medium tw-text-xl tw-my-3 tw-bg-slate-200 tw-text-pri-900 tw-rounded-lg tw-p-3"
+          >
+            {{ kit.package_name }}
+          </div>
+          <div>
+            {{ t('instruction.confirmKitRegistration[2]') }}
+            {{ t('title.hn') }}: {{ customer.hn }}
+          </div>
+          <div>{{ t('title.fullname') }}: {{ getFullname(customer) }}</div>
+        </div>
+        <div class="tw-font-medium tw-my-3">{{ t('instruction.confirmKitRegistration[3]') }}</div>
+        <div class="tw-text-slate-500">{{ t('instruction.confirmKitRegistration[4]') }}</div>
+      </div>
+    </Dialog>
   </div>
 </template>
 <script lang="ts" setup>
@@ -82,6 +112,7 @@ import { IAccount } from '@/types/data'
 
 import Header from '@/components/Header.vue'
 import InputBox from '@/components/InputBox.vue'
+import Dialog from '@/components/Dialog.vue'
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
@@ -181,6 +212,8 @@ import { scrollToTop } from '@/utils/screen'
 import { IFormValidationState } from '@/types/form'
 import { getInvalidKeys, setFormValidationStates } from '@/utils/form'
 
+const confirming = ref(false)
+
 const validationError = ref() // TODO: Assign type 'ValidationError' and fix type error on watching
 const validationState = reactive<IFormValidationState>(setFormValidationStates(dataKeys))
 
@@ -194,20 +227,24 @@ watch(validationError, (ve: ValidationError) => {
   })
 })
 
-async function submit() {
+function confirm() {
   validationError.value = undefined
   try {
     const validation = validateKitRegistration(formData)
     if (validation.error) throw validation.error
-    // Set test kit registration into a store
-    Object.assign(testKitRegistrationStore.registration, formData)
-    router.push({ name: 'registerKitConfirmProfile' })
+    confirming.value = true
   } catch (error) {
     if (error instanceof ValidationError) {
       validationError.value = error
       scrollToTop()
     }
   }
+}
+
+function submit() {
+  // Set test kit registration into a store
+  Object.assign(testKitRegistrationStore.registration, formData)
+  router.push({ name: 'registerKitConfirmProfile' })
 }
 
 // –-------------------------------------------------------------

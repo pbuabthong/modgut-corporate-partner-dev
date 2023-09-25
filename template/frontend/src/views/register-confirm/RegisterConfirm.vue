@@ -3,7 +3,7 @@
   <HealthDetail v-model:data="customer" editable />
   <div class="tw-flex tw-justify-between tw-items-center">
     <Button
-      @click="router.push({ name: 'kitRegistration', query: { cid: customer.id } })"
+      @click="handlePrevious"
       buttonType="leftSlash"
       :label="t('common.previous')"
       icon="fa-solid fa-caret-left"
@@ -75,4 +75,9 @@ async function submit() {
 }
 
 // ---------------------------------------------------------
+
+function handlePrevious() {
+  if (!customer.id) return router.push({ name: 'register' })
+  router.push({ name: 'kitRegistration', query: { cid: customer.id } })
+}
 </script>
