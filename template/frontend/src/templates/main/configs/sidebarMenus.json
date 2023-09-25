@@ -24,7 +24,7 @@
       },
       {
         "title": "common.setting",
-        "routeName": "editWeb",
+        "routeName": "setting",
         "icon": "fa-solid fa-globe"
       },
       {
