@@ -101,6 +101,9 @@ import {
 } from '@/assets/default'
 const formData = reactive<ICustomerProfile>(CUSTOMER_PROFILE_FORM_INITIATE_STATE)
 
+// Set initial data
+Object.assign(formData, props.data)
+
 // Form Config
 import { config } from '../configs/customerConfig'
 const form = ref(config)

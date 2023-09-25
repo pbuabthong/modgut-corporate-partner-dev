@@ -159,6 +159,7 @@ async function getCustomerInfo() {
   try {
     const result = await axios.get('/api/customer_account/info', { params })
     Object.assign(testKitRegistrationStore.customer, {
+      id: result.data.id,
       hn: result.data.hn,
       ...result.data.custom_user,
     })

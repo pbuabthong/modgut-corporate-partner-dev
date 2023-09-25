@@ -78,6 +78,6 @@ async function submit() {
 
 function handlePrevious() {
   if (!customer.id) return router.push({ name: 'register' })
-  router.push({ name: 'kitRegistration', query: { cid: customer.id } })
+  router.push({ name: 'registerKit', query: { cid: customer.id } })
 }
 </script>

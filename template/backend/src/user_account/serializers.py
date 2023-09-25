@@ -35,7 +35,7 @@ class UserInfoSerializer(UserAccountSerializer):
     custom_user = serializers.SerializerMethodField()
     class Meta:
         model = customer
-        fields = ['hn', 'custom_user']
+        fields = ['id', 'hn', 'custom_user']
 
     def get_custom_user(self, obj):
         custom_user_obj = custom_user.objects.filter(user_id = obj.id)
