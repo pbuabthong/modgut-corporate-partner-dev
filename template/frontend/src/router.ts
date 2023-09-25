@@ -98,6 +98,18 @@ const router = createRouter({
           component: () => import('./views/profile/Profile.vue'),
           meta: { title: 'Edit Profile', isForm: true },
         },
+        {
+          path: '/kits/detail',
+          name: 'kitDetail',
+          component: () => import('./views/kit-detail/KitDetail.vue'),
+          meta: { title: 'Kit Detail' },
+        },
+        {
+          path: '/editWeb',
+          name: 'editWeb',
+          component: () => import('./views/editWeb/EditWeb.vue'),
+          meta: { title: 'Setting'}
+        }
       ],
     },
     {
