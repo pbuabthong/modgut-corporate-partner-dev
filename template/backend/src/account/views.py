@@ -11,6 +11,7 @@ from app_utils.query_request import filter_by_parts, get_query_limit
 from affiliate.models import affiliate
 from account.models import display_role
 from partner.models import partner
+from django.conf import settings
 # from app_utils.ldap import is_ldap_user
 
 from django.contrib.auth.models import Group
@@ -51,7 +52,6 @@ class AccountInfo(APIView):
     def post(self, request):
         try:
             query_parameters = request.GET
-            partner_id = request.query_params.get('partner_id')
             # Iterate through the query parameters and collect values
             new_staff_list = []
             for key, value in query_parameters.items():
@@ -88,7 +88,7 @@ class AccountInfo(APIView):
                 User.objects.create(first_name=staff['first_name'], middle_name=staff['middle_name'], last_name=staff['last_name'],
                                     email=staff['email'], phone=staff['mobile'], affiliate=affiliate.objects.get(name=staff['affiliate']),
                                     role=Group.objects.get(name=staff['role']), display_role=display_role.objects.get(role=Group.objects.get(name=staff['role'])),
-                                    partner=partner.objects.get(id=partner_id), username='gen_user' + str(User.objects.count() + 1)
+                                    partner=partner.objects.get(id=settings.PARTNER_ID), username='gen_user' + str(User.objects.count() + 1)
                                     )
             return JsonResponse({
                 'new_staff_length':len(new_staff_list)

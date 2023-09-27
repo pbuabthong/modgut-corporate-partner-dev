@@ -157,17 +157,13 @@ const accounts = ref<IAccountDT[]>([])
 const newAccounts = ref<IAccount[]>([])
 const amount = computed(() => accounts.value.length)
 const additional = computed(() => newAccounts.value.length)
-const partner = ref<string>('') // TODO: Getting main affiliate
+const partner = ref<string>('')
 getPartner()
 async function getPartner() {
   try {
     const result = await axios({
       method: 'GET',
       url: `/api/partner/partner_name`,
-      params: {
-        // TODO: replace 1 with real data maybe route.params: partner id
-        partner_id: 1,
-      },
     })
     partner.value = result.data.name
   } catch (error) {
@@ -238,9 +234,7 @@ async function saveNewStaff() {
         method: 'POST',
         url: `/api/staff_account/info`,
         params: {
-          // TODO: replace 1 with real data maybe route.params: partner id
           newAccountsList: newAccountsList,
-          partner_id: 1,
         },
       })
       confirming.value = true

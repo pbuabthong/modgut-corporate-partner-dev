@@ -90,7 +90,7 @@ async function getAffiliateList() {
       location: affiliate.location,
       type: affiliate.type,
       email: affiliate.email,
-      status: affiliate.status,
+      status: affiliate.status == true ? 'active' : 'inactive',
     }))
     setAffiliates(affiliates.value as IAffiliateIdentifier[])
   } catch (error) {
