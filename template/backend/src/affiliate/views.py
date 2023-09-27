@@ -40,7 +40,6 @@ class Affiliate(APIView):
         try:
             aff_id = request.query_params.get('aff_id')
             affiliate_obj = affiliate.objects.get(id=aff_id)
-            print(affiliate_obj)
             return JsonResponse({
                 'id': aff_id,
                 'name': affiliate_obj.name,
