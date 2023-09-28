@@ -7,7 +7,7 @@ import django.db.models.deletion
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('affiliate', '0001_initial'),
+        ('affiliate', '0002_affiliate_is_active'),
     ]
 
     operations = [

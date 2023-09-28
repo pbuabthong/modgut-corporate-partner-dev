@@ -133,7 +133,12 @@
     "cannotSendMobile": "Cannot send SMS to this phone number. Please try again.",
     "cannotSendEmail": "Cannot send email to this email address. Please try again.",
     "invalidCustomerProfile": "There is some invalid data in customer profile. Please check again.",
-    "invalidStaffProfile": "There is some invalid data in staff profile. Please check again."
+    "invalidStaffProfile": "There is some invalid data in staff profile. Please check again.",
+    "invalidAffiliate": "There is some invalid data in affiliate information. Please check again.",
+    "getAffiliate": "Cannot get information of affiliate.",
+    "getAffiliateList": "Cannot get list of affiliate.",
+    "createAffliate": "Cannot create new affiliate(s).",
+    "editAffliate": "Cannot edit affiliate."
   },
   "validation": {
     "invalid": {
@@ -169,7 +174,10 @@
     "consentNoResponseByCustomer": "Customer has not responded to consent in time.",
     "addStaffAccount": "Add new staff account success",
     "accountAmount": "account(s).",
-    "editStaffAccount": "Edit staff account success."
+    "editStaffAccount": "Edit staff account success.",
+    "editAffiliate": "Edit affiliate success.",
+    "addAffiliate": "Add new affiliate success",
+    "affiliateAmount": "affiliate(s)."
   },
   "action": {
     "addAccount": "Add new account",

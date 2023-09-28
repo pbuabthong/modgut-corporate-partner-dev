@@ -10,4 +10,4 @@ class AffiliateSerializer(serializers.ModelSerializer):
     def get_email(self, obj):
         return obj.primary_email
     def get_status(self, obj):
-        return 'active'
+        return obj.is_active

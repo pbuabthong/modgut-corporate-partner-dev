@@ -211,3 +211,5 @@ CACHES = {
         "LOCATION": env('REDIS_URL'),
     },
 }
+
+PARTNER_ID = env.int('PARTNER_ID')

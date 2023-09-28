@@ -2,9 +2,13 @@
   <div :key="route.fullPath">
     <Container :title="page.title" :icon="page.icon">
       <template #headerRight>
-        <Message v-if="displayMessage.isShown" :severity="displayMessage.severity" :closable="false" class="tw-text-rose-500">
-      {{ displayMessage.message }}
-    </Message>
+        <Message
+          v-if="displayMessage.isShown"
+          :severity="displayMessage.severity"
+          :closable="false"
+        >
+          {{ displayMessage.message }}
+        </Message>
         <Button
           v-if="!isEditing"
           @click="handleGoToEdit"
@@ -37,20 +41,23 @@
     </Container>
     <Dialog v-model:visible="confirming" type="success">
       <div class="tw-text-center">
-          <div>{{ success_msg }}</div>
+        <div>{{ success_msg }}</div>
+      </div>
+      <template #action>
+        <div class="tw-flex tw-items-center tw-justify-center tw-gap-2 tw-mt-6">
+          <Button
+            @click="
+              route.meta.isDirty = false;
+              router.push({ name: 'account', params: { id: route.params.id } })
+            "
+            :label="t('common.close')"
+            icon="fa-solid fa-xmark"
+            rounded
+            buttonType="rightSlash"
+            class="c-btn-slate"
+          />
         </div>
-        <template #action>
-          <div class="tw-flex tw-items-center tw-justify-center tw-gap-2 tw-mt-6">
-            <Button
-              @click="route.meta.isDirty=false;router.push({ name: 'account', params: { id: route.params.id } })"
-              :label="t('common.close')"
-              icon="fa-solid fa-xmark"
-              rounded
-              buttonType="rightSlash"
-              class="c-btn-slate"
-            />
-          </div>          
-        </template>
+      </template>
     </Dialog>
     <UnsaveDialog v-model:visible="isShownUnsave" @leave="handleGoingBack" />
   </div>
@@ -60,7 +67,7 @@ import ProfileDetail from '@/views/profile/components/ProfileDetail.vue'
 import { computed, reactive, ref, watch } from 'vue'
 import Button from '@/components/Button.vue'
 import Container from '@/components/Container.vue'
-
+import Message from 'primevue/message'
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
 import axios from 'axios'
@@ -152,7 +159,6 @@ async function saveSpecificStaff(staff_id: number) {
     })
     confirming.value = true
     success_msg.value = t('success.editStaffAccount')
-    console.log(result)
   } catch (error) {
     console.log(error.response.data.message)
   }
@@ -228,5 +234,4 @@ function submit() {
     displayMessage.isShown = true
   }
 }
-
 </script>
