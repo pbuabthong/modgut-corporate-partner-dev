@@ -131,7 +131,7 @@ export interface ICustomerProfile {
   middle_name: string
   last_name: string
   dob: string
-  age: number
+  age_at_reg: number
   gender: string
   religion: string
   weight: number
@@ -143,8 +143,8 @@ export interface ICustomerProfile {
   have_abnormality: boolean
   underlying_diseases: { [key: string]: boolean }
   abnormalities: { [key: string]: boolean }
-  other_underlying_diseases: string | undefined
-  other_abnormalities: string | undefined
+  other_underlying_diseases: string | null | undefined
+  other_abnormalities: string | null | undefined
   have_other_underlying_diseases?: boolean
   have_other_abnomalities?: boolean
 }

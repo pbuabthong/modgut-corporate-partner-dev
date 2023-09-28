@@ -10,7 +10,7 @@ import {
   THAI_NAME_REGEX,
 } from '@/assets/default'
 
-// Validation schema (except: age, bmi, gender)
+// Validation schema (except: age_at_reg, bmi, gender)
 export const customerSchema = Joi.object({
   hn: Joi.string().required().max(10),
   nationality: Joi.string()
@@ -87,26 +87,26 @@ export const customerSchema = Joi.object({
     then: Joi.custom(validateHealthData).messages({
       'custom.invalid.healthData': 'validation.invalid.healthData',
     }),
-    otherwise: Joi.object().length(0),
+    otherwise: Joi.object().pattern(/^.*$/, Joi.boolean().valid(false)),
   }),
   abnormalities: Joi.alternatives().conditional('have_abnormality', {
     is: true,
     then: Joi.custom(validateHealthData).messages({
       'custom.invalid.healthData': 'validation.invalid.healthData',
     }),
-    otherwise: Joi.object().length(0),
+    otherwise: Joi.object().pattern(/^.*$/, Joi.boolean().valid(false)),
   }),
   have_other_abnomalities: Joi.boolean(),
   have_other_underlying_diseases: Joi.boolean(),
   other_underlying_diseases: Joi.alternatives().conditional('have_other_underlying_diseases', {
     is: true,
     then: Joi.string().required(),
-    otherwise: Joi.string().allow(''),
+    otherwise: Joi.string().allow(null),
   }),
   other_abnormalities: Joi.alternatives().conditional('have_other_abnomalities', {
     is: true,
     then: Joi.string().required(),
-    otherwise: Joi.string().allow(''),
+    otherwise: Joi.string().allow(null),
   }),
 })
   .unknown(true)

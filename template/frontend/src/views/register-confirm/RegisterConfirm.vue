@@ -1,6 +1,20 @@
 <template>
-  <CustomerDetail v-model:data="customer" isConfirm editable />
-  <HealthDetail v-model:data="customer" editable />
+  <Message v-if="displayMessage.isShown" :severity="displayMessage.severity" :closable="false">
+    {{ displayMessage.message }}
+  </Message>
+  <CustomerDetail
+    :data="customer"
+    @update:data="updateCustomerData"
+    :validationError="validationError"
+    isConfirm
+    editable
+  />
+  <HealthDetail
+    :data="customer"
+    @update:data="updateCustomerData"
+    :validationError="validationError"
+    editable
+  />
   <div class="tw-flex tw-justify-between tw-items-center">
     <Button
       @click="handlePrevious"
@@ -24,11 +38,15 @@
 </template>
 <script setup lang="ts">
 import { reactive, ref } from 'vue'
+
+import { INITIAL_DISPLAY_STATE } from '@/assets/default'
+
 import CustomerDetail from '../customer-info/components/CustomerDetail.vue'
 import HealthDetail from '../customer-info/components/HealthDetail.vue'
 import Button from '@/components/Button.vue'
 import ConfirmDialog from './components/ConfirmDialog.vue'
 import CompleteDialog from './components/CompleteDialog.vue'
+import Message from 'primevue/message'
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
@@ -39,8 +57,16 @@ const router = useRouter()
 // Customer Data -------------------------------------------
 
 import { testKitRegistrationStore } from '@/stores/kit'
-const registration = reactive({ ...testKitRegistrationStore.registration })
-const customer = reactive({ ...testKitRegistrationStore.customer })
+const registration = reactive<ITestKitRegistration>({ ...testKitRegistrationStore.registration })
+const customer = reactive<ICustomerProfile>(
+  JSON.parse(JSON.stringify(testKitRegistrationStore.customer))
+)
+
+// Update the customer data from emits
+// TODO: use v-model instead, but it's not working for now
+function updateCustomerData(data: ICustomerProfile) {
+  Object.assign(customer, data)
+}
 
 // ---------------------------------------------------------
 
@@ -48,6 +74,13 @@ const customer = reactive({ ...testKitRegistrationStore.customer })
 
 import axios from 'axios'
 import { getCSRFConfig } from '@/utils/auth'
+import { ICustomerProfile, ITestKitRegistration } from '@/types/data'
+import { ValidationError } from 'joi'
+import { validateCustomer } from '@/views/customer-info/validators/customer'
+import { scrollToTop } from '@/utils/screen'
+
+const validationError = ref<ValidationError>()
+const displayMessage = reactive({ ...INITIAL_DISPLAY_STATE })
 
 const confirmDialog = ref()
 const completeDialog = ref()
@@ -57,13 +90,23 @@ function handleConfirm() {
 }
 
 async function submit() {
-  const body = { ...registration, ...customer }
+  const body = JSON.parse(JSON.stringify({ ...registration, ...customer }))
+  validationError.value = undefined
   try {
-    // const result = await axios.post('/api/kit/register', body, getCSRFConfig())
+    const validation = validateCustomer(customer)
+    if (validation.error) throw validation.error
+    const result = await axios.post('/api/kit/register', body, getCSRFConfig())
     completeDialog.value.visible = true
   } catch (error) {
-    // TODO: handle error
-    console.error(error)
+    displayMessage.severity = 'error'
+    if (error instanceof ValidationError) {
+      validationError.value = error
+      scrollToTop()
+      displayMessage.message = t('error.invalidCustomerProfile')
+    } else {
+      // TODO: Handle other errors
+    }
+    displayMessage.isShown = true
   }
 }
 
