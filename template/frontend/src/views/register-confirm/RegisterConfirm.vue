@@ -95,7 +95,7 @@ async function submit() {
   try {
     const validation = validateCustomer(customer)
     if (validation.error) throw validation.error
-    const result = await axios.post('/api/kit/register', body, getCSRFConfig())
+    await axios.post('/api/kit/register', body, getCSRFConfig())
     completeDialog.value.visible = true
   } catch (error) {
     displayMessage.severity = 'error'
