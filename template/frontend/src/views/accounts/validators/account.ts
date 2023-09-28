@@ -8,7 +8,7 @@ import {
   MOBILE_REGEX,
 } from '@/assets/default'
 
-// Validation schema (except: age, bmi, gender)
+// Validation schema (except: age_at_reg, bmi, gender)
 export const accountSchema = Joi.object({
   first_name: Joi.string().required().max(150),
   last_name: Joi.string().required().max(150),

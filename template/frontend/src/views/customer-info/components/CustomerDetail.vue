@@ -70,7 +70,11 @@
         <div>2 — {{ t('instruction.findExistingName') }}</div>
       </div>
     </Container>
-    <CustomerExisting :formData="formData" @selectExisting="handleSelectedExisting" />
+    <CustomerExisting
+      v-if="!isConfirm"
+      :formData="formData"
+      @selectExisting="handleSelectedExisting"
+    />
   </div>
 </template>
 <script lang="ts" setup>
@@ -83,14 +87,13 @@ import CustomerExisting from './CustomerExisting.vue'
 import { ICustomerProfile, NameTitle } from '@/types/data'
 import { ValidationError } from 'joi'
 
-
 const props = defineProps({
   data: { type: Object as PropType<ICustomerProfile>, required: true },
   validationError: { type: Object as PropType<ValidationError>, default: {} },
   editable: { type: Boolean, default: false },
-  isConfirm: { type: Boolean, default: false }
+  isConfirm: { type: Boolean, default: false },
 })
-defineEmits(['update:data'])
+const emit = defineEmits(['update:data'])
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
@@ -101,13 +104,31 @@ import {
 } from '@/assets/default'
 const formData = reactive<ICustomerProfile>(CUSTOMER_PROFILE_FORM_INITIATE_STATE)
 
+// Set initial data
+Object.assign(formData, props.data)
+
+// Update data on formData change
+watch(formData, () => {
+  emit('update:data', formData)
+})
+
 // Form Config
 import { config } from '../configs/customerConfig'
 const form = ref(config)
 const NAME_KEYS = ['first_name', 'last_name', 'middle_name']
 
 // Get constraints to disable fields
-const EDITABLE_IN_CONFIRMS = ["title", "first_name", "middle_name", "last_name", "religion", "weight", "height", "inter_call_code", "mobile"]
+const EDITABLE_IN_CONFIRMS = [
+  'title',
+  'first_name',
+  'middle_name',
+  'last_name',
+  'religion',
+  'weight',
+  'height',
+  'inter_call_code',
+  'mobile',
+]
 function getDisabledConstraints(disabled: boolean | undefined, dataKey: string) {
   return disabled || !props.editable || isExisting.value || !EDITABLE_IN_CONFIRMS.includes(dataKey)
 }
@@ -138,7 +159,7 @@ watch(
   () => formData.dob,
   () => {
     if (!formData.dob) return 0
-    formData.age = getAge(formData.dob)
+    formData.age_at_reg = getAge(formData.dob)
   }
 )
 // -----------------------------------------------------------
