@@ -61,8 +61,8 @@ class KitRegistration(APIView):
         """
 
         data = request.data
-        # Get affiliate_id from user
-        affiliate_id = get_object_or_404(User, id=request.user.id).affiliate_id
+        # TODO: Get affiliate_id from user
+        affiliate_id = 0
 
         # Getting related objects
         custom_user_obj = get_object_or_404(custom_user, user_id=data['id'])
