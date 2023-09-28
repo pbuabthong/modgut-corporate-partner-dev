@@ -5,6 +5,7 @@ from datetime import date
 from app_utils.changes import check_changes
 from user_account.utils import update_user_data
 
+from account.models import User
 from qr_code.models import qr_table, MINOR_PACKAGES
 from mykits.models import lab_test
 from user_profile.models import custom_user
@@ -60,6 +61,8 @@ class KitRegistration(APIView):
         """
 
         data = request.data
+        # Get affiliate_id from user
+        affiliate_id = get_object_or_404(User, id=request.user.id).affiliate_id
 
         # Getting related objects
         custom_user_obj = get_object_or_404(custom_user, user_id=data['id'])
@@ -107,8 +110,8 @@ class KitRegistration(APIView):
             have_underlying_disease=custom_user_obj.have_underlying_disease,
             underlying_diseases=custom_user_obj.underlying_diseases,
             # Data of coporate
-            affiliate_id=data.affiliate_id,
-            lab_number=data.lab_number
+            affiliate_id=affiliate_id,
+            lab_number=data.lab_number,
             doctor_partner_id=data.doc_partner_id,
             # Etc.
             consent=None,
