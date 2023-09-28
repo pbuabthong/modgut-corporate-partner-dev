@@ -19,3 +19,10 @@ class affiliate(models.Model):
     max_nurse = models.IntegerField()
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
+
+class affiliate_customer(models.Model):
+    customer_id = models.IntegerField()
+    affiliate = models.ForeignKey(affiliate, on_delete=models.CASCADE, null=True)
+    hn = models.CharField(max_length=10)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
