@@ -1,7 +1,129 @@
 from django.db import models
+from questionnaire.models import questionnaire_v2
 from user_profile.models import custom_user
-# Create your models here.
+from consents.models import consent
+
+def get_default_underlying_diseases():
+    return {
+        "โรคเบาหวาน": False,  # 'โรคเบาหวาน': 'Type 2 Diabetes',
+        "ภาวะไขมันพอกตับ": False, # 'ภาวะไขมันพอกตับ': 'Non-Alcoholic Fatty Liver Disease (NAFLD)',
+        "ภาวะความดันโลหิตสูง": False, # 'ภาวะความดันโลหิตสูง': 'Hypertension',
+        "ภาวะไขมันในเลือดสูง": False, # 'ภาวะไขมันในเลือดสูง': 'Hyperlipidemia', 
+        "ภาวะหลอดเลือดแข็ง": False, # 'ภาวะหลอดเลือดแข็ง': 'Arteriosclerosis',
+        "ภาวะหลอดเลือดมีลิ่มเลือด": False, # 'ภาวะหลอดเลือดมีลิ่มเลือด': 'Venous Thrombosis',
+        "โรคหลอดเลือดสมอง": False, # 'โรคหลอดเลือดสมอง': 'Cerebrovascular Disease', 
+        "โรคตับแข็ง": False, # 'โรคตับแข็ง': 'Cirrhosis', 
+        "โรคซึมเศร้า": False, # 'โรคซึมเศร้า': 'Depressive Mood Disorder', 
+        "โรควิตกกังวล": False, # 'โรควิตกกังวล': 'Anxiety Disorder',
+        "โรคไบโพล่าร์": False, # 'โรคไบโพล่าร์': 'Bipolar Disorder',
+        "โรคลำไส้แปรปรวน (IBS)": False, # 'โรคลำไส้แปรปรวน (IBS)': 'Irritable Bowel Syndrome (IBS)', 
+        "โรคลำไส้อักเสบเรื้อรัง (IBD)": False, # 'โรคลำไส้อักเสบเรื้อรัง (IBD)': 'Inflammatory Bowel Disease (IBD)',
+        "โรคแผลในกระเพาะอาหาร": False, # 'โรคแผลในกระเพาะอาหาร': 'Peptic Ulcer', 
+        "โรคกระเพาะอาหารแปรปรวน (FD)": False, # 'โรคกระเพาะอาหารแปรปรวน (FD)': 'Functional Dyspepsia (FD)',
+        "โรคมะเร็งลำไส้ใหญ่ (CRC)": False, # 'โรคมะเร็งลำไส้ใหญ่ (CRC)': 'Colorectal Cancer (CRC)',         
+    }
+
+def get_default_abnormalities():
+    return {
+        "ปวดหัว": False,  # 'ปวดหัว': 'headache', 
+        "ท้องอืดท้องเฟ้อ": False, # 'ท้องอืดท้องเฟ้อ': 'bloating and flatulence',
+        "ท้องเสีย": False, # 'ท้องเสีย': 'diarrhea',
+        "ท้องผูก": False, # 'ท้องผูก': 'constipation',  
+        "เหนื่อยและไม่มีแรงบ่อย ๆ": False, # 'เหนื่อยและไม่มีแรงบ่อย ๆ': 'chronic fatigue syndrome',
+        "ผื่นแพ้": False, # 'ผื่นแพ้': 'allergic rash',  
+        "ภูมิแพ้": False, # 'ภูมิแพ้': 'allergy',  
+        "กรดไหลย้อน": False, # 'กรดไหลย้อน': 'acid reflux', 
+        "นอนหลับไม่สนิท": False, # 'นอนหลับไม่สนิท': 'poor sleep',
+        "นอนกรน": False, # 'นอนกรน': 'snoring', 
+        "ปวดเมื่อยกล้ามเนื้อ": False, # 'ปวดเมื่อยกล้ามเนื้อ': 'muscle aches',
+        "ไมเกรน": False, # 'ไมเกรน': 'migraine', 
+        "ซึมเศร้า": False, # 'ซึมเศร้า': 'depression',        
+    }
+
+STATUS_CHOICES = [
+    ('PREP',                                'Preparation'),
+    ('SAMP',                                'Collected Sample'),
+    ('DLVR',                                'Delivered'),
+    ('Received to Lab',                     'Received to Lab'),
+    ('In Process of Analysis',              'In Process of Analysis'),
+    ('Successful Report',                   'Successful Report'),
+    ('Successful Report & To See Doctor',   'Successful Report & To See Doctor'),
+    ('Consulted Doctor',                    'Consulted Doctor'),
+    ('Make Offer to Re-collect',            'Make Offer and Inform Client to Collect New Sample'),
+    ('Wait to New Samp Collect',            'Wait to Collect New Sample'),
+    ('Closed',                              'Closed'),
+    ('Paid & Place Replc Order',            'Receive Payment and Place Replacement Order'),
+    ('Place Replacement Order',             'Place Replacement Order'),
+    ('Prepare Replacement',                 'Prepare Replacement'),
+    ('Closed w Send Replc',                 'Closed with Sending Replacement'),
+    ('Closed with Refund',                  'Closed with Refund'),
+    ('Canceled',                            'Canceled'),
+]
+
+PACKAGE_CHOICES = (
+    ("P1",  "Gut Health"),
+    ("P2",  "Total Health"),
+    ("P3",  "Total Health Plus"),
+    ("P4",  "Kid's Total Health"),
+    ("PX1", "Absolute Health"),
+    ("PX2", "Premium Absolute Health"),
+    ("P3*", "Total Health Plus Other Doctor"),
+    ("P1+", "Gut Health Plus Doctor"),
+    ("P2+", "Total Health Plus Doctor"),
+)
+
+TITLE_NAME_CHOICES = (
+    ('Mr.','นาย'),
+    ('Mrs.','นาง'),
+    ('Ms.','นางสาว'),
+    ('Master','เด็กชาย'),
+    ('Miss','เด็กหญิง')
+)
+
 class lab_test(models.Model):
+    # Kit Data
+    tube_id = models.CharField(max_length=16)
+    hash_code = models.CharField(max_length=19)
+    questionnaire_v2 = models.ForeignKey(questionnaire_v2, on_delete=models.CASCADE, null=True)
+    consent = models.ForeignKey(consent, on_delete=models.CASCADE, null=True)
+    test_package = models.CharField(max_length=3, choices=PACKAGE_CHOICES, null=True)
+    last_sample_collect_allow_date = models.DateField(null=True)
+    register_date = models.DateField(null=True)
+    collect_date = models.DateField(null=True)
+    exp_date = models.DateField(null=True)
+    status = models.CharField(max_length=64, choices=STATUS_CHOICES, default='PREP')
+    finished_questionnaire = models.BooleanField(default=False)
+    is_collect_date_noti_showed = models.BooleanField(default=False)
+    is_five_date_dietary_filled = models.BooleanField(default=False)
+    # Customer Data
     custom_user = models.ForeignKey(custom_user, on_delete=models.CASCADE)
+    nationality = models.CharField(max_length=15,null=True)
+    title = models.CharField(max_length=15, choices=TITLE_NAME_CHOICES)
+    first_name = models.CharField(max_length=50)
+    middle_name = models.CharField(max_length=50)
+    last_name = models.CharField(max_length=50)
+    dob = models.DateField()
+    age = models.IntegerField()
+    gender = models.CharField(max_length=6)
+    religion = models.CharField(max_length=30)
+    bmi = models.FloatField()
+    weight = models.FloatField()
+    height = models.FloatField()
+    inter_call_code = models.CharField(max_length=30)
+    mobile = models.CharField(max_length=15)
+    identification_card_number = models.CharField(max_length=20)
+    pref_lang = models.CharField(max_length=15,null=True)
+    # Health Data
+    have_underlying_disease = models.BooleanField(default=False)
+    have_abnormality = models.BooleanField(default=False)
+    underlying_diseases = models.JSONField(default=get_default_underlying_diseases)
+    other_underlying_diseases = models.TextField(default=None, null=True)
+    abnormalities = models.JSONField(default=get_default_abnormalities)
+    other_abnormalities = models.TextField(default=None, null=True)
+    # Corporate Data
+    lab_number = models.CharField(max_length=30, null=True)
+    affiliate_id = models.IntegerField(null=True)
+    doctor_partner_id = models.IntegerField(null=True)
+    # Etc.
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
