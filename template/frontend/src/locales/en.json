@@ -1,9 +1,10 @@
 {
   "template": "{en}",
   "title": {
+    "login": "Login",
+
     "partner": "Partner",
     "partnerName": "Partner Name",
-
     "affiliate": "Affiliate",
     "affiliates": "Affiliates",
     "affiliateName": "Affiliate Name",
@@ -43,6 +44,7 @@
     "email": "Email",
     "mobile": "Phone Number",
     "primaryContactChannel": "Primary Contact Channel",
+    "password": "Password",
 
     "kit": "Test Kit",
     "kits": "Test Kits",
@@ -222,7 +224,9 @@
       "Confirm the correctness of the customer information?",
       "This customer information will be part of the sample collection kit information and cannot be changed later."
     ],
-    "successfulKitRegistration": "Successfully registered sample collection kit"
+    "successfulKitRegistration": "Successfully registered sample collection kit",
+    "enterLoginUser": "Enter Username / Email",
+    "enterPassword": "Enter Password"
   },
   "common": {
     "removeAll": "Remove All",

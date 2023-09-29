@@ -127,7 +127,7 @@
       <InputText
         v-else
         :id="id"
-        type="text"
+        :type="type"
         v-model="data"
         :placeholder="placeholder"
         :disabled="disabled"
