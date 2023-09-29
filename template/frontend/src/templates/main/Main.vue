@@ -7,7 +7,7 @@
         <a href="https://www.modgut.com" target="_blank">
           <div class="logo-src"></div>
         </a>
-        <PartnerLogo src="\images\labMove_logo.png" class="tw-block lg:tw-hidden tw-ml-5" /> 
+        <PartnerLogo class="tw-hidden sm:tw-block theme-lg:tw-hidden tw-ml-6" />
         <div class="header__pane tw-ml-auto">
           <div>
             <button
@@ -29,7 +29,6 @@
               <span class="hamburger-inner"></span>
             </span>
           </button>
-          <!-- <PartnerLogo src="\images\labMove_logo.png" />   -->
         </div>
       </div>
       <div class="app-header__menu">
@@ -45,11 +44,7 @@
         </span>
       </div>
       <div class="app-header__content rounded">
-      <!-- <PartnerLogo src="\images\logo.webp" />
-      <PartnerLogo src="\images\bria_logo.png" />
-      <PartnerLogo src="\images\n-health_logo.png" />
-      <PartnerLogo src="\images\valor_logo.png" />  -->
-      <PartnerLogo src="\images\labMove_logo.png" />   
+        <PartnerLogo />
         <div class="app-header-right">
           <LocaleSwitch :dark="true" />
           <div class="header-btn-lg pl-3 ml-3">
