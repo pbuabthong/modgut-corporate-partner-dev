@@ -2,6 +2,7 @@
   "template": "{en}",
   "title": {
     "login": "Login",
+    "user": "User",
 
     "partner": "Partner",
     "partnerName": "Partner Name",
@@ -225,7 +226,7 @@
       "This customer information will be part of the sample collection kit information and cannot be changed later."
     ],
     "successfulKitRegistration": "Successfully registered sample collection kit",
-    "enterLoginUser": "Enter Username / Email",
+    "enterLoginUser": "Enter Username / Email / Phone Number",
     "enterPassword": "Enter Password"
   },
   "common": {

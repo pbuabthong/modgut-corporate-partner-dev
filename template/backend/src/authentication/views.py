@@ -1,3 +1,91 @@
-from django.shortcuts import render
+from django.http import Http404, JsonResponse
+from django.shortcuts import get_object_or_404, redirect
+from django.utils.decorators import method_decorator
+from django.views.decorators.csrf import csrf_protect
 
-# Create your views here.
+from rest_framework import status
+from rest_framework.views import APIView
+from app_utils.helpers import get_visitor_ip_address
+
+from django.contrib.auth import get_user_model, login, logout, authenticate
+
+from authentication.models import login_tx
+from account.models import account_user
+
+from app_utils.error import CustomError
+
+import logging, re
+
+User = get_user_model()
+logging = logging.getLogger(__name__)
+
+# Custom error
+class DuplicateError(Exception): pass
+class InvalidTokenError(Exception): pass
+class TokenRequestNotFoundError(Exception): pass
+class RequestOnCooldownError(Exception): pass
+class TooManyRequestError(Exception): pass
+class WrongCredential(Exception): pass
+
+class LoginWithUsername (APIView):
+    @method_decorator(csrf_protect)
+    def post(self, request):
+        value = request.data.get('value')
+        password = request.data.get('password')
+        try:
+            # Get account_user object based on value(Username, Email, Mobile)
+            reg_mobile = re.compile(r'(^(0{1})+([0-9]{9})$)')
+            if '@' in value:
+                account_user_obj = get_object_or_404(account_user, email=value)
+            elif len(value) == 10 and reg_mobile.search(value) != None:
+                account_user_obj = get_object_or_404(account_user, account_mobile=value)
+            else:
+                account_user_obj = get_object_or_404(account_user, username=value)
+
+            # Check if user is active
+            user = authenticate(request, username=account_user_obj.username, password=password)
+            if not user:
+                raise WrongCredential('Wrong credential')
+            # Login and log login_tx
+            login(request, user)
+            ip = get_visitor_ip_address(request)
+            login_tx(account=account_user, ip=ip).save()
+            logging.info(f'{value} login success.')
+            return JsonResponse({
+                'message': 'OK'
+            }, status=status.HTTP_200_OK)
+
+        except (CustomError, Http404, WrongCredential) as error:
+            logging.info(f'{value} login failed: {str(error)}')
+
+            if type(error) == Http404:
+                response_status = status.HTTP_404_NOT_FOUND
+                response_message = 'ไม่มีชื่อบัญชีผู้ใช้, อีเมล, เบอร์โทรศัพท์มือถือนี้อยู่ในระบบ'
+                response_message_i18n = 'userIdentifierNotFound'
+            elif type(error) == WrongCredential:
+                response_status = status.HTTP_404_NOT_FOUND
+                response_message = 'ชื่อบัญชีผู้ใช้หรือรหัสผ่านไม่ถูกต้อง'
+                response_message_i18n = 'wrongCredential'
+            else:
+                response_status = status.HTTP_400_BAD_REQUEST
+                response_message = str(error)
+                response_message_i18n = 'error400'
+
+            return JsonResponse({
+                'error': response_message,
+                'error_i18n': response_message_i18n
+            }, status=response_status)
+
+        except Exception as error:
+            logging.exception(error)
+            return JsonResponse({
+                'error': 'เกิดข้อผิดพลาด กรุณาลองใหม่ในภายหลัง',
+                'error_i18n': 'error500'
+            }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+
+class Logout(APIView):
+    @method_decorator(csrf_protect)
+    def get(self, request):
+        logout(request)
+        return redirect('/login')
+    
