@@ -30,17 +30,17 @@ class WrongCredential(Exception): pass
 class LoginWithUsername (APIView):
     @method_decorator(csrf_protect)
     def post(self, request):
-        value = request.data.get('value')
+        identifier = request.data.get('identifier')
         password = request.data.get('password')
         try:
-            # Get account_user object based on value(Username, Email, Mobile)
+            # Get account_user object based on identifier(Username, Email, Mobile)
             reg_mobile = re.compile(r'(^(0{1})+([0-9]{9})$)')
-            if '@' in value:
-                account_user_obj = get_object_or_404(account_user, email=value)
-            elif len(value) == 10 and reg_mobile.search(value) != None:
-                account_user_obj = get_object_or_404(account_user, account_mobile=value)
+            if '@' in identifier:
+                account_user_obj = get_object_or_404(account_user, email=identifier)
+            elif len(identifier) == 10 and reg_mobile.search(identifier) != None:
+                account_user_obj = get_object_or_404(account_user, account_mobile=identifier)
             else:
-                account_user_obj = get_object_or_404(account_user, username=value)
+                account_user_obj = get_object_or_404(account_user, username=identifier)
 
             # Check if user is active
             user = authenticate(request, username=account_user_obj.username, password=password)
@@ -50,13 +50,13 @@ class LoginWithUsername (APIView):
             login(request, user)
             ip = get_visitor_ip_address(request)
             login_tx(account=account_user, ip=ip).save()
-            logging.info(f'{value} login success.')
+            logging.info(f'{identifier} login success.')
             return JsonResponse({
                 'message': 'OK'
             }, status=status.HTTP_200_OK)
 
         except (CustomError, Http404, WrongCredential) as error:
-            logging.info(f'{value} login failed: {str(error)}')
+            logging.info(f'{identifier} login failed: {str(error)}')
 
             if type(error) == Http404:
                 response_status = status.HTTP_404_NOT_FOUND

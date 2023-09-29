@@ -9,7 +9,7 @@
           id="email"
           :label="t('title.user')"
           class="tw-mb-3"
-          v-model="email"
+          v-model="identifier"
           :placeholder="t('instruction.enterLoginUser')"
         />
         <InputBox
@@ -49,15 +49,15 @@ const router = useRouter()
 
 // Login ----------------------------
 
-const email = ref('')
+const identifier = ref('')
 const password = ref('')
 
 import axios from 'axios'
 import { getCSRFConfig } from '@/utils/auth'
 async function login() {
-  const body = { email, password }
+  const body = { identifier, password }
   try {
-    const result = await axios.post('/api/auth/login', body, getCSRFConfig())
+    const result = await axios.post('/api/auth/login/username', body, getCSRFConfig())
     // TODO: Save user info to store
     router.push({ name: 'home' })
   } catch (error) {
