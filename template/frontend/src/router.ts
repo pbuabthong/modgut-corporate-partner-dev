@@ -233,6 +233,10 @@ router.beforeEach(async (to, from, next) => {
   let locale = localStorage.getItem('locale') || 'en'
   if (!SUPPORTED_LOCALES.includes(locale)) locale = 'en'
   i18n.global.locale.value = locale as 'en' | 'th'
+
+  // For Page that not need to authenticate
+  const noNeed2AuthenNameList = ['viewCustomerConsent', 'customerGiveConsent']
+  if(noNeed2AuthenNameList.includes(to.name)) return next()
   // Check authentication
   const accountInfo = await getAccountInfo()
   if (accountInfo) Object.assign(accountAuthStore, accountInfo)
