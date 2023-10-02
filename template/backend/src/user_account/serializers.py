@@ -3,10 +3,14 @@ from rest_framework import serializers
 from user_account.models import customer
 from user_profile.models import custom_user
 from mykits.models import lab_test
+from affiliate.models import affiliate_customer
 
 from user_profile.serializers import CustomUserSerializer
+from affiliate.serializers import AffiliateSerializer
 
 from app_utils.censor import censor_string
+
+import json
 
 class UserAccountSerializer(serializers.ModelSerializer):
     affiliate = serializers.SerializerMethodField()
@@ -17,12 +21,20 @@ class UserAccountSerializer(serializers.ModelSerializer):
         fields = ['id', 'first_name', 'middle_name', 'last_name', 'affiliate', 'hn', 'registered_kit_amount']
     
     # TODO: when DB design confirmation
-    def get_affiliate(self, obj):
-        return {'id': 1, 'name':'โรงพยาบาลกรุงเทพ ซอยศูนย์วิจัย', 'location': 'กรุงเทพฯ', "type": "Hospital", "email": "test@hospital.com", "status": "active"}
+    def get_affiliate(self, obj, affiliate_id=None):
+        affiliate_customer_objs = affiliate_customer.objects.filter(customer_id=obj.id)
+        if not len(affiliate_customer_objs):
+            return None
+        affiliate_customer_obj = affiliate_customer_objs[0]
+        affiliate_obj = affiliate_customer_obj.affiliate
+        return AffiliateSerializer(affiliate_obj).data
     
     # TODO: when DB design confirmation
     def get_hn(self, obj):
-        return '0102%06d'%obj.id
+        affiliate_customer_objs = affiliate_customer.objects.filter(customer_id=obj.id)
+        if not len(affiliate_customer_objs):
+            return None
+        return affiliate_customer_objs[0].hn
     
     def get_registered_kit_amount(self, obj):
         custom_user_obj = custom_user.objects.filter(user_id = obj.id)

@@ -7,9 +7,11 @@ from rest_framework import status
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.views import APIView
 
+from user_account.models import customer
+from affiliate.models import affiliate_customer
+
 from app_utils.query_request import get_query_limit, filter_by_parts
 
-from user_account.models import customer
 from user_account.serializers import UserAccountSerializer, UserInfoSerializer, ExistingUserSerializer
 
 import logging
@@ -20,9 +22,10 @@ class UserList(APIView):
     @method_decorator(csrf_protect)
     def get(self, request):
         try:
-            # Get all customers that is not minor and have some identifier field
-            customers = customer.objects.all()
-            customers = UserAccountSerializer(customers, many=True)
+            # Get a list of customers under current user's affiliate
+            affiliate_customer_ids = list(affiliate_customer.objects.filter(affiliate=request.user.affiliate_id).values_list('customer_id', flat=True))
+            customers = customer.objects.filter(id__in=affiliate_customer_ids)
+            customers = UserAccountSerializer(customers, many=True, context={'affiliate_id': request.user.affiliate_id})
             fields = ['first_name', 'middle_name', 'last_name', 'affiliate']
             customers = filter_by_parts(customers.data, request, fields)
             # Get query limit
