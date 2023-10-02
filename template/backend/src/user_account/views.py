@@ -15,10 +15,9 @@ from user_account.serializers import UserAccountSerializer, UserInfoSerializer, 
 import logging
 
 class UserList(APIView):
-    # TODO: Uncomment when login is implemented
-    # permission_classes = [IsAuthenticated]
-    # TODO: Uncomment when login is implemented
-    # @method_decorator(csrf_protect)
+    permission_classes = [IsAuthenticated]
+
+    @method_decorator(csrf_protect)
     def get(self, request):
         try:
             # Get all customers that is not minor and have some identifier field
@@ -37,7 +36,9 @@ class UserList(APIView):
             }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
         
 class ExistingUser(APIView):
+    permission_classes = [IsAuthenticated]
 
+    @method_decorator(csrf_protect)
     def post(self, request):
         """
         Get any users those match identification_card_number or first_name and last_name
@@ -57,7 +58,9 @@ class ExistingUser(APIView):
         return JsonResponse(related_customers.data, safe=False)
     
 class User(APIView):
+    permission_classes = [IsAuthenticated]
 
+    @method_decorator(csrf_protect)
     def get(self, request):
         """
         Get customer information by id

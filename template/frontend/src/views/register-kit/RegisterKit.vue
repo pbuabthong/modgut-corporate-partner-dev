@@ -114,7 +114,7 @@ const doctors = ref<IDropdownOption[]>([])
 async function getDoctors() {
   const params = { role_id: 4 }
   try {
-    const result = await axios.get('/api/staff_account/staff_list', { params })
+    const result = await axios.get('/api/staff_account/list', { params })
     doctors.value = result.data.map((doctor: IAccount) => ({
       label: getFullname(doctor),
       value: doctor.id,

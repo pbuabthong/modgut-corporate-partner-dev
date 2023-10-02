@@ -1,22 +1,27 @@
 from django.http import JsonResponse
 from django.utils.decorators import method_decorator
 from django.views.decorators.csrf import csrf_protect
-from django.contrib.auth import get_user_model
+from django.conf import settings
+
 from rest_framework import status
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.views import APIView
+
+from app_utils.query_request import filter_by_parts
+
 from affiliate.serializers import AffiliateSerializer
-from app_utils.query_request import filter_by_parts, get_query_limit
+
 from affiliate.validations.affiliate import validate_affiliate
+
 from partner.models import partner
 from affiliate.models import affiliate
-from django.conf import settings
+
 import logging
+
 class AffiliateList(APIView):
-    # TODO: Uncomment when login is implemented
-    # permission_classes = [IsAuthenticated]
-    # TODO: Uncomment when login is implemented
-    # @method_decorator(csrf_protect)
+    permission_classes = [IsAuthenticated]
+
+    @method_decorator(csrf_protect)
     def get(self, request):
         try:
             affiliates = affiliate.objects.all()
@@ -32,10 +37,9 @@ class AffiliateList(APIView):
             }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
 
 class Affiliate(APIView):
-    # TODO: Uncomment when login is implemented
-    # permission_classes = [IsAuthenticated]
-    # TODO: Uncomment when login is implemented
-    # @method_decorator(csrf_protect)
+    permission_classes = [IsAuthenticated]
+
+    @method_decorator(csrf_protect)
     def get(self, request):
         try:
             aff_id = request.query_params.get('aff_id')
@@ -55,6 +59,7 @@ class Affiliate(APIView):
                 'error_i18n': 'error.getAffiliate'
             }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
     
+    @method_decorator(csrf_protect)
     def post(self, request):
         try:
             query_parameters = request.GET
@@ -99,6 +104,7 @@ class Affiliate(APIView):
                 'error_i18n': 'error.createAffliate'
             }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
 
+    @method_decorator(csrf_protect)
     def put(self, request):
         # Get data
         try:
