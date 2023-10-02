@@ -1,6 +1,8 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import i18n from './i18n'
 import metadata from '@/configs/metadata.json'
+import { getAccountInfo } from './utils/auth'
+import { accountAuthStore } from './stores/auth'
 
 const router = createRouter({
   history: createWebHistory(),
@@ -108,8 +110,8 @@ const router = createRouter({
           path: '/setting',
           name: 'setting',
           component: () => import('./views/editWeb/EditWeb.vue'),
-          meta: { title: 'Setting'}
-        }
+          meta: { title: 'Setting' },
+        },
       ],
     },
     {
@@ -169,14 +171,14 @@ const router = createRouter({
           path: 'kit/confirm',
           name: 'registerKitConfirmProfile',
           component: () => import('./views/register-confirm/RegisterConfirm.vue'),
-          meta: {title: 'Confirm Profile'}
+          meta: { title: 'Confirm Profile' },
         },
         {
           path: 'kit/complete',
           name: 'registerKitComplete',
           component: () => import('./views/register-complete/RegisterComplete.vue'),
-          meta: {title: 'Registration Complete'}
-        }
+          meta: { title: 'Registration Complete' },
+        },
       ],
     },
     {
@@ -184,20 +186,22 @@ const router = createRouter({
       component: () => import('./templates/auth/Auth.vue'),
       children: [
         {
-          path: '',
-          redirect: { name: 'login' },
+          path: 'login',
+          name: 'login',
+          component: () => import('./views/login/Login.vue'),
+          meta: { title: 'Login' },
         },
       ],
     },
     {
       path: '/:pathMatch(.*)*',
-      redirect: { name: 'login' },
+      redirect: { name: 'home' },
     },
   ],
 })
 
 // Before the route is resolved (Global)
-router.beforeEach((to, from, next) => {
+router.beforeEach(async (to, from, next) => {
   // Handle unsave changes
   if (from.meta.isDirty) {
     next(false)
@@ -211,7 +215,13 @@ router.beforeEach((to, from, next) => {
   let locale = localStorage.getItem('locale') || 'en'
   if (!SUPPORTED_LOCALES.includes(locale)) locale = 'en'
   i18n.global.locale.value = locale as 'en' | 'th'
-  next()
+  // Check authentication
+  const accountInfo = await getAccountInfo()
+  if (accountInfo) Object.assign(accountAuthStore, accountInfo)
+  const destination = to.path === '/home' ? undefined : to.fullPath
+  if (!accountInfo && to.name !== 'login') return next({ name: 'login', query: { next: destination } })
+  if (accountInfo && to.name === 'login') return next({ name: 'home' })
+  else next()
 })
 
 export default router

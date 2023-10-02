@@ -1,22 +1,26 @@
 from django.http import JsonResponse, Http404
 from django.shortcuts import get_object_or_404
+from django.utils.decorators import method_decorator
+from django.views.decorators.csrf import csrf_protect
 
 from datetime import date
 from app_utils.changes import check_changes
 from user_account.utils import update_user_data
 
-from account.models import User
 from qr_code.models import qr_table, MINOR_PACKAGES
 from mykits.models import lab_test
 from user_profile.models import custom_user
 from questionnaire.models import questionnaire_v2
 
 from rest_framework.views import APIView, status
+from rest_framework.permissions import IsAuthenticated
 
 import logging
 
 class KitPackage(APIView):
+    permission_classes = [IsAuthenticated]
 
+    @method_decorator(csrf_protect)
     def get(self, request):
         """
         Getting test kit's package information from D4:qr_table
@@ -54,7 +58,9 @@ class KitPackage(APIView):
             }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
 
 class KitRegistration(APIView):
+    permission_classes = [IsAuthenticated]
 
+    @method_decorator(csrf_protect)
     def post(self, request):
         """
         Register new test kit into D3:lab_test

@@ -91,8 +91,9 @@
           v-if="badge"
           v-tooltip="t(badgeTooltip)"
           class="tw-ml-1 tw-text-xs tw-min-w-[1.5rem] tw-bg-slate-200 tw-rounded-lg tw-flex tw-items-center tw-justify-center"
-          >{{ badge }}</div
         >
+          {{ badge }}
+        </div>
       </label>
       <InputNumber
         v-if="type === 'number'"
@@ -124,6 +125,26 @@
         :class="{ 'p-invalid': invalid }"
         class="tw-w-full"
       />
+      <div v-else-if="type === 'password'" class="p-inputgroup tw-flex-1">
+        <InputText
+          :id="id"
+          v-model="data"
+          :type="showPassword ? 'text' : 'password'"
+          :placeholder="placeholder"
+          :disabled="disabled"
+          @keypress.enter="(e) => emit('onPressEnter', e)"
+          :class="{ 'p-invalid': invalid }"
+          class="tw-w-full"
+        />
+        <span @click="showPassword = !showPassword" class="p-inputgroup-addon tw-cursor-pointer">
+          <span v-show="showPassword">
+            <i class="fa-solid fa-eye-slash"></i>
+          </span>
+          <span v-show="!showPassword">
+            <i class="fa-solid fa-eye"></i>
+          </span>
+        </span>
+      </div>
       <InputText
         v-else
         :id="id"
@@ -131,6 +152,7 @@
         v-model="data"
         :placeholder="placeholder"
         :disabled="disabled"
+        @keypress.enter="(e) => emit('onPressEnter', e)"
         :class="{ 'p-invalid': invalid }"
         class="tw-w-full"
       />
@@ -234,4 +256,10 @@ function formatI18nOptions(options: IDropdownOption[] | undefined) {
     label: t(option.label),
   }))
 }
+
+// Password --------------------------------------
+
+const showPassword = ref(false)
+
+// -----------------------------------------------
 </script>
