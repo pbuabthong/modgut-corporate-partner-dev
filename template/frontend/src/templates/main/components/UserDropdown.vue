@@ -20,7 +20,7 @@
                 </div>
                 <div class="widget-content-right">
                   <a href="/api/auth/logout">
-                    <button class="btn btn-light tw-text-pri-900 tw-rounded-xl">
+                    <button @click="logout" class="btn btn-light tw-text-pri-900 tw-rounded-xl">
                       {{ t('navbar.dropdown.logout') }}
                     </button>
                   </a>
@@ -49,7 +49,8 @@
 </template>
 <script lang="ts" setup>
 import { reactive } from 'vue'
-import { accountAuthStore } from '@/stores/auth'
+import axios from 'axios'
+import { accountAuthStore, cleanAccountAuthStore } from '@/stores/auth'
 import { getFullname, getRole } from '@/utils/profile'
 
 import { useI18n } from 'vue-i18n'
@@ -58,4 +59,13 @@ const { t } = useI18n()
 const menus = reactive([
   { title: 'navbar.dropdown.profile', icon: 'fa-solid fa-id-card-clip', pathName: 'profile' },
 ])
+
+async function logout() {
+  try {
+    await axios.get('/api/auth/logout')
+    cleanAccountAuthStore()
+  } catch (error) {
+    console.error(error)
+  }
+}
 </script>
