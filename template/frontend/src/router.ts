@@ -174,6 +174,24 @@ const router = createRouter({
       ],
     },
     {
+      path: '/consent/',
+      component: () => import('./templates/light/Light.vue'),
+      children: [
+        {
+          path: 'give/:uidb64/:token/:contact/:consent_type/:staff_id',
+          name: 'customerGiveConsent',
+          component: () => import('./views/consent-give/ConsentGive.vue'),
+          meta: { title: 'Customer Give Consent', cannotExit: true }
+        },
+        {
+          path: 'view/:customer_id',
+          name: 'viewCustomerConsent',
+          component: () => import('./views/consent-view/ConsentView.vue'),
+          meta: { title: 'View Customer Consent', cannotExit: true },
+        },
+      ],
+    },
+    {
       path: '/',
       component: () => import('./templates/auth/Auth.vue'),
       children: [

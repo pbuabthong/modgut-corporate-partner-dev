@@ -1,3 +1,33 @@
 from django.db import models
-
+from user_account.models import customer
 # Create your models here.
+secret_key = (
+        ('1','This is a Key!!!'),
+        ('2','This is a Key$$$'),
+        ('3','This is a Key???'),
+    )
+
+CONSENT_TYPE = (
+    ('client_app','client_app'),
+    ('partner_sms','partner_sms'),
+    ('partner_email','partner_email'),
+    ('partner_paper','partner_paper')
+)
+
+class consent(models.Model):
+
+    hash_path = models.CharField(max_length=32, null=True)
+    real_path = models.CharField(max_length=100, null=True)
+    key = models.CharField(max_length=1, choices=secret_key)
+    status = models.CharField(max_length=10, null=True)
+    version = models.CharField(max_length=10)
+    user = models.ForeignKey(customer,on_delete=models.CASCADE)
+    consent_date = models.DateField(null=True)
+    signature_code = models.CharField(max_length=100, null=True)
+    created_at = models.DateTimeField(auto_now_add=True, null=True)
+    updated_at = models.DateTimeField(auto_now=True, null=True)
+    withdrawn_at = models.DateTimeField(null=True)
+    protected_pwd = models.CharField(max_length=1, null=True)
+    type = models.CharField(max_length=15, choices=CONSENT_TYPE, default='client_app')
+    consent_destination = models.CharField(max_length=254, null=True) # At Partner Sys: which email/mobile number do we sent consent to customer
+    requester = models.IntegerField(null=True)

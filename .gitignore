@@ -61,3 +61,6 @@ Thumbs.db
 *.pot
 *.pyc
 **/__pycache__
+
+# font
+*.pkl
