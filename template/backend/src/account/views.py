@@ -2,30 +2,32 @@ from django.http import JsonResponse
 from django.utils.decorators import method_decorator
 from django.views.decorators.csrf import csrf_protect
 from django.contrib.auth import get_user_model
+from django.conf import settings
+from django.contrib.auth.models import Group
+
 from account.validations.account import validate_account_info
+
 from rest_framework import status
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.views import APIView
+
 from account.serializers import AccountSerializer
+
 from app_utils.query_request import filter_by_parts, get_query_limit
+
 from affiliate.models import affiliate
 from account.models import display_role
 from partner.models import partner
-from django.conf import settings
-# from app_utils.ldap import is_ldap_user
 
-from django.contrib.auth.models import Group
-
-import logging, datetime
+import logging
 
 User = get_user_model()
 logging = logging.getLogger(__name__)
 
 class AccountInfo(APIView):
-    # TODO: Uncomment when login is implemented
-    # permission_classes = [IsAuthenticated]
-    # TODO: Uncomment when login is implemented
-    # @method_decorator(csrf_protect)
+    permission_classes = [IsAuthenticated]
+
+    @method_decorator(csrf_protect)
     def get(self, request):
         try:
             staff_id = request.query_params.get('staff_id')
@@ -40,7 +42,7 @@ class AccountInfo(APIView):
                     'location': staff_obj.affiliate.location,
                 },
                 'email': staff_obj.email,
-                'mobile': staff_obj.phone,
+                'mobile': staff_obj.account_mobile,
             })
         except Exception as e:
             logging.error(e)
@@ -48,7 +50,8 @@ class AccountInfo(APIView):
                 'error': 'Error occured while getting account info of staff',
                 'error_i18n': 'error.getStaffInfo'
             }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
-
+    
+    @method_decorator(csrf_protect)
     def post(self, request):
         try:
             query_parameters = request.GET
@@ -86,7 +89,7 @@ class AccountInfo(APIView):
                     })
             for staff in new_staff_list:
                 User.objects.create(first_name=staff['first_name'], middle_name=staff['middle_name'], last_name=staff['last_name'],
-                                    email=staff['email'], phone=staff['mobile'], affiliate=affiliate.objects.get(name=staff['affiliate']),
+                                    email=staff['email'], account_mobile=staff['mobile'], affiliate=affiliate.objects.get(name=staff['affiliate']),
                                     role=Group.objects.get(name=staff['role']), display_role=display_role.objects.get(role=Group.objects.get(name=staff['role'])),
                                     partner=partner.objects.get(id=settings.PARTNER_ID), username='gen_user' + str(User.objects.count() + 1)
                                     )
@@ -100,6 +103,7 @@ class AccountInfo(APIView):
                 'error_i18n': 'error.getStaffInfo'
             }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
 
+    @method_decorator(csrf_protect)
     def put(self, request):
         # Get data
         staff_id = request.query_params.get('staff_id')
@@ -127,7 +131,7 @@ class AccountInfo(APIView):
             account_user_obj.middle_name = middle_name
             account_user_obj.last_name = last_name
             account_user_obj.email = email
-            account_user_obj.phone = mobile
+            account_user_obj.account_mobile = mobile
             account_user_obj.affiliate = affiliate.objects.get(name=aff)
             account_user_obj.role = Group.objects.get(name=role)
             account_user_obj.save()
@@ -144,7 +148,6 @@ class CurrentAccountInfo(APIView):
 
     @method_decorator(csrf_protect)
     def get(self, request):
-        print(request.user.affiliate.id)
         return JsonResponse({
             'id': request.user.id,
             'username': request.user.username,
@@ -158,10 +161,9 @@ class CurrentAccountInfo(APIView):
         }, status=status.HTTP_200_OK)
 
 class StaffList(APIView):
-    # TODO: Uncomment when login is implemented
-    # permission_classes = [IsAuthenticated]
-    # TODO: Uncomment when login is implemented
-    # @method_decorator(csrf_protect)
+    permission_classes = [IsAuthenticated]
+
+    @method_decorator(csrf_protect)
     def get(self, request):
         try:
             staffs = User.objects.all()

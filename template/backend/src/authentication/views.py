@@ -28,7 +28,7 @@ class WrongCredential(Exception): pass
 
 class LoginWithUsername(APIView):
 
-    # @method_decorator(csrf_protect)
+    @method_decorator(csrf_protect)
     def post(self, request):
         identifier = request.data.get('identifier')
         password = request.data.get('password')
@@ -86,6 +86,7 @@ class LoginWithUsername(APIView):
             }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
 
 class Logout(APIView):
+    
     @method_decorator(csrf_protect)
     def get(self, request):
         logout(request)

@@ -51,8 +51,9 @@ import Message from 'primevue/message'
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
 
-import { useRouter } from 'vue-router'
+import { useRouter, useRoute } from 'vue-router'
 const router = useRouter()
+const route = useRoute()
 
 // Login ----------------------------
 
@@ -72,9 +73,10 @@ async function login() {
   // Send login request
   const body = { identifier: identifier.value, password: password.value }
   try {
-    const result = await axios.post('/api/auth/login/username', body, getCSRFConfig())
+    await axios.post('/api/auth/login/username', body, getCSRFConfig())
     // TODO: Save user info to store
-    router.push({ name: 'home' })
+    const redirectPath = route.query.next as string
+    redirectPath ? router.push(redirectPath) : router.push({ name: 'home' })
   } catch (error) {
     displayMessage.isShown = true
     if (error instanceof AxiosError) {

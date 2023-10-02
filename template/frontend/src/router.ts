@@ -219,9 +219,9 @@ router.beforeEach(async (to, from, next) => {
   const accountInfo = await getAccountInfo()
   if (accountInfo) Object.assign(accountAuthStore, accountInfo)
   const destination = to.path === '/home' ? undefined : to.fullPath
-  if (!accountInfo && to.name !== 'login') return next({ name: 'login', query: { destination } })
+  if (!accountInfo && to.name !== 'login') return next({ name: 'login', query: { next: destination } })
   if (accountInfo && to.name === 'login') return next({ name: 'home' })
-  next()
+  else next()
 })
 
 export default router
