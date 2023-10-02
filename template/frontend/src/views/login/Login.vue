@@ -1,15 +1,20 @@
 <template>
   <div>
     <BoxContainer>
-      <div class="tw-flex tw-justify-center tw-mb-6">
+      <div class="tw-flex tw-justify-between tw-items-center tw-mb-6">
         <BothLogo />
+        <LocaleSwitch />
       </div>
+      <Message v-if="displayMessage.isShown" :severity="displayMessage.severity" :closable="false">
+        {{ displayMessage.message }}
+      </Message>
       <div>
         <InputBox
-          id="email"
+          id="identifier"
           :label="t('title.user')"
           class="tw-mb-3"
           v-model="identifier"
+          @onPressEnter="login"
           :placeholder="t('instruction.enterLoginUser')"
         />
         <InputBox
@@ -17,6 +22,7 @@
           :label="t('title.password')"
           v-model="password"
           type="password"
+          @onPressEnter="login"
           :placeholder="t('instruction.enterPassword')"
         />
       </div>
@@ -35,11 +41,12 @@
   </div>
 </template>
 <script lang="ts" setup>
-import { ref } from 'vue'
+import { reactive, ref } from 'vue'
 import BoxContainer from '@/components/BoxContainer.vue'
 import InputBox from '@/components/InputBox.vue'
 import Button from '@/components/Button.vue'
 import BothLogo from '@/components/built-in/BothLogo.vue'
+import Message from 'primevue/message'
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
@@ -52,18 +59,30 @@ const router = useRouter()
 const identifier = ref('')
 const password = ref('')
 
-import axios from 'axios'
+const displayMessage = reactive({ isShown: false, severity: 'error', message: '' })
+
+import axios, { AxiosError } from 'axios'
 import { getCSRFConfig } from '@/utils/auth'
+import { getResponseErrorMessage } from '@/utils/error'
+import LocaleSwitch from '@/components/built-in/LocaleSwitch.vue'
 async function login() {
-  const body = { identifier, password }
+  // Auto focus on first invalid input
+  if (!identifier.value) return (document.getElementById('identifier') as HTMLInputElement).focus()
+  if (!password.value) return (document.getElementById('password') as HTMLInputElement).focus()
+  // Send login request
+  const body = { identifier: identifier.value, password: password.value }
   try {
     const result = await axios.post('/api/auth/login/username', body, getCSRFConfig())
     // TODO: Save user info to store
     router.push({ name: 'home' })
   } catch (error) {
-    // TODO: show error message
+    displayMessage.isShown = true
+    if (error instanceof AxiosError) {
+      const e = getResponseErrorMessage(error)
+      displayMessage.message = e.isI18n ? t(e.message) : e.message
+    }
   }
 }
 
-// ----------------------------
+// -----------------------------------
 </script>

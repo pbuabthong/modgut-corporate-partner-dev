@@ -1,9 +1,9 @@
 <template>
-  <div class="text-3xl">
-    {{ t('helloWorld') }}
+  <div>
+    <div class="tw-text-xl">Current user account data</div>
+    <div v-for="(data, key) in accountAuthStore">{{ key }}: {{ data }}</div>
   </div>
 </template>
 <script lang="ts" setup>
-import { useI18n } from 'vue-i18n'
-const { t } = useI18n()
+import { accountAuthStore } from '@/stores/auth'
 </script>

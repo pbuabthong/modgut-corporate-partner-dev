@@ -8,6 +8,7 @@ import {
   ITitleGenderMap,
   IConsentInfo,
   ITestKitRegistration,
+  IAccountAuthStore,
 } from '@/types/data'
 
 // DISPLAY MESSAGE
@@ -156,6 +157,16 @@ export const ACCOUNT_ROLE_OPTIONS: IDropdownOption[] = [
   { label: 'Doctor', value: 'Doctor' },
   { label: 'Nurse', value: 'Nurse' },
 ]
+
+export const ACCOUNT_AUTH_STORE_INITIATE_STATE: IAccountAuthStore = {
+  id: null,
+  username: '',
+  first_name: '',
+  middle_name: '',
+  last_name: '',
+  partner_id: null,
+  affiliate_id: null
+}
 
 // CONSENT
 

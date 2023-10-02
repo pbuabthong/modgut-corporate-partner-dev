@@ -132,6 +132,7 @@
           :type="showPassword ? 'text' : 'password'"
           :placeholder="placeholder"
           :disabled="disabled"
+          @keypress.enter="(e) => emit('onPressEnter', e)"
           :class="{ 'p-invalid': invalid }"
           class="tw-w-full"
         />
@@ -151,6 +152,7 @@
         v-model="data"
         :placeholder="placeholder"
         :disabled="disabled"
+        @keypress.enter="(e) => emit('onPressEnter', e)"
         :class="{ 'p-invalid': invalid }"
         class="tw-w-full"
       />

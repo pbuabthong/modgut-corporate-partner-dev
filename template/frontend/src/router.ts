@@ -1,6 +1,8 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import i18n from './i18n'
 import metadata from '@/configs/metadata.json'
+import { getAccountInfo } from './utils/auth'
+import { accountAuthStore } from './stores/auth'
 
 const router = createRouter({
   history: createWebHistory(),
@@ -187,7 +189,7 @@ const router = createRouter({
           path: 'login',
           name: 'login',
           component: () => import('./views/login/Login.vue'),
-          meta: { title: 'Login' }
+          meta: { title: 'Login' },
         },
       ],
     },
@@ -199,7 +201,7 @@ const router = createRouter({
 })
 
 // Before the route is resolved (Global)
-router.beforeEach((to, from, next) => {
+router.beforeEach(async (to, from, next) => {
   // Handle unsave changes
   if (from.meta.isDirty) {
     next(false)
@@ -213,6 +215,12 @@ router.beforeEach((to, from, next) => {
   let locale = localStorage.getItem('locale') || 'en'
   if (!SUPPORTED_LOCALES.includes(locale)) locale = 'en'
   i18n.global.locale.value = locale as 'en' | 'th'
+  // Check authentication
+  const accountInfo = await getAccountInfo()
+  if (accountInfo) Object.assign(accountAuthStore, accountInfo)
+  const destination = to.path === '/home' ? undefined : to.fullPath
+  if (!accountInfo && to.name !== 'login') return next({ name: 'login', query: { destination } })
+  if (accountInfo && to.name === 'login') return next({ name: 'home' })
   next()
 })
 

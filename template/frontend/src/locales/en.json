@@ -141,7 +141,11 @@
     "getAffiliate": "Cannot get information of affiliate.",
     "getAffiliateList": "Cannot get list of affiliate.",
     "createAffliate": "Cannot create new affiliate(s).",
-    "editAffliate": "Cannot edit affiliate."
+    "editAffliate": "Cannot edit affiliate.",
+    "wrongCredential": "Invalid username or password.",
+    "error400": "Invalid input, please check again. (400)",
+    "error500": "An unspecified error occurred. Please contact administrator. (500)"
+
   },
   "validation": {
     "invalid": {

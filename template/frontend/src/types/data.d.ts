@@ -93,6 +93,16 @@ export interface IAccountProfile {
   role: string
 }
 
+export interface IAccountAuthStore {
+  id: number | null
+  username: string
+  first_name: string
+  middle_name: string
+  last_name: string
+  partner_id: number | null
+  affiliate_id: number | null
+}
+
 export interface ICustomer {
   id: number
   hn: string
