@@ -2,14 +2,6 @@
   <div class="tw-bg-pri-50 tw-p-6 tw-min-h-screen">
     <Container bordered>
       <template #title>
-        <div class="tw-inline-flex tw-items-baseline">
-          <div
-            class="tw-w-48 tw-h-12 tw-flex tw-items-center tw-overflow-hidden tw-border-r tw-px-3"
-          >
-            <img src="/images/logo.webp" alt="Partner Logo" />
-          </div>
-          <PartnerLogo src="\images\labMove_logo.png" color="tw-bg-green-200/20" class="tw-mx-3" />
-        </div>
         <BothLogo />
       </template>
       <template #headerRight>

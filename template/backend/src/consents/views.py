@@ -144,8 +144,9 @@ class Consent(APIView):
         except Exception as error:
             logging.error(f'Error at saving consent data to DB: {error}')
             raise error
-        return JsonResponse({'msg': 'Create consent success'})
+        return JsonResponse({'msg': 'Create consent success', 'msg_i18n':'instruction.alreadyHaveActiveConsent'})
     
+    @method_decorator(csrf_protect)
     def put(self, request):
         customer_id = int(request.query_params.get('customer_id'))
         consent_obj = consent.objects.filter(user_id = customer_id).filter(status='active').order_by('created_at')
@@ -197,7 +198,7 @@ class ConsentInfo(APIView):
                     'affiliate' :staff_obj[0].affiliate.name,
                     'location':staff_obj[0].affiliate.location,
                     'email':staff_obj[0].email,
-                    'mobile':staff_obj[0].phone,
+                    'mobile':staff_obj[0].account_mobile,
                     } if len(staff_obj) else {
                         'id':None, 
                         'first_name':None, 
@@ -237,6 +238,8 @@ class ConsentURL(APIView):
                 'error': str(e),
             }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
 
+    # TODO: Uncomment and implement when sending with email/sms
+    # @method_decorator(csrf_protect)
     def post(self, request):
         try:
             customer_id = int(request.query_params.get('customer_id'))

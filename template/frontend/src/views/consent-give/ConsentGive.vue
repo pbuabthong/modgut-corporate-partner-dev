@@ -185,7 +185,7 @@ async function createConsent() {
     })
     success.value = true
     confirming_2.value = true
-    msgFromBackEnd.value = result.data.msg
+    msgFromBackEnd.value = t(`${result.data.msg_i18n }`)
   } catch (error) {
     // TODO: Handle error
     console.log(`Error creating consent.`)
