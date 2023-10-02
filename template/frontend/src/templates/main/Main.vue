@@ -52,11 +52,9 @@
               <div class="widget-content-wrapper">
                 <div class="widget-content-left pr-2 d-none d-lg-inline">
                   <div class="widget-heading">
-                    <!-- TODO Getting user fullname -->
-                    Leroy Bates
+                    {{ getFullname(accountAuthStore) }}
                   </div>
-                  <!-- TODO Getting user display role -->
-                  <div class="widget-subheading">Super Admin</div>
+                  <div class="widget-subheading">{{ getRole(accountAuthStore) }}</div>
                 </div>
                 <user-dropdown />
               </div>
@@ -165,6 +163,8 @@
 </template>
 <script setup lang="ts">
 import { watch, onMounted } from 'vue'
+import { accountAuthStore } from '@/stores/auth'
+import { getFullname, getRole } from '@/utils/profile'
 
 import './js/demo'
 import './js/scrollbar'

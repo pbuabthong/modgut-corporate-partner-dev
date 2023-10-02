@@ -151,6 +151,8 @@ class CurrentAccountInfo(APIView):
             'first_name': request.user.first_name,
             'middle_name': request.user.middle_name,
             'last_name': request.user.last_name,
+            'system_role': request.user.role.name,
+            'display_role': request.user.display_role.name,
             'partner_id': request.user.affiliate.partner.id,
             'affiliate_id': request.user.affiliate.id
         }, status=status.HTTP_200_OK)

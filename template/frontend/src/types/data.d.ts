@@ -99,6 +99,8 @@ export interface IAccountAuthStore {
   first_name: string
   middle_name: string
   last_name: string
+  system_role: string
+  display_role: string | null
   partner_id: number | null
   affiliate_id: number | null
 }
