@@ -27,3 +27,11 @@ class User(AbstractUser):
 
 class UserManager(BaseUserManager):
     pass
+
+class login_tx(models.Model):
+    account = models.ForeignKey(User, on_delete=models.CASCADE, null=True)
+    login_at = models.DateTimeField(auto_now_add=True, null=True)
+    ip = models.CharField(max_length=40)
+    created_at = models.DateTimeField(auto_now_add=True, null=True)
+    updated_at = models.DateTimeField(auto_now=True, null=True)
+

@@ -9,8 +9,7 @@ from app_utils.helpers import get_visitor_ip_address
 
 from django.contrib.auth import get_user_model, login, logout, authenticate
 
-from authentication.models import login_tx
-from account.models import account_user
+from account.models import login_tx
 
 from app_utils.error import CustomError
 
@@ -27,20 +26,23 @@ class RequestOnCooldownError(Exception): pass
 class TooManyRequestError(Exception): pass
 class WrongCredential(Exception): pass
 
-class LoginWithUsername (APIView):
-    @method_decorator(csrf_protect)
+class LoginWithUsername(APIView):
+
+    # @method_decorator(csrf_protect)
     def post(self, request):
         identifier = request.data.get('identifier')
         password = request.data.get('password')
         try:
+            if not identifier or not password:
+                raise CustomError('Invalid authentication data')
             # Get account_user object based on identifier(Username, Email, Mobile)
             reg_mobile = re.compile(r'(^(0{1})+([0-9]{9})$)')
             if '@' in identifier:
-                account_user_obj = get_object_or_404(account_user, email=identifier)
+                account_user_obj = get_object_or_404(User, email=identifier)
             elif len(identifier) == 10 and reg_mobile.search(identifier) != None:
-                account_user_obj = get_object_or_404(account_user, account_mobile=identifier)
+                account_user_obj = get_object_or_404(User, account_mobile=identifier)
             else:
-                account_user_obj = get_object_or_404(account_user, username=identifier)
+                account_user_obj = get_object_or_404(User, username=identifier)
 
             # Check if user is active
             user = authenticate(request, username=account_user_obj.username, password=password)
@@ -49,7 +51,7 @@ class LoginWithUsername (APIView):
             # Login and log login_tx
             login(request, user)
             ip = get_visitor_ip_address(request)
-            login_tx(account=account_user, ip=ip).save()
+            login_tx(account=user, ip=ip).save()
             logging.info(f'{identifier} login success.')
             return JsonResponse({
                 'message': 'OK'
@@ -60,8 +62,8 @@ class LoginWithUsername (APIView):
 
             if type(error) == Http404:
                 response_status = status.HTTP_404_NOT_FOUND
-                response_message = 'ไม่มีชื่อบัญชีผู้ใช้, อีเมล, เบอร์โทรศัพท์มือถือนี้อยู่ในระบบ'
-                response_message_i18n = 'userIdentifierNotFound'
+                response_message = 'ชื่อบัญชีผู้ใช้หรือรหัสผ่านไม่ถูกต้อง'
+                response_message_i18n = 'wrongCredential'
             elif type(error) == WrongCredential:
                 response_status = status.HTTP_404_NOT_FOUND
                 response_message = 'ชื่อบัญชีผู้ใช้หรือรหัสผ่านไม่ถูกต้อง'

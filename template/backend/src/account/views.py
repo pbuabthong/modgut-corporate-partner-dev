@@ -31,16 +31,16 @@ class AccountInfo(APIView):
             staff_id = request.query_params.get('staff_id')
             staff_obj = User.objects.get(id=staff_id)
             return JsonResponse({
-                'first_name':staff_obj.first_name, 
-                'middle_name':staff_obj.middle_name,
-                'last_name':staff_obj.last_name,
-                'role':str(staff_obj.role),
-                'affiliate':{
-                    'name':staff_obj.affiliate.name,
-                    'location':staff_obj.affiliate.location,
+                'first_name': staff_obj.first_name, 
+                'middle_name': staff_obj.middle_name,
+                'last_name': staff_obj.last_name,
+                'role': str(staff_obj.role),
+                'affiliate': {
+                    'name': staff_obj.affiliate.name,
+                    'location': staff_obj.affiliate.location,
                 },
-                'email':staff_obj.email,
-                'mobile':staff_obj.phone,
+                'email': staff_obj.email,
+                'mobile': staff_obj.phone,
             })
         except Exception as e:
             logging.error(e)
@@ -91,7 +91,7 @@ class AccountInfo(APIView):
                                     partner=partner.objects.get(id=settings.PARTNER_ID), username='gen_user' + str(User.objects.count() + 1)
                                     )
             return JsonResponse({
-                'new_staff_length':len(new_staff_list)
+                'new_staff_length': len(new_staff_list)
             })
         except Exception as e:
             logging.error(e)
@@ -138,6 +138,22 @@ class AccountInfo(APIView):
         except Exception as e:
             logging.error(f'Cannot update account info: {str(e)}')
             return JsonResponse({'message': 'ไม่สามารถแก้ไขข้อมูลได้ กรุณาติดต่อผู้ดูแลระบบ'}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+
+class CurrentAccountInfo(APIView):
+    permission_classes = [IsAuthenticated]
+
+    @method_decorator(csrf_protect)
+    def get(self, request):
+        print(request.user.affiliate.id)
+        return JsonResponse({
+            'id': request.user.id,
+            'username': request.user.username,
+            'first_name': request.user.first_name,
+            'middle_name': request.user.middle_name,
+            'last_name': request.user.last_name,
+            'partner_id': request.user.affiliate.partner.id,
+            'affiliate_id': request.user.affiliate.id
+        }, status=status.HTTP_200_OK)
 
 class StaffList(APIView):
     # TODO: Uncomment when login is implemented
