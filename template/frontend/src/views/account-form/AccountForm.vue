@@ -196,7 +196,7 @@ if (route.name === 'addAccount') {
     try {
       const result = await axios({
         method: 'GET',
-        url: `/api/staff_account/staff_list`,
+        url: `/api/staff_account/list`,
         params: { limit: limit },
       })
       accounts.value = (result.data as IAccount[]).map((account) => ({
