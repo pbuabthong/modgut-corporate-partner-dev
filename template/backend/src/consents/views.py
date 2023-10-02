@@ -1,5 +1,8 @@
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404
+from django.utils.decorators import method_decorator
+from django.views.decorators.csrf import csrf_protect
+
 from rest_framework.views import APIView
 from rest_framework import status
 from rest_framework.response import Response
@@ -8,6 +11,8 @@ from app_utils.encrypt_pdf import encrypt_pdf
 from django.http.response import FileResponse, HttpResponse
 from user_profile.models import custom_user
 from user_account.models import customer
+
+
 from django_redis import get_redis_connection
 from consents.models import consent
 from consents.utils import consent as cs
@@ -28,6 +33,7 @@ LIST_PROTECTED_PDF_PWD = settings.LIST_PROTECTED_PDF_PWD
 
 class ConsentRequest(APIView):
 
+    @method_decorator(csrf_protect)
     def post(self, request):
         """
         Handle consent request from nurse and send a link to customer.
@@ -43,6 +49,7 @@ class ConsentRequest(APIView):
     
 class ConsentResponse(APIView):
 
+    @method_decorator(csrf_protect)
     def post(self, request):
         """
         Handle customer response to consent and notify to nurse.

@@ -1,3 +1,5 @@
+import axios from 'axios'
+
 function getCookie(cname: string) {
   let name = cname + '='
   let ca = document.cookie.split(';')
@@ -11,6 +13,7 @@ function getCookie(cname: string) {
   return ''
 }
 
+// Get CSRF token from cookie
 export function getCSRFConfig() {
   const CSRF_TOKEN_NAME = import.meta.env.VITE_CSRF_TOKEN_NAME || 'csrftoken'
   const config = {
@@ -20,4 +23,13 @@ export function getCSRFConfig() {
     withCredentials: true,
   }
   return config
+}
+
+// Get account info of current user
+export async function getAccountInfo() {
+  try {
+    return (await axios.get('/api/staff_account/info/current', getCSRFConfig())).data
+  } catch (error) {
+    return false
+  }
 }

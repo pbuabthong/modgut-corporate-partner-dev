@@ -10,6 +10,7 @@
           </div>
           <PartnerLogo src="\images\labMove_logo.png" color="tw-bg-green-200/20" class="tw-mx-3" />
         </div>
+        <BothLogo />
       </template>
       <template #headerRight>
         <div class="tw-flex tw-items-center">
@@ -35,7 +36,7 @@
 <script lang="ts" setup>
 import Container from '@/components/Container.vue'
 import Button from '@/components/Button.vue'
-import PartnerLogo from '@/components/built-in/PartnerLogo.vue'
+import BothLogo from '@/components/built-in/BothLogo.vue'
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()

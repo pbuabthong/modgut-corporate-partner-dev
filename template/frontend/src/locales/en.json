@@ -1,9 +1,11 @@
 {
   "template": "{en}",
   "title": {
+    "login": "Login",
+    "user": "User",
+
     "partner": "Partner",
     "partnerName": "Partner Name",
-
     "affiliate": "Affiliate",
     "affiliates": "Affiliates",
     "affiliateName": "Affiliate Name",
@@ -43,6 +45,7 @@
     "email": "Email",
     "mobile": "Phone Number",
     "primaryContactChannel": "Primary Contact Channel",
+    "password": "Password",
 
     "kit": "Test Kit",
     "kits": "Test Kits",
@@ -139,7 +142,11 @@
     "getAffiliate": "Cannot get information of affiliate.",
     "getAffiliateList": "Cannot get list of affiliate.",
     "createAffliate": "Cannot create new affiliate(s).",
-    "editAffliate": "Cannot edit affiliate."
+    "editAffliate": "Cannot edit affiliate.",
+    "wrongCredential": "Invalid username or password.",
+    "error400": "Invalid input, please check again. (400)",
+    "error500": "An unspecified error occurred. Please contact administrator. (500)"
+
   },
   "validation": {
     "invalid": {
@@ -228,7 +235,9 @@
       "Confirm the correctness of the customer information?",
       "This customer information will be part of the sample collection kit information and cannot be changed later."
     ],
-    "successfulKitRegistration": "Successfully registered sample collection kit"
+    "successfulKitRegistration": "Successfully registered sample collection kit",
+    "enterLoginUser": "Enter Username / Email / Phone Number",
+    "enterPassword": "Enter Password"
   },
   "common": {
     "removeAll": "Remove All",

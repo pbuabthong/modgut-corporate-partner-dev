@@ -9,20 +9,20 @@
     >
       <div class="dropdown-menu-header tw-rounded-3xl m-0">
         <div class="dropdown-menu-header-inner p-0 tw-rounded-3xl">
-          <div
-            class="menu-header-content text-left tw-bg-pri-900 p-4 tw-rounded-t-3xl"
-          >
+          <div class="menu-header-content text-left tw-bg-pri-900 p-4 tw-rounded-t-3xl">
             <div class="widget-content p-0">
               <div class="widget-content-wrapper">
                 <div class="widget-content-left pr-4">
                   <div class="widget-heading">
-                    <!-- TODO: {{ $store.state.user_info?.first_name }} {{ $store.state.user_info?.last_name }} -->
+                    {{ getFullname(accountAuthStore) }}
                   </div>
-                  <!-- TODO: <div class="widget-subheading">Researcher</div> -->
+                  <div class="widget-subheading">{{ getRole(accountAuthStore) }}</div>
                 </div>
                 <div class="widget-content-right">
                   <a href="/api/auth/logout">
-                    <button class="btn btn-light tw-text-pri-900 tw-rounded-xl">{{ t('navbar.dropdown.logout') }}</button>
+                    <button @click="logout" class="btn btn-light tw-text-pri-900 tw-rounded-xl">
+                      {{ t('navbar.dropdown.logout') }}
+                    </button>
                   </a>
                 </div>
               </div>
@@ -49,6 +49,9 @@
 </template>
 <script lang="ts" setup>
 import { reactive } from 'vue'
+import axios from 'axios'
+import { accountAuthStore, cleanAccountAuthStore } from '@/stores/auth'
+import { getFullname, getRole } from '@/utils/profile'
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
@@ -56,4 +59,13 @@ const { t } = useI18n()
 const menus = reactive([
   { title: 'navbar.dropdown.profile', icon: 'fa-solid fa-id-card-clip', pathName: 'profile' },
 ])
+
+async function logout() {
+  try {
+    await axios.get('/api/auth/logout')
+    cleanAccountAuthStore()
+  } catch (error) {
+    console.error(error)
+  }
+}
 </script>

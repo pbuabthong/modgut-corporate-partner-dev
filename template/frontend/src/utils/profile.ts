@@ -12,12 +12,23 @@ interface SeparatedName {
   [key: string]: any
 }
 
+interface AccountWithRole {
+  system_role: string
+  display_role: string | null
+  [key: string]: any
+}
+
 export function getFullname(customer: SeparatedName) {
   const fn = customer.first_name
   const mn = customer.middle_name
   const ln = customer.last_name
   if ([null, undefined, ''].includes(mn)) return `${fn} ${ln}`
   return `${fn} ${mn} ${ln}`
+}
+
+export function getRole(account: AccountWithRole) {
+  if (account.display_role) return account.display_role
+  return account.system_role
 }
 
 export function getBMI(weight: number, height: number) {
