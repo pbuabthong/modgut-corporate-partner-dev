@@ -2,6 +2,7 @@ from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect
 from django.utils.decorators import method_decorator
 from django.views.decorators.csrf import csrf_protect
+from django.middleware.csrf import get_token
 
 from rest_framework import status
 from rest_framework.views import APIView
@@ -25,6 +26,11 @@ class TokenRequestNotFoundError(Exception): pass
 class RequestOnCooldownError(Exception): pass
 class TooManyRequestError(Exception): pass
 class WrongCredential(Exception): pass
+
+class CSRFToken(APIView):
+
+    def get(self, request):
+        return JsonResponse({ 'token': get_token(request) })
 
 class LoginWithUsername(APIView):
 
