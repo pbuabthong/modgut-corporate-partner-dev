@@ -57,6 +57,7 @@ export const ENGLISH_NAME_REGEX = /^[a-zA-Z\s]+$/
 import UNDERLYING_DISEASES_LIST from '@/assets/json/underlying-diseases.json'
 import ABNORMALITIES_LIST from '@/assets/json/abnormalities.json'
 export const CUSTOMER_PROFILE_FORM_INITIATE_STATE: ICustomerProfile = {
+  id: null,
   hn: '',
   nationality: 'Thai',
   identification_card_number: '',
@@ -65,7 +66,7 @@ export const CUSTOMER_PROFILE_FORM_INITIATE_STATE: ICustomerProfile = {
   middle_name: '',
   last_name: '',
   dob: '',
-  age: 0,
+  age_at_reg: 0,
   gender: '',
   religion: '',
   weight: 0,
@@ -77,8 +78,8 @@ export const CUSTOMER_PROFILE_FORM_INITIATE_STATE: ICustomerProfile = {
   have_abnormality: true,
   underlying_diseases: { ...UNDERLYING_DISEASES_LIST },
   abnormalities: { ...ABNORMALITIES_LIST },
-  other_underlying_diseases: '',
-  other_abnormalities: '',
+  other_underlying_diseases: null,
+  other_abnormalities: null,
   have_other_underlying_diseases: false,
   have_other_abnomalities: false,
 }

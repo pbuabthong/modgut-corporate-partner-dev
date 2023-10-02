@@ -216,7 +216,19 @@
     "findExistingIDCard": "Used for searching an existing customer from ID card number",
     "findExistingName": "Used for searching an existing customer from firstname and lastname",
     "chooseExistingCustomer": "Already have an account that matches information. Please select the account you want to import data.",
-    "alreadyHaveActiveConsent": "Consent has already been given."
+    "alreadyHaveActiveConsent": "Consent has already been given.",
+    "confirmKitRegistration": [
+      "You are registering sample collection kit number",
+      "which test package is",
+      "to the customer with",
+      "Please confirm the correctness of the above information.",
+      "If you have confirmed this registration, you will not be able to go back and edit it."
+    ],
+    "confirmCustomerProfileOnKitRegister": [
+      "Confirm the correctness of the customer information?",
+      "This customer information will be part of the sample collection kit information and cannot be changed later."
+    ],
+    "successfulKitRegistration": "Successfully registered sample collection kit"
   },
   "common": {
     "removeAll": "Remove All",
@@ -247,7 +259,8 @@
     "register": "Register",
     "ordering": "Order",
     "setting": "Setting",
-    "close": "Close"
+    "close": "Close",
+    "ps": "PS."
   },
   "navbar": {
     "localeTooltip": "Click to change language",

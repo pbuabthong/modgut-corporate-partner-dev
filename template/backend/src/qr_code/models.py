@@ -1,4 +1,7 @@
 from django.db import models
+from django.contrib.auth import get_user_model
+
+User = get_user_model()
 
 MINOR_PACKAGES = ['P4', 'P5']
 
@@ -23,9 +26,18 @@ STATUS_LIST = (
     ('CXL','Canceled or Lost'),
 )
 
+class batch(models.Model):
+    batch_id = models.CharField(max_length=22,default="")
+    created_at = models.DateTimeField(auto_now_add=True,null=True)
+    updated_at = models.DateTimeField(auto_now=True,null=True)
+    created_by = models.ForeignKey(User, null=True ,on_delete=models.SET_NULL)
+    exp_date = models.DateField(null=True)
+
 class qr_table(models.Model):
+    batch_id = models.ForeignKey(batch,on_delete=models.CASCADE,null=False,default="")
     hash_code = models.CharField(max_length=19, null=True)
     status = models.CharField(max_length=3, choices=STATUS_LIST, null=True, default='NEW')
     test_package = models.CharField(max_length=3,  choices=PACKAGE_CHOICES,  null=True)
+    last_sample_collect_allow_date = models.DateField(null=True)
     created_at = models.DateTimeField(auto_now_add=True, null=True)
     updated_at = models.DateTimeField(auto_now=True, null=True)

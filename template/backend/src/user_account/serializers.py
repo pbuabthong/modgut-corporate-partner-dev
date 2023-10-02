@@ -22,7 +22,7 @@ class UserAccountSerializer(serializers.ModelSerializer):
     
     # TODO: when DB design confirmation
     def get_hn(self, obj):
-        return '01-02-%06d'%obj.id
+        return '0102%06d'%obj.id
     
     def get_registered_kit_amount(self, obj):
         custom_user_obj = custom_user.objects.filter(user_id = obj.id)
@@ -35,7 +35,7 @@ class UserInfoSerializer(UserAccountSerializer):
     custom_user = serializers.SerializerMethodField()
     class Meta:
         model = customer
-        fields = ['hn', 'custom_user']
+        fields = ['id', 'hn', 'custom_user']
 
     def get_custom_user(self, obj):
         custom_user_obj = custom_user.objects.filter(user_id = obj.id)

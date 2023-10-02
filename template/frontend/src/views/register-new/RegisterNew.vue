@@ -42,9 +42,9 @@ import { useRouter } from 'vue-router'
 const router = useRouter()
 
 import { ICustomerProfile } from '@/types/data'
-const customer = reactive<ICustomerProfile>(CUSTOMER_PROFILE_FORM_INITIATE_STATE)
-
-// Validate Fields
+const customer = reactive<ICustomerProfile>(
+  JSON.parse(JSON.stringify(CUSTOMER_PROFILE_FORM_INITIATE_STATE))
+)
 
 // Submit Form
 import { ValidationError } from 'joi'

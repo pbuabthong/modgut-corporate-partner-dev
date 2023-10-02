@@ -2,6 +2,9 @@ import dayjs from 'dayjs'
 import { TITLE_GENDER_MAP } from '@/assets/default'
 import { NameTitle } from '@/types/data'
 
+import defaultAbnormalities from '@/assets/json/abnormalities.json'
+import defaultUnderlyingDiseases from '@/assets/json/underlying-diseases.json'
+
 interface SeparatedName {
   first_name: string
   middle_name: string
@@ -55,15 +58,22 @@ export function simplifyHealthData(health: { [key: string]: boolean }) {
 }
 
 // Format back to {key: boolean} from [key]
-export function formatHealthData(health: string[]) {
-  return health.reduce((acc, cur) => {
-    acc[cur] = true
-    return acc
-  }, {} as { [key: string]: boolean })
+export function formatHealthData(health: string[], type: 'underlyingDiseases' | 'abnormalities') {
+  let healthObject: { [key: string]: boolean } = {}
+  if (type === 'underlyingDiseases') healthObject = { ...defaultUnderlyingDiseases }
+  if (type === 'abnormalities') healthObject = { ...defaultAbnormalities }
+  health.forEach((key: string) => (healthObject[key] = true))
+  return healthObject
+}
+
+// Format other health data from string[] to string | null
+export function formatOtherHealthData(health: string[]) {
+  if (health.length === 0) return null
+  return health.join(',')
 }
 
 // Extract other health data from string to string[]
-export function extractOtherHealthData(health: string | undefined) {
+export function extractOtherHealthData(health: string | null | undefined) {
   if (!health) return []
   return health.split(',').filter((item) => item !== '')
 }

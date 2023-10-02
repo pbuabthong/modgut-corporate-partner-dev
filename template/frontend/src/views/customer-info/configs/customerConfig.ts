@@ -71,8 +71,8 @@ export const config = {
     required: true,
     span: 'tw-col-span-3',
   },
-  age: {
-    dataKey: 'age',
+  age_at_reg: {
+    dataKey: 'age_at_reg',
     label: 'title.age',
     type: 'number',
     span: 'tw-col-span-3',
