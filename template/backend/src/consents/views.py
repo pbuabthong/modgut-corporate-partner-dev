@@ -63,7 +63,6 @@ def decrypt_customer_info(request, uidb64, token, contact, consent_type, staff_i
 
     try:  
         customer_obj = customer.objects.get(pk=uid)
-        print(customer_obj)
     except Exception as e:
         customer_obj = None
         raise Exception(str(e))
