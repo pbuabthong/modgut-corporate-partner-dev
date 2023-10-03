@@ -167,9 +167,12 @@ async function createConsent() {
         staff_id: staff_id.value,
       },
     })
-    success.value = true
+    let backEndMsg = result.data.msg_i18n
+    if (backEndMsg == 'success.givenConsent') {
+      success.value = true
+    }
     confirming_2.value = true
-    msgFromBackEnd.value = t(`${result.data.msg_i18n }`)
+    msgFromBackEnd.value = t(`${backEndMsg}`)
   } catch (error) {
     // TODO: Handle error
     console.log(`Error creating consent.`)

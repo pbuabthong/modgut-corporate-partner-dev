@@ -145,7 +145,7 @@ class Consent(APIView):
         except Exception as error:
             logging.error(f'Error at saving consent data to DB: {error}')
             raise error
-        return JsonResponse({'msg': 'Create consent success', 'msg_i18n':'instruction.alreadyHaveActiveConsent'})
+        return JsonResponse({'msg': 'Create consent success', 'msg_i18n':'success.givenConsent'})
     
     @method_decorator(csrf_protect)
     def put(self, request):
