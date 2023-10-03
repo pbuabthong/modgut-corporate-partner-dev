@@ -43,7 +43,7 @@ import { getFullname } from '@/utils/profile'
 const customers = ref<ICustomerDT[]>([])
 
 async function getCustomers() {
-  const result = await axios.get('/api/user_account/list')
+  const result = await axios.get('/api/customer_account/list')
   customers.value = (result.data as ICustomer[]).map((user) => ({
     id: user.id,
     hn: user.hn,
