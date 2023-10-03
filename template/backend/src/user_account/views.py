@@ -7,11 +7,17 @@ from rest_framework import status
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.views import APIView
 
-from app_utils.query_request import get_query_limit, filter_by_parts
-
 from user_account.models import customer
+from user_profile.models import custom_user, address, account_setting
+from affiliate.models import affiliate_customer
+
 from user_account.serializers import UserAccountSerializer, UserInfoSerializer, ExistingUserSerializer
 
+from app_utils.query_request import get_query_limit, filter_by_parts
+
+from datetime import datetime
+
+import pytz
 import logging
 
 class UserList(APIView):
@@ -19,10 +25,20 @@ class UserList(APIView):
 
     @method_decorator(csrf_protect)
     def get(self, request):
+        """
+        Get list of customers
+        """
         try:
-            # Get all customers that is not minor and have some identifier field
-            customers = customer.objects.all()
-            customers = UserAccountSerializer(customers, many=True)
+            # Get a list of customers under current user's affiliate
+            # * If requester belong to admin (belong_admin_unit) then get all customers,
+            # * otherwise get customers under requester's affiliate
+            if request.user.belong_admin_unit:
+                affiliate_customer_ids = affiliate_customer.objects.filter(affiliate__partner=request.user.partner_id)
+            else:
+                affiliate_customer_ids = affiliate_customer.objects.filter(affiliate=request.user.affiliate_id)
+            affiliate_customer_ids = list(affiliate_customer_ids.values_list('customer_id', flat=True))
+            customers = customer.objects.filter(id__in=affiliate_customer_ids)
+            customers = UserAccountSerializer(customers, many=True, context={'affiliate_id': request.user.affiliate_id})
             fields = ['first_name', 'middle_name', 'last_name', 'affiliate']
             customers = filter_by_parts(customers.data, request, fields)
             # Get query limit
@@ -81,3 +97,104 @@ class User(APIView):
                 'error': 'Error occured while getting customer information',
                 'error_i18n': 'error.getCustomerInfo'
             }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+        
+    @method_decorator(csrf_protect)
+    def post(self, request):
+        """
+        Create new customer
+        """
+
+        # Prepare incoming data
+        hn = request.data.get('hn')
+        nationality = request.data.get('nationality')
+        identification_card_number = request.data.get('identification_card_number')
+        title = request.data.get('title')
+        first_name = request.data.get('first_name')
+        middle_name = request.data.get('middle_name')
+        last_name = request.data.get('last_name')
+        dob = request.data.get('dob')
+        age_at_reg = request.data.get('age_at_reg')
+        gender = request.data.get('gender')
+        religion = request.data.get('religion')
+        weight = request.data.get('weight')
+        height = request.data.get('height')
+        bmi = request.data.get('bmi')
+        inter_call_code = request.data.get('inter_call_code')
+        mobile = request.data.get('mobile')
+        have_underlying_disease = request.data.get('have_underlying_disease')
+        have_abnormality = request.data.get('have_abnormality')
+        underlying_diseases = request.data.get('underlying_diseases')
+        abnormalities = request.data.get('abnormalities')
+        other_underlying_diseases = request.data.get('other_underlying_diseases')
+        other_abnormalities = request.data.get('other_abnormalities')
+
+        # Format / Calculate data
+        username = hn
+        dob = pytz.utc.localize(datetime.strptime(dob, '%Y-%m-%dT%H:%M:%S.%fZ'))
+
+        # Check existing HN, if exist then return error, otherwise create new customer
+        try:
+            affiliate_customer.objects.get(affiliate=request.user.affiliate_id, hn=hn)
+            return JsonResponse({
+                'error': 'HN already exist',
+                'error_i18n': 'error.hnAlreadyExist'
+            }, status=status.HTTP_400_BAD_REQUEST)
+        except affiliate_customer.DoesNotExist:
+            # Create new d3:account_user
+            customer_account_user = customer(
+                username=username,
+                first_name=first_name,
+                middle_name=middle_name,
+                last_name=last_name,
+                date_joined=datetime.now(),
+                system_created_acc='partner',
+            )
+            # TODO: Create new d3:custom_user
+            customer_custom_user = custom_user(
+                role_id_id=1,
+                user_id=customer_account_user,
+                nationality=nationality,
+                identification_card_number=identification_card_number,
+                title=title,
+                first_name=first_name,
+                middle_name=middle_name,
+                last_name=last_name,
+                dob=dob,
+                age_at_reg=age_at_reg,
+                gender=gender,
+                religion=religion,
+                weight=weight,
+                height=height,
+                bmi=bmi,
+                inter_call_code=inter_call_code,
+                mobile=mobile,
+                # Health Data
+                have_underlying_disease=have_underlying_disease,
+                have_abnormality=have_abnormality,
+                underlying_diseases=underlying_diseases,
+                abnormalities=abnormalities,
+                other_underlying_diseases=other_underlying_diseases,
+                other_abnormalities=other_abnormalities,
+            )
+
+            # Create new empty d3:address & d3:account_setting
+            customer_address = address(custom_user_id=customer_custom_user)
+            customer_account_setting = account_setting(account_user=customer_account_user)
+
+            # Save all data
+            customer_account_user.save()
+            customer_custom_user.save()
+            customer_address.save()
+            customer_account_setting.save()
+
+            # Create new d3:affiliate_customer
+            affiliate_customer.objects.create(
+                hn=hn,
+                customer_id=customer_account_user.id,
+                affiliate_id=request.user.affiliate_id,
+            )
+
+            # Return new customer information
+            customer_obj = customer.objects.get(id=customer_account_user.id)
+            customer_obj = UserInfoSerializer(customer_obj)
+            return JsonResponse(customer_obj.data, safe=False)

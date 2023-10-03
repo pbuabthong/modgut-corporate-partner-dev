@@ -74,7 +74,7 @@
     "type": "Type",
     "role": "Role",
     "status": "Status",
-
+    
     "consent": "Consent",
     "consentCantReceive": "Cannot receive document",
     "consentChangeToEmail": "Change to email",
@@ -86,8 +86,10 @@
     "consentMethod": "Consent Method",
     "consentAdvisor": "Consent Advisor",
     "consentWithdraw": "Withdraw Consent",
+    "consentStatus": "Consent Status",
     "consentGive": "Give Consent",
     "sign":"Sign",
+    
     "existingCustomerCheck": "Check Existing Data of Customer",
     "existingCustomerChecked": "Successfully Checked",
     "existingCustomerFound": "Found Existing Customer",
