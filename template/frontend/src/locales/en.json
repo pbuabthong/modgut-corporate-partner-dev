@@ -46,6 +46,8 @@
     "mobile": "Phone Number",
     "primaryContactChannel": "Primary Contact Channel",
     "password": "Password",
+    "preferLanguage": "Language using in the report",
+    "notifyLanguage": "Language using in the notification and email",
 
     "kit": "Test Kit",
     "kits": "Test Kits",
@@ -251,6 +253,7 @@
     "no": "No",
     "yes": "Yes",
     "thai": "Thai",
+    "english": "English",
     "other": "Other",
     "have": "Have",
     "notHave": "Do not have",

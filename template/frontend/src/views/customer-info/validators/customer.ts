@@ -31,6 +31,8 @@ export const customerSchema = Joi.object({
     // Passport Number
     otherwise: Joi.string().min(1).allow(''),
   }),
+  pref_lang: Joi.string().allow('thai', 'english'),
+  notify_lang: Joi.string().allow('thai', 'english'),
   title: Joi.string().allow(...Object.keys(TITLE_GENDER_MAP)),
   first_name: Joi.alternatives().conditional('nationality', {
     is: 'Thai',

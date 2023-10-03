@@ -7,7 +7,10 @@
       <div class="tw-grid tw-grid-cols-12 tw-gap-3">
         <template v-for="(field, key) in form">
           <div v-if="key === 'nationality'" :class="field.span" class="tw-my-3">
-            <label>{{ t(field.label) }}</label>
+            <label>
+              {{ t(field.label) }}
+              <span class="tw-text-red-500">*</span>
+            </label>
             <div class="tw-flex tw-items-center tw-gap-6">
               <div>
                 <RadioButton
@@ -41,6 +44,38 @@
               v-model:errorMessage="validationState.nationality.message"
               class="tw-mt-3"
             />
+          </div>
+          <div
+            v-else-if="['pref_lang', 'notify_lang'].includes(key as string)"
+            :class="field.span"
+            class="tw-my-3"
+          >
+            <label>
+              {{ t(field.label) }}
+              <span class="tw-text-red-500">*</span>
+            </label>
+            <div class="tw-flex tw-items-center tw-gap-6">
+              <div>
+                <RadioButton
+                  v-model="formData[field.dataKey]"
+                  :inputId="`${key}-thai`"
+                  :name="(key as string)"
+                  value="thai"
+                  :disabled="getDisabledConstraints(field.disabled, field.dataKey)"
+                />
+                <label :for="`${key}-thai`" class="tw-mb-0 tw-ml-2">{{ t('common.thai') }}</label>
+              </div>
+              <div>
+                <RadioButton
+                  v-model="formData[field.dataKey]"
+                  :inputId="`${key}-english`"
+                  :name="(key as string)"
+                  value="english"
+                  :disabled="getDisabledConstraints(field.disabled, field.dataKey)"
+                />
+                <label :for="`${key}-english`" class="tw-mb-0 tw-ml-2">{{ t('common.english') }}</label>
+              </div>
+            </div>
           </div>
           <InputBox
             v-else
@@ -116,6 +151,7 @@ const NAME_KEYS = ['first_name', 'last_name', 'middle_name']
 
 // Get constraints to disable fields
 const EDITABLE_IN_CONFIRMS = [
+  'pref_lang',
   'title',
   'first_name',
   'middle_name',

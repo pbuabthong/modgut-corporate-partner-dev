@@ -3,10 +3,10 @@ from django.db import models
 from user_account.models import customer
 # Create your models here.
 secret_key = (
-        ('1','This is a Key!!!'),
-        ('2','This is a Key$$$'),
-        ('3','This is a Key???'),
-    )
+    ('1','This is a Key!!!'),
+    ('2','This is a Key$$$'),
+    ('3','This is a Key???'),
+)
 
 CONSENT_TYPE = (
     ('client_app','client_app'),

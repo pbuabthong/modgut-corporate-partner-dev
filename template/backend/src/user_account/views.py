@@ -108,6 +108,8 @@ class User(APIView):
         hn = request.data.get('hn')
         nationality = request.data.get('nationality')
         identification_card_number = request.data.get('identification_card_number')
+        pref_lang = request.data.get('pref_lang')
+        notify_lang = request.data.get('notify_lang')
         title = request.data.get('title')
         first_name = request.data.get('first_name')
         middle_name = request.data.get('middle_name')
@@ -155,6 +157,8 @@ class User(APIView):
                 user_id=customer_account_user,
                 nationality=nationality,
                 identification_card_number=identification_card_number,
+                pref_lang=pref_lang,
+                notify_lang=notify_lang,
                 title=title,
                 first_name=first_name,
                 middle_name=middle_name,

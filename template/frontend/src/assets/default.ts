@@ -62,6 +62,8 @@ export const CUSTOMER_PROFILE_FORM_INITIATE_STATE: ICustomerProfile = {
   hn: '',
   nationality: 'Thai',
   identification_card_number: '',
+  pref_lang: 'thai',
+  notify_lang: 'thai',
   title: '',
   first_name: '',
   middle_name: '',

@@ -30,6 +30,18 @@ export const config = {
     required: true,
     span: 'tw-col-span-12',
   },
+  pref_lang: {
+    dataKey: 'pref_lang',
+    label: 'title.preferLanguage',
+    type: 'text',
+    span: 'tw-col-span-12',
+  },
+  notify_lang: {
+    dataKey: 'notify_lang',
+    label: 'title.notifyLanguage',
+    type: 'text',
+    span: 'tw-col-span-12',
+  },
   title: {
     dataKey: 'title',
     label: 'title.nameTitle',

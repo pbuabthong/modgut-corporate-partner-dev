@@ -138,6 +138,8 @@ export interface ICustomerProfile {
   hn: string
   nationality: string
   identification_card_number: string
+  pref_lang: string
+  notify_lang: string
   title: string
   first_name: string
   middle_name: string
