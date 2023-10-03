@@ -182,6 +182,24 @@ const router = createRouter({
       ],
     },
     {
+      path: '/consent/',
+      component: () => import('./templates/light/Light.vue'),
+      children: [
+        {
+          path: 'give/:uidb64/:token/:contact/:consent_type/:staff_id',
+          name: 'customerGiveConsent',
+          component: () => import('./views/consent-give/ConsentGive.vue'),
+          meta: { title: 'Customer Give Consent', cannotExit: true }
+        },
+        {
+          path: 'view/:customer_id',
+          name: 'viewCustomerConsent',
+          component: () => import('./views/consent-view/ConsentView.vue'),
+          meta: { title: 'View Customer Consent', cannotExit: true },
+        },
+      ],
+    },
+    {
       path: '/',
       component: () => import('./templates/auth/Auth.vue'),
       children: [
@@ -215,6 +233,10 @@ router.beforeEach(async (to, from, next) => {
   let locale = localStorage.getItem('locale') || 'en'
   if (!SUPPORTED_LOCALES.includes(locale)) locale = 'en'
   i18n.global.locale.value = locale as 'en' | 'th'
+
+  // For Page that not need to authenticate
+  const noNeed2AuthenNameList = ['viewCustomerConsent', 'customerGiveConsent']
+  if(noNeed2AuthenNameList.includes(to.name)) return next()
   // Check authentication
   const accountInfo = await getAccountInfo()
   if (accountInfo) Object.assign(accountAuthStore, accountInfo)

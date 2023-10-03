@@ -25,4 +25,4 @@ class AccountSerializer(serializers.ModelSerializer):
         if obj.email:
           return 'email'
         if obj.account_mobile:
-          return 'phone'
+          return 'account_mobile'
