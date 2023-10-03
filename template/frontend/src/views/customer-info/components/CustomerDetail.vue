@@ -73,6 +73,7 @@
     <CustomerExisting
       v-if="!isConfirm"
       :formData="formData"
+      @check="$emit('checkExisting')"
       @selectExisting="handleSelectedExisting"
     />
   </div>
@@ -93,7 +94,7 @@ const props = defineProps({
   editable: { type: Boolean, default: false },
   isConfirm: { type: Boolean, default: false },
 })
-const emit = defineEmits(['update:data'])
+const emit = defineEmits(['update:data', 'checkExisting'])
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
@@ -104,13 +105,9 @@ import {
 } from '@/assets/default'
 const formData = reactive<ICustomerProfile>(CUSTOMER_PROFILE_FORM_INITIATE_STATE)
 
-// Set initial data
+// Set initial data & update on props change
 Object.assign(formData, props.data)
-
-// Update data on formData change
-watch(formData, () => {
-  emit('update:data', formData)
-})
+watch(formData, () => emit('update:data', formData))
 
 // Form Config
 import { config } from '../configs/customerConfig'
@@ -130,10 +127,12 @@ const EDITABLE_IN_CONFIRMS = [
   'mobile',
 ]
 function getDisabledConstraints(disabled: boolean | undefined, dataKey: string) {
-  return disabled || !props.editable || isExisting.value || !EDITABLE_IN_CONFIRMS.includes(dataKey)
+  const confirmConstraints = props.isConfirm && !EDITABLE_IN_CONFIRMS.includes(dataKey)
+  return disabled || !props.editable || isExisting.value || confirmConstraints
 }
 
 // Auto calculation ------------------------------------------
+
 import { getAge, getBMI, getGender } from '@/utils/profile'
 
 // [BMI] from weight and height
@@ -162,14 +161,17 @@ watch(
     formData.age_at_reg = getAge(formData.dob)
   }
 )
+
 // -----------------------------------------------------------
 
 // Validation ------------------------------------------
 
 import { IFormValidationState } from '@/types/form'
 import { getInvalidKeys, setFormValidationStates } from '@/utils/form'
+
 const dataKeys = Object.keys(CUSTOMER_PROFILE_FORM_INITIATE_STATE)
 const validationState = reactive<IFormValidationState>(setFormValidationStates(dataKeys))
+
 watch(
   () => props.validationError,
   (ve: ValidationError) => {

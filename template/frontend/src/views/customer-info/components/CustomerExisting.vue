@@ -102,7 +102,7 @@ const props = defineProps({
     required: true,
   },
 })
-const emit = defineEmits(['selectExisting'])
+const emit = defineEmits(['selectExisting', 'check'])
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
@@ -129,6 +129,7 @@ watch(
 )
 
 async function checkExistingCustomer() {
+  emit('check')
   if (isChecked.value) return
   const body = {
     identification_card_number: props.formData.identification_card_number,
