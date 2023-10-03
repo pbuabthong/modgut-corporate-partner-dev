@@ -25,7 +25,7 @@ class customer(models.Model):
     is_active = models.BooleanField(default=True)
     date_joined = models.DateTimeField('date_joined')
     is_email_verified = models.BooleanField(default=False)
-    account_mobile = models.CharField('account mobile', max_length=15, blank=True)
+    account_mobile = models.CharField('account mobile', max_length=15, null=True)
     is_account_mobile_verified = models.BooleanField('account mobile verified',default=False)
     system_created_acc = models.CharField(max_length=10, choices=CREATE_ACC_CHOICES, default='client')
     allow_edit_by_third_party = models.BooleanField(default=False, null=True)

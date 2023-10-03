@@ -88,7 +88,7 @@ import Checkbox from 'primevue/checkbox'
 import Dialog from '@/components/Dialog.vue'
 import Button from '@/components/Button.vue'
 import InputBox from '@/components/InputBox.vue'
-
+import { getCSRFConfig } from '@/utils/auth'
 import { getFullname } from '@/utils/profile'
 
 import { useI18n } from 'vue-i18n'
@@ -157,16 +157,14 @@ function toggleConfirmConsent() {
 }
 async function createConsent() {
   try {
-    const result = await axios({
-      method: 'POST',
-      url: `/api/consent/consent`,
-      params: {
+    const body = {  
         customer_id: customer_id.value,
         consent_type: consent_type.value,
         consent_destination: consent_destination.value,
-        staff_id: staff_id.value,
-      },
-    })
+        staff_id: staff_id.value, 
+    }
+    const result = await axios.post('/api/consent/consent', body, getCSRFConfig())
+
     let backEndMsg = result.data.msg_i18n
     if (backEndMsg == 'success.givenConsent') {
       success.value = true

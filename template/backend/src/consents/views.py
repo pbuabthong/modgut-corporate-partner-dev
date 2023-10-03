@@ -89,10 +89,10 @@ class Consent(APIView):
     def post(self, request):
         try:
             # staff_id -> nurse id
-            staff_id = int(request.query_params.get('staff_id'))
-            customer_id = int(request.query_params.get('customer_id'))
-            consent_type = request.query_params.get('consent_type')
-            consent_destination = request.query_params.get('consent_destination')
+            staff_id = int(request.data.get('staff_id'))
+            customer_id = int(request.data.get('customer_id'))
+            consent_type = request.data.get('consent_type')
+            consent_destination = request.data.get('consent_destination')
             customer_obj = customer.objects.get(id=customer_id)
             custom_user_obj = custom_user.objects.get(user_id=customer_obj)
         except Exception as error:
