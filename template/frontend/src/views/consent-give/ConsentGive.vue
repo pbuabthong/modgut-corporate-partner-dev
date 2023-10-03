@@ -122,22 +122,7 @@ async function decryptURL() {
     consent_destination.value = result.data.contact
     consent_type.value = result.data.consent_type
     staff_id.value = result.data.staff_id
-  } catch (error) {
-    console.log(error)
-    console.log(`Error getting specific customer info.`)
-  }
-}
-
-async function getCusInfo() {
-  try {
-    const result = await axios({
-      method: 'GET',
-      url: `/api/customer_account/info`,
-      params: {
-        id: customer_id.value,
-      },
-    })
-    consent_giver.value = getFullname(result.data.custom_user)
+    consent_giver.value = getFullname(result.data.customer_info.custom_user)
   } catch (error) {
     console.log(error)
     console.log(`Error getting specific customer info.`)
@@ -146,7 +131,6 @@ async function getCusInfo() {
 
 async function initialGetCustomerInfo() {
   await decryptURL()
-  await getCusInfo()
 }
 
 initialGetCustomerInfo()

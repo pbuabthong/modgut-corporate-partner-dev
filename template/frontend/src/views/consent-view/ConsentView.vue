@@ -2,9 +2,6 @@
   <div>
     <iframe id="consent" :src="consentFile" class="tw-w-full tw-aspect-video"></iframe>
     <div class="tw-mt-6">
-      <Message v-if="success" severity="success" :closable="false">
-        {{ t('success.givenConsent') }}
-      </Message>
       <div class="tw-grid tw-grid-cols-2 tw-gap-6">
         <InputBox
           id="consent-number-given"
@@ -35,7 +32,6 @@
   </div>
 </template>
 <script lang="ts" setup>
-import Message from 'primevue/message'
 import InputBox from '@/components/InputBox.vue'
 import { ref, reactive } from 'vue'
 import { getFullname } from '@/utils/profile'

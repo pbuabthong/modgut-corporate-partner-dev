@@ -25,6 +25,7 @@ from app_utils.create_url_for_account import generate_url_consent_slug
 from django.utils.http import urlsafe_base64_decode
 from django.utils.encoding import force_str
 from account.utils import generate_token
+from user_account.serializers import UserInfoSerializer
 from django.contrib.auth import get_user_model
 User = get_user_model()
 logging = logging.getLogger(__name__)
@@ -226,12 +227,15 @@ class ConsentURL(APIView):
             consent_type = request.query_params.get('consent_type')
             staff_id = request.query_params.get('staff_id')
             [uid, contact_val, cs_type, sid] = decrypt_customer_info(request, uidb64, token, contact, consent_type, staff_id)
+            customer_obj = customer.objects.get(id=uid)
+            customer_obj = UserInfoSerializer(customer_obj)
             return JsonResponse({
                     'uid': uid,
                     'contact': contact_val,
                     'consent_type': cs_type,
                     'staff_id': sid,
-                })
+                    'customer_info': customer_obj.data,
+                }, safe=False)
         except Exception as e:
             logging.error(e)
             return JsonResponse({
