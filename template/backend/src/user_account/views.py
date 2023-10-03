@@ -25,14 +25,17 @@ class UserList(APIView):
 
     @method_decorator(csrf_protect)
     def get(self, request):
+        """
+        Get list of customers
+        """
         try:
             # Get a list of customers under current user's affiliate
             # * If requester belong to admin (belong_admin_unit) then get all customers,
             # * otherwise get customers under requester's affiliate
             if request.user.belong_admin_unit:
-                affiliate_customer_ids = affiliate_customer.objects.filter(affiliate=request.user.affiliate_id)
-            else:
                 affiliate_customer_ids = affiliate_customer.objects.filter(affiliate__partner=request.user.partner_id)
+            else:
+                affiliate_customer_ids = affiliate_customer.objects.filter(affiliate=request.user.affiliate_id)
             affiliate_customer_ids = list(affiliate_customer_ids.values_list('customer_id', flat=True))
             customers = customer.objects.filter(id__in=affiliate_customer_ids)
             customers = UserAccountSerializer(customers, many=True, context={'affiliate_id': request.user.affiliate_id})
@@ -99,23 +102,6 @@ class User(APIView):
     def post(self, request):
         """
         Create new customer
-        """
-
-        """
-        {'hn': '0000000000', 'nationality': 'Thai', 'identification_card_number': '1209701980057', 'title': 'Mr.',
-        'first_name': 'ทัสนัย', 'middle_name': '', 'last_name': 'ศรีสวัสดิ์', 'dob': '2001-01-19T17:00:00.000Z', 'age_at_reg': 22, 'gender': 'male',
-        'religion': 'not-specified', 'weight': 65, 'height': 173, 'bmi': 21.72, 'inter_call_code': 'Thailand +66', 'mobile': '0896948508',
-        'have_underlying_disease': False, 'have_abnormality': False,
-        
-        'underlying_diseases': {'โรคตับแข็ง': False, 'โรคเบาหวาน': False, 'โรคซึมเศร้า': False, 'โรควิตกกังวล': False, 'โรคไบโพล่าร์': False, 'ภาวะไขมันพอกตับ': False,
-        'โรคหลอดเลือดสมอง': False, 'ภาวะหลอดเลือดแข็ง': False, 'โรคลำไส้แปรปรวน (IBS)': False, 'ภาวะความดันโลหิตสูง': False, 'ภาวะไขมันในเลือดสูง': False,
-        'โรคมะเร็งลำไส้ใหญ่ (CRC)': False, 'โรคแผลในกระเพาะอาหาร': False, 'โรคกระเพาะอาหารแปรปรวน (FD)': False, 'ภาวะหลอดเลือดมีลิ่มเลือด': False,
-        'โรคลำไส้อักเสบเรื้อรัง (IBD)': False},
-        
-        'abnormalities': {'นอนกรน': False, 'ปวดหัว': False, 'ไมเกรน': False, 'ท้องผูก': False, 'ผื่นแพ้': False, 'ภูมิแพ้': False, 'ซึมเศร้า': False, 'ท้องเสีย': False,
-        'กรดไหลย้อน': False, 'นอนหลับไม่สนิท': False, 'ท้องอืดท้องเฟ้อ': False, 'ปวดเมื่อยกล้ามเนื้อ': False, 'เหนื่อยและไม่มีแรงบ่อย ๆ': False},
-        
-        'other_underlying_diseases': None, 'other_abnormalities': None, 'have_other_underlying_diseases': False, 'have_other_abnomalities': False}
         """
 
         # Prepare incoming data
