@@ -22,6 +22,7 @@ class User(AbstractUser):
     affiliate =  models.ForeignKey(affiliate, null=True, on_delete=models.CASCADE)
     role =  models.ForeignKey(Group, on_delete=models.CASCADE, related_name='staff_roles_User')
     display_role =  models.ForeignKey(display_role, null=True, on_delete=models.CASCADE)
+    belong_admin_unit = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
