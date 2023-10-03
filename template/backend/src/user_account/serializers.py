@@ -4,6 +4,7 @@ from user_account.models import customer
 from user_profile.models import custom_user
 from mykits.models import lab_test
 from affiliate.models import affiliate_customer
+from consents.models import consent
 
 from user_profile.serializers import CustomUserSerializer
 from affiliate.serializers import AffiliateSerializer
@@ -16,9 +17,10 @@ class UserAccountSerializer(serializers.ModelSerializer):
     affiliate = serializers.SerializerMethodField()
     hn = serializers.SerializerMethodField()
     registered_kit_amount = serializers.SerializerMethodField()
+    status = serializers.SerializerMethodField()
     class Meta:
         model = customer
-        fields = ['id', 'first_name', 'middle_name', 'last_name', 'affiliate', 'hn', 'registered_kit_amount']
+        fields = ['id', 'first_name', 'middle_name', 'last_name', 'affiliate', 'hn', 'registered_kit_amount', 'status']
     
     # TODO: when DB design confirmation
     def get_affiliate(self, obj, affiliate_id=None):
@@ -42,6 +44,15 @@ class UserAccountSerializer(serializers.ModelSerializer):
             lab_test_obj = lab_test.objects.filter(custom_user=custom_user_obj[0])
             return len(lab_test_obj)
         return 0
+    
+    def get_status(self, obj):
+        """
+        Get consent status of user (consented/unconsented)
+        """
+        active_consent_objs = consent.objects.filter(user=obj.id, status='active')
+        return 'consented' if len(active_consent_objs) else 'unconsented'
+    
+    # TODO: Get channel of consent (Email/Mobile/Paper-based)
 
 class UserInfoSerializer(UserAccountSerializer):
     custom_user = serializers.SerializerMethodField()

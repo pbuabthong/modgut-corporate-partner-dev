@@ -1,4 +1,5 @@
 from django.db import models
+
 from user_account.models import customer
 
 secret_key = (

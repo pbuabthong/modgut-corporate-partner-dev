@@ -86,6 +86,7 @@
     "consentMethod": "ช่องทางในการส่งเอกสาร",
     "consentAdvisor": "ผู้ดูแลการให้คำยินยอม",
     "consentWithdraw": "ถอนคำยินยอม",
+    "consentStatus": "สถานะการให้คำยินยอม",
 
     "existingCustomerCheck": "ตรวจสอบข้อมูลเดิมของลูกค้า",
     "existingCustomerChecked": "ตรวจสอบเรียบร้อยแล้ว",
