@@ -17,6 +17,11 @@ django-sesame = "^3.2.1"
 django-redis = "^5.3.0"
 redis = "^5.0.0"
 watchdog = "^3.0.0"
+fpdf2 = "2.4.3"
+pdfrw = "0.4"
+siphash = "0.0.1"
+pypdf2 = "2.11.2"
+six = "1.16.0"
 
 
 [build-system]

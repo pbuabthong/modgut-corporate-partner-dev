@@ -86,7 +86,8 @@
     "consentMethod": "Consent Method",
     "consentAdvisor": "Consent Advisor",
     "consentWithdraw": "Withdraw Consent",
-
+    "consentGive": "Give Consent",
+    "sign":"Sign",
     "existingCustomerCheck": "Check Existing Data of Customer",
     "existingCustomerChecked": "Successfully Checked",
     "existingCustomerFound": "Found Existing Customer",
@@ -215,9 +216,14 @@
       "had already signed the paper consent form.",
       "Please bring the consent document to the customer and press the button to confirm."
     ],
+    "confirmConsentByCustomer": [
+      "Name: ",
+      "would like to confirm that I press the button to confirm."
+    ],
     "findExistingIDCard": "Used for searching an existing customer from ID card number",
     "findExistingName": "Used for searching an existing customer from firstname and lastname",
     "chooseExistingCustomer": "Already have an account that matches information. Please select the account you want to import data.",
+    "alreadyHaveActiveConsent": "Consent has already been given.",
     "confirmKitRegistration": [
       "You are registering sample collection kit number",
       "which test package is",

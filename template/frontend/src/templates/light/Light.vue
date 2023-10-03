@@ -6,17 +6,19 @@
       </template>
       <template #headerRight>
         <div class="tw-flex tw-items-center">
-          <div class="tw-border-r tw-mr-6 tw-pr-6">
+          <div>
             <LocaleSwitch />
           </div>
-          <Button
-            @click="router.push({ name: 'home' })"
-            buttonType="rightSlash"
-            :label="t('common.leave')"
-            icon="fa-solid fa-xmark"
-            rounded
-            class="c-btn-slate"
-          />
+          <div v-if="isShown" class="tw-border-l tw-ml-6 tw-pl-6">
+            <Button
+              @click="router.push({ name: 'home' })"
+              buttonType="rightSlash"
+              :label="t('common.leave')"
+              icon="fa-solid fa-xmark"
+              rounded
+              class="c-btn-slate"
+            />
+          </div>
         </div>
       </template>
       <RouterView />
@@ -31,7 +33,10 @@ import BothLogo from '@/components/built-in/BothLogo.vue'
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
 
-import { useRouter } from 'vue-router'
+import { useRouter, useRoute } from 'vue-router'
 import LocaleSwitch from '@/components/built-in/LocaleSwitch.vue'
+import { computed } from 'vue'
+const route = useRoute()
 const router = useRouter()
+const isShown = computed(() => !route.meta.cannotExit)
 </script>
