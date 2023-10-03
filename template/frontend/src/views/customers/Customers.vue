@@ -34,19 +34,27 @@ const { t } = useI18n()
 import { ICustomer, ICustomerDT } from '@/types/data'
 import headers from './configs/headers.json'
 import Container from '@/components/Container.vue'
+
+// Customers ------------------------------------------------
+
+import axios from 'axios'
+import { getFullname } from '@/utils/profile'
+
 const customers = ref<ICustomerDT[]>([])
 
-// Get affiliates
-// TODO: Remove mocked
-import { getFullname } from '@/utils/profile'
-import customersMock from '@/mocks/customers.json'
-const result = customersMock as ICustomer[]
-customers.value = result.map((user) => ({
-  hn: user.hn,
-  fullname: getFullname(user),
-  registered_kit_amount: user.registered_kit_amount,
-  status: user.status,
-}))
+async function getCustomers() {
+  const result = await axios.get('/api/user_account/list')
+  customers.value = (result.data as ICustomer[]).map((user) => ({
+    id: user.id,
+    hn: user.hn,
+    fullname: getFullname(user),
+    registered_kit_amount: user.registered_kit_amount,
+    status: user.status,
+  }))
+}
+getCustomers()
+
+// ----------------------------------------------------------
 
 // Handle filters
 import { IFilters } from '@/types'

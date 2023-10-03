@@ -23,7 +23,13 @@ class UserList(APIView):
     def get(self, request):
         try:
             # Get a list of customers under current user's affiliate
-            affiliate_customer_ids = list(affiliate_customer.objects.filter(affiliate=request.user.affiliate_id).values_list('customer_id', flat=True))
+            # * If requester belong to admin (belong_admin_unit) then get all customers,
+            # * otherwise get customers under requester's affiliate
+            if request.user.belong_admin_unit:
+                affiliate_customer_ids = affiliate_customer.objects.filter(affiliate=request.user.affiliate_id)
+            else:
+                affiliate_customer_ids = affiliate_customer.objects.filter(affiliate__partner=request.user.partner_id)
+            affiliate_customer_ids = list(affiliate_customer_ids.values_list('customer_id', flat=True))
             customers = customer.objects.filter(id__in=affiliate_customer_ids)
             customers = UserAccountSerializer(customers, many=True, context={'affiliate_id': request.user.affiliate_id})
             fields = ['first_name', 'middle_name', 'last_name', 'affiliate']
