@@ -157,7 +157,8 @@
       "email": "Invalid email address.",
       "mobile": "Invalid phone number.",
       "thaiCitizenId": "Invalid Thai citizen ID number.",
-      "healthData": "Please choose at least one option."
+      "healthData": "Please choose at least one option.",
+      "age": "Age must be more than 18."
     },
     "empty": {
       "any": "Please fill in this field.",

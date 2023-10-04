@@ -104,7 +104,7 @@ export const config = {
     type: 'dropdown',
     options: PROFILE_RELIGION_OPTIONS,
     isI18n: true,
-    required: true,
+    required: false,
     span: 'tw-col-span-3',
   },
   weight: {
