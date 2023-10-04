@@ -108,6 +108,8 @@ class User(APIView):
         hn = request.data.get('hn')
         nationality = request.data.get('nationality')
         identification_card_number = request.data.get('identification_card_number')
+        pref_lang = request.data.get('pref_lang')
+        notify_lang = request.data.get('notify_lang')
         title = request.data.get('title')
         first_name = request.data.get('first_name')
         middle_name = request.data.get('middle_name')
@@ -132,6 +134,8 @@ class User(APIView):
         username = hn
         dob = pytz.utc.localize(datetime.strptime(dob, '%Y-%m-%dT%H:%M:%S.%fZ'))
 
+        # TODO: Validate incoming data
+
         # Check existing HN, if exist then return error, otherwise create new customer
         try:
             affiliate_customer.objects.get(affiliate=request.user.affiliate_id, hn=hn)
@@ -139,7 +143,9 @@ class User(APIView):
                 'error': 'HN already exist',
                 'error_i18n': 'error.hnAlreadyExist'
             }, status=status.HTTP_400_BAD_REQUEST)
+        
         except affiliate_customer.DoesNotExist:
+
             # Create new d3:account_user
             customer_account_user = customer(
                 username=username,
@@ -149,12 +155,15 @@ class User(APIView):
                 date_joined=datetime.now(),
                 system_created_acc='partner',
             )
-            # TODO: Create new d3:custom_user
+            
+            # Create new d3:custom_user
             customer_custom_user = custom_user(
                 role_id_id=1,
                 user_id=customer_account_user,
                 nationality=nationality,
                 identification_card_number=identification_card_number,
+                pref_lang=pref_lang,
+                notify_lang=notify_lang,
                 title=title,
                 first_name=first_name,
                 middle_name=middle_name,

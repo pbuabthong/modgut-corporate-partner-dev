@@ -1,4 +1,4 @@
-export type NameTitle = 'Mr.' | 'Mrs.' | 'Ms.' | 'Miss' | 'Master'
+export type NameTitle = 'Mr.' | 'Mrs.' | 'Ms.'  // TODO: | 'Miss' | 'Master'
 export type Gender = 'male' | 'female'
 export type AffiliateStatus = 'active' | 'inactive'
 
@@ -6,8 +6,8 @@ export interface ITitleGenderMap {
   'Mr.': Gender
   'Mrs.': Gender
   'Ms.': Gender
-  'Miss': Gender
-  'Master': Gender
+  // TODO: 'Miss': Gender
+  // TODO: 'Master': Gender
 }
 
 export interface IAffiliate {
@@ -138,6 +138,8 @@ export interface ICustomerProfile {
   hn: string
   nationality: string
   identification_card_number: string
+  pref_lang: string
+  notify_lang: string
   title: string
   first_name: string
   middle_name: string

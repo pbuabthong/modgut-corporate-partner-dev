@@ -62,6 +62,8 @@ export const CUSTOMER_PROFILE_FORM_INITIATE_STATE: ICustomerProfile = {
   hn: '',
   nationality: 'Thai',
   identification_card_number: '',
+  pref_lang: 'thai',
+  notify_lang: 'thai',
   title: '',
   first_name: '',
   middle_name: '',
@@ -97,8 +99,8 @@ export const PROFILE_TITLE_OPTIONS: IDropdownOption[] = [
   { label: 'nameTitle.mr', value: 'Mr.' },
   { label: 'nameTitle.mrs', value: 'Mrs.' },
   { label: 'nameTitle.ms', value: 'Ms.' },
-  { label: 'nameTitle.miss', value: 'Miss' },
-  { label: 'nameTitle.master', value: 'Master' },
+  // { label: 'nameTitle.miss', value: 'Miss' },
+  // { label: 'nameTitle.master', value: 'Master' },
 ]
 
 export const PROFILE_RELIGION_OPTIONS: IDropdownOption[] = [
@@ -115,8 +117,8 @@ export const TITLE_GENDER_MAP: ITitleGenderMap = {
   'Mr.': 'male',
   'Mrs.': 'female',
   'Ms.': 'female',
-  'Miss': 'female',
-  'Master': 'male',
+  // 'Miss': 'female',
+  // 'Master': 'male',
 }
 
 import INTER_CALL_CODE_LIST from '@/assets/json/callcode.json'
