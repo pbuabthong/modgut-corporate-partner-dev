@@ -140,16 +140,35 @@
   "error": {
     "cannotSendMobile": "Cannot send SMS to this phone number. Please try again.",
     "cannotSendEmail": "Cannot send email to this email address. Please try again.",
+    
+    "wrongCredential": "Invalid username or password.",
+    
     "invalidCustomerProfile": "There is some invalid data in customer profile. Please check again.",
+    "getCustomerList": "Cannot get list of customers.",
+    "missingCustomerId": "Missing customer ID.",
+    "createCustomer": "Cannot create new customer.",
+    "getCustomerInfo": "Cannot get information of customer.",
+
+    "invalidTubeId": "Invalid Tube ID format.",
+    "getTubePackageType": "Cannot get list of tube package type.",
+    
     "invalidStaffProfile": "There is some invalid data in staff profile. Please check again.",
+    "getStaffInfo": "Cannot get information of staff.",
+    "getStaffList": "Cannot get list of staff.",
+    
     "invalidAffiliate": "There is some invalid data in affiliate information. Please check again.",
     "getAffiliate": "Cannot get information of affiliate.",
     "getAffiliateList": "Cannot get list of affiliate.",
     "createAffliate": "Cannot create new affiliate(s).",
     "editAffliate": "Cannot edit affiliate.",
-    "wrongCredential": "Invalid username or password.",
-    "error400": "Invalid input, please check again. (400)",
-    "error500": "An unspecified error occurred. Please contact administrator. (500)"
+
+    "getPartner": "Cannot get information of partner.",
+
+    "hnIsAlreadyUsed": "This HN is already used.",
+    "invalidHnFormat": "Invalid HN format.",
+    
+    "error400": "Invalid input, please check again. (400) ({0})",
+    "error500": "An unspecified error occurred. Please contact administrator. (500) ({0})"
 
   },
   "validation": {

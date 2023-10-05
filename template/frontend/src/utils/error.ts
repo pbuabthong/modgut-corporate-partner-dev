@@ -10,7 +10,7 @@ export function getResponseErrorMessage(error: AxiosError) {
   const result = { isI18n: false, message: '' }
   if (data.error_i18n) {
     result.isI18n = true
-    result.message = `error.${data.error_i18n}`
+    result.message = data.error_i18n
   } else if (data.error) {
     result.message = data.error
   } else {

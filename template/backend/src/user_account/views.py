@@ -14,7 +14,7 @@ from affiliate.models import affiliate_customer
 
 from user_account.serializers import UserAccountSerializer, UserInfoSerializer, ExistingUserSerializer
 
-from app_utils.error import ValidationError
+from app_utils.error import ValidationError, make_i18n_keyword
 from app_utils.query_request import get_query_limit, filter_by_parts
 from .utils import update_customer_data
 from .validators import validate_customer_data
@@ -89,7 +89,7 @@ class User(APIView):
         if not id:
             return JsonResponse({
                 'error': 'Missing customer id',
-                'error_i18n': 'error.missingId'
+                'error_i18n': 'error.missingCustomerId'
             }, status=status.HTTP_400_BAD_REQUEST)
         try:
             customer_obj = customer.objects.get(id=id)
@@ -99,7 +99,7 @@ class User(APIView):
             logging.error(e)
             return JsonResponse({
                 'error': 'Error occured while getting customer information',
-                'error_i18n': 'error.getCustomerInfo'
+                'error_i18n': make_i18n_keyword(str(e))
             }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
         
     @method_decorator(csrf_protect)
@@ -208,7 +208,7 @@ class User(APIView):
             logging.error(e)
             return JsonResponse({
                 'error': str(e),
-                'error_i18n': 'error.invalidCustomerData'
+                'error_i18n': make_i18n_keyword(str(e))
             }, status=status.HTTP_400_BAD_REQUEST)
         
         except Exception as e:
@@ -228,7 +228,7 @@ class User(APIView):
         if not id:
             return JsonResponse({
                 'error': 'Missing customer id',
-                'error_i18n': 'error.missingId'
+                'error_i18n': 'error.missingCustomerId'
             }, status=status.HTTP_400_BAD_REQUEST)
         
         # Validate and update customer data
@@ -240,7 +240,7 @@ class User(APIView):
             logging.error(e)
             return JsonResponse({
                 'error': str(e),
-                'error_i18n': 'error.invalidCustomerData'
+                'error_i18n': make_i18n_keyword(str(e))
             }, status=status.HTTP_400_BAD_REQUEST)
 
         except Exception as e:
