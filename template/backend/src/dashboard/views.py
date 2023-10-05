@@ -3,6 +3,7 @@ from django.shortcuts import render
 from django.http import JsonResponse
 from rest_framework import status
 from rest_framework.views import APIView
+from django.db.models import Count
 
 # other libs
 import logging
@@ -11,6 +12,7 @@ import pandas as pd
 # import model
 from user_account.models import customer
 from mykits.models import lab_test
+from consents.models import consent
 
 # import utility function
 from dashboard.preparing_data import *
@@ -20,19 +22,35 @@ class Dashboard_data(APIView):
 
     def get(self, request):
         try:
+            # get current month
+            current_time = pd.Timestamp.now(tz='Asia/Bangkok')
+            current_month = pd.to_datetime(f"{current_time.year}-{2}-01", utc=True)
+            
+            # [Todo] get current user_id for permission
+            # print(request.user.id)
+            
+            # count customer
+            df_customer = pd.DataFrame(list(customer.objects.select_related('affiliate_customer').values()))
+            previous_month_customer, all_customer = count_customer(current_month, df_customer)
 
-            # df_customer = pd.DataFrame(list(customer.objects.all().values()))
-            # df_customer = df_customer.to_dict('list')
-            # print(type(df_customer))
+            # # [Todo] count customer for each Partner --> Affiliate (Table: customer join affiliate_customer)
+            # count_affiliate_customer = group_affiliate_customer(pd.DataFrame(list(customer.objects.select_related('affiliate_customer').values())))
 
-            # query lab_test
+            # query lab_test where affiliate_id is not null (lab_test.objects.exclude(affiliate_id__isnull=True))
             df_lab_test = pd.DataFrame(list(lab_test.objects.all().values()))
-            count_status, count_success = prepare_lab_test_data(df_lab_test)
+            count_status, count_success, previous_month_lab_test, all_lab_test = count_lab_test(current_month, df_lab_test)
+
+            # count consents
+            df_active_consent = pd.DataFrame(list(consent.objects.select_related('customer', 'affiliate_customer').filter(status='active').values()))
+            previous_month_consent, all_consent = count_consent(current_month, df_active_consent)
 
             # return data
             data = dict(
-                lab_test    = count_status.to_dict('list'),
-                success     = count_success.to_dict('list'),
+                current_month               = f"{current_month.month_name()} {current_month.year}",
+                customer                    = dict(previous_month_customer=previous_month_customer, all_customer=all_customer),
+                consent                     = dict(previous_month_consent=previous_month_consent, all_consent=all_consent),
+                lab_test                    = dict(count_status=count_status, count_success=count_success, previous_month_lab_test=previous_month_lab_test, all_lab_test=all_lab_test),
+                # affiliate_customer          = count_affiliate_customer,
             )
 
             # test render
@@ -45,3 +63,4 @@ class Dashboard_data(APIView):
                 'error_i18n': 'error.getCustomerList'
             }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
             
+# api/dashboard/{user_id}

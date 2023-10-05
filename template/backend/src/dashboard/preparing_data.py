@@ -27,7 +27,7 @@ def count_successful_close_group(df):
 
     return successful_close_group
 
-def prepare_lab_test_data(df):
+def count_lab_test(current_month, df):
     # status order
     status_order = {
         'Preparation'                       : 1,
@@ -63,9 +63,25 @@ def prepare_lab_test_data(df):
     count_status['status'] = count_status.status.apply(lambda row: "Successful or Closed" if (('Successful' in row) or ('Consulted' in row) or ('Complete' in row) or ('Closed' in row) or ('Canceled' in row)) else mapper_status[row])
     count_status = count_status.groupby(by=['status']).size().reset_index(name='count_status')
     count_status['status_order']  = count_status.status.map(status_order)
-    count_status = count_status.sort_values(by=['status_order'], ascending=[True]).drop(columns=['status_order'])
+    count_status = count_status.sort_values(by=['status_order'], ascending=[True]).drop(columns=['status_order']).to_dict('list')
 
     # success and closed group
-    successful_close_group = count_successful_close_group(df)
+    successful_close_group = count_successful_close_group(df).to_dict('list')
 
-    return count_status, successful_close_group
+    # count previous month lab_test
+    previous_month_lab_test = (df.query(f"created_at < '{current_month}'").shape[0])
+
+    return count_status, successful_close_group, previous_month_lab_test, df.shape[0]
+
+def count_customer(current_month, df):
+    # count previous month customer
+    previous_month_customer = (df.query(f"date_joined < '{current_month}'").shape[0])
+    return previous_month_customer, df.shape[0]
+
+def count_consent(current_month, df):
+    # count previous month consent
+    previous_month_consent = (df.query(f"created_at < '{current_month}'").shape[0])
+    return previous_month_consent, df.shape[0]
+
+def group_affiliate_customer(df):
+    pass
