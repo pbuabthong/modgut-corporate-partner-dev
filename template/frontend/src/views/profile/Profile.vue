@@ -16,7 +16,7 @@
         />
       </template>
       <ProfileDetail editable v-model:data="data" :validationError="validationError" />
-      <div v-if="isEditing" class="tw-flex tw-items-center tw-justify-end tw-gap-3 tw-mt-6">
+      <div v-if="isEditing" class="tw-flex tw-items-center tw-justify-end tw-gap-3 tw-mt-7 ">
         <Button
           @click="handleCancelChange"
           :label="t('common.cancel')"

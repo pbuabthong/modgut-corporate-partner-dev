@@ -1,5 +1,5 @@
 <template>
-  <div>
+  <div class="tw-mb-2">
     <template v-if="type === 'floatLabel'">
       <div class="tw-relative tw-h-12 tw-border tw-rounded-md tw-pt-5 tw-pb-2">
         <div
@@ -97,10 +97,11 @@
       <InputNumber
         v-if="type === 'number'"
         :id="id"
+        type="number"
         v-model="data"
         :disabled="disabled"
         :class="{ 'p-invalid': invalid }"
-        class="tw-w-full"
+        class="p-w-full"
       />
       <Calendar
         v-else-if="type === 'date'"
