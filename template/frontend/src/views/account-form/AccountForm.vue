@@ -18,7 +18,7 @@
           noorder
         >
           <template #col(account_mobile)="slotProps">
-            <div class="tw-mr-2">({{ slotProps.datatable.data.inter_call_code }})</div>
+            <div >({{ slotProps.datatable.data.inter_call_code }})</div>
             <div>{{ slotProps.datatable.data.account_mobile }}</div>
           </template>
           <template #action="slotProps">

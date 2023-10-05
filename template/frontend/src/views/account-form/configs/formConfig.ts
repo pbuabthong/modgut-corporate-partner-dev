@@ -1,4 +1,4 @@
-import { ACCOUNT_ROLE_OPTIONS } from '@/assets/default'
+import { ACCOUNT_ROLE_OPTIONS, INTER_CALL_CODE_OPTIONS } from '@/assets/default'
 
 import { IDropdownOption } from '@/types'
 import { IAffiliateIdentifier } from '@/types/data'
@@ -35,10 +35,19 @@ export const config = {
     dataKey: 'email',
     label: 'title.email',
     required: false,
+    span: 'tw-col-span-6',
+  },
+  inter_call_code: {
+    dataKey: 'inter_call_code',
+    label: 'title.callCode',
+    type: 'dropdown',
+    options: INTER_CALL_CODE_OPTIONS,
+    showFilter: true,
+    required: false,
     span: 'tw-col-span-3',
   },
-  mobile: {
-    dataKey: 'mobile',
+  account_mobile: {
+    dataKey: 'account_mobile',
     label: 'title.mobile',
     required: false,
     span: 'tw-col-span-3',
