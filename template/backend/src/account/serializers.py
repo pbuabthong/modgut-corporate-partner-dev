@@ -1,5 +1,8 @@
 from rest_framework import serializers
 from django.contrib.auth import get_user_model
+from account.models import display_role
+from partner.models import partner
+from django.conf import settings
 User = get_user_model()
 
 class AccountSerializer(serializers.ModelSerializer):
@@ -12,7 +15,9 @@ class AccountSerializer(serializers.ModelSerializer):
         fields = ['id', 'first_name', 'last_name', 'middle_name', 'role', 'affiliate', 'contact_channel', 'email', 'account_mobile']
     
     def get_role(self, obj):
-        return str(obj.role)
+        partner_obj = partner.objects.get(id=int(settings.PARTNER_ID))
+        display_role_obj = display_role.objects.get(partner=partner_obj, role=obj.role)
+        return {'display_role': str(display_role_obj.name), 'system_role': str(obj.role)}
     
     def get_affiliate(self, obj):
         affiliate = {
