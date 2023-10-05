@@ -9,7 +9,7 @@ class AccountSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = User
-        fields = ['id', 'first_name', 'last_name', 'middle_name', 'role', 'affiliate', 'contact_channel', 'email', 'account_mobile']
+        fields = ['id', 'first_name', 'last_name', 'middle_name', 'role', 'affiliate', 'contact_channel', 'email', 'inter_call_code', 'account_mobile']
     
     def get_role(self, obj):
         return str(obj.role)

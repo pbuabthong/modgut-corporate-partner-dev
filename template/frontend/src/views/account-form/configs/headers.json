@@ -10,10 +10,10 @@
       "sortable": false,
       "scale": 1.5
     },
-    "mobile": {
+    "account_mobile": {
       "titleKey": "title.mobile",
       "sortable": false,
-      "scale": 1.5
+      "scale": 2.5
     },
     "affiliate": {
       "titleKey": "title.affiliate",

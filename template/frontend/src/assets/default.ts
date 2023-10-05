@@ -135,7 +135,8 @@ export const ACCOUNT_FORM_INITIATE_STATE: IAccount = {
   middle_name: '',
   last_name: '',
   email: '',
-  mobile: '',
+  inter_call_code: '',
+  account_mobile: '',
   affiliate: null,
   role: '',
 }
@@ -146,7 +147,8 @@ export const ACCOUNT_PROFILE_INITIATE_STATE: IAccountProfile = {
   middle_name: '',
   last_name: '',
   email: '',
-  mobile: '',
+  inter_call_code: '',
+  account_mobile: '',
   affiliate: null,
   location: null,
   role: '',
@@ -169,7 +171,7 @@ export const ACCOUNT_AUTH_STORE_INITIATE_STATE: IAccountAuthStore = {
   system_role: '',
   display_role: '',
   partner_id: null,
-  affiliate_id: null
+  affiliate_id: null,
 }
 
 // CONSENT

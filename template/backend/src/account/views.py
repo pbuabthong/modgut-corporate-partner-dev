@@ -32,18 +32,8 @@ class AccountInfo(APIView):
         try:
             staff_id = request.query_params.get('staff_id')
             staff_obj = User.objects.get(id=staff_id)
-            return JsonResponse({
-                'first_name': staff_obj.first_name, 
-                'middle_name': staff_obj.middle_name,
-                'last_name': staff_obj.last_name,
-                'role': str(staff_obj.role),
-                'affiliate': {
-                    'name': staff_obj.affiliate.name,
-                    'location': staff_obj.affiliate.location,
-                },
-                'email': staff_obj.email,
-                'mobile': staff_obj.account_mobile,
-            })
+            staff_info = AccountSerializer(staff_obj).data
+            return JsonResponse(staff_info, status=status.HTTP_200_OK)
         except Exception as e:
             logging.error(e)
             return JsonResponse({

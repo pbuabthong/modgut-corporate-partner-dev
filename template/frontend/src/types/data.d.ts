@@ -66,7 +66,8 @@ export interface IAccount {
   middle_name: string
   last_name: string
   email: string | undefined
-  mobile: string | undefined
+  inter_call_code: string | undefined
+  account_mobile: string | undefined
   affiliate: IAffiliate | null | undefined
   role: string
 }
@@ -75,7 +76,8 @@ export interface IAccountDT {
   id: number
   fullname: string
   email: string | undefined
-  mobile: string | undefined
+  inter_call_code: string | undefined
+  account_mobile: string | undefined
   affiliate: string | null | undefined
   location: string | null | undefined
   role: string
@@ -87,7 +89,8 @@ export interface IAccountProfile {
   middle_name: string
   last_name: string
   email: string | undefined
-  mobile: string | undefined
+  inter_call_code: string | undefined
+  account_mobile: string | undefined
   affiliate: string | null | undefined
   location: string | null | undefined
   role: string

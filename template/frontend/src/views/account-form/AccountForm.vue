@@ -17,6 +17,10 @@
           :paginator="false"
           noorder
         >
+          <template #col(account_mobile)="slotProps">
+            <div class="tw-mr-2">({{ slotProps.datatable.data.inter_call_code }})</div>
+            <div>{{ slotProps.datatable.data.account_mobile }}</div>
+          </template>
           <template #action="slotProps">
             <button
               v-if="slotProps.datatable.frozenRow"
@@ -85,10 +89,7 @@
       <template #action>
         <div class="tw-flex tw-items-center tw-justify-center tw-gap-2 tw-mt-6">
           <Button
-            @click="
-              route.meta.isDirty = false;
-              router.push({ name: 'accounts' })
-            "
+            @click="route.meta.isDirty = false && router.push({ name: 'accounts' })"
             :label="t('common.close')"
             icon="fa-solid fa-xmark"
             rounded
@@ -182,7 +183,7 @@ function removeNewAccount(id: number) {
 // Data of the form
 const data = reactive<IAccount>({ ...ACCOUNT_FORM_INITIATE_STATE })
 // TODO: Computed dataBeforeChange to format names to fullname
-const EXCEPT_FIELDS = ['id', 'middle_name', 'email', 'mobile']
+const EXCEPT_FIELDS = ['id', 'middle_name', 'email', 'account_mobile']
 const isIncompleteForm = computed(() =>
   Object.entries(data).some(([key, val]) => {
     if (EXCEPT_FIELDS.includes(key)) return false
@@ -194,16 +195,14 @@ const isIncompleteForm = computed(() =>
 if (route.name === 'addAccount') {
   async function getAllStaffs(limit: number) {
     try {
-      const result = await axios({
-        method: 'GET',
-        url: `/api/staff_account/list`,
-        params: { limit: limit },
-      })
+      const params = { params: { limit: limit } }
+      const result = await axios.get('/api/staff_account/list', params)
       accounts.value = (result.data as IAccount[]).map((account) => ({
         id: account.id as number,
         fullname: getFullname(account),
         email: account.email,
-        mobile: account.mobile,
+        inter_call_code: account.inter_call_code,
+        account_mobile: account.account_mobile,
         affiliate: account.affiliate?.name,
         location: account.affiliate?.location,
         role: account.role,
@@ -225,7 +224,7 @@ async function saveNewStaff() {
       middle_name: account.middle_name,
       last_name: account.last_name,
       email: account.email,
-      mobile: account.mobile,
+      account_mobile: account.account_mobile,
       affiliate: account.affiliate?.name,
       role: account.role,
     }))
@@ -289,8 +288,8 @@ const newAccountsDT = computed(() => {
       id: account.id,
       fullname: getFullname(account),
       email: account.email,
-      affiliate: account.affiliate.name,
-      mobile: account.mobile,
+      affiliate: account.affiliate?.name,
+      account_mobile: account.account_mobile,
       role: account.role,
     } as IAccountDT
   })
