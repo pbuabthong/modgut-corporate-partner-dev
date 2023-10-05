@@ -18,7 +18,7 @@
           noorder
         >
           <template #col(account_mobile)="slotProps">
-            <div >({{ slotProps.datatable.data.inter_call_code }})</div>
+            <div>({{ slotProps.datatable.data.inter_call_code }})</div>
             <div>{{ slotProps.datatable.data.account_mobile }}</div>
           </template>
           <template #action="slotProps">
@@ -124,13 +124,15 @@ const pageTitle = computed(() => {
 })
 const success_msg = ref<string>('')
 const confirming = ref(false)
+
 // Form config
 import { IAccountForm } from '@/types/form'
 import { config, setAffiliates } from './configs/formConfig'
 import axios from 'axios'
+
 const form = reactive<IAccountForm>(config)
 const affiliates = ref<IAffiliate[]>([])
-getAffiliateList()
+
 async function getAffiliateList() {
   try {
     const result = await axios({
@@ -151,27 +153,31 @@ async function getAffiliateList() {
     console.log(`Error getting affiliates.`)
   }
 }
+getAffiliateList()
+
 import Dialog from '@/components/Dialog.vue'
+
 // Data of the table
 import headers from './configs/headers.json'
+
 const accounts = ref<IAccountDT[]>([])
 const newAccounts = ref<IAccount[]>([])
 const amount = computed(() => accounts.value.length)
 const additional = computed(() => newAccounts.value.length)
 const partner = ref<string>('')
-getPartner()
+
 async function getPartner() {
   try {
-    const result = await axios({
-      method: 'GET',
-      url: `/api/partner/partner_name`,
-    })
+    const params = { params: { partner_id: accountAuthStore.partner_id } }
+    const result = await axios.get('/api/partner/name', params)
     partner.value = result.data.name
   } catch (error) {
     // TODO: Handle error
     console.log(`Error getting partner's name.`)
   }
 }
+getPartner()
+
 // Get fullname of the account
 import { getFullname } from '@/utils/profile'
 // Remove new account from the table (unsave)
@@ -273,6 +279,7 @@ function addAccount() {
 // Handle unsave changes
 import UnsaveDialog from '@/components/built-in/UnsaveDialog.vue'
 import { isDirty, setDirty } from '@/utils/form'
+import { accountAuthStore } from '@/stores/auth'
 const isShownUnsave = ref(false)
 watch(data, () => !isDirty && setDirty(route))
 
