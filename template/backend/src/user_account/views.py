@@ -2,6 +2,7 @@ from django.db.models import Q
 from django.http import JsonResponse
 from django.utils.decorators import method_decorator
 from django.views.decorators.csrf import csrf_protect
+from django.utils.timezone import make_aware
 
 from rest_framework import status
 from rest_framework.permissions import IsAuthenticated
@@ -13,7 +14,10 @@ from affiliate.models import affiliate_customer
 
 from user_account.serializers import UserAccountSerializer, UserInfoSerializer, ExistingUserSerializer
 
+from app_utils.error import ValidationError, make_i18n_keyword
 from app_utils.query_request import get_query_limit, filter_by_parts
+from .utils import update_customer_data
+from .validators import validate_customer_data
 
 from datetime import datetime
 
@@ -85,7 +89,7 @@ class User(APIView):
         if not id:
             return JsonResponse({
                 'error': 'Missing customer id',
-                'error_i18n': 'error.missingId'
+                'error_i18n': 'error.missingCustomerId'
             }, status=status.HTTP_400_BAD_REQUEST)
         try:
             customer_obj = customer.objects.get(id=id)
@@ -95,7 +99,7 @@ class User(APIView):
             logging.error(e)
             return JsonResponse({
                 'error': 'Error occured while getting customer information',
-                'error_i18n': 'error.getCustomerInfo'
+                'error_i18n': make_i18n_keyword(str(e))
             }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
         
     @method_decorator(csrf_protect)
@@ -132,27 +136,19 @@ class User(APIView):
 
         # Format / Calculate data
         username = hn
-        dob = pytz.utc.localize(datetime.strptime(dob, '%Y-%m-%dT%H:%M:%S.%fZ'))
+        dob = pytz.utc.localize(datetime.strptime(dob, '%Y-%m-%dT%H:%M:%S.%fZ')).date()
 
-        # TODO: Validate incoming data
-
-        # Check existing HN, if exist then return error, otherwise create new customer
         try:
-            affiliate_customer.objects.get(affiliate=request.user.affiliate_id, hn=hn)
-            return JsonResponse({
-                'error': 'HN already exist',
-                'error_i18n': 'error.hnAlreadyExist'
-            }, status=status.HTTP_400_BAD_REQUEST)
+            # Validate incoming data
+            validate_customer_data(data=request.data, affiliate_id=request.user.affiliate_id)
         
-        except affiliate_customer.DoesNotExist:
-
             # Create new d3:account_user
             customer_account_user = customer(
                 username=username,
                 first_name=first_name,
                 middle_name=middle_name,
                 last_name=last_name,
-                date_joined=datetime.now(),
+                date_joined=make_aware(datetime.now()),
                 system_created_acc='partner',
             )
             
@@ -207,3 +203,49 @@ class User(APIView):
             customer_obj = customer.objects.get(id=customer_account_user.id)
             customer_obj = UserInfoSerializer(customer_obj)
             return JsonResponse(customer_obj.data, safe=False)
+        
+        except ValidationError as e:
+            logging.error(e)
+            return JsonResponse({
+                'error': str(e),
+                'error_i18n': make_i18n_keyword(str(e))
+            }, status=status.HTTP_400_BAD_REQUEST)
+        
+        except Exception as e:
+            logging.error(e)
+            return JsonResponse({
+                'error': 'Error occured while creating new customer',
+                'error_i18n': 'error.createCustomer'
+            }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+        
+    @method_decorator(csrf_protect)
+    def put(self, request):
+        """
+        Update customer information
+        """
+        # Getting customer id to update
+        id = request.data.get('id')
+        if not id:
+            return JsonResponse({
+                'error': 'Missing customer id',
+                'error_i18n': 'error.missingCustomerId'
+            }, status=status.HTTP_400_BAD_REQUEST)
+        
+        # Validate and update customer data
+        try:
+            validate_customer_data(data=request.data, affiliate_id=request.user.affiliate_id)
+            update_customer_data(id=id, data=request.data)
+        
+        except ValidationError as e:
+            logging.error(e)
+            return JsonResponse({
+                'error': str(e),
+                'error_i18n': make_i18n_keyword(str(e))
+            }, status=status.HTTP_400_BAD_REQUEST)
+
+        except Exception as e:
+            logging.error(e)
+            return JsonResponse({
+                'error': 'Error occured while getting customer information',
+                'error_i18n': 'error.getCustomerInfo'
+            }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)

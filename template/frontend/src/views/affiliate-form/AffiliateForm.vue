@@ -282,45 +282,24 @@ function handleCancelChange() {
   router.push({ name: 'affiliates' })
 }
 
-async function saveSpecificAffiliate(aff_id: number) {
-  try {
-    const result = await axios({
-      method: 'PUT',
-      url: `/api/affiliate/info`,
-      params: {
-        aff_id: aff_id,
-        name: data.name,
-        location: data.location,
-        type: data.type,
-        email: data.email,
-        status: data.status,
-      },
-    })
-    confirming.value = true
-    success_msg.value = t('success.editAffiliate')
-  } catch (error) {
-    if (error instanceof AxiosError) {
-      console.log(error.response.data.message)
-    }
-  }
-}
-
 // Form config
 const fields = reactive(config)
 watch(fields, () => !isDirty && setDirty(route))
+
 // Validation ------------------------------------------
 
 import { IFormValidationState } from '@/types/form'
-const dataKeys = Object.keys(AFFILIATE_FORM_INITIATE_STATE)
-const validationState = reactive<IFormValidationState>(setFormValidationStates(dataKeys))
-
-// Validation + Submit Form
 import { ValidationError } from 'joi'
 import { validateAffiliate } from '../affiliates/validators/affiliate'
 import { scrollToTop } from '@/utils/screen'
 import { INITIAL_DISPLAY_STATE } from '@/assets/default'
+
+const dataKeys = Object.keys(AFFILIATE_FORM_INITIATE_STATE)
+const validationState = reactive<IFormValidationState>(setFormValidationStates(dataKeys))
 const validationError = ref() // TODO: Assign type 'ValidationError' and fix type error on watching
 const displayMessage = reactive({ ...INITIAL_DISPLAY_STATE })
+
+// Validation + Submit Form
 function submit() {
   validationError.value = undefined
   try {
@@ -340,6 +319,7 @@ function submit() {
     displayMessage.isShown = true
   }
 }
+
 watch(validationError, (ve: ValidationError) => {
   if (!ve) return
   const invalidKeys = getInvalidKeys(ve)
@@ -349,6 +329,12 @@ watch(validationError, (ve: ValidationError) => {
     validationState[k as string].message = message as string
   })
 })
+
+// -----------------------------------------------------
+
+// Submit ----------------------------------------------
+
+import { getResponseErrorMessage } from '@/utils/error'
 
 async function saveNewAffiliate() {
   try {
@@ -380,4 +366,30 @@ async function saveNewAffiliate() {
     console.log(`Error getting existing staffs.`)
   }
 }
+
+async function saveSpecificAffiliate(aff_id: number) {
+  try {
+    const result = await axios({
+      method: 'PUT',
+      url: `/api/affiliate/info`,
+      params: {
+        aff_id: aff_id,
+        name: data.name,
+        location: data.location,
+        type: data.type,
+        email: data.email,
+        status: data.status,
+      },
+    })
+    confirming.value = true
+    success_msg.value = t('success.editAffiliate')
+  } catch (error) {
+    if (error instanceof AxiosError) {
+      const e = getResponseErrorMessage(error)
+      displayMessage.message = e.isI18n ? t(e.message) : e.message
+    }
+  }
+}
+
+// -----------------------------------------------------
 </script>
