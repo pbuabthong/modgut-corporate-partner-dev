@@ -18,7 +18,9 @@
           noorder
         >
           <template #col(account_mobile)="slotProps">
-            <div>({{ slotProps.datatable.data.inter_call_code }})</div>
+            <div v-if="slotProps.datatable.data.inter_call_code">
+              ({{ slotProps.datatable.data.inter_call_code }})
+            </div>
             <div>{{ slotProps.datatable.data.account_mobile }}</div>
           </template>
           <template #action="slotProps">
@@ -189,7 +191,7 @@ function removeNewAccount(id: number) {
 // Data of the form
 const data = reactive<IAccount>({ ...ACCOUNT_FORM_INITIATE_STATE })
 // TODO: Computed dataBeforeChange to format names to fullname
-const EXCEPT_FIELDS = ['id', 'middle_name', 'email', 'account_mobile']
+const EXCEPT_FIELDS = ['id', 'middle_name', 'email', 'account_mobile', 'inter_call_code']
 const isIncompleteForm = computed(() =>
   Object.entries(data).some(([key, val]) => {
     if (EXCEPT_FIELDS.includes(key)) return false
