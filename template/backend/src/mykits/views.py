@@ -5,7 +5,7 @@ from django.views.decorators.csrf import csrf_protect
 
 from datetime import date
 from app_utils.changes import check_changes
-from user_account.utils import update_user_data
+from user_account.utils import update_customer_data
 
 from qr_code.models import qr_table, MINOR_PACKAGES
 from mykits.models import lab_test
@@ -78,7 +78,7 @@ class KitRegistration(APIView):
         # Update custom_user object if changes are found
         changed = check_changes(custom_user_obj.__dict__, data, deep=True, except_id=True)
         if changed:
-            update_user_data(data['id'], data, on_kit_registration=True)
+            update_customer_data(id=data['id'], data=data, on_kit_registration=True)
         
         # Create new questionnaire object
         running_id = questionnaire_v2.objects.latest('id').id + 1 if questionnaire_v2.objects.exists() else 1

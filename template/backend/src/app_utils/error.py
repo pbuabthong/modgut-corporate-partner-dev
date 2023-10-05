@@ -6,3 +6,6 @@ class SmsError(Exception):
 
 class ContentSmsError(Exception):
     pass
+
+class ValidationError(Exception):
+    pass
