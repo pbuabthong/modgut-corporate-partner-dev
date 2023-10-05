@@ -13,6 +13,12 @@
       </template>
       <FilterPanel @search="handleSearch" class="tw-mb-3" />
       <DataTable :data="accounts" :headers="headers" :filters="filters">
+        <template #col(role)="slotProps">
+          <RichCell>
+            <template #title>{{ slotProps.datatable.data.role.display_role }}</template>
+            <template #subtitle>{{ slotProps.datatable.data.role.system_role }}</template>
+          </RichCell>
+        </template>
         <template #col(affiliate)="slotProps">
           <RichCell>
             <template #title>{{ slotProps.datatable.data.affiliate }}</template>

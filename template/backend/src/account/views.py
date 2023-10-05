@@ -174,4 +174,24 @@ class StaffList(APIView):
                 'error': 'Error occured while getting list of staffs',
                 'error_i18n': 'error.getStaffList'
             }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+
+class StaffRole(APIView):
+    permission_classes = [IsAuthenticated]
+
+    @method_decorator(csrf_protect)
+    def get(self, request):
+        try:
+            partner_obj = partner.objects.get(id=int(settings.PARTNER_ID))
+            display_role_obj = display_role.objects.filter(partner=partner_obj)
+            
+            return JsonResponse({
+            'all_roles': [ {'display_role': str(each_dis_role.name),
+                           'system_role': str(each_dis_role.role.name)} for each_dis_role in display_role_obj]
+        }, status=status.HTTP_200_OK)
+        except Exception as e:
+            logging.error(e)
+            return JsonResponse({
+                'error': 'Error occured while getting list of roles',
+                'error_i18n': 'error.getRoleList'
+            }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
     

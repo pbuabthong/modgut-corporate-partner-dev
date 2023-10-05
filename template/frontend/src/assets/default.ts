@@ -122,6 +122,7 @@ export const TITLE_GENDER_MAP: ITitleGenderMap = {
 }
 
 import INTER_CALL_CODE_LIST from '@/assets/json/callcode.json'
+import axios from 'axios'
 export const INTER_CALL_CODE_OPTIONS: IDropdownOption[] = INTER_CALL_CODE_LIST.map((code) => ({
   label: code,
   value: code,
@@ -154,13 +155,23 @@ export const ACCOUNT_PROFILE_INITIATE_STATE: IAccountProfile = {
   role: '',
 }
 
-export const ACCOUNT_ROLE_OPTIONS: IDropdownOption[] = [
-  { label: 'Super Super Admin', value: 'Super Super Admin' },
-  { label: 'Super Admin', value: 'Super Admin' },
-  { label: 'Admin', value: 'Admin' },
-  { label: 'Doctor', value: 'Doctor' },
-  { label: 'Nurse', value: 'Nurse' },
-]
+export let ACCOUNT_ROLE_OPTIONS: IDropdownOption[] = []
+
+async function getAllRoleOptions() {
+  try {
+    const result = await axios({
+      method: 'GET',
+      url: `/api/staff_account/role`,
+    })
+    ACCOUNT_ROLE_OPTIONS= result.data.all_roles.map((role) => ({
+      label: `${role.display_role} - ${role.system_role}` ,value:role.system_role
+    }))
+    return result.data
+  } catch (error) {
+    console.log(`Error getting roles.`)
+  }
+}
+getAllRoleOptions()
 
 export const ACCOUNT_AUTH_STORE_INITIATE_STATE: IAccountAuthStore = {
   id: null,
