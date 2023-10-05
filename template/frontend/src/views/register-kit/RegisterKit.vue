@@ -79,6 +79,34 @@
       :customer="customer"
       @confirm="submit"
     />
+    <!-- Dialog for doing consent if customer do not have active consent -->
+    <Dialog
+      v-model:visible="confirming"
+      type="warning"
+      noLabel="common.cancel"
+      yesLabel="common.save"
+      :disabled="!confirmSent"
+      @confirm=""
+    >
+      <div class="tw-text-center">
+        <div class="tw-mb-6">
+          ลูกค้ายังไม่ให้คำยินยอมกรุณาให้คำยินยอม
+        </div>
+      </div>
+      <template #action>
+        <div class="tw-flex tw-items-center tw-justify-center tw-gap-2 tw-mt-6">
+          <!-- go2DoConsent -->
+          <Button
+            @click="go2DoConsent"
+            :label="t('common.close')"
+            icon="fa-solid fa-xmark"
+            rounded
+            buttonType="leftSlash"
+            class="c-btn-slate"
+          />
+        </div>
+      </template>
+    </Dialog>
   </div>
 </template>
 <script lang="ts" setup>
@@ -90,7 +118,7 @@ import { IAccount, ITestKitPackage } from '@/types/data'
 import Header from '@/components/Header.vue'
 import InputBox from '@/components/InputBox.vue'
 import ConfirmDialog from './components/ConfirmDialog.vue'
-
+import Dialog from '@/components/Dialog.vue'
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
 
@@ -224,6 +252,26 @@ function submit() {
   Object.assign(testKitRegistrationStore.registration, formData)
   router.push({ name: 'registerKitConfirmProfile' })
 }
+const confirming = ref(false)
+const confirmSent = ref(false)
+async function getActiveConsent() {
+  try {
+    const result = await axios({
+      method: 'GET',
+      url: `/api/consent/is_active`,
+      params: { user_id: route.query.cid },
+    })
+    if(!result.data.is_active) confirming.value = true
+    console.log()
+  } catch (error) {
+    console.log(error)
+    console.log(`Error getting active consent.`)
+  }
+}
+getActiveConsent()
 
+function go2DoConsent(){
+  router.push({ name: 'consentMethods' })
+}
 // –-------------------------------------------------------------
 </script>
