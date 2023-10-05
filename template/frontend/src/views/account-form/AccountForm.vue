@@ -206,7 +206,7 @@ if (route.name === 'addAccount') {
         mobile: account.mobile,
         affiliate: account.affiliate?.name,
         location: account.affiliate?.location,
-        role: account.role,
+        role: account.role.display_role,
       }))
     } catch (error) {
       console.log(`Error getting existing staffs.`)
