@@ -9,6 +9,7 @@ import {
   IConsentInfo,
   ITestKitRegistration,
   IAccountAuthStore,
+  IAccountRole,
 } from '@/types/data'
 
 // DISPLAY MESSAGE
@@ -46,8 +47,8 @@ export const AFFILIATE_FORM_INITIATE_STATE: IAffiliate = {
   name: '',
   location: '',
   type: '',
-  email: '',
-  status: 'active',
+  primary_email: '',
+  is_active: true,
 }
 
 // CUSTOMER
@@ -130,15 +131,18 @@ export const INTER_CALL_CODE_OPTIONS: IDropdownOption[] = INTER_CALL_CODE_LIST.m
 
 // ACCOUNT
 
+export const ACCOUNT_ROLE_INITIATE_STATE = { system_role: '', display_role: '' }
+
 export const ACCOUNT_FORM_INITIATE_STATE: IAccount = {
   id: null,
   first_name: '',
   middle_name: '',
   last_name: '',
   email: '',
-  mobile: '',
+  inter_call_code: '',
+  account_mobile: '',
   affiliate: null,
-  role: '',
+  role: ACCOUNT_ROLE_INITIATE_STATE,
 }
 
 export const ACCOUNT_PROFILE_INITIATE_STATE: IAccountProfile = {
@@ -147,22 +151,21 @@ export const ACCOUNT_PROFILE_INITIATE_STATE: IAccountProfile = {
   middle_name: '',
   last_name: '',
   email: '',
-  mobile: '',
+  inter_call_code: '',
+  account_mobile: '',
   affiliate: null,
   location: null,
-  role: '',
+  role: ACCOUNT_ROLE_INITIATE_STATE,
 }
 
 export let ACCOUNT_ROLE_OPTIONS: IDropdownOption[] = []
 
 async function getAllRoleOptions() {
   try {
-    const result = await axios({
-      method: 'GET',
-      url: `/api/staff_account/role`,
-    })
-    ACCOUNT_ROLE_OPTIONS= result.data.all_roles.map((role) => ({
-      label: `${role.display_role} - ${role.system_role}` ,value:role.system_role
+    const result = await axios.get('/api/staff_account/role')
+    ACCOUNT_ROLE_OPTIONS = result.data.all_roles.map((role: IAccountRole) => ({
+      label: `${role.display_role} - ${role.system_role}`,
+      value: role,
     }))
     return result.data
   } catch (error) {
@@ -180,7 +183,7 @@ export const ACCOUNT_AUTH_STORE_INITIATE_STATE: IAccountAuthStore = {
   system_role: '',
   display_role: '',
   partner_id: null,
-  affiliate_id: null
+  affiliate_id: null,
 }
 
 // CONSENT

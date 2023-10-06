@@ -55,12 +55,18 @@ export const config = {
     dataKey: 'email',
     label: 'title.email',
     required: false,
-    span: 'tw-col-span-6',
+    span: 'tw-col-span-5',
   },
-  mobile: {
-    dataKey: 'mobile',
+  inter_call_code: {
+    dataKey: 'inter_call_code',
+    label: 'title.callCode',
+    required: false,
+    span: 'tw-col-span-3',
+  },
+  account_mobile: {
+    dataKey: 'account_mobile',
     label: 'title.mobile',
     required: false,
-    span: 'tw-col-span-6',
+    span: 'tw-col-span-4',
   },
 } as IAccountProfileForm

@@ -1,6 +1,6 @@
 <template>
   <div class="tw-flex tw-font-medium">
-    <div class="tw-bg-pri-100 tw-px-4 tw-py-3 tw-rounded-lg">
+    <div class="tw-bg-slate-200 tw-px-4 tw-py-3 tw-rounded-lg">
       {{ title }}
     </div>
   </div>

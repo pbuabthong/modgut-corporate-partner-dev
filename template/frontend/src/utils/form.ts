@@ -10,6 +10,13 @@ export function setDirty(route: RouteLocationNormalizedLoaded) {
   route.meta.isDirty = true
 }
 
+// Set dirty flag to false, remove browser prompt
+export function cleanDirty(route: RouteLocationNormalizedLoaded) {
+  isDirty = false
+  window.onbeforeunload = null
+  route.meta.isDirty = false
+}
+
 export function getInvalidKeys(ve: ValidationError) {
   if (!ve.details) return []
   return ve.details.map((d) => d.context?.label)

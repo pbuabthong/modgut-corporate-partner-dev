@@ -1,19 +1,20 @@
+from django.conf import settings
 from django.http import JsonResponse
 from django.utils.decorators import method_decorator
 from django.views.decorators.csrf import csrf_protect
 from django.contrib.auth import get_user_model
-from django.conf import settings
 from django.contrib.auth.models import Group
-
-from account.validations.account import validate_account_info
 
 from rest_framework import status
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.views import APIView
 
-from account.serializers import AccountSerializer
-
 from app_utils.query_request import filter_by_parts, get_query_limit
+from .utils import generate_username
+
+from account.validations.account import validate_account_info
+
+from account.serializers import AccountSerializer
 
 from affiliate.models import affiliate
 from account.models import display_role
@@ -29,21 +30,14 @@ class AccountInfo(APIView):
 
     @method_decorator(csrf_protect)
     def get(self, request):
+        """
+        Get account info of staff
+        """
         try:
             staff_id = request.query_params.get('staff_id')
             staff_obj = User.objects.get(id=staff_id)
-            return JsonResponse({
-                'first_name': staff_obj.first_name, 
-                'middle_name': staff_obj.middle_name,
-                'last_name': staff_obj.last_name,
-                'role': str(staff_obj.role),
-                'affiliate': {
-                    'name': staff_obj.affiliate.name,
-                    'location': staff_obj.affiliate.location,
-                },
-                'email': staff_obj.email,
-                'mobile': staff_obj.account_mobile,
-            })
+            staff_info = AccountSerializer(staff_obj).data
+            return JsonResponse(staff_info, status=status.HTTP_200_OK)
         except Exception as e:
             logging.error(e)
             return JsonResponse({
@@ -53,49 +47,39 @@ class AccountInfo(APIView):
     
     @method_decorator(csrf_protect)
     def post(self, request):
+        """
+        Create new staff(s)
+        """
         try:
-            query_parameters = request.GET
-            # Iterate through the query parameters and collect values
-            new_staff_list = []
-            for key, value in query_parameters.items():
-                if key.startswith('newAccountsList[') and key.endswith('][id]'):
-                    # Extract the 'id' value from the query parameter
-                    id = value
-                    first_name_key = key.replace('][id]', '][first_name]')
-                    last_name_key = key.replace('][id]', '][last_name]')
-                    middle_name_key = key.replace('][id]', '][middle_name]')
-                    email_key = key.replace('][id]', '][email]')
-                    mobile_key = key.replace('][id]', '][mobile]')
-                    affiliate_key = key.replace('][id]', '][affiliate]')
-                    role_key = key.replace('][id]', '][role]')
+            new_staffs = request.data.get('new_staffs')
 
-                    first_name_value = query_parameters.get(first_name_key)
-                    last_name_value = query_parameters.get(last_name_key)
-                    middle_name_value = query_parameters.get(middle_name_key)
-                    email_value = query_parameters.get(email_key)
-                    mobile_value = query_parameters.get(mobile_key)
-                    affiliate_value = query_parameters.get(affiliate_key)
-                    role_value = query_parameters.get(role_key)
+            for staff in new_staffs:
+                # Related model objects
+                affiliate_obj = affiliate.objects.get(name=staff['affiliate'])
+                role_obj = Group.objects.get(name=staff['role']['system_role'])
+                display_role_obj = display_role.objects.get(role=role_obj)
+                partner_obj = partner.objects.get(id=settings.PARTNER_ID)
+                # Generated & Formatted data
+                username = generate_username(staff['id'], staff['first_name'], staff['last_name'])
+                account_mobile = staff['account_mobile'] or None
+                email = staff['email'] or None
+                User.objects.create(
+                    first_name=staff['first_name'],
+                    middle_name=staff['middle_name'],
+                    last_name=staff['last_name'],
+                    email=email,
+                    account_mobile=account_mobile,
+                    affiliate=affiliate_obj,
+                    role=role_obj,
+                    display_role=display_role_obj,
+                    partner=partner_obj,
+                    username=username
+                )
 
-                    new_staff_list.append({
-                        'id': id,
-                        'first_name': first_name_value,
-                        'last_name': last_name_value,
-                        'middle_name': middle_name_value,
-                        'email': email_value,
-                        'mobile': mobile_value,
-                        'affiliate': affiliate_value,
-                        'role': role_value,
-                    })
-            for staff in new_staff_list:
-                User.objects.create(first_name=staff['first_name'], middle_name=staff['middle_name'], last_name=staff['last_name'],
-                                    email=staff['email'], account_mobile=staff['mobile'], affiliate=affiliate.objects.get(name=staff['affiliate']),
-                                    role=Group.objects.get(name=staff['role']), display_role=display_role.objects.get(role=Group.objects.get(name=staff['role'])),
-                                    partner=partner.objects.get(id=settings.PARTNER_ID), username='gen_user' + str(User.objects.count() + 1)
-                                    )
             return JsonResponse({
-                'new_staff_length': len(new_staff_list)
+                'new_staff_length': len(new_staffs)
             })
+        
         except Exception as e:
             logging.error(e)
             return JsonResponse({

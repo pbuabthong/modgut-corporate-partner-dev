@@ -18,7 +18,7 @@ class Partner(APIView):
         try:
             partner_id = request.query_params.get('partner_id')
             partner_obj = partner.objects.get(id=partner_id)
-            return JsonResponse({"name":partner_obj.name})
+            return JsonResponse({'name':partner_obj.name})
         except Exception as e:
             logging.error(e)
             return JsonResponse({

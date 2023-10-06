@@ -1,0 +1,29 @@
+import { IAccount, IAccountDT } from '@/types/data'
+import { getFullname } from '@/utils/profile'
+import axios from 'axios'
+
+export async function getAccountList(limit: number = 50) {
+  try {
+    const params = { params: { limit: limit } }
+    const result = await axios.get('/api/staff_account/list', params)
+    return result.data as IAccount[]
+  } catch (error) {
+    return []
+  }
+}
+
+export function insertAccountDT(accounts: IAccount[]) {
+  const accountDT = accounts.map((account) => {
+    return {
+      id: account.id as number,
+      fullname: getFullname(account),
+      email: account.email,
+      inter_call_code: account.inter_call_code,
+      account_mobile: account.account_mobile,
+      affiliate: account.affiliate?.name,
+      location: account.affiliate?.location,
+      role: account.role,
+    }
+  })
+  return accountDT as IAccountDT[]
+}

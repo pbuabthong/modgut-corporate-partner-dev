@@ -15,8 +15,8 @@ export interface IAffiliate {
   name: string
   location: string
   type: string
-  email: string
-  status?: string
+  primary_email: string
+  is_active: boolean
 }
 
 export interface IAffiliateIdentifier {
@@ -66,19 +66,26 @@ export interface IAccount {
   middle_name: string
   last_name: string
   email: string | undefined
-  mobile: string | undefined
+  inter_call_code: string | undefined
+  account_mobile: string | undefined
   affiliate: IAffiliate | null | undefined
-  role: string
+  role: IAccountRole
+}
+
+export interface IAccountRole {
+  system_role: string,
+  display_role: string | null
 }
 
 export interface IAccountDT {
   id: number
   fullname: string
   email: string | undefined
-  mobile: string | undefined
+  inter_call_code: string | undefined
+  account_mobile: string | undefined
   affiliate: string | null | undefined
   location: string | null | undefined
-  role: string
+  role: IAccountRole
 }
 
 export interface IAccountProfile {
@@ -87,10 +94,11 @@ export interface IAccountProfile {
   middle_name: string
   last_name: string
   email: string | undefined
-  mobile: string | undefined
+  inter_call_code: string | undefined
+  account_mobile: string | undefined
   affiliate: string | null | undefined
   location: string | null | undefined
-  role: string
+  role: IAccountRole
 }
 
 export interface IAccountAuthStore {
