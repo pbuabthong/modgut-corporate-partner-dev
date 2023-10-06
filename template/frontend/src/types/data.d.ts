@@ -98,7 +98,7 @@ export interface IAccountProfile {
   account_mobile: string | undefined
   affiliate: string | null | undefined
   location: string | null | undefined
-  role: string
+  role: IAccountRole
 }
 
 export interface IAccountAuthStore {

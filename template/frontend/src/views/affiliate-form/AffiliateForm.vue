@@ -119,10 +119,7 @@
       <template #action>
         <div class="tw-flex tw-items-center tw-justify-center tw-gap-2 tw-mt-6">
           <Button
-            @click="
-              route.meta.isDirty = false;
-              router.push({ name: 'affiliates' })
-            "
+            @click="handleSuccessfulClose"
             :label="t('common.close')"
             icon="fa-solid fa-xmark"
             rounded
@@ -183,10 +180,7 @@ const success_msg = ref<string>('')
 // On adding page
 async function getAffiliateList() {
   try {
-    const result = await axios({
-      method: 'GET',
-      url: `/api/affiliate/affiliate_list`,
-    })
+    const result = await axios.get('/api/affiliate/list')
     affiliates.value = (result.data as IAffiliate[]).map((affiliate) => ({
       id: affiliate.id,
       name: affiliate.name,
@@ -233,21 +227,16 @@ function addAffiliate() {
 
 async function getSpecificAffiliate(aff_id: number) {
   try {
-    const result = await axios({
-      method: 'GET',
-      url: `/api/affiliate/info`,
-      params: {
-        aff_id: aff_id,
-      },
-    })
-    affiliates.value = {
+    const params = { params: { aff_id: aff_id } }
+    const result = await axios.get('/api/affiliate/info', params)
+    affiliates.value.push({
       id: result.data.id,
       name: result.data.name,
       location: result.data.location,
       type: result.data.type,
       email: result.data.email,
       status: result.data.status == true ? 'active' : 'inactive',
-    } as IAffiliate
+    } as IAffiliate)
   } catch (error) {
     console.log(error)
     // TODO: Handle error
@@ -272,13 +261,25 @@ if (route.name === 'editAffiliate') {
 
 // Handle unsave changes
 import UnsaveDialog from '@/components/built-in/UnsaveDialog.vue'
-import { isDirty, setDirty, getInvalidKeys, setFormValidationStates } from '@/utils/form'
+import {
+  isDirty,
+  setDirty,
+  getInvalidKeys,
+  setFormValidationStates,
+  cleanDirty,
+} from '@/utils/form'
 const isShownUnsave = ref(false)
 watch(data, () => isEditing && !isDirty && setDirty(route))
 
 // Handle cancle change
 function handleCancelChange() {
   if (route.meta.isDirty) return (isShownUnsave.value = true)
+  router.push({ name: 'affiliates' })
+}
+
+// Handle successful close
+function handleSuccessfulClose() {
+  cleanDirty(route)
   router.push({ name: 'affiliates' })
 }
 
@@ -355,6 +356,7 @@ async function saveNewAffiliate() {
         },
       })
       confirming.value = true
+      // TODO: Refactor
       success_msg.value =
         t('success.addAffiliate') +
         ' ' +
@@ -369,18 +371,15 @@ async function saveNewAffiliate() {
 
 async function saveSpecificAffiliate(aff_id: number) {
   try {
-    const result = await axios({
-      method: 'PUT',
-      url: `/api/affiliate/info`,
-      params: {
-        aff_id: aff_id,
-        name: data.name,
-        location: data.location,
-        type: data.type,
-        email: data.email,
-        status: data.status,
-      },
-    })
+    const body = {
+      aff_id: aff_id,
+      name: data.name,
+      location: data.location,
+      type: data.type,
+      email: data.email,
+      status: data.status,
+    }
+    await axios.put(`/api/affiliate/info`, body)
     confirming.value = true
     success_msg.value = t('success.editAffiliate')
   } catch (error) {

@@ -86,10 +86,7 @@ getAffiliateList()
 const fields = reactive(config)
 async function getAffiliateList() {
   try {
-    const result = await axios({
-      method: 'GET',
-      url: `/api/affiliate/affiliate_list`,
-    })
+    const result = await axios.get(`/api/affiliate/list`)
     affiliates.value = (result.data as IAffiliate[]).map((affiliate) => ({
       id: affiliate.id,
       name: affiliate.name,
@@ -124,17 +121,17 @@ async function getSpecificStaff() {
     const result = await axios.get('/api/staff_account/info', params)
     const resultData = result.data as IAccount
     Object.assign(data, {
+      id: resultData.id,
       first_name: resultData.first_name,
-      last_name: resultData.last_name,
       middle_name: resultData.middle_name,
-      affiliate: resultData.affiliate?.name,
-      location: resultData.affiliate?.location,
-      role: resultData.role,
+      last_name: resultData.last_name,
       email: resultData.email,
       inter_call_code: resultData.inter_call_code,
       account_mobile: resultData.account_mobile,
+      affiliate: resultData.affiliate?.name,
+      location: resultData.affiliate?.location,
+      role: resultData.role,
     } as IAccountProfile)
-    console.log(data)
   } catch (error) {
     // TODO: Handle error
     console.log(`Error getting specific staff.`)

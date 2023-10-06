@@ -41,6 +41,9 @@ class Affiliate(APIView):
 
     @method_decorator(csrf_protect)
     def get(self, request):
+        """
+        Get affiliate info
+        """
         try:
             aff_id = request.query_params.get('aff_id')
             affiliate_obj = affiliate.objects.get(id=aff_id)
@@ -61,6 +64,10 @@ class Affiliate(APIView):
     
     @method_decorator(csrf_protect)
     def post(self, request):
+        """
+        Create new affiliate(s)
+        """
+        # TODO: Fix this function (using body instead of query parameters)
         try:
             query_parameters = request.GET
             # Iterate through the query parameters and collect values
@@ -106,6 +113,10 @@ class Affiliate(APIView):
 
     @method_decorator(csrf_protect)
     def put(self, request):
+        """
+        Update affiliate info
+        """
+        # TODO: Fix this function (using body instead of query parameters)
         # Get data
         try:
             aff_id = request.query_params.get('aff_id')

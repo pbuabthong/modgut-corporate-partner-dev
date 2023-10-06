@@ -280,7 +280,7 @@ function addAccount() {
 
 // Handle unsave changes
 import UnsaveDialog from '@/components/built-in/UnsaveDialog.vue'
-import { isDirty, setDirty } from '@/utils/form'
+import { cleanDirty, isDirty, setDirty } from '@/utils/form'
 import { accountAuthStore } from '@/stores/auth'
 import RichCell from '@/components/RichCell.vue'
 import { getCSRFConfig } from '@/utils/auth'
@@ -295,7 +295,7 @@ function handleCancelChange() {
 
 // Handle leave on successful
 function handleSuccessfulLeave() {
-  route.meta.isDirty = false
+  cleanDirty(route)
   router.push({ name: 'accounts' })
 }
 
