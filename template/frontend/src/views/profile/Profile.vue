@@ -2,9 +2,13 @@
   <div :key="route.fullPath">
     <Container :title="page.title" :icon="page.icon">
       <template #headerRight>
-        <Message v-if="displayMessage.isShown" :severity="displayMessage.severity" :closable="false" class="tw-text-rose-500">
-      {{ displayMessage.message }}
-    </Message>
+        <Message
+          v-if="displayMessage.isShown"
+          :severity="displayMessage.severity"
+          :closable="false"
+        >
+          {{ displayMessage.message }}
+        </Message>
         <Button
           v-if="!isEditing"
           @click="handleGoToEdit"
@@ -35,22 +39,25 @@
         />
       </div>
     </Container>
-    <Dialog v-model:visible="confirming" type="success">
+    <Dialog v-model:visible="successful" type="success">
       <div class="tw-text-center">
-          <div>{{ success_msg }}</div>
+        <div>{{ successMessage }}</div>
+      </div>
+      <template #action>
+        <div class="tw-flex tw-items-center tw-justify-center tw-gap-2 tw-mt-6">
+          <Button
+            @click="
+              route.meta.isDirty =
+                false && router.push({ name: 'account', params: { id: route.params.id } })
+            "
+            :label="t('common.close')"
+            icon="fa-solid fa-xmark"
+            rounded
+            buttonType="rightSlash"
+            class="c-btn-slate"
+          />
         </div>
-        <template #action>
-          <div class="tw-flex tw-items-center tw-justify-center tw-gap-2 tw-mt-6">
-            <Button
-              @click="route.meta.isDirty=false;router.push({ name: 'account', params: { id: route.params.id } })"
-              :label="t('common.close')"
-              icon="fa-solid fa-xmark"
-              rounded
-              buttonType="rightSlash"
-              class="c-btn-slate"
-            />
-          </div>          
-        </template>
+      </template>
     </Dialog>
     <UnsaveDialog v-model:visible="isShownUnsave" @leave="handleGoingBack" />
   </div>
@@ -60,13 +67,13 @@ import ProfileDetail from '@/views/profile/components/ProfileDetail.vue'
 import { computed, reactive, ref, watch } from 'vue'
 import Button from '@/components/Button.vue'
 import Container from '@/components/Container.vue'
-
+import Message from 'primevue/message'
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
-import axios from 'axios'
+import axios, { AxiosError } from 'axios'
 
 // Data
-import { IAccountProfile, IAffiliate, IAffiliateIdentifier } from '@/types/data'
+import { IAccount, IAccountProfile, IAffiliate, IAffiliateIdentifier } from '@/types/data'
 import { ACCOUNT_PROFILE_INITIATE_STATE, INITIAL_DISPLAY_STATE } from '@/assets/default'
 const data = reactive<IAccountProfile>(ACCOUNT_PROFILE_INITIATE_STATE)
 
@@ -79,10 +86,7 @@ getAffiliateList()
 const fields = reactive(config)
 async function getAffiliateList() {
   try {
-    const result = await axios({
-      method: 'GET',
-      url: `/api/affiliate/affiliate_list`,
-    })
+    const result = await axios.get(`/api/affiliate/list`)
     affiliates.value = (result.data as IAffiliate[]).map((affiliate) => ({
       id: affiliate.id,
       name: affiliate.name,
@@ -106,55 +110,59 @@ const EDITING_ROUTES = ['editProfile', 'editAccount']
 const isEditing = computed(() => EDITING_ROUTES.includes(route.name as string))
 
 // Confirmation Modal
-const confirming = ref(false)
-const success_msg = ref<string>('')
-const staff_id = parseInt(route.params.id, 10)
-async function getSpecificStaff(staff_id: number) {
+const successful = ref(false)
+const successMessage = ref<string>('')
+const staffId = ref(parseInt(route.params.id as string) || -1)
+async function getSpecificStaff() {
   try {
-    const result = await axios({
-      method: 'GET',
-      url: `/api/staff_account/info`,
-      params: { staff_id: staff_id },
-    })
+    const params = {
+      params: { staff_id: staffId.value === -1 ? accountAuthStore.id : staffId.value },
+    }
+    const result = await axios.get('/api/staff_account/info', params)
+    const resultData = result.data as IAccount
     Object.assign(data, {
-      first_name: result.data.first_name,
-      middle_name: result.data.middle_name,
-      last_name: result.data.last_name,
-      email: result.data.email,
-      mobile: result.data.mobile,
-      affiliate: result.data.affiliate?.name,
-      location: result.data.affiliate?.location,
-      role: result.data.role,
-    })
+      id: resultData.id,
+      first_name: resultData.first_name,
+      middle_name: resultData.middle_name,
+      last_name: resultData.last_name,
+      email: resultData.email,
+      inter_call_code: resultData.inter_call_code,
+      account_mobile: resultData.account_mobile,
+      affiliate: resultData.affiliate?.name,
+      location: resultData.affiliate?.location,
+      role: resultData.role,
+    } as IAccountProfile)
   } catch (error) {
     // TODO: Handle error
     console.log(`Error getting specific staff.`)
   }
 }
-getSpecificStaff(staff_id)
+getSpecificStaff()
 
 async function saveSpecificStaff(staff_id: number) {
   try {
-    const result = await axios({
-      method: 'PUT',
-      url: `/api/staff_account/info`,
-      params: {
-        staff_id: staff_id,
-        first_name: data.first_name,
-        last_name: data.last_name,
-        middle_name: data.middle_name,
-        affiliate: data.affiliate,
-        location: data.location,
-        role: data.role,
-        email: data.email,
-        mobile: data.mobile,
-      },
-    })
-    confirming.value = true
-    success_msg.value = t('success.editStaffAccount')
-    console.log(result)
+    const body = {
+      staff_id: staff_id,
+      first_name: data.first_name,
+      last_name: data.last_name,
+      middle_name: data.middle_name,
+      affiliate: data.affiliate,
+      location: data.location,
+      role: data.role,
+      email: data.email,
+      inter_call_code: data.inter_call_code,
+      account_mobile: data.account_mobile,
+    }
+    await axios.put(`/api/staff_account/info`, body, getCSRFConfig())
+    successful.value = true
+    successMessage.value = t('success.editStaffAccount')
   } catch (error) {
-    console.log(error.response.data.message)
+    displayMessage.severity = 'error'
+    if (error instanceof AxiosError) {
+      const e = getResponseErrorMessage(error)
+      displayMessage.message = e.isI18n ? t(e.message) : e.message
+    }
+    displayMessage.isShown = true
   }
 }
 
@@ -208,6 +216,9 @@ const page = computed(() => {
 import { ValidationError } from 'joi'
 import { validateAccountProfile } from '../accounts/validators/account'
 import { scrollToTop } from '@/utils/screen'
+import { getResponseErrorMessage } from '@/utils/error'
+import { getCSRFConfig } from '@/utils/auth'
+import { accountAuthStore } from '@/stores/auth'
 const validationError = ref<ValidationError>()
 const displayMessage = reactive({ ...INITIAL_DISPLAY_STATE })
 function submit() {
@@ -216,7 +227,7 @@ function submit() {
     const validation = validateAccountProfile(data)
     if (validation.error) throw validation.error
     displayMessage.isShown = false
-    saveSpecificStaff(staff_id)
+    saveSpecificStaff(staffId.value)
   } catch (error) {
     displayMessage.severity = 'error'
     if (error instanceof ValidationError) {
@@ -228,5 +239,4 @@ function submit() {
     displayMessage.isShown = true
   }
 }
-
 </script>

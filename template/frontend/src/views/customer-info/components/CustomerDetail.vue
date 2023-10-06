@@ -7,7 +7,10 @@
       <div class="tw-grid tw-grid-cols-12 tw-gap-3">
         <template v-for="(field, key) in form">
           <div v-if="key === 'nationality'" :class="field.span" class="tw-my-3">
-            <label>{{ t(field.label) }}</label>
+            <label>
+              {{ t(field.label) }}
+              <span class="tw-text-red-500">*</span>
+            </label>
             <div class="tw-flex tw-items-center tw-gap-6">
               <div>
                 <RadioButton
@@ -42,7 +45,38 @@
               class="tw-mt-3"
             />
           </div>
-          
+          <div
+            v-else-if="['pref_lang', 'notify_lang'].includes(key as string)"
+            :class="field.span"
+            class="tw-my-3"
+          >
+            <label>
+              {{ t(field.label) }}
+              <span class="tw-text-red-500">*</span>
+            </label>
+            <div class="tw-flex tw-items-center tw-gap-6">
+              <div>
+                <RadioButton
+                  v-model="formData[field.dataKey]"
+                  :inputId="`${key}-thai`"
+                  :name="(key as string)"
+                  value="thai"
+                  :disabled="getDisabledConstraints(field.disabled, field.dataKey)"
+                />
+                <label :for="`${key}-thai`" class="tw-mb-0 tw-ml-2">{{ t('common.thai') }}</label>
+              </div>
+              <div>
+                <RadioButton
+                  v-model="formData[field.dataKey]"
+                  :inputId="`${key}-english`"
+                  :name="(key as string)"
+                  value="english"
+                  :disabled="getDisabledConstraints(field.disabled, field.dataKey)"
+                />
+                <label :for="`${key}-english`" class="tw-mb-0 tw-ml-2">{{ t('common.english') }}</label>
+              </div>
+            </div>
+          </div>
           <InputBox
             v-else
             v-model="formData[field.dataKey]"
@@ -71,7 +105,12 @@
         <div>2 — {{ t('instruction.findExistingName') }}</div>
       </div>
     </Container>
-    <CustomerExisting :formData="formData" @selectExisting="handleSelectedExisting" />
+    <CustomerExisting
+      v-if="!isConfirm"
+      :formData="formData"
+      @check="$emit('checkExisting')"
+      @selectExisting="handleSelectedExisting"
+    />
   </div>
 </template>
 <script lang="ts" setup>
@@ -84,14 +123,13 @@ import CustomerExisting from './CustomerExisting.vue'
 import { ICustomerProfile, NameTitle } from '@/types/data'
 import { ValidationError } from 'joi'
 
-
 const props = defineProps({
   data: { type: Object as PropType<ICustomerProfile>, required: true },
   validationError: { type: Object as PropType<ValidationError>, default: {} },
   editable: { type: Boolean, default: false },
-  isConfirm: { type: Boolean, default: false }
+  isConfirm: { type: Boolean, default: false },
 })
-defineEmits(['update:data'])
+const emit = defineEmits(['update:data', 'checkExisting'])
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
@@ -102,18 +140,35 @@ import {
 } from '@/assets/default'
 const formData = reactive<ICustomerProfile>(CUSTOMER_PROFILE_FORM_INITIATE_STATE)
 
+// Set initial data & update on props change
+Object.assign(formData, props.data)
+watch(formData, () => emit('update:data', formData))
+
 // Form Config
 import { config } from '../configs/customerConfig'
 const form = ref(config)
 const NAME_KEYS = ['first_name', 'last_name', 'middle_name']
 
 // Get constraints to disable fields
-const EDITABLE_IN_CONFIRMS = ["title", "first_name", "middle_name", "last_name", "religion", "weight", "height", "inter_call_code", "mobile"]
+const EDITABLE_IN_CONFIRMS = [
+  'pref_lang',
+  'title',
+  'first_name',
+  'middle_name',
+  'last_name',
+  'religion',
+  'weight',
+  'height',
+  'inter_call_code',
+  'mobile',
+]
 function getDisabledConstraints(disabled: boolean | undefined, dataKey: string) {
-  return disabled || !props.editable || isExisting.value || !EDITABLE_IN_CONFIRMS.includes(dataKey)
+  const confirmConstraints = props.isConfirm && !EDITABLE_IN_CONFIRMS.includes(dataKey)
+  return disabled || !props.editable || isExisting.value || confirmConstraints
 }
 
 // Auto calculation ------------------------------------------
+
 import { getAge, getBMI, getGender } from '@/utils/profile'
 
 // [BMI] from weight and height
@@ -139,17 +194,20 @@ watch(
   () => formData.dob,
   () => {
     if (!formData.dob) return 0
-    formData.age = getAge(formData.dob)
+    formData.age_at_reg = getAge(formData.dob)
   }
 )
+
 // -----------------------------------------------------------
 
 // Validation ------------------------------------------
 
 import { IFormValidationState } from '@/types/form'
 import { getInvalidKeys, setFormValidationStates } from '@/utils/form'
+
 const dataKeys = Object.keys(CUSTOMER_PROFILE_FORM_INITIATE_STATE)
 const validationState = reactive<IFormValidationState>(setFormValidationStates(dataKeys))
+
 watch(
   () => props.validationError,
   (ve: ValidationError) => {

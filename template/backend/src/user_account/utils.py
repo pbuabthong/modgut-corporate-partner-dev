@@ -1,0 +1,81 @@
+from user_account.models import customer
+from user_profile.models import custom_user
+from affiliate.models import affiliate_customer
+
+def update_customer_data(id, data, on_kit_registration=False):
+    """
+    Update user data in d3: account_user, custom_user
+    @param id                   The id using in d3:account_user
+    @param data                 The data to be updated
+    @param affiliate_id         The affiliate_id of the requester
+    @param on_kit_registration  True if the data is from kit registration, False otherwise
+    """
+    # Get customer, custom_user object
+    customer_objs = customer.objects.filter(id=id)
+    custom_user_objs = custom_user.objects.filter(user_id=id)
+    if len(customer_objs) == 0 or len(custom_user_objs) == 0:
+        return False
+    customer_obj = customer_objs[0]
+    custom_user_obj = custom_user_objs[0]
+
+    try:
+        # Update customer data
+        # * on_kit_registration will update:
+        # * title, first_name, middle_name, last_name, religion, weight, height, bmi, inter_call_code, mobile
+        # d3: account_user
+        customer_obj.title = data['title']
+        customer_obj.first_name = data['first_name']
+        customer_obj.middle_name = data['middle_name']
+        customer_obj.last_name = data['last_name']
+        # d3: custom_user
+        custom_user_obj.title = data['title']
+        custom_user_obj.first_name = data['first_name']
+        custom_user_obj.middle_name = data['middle_name']
+        custom_user_obj.last_name = data['last_name']
+        custom_user_obj.religion = data['religion']
+        custom_user_obj.weight = data['weight']
+        custom_user_obj.height = data['height']
+        custom_user_obj.bmi = data['bmi']
+        custom_user_obj.inter_call_code = data['inter_call_code']
+        custom_user_obj.mobile = data['mobile']
+        # d3: custom_user (Health Data)
+        custom_user_obj.have_underlying_disease = data['have_underlying_disease']
+        custom_user_obj.have_abnormality = data['have_abnormality']
+        custom_user_obj.underlying_diseases = data['underlying_diseases']
+        custom_user_obj.other_underlying_diseases = data['other_underlying_diseases']
+        custom_user_obj.abnormalities = data['abnormalities']
+        custom_user_obj.other_abnormalities = data['other_abnormalities']
+        
+        # Additional update if not on_kit_registration
+        if not on_kit_registration:
+            # d3: account_user
+            customer_obj.hn = data['hn']
+            # d3: custom_user
+            custom_user_obj.identification_card_number = data['identification_card_number']
+            custom_user_obj.gender = data['gender']
+            custom_user_obj.dob = data['dob']
+            custom_user_obj.age_at_reg = data['age_at_reg']
+
+        # Save changes
+        customer_obj.save()
+        custom_user_obj.save()
+
+        return {
+            'customer_obj': customer_obj,
+            'custom_user_obj': custom_user_obj
+        }
+    
+    except:
+        raise Exception('Error when updating user data')
+
+def check_existing_hn(hn, affiliate_id):
+    """
+    Check if HN is already used
+    @param hn               The HN to be validated
+    @param affiliate_id     The affiliate_id of the requester
+    """
+    # Check if HN is already used in affiliate
+    founds = affiliate_customer.objects.filter(affiliate=affiliate_id, hn=hn)
+    if len(founds) > 0:
+        return False
+    return True

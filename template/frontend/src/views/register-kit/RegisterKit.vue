@@ -64,7 +64,7 @@
         class="c-btn-slate"
       />
       <Button
-        @click="submit"
+        @click="confirm"
         buttonType="rightSlash"
         :label="t('common.submit')"
         icon="fa-solid fa-caret-right"
@@ -72,16 +72,24 @@
         class="c-btn-pri"
       />
     </div>
+    <ConfirmDialog
+      ref="confirmDialog"
+      :registration="formData"
+      :kit="kit"
+      :customer="customer"
+      @confirm="submit"
+    />
   </div>
 </template>
 <script lang="ts" setup>
 import { reactive, ref, watch } from 'vue'
 import { IDropdownOption } from '@/types'
 
-import { IAccount } from '@/types/data'
+import { IAccount, ITestKitPackage } from '@/types/data'
 
 import Header from '@/components/Header.vue'
 import InputBox from '@/components/InputBox.vue'
+import ConfirmDialog from './components/ConfirmDialog.vue'
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
@@ -106,7 +114,7 @@ const doctors = ref<IDropdownOption[]>([])
 async function getDoctors() {
   const params = { role_id: 4 }
   try {
-    const result = await axios.get('/api/staff_account/staff_list', { params })
+    const result = await axios.get('/api/staff_account/list', { params })
     doctors.value = result.data.map((doctor: IAccount) => ({
       label: getFullname(doctor),
       value: doctor.id,
@@ -128,6 +136,7 @@ async function getCustomerInfo() {
   try {
     const result = await axios.get('/api/customer_account/info', { params })
     Object.assign(testKitRegistrationStore.customer, {
+      id: result.data.id,
       hn: result.data.hn,
       ...result.data.custom_user,
     })
@@ -144,7 +153,7 @@ getCustomerInfo()
 import { validateTestKitCode, validateKitRegistration } from './validators/kit'
 
 const KIT_INITIATE_STATE = { package_name: '', package_account_type: '' }
-const kit = reactive({ ...KIT_INITIATE_STATE })
+const kit = reactive<ITestKitPackage>({ ...KIT_INITIATE_STATE })
 const isChecking = ref(false)
 
 watch(
@@ -181,6 +190,8 @@ import { scrollToTop } from '@/utils/screen'
 import { IFormValidationState } from '@/types/form'
 import { getInvalidKeys, setFormValidationStates } from '@/utils/form'
 
+const confirmDialog = ref()
+
 const validationError = ref() // TODO: Assign type 'ValidationError' and fix type error on watching
 const validationState = reactive<IFormValidationState>(setFormValidationStates(dataKeys))
 
@@ -194,20 +205,24 @@ watch(validationError, (ve: ValidationError) => {
   })
 })
 
-async function submit() {
+function confirm() {
   validationError.value = undefined
   try {
     const validation = validateKitRegistration(formData)
     if (validation.error) throw validation.error
-    // Set test kit registration into a store
-    Object.assign(testKitRegistrationStore.registration, formData)
-    router.push({ name: 'registerKitConfirmProfile' })
+    confirmDialog.value.visible = true
   } catch (error) {
     if (error instanceof ValidationError) {
       validationError.value = error
       scrollToTop()
     }
   }
+}
+
+function submit() {
+  // Set test kit registration into a store
+  Object.assign(testKitRegistrationStore.registration, formData)
+  router.push({ name: 'registerKitConfirmProfile' })
 }
 
 // –-------------------------------------------------------------

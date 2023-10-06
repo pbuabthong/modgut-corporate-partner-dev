@@ -15,7 +15,7 @@
     "scale": 0.5
   },
   "status": {
-    "titleKey": "title.status",
+    "titleKey": "title.consentStatus",
     "sortable": true,
     "scale": 1
   }

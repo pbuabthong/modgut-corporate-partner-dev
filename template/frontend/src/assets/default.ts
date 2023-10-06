@@ -8,6 +8,8 @@ import {
   ITitleGenderMap,
   IConsentInfo,
   ITestKitRegistration,
+  IAccountAuthStore,
+  IAccountRole,
 } from '@/types/data'
 
 // DISPLAY MESSAGE
@@ -33,9 +35,7 @@ export const DEFAULT_LIMIT_OPTIONS: IDropdownOption[] = [
 export const AFFILIATE_OPTIONS: IDropdownOption[] = [
   { label: 'Hospital', value: 'Hospital' },
   { label: 'Clinic', value: 'Clinic' },
-  { label: 'Pharmacy', value: 'Pharmacy' },
   { label: 'Wellness', value: 'Wellness' },
-  { label: 'Others', value: 'Others' },
 ]
 
 // AFFILIATE
@@ -47,8 +47,8 @@ export const AFFILIATE_FORM_INITIATE_STATE: IAffiliate = {
   name: '',
   location: '',
   type: '',
-  email: '',
-  status: 'active',
+  primary_email: '',
+  is_active: true,
 }
 
 // CUSTOMER
@@ -59,15 +59,18 @@ export const ENGLISH_NAME_REGEX = /^[a-zA-Z\s]+$/
 import UNDERLYING_DISEASES_LIST from '@/assets/json/underlying-diseases.json'
 import ABNORMALITIES_LIST from '@/assets/json/abnormalities.json'
 export const CUSTOMER_PROFILE_FORM_INITIATE_STATE: ICustomerProfile = {
+  id: null,
   hn: '',
   nationality: 'Thai',
   identification_card_number: '',
+  pref_lang: 'thai',
+  notify_lang: 'thai',
   title: '',
   first_name: '',
   middle_name: '',
   last_name: '',
   dob: '',
-  age: 0,
+  age_at_reg: 0,
   gender: '',
   religion: '',
   weight: 0,
@@ -79,8 +82,8 @@ export const CUSTOMER_PROFILE_FORM_INITIATE_STATE: ICustomerProfile = {
   have_abnormality: true,
   underlying_diseases: { ...UNDERLYING_DISEASES_LIST },
   abnormalities: { ...ABNORMALITIES_LIST },
-  other_underlying_diseases: '',
-  other_abnormalities: '',
+  other_underlying_diseases: null,
+  other_abnormalities: null,
   have_other_underlying_diseases: false,
   have_other_abnomalities: false,
 }
@@ -97,8 +100,8 @@ export const PROFILE_TITLE_OPTIONS: IDropdownOption[] = [
   { label: 'nameTitle.mr', value: 'Mr.' },
   { label: 'nameTitle.mrs', value: 'Mrs.' },
   { label: 'nameTitle.ms', value: 'Ms.' },
-  { label: 'nameTitle.miss', value: 'Miss' },
-  { label: 'nameTitle.master', value: 'Master' },
+  // { label: 'nameTitle.miss', value: 'Miss' },
+  // { label: 'nameTitle.master', value: 'Master' },
 ]
 
 export const PROFILE_RELIGION_OPTIONS: IDropdownOption[] = [
@@ -115,11 +118,12 @@ export const TITLE_GENDER_MAP: ITitleGenderMap = {
   'Mr.': 'male',
   'Mrs.': 'female',
   'Ms.': 'female',
-  'Miss': 'female',
-  'Master': 'male',
+  // 'Miss': 'female',
+  // 'Master': 'male',
 }
 
 import INTER_CALL_CODE_LIST from '@/assets/json/callcode.json'
+import axios from 'axios'
 export const INTER_CALL_CODE_OPTIONS: IDropdownOption[] = INTER_CALL_CODE_LIST.map((code) => ({
   label: code,
   value: code,
@@ -127,15 +131,18 @@ export const INTER_CALL_CODE_OPTIONS: IDropdownOption[] = INTER_CALL_CODE_LIST.m
 
 // ACCOUNT
 
+export const ACCOUNT_ROLE_INITIATE_STATE = { system_role: '', display_role: '' }
+
 export const ACCOUNT_FORM_INITIATE_STATE: IAccount = {
   id: null,
   first_name: '',
   middle_name: '',
   last_name: '',
   email: '',
-  mobile: '',
+  inter_call_code: '',
+  account_mobile: '',
   affiliate: null,
-  role: '',
+  role: ACCOUNT_ROLE_INITIATE_STATE,
 }
 
 export const ACCOUNT_PROFILE_INITIATE_STATE: IAccountProfile = {
@@ -144,19 +151,40 @@ export const ACCOUNT_PROFILE_INITIATE_STATE: IAccountProfile = {
   middle_name: '',
   last_name: '',
   email: '',
-  mobile: '',
+  inter_call_code: '',
+  account_mobile: '',
   affiliate: null,
   location: null,
-  role: '',
+  role: ACCOUNT_ROLE_INITIATE_STATE,
 }
 
-export const ACCOUNT_ROLE_OPTIONS: IDropdownOption[] = [
-  { label: 'Super Super Admin', value: 'Super Super Admin' },
-  { label: 'Super Admin', value: 'Super Admin' },
-  { label: 'Admin', value: 'Admin' },
-  { label: 'Doctor', value: 'Doctor' },
-  { label: 'Nurse', value: 'Nurse' },
-]
+export let ACCOUNT_ROLE_OPTIONS: IDropdownOption[] = []
+
+async function getAllRoleOptions() {
+  try {
+    const result = await axios.get('/api/staff_account/role')
+    ACCOUNT_ROLE_OPTIONS = result.data.all_roles.map((role: IAccountRole) => ({
+      label: `${role.display_role} - ${role.system_role}`,
+      value: role,
+    }))
+    return result.data
+  } catch (error) {
+    console.log(`Error getting roles.`)
+  }
+}
+getAllRoleOptions()
+
+export const ACCOUNT_AUTH_STORE_INITIATE_STATE: IAccountAuthStore = {
+  id: null,
+  username: '',
+  first_name: '',
+  middle_name: '',
+  last_name: '',
+  system_role: '',
+  display_role: '',
+  partner_id: null,
+  affiliate_id: null,
+}
 
 // CONSENT
 

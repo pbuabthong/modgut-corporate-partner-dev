@@ -14,6 +14,11 @@
       "titleKey": "title.type",
       "sortable": false,
       "scale": 1
+    },
+    "is_active": {
+      "titleKey": "title.status",
+      "sortable": false,
+      "scale": 1
     }
   },
   "editDisplay": {
@@ -29,10 +34,10 @@
     "type": {
       "titleKey": "title.type"
     },
-    "email": {
+    "primary_email": {
       "titleKey": "title.email"
     },
-    "status": {
+    "is_active": {
       "titleKey": "title.status"
     }
   }

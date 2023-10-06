@@ -1,23 +1,28 @@
-function getCookie(cname: string) {
-  let name = cname + '='
-  let ca = document.cookie.split(';')
-  for (let i = 0; i < ca.length; i++) {
-    let c = ca[i]
-    while (c.charAt(0) == ' ') {
-      c = c.substring(1)
-    }
-    if (c.indexOf(name) == 0) return c.substring(name.length, c.length)
-  }
-  return ''
-}
+import axios from 'axios'
+import Cookies from 'js-cookie'
 
+const CSRF_KEY = import.meta.env.VITE_CSRF_TOKEN_NAME
+
+// Get CSRF token from cookie
 export function getCSRFConfig() {
-  const CSRF_TOKEN_NAME = import.meta.env.VITE_CSRF_TOKEN_NAME || 'csrftoken'
+  const token = Cookies.get(CSRF_KEY)
   const config = {
-    headers: { 'X-CSRFToken': getCookie(CSRF_TOKEN_NAME) },
-    xsrfCookieName: CSRF_TOKEN_NAME,
+    headers: { 'X-CSRFToken': token },
+    xsrfCookieName: CSRF_KEY,
     xsrfHeaderName: 'X-CSRFToken',
     withCredentials: true,
   }
   return config
+}
+
+// Get account info of current user
+export async function getAccountInfo() {
+  try {
+    // Getting CSRF Token if not exist
+    if (!Cookies.get(CSRF_KEY)) await axios.get('/api/auth/csrf')
+    // Getting account info
+    return (await axios.get('/api/staff_account/info/current', getCSRFConfig())).data
+  } catch (error) {
+    return false
+  }
 }

@@ -3,8 +3,8 @@
     <Message v-if="displayMessage.isShown" :severity="displayMessage.severity" :closable="false">
       {{ displayMessage.message }}
     </Message>
-    <CustomerDetail editable v-model:data="customer" :validationError="validationError" />
-    <HealthDetail editable v-model:data="customer" :validationError="validationError" />
+    <CustomerDetail :data="customer" @update:data="handleCustomerUpdate" @checkExisting="existingChecked = true" :validationError="validationError" editable />
+    <HealthDetail :data="customer" @update:data="handleCustomerUpdate" :validationError="validationError" editable />
     <div class="tw-flex tw-justify-between tw-items-center">
       <Button
         @click="router.push({ name: 'register' })"
@@ -19,6 +19,7 @@
         buttonType="rightSlash"
         :label="t('common.save')"
         icon="fa-solid fa-caret-right"
+        :disabled="!existingChecked"
         rounded
         class="c-btn-pri"
       />
@@ -41,22 +42,42 @@ const { t } = useI18n()
 import { useRouter } from 'vue-router'
 const router = useRouter()
 
-import { ICustomerProfile } from '@/types/data'
-const customer = reactive<ICustomerProfile>(CUSTOMER_PROFILE_FORM_INITIATE_STATE)
+// Customer -------------------------------------------------------------
 
-// Validate Fields
+import { ICustomerProfile } from '@/types/data'
+const customer = reactive<ICustomerProfile>(
+  JSON.parse(JSON.stringify(CUSTOMER_PROFILE_FORM_INITIATE_STATE))
+)
+
+// Handle customer information update
+function handleCustomerUpdate(update: ICustomerProfile) {
+  Object.assign(customer, update)
+}
+
+// ----------------------------------------------------------------------
+
+const existingChecked = ref(false)
 
 // Submit Form
+
+import axios, { AxiosError } from 'axios'
+import { getCSRFConfig } from '@/utils/auth'
 import { ValidationError } from 'joi'
 import { validateCustomer } from '../customer-info/validators/customer'
 import { scrollToTop } from '@/utils/screen'
+import { getResponseErrorMessage } from '@/utils/error'
+
 const validationError = ref<ValidationError>()
 const displayMessage = reactive({ ...INITIAL_DISPLAY_STATE })
-function submit() {
+
+async function submit() {
+  if (!existingChecked.value) return
   validationError.value = undefined
   try {
     const validation = validateCustomer(customer)
     if (validation.error) throw validation.error
+    // Request to create new customer
+    await axios.post('/api/customer_account/info', customer, getCSRFConfig())
     router.push({ name: 'consentMethods' })
   } catch (error) {
     displayMessage.severity = 'error'
@@ -64,6 +85,9 @@ function submit() {
       validationError.value = error
       scrollToTop()
       displayMessage.message = t('error.invalidCustomerProfile')
+    } else if (error instanceof AxiosError) {
+      const e = getResponseErrorMessage(error)
+      displayMessage.message = e.isI18n ? t(e.message) : e.message
     } else {
       // TODO: Handle other errors
     }

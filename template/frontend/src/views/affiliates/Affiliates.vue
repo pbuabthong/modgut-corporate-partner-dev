@@ -80,10 +80,7 @@ getAffiliateList()
 
 async function getAffiliateList() {
   try {
-    const result = await axios({
-      method: 'GET',
-      url: `/api/affiliate/affiliate_list`,
-    })
+    const result = await axios.get(`/api/affiliate/list`)
     affiliates.value = (result.data as IAffiliate[]).map((affiliate) => ({
       id: affiliate.id,
       name: affiliate.name,

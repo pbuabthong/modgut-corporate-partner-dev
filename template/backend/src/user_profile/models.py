@@ -2,6 +2,12 @@ from django.db import models
 from user_account.models import customer
 import json
 
+CONTACT_CHANNEL_CHOICES = (
+    ('email', 'Email'),
+    ('sms', 'SMS'),
+    ('both', 'Both')
+)
+
 TITLE_NAME_CHOICES = (
     ('Mr.','นาย'),
     ('Mrs.','นาง'),
@@ -9,6 +15,13 @@ TITLE_NAME_CHOICES = (
     ('Master','เด็กชาย'),
     ('Miss','เด็กหญิง')
 )
+
+def get_default_last_update():
+    return {
+        "username": [None],
+        "email": [None],
+        "mobile": [None]
+    }
 
 def get_default_underlying_diseases():
     f = open('./assets/underlying-diseases.json', 'r')
@@ -63,3 +76,36 @@ class custom_user(models.Model):
     updated_at = models.DateTimeField(auto_now=True)
     class Meta:
         unique_together = ('first_name', 'middle_name', 'last_name')
+
+class account_setting(models.Model):
+    account_user = models.ForeignKey(customer, on_delete=models.CASCADE, null=True)
+    not_show_calendar_instruct = models.BooleanField(default=False)
+    default_contact_channel = models.CharField(max_length=5, choices=CONTACT_CHANNEL_CHOICES, null=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+    # Seen consent flag
+    seen_consent_modgut = models.BooleanField(default=False)
+    seen_consent_other = models.BooleanField(default=False)
+    # Accept consent flag
+    accept_consent_2_1 = models.BooleanField(default=None, null=True)
+    accept_consent_2_2_1 = models.BooleanField(default=None, null=True)
+    accept_consent_2_2_2 = models.BooleanField(default=None, null=True)
+    accept_consent_2_2_3 = models.BooleanField(default=None, null=True)
+    accept_consent_3 = models.BooleanField(default=None, null=True)
+    # History update (email, username, account_mobile)
+    is_market_noti_subscribed = models.BooleanField(default=True,null=True)
+    last_updates = models.JSONField(default=get_default_last_update, null=True)
+
+class address(models.Model):
+    custom_user_id = models.ForeignKey(custom_user,on_delete=models.CASCADE)
+    address = models.CharField(max_length=255)
+    sub_district = models.CharField(max_length=50,null=True)
+    district = models.CharField(max_length=50,null=True)
+    province = models.CharField(max_length=50,null=True)
+    country = models.CharField(max_length=50)
+    zip_code = models.CharField(max_length=15)
+    city = models.CharField(max_length=30,null=True)
+    county = models.CharField(max_length=30,null=True)
+    loc_state = models.CharField(max_length=30,null=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)

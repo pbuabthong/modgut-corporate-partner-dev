@@ -30,6 +30,18 @@ export const config = {
     required: true,
     span: 'tw-col-span-12',
   },
+  pref_lang: {
+    dataKey: 'pref_lang',
+    label: 'title.preferLanguage',
+    type: 'text',
+    span: 'tw-col-span-12',
+  },
+  notify_lang: {
+    dataKey: 'notify_lang',
+    label: 'title.notifyLanguage',
+    type: 'text',
+    span: 'tw-col-span-12',
+  },
   title: {
     dataKey: 'title',
     label: 'title.nameTitle',
@@ -71,8 +83,8 @@ export const config = {
     required: true,
     span: 'sm:tw-col-span-3 tw-col-span-6',
   },
-  age: {
-    dataKey: 'age',
+  age_at_reg: {
+    dataKey: 'age_at_reg',
     label: 'title.age',
     type: 'number',
     span: 'sm:tw-col-span-3 tw-col-span-6',
@@ -92,7 +104,7 @@ export const config = {
     type: 'dropdown',
     options: PROFILE_RELIGION_OPTIONS,
     isI18n: true,
-    required: true,
+    required: false,
     span: 'sm:tw-col-span-3 tw-col-span-12',
   },
   weight: {

@@ -1,16 +1,30 @@
 from django.http import JsonResponse, Http404
 from django.shortcuts import get_object_or_404
+from django.utils.decorators import method_decorator
+from django.views.decorators.csrf import csrf_protect
+
+from datetime import date
+from app_utils.changes import check_changes
+from user_account.utils import update_customer_data
 
 from qr_code.models import qr_table, MINOR_PACKAGES
+from mykits.models import lab_test
+from user_profile.models import custom_user
+from questionnaire.models import questionnaire_v2
 
 from rest_framework.views import APIView, status
+from rest_framework.permissions import IsAuthenticated
 
 import logging
 
 class KitPackage(APIView):
+    permission_classes = [IsAuthenticated]
 
-    # Get tube information
+    @method_decorator(csrf_protect)
     def get(self, request):
+        """
+        Getting test kit's package information from D4:qr_table
+        """
         try:
             # Get package information from D4:qr_table
             hash_code = request.GET.get('hash_code', None)
@@ -42,3 +56,84 @@ class KitPackage(APIView):
                 'error': 'Error occured while getting tube dietary package type',
                 'error_i18n': 'error.getTubePackageType'
             }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+
+class KitRegistration(APIView):
+    permission_classes = [IsAuthenticated]
+
+    @method_decorator(csrf_protect)
+    def post(self, request):
+        """
+        Register new test kit into D3:lab_test
+        """
+
+        data = request.data
+        # TODO: Get affiliate_id from user
+        affiliate_id = 0
+
+        # Getting related objects
+        custom_user_obj = get_object_or_404(custom_user, user_id=data['id'])
+        qrcode_obj = get_object_or_404(qr_table, hash_code=data['hash_code'])
+        batch_obj = qrcode_obj.batch_id
+
+        # Update custom_user object if changes are found
+        changed = check_changes(custom_user_obj.__dict__, data, deep=True, except_id=True)
+        if changed:
+            update_customer_data(id=data['id'], data=data, on_kit_registration=True)
+        
+        # Create new questionnaire object
+        running_id = questionnaire_v2.objects.latest('id').id + 1 if questionnaire_v2.objects.exists() else 1
+        questionnaire_obj = questionnaire_v2(pk=running_id)
+
+        # Create new lab_test object
+        lab_test_obj = lab_test(
+            # Data from qr_table, batch
+            tube_id=qrcode_obj.id,
+            hash_code=qrcode_obj.hash_code,
+            test_package=qrcode_obj.test_package,
+            last_sample_collect_allow_date=qrcode_obj.last_sample_collect_allow_date,
+            exp_date=batch_obj.exp_date,
+            # Data from custom_user
+            custom_user=custom_user_obj,
+            nationality=custom_user_obj.nationality,
+            title=custom_user_obj.title,
+            first_name=custom_user_obj.first_name,
+            last_name=custom_user_obj.last_name,
+            middle_name=custom_user_obj.middle_name,
+            dob=custom_user_obj.dob,
+            age=custom_user_obj.age_at_reg,
+            gender=custom_user_obj.gender,
+            religion=custom_user_obj.religion,
+            bmi=custom_user_obj.bmi,
+            weight=custom_user_obj.weight,
+            height=custom_user_obj.height,
+            inter_call_code=custom_user_obj.inter_call_code,
+            mobile=custom_user_obj.mobile,
+            pref_lang=custom_user.pref_lang,
+            # ? notify_lang=custom_user.notify_lang,
+            identification_card_number=custom_user_obj.identification_card_number,
+            abnormalities=custom_user_obj.abnormalities,
+            have_abnormality=custom_user_obj.have_abnormality,
+            have_underlying_disease=custom_user_obj.have_underlying_disease,
+            underlying_diseases=custom_user_obj.underlying_diseases,
+            # Data of coporate
+            affiliate_id=affiliate_id,
+            lab_number=data.lab_number,
+            doctor_partner_id=data.doc_partner_id,
+            # Etc.
+            consent=None,
+            questionnaire_v2=questionnaire_obj,
+            register_date=date.today(),
+        )
+        
+        # Update status in qr_table
+        qrcode_obj.status = 'REG'
+
+        # Save objects
+        questionnaire_obj.save(using='db_3')
+        lab_test_obj.save()
+        qrcode_obj.save()
+        
+        # TODO: Better return
+        return JsonResponse({
+            'message': 'success'
+        })

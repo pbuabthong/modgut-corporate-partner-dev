@@ -57,8 +57,14 @@ export const config = {
     required: false,
     span: 'sm:tw-col-span-6 tw-col-span-12',
   },
-  mobile: {
-    dataKey: 'mobile',
+  inter_call_code: {
+    dataKey: 'inter_call_code',
+    label: 'title.callCode',
+    required: false,
+    span: 'tw-col-span-3',
+  },
+  account_mobile: {
+    dataKey: 'account_mobile',
     label: 'title.mobile',
     required: false,
     span: 'sm:tw-col-span-6 tw-col-span-12',

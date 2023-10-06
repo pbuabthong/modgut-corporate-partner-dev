@@ -13,6 +13,12 @@
       </template>
       <FilterPanel @search="handleSearch" class="tw-mb-3" />
       <DataTable :data="accounts" :headers="headers" :filters="filters">
+        <template #col(role)="slotProps">
+          <RichCell>
+            <template #title>{{ slotProps.datatable.data.role.display_role }}</template>
+            <template #subtitle>{{ slotProps.datatable.data.role.system_role }}</template>
+          </RichCell>
+        </template>
         <template #col(affiliate)="slotProps">
           <RichCell>
             <template #title>{{ slotProps.datatable.data.affiliate }}</template>
@@ -38,47 +44,25 @@ import { ref } from 'vue'
 import RichCell from '@/components/RichCell.vue'
 import DataTable from '@/components/DataTable.vue'
 import FilterPanel from '@/components/FilterPanel.vue'
-import axios from 'axios'
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
 
 import { useRouter } from 'vue-router'
 const router = useRouter()
 
-import { IAccount, IAccountDT } from '@/types/data'
+import { IAccountDT } from '@/types/data'
 import headers from './configs/headers.json'
 import Container from '@/components/Container.vue'
 const accounts = ref<IAccountDT[]>([])
 
-import { getFullname } from '@/utils/profile'
-
-async function getAllStaffs(limit: number) {
-  try {
-    const result = await axios({
-      method: 'GET',
-      url: `/api/staff_account/staff_list`,
-      params: { limit: limit },
-    })
-    accounts.value = (result.data as IAccount[]).map((account) => ({
-      id: account.id as number,
-      fullname: getFullname(account),
-      email: account.email,
-      mobile: account.mobile,
-      affiliate: account.affiliate?.name,
-      location: account.affiliate?.location,
-      role: account.role,
-    }))
-  } catch (error) {
-    console.log(`Error getting existing staffs.`)
-  }
-}
-getAllStaffs(50)
+import { getAccountList, insertAccountDT } from '@/modules/account'
+getAccountList().then((result) => (accounts.value = insertAccountDT(result)))
 
 // Handle filters
 import { IFilters } from '@/types'
 const filters = ref({ searches: [], limit: 0 } as IFilters)
 const handleSearch = ({ searches, limit }: IFilters) => {
   filters.value = { searches, limit }
-  getAllStaffs(limit)
+  getAccountList(limit).then((result) => (accounts.value = insertAccountDT(result)))
 }
 </script>

@@ -31,6 +31,7 @@ SECRET_KEY = env('SECRET_KEY')
 DEBUG = env('DEBUG')
 
 ALLOWED_HOSTS = env.list('ALLOWED_HOSTS')
+CSRF_TRUSTED_ORIGINS = env.list('CSRF_TRUSTED_ORIGINS')
 
 CSRF_COOKIE_NAME = env('CSRF_COOKIE_NAME')
 SESSION_COOKIE_NAME = env('SESSION_COOKIE_NAME')
@@ -64,7 +65,8 @@ INSTALLED_APPS = [
     'user_profile',
     'consents',
     'mykits',
-    'qr_code'
+    'qr_code',
+    'questionnaire',
 ]
 
 MIDDLEWARE = [
@@ -210,3 +212,10 @@ CACHES = {
         "LOCATION": env('REDIS_URL'),
     },
 }
+
+PARTNER_ID = env.int('PARTNER_ID')
+
+X_FRAME_OPTIONS = 'SAMEORIGIN'
+
+LIST_PROTECTED_PDF_PWD = env.list('LIST_PROTECTED_PDF_PWD')
+LIST_KEY = env.list('LIST_KEY')

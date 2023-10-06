@@ -167,7 +167,12 @@ const emit = defineEmits(['update:data', 'update:validationError'])
 
 // Health data
 import health from '../configs/health.json'
-import { extractOtherHealthData, formatHealthData, simplifyHealthData } from '@/utils/profile'
+import {
+  extractOtherHealthData,
+  formatHealthData,
+  formatOtherHealthData,
+  simplifyHealthData,
+} from '@/utils/profile'
 const haveUnderlying = computed(() => !!otherList.underlyingDiseases.length)
 const haveAbnormalities = computed(() => !!otherList.abnormalities.length)
 const having = reactive({ underlyingDiseases: true, abnormalities: true })
@@ -177,7 +182,7 @@ const otherList = reactive<ICustomerHealth>({ underlyingDiseases: [], abnormalit
 
 // Props <> Data Watcher --------------------------
 
-const completelyFilled = ref(false)
+const completelyFilled = ref(true)
 
 watch(
   () => [
@@ -197,11 +202,14 @@ watch(
 watch([haveList, having, otherList, havingOther], () => {
   if (!completelyFilled.value) return
   props.data.have_underlying_disease = having.underlyingDiseases
-  props.data.underlying_diseases = formatHealthData(haveList.underlyingDiseases)
-  props.data.other_underlying_diseases = otherList.underlyingDiseases.join(',')
+  props.data.underlying_diseases = formatHealthData(
+    haveList.underlyingDiseases,
+    'underlyingDiseases'
+  )
+  props.data.other_underlying_diseases = formatOtherHealthData(otherList.underlyingDiseases)
   props.data.have_abnormality = having.abnormalities
-  props.data.abnormalities = formatHealthData(haveList.abnormalities)
-  props.data.other_abnormalities = otherList.abnormalities.join(',')
+  props.data.abnormalities = formatHealthData(haveList.abnormalities, 'abnormalities')
+  props.data.other_abnormalities = formatOtherHealthData(otherList.abnormalities)
   props.data.have_other_underlying_diseases = havingOther.underlyingDiseases
   props.data.have_other_abnomalities = havingOther.abnormalities
   emit('update:data', props.data)
@@ -230,10 +238,10 @@ async function assignData() {
   completelyFilled.value = false
   having.underlyingDiseases = props.data.have_underlying_disease
   having.abnormalities = props.data.have_abnormality
-  otherList.underlyingDiseases = extractOtherHealthData(props.data.other_underlying_diseases)
-  otherList.abnormalities = extractOtherHealthData(props.data.other_abnormalities)
   haveList.underlyingDiseases = simplifyHealthData(props.data.underlying_diseases)
   haveList.abnormalities = simplifyHealthData(props.data.abnormalities)
+  otherList.underlyingDiseases = extractOtherHealthData(props.data.other_underlying_diseases)
+  otherList.abnormalities = extractOtherHealthData(props.data.other_abnormalities)
   if (!props.editable) {
     havingOther.underlyingDiseases = props.data.other_underlying_diseases !== ''
     havingOther.abnormalities = props.data.other_abnormalities !== ''
@@ -242,7 +250,6 @@ async function assignData() {
   await nextTick()
   completelyFilled.value = true
 }
-
 assignData()
 
 // -----------------------------------------------------------

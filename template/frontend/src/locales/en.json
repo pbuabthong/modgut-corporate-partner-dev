@@ -1,9 +1,11 @@
 {
   "template": "{en}",
   "title": {
+    "login": "Login",
+    "user": "User",
+
     "partner": "Partner",
     "partnerName": "Partner Name",
-
     "affiliate": "Affiliate",
     "affiliates": "Affiliates",
     "affiliateName": "Affiliate Name",
@@ -43,6 +45,9 @@
     "email": "Email",
     "mobile": "Phone Number",
     "primaryContactChannel": "Primary Contact Channel",
+    "password": "Password",
+    "preferLanguage": "Language using in the report",
+    "notifyLanguage": "Language using in the notification and email",
 
     "kit": "Test Kit",
     "kits": "Test Kits",
@@ -83,7 +88,10 @@
     "consentMethod": "Consent Method",
     "consentAdvisor": "Consent Advisor",
     "consentWithdraw": "Withdraw Consent",
-    
+    "consentStatus": "Consent Status",
+    "consentGive": "Give Consent",
+    "sign": "Sign",
+
     "existingCustomerCheck": "Check Existing Data of Customer",
     "existingCustomerChecked": "Successfully Checked",
     "existingCustomerFound": "Found Existing Customer",
@@ -132,15 +140,43 @@
   "error": {
     "cannotSendMobile": "Cannot send SMS to this phone number. Please try again.",
     "cannotSendEmail": "Cannot send email to this email address. Please try again.",
+
+    "wrongCredential": "Invalid username or password.",
+
     "invalidCustomerProfile": "There is some invalid data in customer profile. Please check again.",
-    "invalidStaffProfile": "There is some invalid data in staff profile. Please check again."
+    "getCustomerList": "Cannot get list of customers.",
+    "missingCustomerId": "Missing customer ID.",
+    "createCustomer": "Cannot create new customer.",
+    "getCustomerInfo": "Cannot get information of customer.",
+
+    "invalidTubeId": "Invalid Tube ID format.",
+    "getTubePackageType": "Cannot get list of tube package type.",
+
+    "invalidStaffProfile": "There is some invalid data in staff profile. Please check again.",
+    "getStaffInfo": "Cannot get information of staff.",
+    "getStaffList": "Cannot get list of staff.",
+
+    "invalidAffiliate": "There is some invalid data in affiliate information. Please check again.",
+    "getAffiliate": "Cannot get information of affiliate.",
+    "getAffiliateList": "Cannot get list of affiliate.",
+    "createAffliate": "Cannot create new affiliate(s).",
+    "editAffliate": "Cannot edit affiliate.",
+
+    "getPartner": "Cannot get information of partner.",
+
+    "hnIsAlreadyUsed": "This HN is already used.",
+    "invalidHnFormat": "Invalid HN format.",
+
+    "error400": "Invalid input, please check again. (400) ({0})",
+    "error500": "An unspecified error occurred. Please contact administrator. (500) ({0})"
   },
   "validation": {
     "invalid": {
       "email": "Invalid email address.",
       "mobile": "Invalid phone number.",
       "thaiCitizenId": "Invalid Thai citizen ID number.",
-      "healthData": "Please choose at least one option."
+      "healthData": "Please choose at least one option.",
+      "age": "Age must be more than 18."
     },
     "empty": {
       "any": "Please fill in this field.",
@@ -167,9 +203,10 @@
     "givenConsent": "Give consent successfully.",
     "consentAcceptedByCustomer": "Customer has accepted consent.",
     "consentNoResponseByCustomer": "Customer has not responded to consent in time.",
-    "addStaffAccount": "Add new staff account success",
-    "accountAmount": "account(s).",
-    "editStaffAccount": "Edit staff account success."
+    "addStaffAccount": "Add new staff account success {amount} account(s).",
+    "editStaffAccount": "Edit staff account success.",
+    "editAffiliate": "Edit affiliate success.",
+    "addAffiliate": "Add new affiliate success {amount} affiliate(s)."
   },
   "action": {
     "addAccount": "Add new account",
@@ -200,9 +237,28 @@
       "had already signed the paper consent form.",
       "Please bring the consent document to the customer and press the button to confirm."
     ],
+    "confirmConsentByCustomer": [
+      "Name: ",
+      "would like to confirm that I press the button to confirm."
+    ],
     "findExistingIDCard": "Used for searching an existing customer from ID card number",
     "findExistingName": "Used for searching an existing customer from firstname and lastname",
-    "chooseExistingCustomer": "Already have an account that matches information. Please select the account you want to import data."
+    "chooseExistingCustomer": "Already have an account that matches information. Please select the account you want to import data.",
+    "alreadyHaveActiveConsent": "Consent has already been given.",
+    "confirmKitRegistration": [
+      "You are registering sample collection kit number",
+      "which test package is",
+      "to the customer with",
+      "Please confirm the correctness of the above information.",
+      "If you have confirmed this registration, you will not be able to go back and edit it."
+    ],
+    "confirmCustomerProfileOnKitRegister": [
+      "Confirm the correctness of the customer information?",
+      "This customer information will be part of the sample collection kit information and cannot be changed later."
+    ],
+    "successfulKitRegistration": "Successfully registered sample collection kit",
+    "enterLoginUser": "Enter Username / Email / Phone Number",
+    "enterPassword": "Enter Password"
   },
   "common": {
     "removeAll": "Remove All",
@@ -214,6 +270,7 @@
     "no": "No",
     "yes": "Yes",
     "thai": "Thai",
+    "english": "English",
     "other": "Other",
     "have": "Have",
     "notHave": "Do not have",
@@ -233,7 +290,8 @@
     "register": "Register",
     "ordering": "Order",
     "setting": "Setting",
-    "close": "Close"
+    "close": "Close",
+    "ps": "PS."
   },
   "navbar": {
     "localeTooltip": "Click to change language",
