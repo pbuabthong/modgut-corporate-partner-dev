@@ -3,6 +3,28 @@
     <Container :title="t('title.customers')" icon="fa-solid fa-users">
       <FilterPanel @search="handleSearch" class="tw-mb-3" />
       <DataTable :data="customers" :headers="headers" :filters="filters">
+        <template #col(status)="slotProps">
+          <div>
+            <div
+              :class="{
+                'tw-text-green-500': slotProps.datatable.data.status !== 'Not Consented',
+                'tw-text-red-500': slotProps.datatable.data.status === 'Not Consented',
+              }"
+            >
+              {{
+                slotProps.datatable.data.status === 'Not Consented'
+                  ? t('title.notConsented')
+                  : t('title.consented')
+              }}
+            </div>
+            <div
+              v-if="slotProps.datatable.data.status !== 'Not Consented'"
+              class="tw-text-slate-400 tw-text-xs"
+            >
+              {{ formatConsentType(slotProps.datatable.data.status) }}
+            </div>
+          </div>
+        </template>
         <template #action="slotProps">
           <div class="tw-flex tw-justify-end tw-gap-2">
             <button class="c-btn-slate-light c-btn-square tw-rounded-lg tw-shadow">
@@ -53,6 +75,21 @@ async function getCustomers() {
   }))
 }
 getCustomers()
+
+// ----------------------------------------------------------
+
+// Consent --------------------------------------------------
+
+const CONSENT_TYPE_DISPLAY = {
+  client_app: t('title.consentClientApp'),
+  partner_sms: t('title.consentPartnerSMS'),
+  partner_email: t('title.consentPartnerEmail'),
+  partner_paper: t('title.consentPartnerPaper'),
+}
+
+function formatConsentType(consentType: string) {
+  return CONSENT_TYPE_DISPLAY[consentType as keyof typeof CONSENT_TYPE_DISPLAY]
+}
 
 // ----------------------------------------------------------
 
