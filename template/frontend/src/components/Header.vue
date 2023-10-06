@@ -1,11 +1,11 @@
 <template>
-  <div class="tw-flex tw-items-center">
+  <div class="tw-flex tw-items-center tw-mb-2">
     <div
       v-if="icon"
       :key="icon"
-      class="tw-w-14 tw-h-14 tw-bg-slate-200 tw-flex tw-items-center tw-justify-center tw-rounded-full tw-mr-6"
+      class="sm:tw-w-14 sm:tw-h-14 tw-w-12 tw-h-12 tw-bg-slate-200 tw-flex tw-items-center tw-justify-center tw-rounded-full tw-mr-6"
     >
-      <i :class="icon" class="tw-text-3xl"></i>
+      <i :class="icon" class="sm:tw-text-3xl tw-text-2xl"></i>
     </div>
     <div>
       <slot name="title">
