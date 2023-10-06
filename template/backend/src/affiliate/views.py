@@ -105,7 +105,7 @@ class Affiliate(APIView):
             data = {
                 'id': request.data.get('id'),
                 'name': request.data.get('name'),
-                'location': request.data.get('location'),
+                'location': request.data.get('location') or None,
                 'type': request.data.get('type'),
                 'primary_email': request.data.get('primary_email'),
                 'is_active': request.data.get('is_active')

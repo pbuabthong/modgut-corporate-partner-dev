@@ -216,7 +216,7 @@ if (route.name === 'addAffiliate') getAffiliateList()
 
 // Data of the form
 const data = reactive<IAffiliate>({ ...AFFILIATE_FORM_INITIATE_STATE })
-const EXCEPT_FIELDS = ['id', 'location', 'primary_email', 'is_active']
+const EXCEPT_FIELDS = ['id', 'location', 'is_active']
 const isIncompleteForm = computed(() =>
   Object.entries(data).some(([key, val]) => {
     if (EXCEPT_FIELDS.includes(key)) return false

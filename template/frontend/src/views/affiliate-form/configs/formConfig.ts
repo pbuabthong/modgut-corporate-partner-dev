@@ -21,5 +21,6 @@ export const config = {
     dataKey: 'primary_email',
     label: 'title.email',
     helpText: 'instruction.affiliateEmailForContact',
+    required: true,
   },
 } as IAffiliateForm
