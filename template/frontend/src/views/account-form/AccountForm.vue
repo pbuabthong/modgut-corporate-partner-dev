@@ -23,6 +23,12 @@
             </div>
             <div>{{ slotProps.datatable.data.account_mobile }}</div>
           </template>
+          <template #col(role)="slotProps">
+            <RichCell>
+              <template #title>{{ slotProps.datatable.data.role.display_role }}</template>
+              <template #subtitle>{{ slotProps.datatable.data.role.system_role }}</template>
+            </RichCell>
+          </template>
           <template #action="slotProps">
             <button
               v-if="slotProps.datatable.frozenRow"
@@ -84,14 +90,14 @@
         </div>
       </template>
     </Container>
-    <Dialog v-model:visible="confirming" type="success">
+    <Dialog v-model:visible="successful" type="success">
       <div class="tw-text-center">
-        <div>{{ success_msg }}</div>
+        <div>{{ successMessage }}</div>
       </div>
       <template #action>
         <div class="tw-flex tw-items-center tw-justify-center tw-gap-2 tw-mt-6">
           <Button
-            @click="route.meta.isDirty = false && router.push({ name: 'accounts' })"
+            @click="handleSuccessfulLeave"
             :label="t('common.close')"
             icon="fa-solid fa-xmark"
             rounded
@@ -109,6 +115,7 @@ import { computed, reactive, ref, watch } from 'vue'
 import Container from '@/components/Container.vue'
 import InlineDisplay from '@/components/InlineDisplay.vue'
 import DataTable from '@/components/DataTable.vue'
+import Dialog from '@/components/Dialog.vue'
 
 import { IAffiliate, IAffiliateIdentifier, IAccount, IAccountDT } from '@/types/data'
 import { ACCOUNT_FORM_INITIATE_STATE } from '@/assets/default'
@@ -124,23 +131,36 @@ const pageTitle = computed(() => {
   if (route.name === 'addAccount') return t('action.addAccount')
   if (route.name === 'editAccount') return t('action.editAccount')
 })
-const success_msg = ref<string>('')
-const confirming = ref(false)
+const successMessage = ref<string>('')
+const successful = ref(false)
 
-// Form config
+// Form config ------------------------------------------------------------
 import { IAccountForm } from '@/types/form'
 import { config, setAffiliates } from './configs/formConfig'
 import axios from 'axios'
 
 const form = reactive<IAccountForm>(config)
+
+// Data of the form
+const data = reactive<IAccount>({ ...ACCOUNT_FORM_INITIATE_STATE })
+// TODO: Computed dataBeforeChange to format names to fullname
+const EXCEPT_FIELDS = ['id', 'middle_name', 'email', 'account_mobile', 'inter_call_code']
+const isIncompleteForm = computed(() =>
+  Object.entries(data).some(([key, val]) => {
+    if (EXCEPT_FIELDS.includes(key)) return false
+    return ACCOUNT_FORM_INITIATE_STATE[key as keyof IAccount] === val
+  })
+)
+
+// ------------------------------------------------------------------------
+
+// Affiliate --------------------------------------------------------------
+
 const affiliates = ref<IAffiliate[]>([])
 
 async function getAffiliateList() {
   try {
-    const result = await axios({
-      method: 'GET',
-      url: `/api/affiliate/affiliate_list`,
-    })
+    const result = await axios.get('/api/affiliate/list')
     affiliates.value = (result.data as IAffiliate[]).map((affiliate) => ({
       id: affiliate.id,
       name: affiliate.name,
@@ -157,15 +177,27 @@ async function getAffiliateList() {
 }
 getAffiliateList()
 
-import Dialog from '@/components/Dialog.vue'
+// ------------------------------------------------------------------------
 
-// Data of the table
+// Data of the table ------------------------------------------------------
+
 import headers from './configs/headers.json'
 
 const accounts = ref<IAccountDT[]>([])
 const newAccounts = ref<IAccount[]>([])
 const amount = computed(() => accounts.value.length)
 const additional = computed(() => newAccounts.value.length)
+
+// Remove new account from the table (unsave)
+function removeNewAccount(id: number) {
+  const index = newAccounts.value.findIndex((account) => account.id === id)
+  newAccounts.value.splice(index, 1)
+}
+
+// ------------------------------------------------------------------------
+
+// Partner ----------------------------------------------------------------
+
 const partner = ref<string>('')
 
 async function getPartner() {
@@ -180,50 +212,24 @@ async function getPartner() {
 }
 getPartner()
 
-// Get fullname of the account
-import { getFullname } from '@/utils/profile'
-// Remove new account from the table (unsave)
-function removeNewAccount(id: number) {
-  const index = newAccounts.value.findIndex((account) => account.id === id)
-  newAccounts.value.splice(index, 1)
-}
+// ------------------------------------------------------------------------
 
-// Data of the form
-const data = reactive<IAccount>({ ...ACCOUNT_FORM_INITIATE_STATE })
-// TODO: Computed dataBeforeChange to format names to fullname
-const EXCEPT_FIELDS = ['id', 'middle_name', 'email', 'account_mobile', 'inter_call_code']
-const isIncompleteForm = computed(() =>
-  Object.entries(data).some(([key, val]) => {
-    if (EXCEPT_FIELDS.includes(key)) return false
-    return ACCOUNT_FORM_INITIATE_STATE[key as keyof IAccount] === val
-  })
-)
+// Adding Page ------------------------------------------------------------
 
-// On adding page
+import { getAccountList, insertAccountDT } from '@/modules/account'
+
 if (route.name === 'addAccount') {
-  async function getAllStaffs(limit: number) {
-    try {
-      const params = { params: { limit: limit } }
-      const result = await axios.get('/api/staff_account/list', params)
-      accounts.value = (result.data as IAccount[]).map((account) => ({
-        id: account.id as number,
-        fullname: getFullname(account),
-        email: account.email,
-        inter_call_code: account.inter_call_code,
-        account_mobile: account.account_mobile,
-        affiliate: account.affiliate?.name,
-        location: account.affiliate?.location,
-        role: account.role.display_role,
-      }))
-    } catch (error) {
-      console.log(`Error getting existing staffs.`)
-    }
-  }
-
-  getAllStaffs(50)
+  getAccountList().then((result) => (accounts.value = insertAccountDT(result)))
   const affiliateId = parseInt(route.query.affiliate as string)
   data.affiliate = affiliates.value.find((affiliate) => affiliate.id === affiliateId)
 }
+
+// ------------------------------------------------------------------------
+
+// New staff --------------------------------------------------------------
+
+const newAccountsDT = computed(() => insertAccountDT(newAccounts.value))
+
 async function saveNewStaff() {
   try {
     let newAccountsList = newAccounts.value.map((account) => ({
@@ -232,25 +238,18 @@ async function saveNewStaff() {
       middle_name: account.middle_name,
       last_name: account.last_name,
       email: account.email,
+      inter_call_code: account.inter_call_code,
       account_mobile: account.account_mobile,
       affiliate: account.affiliate?.name,
       role: account.role,
     }))
     if (newAccountsList.length > 0) {
-      const result = await axios({
-        method: 'POST',
-        url: `/api/staff_account/info`,
-        params: {
-          newAccountsList: newAccountsList,
-        },
-      })
-      confirming.value = true
-      success_msg.value =
-        t('success.addStaffAccount') +
-        ' ' +
-        result.data.new_staff_length +
-        ' ' +
-        t('success.accountAmount')
+      const body = { new_staffs: newAccountsList }
+      const result = await axios.post('/api/staff_account/info', body, getCSRFConfig())
+      successful.value = true
+      successMessage.value = `${t('success.addStaffAccount')} ${result.data.new_staff_length} ${t(
+        'success.accountAmount'
+      )}`
     }
   } catch (error) {
     console.log(`Error getting existing staffs.`)
@@ -274,6 +273,7 @@ function addAccount() {
   // Generate temporary id
   data.id = -(newAccounts.value.length + 1)
   const dataInstance = JSON.parse(JSON.stringify(data)) as IAccount
+  console.log(dataInstance)
   newAccounts.value.push(dataInstance)
   resetFormData()
 }
@@ -282,6 +282,8 @@ function addAccount() {
 import UnsaveDialog from '@/components/built-in/UnsaveDialog.vue'
 import { isDirty, setDirty } from '@/utils/form'
 import { accountAuthStore } from '@/stores/auth'
+import RichCell from '@/components/RichCell.vue'
+import { getCSRFConfig } from '@/utils/auth'
 const isShownUnsave = ref(false)
 watch(data, () => !isDirty && setDirty(route))
 
@@ -291,16 +293,11 @@ function handleCancelChange() {
   router.push({ name: 'accounts' })
 }
 
-const newAccountsDT = computed(() => {
-  return newAccounts.value.map((account) => {
-    return {
-      id: account.id,
-      fullname: getFullname(account),
-      email: account.email,
-      affiliate: account.affiliate?.name,
-      account_mobile: account.account_mobile,
-      role: account.role,
-    } as IAccountDT
-  })
-})
+// Handle leave on successful
+function handleSuccessfulLeave() {
+  route.meta.isDirty = false
+  router.push({ name: 'accounts' })
+}
+
+// ------------------------------------------------------------------------
 </script>

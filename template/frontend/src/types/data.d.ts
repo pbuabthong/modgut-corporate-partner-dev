@@ -69,7 +69,12 @@ export interface IAccount {
   inter_call_code: string | undefined
   account_mobile: string | undefined
   affiliate: IAffiliate | null | undefined
-  role: string
+  role: IAccountRole
+}
+
+export interface IAccountRole {
+  system_role: string,
+  display_role: string | null
 }
 
 export interface IAccountDT {
@@ -80,7 +85,7 @@ export interface IAccountDT {
   account_mobile: string | undefined
   affiliate: string | null | undefined
   location: string | null | undefined
-  role: string
+  role: IAccountRole
 }
 
 export interface IAccountProfile {
