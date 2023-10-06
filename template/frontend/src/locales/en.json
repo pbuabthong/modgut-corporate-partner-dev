@@ -76,7 +76,7 @@
     "type": "Type",
     "role": "Role",
     "status": "Status",
-    
+
     "consent": "Consent",
     "consentCantReceive": "Cannot receive document",
     "consentChangeToEmail": "Change to email",
@@ -90,8 +90,8 @@
     "consentWithdraw": "Withdraw Consent",
     "consentStatus": "Consent Status",
     "consentGive": "Give Consent",
-    "sign":"Sign",
-    
+    "sign": "Sign",
+
     "existingCustomerCheck": "Check Existing Data of Customer",
     "existingCustomerChecked": "Successfully Checked",
     "existingCustomerFound": "Found Existing Customer",
@@ -140,9 +140,9 @@
   "error": {
     "cannotSendMobile": "Cannot send SMS to this phone number. Please try again.",
     "cannotSendEmail": "Cannot send email to this email address. Please try again.",
-    
+
     "wrongCredential": "Invalid username or password.",
-    
+
     "invalidCustomerProfile": "There is some invalid data in customer profile. Please check again.",
     "getCustomerList": "Cannot get list of customers.",
     "missingCustomerId": "Missing customer ID.",
@@ -151,11 +151,11 @@
 
     "invalidTubeId": "Invalid Tube ID format.",
     "getTubePackageType": "Cannot get list of tube package type.",
-    
+
     "invalidStaffProfile": "There is some invalid data in staff profile. Please check again.",
     "getStaffInfo": "Cannot get information of staff.",
     "getStaffList": "Cannot get list of staff.",
-    
+
     "invalidAffiliate": "There is some invalid data in affiliate information. Please check again.",
     "getAffiliate": "Cannot get information of affiliate.",
     "getAffiliateList": "Cannot get list of affiliate.",
@@ -166,10 +166,9 @@
 
     "hnIsAlreadyUsed": "This HN is already used.",
     "invalidHnFormat": "Invalid HN format.",
-    
+
     "error400": "Invalid input, please check again. (400) ({0})",
     "error500": "An unspecified error occurred. Please contact administrator. (500) ({0})"
-
   },
   "validation": {
     "invalid": {
@@ -204,12 +203,10 @@
     "givenConsent": "Give consent successfully.",
     "consentAcceptedByCustomer": "Customer has accepted consent.",
     "consentNoResponseByCustomer": "Customer has not responded to consent in time.",
-    "addStaffAccount": "Add new staff account success",
-    "accountAmount": "account(s).",
+    "addStaffAccount": "Add new staff account success {amount} account(s).",
     "editStaffAccount": "Edit staff account success.",
     "editAffiliate": "Edit affiliate success.",
-    "addAffiliate": "Add new affiliate success",
-    "affiliateAmount": "affiliate(s)."
+    "addAffiliate": "Add new affiliate success {amount} affiliate(s)."
   },
   "action": {
     "addAccount": "Add new account",

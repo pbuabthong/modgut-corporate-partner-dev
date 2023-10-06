@@ -204,12 +204,10 @@
     "givenConsent": "ให้คำยินยอมสำเร็จ",
     "consentAcceptedByCustomer": "ลูกค้าให้คำยินยอมเรียบร้อยแล้ว",
     "consentNoResponseByCustomer": "ลูกค้าไม่ได้ให้คำยินยอมในระยะเวลาที่กำหนด",
-    "addStaffAccount": "เพิ่มบัญชีเจ้าหน้าที่ใหม่สำเร็จ",
-    "accountAmount": "บัญชี",
+    "addStaffAccount": "เพิ่มบัญชีเจ้าหน้าที่ใหม่สำเร็จ {amount} บัญชี",
     "editStaffAccount": "แก้ไขบัญชีเจ้าหน้าที่สำเร็จ",
     "editAffiliate": "แก้ไขหน่วยงานย่อยสำเร็จ",
-    "addAffiliate": "เพิ่มหน่วยงานย่อยใหม่สำเร็จ",
-    "affiliateAmount": "หน่วยงาน"
+    "addAffiliate": "เพิ่มหน่วยงานย่อยใหม่สำเร็จ {amount} หน่วยงาน"
   },
   "action": {
     "addAccount": "เพิ่มบัญชีผู้ใช้ใหม่",

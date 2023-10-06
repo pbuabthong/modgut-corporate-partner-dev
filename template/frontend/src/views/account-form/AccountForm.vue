@@ -167,7 +167,7 @@ async function getAffiliateList() {
       location: affiliate.location,
       type: affiliate.type,
       email: affiliate.email,
-      status: affiliate.status,
+      is_active: affiliate.is_active,
     }))
     setAffiliates(affiliates.value as IAffiliateIdentifier[])
   } catch (error) {
@@ -247,9 +247,7 @@ async function saveNewStaff() {
       const body = { new_staffs: newAccountsList }
       const result = await axios.post('/api/staff_account/info', body, getCSRFConfig())
       successful.value = true
-      successMessage.value = `${t('success.addStaffAccount')} ${result.data.new_staff_length} ${t(
-        'success.accountAmount'
-      )}`
+      successMessage.value = t('success.addStaffAccount', { amount: result.data.new_staff_length })
     }
   } catch (error) {
     console.log(`Error getting existing staffs.`)

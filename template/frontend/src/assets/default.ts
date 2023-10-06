@@ -47,8 +47,8 @@ export const AFFILIATE_FORM_INITIATE_STATE: IAffiliate = {
   name: '',
   location: '',
   type: '',
-  email: '',
-  status: 'active',
+  primary_email: '',
+  is_active: true,
 }
 
 // CUSTOMER
@@ -131,6 +131,8 @@ export const INTER_CALL_CODE_OPTIONS: IDropdownOption[] = INTER_CALL_CODE_LIST.m
 
 // ACCOUNT
 
+export const ACCOUNT_ROLE_INITIATE_STATE = { system_role: '', display_role: '' }
+
 export const ACCOUNT_FORM_INITIATE_STATE: IAccount = {
   id: null,
   first_name: '',
@@ -140,7 +142,7 @@ export const ACCOUNT_FORM_INITIATE_STATE: IAccount = {
   inter_call_code: '',
   account_mobile: '',
   affiliate: null,
-  role: { system_role: '', display_role: '' },
+  role: ACCOUNT_ROLE_INITIATE_STATE,
 }
 
 export const ACCOUNT_PROFILE_INITIATE_STATE: IAccountProfile = {
@@ -153,7 +155,7 @@ export const ACCOUNT_PROFILE_INITIATE_STATE: IAccountProfile = {
   account_mobile: '',
   affiliate: null,
   location: null,
-  role: '',
+  role: ACCOUNT_ROLE_INITIATE_STATE,
 }
 
 export let ACCOUNT_ROLE_OPTIONS: IDropdownOption[] = []

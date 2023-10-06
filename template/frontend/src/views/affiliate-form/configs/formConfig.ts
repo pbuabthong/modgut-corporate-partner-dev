@@ -17,8 +17,8 @@ export const config = {
     options: AFFILIATE_OPTIONS,
     required: true,
   },
-  email: {
-    dataKey: 'email',
+  primary_email: {
+    dataKey: 'primary_email',
     label: 'title.email',
     helpText: 'instruction.affiliateEmailForContact',
   },

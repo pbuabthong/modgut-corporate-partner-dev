@@ -15,8 +15,8 @@ export interface IAffiliate {
   name: string
   location: string
   type: string
-  email: string
-  status?: string
+  primary_email: string
+  is_active: boolean
 }
 
 export interface IAffiliateIdentifier {

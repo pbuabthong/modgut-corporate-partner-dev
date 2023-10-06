@@ -11,7 +11,7 @@ class affiliate(models.Model):
     
     partner = models.ForeignKey(partner, on_delete=models.CASCADE)
     name = models.CharField(max_length=256)
-    location = models.CharField(max_length=256)
+    location = models.CharField(max_length=256, null=True)
     primary_email = models.CharField(max_length=256)
     type = models.CharField(max_length=30, choices=TYPE_OF_AFFILIATES)
     max_site_admin = models.IntegerField()

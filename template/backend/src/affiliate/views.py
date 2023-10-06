@@ -45,16 +45,10 @@ class Affiliate(APIView):
         Get affiliate info
         """
         try:
-            aff_id = request.query_params.get('aff_id')
-            affiliate_obj = affiliate.objects.get(id=aff_id)
-            return JsonResponse({
-                'id': aff_id,
-                'name': affiliate_obj.name,
-                'location': affiliate_obj.location,
-                'type': affiliate_obj.type,
-                'email': affiliate_obj.primary_email,
-                'status': affiliate_obj.is_active
-            }, status=status.HTTP_200_OK)
+            affiliate_id = request.query_params.get('affiliate_id')
+            affiliate_obj = affiliate.objects.get(id=affiliate_id)
+            affiliate_info = AffiliateSerializer(affiliate_obj).data
+            return JsonResponse(affiliate_info, status=status.HTTP_200_OK)
         except Exception as e:
             logging.error(e)
             return JsonResponse({
@@ -67,43 +61,33 @@ class Affiliate(APIView):
         """
         Create new affiliate(s)
         """
-        # TODO: Fix this function (using body instead of query parameters)
         try:
-            query_parameters = request.GET
-            # Iterate through the query parameters and collect values
-            new_aff_list = []
-            for key, value in query_parameters.items():
-                if key.startswith('newAffiliatesList[') and key.endswith('][id]'):
-                    # Extract the 'id' value from the query parameter
-                    id = value
-                    name_key = key.replace('][id]', '][name]')
-                    location_key = key.replace('][id]', '][location]')
-                    type_key = key.replace('][id]', '][type]')
-                    email_key = key.replace('][id]', '][email]')
-                    status_key = key.replace('][id]', '][status]')
+            new_affiliates = request.data.get('affiliates')
 
-                    name_value = query_parameters.get(name_key)
-                    location_value = query_parameters.get(location_key)
-                    type_value = query_parameters.get(type_key)
-                    email_value = query_parameters.get(email_key)
-                    status_value = query_parameters.get(status_key)
+            # TODO: Getting affiliate config (max_site_admin, max_doctor, max_nurse)
+            max_site_admin = 5
+            max_doctor = 5
+            max_nurse = 10
 
-                    new_aff_list.append({
-                        'name': name_value,
-                        'location': location_value,
-                        'type': type_value,
-                        'email': email_value,
-                        'status': status_value,
-                    })
-            for aff in new_aff_list:
-                affiliate.objects.create(name=aff['name'], location=aff['location'], type=aff['type'],
-                                        #TODO:  Replace 0 with default value that user define at system 1 (portal)
-                                    primary_email=aff['email'], max_site_admin=0, max_doctor=0, max_nurse=0,
-                                    is_active=aff['status']== 'active',
-                                    partner=partner.objects.get(id=settings.PARTNER_ID))
+            partner_obj = partner.objects.get(id=settings.PARTNER_ID)
+
+            for afl in new_affiliates:
+                affiliate.objects.create(
+                    name=afl['name'],
+                    location=afl['location'],
+                    type=afl['type'],
+                    primary_email=afl['primary_email'],
+                    max_site_admin=max_site_admin,
+                    max_doctor=max_doctor,
+                    max_nurse=max_nurse,
+                    is_active=afl['is_active'],
+                    partner=partner_obj
+                )
+
             return JsonResponse({
-                'new_aff_length':len(new_aff_list)
+                'new_aff_length': len(new_affiliates)
             })
+        
         except Exception as e:
             logging.error(e)
             return JsonResponse({
@@ -116,36 +100,43 @@ class Affiliate(APIView):
         """
         Update affiliate info
         """
-        # TODO: Fix this function (using body instead of query parameters)
-        # Get data
         try:
-            aff_id = request.query_params.get('aff_id')
-            affiliate_obj = affiliate.objects.get(id=aff_id)
-            name = request.query_params.get('name')
-            location = request.query_params.get('location')
-            aff_type = request.query_params.get('type')
-            email = request.query_params.get('email')
-            aff_status = request.query_params.get('status')
-            update_col = {
-                'aff_id': aff_id,
-                'name': name,
-                'location': location,
-                'type': aff_type,
-                'email': email,
-                'status': aff_status,
+            # Validate incoming data
+            data = {
+                'id': request.data.get('id'),
+                'name': request.data.get('name'),
+                'location': request.data.get('location'),
+                'type': request.data.get('type'),
+                'primary_email': request.data.get('primary_email'),
+                'is_active': request.data.get('is_active')
             }
-            validate_affiliate(update_col)
-            affiliate_obj.name = name
-            affiliate_obj.location = location
-            affiliate_obj.type = aff_type
-            affiliate_obj.primary_email = email
-            affiliate_obj.is_active = aff_status == 'active'
+            validate_affiliate(data)
+
+            # Update affiliate info
+            affiliate_obj = affiliate.objects.get(id=data['id'])
+            affiliate_obj.name = data['name']
+            affiliate_obj.location = data['location']
+            affiliate_obj.type = data['type']
+            affiliate_obj.primary_email = data['primary_email']
+            affiliate_obj.is_active = data['is_active']
             affiliate_obj.save()
+
             return JsonResponse({'message': 'แก้ไขข้อมูลเรียบร้อยแล้ว'}, status=status.HTTP_200_OK)
+        
         except ValueError as e:
             logging.error(f'Invalid account info to update: {str(e)}')
             return JsonResponse({'message': str(e)}, status=status.HTTP_400_BAD_REQUEST)
+        
+        except affiliate.DoesNotExist:
+            logging.error('Affiliate not found')
+            return JsonResponse({
+                'error': 'Affiliate not found',
+                'error_i18n': 'error.affliateNotFound'
+            }, status=status.HTTP_404_NOT_FOUND)
+        
         except Exception as e:
             logging.error(f'Cannot update account info: {str(e)}')
-            return JsonResponse({'error': 'Error occured while editing affliate.',
-                'error_i18n': 'error.editAffliate'}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+            return JsonResponse({
+                'error': 'Error occured while editing affliate.',
+                'error_i18n': 'error.editAffliate'
+            }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
