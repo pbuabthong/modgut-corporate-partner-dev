@@ -2,27 +2,27 @@ export const config = {
   hash_code: {
     dataKey: '',
     label: 'id.kit',
-    span: 'tw-col-span-4',
+    span: 'sm:tw-col-span-4 tw-col-span-12',
   },
   package: {
     dataKey: '',
     label: 'title.kitPackage',
-    span: 'tw-col-span-4',
+    span: 'sm:tw-col-span-4 tw-col-span-12',
   },
   primary_doctor: {
     dataKey: '',
-    label: 'date.received',
-    span: 'tw-col-span-4',
+    label: 'Doctor',
+    span: 'sm:tw-col-span-4 tw-col-span-12',
   },
   affiliate: {
     dataKey: '',
     label: 'title.affiliate',
-    span: 'tw-col-span-6',
+    span: 'sm:tw-col-span-6 tw-col-span-12',
   },
   partner: {
     dataKey: '',
     label: 'title.partner',
-    span: 'tw-col-span-6',
+    span: 'sm:tw-col-span-6 tw-col-span-12',
   },
   received_date: {
     dataKey: '',
