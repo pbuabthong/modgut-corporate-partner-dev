@@ -6,4 +6,4 @@ class AccountConfig(AppConfig):
     name = 'account'
 
     def ready(self):
-        import account.signals  # Replace 'your_app_name' with your actual app name
+        import account.signals
