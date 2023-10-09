@@ -111,6 +111,7 @@ export interface IAccountAuthStore {
   display_role: string | null
   partner_id: number | null
   affiliate_id: number | null
+  permissions:  Array;
 }
 
 export interface ICustomer {

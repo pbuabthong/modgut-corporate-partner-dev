@@ -137,15 +137,17 @@
                     :class="{ 'mm-active': menu.routeName === route.name }"
                     class="tw-py-1"
                   >
-                    <a
-                      @click="$router.push({ name: menu.routeName })"
-                      class="tw-flex tw-items-center tw-pl-0"
-                    >
-                      <div class="tw-w-8 tw-flex tw-items-center tw-justify-center tw-pl-6">
-                        <i :class="menu.icon" class="metismenu-icon tw-text-lg"></i>
-                      </div>
-                      <span class="tw-pl-6">{{ t(menu.title) }}</span>
-                    </a>
+                    <div v-if="checkPermissions(menu.permissions)">
+                      <a
+                        @click="$router.push({ name: menu.routeName })"
+                        class="tw-flex tw-items-center tw-pl-0"
+                      >
+                        <div class="tw-w-8 tw-flex tw-items-center tw-justify-center tw-pl-6">
+                          <i :class="menu.icon" class="metismenu-icon tw-text-lg"></i>
+                        </div>
+                        <span class="tw-pl-6">{{ t(menu.title) }}</span>
+                      </a>
+                    </div>
                   </li>
                 </template>
               </div>
@@ -207,7 +209,11 @@ watch(route, () => {
   isActive = dropdownElement.classList.contains('show')
   if (isActive) dropdownElement.classList.remove('show')
 })
-
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
+
+function checkPermissions(permissionList: string[]) {
+  if (permissionList.length) return accountAuthStore.permissions.some((element) => permissionList.includes(element))
+  return true
+}
 </script>

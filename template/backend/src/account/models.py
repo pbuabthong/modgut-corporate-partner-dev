@@ -36,4 +36,3 @@ class login_tx(models.Model):
     ip = models.CharField(max_length=40)
     created_at = models.DateTimeField(auto_now_add=True, null=True)
     updated_at = models.DateTimeField(auto_now=True, null=True)
-

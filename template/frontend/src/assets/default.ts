@@ -184,6 +184,7 @@ export const ACCOUNT_AUTH_STORE_INITIATE_STATE: IAccountAuthStore = {
   display_role: '',
   partner_id: null,
   affiliate_id: null,
+  permissions: [''],
 }
 
 // CONSENT

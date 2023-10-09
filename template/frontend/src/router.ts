@@ -66,7 +66,14 @@ const router = createRouter({
           path: '/account/info/:id',
           name: 'account',
           component: () => import('./views/profile/Profile.vue'),
-          meta: { title: 'View Account' },
+          meta: { title: 'View Account', permissions: 'authentication.view_staff_account' },
+          beforeEnter: (to, from, next) => {
+            // Check if the user has the required permission
+            const havePermission = accountAuthStore.permissions.some((element) =>
+              to.meta.permissions.includes(element)
+            )
+            havePermission ? next() : next('/home')
+          },
         },
         {
           path: '/account/edit/:id',
@@ -189,7 +196,7 @@ const router = createRouter({
           path: 'give/:uidb64/:token/:contact/:consent_type/:staff_id',
           name: 'customerGiveConsent',
           component: () => import('./views/consent-give/ConsentGive.vue'),
-          meta: { title: 'Customer Give Consent', cannotExit: true }
+          meta: { title: 'Customer Give Consent', cannotExit: true },
         },
         {
           path: 'view/:customer_id',
@@ -236,7 +243,8 @@ router.beforeEach(async (to, from, next) => {
 
   // For Page that not need to authenticate
   const noNeed2AuthenNameList = ['viewCustomerConsent', 'customerGiveConsent']
-  if(noNeed2AuthenNameList.includes(to.name)) return next()
+  if (noNeed2AuthenNameList.includes(to.name)) return next()
+
   // Check authentication
   const accountInfo = await getAccountInfo()
   if (accountInfo) Object.assign(accountAuthStore, accountInfo)
