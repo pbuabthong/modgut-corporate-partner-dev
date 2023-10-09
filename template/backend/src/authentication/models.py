@@ -8,9 +8,7 @@ class CustomPermission(Permission):
         default_permissions = ()
         # TODO: update permissions to more formal
         permissions = (
-            ("super_super_admin_perm", "Can do everything with super super admin permissions"),
-            ("super_admin_perm", "Can do everything with super admin permissions"),
-            ("admin_perm", "Can do everything with admin permissions"),
-            ("doctor_perm", "Can do everything with doctor permissions"),
-            ("nurse_perm", "Can do everything with nurse permissions"),
+            ("view_staff_account", "View staff account (Super Admin, Site Admin (only in their own affiliate))"),
+            ("create_staff_account", "Create staff account (Super Admin, Site Admin (only in their own affiliate))"),
+            ("edit_staff_account", "Edit staff account (Super Admin, Site Admin (only in their own affiliate))"),
         )

@@ -31,4 +31,5 @@ export interface IMainNavigation {
   routeName: string
   icon: string
   submenus?: IMainNavigation[]
+  permissions: string[]
 }

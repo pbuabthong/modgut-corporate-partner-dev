@@ -39,11 +39,12 @@ INTERNAL_API_ALLOWED_IP = env.list('INTERNAL_API_ALLOWED_IP')
 
 # TODO: update permissions to more formal
 DEFAULT_GROUPS_AND_PERMISSIONS = {
-    'Super Super Admin': ['super_super_admin_perm', 'super_admin_perm', 'admin_perm', 'doctor_perm', 'nurse_perm'],
-    'Super Admin': ['super_admin_perm', 'admin_perm'],
-    'Admin': ['admin_perm'],
-    'Doctor': ['doctor_perm'],
-    'Nurse': ['nurse_perm'],
+    'Super Super Admin': ['view_staff_account', 'create_staff_account', 'edit_staff_account'],
+    'Super Admin': ['view_staff_account', 'create_staff_account', 'edit_staff_account'],
+    'Site Admin': ['view_staff_account', 'create_staff_account', 'edit_staff_account'],
+    'Admin': [],
+    'Doctor': [],
+    'Nurse': [],
 }
 # Application definition
 
