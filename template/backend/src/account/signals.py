@@ -28,14 +28,10 @@ def User_post_save(sender, instance, created, **kwargs):
     if created:
         # This code will execute when a new row is added
         instance.groups.add(instance.role)
-        instance.user_permissions.add(*group.permissions.all())
 
     elif not created and instance.is_role_changed:
         # This code will execute when an existing user's 'role' attribute is updated
         # Group Issue: if group change
         old_group = Group.objects.get(pk=instance.old_role_id)
         instance.groups.remove(old_group)
-        instance.user_permissions.remove(*old_group.permissions.all())
-
         instance.groups.add(group)
-        instance.user_permissions.add(*group.permissions.all())
