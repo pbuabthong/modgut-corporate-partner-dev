@@ -1,7 +1,16 @@
 <template>
   <div class="tw-bg-white tw-shadow tw-w-full tw-p-6 tw-mb-6">
-    <div v-if="!notitle" class="tw-flex tw-justify-between tw-items-center tw-mb-6">
-      <Header :title="title" :icon="icon">
+    <div v-if="!notitle" 
+    :class="{
+      'sm:tw-flex-row tw-flex-col' : isLightTemplate,
+      'tw-justify-between tw-items-center' : !isLightTemplate,
+    }"
+    class="tw-flex sm:tw-justify-between sm:tw-items-center sm:tw-mb-6 tw-mb-5"
+    >
+      <Header :title="title" :icon="icon" 
+      :class="{
+        'tw-flex tw-items-center tw-justify-center' : isLightTemplate
+        }">
         <template #title>
           <slot name="title"></slot>
         </template>
@@ -9,7 +18,8 @@
           <slot name="subtitle"></slot>
         </template>
       </Header>
-      <div>
+      <div 
+      :class="{'tw-flex tw-flex-row-reverse sm:tw-mt-0 tw-mt-2': isLightTemplate}">
         <slot name="headerRight"></slot>
       </div>
     </div>
@@ -40,5 +50,6 @@ defineProps({
   type: { type: String as PropType<'2Columns'>, default: '' },
   bordered: { type: Boolean, default: false },
   notitle: { type: Boolean, default: false },
+  isLightTemplate: { type:Boolean, default:false}
 })
 </script>
