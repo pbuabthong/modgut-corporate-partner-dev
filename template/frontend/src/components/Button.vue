@@ -3,10 +3,11 @@
     :key="icon"
     type="button"
     :class="{
-      'tw-rounded-lg': !rounded,
-      'tw-rounded-full': rounded,
+      'tw-rounded-lg tw-p-0.5': !rounded,
+      'tw-rounded-full sm:tw-w-auto tw-w-12 sm:tw-h-auto tw-h-12 sm:tw-p-0.5': rounded,
+      'tw-pr-1': buttonType === 'rightSlash' && rounded,
+      'tw-pl-1': buttonType === 'leftSlash' && rounded,
     }"
-    class="tw-p-0.5"
   >
     <div class="tw-overflow-hidden tw-flex tw-justify-between">
       <div
@@ -16,14 +17,14 @@
             'tw-bg-white tw-text-slate-700': ['rightSlash', 'leftSlash'].includes(buttonType),
             'tw-pl-4 tw-pr-2': buttonType === 'rightSlash',
             'tw-pl-2 tw-pr-4': buttonType === 'leftSlash',
-            'tw-rounded-l-full': buttonType === 'rightSlash' && rounded,
-            'tw-rounded-r-full': buttonType === 'leftSlash' && rounded,
+            'tw-rounded-l-full tw-hidden': buttonType === 'rightSlash' && rounded,
+            'tw-rounded-r-full tw-hidden': buttonType === 'leftSlash' && rounded,
           },
           ['rightSlash', 'leftSlash'].includes(buttonType) ? heightClass[0] : undefined,
         ]"
-        class="tw-relative tw-flex-1 tw-flex tw-items-center tw-my-auto tw-justify-center tw-font-medium"
+        class="tw-relative tw-flex-1 sm:tw-flex tw-items-center tw-my-auto tw-justify-center tw-font-medium"
       >
-        <span :class="{'tw-mx-3': buttonType === 'default'}" class="tw-z-10">{{ label }}</span>
+        <span :class="{'tw-mx-3 tw-hiddden': buttonType === 'default'}" class="tw-z-10">{{ label }}</span>
         <div
           v-if="['rightSlash', 'leftSlash'].includes(buttonType)"
           :class="[
