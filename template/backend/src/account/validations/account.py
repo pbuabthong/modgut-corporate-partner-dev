@@ -2,7 +2,7 @@ import re
 from django.contrib.auth import get_user_model
 from affiliate.models import affiliate
 User = get_user_model()
-VALID_ROLE = ['Super Super Admin', 'Super Admin', 'Admin', 'Doctor', 'Nurse']
+VALID_ROLE = ['Super Super Admin', 'Super Admin', 'Site Admin', 'Admin', 'Doctor', 'Nurse']
 def validate_name(name, name_type):
     type_of_name = {'first_name': 'ชื่อจริง', 'middle_name': 'ชื่อกลาง', 'last_name': 'นามสกุล'}[name_type]
 
@@ -22,7 +22,7 @@ def validate_contact(email, account_mobile):
         raise ValueError('กรุณากรอกเบอร์มือถือให้ถูกต้อง')
 
 def validate_role(role):
-    if role not in VALID_ROLE:
+    if role['system_role'] not in VALID_ROLE:
         raise ValueError('ไม่มีบทบาท {} ในระบบ'.format(role))
 
 def validate_affiliate(aff):

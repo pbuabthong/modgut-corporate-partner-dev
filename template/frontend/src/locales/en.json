@@ -49,6 +49,13 @@
     "preferLanguage": "Language using in the report",
     "notifyLanguage": "Language using in the notification and email",
 
+    "consented": "Consented",
+    "notConsented": "Not Consented",
+    "consentClientApp": "Client Application",
+    "consentPartnerSMS": "SMS on Partner System",
+    "consentPartnerEmail": "E-mail on Partner System",
+    "consentPartnerPaper": "Paper-based on Partner System",
+
     "kit": "Test Kit",
     "kits": "Test Kits",
     "kitsRegistered": "Registered Test Kits",

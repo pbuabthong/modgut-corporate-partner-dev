@@ -5,32 +5,38 @@
       {
         "title": "title.customers",
         "routeName": "customers",
-        "icon": "fa-solid fa-users"
+        "icon": "fa-solid fa-users",
+        "permissions": []
       },
       {
         "title": "title.affiliates",
         "routeName": "affiliates",
-        "icon": "fa-solid fa-building"
+        "icon": "fa-solid fa-building",
+        "permissions": []
       },
       {
         "title": "title.accounts",
         "routeName": "accounts",
-        "icon": "fa-solid fa-user-doctor"
+        "icon": "fa-solid fa-user-doctor",
+        "permissions": ["authentication.create_staff_account", "authentication.edit_staff_account"]
       },
       {
         "title": "title.kits",
         "routeName": "kits",
-        "icon": "fa-solid fa-vial"
+        "icon": "fa-solid fa-vial",
+        "permissions": []
       },
       {
         "title": "common.setting",
         "routeName": "setting",
-        "icon": "fa-solid fa-globe"
+        "icon": "fa-solid fa-globe",
+        "permissions": []
       },
       {
         "title": "title.kitRegister",
         "routeName": "register",
-        "icon": "fa-solid fa-qrcode"
+        "icon": "fa-solid fa-qrcode",
+        "permissions": []
       }
     ]
   }

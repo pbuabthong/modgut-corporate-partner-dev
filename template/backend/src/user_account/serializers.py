@@ -50,7 +50,7 @@ class UserAccountSerializer(serializers.ModelSerializer):
         Get consent status of user (consented/unconsented)
         """
         active_consent_objs = consent.objects.filter(user=obj.id, status='active')
-        return 'consented' if len(active_consent_objs) else 'unconsented'
+        return active_consent_objs[0].type if len(active_consent_objs) else 'Not Consented'
     
     # TODO: Get channel of consent (Email/Mobile/Paper-based)
 
