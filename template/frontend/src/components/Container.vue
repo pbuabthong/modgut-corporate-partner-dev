@@ -19,7 +19,7 @@
         </template>
       </Header>
       <div 
-      :class="{'tw-flex tw-flex-row-reverse sm:tw-mt-0 tw-mt-2': isLightTemplate}">
+      :class="{'tw-flex tw-flex-row-reverse sm:tw-mb-0 tw-mb-5 sm:tw-order-last tw-order-first': isLightTemplate}">
         <slot name="headerRight"></slot>
       </div>
     </div>
