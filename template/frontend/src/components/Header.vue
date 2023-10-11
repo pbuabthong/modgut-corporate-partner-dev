@@ -3,13 +3,13 @@
     <div
       v-if="icon"
       :key="icon"
-      class="sm:tw-w-14 sm:tw-h-14 tw-w-12 tw-h-12 tw-bg-slate-200 tw-flex tw-items-center tw-justify-center tw-rounded-full tw-mr-6"
+      class="sm:tw-w-14 tw-w-6 tw-h-14 sm:tw-bg-slate-200 tw-flex tw-items-center tw-justify-center tw-rounded-full sm:tw-mr-6 tw-mr-4 sm:tw-ml-0 tw-ml-1"
     >
-      <i :class="icon" class="sm:tw-text-3xl tw-text-2xl"></i>
+      <i :class="icon" class="tw-text-3xl"></i>
     </div>
     <div>
       <slot name="title">
-        <div class="tw-text-2xl tw-font-medium tw-capitalize">{{ title }}</div>
+        <div class="sm:tw-text-2xl tw-text-xl tw-font-medium tw-capitalize tw-mt-1">{{ title }}</div>
       </slot>
       <div class="tw-text-xs tw-text-slate-700">
         <slot name="subtitle"></slot>

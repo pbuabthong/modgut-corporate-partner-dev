@@ -2,7 +2,7 @@
   "id": {
     "titleKey": "id.partner",
     "sortable": true,
-    "scale": 0.5
+    "scale": 1
   },
   "name": {
     "titleKey": "title.affiliateName",
