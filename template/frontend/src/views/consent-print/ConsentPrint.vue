@@ -31,7 +31,7 @@
       <Message v-if="success" severity="success" :closable="false">
         {{ t('success.givenConsent') }}
       </Message>
-      <div class="tw-grid tw-grid-cols-2 tw-gap-6">
+      <div class="tw-grid sm:tw-grid-cols-2 tw-grid-cols-1 tw-gap-6">
         <InputBox
           id="consent-number-given"
           :modelValue="info.amount"

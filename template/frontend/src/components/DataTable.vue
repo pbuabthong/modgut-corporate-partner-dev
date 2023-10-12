@@ -9,7 +9,7 @@
       :rows="10"
       :paginator="paginator"
       scrollable
-      :class="{ 'p-datatable-sm tw-text-sm': size === 'sm' }"
+      :class="{ 'sm:p-datatable-sm sm:tw-text-sm p-datatable-lg tw-text-lg': size === 'sm' }"
     >
       <template #empty>
         <div class="tw-text-center tw-p-3 tw-text-slate-500">

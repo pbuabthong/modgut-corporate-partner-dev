@@ -1,6 +1,6 @@
 <template>
   <div>
-    <Dialog v-model:visible="visible" modal :draggable="false" :closable="false" class="tw-w-1/4">
+    <Dialog v-model:visible="visible" modal :draggable="false" :closable="false" class="lg:tw-w-1/4 sm:tw-w-3/5 tw-w-4/5">
       <div
         :class="{
           'tw-bg-emerald-500': type === 'success',

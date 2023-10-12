@@ -1,9 +1,9 @@
 <template>
   <div>
     <Container notitle>
-      <div class="tw-flex tw-justify-between">
-        <div class="tw-flex-grow tw-grid tw-grid-cols-2 tw-border-r tw-pr-6 tw-mr-6 tw-text-base">
-          <InlineDisplay :title="t('title.hn')" emptyMessage>
+      <div class="tw-flex sm:tw-justify-between sm:tw-flex-row tw-flex-col tw-items-center tw-justify-center">
+        <div class="tw-flex-grow tw-grid tw-grid-cols-1 sm:tw-border-r tw-pr-6 tw-mr-6 tw-text-base sm:tw-pb-0 tw-pb-5">
+          <InlineDisplay :title="t('title.hn')" emptyMessage class="sm:tw-pb-3 tw-pb-3">
             {{ identifier?.hn }}
           </InlineDisplay>
           <InlineDisplay :title="t('title.fullname')" emptyMessage>
