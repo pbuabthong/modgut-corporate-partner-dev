@@ -4,9 +4,10 @@
     type="button"
     :class="{
       'tw-rounded-lg tw-p-0.5': !rounded,
-      'tw-rounded-full sm:tw-w-auto tw-w-12 sm:tw-h-auto tw-h-12 sm:tw-p-0.5': rounded,
+      'tw-rounded-full sm:tw-w-auto tw-w-12 sm:tw-h-auto tw-h-12 sm:tw-p-0.5': rounded && !showTextOnSM,
       'tw-pr-1': buttonType === 'rightSlash' && rounded,
       'tw-pl-1': buttonType === 'leftSlash' && rounded,
+      'tw-rounded-full tw-p-0.5': showTextOnSM
     }"
   >
     <div class="tw-overflow-hidden tw-flex tw-justify-between">
@@ -17,8 +18,10 @@
             'tw-bg-white tw-text-slate-700': ['rightSlash', 'leftSlash'].includes(buttonType),
             'tw-pl-4 tw-pr-2': buttonType === 'rightSlash',
             'tw-pl-2 tw-pr-4': buttonType === 'leftSlash',
-            'tw-rounded-l-full tw-hidden': buttonType === 'rightSlash' && rounded,
-            'tw-rounded-r-full tw-hidden': buttonType === 'leftSlash' && rounded,
+            'tw-rounded-l-full tw-hidden': buttonType === 'rightSlash' && rounded && !showTextOnSM,
+            'tw-rounded-r-full tw-hidden': buttonType === 'leftSlash' && rounded && !showTextOnSM,
+            'tw-rounded-l-full tw-pt-1.5': buttonType === 'rightSlash' && rounded && showTextOnSM,
+            'tw-rounded-r-full tw-pt-1.5': buttonType === 'leftSlash' && rounded && showTextOnSM,
           },
           ['rightSlash', 'leftSlash'].includes(buttonType) ? heightClass[0] : undefined,
         ]"
@@ -34,7 +37,7 @@
             },
             heightClass[1],
           ]"
-          class="tw-absolute tw-bg-white tw-rotate-12 tw-w-4"
+          class="tw-absolute tw-bg-white tw-rotate-12 sm:tw-w-4 tw-0"
         ></div>
       </div>
       <div
@@ -54,6 +57,7 @@
   </button>
 </template>
 <script lang="ts" setup>
+import { boolean } from 'joi';
 import { PropType, computed } from 'vue'
 
 const props = defineProps({
@@ -65,6 +69,7 @@ const props = defineProps({
     type: String as PropType<'default' | 'rightSlash' | 'leftSlash'>,
     default: 'default',
   },
+  showTextOnSM: {type:Boolean, default: false}
 })
 
 const heightClass = computed(() => {
