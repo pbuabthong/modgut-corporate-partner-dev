@@ -111,7 +111,11 @@
                   v-for="(menu, mindex) in (category.menus as IMainNavigation[])"
                   :key="`c${cindex}-g${mindex}`"
                 >
-                  <li v-if="menu.submenus" :data-nav-group="menu.id" class="mm-active">
+                  <li
+                    v-if="menu.submenus"
+                    :data-nav-group="menu.id"
+                    class="mm-active tw-cursor-pointer"
+                  >
                     <a href="#" class="tw-flex tw-items-center tw-pl-0">
                       <div class="tw-w-11 tw-flex tw-items-center tw-justify-center">
                         <i :class="menu.icon" class="tw-text-lg"></i>
@@ -133,21 +137,19 @@
                     </ul>
                   </li>
                   <li
-                    v-else
+                    v-else-if="checkPermissions(menu.permissions)"
                     :class="{ 'mm-active': menu.routeName === route.name }"
                     class="tw-py-1"
                   >
-                    <div v-if="checkPermissions(menu.permissions)">
-                      <a
-                        @click="$router.push({ name: menu.routeName })"
-                        class="tw-flex tw-items-center tw-pl-0"
-                      >
-                        <div class="tw-w-8 tw-flex tw-items-center tw-justify-center tw-pl-6">
-                          <i :class="menu.icon" class="metismenu-icon tw-text-lg"></i>
-                        </div>
-                        <span class="tw-pl-6">{{ t(menu.title) }}</span>
-                      </a>
-                    </div>
+                    <a
+                      @click="$router.push({ name: menu.routeName })"
+                      class="tw-flex tw-items-center tw-pl-0 tw-cursor-pointer"
+                    >
+                      <div class="tw-w-8 tw-flex tw-items-center tw-justify-center tw-pl-6">
+                        <i :class="menu.icon" class="metismenu-icon tw-text-lg"></i>
+                      </div>
+                      <span class="tw-pl-6">{{ t(menu.title) }}</span>
+                    </a>
                   </li>
                 </template>
               </div>
@@ -213,7 +215,8 @@ import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
 
 function checkPermissions(permissionList: string[]) {
-  if (permissionList.length) return accountAuthStore.permissions.some((element) => permissionList.includes(element))
+  if (permissionList.length)
+    return accountAuthStore.permissions.some((perm: string) => permissionList.includes(perm))
   return true
 }
 </script>
