@@ -22,6 +22,7 @@ pdfrw = "0.4"
 siphash = "0.0.1"
 pypdf2 = "2.11.2"
 six = "1.16.0"
+gunicorn = "^21.2.0"
 
 
 [build-system]

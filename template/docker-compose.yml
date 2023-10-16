@@ -1,0 +1,40 @@
+version: '3.9'
+services:
+  partner_web:
+    container_name: partner_web
+    image: partner_img
+    build: ./backend
+    command: >
+      /bin/sh -c "cd /app/backend/src; gunicorn corp_backend.wsgi:application --bind=0.0.0.0:8000;"
+    ports:
+      - 8000:8000
+    volumes:
+      - ./backend/:/app/backend/
+    environment:
+      - TZ=Asia/Bangkok
+    env_file:
+      - ./backend/src/.env
+
+  websocket:
+    container_name: websocket_container
+    image: partner_img
+    build: ./backend
+    command: >
+      /bin/sh -c "cd /app/backend/src; python3 ws.py;"
+    expose: 
+      - "8100"
+    
+    volumes:
+      - ./backend/:/app/backend/
+    environment:
+    - TZ=Asia/Bangkok
+    env_file:
+      - ./backend/src/.env
+    depends_on:
+      - redis
+
+  redis:
+    container_name: redis_container
+    image: "redis:latest"
+    expose: 
+      - "6379"
