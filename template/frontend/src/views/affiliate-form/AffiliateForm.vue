@@ -1,6 +1,6 @@
 <template>
   <div>
-    <Container :title="pageTitle" icon="fa-solid fa-building" type="2Columns">
+    <Container :title="pageTitle" icon="fa-solid fa-building" type="2Columns" haveToggleHeader>
       <template #left>
         <template v-if="route.name === 'addAffiliate'">
           <InlineDisplay :title="t('title.affiliateAmount')" size="lg" class="tw-mb-6">
@@ -45,7 +45,7 @@
         >
           {{ displayMessage.message }}
         </Message>
-        <div class="tw-w-2/3 tw-mx-auto">
+        <div class="sm:tw-w-2/3 tw-w-11/12 tw-mx-auto">
           <InputBox
             v-for="(field, key) in form"
             v-model="data[field.dataKey]"
@@ -102,7 +102,7 @@
           </div>
         </div>
       </template>
-      <template #headerRight>
+      <template #headerRight >
         <SwitchToggler
           v-model="data.is_active"
           :offLabel="AFFILIATE_STATUSES[0]"

@@ -10,7 +10,7 @@
         v-model:errorMessage="validationState.hash_code.message"
         required
         :disabled="isChecking"
-        class="tw-col-span-6"
+        class="sm:tw-col-span-6 tw-col-span-12 tw-order-1"
       />
       <InputBox
         id="lab_number"
@@ -21,9 +21,9 @@
         v-model:invalid="validationState.lab_number.state"
         v-model:errorMessage="validationState.lab_number.message"
         required
-        class="tw-col-span-6"
+        class="sm:tw-col-span-6 tw-col-span-12 sm:tw-order-2 tw-order-6"
       />
-      <div class="tw-col-span-6 tw-flex tw-flex-col tw-justify-center">
+      <div class="tw-col-span-6 tw-flex tw-flex-col tw-justify-center sm:tw-order-3 tw-order-2">
         <div class="tw-text-slate-500 tw-mb-1">{{ t('title.kitPackage') }}</div>
         <div>{{ kit.package_name || '—' }}</div>
       </div>
@@ -37,9 +37,9 @@
         v-model:errorMessage="validationState.doctor_partner_id.message"
         showFilter
         required
-        class="tw-col-span-6"
+        class="sm:tw-col-span-6 tw-col-span-12 sm:tw-order-4 tw-order-7"
       />
-      <div class="tw-col-span-5 tw-flex tw-flex-col tw-justify-center">
+      <div class="sm:tw-col-span-5 tw-col-span-12 tw-flex tw-flex-col tw-justify-center sm:tw-order-5 tw-order-3">
         <div class="tw-text-slate-500 tw-mb-1">{{ t('title.kitRegisterableAccountType') }}</div>
         <div>
           {{
@@ -47,10 +47,10 @@
           }}
         </div>
       </div>
-      <div class="tw-text-right tw-text-slate-500 tw-flex tw-flex-col tw-justify-center">
+      <div class="tw-text-right tw-text-slate-500 tw-flex tw-flex-col tw-justify-center sm:tw-order-6 tw-order-4">
         {{ t('title.kitCustomer') }}:
       </div>
-      <div class="tw-col-span-6 tw-flex tw-flex-col tw-justify-center">
+      <div class="sm:tw-col-span-6 tw-col-span-12 tw-flex tw-flex-col tw-justify-center sm:tw-order-7 tw-order-5">
         {{ getFullname(customer) }}
       </div>
     </div>

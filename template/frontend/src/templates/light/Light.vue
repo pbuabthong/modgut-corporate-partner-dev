@@ -2,7 +2,7 @@
   <div class="tw-bg-pri-50 tw-p-6 tw-min-h-screen">
     <Container bordered isLightTemplate>
       <template #title>
-        <BothLogo />
+        <BothLogo/>
       </template>
       <template #headerRight>
         <div class="tw-flex tw-items-center">

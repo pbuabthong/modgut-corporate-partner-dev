@@ -7,7 +7,7 @@
         {{ t('instruction.fillInCosentChannel[1]') }}
       </template>
     </Header>
-    <div class="tw-my-12 tw-w-1/3 tw-mx-auto">
+    <div class="tw-my-12 sm:tw-w-1/3 tw-w-full tw-mx-auto">
       <InputBox
         id="destination"
         v-model="destination"
@@ -25,7 +25,7 @@
           :label="buttonConfig.label"
           :icon="buttonConfig.icon"
           size="large"
-          class="c-btn-pri c-btn-border-thick"
+          class="c-btn-pri c-btn-border-thick sm:tw-w-auto tw-w-full"
         />
       </div>
       <div v-if="displayMessage.isShown" class="tw-mt-6">
@@ -35,7 +35,7 @@
       </div>
       <div
         v-if="state.success || state.failCount > 1"
-        class="tw-mt-12 tw-flex tw-justify-center tw-gap-3"
+        class="tw-mt-12 tw-flex tw-justify-center tw-gap-3 sm:tw-flex-row tw-flex-col"
       >
         <Button
           v-if="!state.alternative"
@@ -45,6 +45,7 @@
           icon="fa-solid fa-circle-exclamation"
           rounded
           class="c-btn-amber tw-capitalize"
+          showTextOnSM
         />
         <template v-else>
           <Button
@@ -54,6 +55,7 @@
             :icon="detail.changeIcon"
             rounded
             class="c-btn-pri tw-capitalize"
+            showTextOnSM
           />
           <Button
             @click="router.push({ name: 'consentAlternative' })"
@@ -62,6 +64,7 @@
             icon="fa-solid fa-circle-exclamation"
             rounded
             class="c-btn-amber tw-capitalize"
+            showTextOnSM
           />
         </template>
       </div>
