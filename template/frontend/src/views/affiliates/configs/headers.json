@@ -14,12 +14,12 @@
     "sortable": true,
     "scale": 1
   },
-  "status": {
+  "is_active": {
     "titleKey": "title.status",
     "sortable": true,
     "scale": 1.5
   },
-  "email": {
+  "primary_email": {
     "titleKey": "title.email",
     "sortable": true,
     "scale": 1
