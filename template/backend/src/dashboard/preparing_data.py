@@ -1,5 +1,6 @@
 # import libs
 import pandas as pd
+import numpy as np
 
 # import variables
 from mykits.models import STATUS_CHOICES
@@ -27,7 +28,11 @@ def count_successful_close_group(df):
 
     return successful_close_group
 
-def count_lab_test(current_month, df):
+def count_lab_test(current_month, df, affiliate_id):
+    # query condition
+    if affiliate_id != "":
+        df = df.query(f"affiliate_id=={affiliate_id}'")
+
     # status order
     status_order = {
         'Preparation'                       : 1,
@@ -66,22 +71,66 @@ def count_lab_test(current_month, df):
     count_status = count_status.sort_values(by=['status_order'], ascending=[True]).drop(columns=['status_order']).to_dict('list')
 
     # success and closed group
-    successful_close_group = count_successful_close_group(df).to_dict('list')
+    successful_close_group = count_successful_close_group(df.copy()).to_dict('list')
 
     # count previous month lab_test
     previous_month_lab_test = (df.query(f"created_at < '{current_month}'").shape[0])
 
     return count_status, successful_close_group, previous_month_lab_test, df.shape[0]
 
-def count_customer(current_month, df):
-    # count previous month customer
-    previous_month_customer = (df.query(f"date_joined < '{current_month}'").shape[0])
-    return previous_month_customer, df.shape[0]
+def count_customer(current_month, df, affiliate_id):
+    # query condition
+    if affiliate_id != "": df = df.query(f"affiliate=={affiliate_id}'")
 
-def count_consent(current_month, df):
+    # count customer
+    previous_month_customer = df.query(f"date_joined < '{current_month}'").shape[0]
+    all_customer            = df.shape[0]
+
+    return previous_month_customer, all_customer
+
+def count_consent(current_month, df, affiliate_id):
+     # query condition
+    if affiliate_id != "": df = df.query(f"affiliate=={affiliate_id}'")
+
     # count previous month consent
     previous_month_consent = (df.query(f"created_at < '{current_month}'").shape[0])
     return previous_month_consent, df.shape[0]
 
 def group_affiliate_customer(df):
     pass
+
+def mockup_treemap_data():
+    # package
+    n_affiliate = range(1,11)
+    data = dict(
+        affiliate       = [f"affiliate_{i}" for i in n_affiliate],
+        test_package    = [[f'P1', f'P2', f'P3', f'P4', f'P5', f'PX1', f'PX2', f'P3*', f'P1+', f'P2+'] for _ in n_affiliate],
+        count_tube      = [
+            [
+                np.random.randint(0, 101), 
+                np.random.randint(0, 101), 
+                np.random.randint(0, 101), 
+                np.random.randint(0, 101), 
+                np.random.randint(0, 101), 
+                np.random.randint(0, 101), 
+                np.random.randint(0, 101), 
+                np.random.randint(0, 101), 
+                np.random.randint(0, 101), 
+                np.random.randint(0, 101)
+            ]
+            for _ in n_affiliate
+        ]
+    )
+
+    data = pd.DataFrame(data).explode(['test_package', 'count_tube'], ignore_index=True)
+
+    count_affiliate_tubes = data.groupby(by=['affiliate'])['count_tube'].sum().reset_index()
+
+    treemap_data = dict(
+        affiliate = ['total' for _ in range(count_affiliate_tubes.shape[0] )] + [''],
+        test_package = count_affiliate_tubes.affiliate.tolist() + ['total'],
+        count_tube = count_affiliate_tubes.count_tube.tolist() + [count_affiliate_tubes.count_tube.sum()]
+    )
+
+    treemap_data = pd.concat([data, pd.DataFrame(treemap_data)]).to_dict('list')
+    return treemap_data
