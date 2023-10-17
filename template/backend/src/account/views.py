@@ -182,7 +182,7 @@ class StaffList(APIView):
             role_id = request.query_params.get('role_id', None)
             role_str = Group.objects.get(id=role_id).name if role_id else None
             staffs = list(filter(lambda staff: staff['affiliate'] == affiliate_id, staffs)) if affiliate_id else staffs
-            staffs = list(filter(lambda staff: staff['role'] == role_str, staffs)) if role_str else staffs
+            staffs = list(filter(lambda staff: staff['role']['system_role'] == role_str, staffs)) if role_str else staffs
             return JsonResponse(staffs, safe=False)
         except Exception as e:
             logging.error(e)
