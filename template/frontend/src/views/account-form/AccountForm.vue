@@ -166,7 +166,7 @@ async function getAffiliateList() {
       name: affiliate.name,
       location: affiliate.location,
       type: affiliate.type,
-      email: affiliate.email,
+      primary_email: affiliate.primary_email,
       is_active: affiliate.is_active,
     }))
     setAffiliates(affiliates.value as IAffiliateIdentifier[])

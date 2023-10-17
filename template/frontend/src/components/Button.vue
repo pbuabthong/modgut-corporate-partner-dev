@@ -4,10 +4,11 @@
     type="button"
     :class="{
       'tw-rounded-lg tw-p-0.5': !rounded,
-      'tw-rounded-full sm:tw-w-auto tw-w-12 sm:tw-h-auto tw-h-12 sm:tw-p-0.5': rounded && !showTextOnSM,
+      'tw-rounded-full sm:tw-w-auto tw-w-12 sm:tw-h-auto tw-h-12 sm:tw-p-0.5':
+        rounded && !showTextOnSM,
       'tw-pr-1': buttonType === 'rightSlash' && rounded,
       'tw-pl-1': buttonType === 'leftSlash' && rounded,
-      'tw-rounded-full tw-p-0.5': showTextOnSM
+      'tw-rounded-full tw-p-0.5': showTextOnSM,
     }"
   >
     <div class="tw-overflow-hidden tw-flex tw-justify-between">
@@ -27,7 +28,7 @@
         ]"
         class="tw-relative tw-flex-1 sm:tw-flex tw-items-center tw-my-auto tw-justify-center tw-font-medium"
       >
-        <span :class="{'tw-mx-3': buttonType === 'default'}" class="tw-z-10">{{ label }}</span>
+        <span :class="{ 'tw-mx-3': buttonType === 'default' }" class="tw-z-10">{{ label }}</span>
         <div
           v-if="['rightSlash', 'leftSlash'].includes(buttonType)"
           :class="[
@@ -57,7 +58,6 @@
   </button>
 </template>
 <script lang="ts" setup>
-import { boolean } from 'joi';
 import { PropType, computed } from 'vue'
 
 const props = defineProps({
@@ -69,7 +69,7 @@ const props = defineProps({
     type: String as PropType<'default' | 'rightSlash' | 'leftSlash'>,
     default: 'default',
   },
-  showTextOnSM: {type:Boolean, default: false}
+  showTextOnSM: { type: Boolean, default: false },
 })
 
 const heightClass = computed(() => {
