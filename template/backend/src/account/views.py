@@ -160,7 +160,7 @@ class CurrentAccountInfo(APIView):
             'middle_name': request.user.middle_name,
             'last_name': request.user.last_name,
             'system_role': request.user.role.name,
-            'display_role': request.user.display_role.name,
+            'display_role': request.user.display_role.name if request.user.display_role else None,
             'partner_id': request.user.affiliate.partner.id,
             'affiliate_id': request.user.affiliate.id,
             'permissions': list(request.user.get_all_permissions())
@@ -182,7 +182,7 @@ class StaffList(APIView):
             role_id = request.query_params.get('role_id', None)
             role_str = Group.objects.get(id=role_id).name if role_id else None
             staffs = list(filter(lambda staff: staff['affiliate'] == affiliate_id, staffs)) if affiliate_id else staffs
-            staffs = list(filter(lambda staff: staff['role'] == role_str, staffs)) if role_str else staffs
+            staffs = list(filter(lambda staff: staff['role']['system_role'] == role_str, staffs)) if role_str else staffs
             return JsonResponse(staffs, safe=False)
         except Exception as e:
             logging.error(e)

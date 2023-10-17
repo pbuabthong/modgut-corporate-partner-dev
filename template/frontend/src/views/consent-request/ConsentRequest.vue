@@ -241,6 +241,7 @@ function createWSConnection(token: string) {
 const receivedNotify = ref(false)
 function handleWSMessage(event: MessageEvent) {
   const data: IConsentNotify = JSON.parse(event.data)
+  console.log('ON MESSAGE:', data)
   // TODO: Make use of data
   receivedNotify.value = true
 }
