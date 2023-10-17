@@ -66,6 +66,12 @@ class UserInfoSerializer(UserAccountSerializer):
             return None
         custom_user_obj = custom_user_obj[0]
         return CustomUserSerializer(custom_user_obj).data
+    
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        custom_user_data = data.pop('custom_user', {})
+        data.update(custom_user_data)
+        return data
 
 class ExistingUserSerializer(serializers.ModelSerializer):
     fullname = serializers.SerializerMethodField()

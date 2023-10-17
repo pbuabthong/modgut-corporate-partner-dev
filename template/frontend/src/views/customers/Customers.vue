@@ -27,8 +27,13 @@
         </template>
         <template #action="slotProps">
           <div class="tw-flex tw-justify-end tw-gap-2">
-            <button class="c-btn-slate-light c-btn-square tw-rounded-lg tw-shadow">
-              <i class="fa-solid fa-pen-to-square"></i>
+            <button
+              @click="
+                router.push({ name: 'customerInfo', params: { id: slotProps.datatable.data.id } })
+              "
+              class="c-btn-slate-light c-btn-square tw-rounded-lg tw-shadow"
+            >
+              <i class="fa-solid fa-info-circle"></i>
             </button>
             <button
               v-if="slotProps.datatable.data.status === 'Consented'"
@@ -52,6 +57,9 @@ import FilterPanel from '@/components/FilterPanel.vue'
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
+
+import { useRouter } from 'vue-router'
+const router = useRouter()
 
 import { ICustomer, ICustomerDT } from '@/types/data'
 import headers from './configs/headers.json'

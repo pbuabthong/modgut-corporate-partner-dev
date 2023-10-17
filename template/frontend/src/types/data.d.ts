@@ -1,4 +1,4 @@
-export type NameTitle = 'Mr.' | 'Mrs.' | 'Ms.'  // TODO: | 'Miss' | 'Master'
+export type NameTitle = 'Mr.' | 'Mrs.' | 'Ms.' // TODO: | 'Miss' | 'Master'
 export type Gender = 'male' | 'female'
 export type AffiliateStatus = 'active' | 'inactive'
 
@@ -73,7 +73,7 @@ export interface IAccount {
 }
 
 export interface IAccountRole {
-  system_role: string,
+  system_role: string
   display_role: string | null
 }
 
@@ -111,7 +111,7 @@ export interface IAccountAuthStore {
   display_role: string | null
   partner_id: number | null
   affiliate_id: number | null
-  permissions:  Array;
+  permissions: Array
 }
 
 export interface ICustomer {
@@ -143,7 +143,7 @@ export interface ICustomerExistingDT {
 }
 
 export interface ICustomerProfile {
-  id: number | null
+  id: number | undefined
   hn: string
   nationality: string
   identification_card_number: string

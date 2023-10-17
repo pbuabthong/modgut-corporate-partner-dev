@@ -10,6 +10,7 @@ import {
   ITestKitRegistration,
   IAccountAuthStore,
   IAccountRole,
+  ICustomerIdentifier,
 } from '@/types/data'
 
 // DISPLAY MESSAGE
@@ -59,7 +60,7 @@ export const ENGLISH_NAME_REGEX = /^[a-zA-Z\s]+$/
 import UNDERLYING_DISEASES_LIST from '@/assets/json/underlying-diseases.json'
 import ABNORMALITIES_LIST from '@/assets/json/abnormalities.json'
 export const CUSTOMER_PROFILE_FORM_INITIATE_STATE: ICustomerProfile = {
-  id: null,
+  id: undefined,
   hn: '',
   nationality: 'Thai',
   identification_card_number: '',
@@ -86,6 +87,11 @@ export const CUSTOMER_PROFILE_FORM_INITIATE_STATE: ICustomerProfile = {
   other_abnormalities: null,
   have_other_underlying_diseases: false,
   have_other_abnomalities: false,
+}
+
+export const CUSTOMER_IDENTIFIER_INITIATE_STATE: ICustomerIdentifier = {
+  hn: '',
+  fullname: '',
 }
 
 import NATIONALITY_LIST from '@/assets/json/nation-wo-th.json'

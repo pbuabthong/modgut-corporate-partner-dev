@@ -3,8 +3,19 @@
     <Message v-if="displayMessage.isShown" :severity="displayMessage.severity" :closable="false">
       {{ displayMessage.message }}
     </Message>
-    <CustomerDetail :data="customer" @update:data="handleCustomerUpdate" @checkExisting="existingChecked = true" :validationError="validationError" editable />
-    <HealthDetail :data="customer" @update:data="handleCustomerUpdate" :validationError="validationError" editable />
+    <CustomerDetail
+      :data="customer"
+      @update:data="handleCustomerUpdate"
+      @checkExisting="existingChecked = true"
+      :validationError="validationError"
+      editable
+    />
+    <HealthDetail
+      :data="customer"
+      @update:data="handleCustomerUpdate"
+      :validationError="validationError"
+      editable
+    />
     <div class="tw-flex tw-justify-between tw-items-center">
       <Button
         @click="router.push({ name: 'register' })"
