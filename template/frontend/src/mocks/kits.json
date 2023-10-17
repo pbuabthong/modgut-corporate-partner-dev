@@ -12,8 +12,8 @@
       "name": "Lillian Wellness",
       "location": "Italy",
       "type": "Clinic",
-      "email": "fu@wes.ly",
-      "status": "active"
+      "primary_email": "fu@wes.ly",
+      "is_active": true
     },
     "status": "Received to Lab",
     "estimate_date": "2023-08-31",
@@ -32,8 +32,8 @@
       "name": "Curtis Wellness",
       "location": "Martinique",
       "type": "Clinic",
-      "email": "bu@tati.sc",
-      "status": "active"
+      "primary_email": "bu@tati.sc",
+      "is_active": true
     },
     "status": "In Process of Analysis",
     "estimate_date": "2023-08-30",
@@ -52,8 +52,8 @@
       "name": "Lawrence Wellness",
       "location": "Tajikistan",
       "type": "Clinic",
-      "email": "fu@for.bf",
-      "status": "active"
+      "primary_email": "fu@for.bf",
+      "is_active": true
     },
     "status": "In Process of Analysis",
     "estimate_date": "2023-09-03",
