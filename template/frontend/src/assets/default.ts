@@ -17,6 +17,10 @@ import {
 
 export const INITIAL_DISPLAY_STATE = { severity: 'error', message: '', isShown: false }
 
+// MASK
+
+export const MASK_HN = 'aa-aa-aaaaaa'
+
 // DATE
 
 export const DEFAULT_DATE_DISPLAY_FORMAT = 'DD/MM/YYYY'

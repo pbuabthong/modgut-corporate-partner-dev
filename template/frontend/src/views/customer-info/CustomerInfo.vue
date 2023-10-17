@@ -7,11 +7,11 @@
         <div
           class="tw-flex-grow tw-grid tw-grid-cols-1 sm:tw-border-r tw-pr-6 tw-mr-6 tw-text-base sm:tw-pt-0 tw-pt-8 sm:tw-order-first tw-order-last"
         >
-          <InlineDisplay :title="t('title.hn')" emptyMessage class="tw-pb-3">
-            {{ identifier?.hn }}
+          <InlineDisplay :title="t('title.hn')" :emptyMessage="!identifier.hn" class="tw-pb-3">
+            {{ mask(identifier.hn, MASK_HN) }}
           </InlineDisplay>
-          <InlineDisplay :title="t('title.fullname')" emptyMessage>
-            {{ identifier?.fullname }}
+          <InlineDisplay :title="t('title.fullname')" :emptyMessage="!identifier.fullname">
+            {{ identifier.fullname }}
           </InlineDisplay>
         </div>
         <div class="tw-flex tw-justify-center">
@@ -30,6 +30,7 @@
 </template>
 <script lang="ts" setup>
 import { ref, watch } from 'vue'
+import { mask } from '@/utils/mask'
 
 import RegisteredKits from './components/RegisteredKits.vue'
 import Container from '@/components/Container.vue'
@@ -40,6 +41,12 @@ import SelectButton from '@/components/SelectButton.vue'
 
 import { ICustomerIdentifier, ICustomerProfile } from '@/types/data'
 
+import {
+  CUSTOMER_IDENTIFIER_INITIATE_STATE,
+  CUSTOMER_PROFILE_FORM_INITIATE_STATE,
+  MASK_HN,
+} from '@/assets/default'
+
 import { useRoute, useRouter } from 'vue-router'
 const route = useRoute()
 const router = useRouter()
@@ -49,10 +56,6 @@ const { t } = useI18n()
 
 // Customer Info --------------------------------------------------
 
-import {
-  CUSTOMER_IDENTIFIER_INITIATE_STATE,
-  CUSTOMER_PROFILE_FORM_INITIATE_STATE,
-} from '@/assets/default'
 const customer = ref<ICustomerProfile>({ ...CUSTOMER_PROFILE_FORM_INITIATE_STATE })
 const identifier = ref<ICustomerIdentifier>({ ...CUSTOMER_IDENTIFIER_INITIATE_STATE })
 
