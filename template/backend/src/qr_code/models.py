@@ -34,6 +34,7 @@ class batch(models.Model):
     exp_date = models.DateField(null=True)
 
 class qr_table(models.Model):
+    id = models.CharField(max_length=16,primary_key=True)
     batch_id = models.ForeignKey(batch,on_delete=models.CASCADE,null=False,default="")
     hash_code = models.CharField(max_length=19, null=True)
     status = models.CharField(max_length=3, choices=STATUS_LIST, null=True, default='NEW')
