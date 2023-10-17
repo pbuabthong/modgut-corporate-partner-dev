@@ -20,7 +20,7 @@
         />
       </template>
       <ProfileDetail editable v-model:data="data" :validationError="validationError" />
-      <div v-if="isEditing" class="tw-flex tw-items-center tw-justify-end tw-gap-3 tw-mt-7 ">
+      <div v-if="isEditing" class="tw-flex tw-items-center tw-justify-end tw-gap-3 tw-mt-7">
         <Button
           @click="handleCancelChange"
           :label="t('common.cancel')"
@@ -46,9 +46,7 @@
       <template #action>
         <div class="tw-flex tw-items-center tw-justify-center tw-gap-2 tw-mt-6">
           <Button
-            @click="
-              go2ViewStaffAccount
-            "
+            @click="go2ViewStaffAccount"
             :label="t('common.close')"
             icon="fa-solid fa-xmark"
             rounded
@@ -66,7 +64,6 @@ import ProfileDetail from '@/views/profile/components/ProfileDetail.vue'
 import { computed, reactive, ref, watch } from 'vue'
 import Button from '@/components/Button.vue'
 import Container from '@/components/Container.vue'
-import { getCSRFConfig } from '@/utils/auth'
 import Message from 'primevue/message'
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
@@ -92,8 +89,8 @@ async function getAffiliateList() {
       name: affiliate.name,
       location: affiliate.location,
       type: affiliate.type,
-      email: affiliate.email,
-      status: affiliate.status,
+      primary_email: affiliate.primary_email,
+      is_active: affiliate.is_active,
     }))
     setAffiliates(affiliates.value as IAffiliateIdentifier[])
   } catch (error) {
@@ -166,8 +163,8 @@ async function saveSpecificStaff(staff_id: number) {
   }
 }
 
-function go2ViewStaffAccount(){
-  route.meta.isDirty = false 
+function go2ViewStaffAccount() {
+  route.meta.isDirty = false
   router.push({ name: 'account', params: { id: route.params.id } })
 }
 
