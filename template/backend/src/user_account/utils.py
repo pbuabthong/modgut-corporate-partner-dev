@@ -1,11 +1,13 @@
 from user_account.models import customer
 from user_profile.models import custom_user
+from affiliate.models import affiliate_customer
 
-def update_user_data(id, data, on_kit_registration=False):
+def update_customer_data(id, data, on_kit_registration=False):
     """
     Update user data in d3: account_user, custom_user
-    @param id           The id using in d3:account_user
+    @param id                   The id using in d3:account_user
     @param data                 The data to be updated
+    @param affiliate_id         The affiliate_id of the requester
     @param on_kit_registration  True if the data is from kit registration, False otherwise
     """
     # Get customer, custom_user object
@@ -16,8 +18,8 @@ def update_user_data(id, data, on_kit_registration=False):
     customer_obj = customer_objs[0]
     custom_user_obj = custom_user_objs[0]
 
-    # Update customer data
-    if on_kit_registration:
+    try:
+        # Update customer data
         # * on_kit_registration will update:
         # * title, first_name, middle_name, last_name, religion, weight, height, bmi, inter_call_code, mobile
         # d3: account_user
@@ -43,17 +45,37 @@ def update_user_data(id, data, on_kit_registration=False):
         custom_user_obj.other_underlying_diseases = data['other_underlying_diseases']
         custom_user_obj.abnormalities = data['abnormalities']
         custom_user_obj.other_abnormalities = data['other_abnormalities']
-    else:
-        # * Otherwise, update:
-        # * 
-        # TODO: Update all customer data
-        pass
+        
+        # Additional update if not on_kit_registration
+        if not on_kit_registration:
+            # d3: account_user
+            customer_obj.hn = data['hn']
+            # d3: custom_user
+            custom_user_obj.identification_card_number = data['identification_card_number']
+            custom_user_obj.gender = data['gender']
+            custom_user_obj.dob = data['dob']
+            custom_user_obj.age_at_reg = data['age_at_reg']
 
-    # Save changes
-    customer_obj.save(using='db_3')
-    custom_user_obj.save(using='db_3')
+        # Save changes
+        customer_obj.save()
+        custom_user_obj.save()
 
-    return {
-        'customer_obj': customer_obj,
-        'custom_user_obj': custom_user_obj
-    }
+        return {
+            'customer_obj': customer_obj,
+            'custom_user_obj': custom_user_obj
+        }
+    
+    except:
+        raise Exception('Error when updating user data')
+
+def check_existing_hn(hn, affiliate_id):
+    """
+    Check if HN is already used
+    @param hn               The HN to be validated
+    @param affiliate_id     The affiliate_id of the requester
+    """
+    # Check if HN is already used in affiliate
+    founds = affiliate_customer.objects.filter(affiliate=affiliate_id, hn=hn)
+    if len(founds) > 0:
+        return False
+    return True

@@ -1,4 +1,4 @@
-import { ACCOUNT_ROLE_OPTIONS } from '@/assets/default'
+import { ACCOUNT_ROLE_OPTIONS, INTER_CALL_CODE_OPTIONS } from '@/assets/default'
 
 import { IDropdownOption } from '@/types'
 import { IAffiliateIdentifier } from '@/types/data'
@@ -17,31 +17,40 @@ export const config = {
     dataKey: 'first_name',
     label: 'title.first_name',
     required: true,
-    span: 'tw-col-span-2',
+    span: 'sm:tw-col-span-2 tw-col-span-12',
   },
   middle_name: {
     dataKey: 'middle_name',
     label: 'title.middle_name',
     required: false,
-    span: 'tw-col-span-2',
+    span: 'sm:tw-col-span-2 tw-col-span-12',
   },
   last_name: {
     dataKey: 'last_name',
     label: 'title.last_name',
     required: true,
-    span: 'tw-col-span-2',
+    span: 'sm:tw-col-span-2 tw-col-span-12',
   },
   email: {
     dataKey: 'email',
     label: 'title.email',
     required: false,
-    span: 'tw-col-span-3',
+    span: 'sm:tw-col-span-6 tw-col-span-12',
   },
-  mobile: {
-    dataKey: 'mobile',
+  inter_call_code: {
+    dataKey: 'inter_call_code',
+    label: 'title.callCode',
+    type: 'dropdown',
+    options: INTER_CALL_CODE_OPTIONS,
+    showFilter: true,
+    required: false,
+    span: 'sm:tw-col-span-3 tw-col-span-12',
+  },
+  account_mobile: {
+    dataKey: 'account_mobile',
     label: 'title.mobile',
     required: false,
-    span: 'tw-col-span-3',
+    span: 'sm:tw-col-span-3 tw-col-span-12',
   },
   affiliate: {
     dataKey: 'affiliate',
@@ -50,15 +59,14 @@ export const config = {
     options: AFFILIATE_OPTIONS,
     showFilter: true,
     required: true,
-    span: 'tw-col-span-6',
+    span: 'sm:tw-col-span-6 tw-col-span-12',
   },
   role: {
     dataKey: 'role',
     label: 'title.role',
     type: 'dropdown',
-    // TODO: Display both system role and display role
     options: ACCOUNT_ROLE_OPTIONS,
     required: true,
-    span: 'tw-col-span-6',
+    span: 'sm:tw-col-span-6 tw-col-span-12',
   },
 } as IAccountForm

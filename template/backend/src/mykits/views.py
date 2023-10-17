@@ -5,7 +5,7 @@ from django.views.decorators.csrf import csrf_protect
 
 from datetime import date
 from app_utils.changes import check_changes
-from user_account.utils import update_user_data
+from user_account.utils import update_customer_data
 
 from qr_code.models import qr_table, MINOR_PACKAGES
 from mykits.models import lab_test
@@ -78,7 +78,7 @@ class KitRegistration(APIView):
         # Update custom_user object if changes are found
         changed = check_changes(custom_user_obj.__dict__, data, deep=True, except_id=True)
         if changed:
-            update_user_data(data['id'], data, on_kit_registration=True)
+            update_customer_data(id=data['id'], data=data, on_kit_registration=True)
         
         # Create new questionnaire object
         running_id = questionnaire_v2.objects.latest('id').id + 1 if questionnaire_v2.objects.exists() else 1
@@ -108,7 +108,7 @@ class KitRegistration(APIView):
             height=custom_user_obj.height,
             inter_call_code=custom_user_obj.inter_call_code,
             mobile=custom_user_obj.mobile,
-            pref_lang=custom_user.pref_lang,
+            pref_lang=custom_user_obj.pref_lang,
             # ? notify_lang=custom_user.notify_lang,
             identification_card_number=custom_user_obj.identification_card_number,
             abnormalities=custom_user_obj.abnormalities,
@@ -117,8 +117,8 @@ class KitRegistration(APIView):
             underlying_diseases=custom_user_obj.underlying_diseases,
             # Data of coporate
             affiliate_id=affiliate_id,
-            lab_number=data.lab_number,
-            doctor_partner_id=data.doc_partner_id,
+            lab_number=data['lab_number'],
+            doctor_partner_id=data['doctor_partner_id'],
             # Etc.
             consent=None,
             questionnaire_v2=questionnaire_obj,

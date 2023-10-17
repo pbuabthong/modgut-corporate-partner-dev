@@ -1,13 +1,13 @@
 <template>
   <button
     :class="outlined ? 'c-btn-jumbo-light' : 'c-btn-jumbo-dark'"
-    class="c-btn tw-min-w-[16rem] tw-group tw-flex tw-flex-col tw-justify-start"
+    class="c-btn sm:tw-min-w-[16rem] tw-w-[15rem] sm:tw-max-h-[25rem] tw-max-h-[10rem] tw-group tw-flex tw-flex-col tw-justify-center"
   >
     <div
       :class="{
         'tw-border-pri-800 group-hover:tw-border-pri-900': outlined,
       }"
-      class="tw-w-32 tw-aspect-square tw-rounded-full tw-flex tw-items-center tw-justify-center tw-border-2 tw-relative"
+      class="tw-flex tw-items-center tw-justify-center tw-w-32 tw-aspect-square tw-rounded-full sm:tw-border-2 tw-relative"
     >
       <slot></slot>
     </div>

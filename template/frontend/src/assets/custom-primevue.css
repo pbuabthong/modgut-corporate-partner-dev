@@ -53,3 +53,9 @@
 .p-dialog .p-dialog-content:last-of-type {
   @apply tw-rounded-b-3xl
 }
+
+/* Input Box */
+.p-inputnumber.p-w-full, .p-inputnumber.p-w-full > .p-inputtext {
+  @apply tw-w-full
+}
+

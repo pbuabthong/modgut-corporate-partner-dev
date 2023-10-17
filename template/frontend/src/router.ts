@@ -66,7 +66,7 @@ const router = createRouter({
           path: '/account/info/:id',
           name: 'account',
           component: () => import('./views/profile/Profile.vue'),
-          meta: { title: 'View Account' },
+          meta: { title: 'View Account', permissions: ['authentication.view_staff_account'] },
         },
         {
           path: '/account/edit/:id',
@@ -182,6 +182,24 @@ const router = createRouter({
       ],
     },
     {
+      path: '/consent/',
+      component: () => import('./templates/light/Light.vue'),
+      children: [
+        {
+          path: 'give/:uidb64/:token/:contact/:consent_type/:staff_id',
+          name: 'customerGiveConsent',
+          component: () => import('./views/consent-give/ConsentGive.vue'),
+          meta: { title: 'Customer Give Consent', cannotExit: true },
+        },
+        {
+          path: 'view/:customer_id',
+          name: 'viewCustomerConsent',
+          component: () => import('./views/consent-view/ConsentView.vue'),
+          meta: { title: 'View Customer Consent', cannotExit: true },
+        },
+      ],
+    },
+    {
       path: '/',
       component: () => import('./templates/auth/Auth.vue'),
       children: [
@@ -207,21 +225,36 @@ router.beforeEach(async (to, from, next) => {
     next(false)
     return (location.href = to.fullPath)
   }
+
   // Assign web title
   const TITLE = `Modgut | ${metadata.name}`
   window.document.title = to.meta.title ? `${TITLE} - ${to.meta.title}` : TITLE
+
   // Locale
   const SUPPORTED_LOCALES = ['en', 'th']
   let locale = localStorage.getItem('locale') || 'en'
   if (!SUPPORTED_LOCALES.includes(locale)) locale = 'en'
   i18n.global.locale.value = locale as 'en' | 'th'
+
+  // For Page that not need to authenticate
+  const noNeed2AuthenNameList = ['viewCustomerConsent', 'customerGiveConsent']
+  if (noNeed2AuthenNameList.includes(to.name as string)) return next()
+
   // Check authentication
   const accountInfo = await getAccountInfo()
   if (accountInfo) Object.assign(accountAuthStore, accountInfo)
   const destination = to.path === '/home' ? undefined : to.fullPath
-  if (!accountInfo && to.name !== 'login') return next({ name: 'login', query: { next: destination } })
+  if (!accountInfo && to.name !== 'login')
+    return next({ name: 'login', query: { next: destination } })
   if (accountInfo && to.name === 'login') return next({ name: 'home' })
-  else next()
+
+  // Check if the user has the required permission
+  const requiredPermissions = (to.meta.permissions as string[]) || []
+  const havePermission =
+    !requiredPermissions.length ||
+    requiredPermissions.every((perm: string) => accountInfo.permissions.includes(perm))
+  // TODO: Go to 403 page
+  havePermission ? next() : next('/home')
 })
 
 export default router

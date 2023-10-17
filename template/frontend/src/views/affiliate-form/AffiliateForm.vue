@@ -1,6 +1,6 @@
 <template>
   <div>
-    <Container :title="pageTitle" icon="fa-solid fa-building" type="2Columns">
+    <Container :title="pageTitle" icon="fa-solid fa-building" type="2Columns" haveToggleHeader>
       <template #left>
         <template v-if="route.name === 'addAffiliate'">
           <InlineDisplay :title="t('title.affiliateAmount')" size="lg" class="tw-mb-6">
@@ -45,7 +45,7 @@
         >
           {{ displayMessage.message }}
         </Message>
-        <div class="tw-w-2/3 tw-mx-auto">
+        <div class="sm:tw-w-2/3 tw-w-11/12 tw-mx-auto">
           <InputBox
             v-for="(field, key) in form"
             v-model="data[field.dataKey]"
@@ -102,27 +102,22 @@
           </div>
         </div>
       </template>
-      <template #headerRight>
+      <template #headerRight >
         <SwitchToggler
-          v-model="data.status"
+          v-model="data.is_active"
           :offLabel="AFFILIATE_STATUSES[0]"
           :onLabel="AFFILIATE_STATUSES[1]"
-          :offValue="AFFILIATE_STATUSES[0]"
-          :onValue="AFFILIATE_STATUSES[1]"
         />
       </template>
     </Container>
     <Dialog v-model:visible="confirming" type="success">
       <div class="tw-text-center">
-        <div>{{ success_msg }}</div>
+        <div>{{ successMessage }}</div>
       </div>
       <template #action>
         <div class="tw-flex tw-items-center tw-justify-center tw-gap-2 tw-mt-6">
           <Button
-            @click="
-              route.meta.isDirty = false;
-              router.push({ name: 'affiliates' })
-            "
+            @click="handleSuccessfulClose"
             :label="t('common.close')"
             icon="fa-solid fa-xmark"
             rounded
@@ -137,20 +132,30 @@
 </template>
 <script lang="ts" setup>
 import { computed, reactive, ref, watch } from 'vue'
+
 import Container from '@/components/Container.vue'
 import InlineDisplay from '@/components/InlineDisplay.vue'
 import DataTable from '@/components/DataTable.vue'
 import TitleBox from '@/components/TitleBox.vue'
-import type { IAffiliate } from '@/types/data'
-import { AFFILIATE_FORM_INITIATE_STATE, AFFILIATE_STATUSES } from '@/assets/default'
 import Dialog from '@/components/Dialog.vue'
+import UnsaveDialog from '@/components/built-in/UnsaveDialog.vue'
 import Message from 'primevue/message'
+
+import axios, { AxiosError } from 'axios'
+
+import type { IAffiliate } from '@/types/data'
+
+import { AFFILIATE_FORM_INITIATE_STATE, AFFILIATE_STATUSES } from '@/assets/default'
+
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
-import axios, { AxiosError } from 'axios'
+
 import { useRouter, useRoute } from 'vue-router'
 const router = useRouter()
 const route = useRoute()
+
+// Page Route -----------------------------------------
+
 const EDITING_ROUTES = ['editAffiliate']
 const isEditing = computed(() => EDITING_ROUTES.includes(route.name as string))
 
@@ -159,13 +164,18 @@ const pageTitle = computed(() => {
   if (route.name === 'editAffiliate') return t('action.editAffiliate')
 })
 
-// Form config
+// -----------------------------------------------------
+
+// Form -----------------------------------------------
+
 import { IAffiliateForm } from '@/types/form'
 import { config } from './configs/formConfig'
 import SwitchToggler from '@/components/SwitchToggler.vue'
 const form = reactive<IAffiliateForm>(config)
 
-// Data of the table
+// -----------------------------------------------------
+
+// Data of the table ----------------------------------
 import headers from './configs/headers.json'
 const affiliates = ref<IAffiliate[]>([])
 const newAffiliates = ref<IAffiliate[]>([])
@@ -176,38 +186,37 @@ const additional = computed(() => newAffiliates.value.length)
 function removeNewAffiliate(id: number) {
   newAffiliates.value = newAffiliates.value.filter((affiliate) => affiliate.id !== id)
 }
+
+// -----------------------------------------------------
+
+// Adding ---------------------------------------------
+
 // Confirmation Modal
 const confirming = ref(false)
-const success_msg = ref<string>('')
+const successMessage = ref<string>('')
 
-// On adding page
 async function getAffiliateList() {
   try {
-    const result = await axios({
-      method: 'GET',
-      url: `/api/affiliate/affiliate_list`,
-    })
+    const result = await axios.get('/api/affiliate/list')
     affiliates.value = (result.data as IAffiliate[]).map((affiliate) => ({
       id: affiliate.id,
       name: affiliate.name,
       location: affiliate.location,
       type: affiliate.type,
-      email: affiliate.email,
-      status: affiliate.status,
+      primary_email: affiliate.primary_email,
+      is_active: affiliate.is_active,
     }))
   } catch (error) {
     // TODO: Handle error
     console.log(`Error getting affiliates.`)
   }
 }
-if (route.name === 'addAffiliate') {
-  getAffiliateList()
-}
+
+if (route.name === 'addAffiliate') getAffiliateList()
 
 // Data of the form
 const data = reactive<IAffiliate>({ ...AFFILIATE_FORM_INITIATE_STATE })
-const dataBeforeChange = ref<IAffiliate>()
-const EXCEPT_FIELDS = ['id', 'location', 'email', 'status']
+const EXCEPT_FIELDS = ['id', 'location', 'is_active']
 const isIncompleteForm = computed(() =>
   Object.entries(data).some(([key, val]) => {
     if (EXCEPT_FIELDS.includes(key)) return false
@@ -231,23 +240,20 @@ function addAffiliate() {
   resetFormData()
 }
 
-async function getSpecificAffiliate(aff_id: number) {
+// -----------------------------------------------------
+
+// Edting page ----------------------------------------
+
+const dataBeforeChange = ref<IAffiliate>()
+const id = ref<number>()
+
+async function getSpecificAffiliate(affiliateId: number) {
   try {
-    const result = await axios({
-      method: 'GET',
-      url: `/api/affiliate/info`,
-      params: {
-        aff_id: aff_id,
-      },
-    })
-    affiliates.value = {
-      id: result.data.id,
-      name: result.data.name,
-      location: result.data.location,
-      type: result.data.type,
-      email: result.data.email,
-      status: result.data.status == true ? 'active' : 'inactive',
-    } as IAffiliate
+    const params = { params: { affiliate_id: affiliateId } }
+    const result = await axios.get('/api/affiliate/info', params)
+    Object.assign(data, result.data as IAffiliate)
+    // Assign to dataBeforeChange
+    dataBeforeChange.value = JSON.parse(JSON.stringify(data))
   } catch (error) {
     console.log(error)
     // TODO: Handle error
@@ -255,24 +261,24 @@ async function getSpecificAffiliate(aff_id: number) {
   }
 }
 
-async function getThisAffiliate(id: number) {
-  await getSpecificAffiliate(id)
-  const result = JSON.parse(JSON.stringify(affiliates.value))
-  Object.assign(data, result)
-  // Assign to dataBeforeChange
-  dataBeforeChange.value = result
-}
-const id = ref<number>()
 // On editing page
 if (route.name === 'editAffiliate') {
   // TODO: Getting current affiliate data from API
   id.value = parseInt(route.params.id as string)
-  getThisAffiliate(id.value)
+  getSpecificAffiliate(id.value)
 }
 
-// Handle unsave changes
-import UnsaveDialog from '@/components/built-in/UnsaveDialog.vue'
-import { isDirty, setDirty, getInvalidKeys, setFormValidationStates } from '@/utils/form'
+// -----------------------------------------------------
+
+// Handle unsave changes --------------------------------
+
+import {
+  isDirty,
+  setDirty,
+  getInvalidKeys,
+  setFormValidationStates,
+  cleanDirty,
+} from '@/utils/form'
 const isShownUnsave = ref(false)
 watch(data, () => isEditing && !isDirty && setDirty(route))
 
@@ -282,45 +288,32 @@ function handleCancelChange() {
   router.push({ name: 'affiliates' })
 }
 
-async function saveSpecificAffiliate(aff_id: number) {
-  try {
-    const result = await axios({
-      method: 'PUT',
-      url: `/api/affiliate/info`,
-      params: {
-        aff_id: aff_id,
-        name: data.name,
-        location: data.location,
-        type: data.type,
-        email: data.email,
-        status: data.status,
-      },
-    })
-    confirming.value = true
-    success_msg.value = t('success.editAffiliate')
-  } catch (error) {
-    if (error instanceof AxiosError) {
-      console.log(error.response.data.message)
-    }
-  }
+// Handle successful close
+function handleSuccessfulClose() {
+  cleanDirty(route)
+  router.push({ name: 'affiliates' })
 }
 
-// Form config
+// Wacthing dirty state
 const fields = reactive(config)
 watch(fields, () => !isDirty && setDirty(route))
+
+// -----------------------------------------------------
+
 // Validation ------------------------------------------
 
 import { IFormValidationState } from '@/types/form'
-const dataKeys = Object.keys(AFFILIATE_FORM_INITIATE_STATE)
-const validationState = reactive<IFormValidationState>(setFormValidationStates(dataKeys))
-
-// Validation + Submit Form
 import { ValidationError } from 'joi'
 import { validateAffiliate } from '../affiliates/validators/affiliate'
 import { scrollToTop } from '@/utils/screen'
 import { INITIAL_DISPLAY_STATE } from '@/assets/default'
+
+const dataKeys = Object.keys(AFFILIATE_FORM_INITIATE_STATE)
+const validationState = reactive<IFormValidationState>(setFormValidationStates(dataKeys))
 const validationError = ref() // TODO: Assign type 'ValidationError' and fix type error on watching
 const displayMessage = reactive({ ...INITIAL_DISPLAY_STATE })
+
+// Validation + Submit Form
 function submit() {
   validationError.value = undefined
   try {
@@ -340,6 +333,7 @@ function submit() {
     displayMessage.isShown = true
   }
 }
+
 watch(validationError, (ve: ValidationError) => {
   if (!ve) return
   const invalidKeys = getInvalidKeys(ve)
@@ -350,34 +344,53 @@ watch(validationError, (ve: ValidationError) => {
   })
 })
 
+// -----------------------------------------------------
+
+// Submit ----------------------------------------------
+
+import { getResponseErrorMessage } from '@/utils/error'
+import { getCSRFConfig } from '@/utils/auth'
+
 async function saveNewAffiliate() {
   try {
     let newAffiliatesList = newAffiliates.value.map((affiliate) => ({
-      id: affiliate.id as number,
       name: affiliate.name,
       location: affiliate.location,
       type: affiliate.type,
-      status: affiliate.status,
-      email: affiliate.email,
+      is_active: affiliate.is_active,
+      primary_email: affiliate.primary_email,
     }))
     if (newAffiliatesList.length > 0) {
-      const result = await axios({
-        method: 'POST',
-        url: `/api/affiliate/info`,
-        params: {
-          newAffiliatesList: newAffiliatesList,
-        },
-      })
+      const body = { affiliates: newAffiliatesList }
+      const result = await axios.post(`/api/affiliate/info`, body, getCSRFConfig())
       confirming.value = true
-      success_msg.value =
-        t('success.addAffiliate') +
-        ' ' +
-        result.data.new_aff_length +
-        ' ' +
-        t('success.affiliateAmount')
+      successMessage.value = t('success.addAffiliate', { amount: result.data.new_aff_length })
     }
   } catch (error) {
     console.log(`Error getting existing staffs.`)
   }
 }
+
+async function saveSpecificAffiliate(affiliateId: number) {
+  try {
+    const body = {
+      id: affiliateId,
+      name: data.name,
+      location: data.location,
+      type: data.type,
+      primary_email: data.primary_email,
+      is_active: data.is_active,
+    }
+    await axios.put(`/api/affiliate/info`, body, getCSRFConfig())
+    confirming.value = true
+    successMessage.value = t('success.editAffiliate')
+  } catch (error) {
+    if (error instanceof AxiosError) {
+      const e = getResponseErrorMessage(error)
+      displayMessage.message = e.isI18n ? t(e.message) : e.message
+    }
+  }
+}
+
+// -----------------------------------------------------
 </script>

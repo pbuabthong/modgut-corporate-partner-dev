@@ -1,16 +1,16 @@
 <template>
-  <div class="tw-mb-12 tw-mx-12">
+  <div class="tw-mb-12 tw-pt-3 sm:tw-mx-12">
     <Timeline :value="events" layout="horizontal" align="top" class="-tw-mt-8">
       <template #marker="slotProps">
-        <div class="tw-relative tw-flex tw-flex-col tw-items-center">
+        <div class="tw-relative tw-flex tw-flex-col tw-px-5 tw-items-center">
           <div
             :class="isActiveEventClass(slotProps.index)"
-            class="tw-w-16 tw-h-16 tw-flex tw-items-center tw-justify-center tw-rounded-full"
+            class="sm:tw-w-16 sm:tw-h-16 tw-w-12 tw-h-12 tw-flex tw-items-center tw-justify-center tw-rounded-full"
           >
-            <i :class="slotProps.item.icon" class="tw-text-2xl"></i>
+            <i :class="slotProps.item.icon" class="sm:tw-text-2xl tw-text-xl"></i>
           </div>
-          <div class="tw-absolute tw-w-48 -tw-bottom-12 text-center">
-            <div class="">{{ t(slotProps.item.title) || '&nbsp;' }}</div>
+          <div class="tw-absolute sm:tw-w-48 tw-w-20 sm:tw-top-20 tw-top-16 text-center">
+            <div class="sm:tw-text-base tw-text-xs" >{{ t(slotProps.item.title) || '&nbsp;' }}</div>
             <div class="tw-text-slate-500 tw-text-xs">
               {{ t(slotProps.item.subtitle) || '&nbsp;' }}
             </div>

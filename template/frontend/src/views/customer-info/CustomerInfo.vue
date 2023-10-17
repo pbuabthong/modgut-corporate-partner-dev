@@ -1,16 +1,16 @@
 <template>
   <div>
     <Container notitle>
-      <div class="tw-flex tw-justify-between">
-        <div class="tw-flex-grow tw-grid tw-grid-cols-2 tw-border-r tw-pr-6 tw-mr-6 tw-text-base">
-          <InlineDisplay :title="t('title.hn')" emptyMessage>
+      <div class="tw-flex sm:tw-justify-between sm:tw-flex-row tw-flex-col sm:tw-items-center sm:tw-pb-0 tw-pb-5">
+        <div class="tw-flex-grow tw-grid tw-grid-cols-1 sm:tw-border-r tw-pr-6 tw-mr-6 tw-text-base sm:tw-pt-0 tw-pt-8 sm:tw-order-first tw-order-last">
+          <InlineDisplay :title="t('title.hn')" emptyMessage class="tw-pb-3">
             {{ identifier?.hn }}
           </InlineDisplay>
           <InlineDisplay :title="t('title.fullname')" emptyMessage>
             {{ identifier?.fullname }}
           </InlineDisplay>
         </div>
-        <div>
+        <div class="tw-flex tw-justify-center ">
           <SelectButton v-model="section" :options="sectionOptions" />
         </div>
       </div>
