@@ -4,7 +4,6 @@ version = "0.1.0"
 description = ""
 authors = ["Tasanai Srisawat <tasanai.srisawat@gmail.com>"]
 readme = "README.md"
-packages = [{include = "corp_backend"}]
 
 [tool.poetry.dependencies]
 python = "^3.11"
@@ -22,6 +21,8 @@ pdfrw = "0.4"
 siphash = "0.0.1"
 pypdf2 = "2.11.2"
 six = "1.16.0"
+gunicorn = "^21.2.0"
+
 numpy = "1.24.3"
 pandas = "2.0.1"
 
