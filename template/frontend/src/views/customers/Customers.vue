@@ -3,6 +3,9 @@
     <Container :title="t('title.customers')" icon="fa-solid fa-users">
       <FilterPanel @search="handleSearch" class="tw-mb-3" />
       <DataTable :data="customers" :headers="headers" :filters="filters">
+        <template #col(hn)="slotProps">
+          {{ mask(slotProps.datatable.data.hn, MASK_HN) }}
+        </template>
         <template #col(status)="slotProps">
           <div>
             <div
@@ -52,8 +55,17 @@
 </template>
 <script lang="ts" setup>
 import { ref } from 'vue'
+
 import DataTable from '@/components/DataTable.vue'
 import FilterPanel from '@/components/FilterPanel.vue'
+import Container from '@/components/Container.vue'
+
+import { mask } from '@/utils/mask'
+import { MASK_HN } from '@/assets/default'
+import { ICustomer, ICustomerDT } from '@/types/data'
+
+import headers from './configs/headers.json'
+
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
@@ -61,9 +73,6 @@ const { t } = useI18n()
 import { useRouter } from 'vue-router'
 const router = useRouter()
 
-import { ICustomer, ICustomerDT } from '@/types/data'
-import headers from './configs/headers.json'
-import Container from '@/components/Container.vue'
 
 // Customers ------------------------------------------------
 

@@ -3,9 +3,12 @@
     <Container :title="t('title.kits')" icon="fa-solid fa-vial">
       <FilterPanel @search="handleSearch" class="tw-mb-3" />
       <DataTable :data="kits" :headers="headers" :filters="filters">
+        <template #col(lab_number)="slotProps">
+          {{ mask(slotProps.datatable.data.lab_number, MASK_LAB_NUMBER) }}
+        </template>
         <template #col(customer)="slotProps">
           <div>
-            <div>{{ slotProps.datatable.data.hn }}</div>
+            <div>{{ mask(slotProps.datatable.data.hn, MASK_HN) }}</div>
             <div class="tw-text-slate-500 tw-text-sm">{{ slotProps.datatable.data.customer }}</div>
           </div>
         </template>
@@ -42,30 +45,34 @@ import RichCell from '@/components/RichCell.vue'
 import DataTable from '@/components/DataTable.vue'
 import FilterPanel from '@/components/FilterPanel.vue'
 import Container from '@/components/Container.vue'
+import StatusCell from './components/StatusCell.vue'
+
+import { mask } from '@/utils/mask'
+import { IFilters } from '@/types'
+import { formatDate } from '@/utils/date'
+import { MASK_HN, MASK_LAB_NUMBER } from '@/assets/default'
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
 
-import { ITestKit, ITestKitDT } from '@/types/data'
+import { ITestKitDT } from '@/types/data'
 import headers from './configs/headers.json'
 
 // Get kits --------------------------------------------------
 
-import { insertTestKitDT } from '@/modules/kit'
+import { getTestKits, insertTestKitDT } from '@/modules/kit'
 
 const kits = ref<ITestKitDT[]>([])
 
-// TODO: Remove mocked
-import kitsMock from '@/mocks/kits.json'
-const result = kitsMock as ITestKit[]
-kits.value = insertTestKitDT(result)
+async function initTestKits() {
+  const result = await getTestKits()
+  kits.value = insertTestKitDT(result)
+}
+initTestKits()
 
 // -----------------------------------------------------------
 
 // Handle filters
-import { IFilters } from '@/types'
-import { formatDate } from '@/utils/date'
-import StatusCell from './components/StatusCell.vue'
 const filters = ref({ searches: [], limit: 0 } as IFilters)
 const handleSearch = ({ searches, limit }: IFilters) => (filters.value = { searches, limit })
 </script>
