@@ -12,6 +12,8 @@ from mykits.models import lab_test
 from user_profile.models import custom_user
 from questionnaire.models import questionnaire_v2
 
+from mykits.serializers import TestKitSerializer
+
 from rest_framework.views import APIView, status
 from rest_framework.permissions import IsAuthenticated
 
@@ -67,8 +69,7 @@ class KitRegistration(APIView):
         """
 
         data = request.data
-        # TODO: Get affiliate_id from user
-        affiliate_id = 0
+        affiliate_id = request.user.affiliate_id
 
         # Getting related objects
         custom_user_obj = get_object_or_404(custom_user, user_id=data['id'])
@@ -137,3 +138,20 @@ class KitRegistration(APIView):
         return JsonResponse({
             'message': 'success'
         })
+    
+class RegisteredKitList(APIView):
+
+    def get(self, request):
+        """
+        Get a list of registered kits of all or a specific customers depending on the query parameters
+        @params customer_id     OPTIONAL    ID of specific customer
+        """
+        partner_id = request.user.partner_id
+        affiliate_id = request.user.affiliate_id
+        customer_id = request.GET.get('customer_id', None)
+        if customer_id:
+            lab_test_objs = lab_test.objects.filter(custom_user__user_id=customer_id, affiliate_id=affiliate_id)
+        else:
+            lab_test_objs = lab_test.objects.filter(affiliate_id=affiliate_id)
+        
+        return JsonResponse(TestKitSerializer(lab_test_objs, many=True).data, safe=False)

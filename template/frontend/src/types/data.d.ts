@@ -25,23 +25,25 @@ export interface IAffiliateIdentifier {
 }
 
 export interface ITestKit {
-  labNumber: string
+  lab_number: string
+  hash_code: string
   customer: ICustomer
   affiliate: IAffiliate
   status: string
   estimate_date: string
-  received_date: string
+  register_date: string
 }
 
 export interface ITestKitDT {
-  labNumber: string
+  lab_number: string
+  hash_code: string
   hn: string
   customer: string
   affiliate: string
   location: string
   status: string
-  estimateDate: string
-  receivedDate: string
+  estimate_date: string
+  register_date: string
 }
 
 export interface ITestKitRegistration {

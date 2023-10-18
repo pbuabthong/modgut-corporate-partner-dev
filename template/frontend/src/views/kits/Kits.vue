@@ -16,23 +16,7 @@
           </RichCell>
         </template>
         <template #col(status)="slotProps">
-          <div
-            v-if="isEstimatedStatus(slotProps.datatable.data.status)"
-            :class="getEstimatedClasses(slotProps.datatable.data.estimate_date).color"
-            class="tw-flex tw-items-center"
-          >
-            <div>
-              <div class="tw-font-medium">{{ slotProps.datatable.data.status }}</div>
-              <div class="tw-text-sm">
-                {{
-                  t('instruction.reportDateDiff', {
-                    diff: getEstimatedDiff(slotProps.datatable.data.estimate_date),
-                  })
-                }}
-              </div>
-            </div>
-          </div>
-          <div v-else>{{ slotProps.datatable.data.status }}</div>
+          <StatusCell :data="slotProps.datatable.data" />
         </template>
         <template #col(received_date)="slotProps">
           {{ formatDate(slotProps.datatable.data.received_date) }}
@@ -53,60 +37,35 @@
 </template>
 <script lang="ts" setup>
 import { ref } from 'vue'
+
 import RichCell from '@/components/RichCell.vue'
 import DataTable from '@/components/DataTable.vue'
 import FilterPanel from '@/components/FilterPanel.vue'
-
-import { getFullname } from '@/utils/profile'
+import Container from '@/components/Container.vue'
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
 
 import { ITestKit, ITestKitDT } from '@/types/data'
 import headers from './configs/headers.json'
-import Container from '@/components/Container.vue'
+
+// Get kits --------------------------------------------------
+
+import { insertTestKitDT } from '@/modules/kit'
+
 const kits = ref<ITestKitDT[]>([])
 
-// Get kits
 // TODO: Remove mocked
 import kitsMock from '@/mocks/kits.json'
 const result = kitsMock as ITestKit[]
-kits.value = result.map((kit) => ({
-  labNumber: kit.labNumber,
-  hn: kit.customer.hn,
-  customer: getFullname(kit.customer),
-  affiliate: kit.affiliate.name,
-  location: kit.affiliate.location,
-  status: kit.status,
-  receivedDate: kit.received_date,
-  estimateDate: kit.estimate_date,
-}))
+kits.value = insertTestKitDT(result)
 
-// Status
-import { ESTIMATED_STATUSES } from '@/assets/default'
-// Check if status use estimated date
-function isEstimatedStatus(status: string) {
-  return ESTIMATED_STATUSES.includes(status)
-}
-// Get classes for each estimated range of time
-import dayjs from 'dayjs'
-// Get estimated report date difference
-function getEstimatedDiff(estimateDate: string) {
-  const estimate = dayjs(estimateDate)
-  const today = dayjs()
-  const diff = estimate.diff(today, 'day')
-  return diff
-}
-function getEstimatedClasses(estimateDate: string) {
-  const diff = getEstimatedDiff(estimateDate)
-  if (diff <= 3) return { color: 'tw-text-rose-500' }
-  if (diff <= 10) return { color: 'tw-text-amber-500' }
-  else return { color: '' }
-}
+// -----------------------------------------------------------
 
 // Handle filters
 import { IFilters } from '@/types'
 import { formatDate } from '@/utils/date'
+import StatusCell from './components/StatusCell.vue'
 const filters = ref({ searches: [], limit: 0 } as IFilters)
 const handleSearch = ({ searches, limit }: IFilters) => (filters.value = { searches, limit })
 </script>

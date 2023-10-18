@@ -68,6 +68,8 @@ INSTALLED_APPS = [
     'mykits',
     'qr_code',
     'questionnaire',
+    # Lab
+    'test_order',
 ]
 
 MIDDLEWARE = [

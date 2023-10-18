@@ -11,6 +11,7 @@ import {
   IAccountAuthStore,
   IAccountRole,
   ICustomerIdentifier,
+  ITestKitDT,
 } from '@/types/data'
 
 // DISPLAY MESSAGE
@@ -20,6 +21,7 @@ export const INITIAL_DISPLAY_STATE = { severity: 'error', message: '', isShown: 
 // MASK
 
 export const MASK_HN = 'aa-aa-aaaaaa'
+export const MASK_LAB_NUMBER = 'aaa-aaa-aaaa'
 
 // DATE
 
@@ -172,6 +174,7 @@ export let ACCOUNT_ROLE_OPTIONS: IDropdownOption[] = []
 
 async function getAllRoleOptions() {
   try {
+    // TODO: Optimize to get only once
     const result = await axios.get('/api/staff_account/role')
     ACCOUNT_ROLE_OPTIONS = result.data.all_roles.map((role: IAccountRole) => ({
       label: `${role.display_role} - ${role.system_role}`,
@@ -213,6 +216,18 @@ export const TEST_KIT_REGISTRATION_INITIATE_STATE: ITestKitRegistration = {
   hash_code: '',
   lab_number: '',
   doctor_partner_id: null,
+}
+
+export const TEST_KIT_DT_INITIATE_STATE: ITestKitDT = {
+  lab_number: '',
+  hash_code: '',
+  hn: '',
+  customer: '',
+  affiliate: '',
+  location: '',
+  status: '',
+  estimate_date: '',
+  register_date: '',
 }
 
 // MOBILE

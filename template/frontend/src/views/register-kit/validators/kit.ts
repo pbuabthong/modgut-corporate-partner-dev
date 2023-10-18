@@ -16,7 +16,7 @@ const testKitRegistrationSchema = Joi.object({
     .pattern(/^[0-9]{10}$/)
     .required()
     .messages({
-      'string.pattern.base': 'validation.format.labNumber',
+      'string.pattern.base': 'validation.format.lab_number',
     }),
   doctor_partner_id: Joi.number().required().messages({
     'number.base': 'validation.empty.doctorPartnerId',

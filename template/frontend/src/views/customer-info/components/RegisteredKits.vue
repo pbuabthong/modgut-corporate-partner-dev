@@ -3,13 +3,35 @@
     <Container :title="t('title.kitsRegistered')" bordered>
       <FilterPanel @search="handleSearch" class="tw-mb-3" />
       <DataTable :data="kits" :headers="headers" :filters="filters">
+        <template #col(register_date)="slotProps">
+          {{ formatDate(slotProps.datatable.data.register_date) }}
+        </template>
+        <template #col(lab_number)="slotProps">
+          <RichCell>
+            <template #title>{{
+              mask(slotProps.datatable.data.lab_number, MASK_LAB_NUMBER)
+            }}</template>
+            <template #subtitle>{{ slotProps.datatable.data.hash_code }}</template>
+          </RichCell>
+        </template>
+        <template #col(affiliate)="slotProps">
+          <RichCell>
+            <template #title>{{ slotProps.datatable.data.affiliate }}</template>
+            <template #subtitle>{{ slotProps.datatable.data.location }}</template>
+          </RichCell>
+        </template>
+        <template #col(status)="slotProps">
+          <StatusCell :data="slotProps.datatable.data" />
+        </template>
         <template #action>
-          <button class="c-btn-slate-light c-btn-square">
-            <i class="fa-solid fa-clipboard-question"></i>
-          </button>
-          <button class="c-btn-slate-light c-btn-square">
-            <i class="fa-solid fa-file-waveform"></i>
-          </button>
+          <div class="tw-flex tw-items-center tw-justify-end tw-gap-2">
+            <button class="c-btn-slate-light c-btn-square tw-rounded-lg tw-shadow">
+              <i class="fa-solid fa-clipboard-question"></i>
+            </button>
+            <button class="c-btn-slate-light c-btn-square tw-rounded-lg tw-shadow">
+              <i class="fa-solid fa-file-waveform"></i>
+            </button>
+          </div>
         </template>
       </DataTable>
     </Container>
@@ -17,18 +39,43 @@
 </template>
 <script lang="ts" setup>
 import { ref } from 'vue'
+
 import DataTable from '@/components/DataTable.vue'
 import FilterPanel from '@/components/FilterPanel.vue'
+import RichCell from '@/components/RichCell.vue'
+
+import { mask } from '@/utils/mask'
+import { formatDate } from '@/utils/date'
+import { MASK_LAB_NUMBER } from '@/assets/default'
+
+import { ITestKitDT } from '@/types/data'
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
 
+import { useRoute } from 'vue-router'
+const route = useRoute()
+
 import { registeredKits as headers } from '../configs/headers.json'
 import Container from '@/components/Container.vue'
-const kits = ref([])
+const kits = ref<ITestKitDT[]>([])
+
+// Kits --------------------------------------------------
+
+import { getTestKits, insertTestKitDT } from '@/modules/kit'
+
+async function getRegisteredTestKits() {
+  const cid = parseInt(route.params.id as string)
+  const result = await getTestKits(cid)
+  kits.value = insertTestKitDT(result)
+}
+getRegisteredTestKits()
+
+// -------------------------------------------------------
 
 // Handle filters
 import { IFilters } from '@/types'
+import StatusCell from '@/views/kits/components/StatusCell.vue'
 const filters = ref({ searches: [], limit: 0 } as IFilters)
 const handleSearch = ({ searches, limit }: IFilters) => (filters.value = { searches, limit })
 </script>
