@@ -4,7 +4,6 @@ version = "0.1.0"
 description = ""
 authors = ["Tasanai Srisawat <tasanai.srisawat@gmail.com>"]
 readme = "README.md"
-packages = [{include = "corp_backend"}]
 
 [tool.poetry.dependencies]
 python = "^3.11"
