@@ -12,19 +12,22 @@ def count_successful_close_group(df):
     group = ['Successful Report', 'Successful Report & To See Doctor', 'Consulted Doctor', 'Complete Order', 'Closed', 'Closed w Send Replc', 'Closed with Refund', 'Canceled']
 
     # copy dataframe and count rows of status
-    successful_close_group = df.copy()[['status']].query(f"status in {group}").groupby(by=['status']).size().reset_index(name='count_status')
+    successful_close_group = (
+        df
+        .copy()[['status']]
+        .query(f"status in {group}")
+        .groupby(by=['status'])
+        .size()
+        .reset_index(name='count_status')
+    )
+
+    # assign values for column task_group
     successful_close_group['task_group'] = successful_close_group.status.apply(lambda row: 'Closed' if (('Closed' in row) or ('Canceled' in row)) else 'Successful')
 
     # calculate percent for each group
     total_counts = successful_close_group.groupby('task_group')['count_status'].transform('sum')
     successful_close_group['percentage'] = (successful_close_group['count_status'] / total_counts) * 100
     successful_close_group = successful_close_group.sort_values(by=['percentage'], ascending=[False])
-
-    # map color
-    successful  = [f'rgb(0,200,{i * 50})' for i in range(successful_close_group.shape[0])]
-    closed      = [f'rgb(225,{i * 50},0)' for i in range(successful_close_group.shape[0])]
-
-    successful_close_group['color'] = successful_close_group.status.apply(lambda x: closed.pop(0) if ('Closed' in x) or ('Canceled' in x) else successful.pop(0))
 
     return successful_close_group
 
@@ -67,6 +70,8 @@ def count_lab_test(current_month, df, affiliate_id):
     count_status = df.copy()
     count_status['status'] = count_status.status.apply(lambda row: "Successful or Closed" if (('Successful' in row) or ('Consulted' in row) or ('Complete' in row) or ('Closed' in row) or ('Canceled' in row)) else mapper_status[row])
     count_status = count_status.groupby(by=['status']).size().reset_index(name='count_status')
+
+    # map status order
     count_status['status_order']  = count_status.status.map(status_order)
     count_status = count_status.sort_values(by=['status_order'], ascending=[True]).drop(columns=['status_order']).to_dict('list')
 
@@ -101,7 +106,7 @@ def group_affiliate_customer(df):
 
 def mockup_treemap_data():
     # package
-    n_affiliate = range(1,11)
+    n_affiliate = range(1, 21)
     data = dict(
         affiliate       = [f"affiliate_{i}" for i in n_affiliate],
         test_package    = [[f'P1', f'P2', f'P3', f'P4', f'P5', f'PX1', f'PX2', f'P3*', f'P1+', f'P2+'] for _ in n_affiliate],
@@ -124,13 +129,14 @@ def mockup_treemap_data():
 
     data = pd.DataFrame(data).explode(['test_package', 'count_tube'], ignore_index=True)
 
-    count_affiliate_tubes = data.groupby(by=['affiliate'])['count_tube'].sum().reset_index()
+    count_test_package_tubes = data.groupby(by=['test_package'])['count_tube'].sum().reset_index()
 
     treemap_data = dict(
-        affiliate = ['total' for _ in range(count_affiliate_tubes.shape[0] )] + [''],
-        test_package = count_affiliate_tubes.affiliate.tolist() + ['total'],
-        count_tube = count_affiliate_tubes.count_tube.tolist() + [count_affiliate_tubes.count_tube.sum()]
+        test_package = ['total' for _ in range(count_test_package_tubes.shape[0] )] + [''],
+        affiliate = count_test_package_tubes.test_package.tolist() + ['total'],
+        count_tube = count_test_package_tubes.count_tube.tolist() + [count_test_package_tubes.count_tube.sum()]
     )
 
     treemap_data = pd.concat([data, pd.DataFrame(treemap_data)]).to_dict('list')
-    return treemap_data
+
+    return treemap_data, data.affiliate.unique().tolist()
