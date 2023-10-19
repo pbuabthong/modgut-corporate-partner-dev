@@ -8,7 +8,7 @@
           </div>
         </template>
         <p>
-           <!-- {{i}} -->
+          <slot></slot>
         </p>
       </TabPanel>
     </TabView>

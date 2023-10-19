@@ -1,14 +1,19 @@
 <template>
-  <Container notitle>
-    <Tab :data="tab_data" />
-  </Container>
+    <Container notitle>
+        <Tab :data="tabConfig">
+            <RoleTable :data="tableData"/>
+        </Tab>
+    </Container>
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
-import Container from '@/components/Container.vue'
-import Tab from '@/components/Tab.vue'
+    import Container from '@/Components/Container.vue'
+    import Tab from '@/components/Tab.vue'
+    
+    import RoleTable from './components/RoleTable.vue'
+    
+    import {tabConfig} from './configs/editConfig' 
 
-import { config } from './configs/editConfig'
-const tab_data = ref(config).value
+    import {tableData} from './configs/tableConfig'
+
 </script>
