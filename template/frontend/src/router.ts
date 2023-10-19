@@ -109,7 +109,7 @@ const router = createRouter({
         {
           path: '/setting',
           name: 'setting',
-          component: () => import('./views/editWeb/EditWeb.vue'),
+          component: () => import('./views/web-edit/EditWeb.vue'),
           meta: { title: 'Setting' },
         },
       ],
