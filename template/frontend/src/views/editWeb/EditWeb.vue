@@ -1,6 +1,6 @@
 <template>
   <Container notitle>
-    <Tab :data="tab_data" />
+    <Tab :tabs="tabs" />
   </Container>
 </template>
 
@@ -10,5 +10,5 @@ import Container from '@/components/Container.vue'
 import Tab from '@/components/Tab.vue'
 
 import { config } from './configs/editConfig'
-const tab_data = ref(config).value
+const tabs = ref(config)
 </script>
