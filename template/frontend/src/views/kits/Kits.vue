@@ -34,7 +34,7 @@
             <button
               @click="
                 router.push({
-                  name: 'kitDetail',
+                  name: 'kitInfo',
                   params: { code: slotProps.datatable.data.hash_code },
                 })
               "

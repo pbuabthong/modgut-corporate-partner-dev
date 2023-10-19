@@ -10,6 +10,8 @@ export interface ITitleGenderMap {
   // TODO: 'Master': Gender
 }
 
+// Affiliate ----------------------------------------
+
 export interface IAffiliate {
   id: number | null
   name: string
@@ -24,11 +26,16 @@ export interface IAffiliateIdentifier {
   name: string
 }
 
+// Test Kit -----------------------------------------
+
 export interface ITestKit {
   lab_number: string
   hash_code: string
-  customer: ICustomer
+  customer: ICustomerProfile
   affiliate: IAffiliate
+  test_package: string
+  consent: IConsentInfo
+  doctor_partner: IAccountProfile
   status: string
   estimate_date: string
   register_date: string
@@ -61,6 +68,42 @@ export interface ITestKitPackage {
   package_name: string
   package_account_type: string
 }
+
+export interface ITestKitRelatedInfo {
+  lab_test: ITestKit
+  test_order: ITestOrder
+  customer: ICustomerProfile
+}
+
+export interface ITestKitInfo {
+  hash_code: string
+  package: string
+  doctor_partner: string
+  affiliate: string
+  location: string
+  register_date: string
+  consent_date: string
+  consent_destination: string
+  consent_type: string
+  consent_requester: string
+}
+
+export interface ITestOrder {
+  order_id: string
+  received_date: string
+  gen_report_date: string
+  show_report2research_date: string
+}
+
+export interface ITestOrderInfo {
+  order_id: string
+  lab_number: string
+  received_date: string
+  gen_report_date: string
+  show_report2research_date: string
+}
+
+// Account ------------------------------------------
 
 export interface IAccount {
   id: number | null
@@ -115,6 +158,8 @@ export interface IAccountAuthStore {
   affiliate_id: number | null
   permissions: Array
 }
+
+// Customer -----------------------------------------
 
 export interface ICustomer {
   id: number
@@ -179,11 +224,14 @@ export interface ICustomerIdentifier {
   fullname: string
 }
 
+// Consent ------------------------------------------
+
 export interface IConsentInfo {
   amount: number
-  method: string
+  type: string
   consent_date: string
-  advisor: IAccountProfile
+  consent_destination: string
+  requester: IAccountProfile
 }
 
 export interface IConsentNotify {

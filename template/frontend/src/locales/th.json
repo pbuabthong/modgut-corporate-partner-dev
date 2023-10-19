@@ -10,7 +10,7 @@
     "affiliates": "รายการหน่วยงานย่อย",
     "affiliateName": "ชื่อหน่วยงานย่อย",
     "affiliateAmount": "จำนวนหน่วยงานย่อย",
-    "affiliateLocation": "สถานที่ตั้ง",
+    "affiliateLocation": "ตำแหน่ง/สาขา",
 
     "customerInfo": "ข้อมูลลูกค้า",
     "customer": "ลูกค้า",
@@ -59,6 +59,7 @@
     "kit": "ชุดเก็บตัวอย่าง",
     "kits": "รายการชุดเก็บตัวอย่าง",
     "kitsRegistered": "รายการชุดเก็บตัวอย่างที่ลงทะเบียน",
+    "kitRegisteredInfo": "ข้อมูลชุดเก็บตัวอย่างที่ลงทะเบียน",
     "kitRegister": "ลงทะเบียนชุดเก็บตัวอย่าง",
     "kitInfo": "ข้อมูลชุดเก็บตัวอย่างที่ลงทะเบียน",
     "kitPackage": "แพ็คเกจการตรวจ",
@@ -84,7 +85,7 @@
     "role": "บทบาท",
     "status": "สถานะ",
 
-    "consent": "การให้คำยินยอม",
+    "consent": "หนังสือยินยอม",
     "consentCantReceive": "ไม่สามารถรับเอกสารได้",
     "consentChangeToEmail": "เปลี่ยนเป็นอีเมล",
     "consentChangeToMobile": "เปลี่ยนเป็นเบอร์โทรศัพท์",

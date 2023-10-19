@@ -12,7 +12,7 @@ from mykits.models import lab_test
 from user_profile.models import custom_user
 from questionnaire.models import questionnaire_v2
 
-from mykits.serializers import TestKitSerializer
+from mykits.serializers import TestKitRelatedInfoSerializer, TestKitSerializer
 
 from rest_framework.views import APIView, status
 from rest_framework.permissions import IsAuthenticated
@@ -155,3 +155,29 @@ class RegisteredKitList(APIView):
             lab_test_objs = lab_test.objects.filter(affiliate_id=affiliate_id)
         
         return JsonResponse(TestKitSerializer(lab_test_objs, many=True).data, safe=False)
+
+class KitInfo(APIView):
+
+    def get(self, request):
+        """
+        Get test kit information (mykit, test_order, user_profile)
+        @params hash_code   REQUIRED    Hash code of the test kit
+        """
+        hash_code = request.GET.get('hash_code', None)
+        affiiate_id = request.user.affiliate_id
+        
+        try:
+            lab_test_obj = get_object_or_404(lab_test, hash_code=hash_code, affiliate_id=affiiate_id)
+            return JsonResponse(TestKitRelatedInfoSerializer(lab_test_obj).data)
+        except Http404:
+            logging.error(f'Invalid hash code: {hash_code}')
+            return JsonResponse({
+                'error': 'Invalid hash code',
+                'error_i18n': 'error.invalidHashCode'
+            }, status=status.HTTP_400_BAD_REQUEST)
+        except Exception as e:
+            logging.error(f'Error occured while getting test kit information: {str(e)}')
+            return JsonResponse({
+                'error': 'Error occured while getting test kit information',
+                'error_i18n': 'error.getTestKitInfo'
+            }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
