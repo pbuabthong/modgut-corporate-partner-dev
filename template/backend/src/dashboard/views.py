@@ -48,7 +48,7 @@ class Dashboard_data(APIView):
             previous_month_consent, all_consent = count_consent(current_month, df_active_consent, affiliate_id)
 
             # count test_package
-            test_package = mockup_treemap_data()
+            test_package, affiliate_list = mockup_treemap_data()
 
             # return data
             data = dict(
@@ -57,14 +57,13 @@ class Dashboard_data(APIView):
                 customer                    = dict(previous_month_customer=previous_month_customer, all_customer=all_customer),
                 consent                     = dict(previous_month_consent=previous_month_consent, all_consent=all_consent),
                 lab_test                    = dict(count_status=count_status, count_success=count_success, previous_month_lab_test=previous_month_lab_test, all_lab_test=all_lab_test),
-                test_packages               = test_package
+                test_packages               = dict(affiliate=affiliate_list, test_package=test_package)
                 # affiliate_customer          = count_affiliate_customer,
             )
 
-            # # save json file (D:\TBI\working-space\modgut_corporate_partner\template\frontend\src\mocks\dashboard.json)
+            # save json file (D:\TBI\working-space\modgut_corporate_partner\template\frontend\src\mocks\dashboard.json)
             with open("../../frontend/src/mocks/dashboard.json", "w") as outfile: 
                 json.dump(data, outfile, indent=4)
-            print(os.getcwd())
 
             # test render
             return JsonResponse(data, safe=False, json_dumps_params={'ensure_ascii': False})
