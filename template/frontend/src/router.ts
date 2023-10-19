@@ -44,6 +44,12 @@ const router = createRouter({
           meta: { title: 'Kits' },
         },
         {
+          path: '/kit/info/:code',
+          name: 'kitDetail',
+          component: () => import('./views/kit-detail/KitDetail.vue'),
+          meta: { title: 'Kit Detail' },
+        },
+        {
           path: '/order/info/:id',
           name: 'orderInfo',
           component: () => import('./views/order-info/OrderInfo.vue'),
@@ -99,12 +105,6 @@ const router = createRouter({
           name: 'editProfile',
           component: () => import('./views/profile/Profile.vue'),
           meta: { title: 'Edit Profile', isForm: true },
-        },
-        {
-          path: '/kits/detail',
-          name: 'kitDetail',
-          component: () => import('./views/kit-detail/KitDetail.vue'),
-          meta: { title: 'Kit Detail' },
         },
         {
           path: '/setting',

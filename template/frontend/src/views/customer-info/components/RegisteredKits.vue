@@ -23,12 +23,24 @@
         <template #col(status)="slotProps">
           <StatusCell :data="slotProps.datatable.data" />
         </template>
-        <template #action>
+        <template #action="slotProps">
           <div class="tw-flex tw-items-center tw-justify-end tw-gap-2">
-            <button class="c-btn-slate-light c-btn-square tw-rounded-lg tw-shadow">
-              <i class="fa-solid fa-clipboard-question"></i>
+            <button
+              @click="
+                router.push({
+                  name: 'kitDetail',
+                  params: { code: slotProps.datatable.data.hash_code },
+                })
+              "
+              v-tooltip.bottom="t('action.viewTestKit')"
+              class="c-btn-slate-light c-btn-square tw-rounded-lg tw-shadow"
+            >
+              <i class="fa-solid fa-info-circle"></i>
             </button>
-            <button class="c-btn-slate-light c-btn-square tw-rounded-lg tw-shadow">
+            <button
+              v-tooltip.bottom="t('action.viewReport')"
+              class="c-btn-slate-light c-btn-square tw-rounded-lg tw-shadow"
+            >
               <i class="fa-solid fa-file-waveform"></i>
             </button>
           </div>
@@ -53,8 +65,9 @@ import { ITestKitDT } from '@/types/data'
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
 
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 const route = useRoute()
+const router = useRouter()
 
 import { registeredKits as headers } from '../configs/headers.json'
 import Container from '@/components/Container.vue'

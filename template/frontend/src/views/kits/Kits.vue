@@ -4,7 +4,12 @@
       <FilterPanel @search="handleSearch" class="tw-mb-3" />
       <DataTable :data="kits" :headers="headers" :filters="filters">
         <template #col(lab_number)="slotProps">
-          {{ mask(slotProps.datatable.data.lab_number, MASK_LAB_NUMBER) }}
+          <RichCell>
+            <template #title>
+              {{ mask(slotProps.datatable.data.lab_number, MASK_LAB_NUMBER) }}
+            </template>
+            <template #subtitle>{{ slotProps.datatable.data.hash_code }}</template>
+          </RichCell>
         </template>
         <template #col(customer)="slotProps">
           <div>
@@ -24,12 +29,24 @@
         <template #col(received_date)="slotProps">
           {{ formatDate(slotProps.datatable.data.received_date) }}
         </template>
-        <template #action>
+        <template #action="slotProps">
           <div class="tw-flex tw-justify-end tw-gap-2">
-            <button class="c-btn-slate-light c-btn-square tw-rounded-lg tw-shadow">
-              <i class="fa-solid fa-clipboard-question"></i>
+            <button
+              @click="
+                router.push({
+                  name: 'kitDetail',
+                  params: { code: slotProps.datatable.data.hash_code },
+                })
+              "
+              v-tooltip.bottom="t('action.viewTestKit')"
+              class="c-btn-slate-light c-btn-square tw-rounded-lg tw-shadow"
+            >
+              <i class="fa-solid fa-info-circle"></i>
             </button>
-            <button class="c-btn-slate-light c-btn-square tw-rounded-lg tw-shadow">
+            <button
+              v-tooltip.bottom="t('action.viewReport')"
+              class="c-btn-slate-light c-btn-square tw-rounded-lg tw-shadow"
+            >
               <i class="fa-solid fa-file-waveform"></i>
             </button>
           </div>
@@ -54,6 +71,9 @@ import { MASK_HN, MASK_LAB_NUMBER } from '@/assets/default'
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
+
+import { useRouter } from 'vue-router'
+const router = useRouter()
 
 import { ITestKitDT } from '@/types/data'
 import headers from './configs/headers.json'
