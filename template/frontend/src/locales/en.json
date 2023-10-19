@@ -221,7 +221,9 @@
     "addCustomer": "Add new customer",
     "editAccount": "Edit account",
     "editProfile": "Edit profile",
-    "editAffiliate": "Edit affiliate"
+    "editAffiliate": "Edit affiliate",
+    "viewReport": "View report",
+    "viewTestKit": "View test kit detail"
   },
   "instruction": {
     "reportDateDiff": "Report will be sent in {diff} day(s)",

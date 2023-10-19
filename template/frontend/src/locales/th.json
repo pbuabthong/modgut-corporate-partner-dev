@@ -222,7 +222,9 @@
     "addCustomer": "เพิ่มลูกค้าใหม่",
     "editAccount": "แก้ไขบัญชีผู้ใช้",
     "editProfile": "แก้ไขโปรไฟล์",
-    "editAffiliate": "แก้ไขหน่วยงาน"
+    "editAffiliate": "แก้ไขหน่วยงาน",
+    "viewReport": "ดูรายงานผลตรวจ",
+    "viewTestKit": "ดูรายละเอียดชุดเก็บตัวอย่าง"
   },
   "instruction": {
     "reportDateDiff": "รายงานจะออกภายใน {diff} วัน",
