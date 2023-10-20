@@ -5,12 +5,14 @@ from django.views.decorators.csrf import csrf_protect
 
 from datetime import date
 from app_utils.changes import check_changes
-from user_account.utils import update_user_data
+from user_account.utils import update_customer_data
 
 from qr_code.models import qr_table, MINOR_PACKAGES
 from mykits.models import lab_test
 from user_profile.models import custom_user
 from questionnaire.models import questionnaire_v2
+
+from mykits.serializers import TestKitRelatedInfoSerializer, TestKitSerializer
 
 from rest_framework.views import APIView, status
 from rest_framework.permissions import IsAuthenticated
@@ -67,8 +69,7 @@ class KitRegistration(APIView):
         """
 
         data = request.data
-        # TODO: Get affiliate_id from user
-        affiliate_id = 0
+        affiliate_id = request.user.affiliate_id
 
         # Getting related objects
         custom_user_obj = get_object_or_404(custom_user, user_id=data['id'])
@@ -78,7 +79,7 @@ class KitRegistration(APIView):
         # Update custom_user object if changes are found
         changed = check_changes(custom_user_obj.__dict__, data, deep=True, except_id=True)
         if changed:
-            update_user_data(data['id'], data, on_kit_registration=True)
+            update_customer_data(id=data['id'], data=data, on_kit_registration=True)
         
         # Create new questionnaire object
         running_id = questionnaire_v2.objects.latest('id').id + 1 if questionnaire_v2.objects.exists() else 1
@@ -108,7 +109,7 @@ class KitRegistration(APIView):
             height=custom_user_obj.height,
             inter_call_code=custom_user_obj.inter_call_code,
             mobile=custom_user_obj.mobile,
-            pref_lang=custom_user.pref_lang,
+            pref_lang=custom_user_obj.pref_lang,
             # ? notify_lang=custom_user.notify_lang,
             identification_card_number=custom_user_obj.identification_card_number,
             abnormalities=custom_user_obj.abnormalities,
@@ -117,8 +118,8 @@ class KitRegistration(APIView):
             underlying_diseases=custom_user_obj.underlying_diseases,
             # Data of coporate
             affiliate_id=affiliate_id,
-            lab_number=data.lab_number,
-            doctor_partner_id=data.doc_partner_id,
+            lab_number=data['lab_number'],
+            doctor_partner_id=data['doctor_partner_id'],
             # Etc.
             consent=None,
             questionnaire_v2=questionnaire_obj,
@@ -137,3 +138,46 @@ class KitRegistration(APIView):
         return JsonResponse({
             'message': 'success'
         })
+    
+class RegisteredKitList(APIView):
+
+    def get(self, request):
+        """
+        Get a list of registered kits of all or a specific customers depending on the query parameters
+        @params customer_id     OPTIONAL    ID of specific customer
+        """
+        partner_id = request.user.partner_id
+        affiliate_id = request.user.affiliate_id
+        customer_id = request.GET.get('customer_id', None)
+        if customer_id:
+            lab_test_objs = lab_test.objects.filter(custom_user__user_id=customer_id, affiliate_id=affiliate_id)
+        else:
+            lab_test_objs = lab_test.objects.filter(affiliate_id=affiliate_id)
+        
+        return JsonResponse(TestKitSerializer(lab_test_objs, many=True).data, safe=False)
+
+class KitInfo(APIView):
+
+    def get(self, request):
+        """
+        Get test kit information (mykit, test_order, user_profile)
+        @params hash_code   REQUIRED    Hash code of the test kit
+        """
+        hash_code = request.GET.get('hash_code', None)
+        affiiate_id = request.user.affiliate_id
+        
+        try:
+            lab_test_obj = get_object_or_404(lab_test, hash_code=hash_code, affiliate_id=affiiate_id)
+            return JsonResponse(TestKitRelatedInfoSerializer(lab_test_obj).data)
+        except Http404:
+            logging.error(f'Invalid hash code: {hash_code}')
+            return JsonResponse({
+                'error': 'Invalid hash code',
+                'error_i18n': 'error.invalidHashCode'
+            }, status=status.HTTP_400_BAD_REQUEST)
+        except Exception as e:
+            logging.error(f'Error occured while getting test kit information: {str(e)}')
+            return JsonResponse({
+                'error': 'Error occured while getting test kit information',
+                'error_i18n': 'error.getTestKitInfo'
+            }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)

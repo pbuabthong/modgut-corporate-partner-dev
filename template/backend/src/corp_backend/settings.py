@@ -39,11 +39,12 @@ INTERNAL_API_ALLOWED_IP = env.list('INTERNAL_API_ALLOWED_IP')
 
 # TODO: update permissions to more formal
 DEFAULT_GROUPS_AND_PERMISSIONS = {
-    'Super Super Admin': ['super_super_admin_perm', 'super_admin_perm', 'admin_perm', 'doctor_perm', 'nurse_perm'],
-    'Super Admin': ['super_admin_perm', 'admin_perm'],
-    'Admin': ['admin_perm'],
-    'Doctor': ['doctor_perm'],
-    'Nurse': ['nurse_perm'],
+    'Super Super Admin': ['view_staff_account', 'create_staff_account', 'edit_staff_account'],
+    'Super Admin': ['view_staff_account', 'create_staff_account', 'edit_staff_account'],
+    'Site Admin': ['view_staff_account', 'create_staff_account', 'edit_staff_account'],
+    'Admin': [],
+    'Doctor': [],
+    'Nurse': [],
 }
 # Application definition
 
@@ -67,6 +68,8 @@ INSTALLED_APPS = [
     'mykits',
     'qr_code',
     'questionnaire',
+    # Lab
+    'test_order',
 ]
 
 MIDDLEWARE = [
@@ -219,3 +222,41 @@ X_FRAME_OPTIONS = 'SAMEORIGIN'
 
 LIST_PROTECTED_PDF_PWD = env.list('LIST_PROTECTED_PDF_PWD')
 LIST_KEY = env.list('LIST_KEY')
+
+# Logging Setup
+LOGGING = {
+    'version': 1,
+    'disable_existing_loggers': False,
+    'formatters': {
+        'verbose': {
+            'format': '%(asctime)s %(name)-15s %(levelname)-8s | %(message)s',
+            'datefmt': '%d/%m/%Y %H:%M:%S %z'
+        },
+        'simple': {
+            'format': '%(asctime)s [%(levelname)s]\t%(message)s',
+            'datefmt': '%d/%m/%Y %H:%M:%S %z',
+        },
+    },
+    'handlers': {
+        'console': {
+            'level': 'INFO',
+            'class': 'logging.StreamHandler',
+            'formatter': 'simple'
+        },
+        'file': {
+            'level': 'INFO',
+            'class': 'logging.handlers.TimedRotatingFileHandler',
+            'filename': os.path.join(BASE_DIR, 'logs/app.log'),
+            'formatter': 'verbose',
+            'when': 'midnight', # daily
+            'backupCount': 180, # 180 days backup
+        },
+    },
+    'loggers': {
+        '': {
+            'handlers': ['console', 'file'],
+            'level': env('DJANGO_LOG_LEVEL'),
+            'propagate': True,
+        },
+    },
+}

@@ -9,18 +9,28 @@ import {
   IConsentInfo,
   ITestKitRegistration,
   IAccountAuthStore,
+  IAccountRole,
+  ICustomerIdentifier,
+  ITestKitDT,
+  ITestKitInfo,
+  ITestOrderInfo,
 } from '@/types/data'
 
-// DISPLAY MESSAGE
+// DISPLAY MESSAGE ----------------------------------------------------------
 
 export const INITIAL_DISPLAY_STATE = { severity: 'error', message: '', isShown: false }
 
-// DATE
+// MASK ---------------------------------------------------------------------
+
+export const MASK_HN = '99-99-9999'
+export const MASK_LAB_NUMBER = '***-***-****'
+
+// DATE ---------------------------------------------------------------------
 
 export const DEFAULT_DATE_DISPLAY_FORMAT = 'DD/MM/YYYY'
 export const DEFAULT_DATE_PRIMEVUE_FORMAT = 'dd/mm/yy'
 
-// LIMIT
+// LIMIT --------------------------------------------------------------------
 
 export const DEFAULT_LIMIT_SELECTED = 50
 
@@ -37,7 +47,7 @@ export const AFFILIATE_OPTIONS: IDropdownOption[] = [
   { label: 'Wellness', value: 'Wellness' },
 ]
 
-// AFFILIATE
+// AFFILIATE ----------------------------------------------------------------
 
 export const AFFILIATE_STATUSES: AffiliateStatus[] = ['inactive', 'active']
 
@@ -46,11 +56,11 @@ export const AFFILIATE_FORM_INITIATE_STATE: IAffiliate = {
   name: '',
   location: '',
   type: '',
-  email: '',
-  status: 'active',
+  primary_email: '',
+  is_active: true,
 }
 
-// CUSTOMER
+// CUSTOMER -----------------------------------------------------------------
 
 export const THAI_NAME_REGEX = /^[ก-๏\s]+$/
 export const ENGLISH_NAME_REGEX = /^[a-zA-Z\s]+$/
@@ -58,10 +68,12 @@ export const ENGLISH_NAME_REGEX = /^[a-zA-Z\s]+$/
 import UNDERLYING_DISEASES_LIST from '@/assets/json/underlying-diseases.json'
 import ABNORMALITIES_LIST from '@/assets/json/abnormalities.json'
 export const CUSTOMER_PROFILE_FORM_INITIATE_STATE: ICustomerProfile = {
-  id: null,
+  id: undefined,
   hn: '',
   nationality: 'Thai',
   identification_card_number: '',
+  pref_lang: 'thai',
+  notify_lang: 'thai',
   title: '',
   first_name: '',
   middle_name: '',
@@ -85,6 +97,11 @@ export const CUSTOMER_PROFILE_FORM_INITIATE_STATE: ICustomerProfile = {
   have_other_abnomalities: false,
 }
 
+export const CUSTOMER_IDENTIFIER_INITIATE_STATE: ICustomerIdentifier = {
+  hn: '',
+  fullname: '',
+}
+
 import NATIONALITY_LIST from '@/assets/json/nation-wo-th.json'
 export const PROFILE_NATIONALITY_OTHER_OPTIONS: IDropdownOption[] = NATIONALITY_LIST.map(
   (nation) => ({
@@ -97,8 +114,8 @@ export const PROFILE_TITLE_OPTIONS: IDropdownOption[] = [
   { label: 'nameTitle.mr', value: 'Mr.' },
   { label: 'nameTitle.mrs', value: 'Mrs.' },
   { label: 'nameTitle.ms', value: 'Ms.' },
-  { label: 'nameTitle.miss', value: 'Miss' },
-  { label: 'nameTitle.master', value: 'Master' },
+  // { label: 'nameTitle.miss', value: 'Miss' },
+  // { label: 'nameTitle.master', value: 'Master' },
 ]
 
 export const PROFILE_RELIGION_OPTIONS: IDropdownOption[] = [
@@ -115,17 +132,20 @@ export const TITLE_GENDER_MAP: ITitleGenderMap = {
   'Mr.': 'male',
   'Mrs.': 'female',
   'Ms.': 'female',
-  'Miss': 'female',
-  'Master': 'male',
+  // 'Miss': 'female',
+  // 'Master': 'male',
 }
 
 import INTER_CALL_CODE_LIST from '@/assets/json/callcode.json'
+import axios from 'axios'
 export const INTER_CALL_CODE_OPTIONS: IDropdownOption[] = INTER_CALL_CODE_LIST.map((code) => ({
   label: code,
   value: code,
 }))
 
-// ACCOUNT
+// ACCOUNT ------------------------------------------------------------------
+
+export const ACCOUNT_ROLE_INITIATE_STATE = { system_role: '', display_role: '' }
 
 export const ACCOUNT_FORM_INITIATE_STATE: IAccount = {
   id: null,
@@ -133,9 +153,10 @@ export const ACCOUNT_FORM_INITIATE_STATE: IAccount = {
   middle_name: '',
   last_name: '',
   email: '',
-  mobile: '',
+  inter_call_code: '',
+  account_mobile: '',
   affiliate: null,
-  role: '',
+  role: ACCOUNT_ROLE_INITIATE_STATE,
 }
 
 export const ACCOUNT_PROFILE_INITIATE_STATE: IAccountProfile = {
@@ -144,19 +165,29 @@ export const ACCOUNT_PROFILE_INITIATE_STATE: IAccountProfile = {
   middle_name: '',
   last_name: '',
   email: '',
-  mobile: '',
+  inter_call_code: '',
+  account_mobile: '',
   affiliate: null,
   location: null,
-  role: '',
+  role: ACCOUNT_ROLE_INITIATE_STATE,
 }
 
-export const ACCOUNT_ROLE_OPTIONS: IDropdownOption[] = [
-  { label: 'Super Super Admin', value: 'Super Super Admin' },
-  { label: 'Super Admin', value: 'Super Admin' },
-  { label: 'Admin', value: 'Admin' },
-  { label: 'Doctor', value: 'Doctor' },
-  { label: 'Nurse', value: 'Nurse' },
-]
+export let ACCOUNT_ROLE_OPTIONS: IDropdownOption[] = []
+
+async function getAllRoleOptions() {
+  try {
+    // TODO: Optimize to get only once
+    const result = await axios.get('/api/staff_account/role')
+    ACCOUNT_ROLE_OPTIONS = result.data.all_roles.map((role: IAccountRole) => ({
+      label: `${role.display_role} - ${role.system_role}`,
+      value: role,
+    }))
+    return result.data
+  } catch (error) {
+    console.log(`Error getting roles.`)
+  }
+}
+getAllRoleOptions()
 
 export const ACCOUNT_AUTH_STORE_INITIATE_STATE: IAccountAuthStore = {
   id: null,
@@ -167,33 +198,69 @@ export const ACCOUNT_AUTH_STORE_INITIATE_STATE: IAccountAuthStore = {
   system_role: '',
   display_role: '',
   partner_id: null,
-  affiliate_id: null
+  affiliate_id: null,
+  permissions: [''],
 }
 
-// CONSENT
+// CONSENT INFO -------------------------------------------------------------
 
 export const CONSENT_INFO_INITIATE_STATE: IConsentInfo = {
   amount: 0,
-  method: 'email',
+  type: 'email',
   consent_date: '',
-  advisor: ACCOUNT_PROFILE_INITIATE_STATE,
+  consent_destination: '',
+  requester: ACCOUNT_PROFILE_INITIATE_STATE,
 }
 
-// KITS
+// KITS --------------------------------------------------------------------
 
 export const ESTIMATED_STATUSES = ['In Process of Analysis']
+
+export const TEST_KIT_INFO_INITIATE_STATE: ITestKitInfo = {
+  hash_code: '',
+  package: '',
+  doctor_partner: '',
+  affiliate: '',
+  location: '',
+  register_date: '',
+  consent_date: '',
+  consent_destination: '',
+  consent_type: '',
+  consent_requester: '',
+}
+
 export const TEST_KIT_REGISTRATION_INITIATE_STATE: ITestKitRegistration = {
   hash_code: '',
   lab_number: '',
   doctor_partner_id: null,
 }
 
-// MOBILE
+export const TEST_KIT_DT_INITIATE_STATE: ITestKitDT = {
+  lab_number: '',
+  hash_code: '',
+  hn: '',
+  customer: '',
+  affiliate: '',
+  location: '',
+  status: '',
+  estimate_date: '',
+  register_date: '',
+}
+
+export const TEST_ORDER_INFO_INITIATE_STATE: ITestOrderInfo = {
+  order_id: '',
+  lab_number: '',
+  received_date: '',
+  gen_report_date: '',
+  show_report2research_date: '',
+}
+
+// MOBILE -------------------------------------------------------------------
 
 export const MOBILE_MASK = '999999999?9'
 export const MOBILE_PLACEHOLDER = '0XX XXX XXXX'
 export const MOBILE_REGEX = /^[0-9]{9,10}$/
 
-// EMAIL
+// EMAIL --------------------------------------------------------------------
 
 export const EMAIL_PLACEHOLDER = 'example@email.com'

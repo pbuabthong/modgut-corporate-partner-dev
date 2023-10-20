@@ -1,10 +1,10 @@
 <template>
   <div>
     <div class="tw-my-12">
-      <div class="tw-text-2xl tw-font-medium tw-text-center tw-my-12">
-        {{ t('instruction.chooseConsentMethods') }}
+      <div class="sm:tw-text-2xl tw-text-xl tw-font-medium tw-text-center tw-my-12">
+        {{ t('instruction.chooseconsentTypes') }}
       </div>
-      <div class="tw-flex tw-items-stretch tw-justify-center tw-gap-12">
+      <div class="tw-flex sm:tw-flex-row tw-flex-col tw-items-center sm:tw-items-stretch tw-justify-center sm:tw-gap-12 tw-gap-6">
         <JumboButton
           @click="router.push({ name: 'consentRequest', query: { channel: 'mobile' } })"
           :label="t('title.mobile')"

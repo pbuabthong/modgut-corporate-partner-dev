@@ -1,6 +1,6 @@
 import Joi from 'joi'
 import { ICustomerProfile } from '@/types/data'
-import { checkValidThaiCitizenId } from '@/utils/profile'
+import { checkValidThaiCitizenId, getAge } from '@/utils/profile'
 import nation from '@/assets/json/nation-wo-th.json'
 import {
   TITLE_GENDER_MAP,
@@ -9,6 +9,7 @@ import {
   ENGLISH_NAME_REGEX,
   THAI_NAME_REGEX,
 } from '@/assets/default'
+import dayjs from 'dayjs'
 
 // Validation schema (except: age_at_reg, bmi, gender)
 export const customerSchema = Joi.object({
@@ -31,6 +32,8 @@ export const customerSchema = Joi.object({
     // Passport Number
     otherwise: Joi.string().min(1).allow(''),
   }),
+  pref_lang: Joi.string().allow('thai', 'english'),
+  notify_lang: Joi.string().allow('thai', 'english'),
   title: Joi.string().allow(...Object.keys(TITLE_GENDER_MAP)),
   first_name: Joi.alternatives().conditional('nationality', {
     is: 'Thai',
@@ -59,8 +62,14 @@ export const customerSchema = Joi.object({
       'string.pattern.base': 'validation.format.englishName',
     }),
   }),
-  dob: Joi.date().required().messages({ 'date.base': 'validation.empty.any' }),
-  religion: Joi.string().allow(...PROFILE_RELIGION_OPTIONS.map((option) => option.value)),
+  dob: Joi.date()
+    .required()
+    .custom(validateAge)
+    .messages({
+      'date.base': 'validation.empty.any',
+      'custom.invalid.age': 'validation.invalid.age',
+    }),
+  religion: Joi.string().allow(...PROFILE_RELIGION_OPTIONS.map((option) => option.value), ''),
   weight: Joi.number().positive().messages({ 'number.positive': 'validation.number.positive' }),
   height: Joi.number().positive().messages({ 'number.positive': 'validation.number.positive' }),
   inter_call_code: Joi.string().allow(''),
@@ -129,6 +138,13 @@ function validateHealthData(value: { [key: string]: boolean }, helpers: Joi.Cust
   const stated = !!Object.values(value).find((state) => state)
   if (stated || haveOther) return true
   return helpers.error('custom.invalid.healthData')
+}
+
+function validateAge(value: Date, helpers: Joi.CustomHelpers) {
+  const date = dayjs(value).format('YYYY-MM-DD')
+  const age = getAge(date)
+  if (age >= 18) return true
+  return helpers.error('custom.invalid.age')
 }
 
 export function validateCustomer(customer: ICustomerProfile) {

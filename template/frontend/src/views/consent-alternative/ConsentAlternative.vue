@@ -1,7 +1,7 @@
 <template>
   <div>
     <div class="tw-my-12">
-      <div class="tw-text-2xl tw-font-medium tw-text-center tw-my-12">
+      <div class="sm:tw-text-2xl tw-text-xl tw-font-medium tw-text-center tw-my-12">
         {{ t('instruction.chooseConsentAlternativeMethods') }}
       </div>
       <div class="tw-flex tw-items-stretch tw-justify-center tw-gap-12">
@@ -16,7 +16,7 @@
     </div>
     <div class="tw-flex tw-justify-between tw-items-center">
       <Button
-        @click="router.push({ name: 'consentMethods' })"
+        @click="router.push({ name: 'consentTypes' })"
         buttonType="leftSlash"
         :label="t('common.previous')"
         icon="fa-solid fa-caret-left"

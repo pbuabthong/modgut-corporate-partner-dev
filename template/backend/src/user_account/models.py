@@ -11,7 +11,7 @@ class customer(models.Model):
         db_table = "account_user"
         managed = False
 
-    email = models.EmailField(blank=True, max_length=254, verbose_name='email address')
+    email = models.EmailField(null=True, max_length=254, verbose_name='email address')
     password = models.CharField(max_length=128)
     is_superuser = models.BooleanField(default=False)
     is_staff = models.BooleanField(default=False)

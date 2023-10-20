@@ -46,10 +46,20 @@
     "mobile": "Phone Number",
     "primaryContactChannel": "Primary Contact Channel",
     "password": "Password",
+    "preferLanguage": "Language using in the report",
+    "notifyLanguage": "Language using in the notification and email",
+
+    "consented": "Consented",
+    "notConsented": "Not Consented",
+    "consentClientApp": "Client Application",
+    "consentPartnerSMS": "SMS on Partner System",
+    "consentPartnerEmail": "E-mail on Partner System",
+    "consentPartnerPaper": "Paper-based on Partner System",
 
     "kit": "Test Kit",
     "kits": "Test Kits",
     "kitsRegistered": "Registered Test Kits",
+    "kitRegisteredInfo": "Registered Test Kit Information",
     "kitRegister": "Register Test Kit",
     "kitInfo": "Registered Test Kit Information",
     "kitPackage": "Test Package",
@@ -74,7 +84,7 @@
     "type": "Type",
     "role": "Role",
     "status": "Status",
-    
+
     "consent": "Consent",
     "consentCantReceive": "Cannot receive document",
     "consentChangeToEmail": "Change to email",
@@ -83,13 +93,14 @@
     "consentCantMobile": "Cannot use mobile",
     "consentPaper": "Paper Document",
     "consentNumberGiven": "Number of given consent",
-    "consentMethod": "Consent Method",
-    "consentAdvisor": "Consent Advisor",
+    "consentType": "Consent Method",
+    "consentRequester": "Consent Requester",
+    "consentDestination": "E-mail/Tel. Destination",
     "consentWithdraw": "Withdraw Consent",
     "consentStatus": "Consent Status",
     "consentGive": "Give Consent",
-    "sign":"Sign",
-    
+    "sign": "Sign",
+
     "existingCustomerCheck": "Check Existing Data of Customer",
     "existingCustomerChecked": "Successfully Checked",
     "existingCustomerFound": "Found Existing Customer",
@@ -138,24 +149,43 @@
   "error": {
     "cannotSendMobile": "Cannot send SMS to this phone number. Please try again.",
     "cannotSendEmail": "Cannot send email to this email address. Please try again.",
+
+    "wrongCredential": "Invalid username or password.",
+
     "invalidCustomerProfile": "There is some invalid data in customer profile. Please check again.",
+    "getCustomerList": "Cannot get list of customers.",
+    "missingCustomerId": "Missing customer ID.",
+    "createCustomer": "Cannot create new customer.",
+    "getCustomerInfo": "Cannot get information of customer.",
+
+    "invalidTubeId": "Invalid Tube ID format.",
+    "getTubePackageType": "Cannot get list of tube package type.",
+
     "invalidStaffProfile": "There is some invalid data in staff profile. Please check again.",
+    "getStaffInfo": "Cannot get information of staff.",
+    "getStaffList": "Cannot get list of staff.",
+
     "invalidAffiliate": "There is some invalid data in affiliate information. Please check again.",
     "getAffiliate": "Cannot get information of affiliate.",
     "getAffiliateList": "Cannot get list of affiliate.",
     "createAffliate": "Cannot create new affiliate(s).",
     "editAffliate": "Cannot edit affiliate.",
-    "wrongCredential": "Invalid username or password.",
-    "error400": "Invalid input, please check again. (400)",
-    "error500": "An unspecified error occurred. Please contact administrator. (500)"
 
+    "getPartner": "Cannot get information of partner.",
+
+    "hnIsAlreadyUsed": "This HN is already used.",
+    "invalidHnFormat": "Invalid HN format.",
+
+    "error400": "Invalid input, please check again. (400) ({0})",
+    "error500": "An unspecified error occurred. Please contact administrator. (500) ({0})"
   },
   "validation": {
     "invalid": {
       "email": "Invalid email address.",
       "mobile": "Invalid phone number.",
       "thaiCitizenId": "Invalid Thai citizen ID number.",
-      "healthData": "Please choose at least one option."
+      "healthData": "Please choose at least one option.",
+      "age": "Age must be more than 18."
     },
     "empty": {
       "any": "Please fill in this field.",
@@ -182,12 +212,10 @@
     "givenConsent": "Give consent successfully.",
     "consentAcceptedByCustomer": "Customer has accepted consent.",
     "consentNoResponseByCustomer": "Customer has not responded to consent in time.",
-    "addStaffAccount": "Add new staff account success",
-    "accountAmount": "account(s).",
+    "addStaffAccount": "Add new staff account success {amount} account(s).",
     "editStaffAccount": "Edit staff account success.",
     "editAffiliate": "Edit affiliate success.",
-    "addAffiliate": "Add new affiliate success",
-    "affiliateAmount": "affiliate(s)."
+    "addAffiliate": "Add new affiliate success {amount} affiliate(s)."
   },
   "action": {
     "addAccount": "Add new account",
@@ -195,7 +223,9 @@
     "addCustomer": "Add new customer",
     "editAccount": "Edit account",
     "editProfile": "Edit profile",
-    "editAffiliate": "Edit affiliate"
+    "editAffiliate": "Edit affiliate",
+    "viewReport": "View report",
+    "viewTestKit": "View test kit detail"
   },
   "instruction": {
     "reportDateDiff": "Report will be sent in {diff} day(s)",
@@ -208,7 +238,7 @@
     "fillInCosentChannel": ["Please fill in", "of customer to send consent document."],
     "onlyForConsentSending": "Used for sending documents this time only.",
     "paperConsent": "Use paper consent",
-    "chooseConsentMethods": "Choose methods to send consent document",
+    "chooseconsentTypes": "Choose methods to send consent document",
     "chooseConsentAlternativeMethods": "Choose alternative methods to send consent document",
     "thaiName": "Name must be in Thai",
     "englishName": "Name must be in English",
@@ -251,6 +281,7 @@
     "no": "No",
     "yes": "Yes",
     "thai": "Thai",
+    "english": "English",
     "other": "Other",
     "have": "Have",
     "notHave": "Do not have",

@@ -19,16 +19,16 @@
             <template #subtitle>{{ slotProps.datatable.data.location }}</template>
           </RichCell>
         </template>
-        <template #col(status)="slotProps">
+        <template #col(is_active)="slotProps">
           <div
-            :class="getStatusClasses(slotProps.datatable.data.status)?.color"
+            :class="getStatusClasses(slotProps.datatable.data.is_active)?.color"
             class="tw-flex tw-items-center tw-capitalize"
           >
             <i
-              :class="getStatusClasses(slotProps.datatable.data.status)?.icon"
+              :class="getStatusClasses(slotProps.datatable.data.is_active)?.icon"
               class="fa-solid tw-mr-1"
             ></i>
-            <span>{{ slotProps.datatable.data.status }}</span>
+            <span>{{ slotProps.datatable.data.is_active ? 'Active' : 'Inactive' }}</span>
           </div>
         </template>
         <template #action="slotProps">
@@ -80,17 +80,14 @@ getAffiliateList()
 
 async function getAffiliateList() {
   try {
-    const result = await axios({
-      method: 'GET',
-      url: `/api/affiliate/affiliate_list`,
-    })
+    const result = await axios.get(`/api/affiliate/list`)
     affiliates.value = (result.data as IAffiliate[]).map((affiliate) => ({
       id: affiliate.id,
       name: affiliate.name,
       location: affiliate.location,
       type: affiliate.type,
-      email: affiliate.email,
-      status: affiliate.status == true ? 'active' : 'inactive',
+      primary_email: affiliate.primary_email,
+      is_active: affiliate.is_active,
     }))
     setAffiliates(affiliates.value as IAffiliateIdentifier[])
   } catch (error) {
@@ -105,8 +102,8 @@ const filters = ref({ searches: [], limit: 0 } as IFilters)
 const handleSearch = ({ searches, limit }: IFilters) => (filters.value = { searches, limit })
 
 // Column 'Status'
-function getStatusClasses(status: string) {
-  if (status === 'active') return { color: 'tw-text-emerald-500', icon: 'fa-circle-check' }
-  if (status === 'inactive') return { color: 'tw-text-rose-500', icon: 'fa-circle-xmark' }
+function getStatusClasses(isActive: boolean) {
+  if (isActive) return { color: 'tw-text-emerald-500', icon: 'fa-circle-check' }
+  return { color: 'tw-text-rose-500', icon: 'fa-circle-xmark' }
 }
 </script>

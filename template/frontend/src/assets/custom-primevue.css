@@ -32,24 +32,45 @@
 
 /* Frozen DataTable */
 .p-datatable-frozen-tbody > tr > td {
-  @apply tw-text-amber-400
+  @apply tw-text-amber-400;
 }
 
 /* Select Button */
 .p-selectbutton > .p-button {
-  @apply tw-rounded-full tw-text-sm tw-px-4 tw-py-2
+  @apply tw-rounded-full tw-text-sm tw-px-4 tw-py-2;
 }
 .p-selectbutton > .p-button > .p-button-label {
-  @apply tw-font-normal
+  @apply tw-font-normal;
 }
 
 /* Dialog Box */
 .p-dialog {
-  @apply tw-rounded-3xl
+  @apply tw-rounded-3xl;
 }
 .p-dialog .p-dialog-header {
-  @apply tw-rounded-t-3xl
+  @apply tw-rounded-t-3xl;
 }
 .p-dialog .p-dialog-content:last-of-type {
-  @apply tw-rounded-b-3xl
+  @apply tw-rounded-b-3xl;
+}
+
+/* Input Box */
+.p-inputnumber.p-w-full,
+.p-inputnumber.p-w-full > .p-inputtext {
+  @apply tw-w-full;
+}
+
+/* Tab */
+.p-tabview-nav {
+  @apply tw-justify-center;
+  border-color: transparent !important;
+}
+
+.p-tabview-panels {
+  padding: 0 !important;
+}
+
+.p-tabview-nav-link {
+  padding: 0.5rem 1rem !important;
+  border-color: transparent !important;
 }

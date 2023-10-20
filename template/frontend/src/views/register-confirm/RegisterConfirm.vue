@@ -72,12 +72,13 @@ function updateCustomerData(data: ICustomerProfile) {
 
 // Submit registration -------------------------------------
 
-import axios from 'axios'
+import axios, { AxiosError } from 'axios'
 import { getCSRFConfig } from '@/utils/auth'
 import { ICustomerProfile, ITestKitRegistration } from '@/types/data'
 import { ValidationError } from 'joi'
 import { validateCustomer } from '@/views/customer-info/validators/customer'
 import { scrollToTop } from '@/utils/screen'
+import { getResponseErrorMessage } from '@/utils/error'
 
 const validationError = ref<ValidationError>()
 const displayMessage = reactive({ ...INITIAL_DISPLAY_STATE })
@@ -103,6 +104,9 @@ async function submit() {
       validationError.value = error
       scrollToTop()
       displayMessage.message = t('error.invalidCustomerProfile')
+    } else if (error instanceof AxiosError) {
+      const e = getResponseErrorMessage(error)
+      displayMessage.message = e.isI18n ? t(e.message) : e.message
     } else {
       // TODO: Handle other errors
     }

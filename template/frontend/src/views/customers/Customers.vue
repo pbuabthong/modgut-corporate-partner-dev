@@ -3,10 +3,40 @@
     <Container :title="t('title.customers')" icon="fa-solid fa-users">
       <FilterPanel @search="handleSearch" class="tw-mb-3" />
       <DataTable :data="customers" :headers="headers" :filters="filters">
+        <template #col(hn)="slotProps">
+          {{ mask(slotProps.datatable.data.hn, MASK_HN) }}
+        </template>
+        <template #col(status)="slotProps">
+          <div>
+            <div
+              :class="{
+                'tw-text-green-500': slotProps.datatable.data.status !== 'Not Consented',
+                'tw-text-red-500': slotProps.datatable.data.status === 'Not Consented',
+              }"
+            >
+              {{
+                slotProps.datatable.data.status === 'Not Consented'
+                  ? t('title.notConsented')
+                  : t('title.consented')
+              }}
+            </div>
+            <div
+              v-if="slotProps.datatable.data.status !== 'Not Consented'"
+              class="tw-text-slate-400 tw-text-xs"
+            >
+              {{ formatConsentType(slotProps.datatable.data.status) }}
+            </div>
+          </div>
+        </template>
         <template #action="slotProps">
           <div class="tw-flex tw-justify-end tw-gap-2">
-            <button class="c-btn-slate-light c-btn-square tw-rounded-lg tw-shadow">
-              <i class="fa-solid fa-pen-to-square"></i>
+            <button
+              @click="
+                router.push({ name: 'customerInfo', params: { id: slotProps.datatable.data.id } })
+              "
+              class="c-btn-slate-light c-btn-square tw-rounded-lg tw-shadow"
+            >
+              <i class="fa-solid fa-info-circle"></i>
             </button>
             <button
               v-if="slotProps.datatable.data.status === 'Consented'"
@@ -25,15 +55,24 @@
 </template>
 <script lang="ts" setup>
 import { ref } from 'vue'
+
 import DataTable from '@/components/DataTable.vue'
 import FilterPanel from '@/components/FilterPanel.vue'
+import Container from '@/components/Container.vue'
+
+import { mask } from '@/utils/mask'
+import { MASK_HN } from '@/assets/default'
+import { ICustomer, ICustomerDT } from '@/types/data'
+
+import headers from './configs/headers.json'
+
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
 
-import { ICustomer, ICustomerDT } from '@/types/data'
-import headers from './configs/headers.json'
-import Container from '@/components/Container.vue'
+import { useRouter } from 'vue-router'
+const router = useRouter()
+
 
 // Customers ------------------------------------------------
 
@@ -53,6 +92,21 @@ async function getCustomers() {
   }))
 }
 getCustomers()
+
+// ----------------------------------------------------------
+
+// Consent --------------------------------------------------
+
+const CONSENT_TYPE_DISPLAY = {
+  client_app: t('title.consentClientApp'),
+  partner_sms: t('title.consentPartnerSMS'),
+  partner_email: t('title.consentPartnerEmail'),
+  partner_paper: t('title.consentPartnerPaper'),
+}
+
+function formatConsentType(consentType: string) {
+  return CONSENT_TYPE_DISPLAY[consentType as keyof typeof CONSENT_TYPE_DISPLAY]
+}
 
 // ----------------------------------------------------------
 

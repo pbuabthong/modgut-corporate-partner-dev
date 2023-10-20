@@ -4,7 +4,7 @@
       'tw-bg-white/75': !light,
       'tw-bg-sec-100/75': light,
     }"
-    class="tw-relative tw-h-10 tw-max-w-[8rem] rounded tw-flex tw-items-center tw-justify-center"
+    class="tw-relative tw-h-10 tw-max-w-[7rem] rounded tw-flex tw-items-center tw-justify-center"
   >
     <div :style="{ width: `${width}px` }" class="tw-max-h-[3rem]">&nbsp;</div>
     <img

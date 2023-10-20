@@ -44,10 +44,10 @@ const router = createRouter({
           meta: { title: 'Kits' },
         },
         {
-          path: '/order/info/:id',
-          name: 'orderInfo',
-          component: () => import('./views/order-info/OrderInfo.vue'),
-          meta: { title: 'Order Info' },
+          path: '/kit/info/:code',
+          name: 'kitInfo',
+          component: () => import('./views/kit-info/KitInfo.vue'),
+          meta: { title: 'Kit Information' },
         },
         // Account Routes
         {
@@ -66,7 +66,7 @@ const router = createRouter({
           path: '/account/info/:id',
           name: 'account',
           component: () => import('./views/profile/Profile.vue'),
-          meta: { title: 'View Account' },
+          meta: { title: 'View Account', permissions: ['authentication.view_staff_account'] },
         },
         {
           path: '/account/edit/:id',
@@ -101,12 +101,6 @@ const router = createRouter({
           meta: { title: 'Edit Profile', isForm: true },
         },
         {
-          path: '/kits/detail',
-          name: 'kitDetail',
-          component: () => import('./views/kit-detail/KitDetail.vue'),
-          meta: { title: 'Kit Detail' },
-        },
-        {
           path: '/setting',
           name: 'setting',
           component: () => import('./views/editWeb/EditWeb.vue'),
@@ -138,8 +132,8 @@ const router = createRouter({
         },
         {
           path: 'consent',
-          name: 'consentMethods',
-          component: () => import('./views/consent-methods/ConsentMethods.vue'),
+          name: 'consentTypes',
+          component: () => import('./views/consent-types/consentTypes.vue'),
         },
         {
           path: 'consent/request',
@@ -189,7 +183,7 @@ const router = createRouter({
           path: 'give/:uidb64/:token/:contact/:consent_type/:staff_id',
           name: 'customerGiveConsent',
           component: () => import('./views/consent-give/ConsentGive.vue'),
-          meta: { title: 'Customer Give Consent', cannotExit: true }
+          meta: { title: 'Customer Give Consent', cannotExit: true },
         },
         {
           path: 'view/:customer_id',
@@ -225,9 +219,11 @@ router.beforeEach(async (to, from, next) => {
     next(false)
     return (location.href = to.fullPath)
   }
+
   // Assign web title
   const TITLE = `Modgut | ${metadata.name}`
   window.document.title = to.meta.title ? `${TITLE} - ${to.meta.title}` : TITLE
+
   // Locale
   const SUPPORTED_LOCALES = ['en', 'th']
   let locale = localStorage.getItem('locale') || 'en'
@@ -236,14 +232,23 @@ router.beforeEach(async (to, from, next) => {
 
   // For Page that not need to authenticate
   const noNeed2AuthenNameList = ['viewCustomerConsent', 'customerGiveConsent']
-  if(noNeed2AuthenNameList.includes(to.name)) return next()
+  if (noNeed2AuthenNameList.includes(to.name as string)) return next()
+
   // Check authentication
   const accountInfo = await getAccountInfo()
   if (accountInfo) Object.assign(accountAuthStore, accountInfo)
   const destination = to.path === '/home' ? undefined : to.fullPath
-  if (!accountInfo && to.name !== 'login') return next({ name: 'login', query: { next: destination } })
+  if (!accountInfo && to.name !== 'login')
+    return next({ name: 'login', query: { next: destination } })
   if (accountInfo && to.name === 'login') return next({ name: 'home' })
-  else next()
+
+  // Check if the user has the required permission
+  const requiredPermissions = (to.meta.permissions as string[]) || []
+  const havePermission =
+    !requiredPermissions.length ||
+    requiredPermissions.every((perm: string) => accountInfo.permissions.includes(perm))
+  // TODO: Go to 403 page
+  havePermission ? next() : next('/home')
 })
 
 export default router

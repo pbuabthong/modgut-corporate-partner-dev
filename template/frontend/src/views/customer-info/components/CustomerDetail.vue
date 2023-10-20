@@ -7,7 +7,10 @@
       <div class="tw-grid tw-grid-cols-12 tw-gap-3">
         <template v-for="(field, key) in form">
           <div v-if="key === 'nationality'" :class="field.span" class="tw-my-3">
-            <label>{{ t(field.label) }}</label>
+            <label>
+              {{ t(field.label) }}
+              <span class="tw-text-red-500">*</span>
+            </label>
             <div class="tw-flex tw-items-center tw-gap-6">
               <div>
                 <RadioButton
@@ -42,6 +45,40 @@
               class="tw-mt-3"
             />
           </div>
+          <div
+            v-else-if="['pref_lang', 'notify_lang'].includes(key as string)"
+            :class="field.span"
+            class="tw-my-3"
+          >
+            <label>
+              {{ t(field.label) }}
+              <span class="tw-text-red-500">*</span>
+            </label>
+            <div class="tw-flex tw-items-center tw-gap-6">
+              <div>
+                <RadioButton
+                  v-model="formData[field.dataKey]"
+                  :inputId="`${key}-thai`"
+                  :name="(key as string)"
+                  value="thai"
+                  :disabled="getDisabledConstraints(field.disabled, field.dataKey)"
+                />
+                <label :for="`${key}-thai`" class="tw-mb-0 tw-ml-2">{{ t('common.thai') }}</label>
+              </div>
+              <div>
+                <RadioButton
+                  v-model="formData[field.dataKey]"
+                  :inputId="`${key}-english`"
+                  :name="(key as string)"
+                  value="english"
+                  :disabled="getDisabledConstraints(field.disabled, field.dataKey)"
+                />
+                <label :for="`${key}-english`" class="tw-mb-0 tw-ml-2">{{
+                  t('common.english')
+                }}</label>
+              </div>
+            </div>
+          </div>
           <InputBox
             v-else
             v-model="formData[field.dataKey]"
@@ -71,7 +108,7 @@
       </div>
     </Container>
     <CustomerExisting
-      v-if="!isConfirm"
+      v-if="!isConfirm && editable"
       :formData="formData"
       @check="$emit('checkExisting')"
       @selectExisting="handleSelectedExisting"
@@ -103,7 +140,7 @@ import {
   CUSTOMER_PROFILE_FORM_INITIATE_STATE,
   PROFILE_NATIONALITY_OTHER_OPTIONS,
 } from '@/assets/default'
-const formData = reactive<ICustomerProfile>(CUSTOMER_PROFILE_FORM_INITIATE_STATE)
+const formData = reactive<ICustomerProfile>({ ...CUSTOMER_PROFILE_FORM_INITIATE_STATE })
 
 // Set initial data & update on props change
 Object.assign(formData, props.data)
@@ -116,6 +153,7 @@ const NAME_KEYS = ['first_name', 'last_name', 'middle_name']
 
 // Get constraints to disable fields
 const EDITABLE_IN_CONFIRMS = [
+  'pref_lang',
   'title',
   'first_name',
   'middle_name',
@@ -200,17 +238,15 @@ watch(
 
 // Existing Customer ------------------------------------------
 
-import axios from 'axios'
+import { getCustomerInfo } from '@/modules/customer'
 
 const isExisting = ref(false)
 
 // Handle existing customer selection
 async function handleSelectedExisting(id: number) {
   isExisting.value = true
-  const param = { params: { id } }
-  const result = await axios.get('/api/customer_account/info', param)
-  const data = { hn: result.data.hn, ...result.data.custom_user } as ICustomerProfile
-  Object.assign(formData, data)
+  const result = await getCustomerInfo(id)
+  Object.assign(formData, result)
 }
 
 // -----------------------------------------------------------

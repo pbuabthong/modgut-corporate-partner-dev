@@ -22,7 +22,7 @@
           :label="t('common.search')"
           size="large"
           icon="pi pi-search"
-          class="c-btn-pri c-btn-border-thick tw-w-full"
+          class="c-btn-pri c-btn-border-thick tw-w-full tw-mb-2"
         />
       </div>
     </div>

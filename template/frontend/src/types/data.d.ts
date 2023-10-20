@@ -1,4 +1,4 @@
-export type NameTitle = 'Mr.' | 'Mrs.' | 'Ms.' | 'Miss' | 'Master'
+export type NameTitle = 'Mr.' | 'Mrs.' | 'Ms.' // TODO: | 'Miss' | 'Master'
 export type Gender = 'male' | 'female'
 export type AffiliateStatus = 'active' | 'inactive'
 
@@ -6,17 +6,19 @@ export interface ITitleGenderMap {
   'Mr.': Gender
   'Mrs.': Gender
   'Ms.': Gender
-  'Miss': Gender
-  'Master': Gender
+  // TODO: 'Miss': Gender
+  // TODO: 'Master': Gender
 }
+
+// Affiliate ----------------------------------------
 
 export interface IAffiliate {
   id: number | null
   name: string
   location: string
   type: string
-  email: string
-  status?: string
+  primary_email: string
+  is_active: boolean
 }
 
 export interface IAffiliateIdentifier {
@@ -24,24 +26,31 @@ export interface IAffiliateIdentifier {
   name: string
 }
 
+// Test Kit -----------------------------------------
+
 export interface ITestKit {
-  labNumber: string
-  customer: ICustomer
+  lab_number: string
+  hash_code: string
+  customer: ICustomerProfile
   affiliate: IAffiliate
+  test_package: string
+  consent: IConsentInfo
+  doctor_partner: IAccountProfile
   status: string
   estimate_date: string
-  received_date: string
+  register_date: string
 }
 
 export interface ITestKitDT {
-  labNumber: string
+  lab_number: string
+  hash_code: string
   hn: string
   customer: string
   affiliate: string
   location: string
   status: string
-  estimateDate: string
-  receivedDate: string
+  estimate_date: string
+  register_date: string
 }
 
 export interface ITestKitRegistration {
@@ -60,25 +69,68 @@ export interface ITestKitPackage {
   package_account_type: string
 }
 
+export interface ITestKitRelatedInfo {
+  lab_test: ITestKit
+  test_order: ITestOrder
+  customer: ICustomerProfile
+}
+
+export interface ITestKitInfo {
+  hash_code: string
+  package: string
+  doctor_partner: string
+  affiliate: string
+  location: string
+  register_date: string
+  consent_date: string
+  consent_destination: string
+  consent_type: string
+  consent_requester: string
+}
+
+export interface ITestOrder {
+  order_id: string
+  received_date: string
+  gen_report_date: string
+  show_report2research_date: string
+}
+
+export interface ITestOrderInfo {
+  order_id: string
+  lab_number: string
+  received_date: string
+  gen_report_date: string
+  show_report2research_date: string
+}
+
+// Account ------------------------------------------
+
 export interface IAccount {
   id: number | null
   first_name: string
   middle_name: string
   last_name: string
   email: string | undefined
-  mobile: string | undefined
+  inter_call_code: string | undefined
+  account_mobile: string | undefined
   affiliate: IAffiliate | null | undefined
-  role: string
+  role: IAccountRole
+}
+
+export interface IAccountRole {
+  system_role: string
+  display_role: string | null
 }
 
 export interface IAccountDT {
   id: number
   fullname: string
   email: string | undefined
-  mobile: string | undefined
+  inter_call_code: string | undefined
+  account_mobile: string | undefined
   affiliate: string | null | undefined
   location: string | null | undefined
-  role: string
+  role: IAccountRole
 }
 
 export interface IAccountProfile {
@@ -87,10 +139,11 @@ export interface IAccountProfile {
   middle_name: string
   last_name: string
   email: string | undefined
-  mobile: string | undefined
+  inter_call_code: string | undefined
+  account_mobile: string | undefined
   affiliate: string | null | undefined
   location: string | null | undefined
-  role: string
+  role: IAccountRole
 }
 
 export interface IAccountAuthStore {
@@ -103,7 +156,10 @@ export interface IAccountAuthStore {
   display_role: string | null
   partner_id: number | null
   affiliate_id: number | null
+  permissions: Array
 }
+
+// Customer -----------------------------------------
 
 export interface ICustomer {
   id: number
@@ -134,10 +190,12 @@ export interface ICustomerExistingDT {
 }
 
 export interface ICustomerProfile {
-  id: number | null
+  id: number | undefined
   hn: string
   nationality: string
   identification_card_number: string
+  pref_lang: string
+  notify_lang: string
   title: string
   first_name: string
   middle_name: string
@@ -166,11 +224,14 @@ export interface ICustomerIdentifier {
   fullname: string
 }
 
+// Consent ------------------------------------------
+
 export interface IConsentInfo {
   amount: number
-  method: string
+  type: string
   consent_date: string
-  advisor: IAccountProfile
+  consent_destination: string
+  requester: IAccountProfile
 }
 
 export interface IConsentNotify {

@@ -50,7 +50,7 @@ class UserAccountSerializer(serializers.ModelSerializer):
         Get consent status of user (consented/unconsented)
         """
         active_consent_objs = consent.objects.filter(user=obj.id, status='active')
-        return 'consented' if len(active_consent_objs) else 'unconsented'
+        return active_consent_objs[0].type if len(active_consent_objs) else 'Not Consented'
     
     # TODO: Get channel of consent (Email/Mobile/Paper-based)
 
@@ -66,6 +66,12 @@ class UserInfoSerializer(UserAccountSerializer):
             return None
         custom_user_obj = custom_user_obj[0]
         return CustomUserSerializer(custom_user_obj).data
+    
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        custom_user_data = data.pop('custom_user', {})
+        data.update(custom_user_data)
+        return data
 
 class ExistingUserSerializer(serializers.ModelSerializer):
     fullname = serializers.SerializerMethodField()

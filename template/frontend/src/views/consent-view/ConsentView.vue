@@ -5,26 +5,26 @@
       <div class="tw-grid tw-grid-cols-2 tw-gap-6">
         <InputBox
           id="consent-number-given"
-          :modelValue="consent_info.amount"
+          :modelValue="consentInfo.amount"
           :label="t('title.consentNumberGiven')"
           :disabled="true"
         />
         <InputBox
           id="consent-method"
-          :modelValue="consent_info.method"
-          :label="t('title.consentMethod')"
+          :modelValue="consentInfo.method"
+          :label="t('title.consentType')"
           :disabled="true"
         />
         <InputBox
           id="consent-date"
-          :modelValue="consent_info.consent_date"
+          :modelValue="consentInfo.consent_date"
           :label="t('date.consent')"
           :disabled="true"
         />
         <InputBox
           id="consent-advisor"
-          :modelValue="consent_info.advisor"
-          :label="t('title.consentAdvisor')"
+          :modelValue="getFullname(consentInfo.advisor)"
+          :label="t('title.consentRequester')"
           :disabled="true"
         />
       </div>
@@ -32,18 +32,25 @@
   </div>
 </template>
 <script lang="ts" setup>
-import InputBox from '@/components/InputBox.vue'
-import { ref, reactive } from 'vue'
-import { getFullname } from '@/utils/profile'
+import { ref } from 'vue'
 import axios from 'axios'
+
+import { getFullname } from '@/utils/profile'
+import { IConsentInfo } from '@/types/data'
+import { CONSENT_INFO_INITIATE_STATE } from '@/assets/default'
+
+import InputBox from '@/components/InputBox.vue'
+
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
-import { useRoute } from 'vue-router'
-const route = useRoute()
-import { IConsentInfo } from '@/types/data'
-let consent_info = reactive<IConsentInfo>
 
+import { useRoute } from 'vue-router'
+import dayjs from 'dayjs'
+const route = useRoute()
+
+const consentInfo = ref<IConsentInfo>({ ...CONSENT_INFO_INITIATE_STATE })
 const consentFile = ref()
+
 async function getActiveConsent() {
   try {
     const result = await axios({
@@ -51,15 +58,11 @@ async function getActiveConsent() {
       url: `/api/consent/info`,
       params: { user_id: route.params.customer_id },
     })
-    consent_info = {
+    consentInfo.value = {
       amount: result.data.amount,
       method: result.data.destination,
-      consent_date: new Date(result.data.consent_date).toLocaleDateString('en-GB', {
-        day: 'numeric',
-        month: 'numeric',
-        year: 'numeric',
-      }),
-      advisor: getFullname(result.data.requester),
+      consent_date: dayjs(result.data.consent_date).format('DD/MM/YYYY'),
+      advisor: result.data.requester,
     }
     // TODO: use env variable replace host:port
     consentFile.value = `http://127.0.0.1:8080/api/consent/files/${result.data.file_path}`
