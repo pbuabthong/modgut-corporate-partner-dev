@@ -11,7 +11,7 @@
           </div>
           <div v-if="isShown" class=" sm:tw-border-l sm:tw-ml-6 sm:tw-pl-6 tw-pl-3">
             <Button
-              @click="router.push({ name: 'home' })"
+              @click="router.push({ name: 'dashboard' })"
               buttonType="rightSlash"
               :label="t('common.leave')"
               icon="fa-solid fa-xmark"

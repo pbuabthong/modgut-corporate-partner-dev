@@ -75,7 +75,7 @@ async function login() {
     await axios.post('/api/auth/login/username', body, getCSRFConfig())
     // TODO: Save user info to store
     const redirectPath = route.query.next as string
-    redirectPath ? router.push(redirectPath) : router.push({ name: 'home' })
+    redirectPath ? router.push(redirectPath) : router.push({ name: 'dashboard' })
   } catch (error) {
     displayMessage.isShown = true
     if (error instanceof AxiosError) {
