@@ -16,7 +16,7 @@
         }"
         class="fa-solid fa-xl"
       ></i>
-      <span class="tw-text-xl">{{ diff }}</span>
+      <span class="tw-text-xl">{{ Math.abs(diff) }}</span>
     </div>
   </div>
 </template>
