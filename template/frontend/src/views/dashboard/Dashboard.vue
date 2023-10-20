@@ -11,14 +11,14 @@
         />
       </template>
       <div class="tw-grid tw-grid-cols-4 tw-grid-rows-3 tw-gap-6">
-        <VisualizerCard :title="t('title.customers')" class="tw-row-span-2">
+        <VisualizerCard :title="t('title.customers')" subtitle="Foo Bar" class="tw-row-span-2">
           <DifferentVisualizer :data="data.customer" />
         </VisualizerCard>
-        <VisualizerCard :title="t('title.consentsActive')">
+        <VisualizerCard :title="t('title.consentsActive')" subtitle="Foo Bar">
           <DifferentVisualizer :data="data.consent" />
         </VisualizerCard>
         <VisualizerCard :title="t('title.orderStatuses')" class="tw-col-span-2 tw-row-span-3" />
-        <VisualizerCard :title="t('title.kitsRegistered')">
+        <VisualizerCard :title="t('title.kitsRegistered')" subtitle="Foo Bar">
           <DifferentVisualizer :data="data.lab_test" />
         </VisualizerCard>
         <VisualizerCard :title="t('title.kitPackage')" class="tw-col-span-2" />

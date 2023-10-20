@@ -1,6 +1,9 @@
 <template>
   <div class="vz-card">
-    <div class="tw-text-base tw-text-center tw-font-medium tw-mb-6">{{ title }}</div>
+    <div class="tw-text-center tw-mb-6">
+      <div class="tw-text-base tw-font-medium">{{ title }}</div>
+      <div>{{ subtitle }}</div>
+    </div>
     <slot></slot>
   </div>
 </template>
@@ -12,5 +15,6 @@
 <script lang="ts" setup>
 defineProps({
   title: { type: String, required: true },
+  subtitle: { type: String, default: '' },
 })
 </script>
