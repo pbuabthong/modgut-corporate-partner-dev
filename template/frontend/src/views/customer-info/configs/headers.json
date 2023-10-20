@@ -1,11 +1,11 @@
 {
   "registeredKits": {
-    "received_date": {
-      "titleKey": "date.received",
+    "register_date": {
+      "titleKey": "date.kitRegister",
       "sortable": false,
       "scale": 1.5
     },
-    "labNumber": {
+    "lab_number": {
       "titleKey": "title.labNumber",
       "sortable": false,
       "scale": 2
@@ -15,8 +15,8 @@
       "sortable": false,
       "scale": 2
     },
-    "hash_code": {
-      "titleKey": "id.kit",
+    "affiliate": {
+      "titleKey": "title.affiliate",
       "sortable": false,
       "scale": 2
     }

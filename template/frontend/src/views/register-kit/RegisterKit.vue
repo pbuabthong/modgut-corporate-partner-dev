@@ -39,7 +39,9 @@
         required
         class="sm:tw-col-span-6 tw-col-span-12 sm:tw-order-4 tw-order-7"
       />
-      <div class="sm:tw-col-span-5 tw-col-span-12 tw-flex tw-flex-col tw-justify-center sm:tw-order-5 tw-order-3">
+      <div
+        class="sm:tw-col-span-5 tw-col-span-12 tw-flex tw-flex-col tw-justify-center sm:tw-order-5 tw-order-3"
+      >
         <div class="tw-text-slate-500 tw-mb-1">{{ t('title.kitRegisterableAccountType') }}</div>
         <div>
           {{
@@ -47,10 +49,14 @@
           }}
         </div>
       </div>
-      <div class="tw-text-right tw-text-slate-500 tw-flex tw-flex-col tw-justify-center sm:tw-order-6 tw-order-4">
+      <div
+        class="tw-text-right tw-text-slate-500 tw-flex tw-flex-col tw-justify-center sm:tw-order-6 tw-order-4"
+      >
         {{ t('title.kitCustomer') }}:
       </div>
-      <div class="sm:tw-col-span-6 tw-col-span-12 tw-flex tw-flex-col tw-justify-center sm:tw-order-7 tw-order-5">
+      <div
+        class="sm:tw-col-span-6 tw-col-span-12 tw-flex tw-flex-col tw-justify-center sm:tw-order-7 tw-order-5"
+      >
         {{ getFullname(customer) }}
       </div>
     </div>
@@ -128,23 +134,19 @@ getDoctors()
 // Customer -----------------------------------------------------
 
 import { testKitRegistrationStore } from '@/stores/kit'
+import { getCustomerInfo } from '@/modules/customer'
 const customer = ref(testKitRegistrationStore.customer)
 
 // Get customer info and set to store
-async function getCustomerInfo() {
-  const params = { id: route.query.cid }
+async function storeCustomerInfo() {
   try {
-    const result = await axios.get('/api/customer_account/info', { params })
-    Object.assign(testKitRegistrationStore.customer, {
-      id: result.data.id,
-      hn: result.data.hn,
-      ...result.data.custom_user,
-    })
+    const result = await getCustomerInfo(parseInt(route.query.cid as string))
+    Object.assign(testKitRegistrationStore.customer, result)
   } catch (error) {
     // TODO: Handle error on getting customer info
   }
 }
-getCustomerInfo()
+storeCustomerInfo()
 
 // --------------------------------------------------------------
 

@@ -12,7 +12,7 @@
         <InputBox
           id="consent-method"
           :modelValue="consentInfo.method"
-          :label="t('title.consentMethod')"
+          :label="t('title.consentType')"
           :disabled="true"
         />
         <InputBox
@@ -24,7 +24,7 @@
         <InputBox
           id="consent-advisor"
           :modelValue="getFullname(consentInfo.advisor)"
-          :label="t('title.consentAdvisor')"
+          :label="t('title.consentRequester')"
           :disabled="true"
         />
       </div>

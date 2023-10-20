@@ -44,10 +44,10 @@ const router = createRouter({
           meta: { title: 'Kits' },
         },
         {
-          path: '/order/info/:id',
-          name: 'orderInfo',
-          component: () => import('./views/order-info/OrderInfo.vue'),
-          meta: { title: 'Order Info' },
+          path: '/kit/info/:code',
+          name: 'kitInfo',
+          component: () => import('./views/kit-info/KitInfo.vue'),
+          meta: { title: 'Kit Information' },
         },
         // Account Routes
         {
@@ -101,12 +101,6 @@ const router = createRouter({
           meta: { title: 'Edit Profile', isForm: true },
         },
         {
-          path: '/kits/detail',
-          name: 'kitDetail',
-          component: () => import('./views/kit-detail/KitDetail.vue'),
-          meta: { title: 'Kit Detail' },
-        },
-        {
           path: '/setting',
           name: 'setting',
           component: () => import('./views/editWeb/EditWeb.vue'),
@@ -138,8 +132,8 @@ const router = createRouter({
         },
         {
           path: 'consent',
-          name: 'consentMethods',
-          component: () => import('./views/consent-methods/ConsentMethods.vue'),
+          name: 'consentTypes',
+          component: () => import('./views/consent-types/consentTypes.vue'),
         },
         {
           path: 'consent/request',

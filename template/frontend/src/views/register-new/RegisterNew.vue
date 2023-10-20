@@ -3,8 +3,19 @@
     <Message v-if="displayMessage.isShown" :severity="displayMessage.severity" :closable="false">
       {{ displayMessage.message }}
     </Message>
-    <CustomerDetail :data="customer" @update:data="handleCustomerUpdate" @checkExisting="existingChecked = true" :validationError="validationError" editable />
-    <HealthDetail :data="customer" @update:data="handleCustomerUpdate" :validationError="validationError" editable />
+    <CustomerDetail
+      :data="customer"
+      @update:data="handleCustomerUpdate"
+      @checkExisting="existingChecked = true"
+      :validationError="validationError"
+      editable
+    />
+    <HealthDetail
+      :data="customer"
+      @update:data="handleCustomerUpdate"
+      :validationError="validationError"
+      editable
+    />
     <div class="tw-flex tw-justify-between tw-items-center">
       <Button
         @click="router.push({ name: 'register' })"
@@ -78,7 +89,7 @@ async function submit() {
     if (validation.error) throw validation.error
     // Request to create new customer
     await axios.post('/api/customer_account/info', customer, getCSRFConfig())
-    router.push({ name: 'consentMethods' })
+    router.push({ name: 'consentTypes' })
   } catch (error) {
     displayMessage.severity = 'error'
     if (error instanceof ValidationError) {

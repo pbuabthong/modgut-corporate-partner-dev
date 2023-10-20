@@ -1,5 +1,14 @@
 import { IDropdownOption, InputBoxType } from '.'
-import { IAffiliate, IAccount, ICustomerProfile, IAccountProfile } from './data'
+import {
+  IAffiliate,
+  IAccount,
+  ICustomerProfile,
+  IAccountProfile,
+  ITestKit,
+  ITestOrder,
+  ITestKitInfo,
+  ITestOrderInfo,
+} from './data'
 
 interface IFormValidationState {
   [key: string]: {
@@ -48,5 +57,17 @@ export interface IAccountProfileForm {
 export interface ICustomerForm {
   [key: string]: {
     dataKey: keyof ICustomerProfile
+  } & IFormConfig
+}
+
+export interface ITestKitForm {
+  [key: string]: {
+    dataKey: keyof ITestKitInfo
+  } & IFormConfig
+}
+
+export interface ITestOrderForm {
+  [key: string]: {
+    dataKey: keyof ITestOrderInfo
   } & IFormConfig
 }

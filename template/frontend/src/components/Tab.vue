@@ -1,24 +1,34 @@
 <template>
-    <TabView>
-      <TabPanel v-for="i in data">
-        <template #header>
-          <div class="tw-flex tw-flex-col sm:tw-w-auto tw-w-[7rem]">
-            <i :class="i.icon" class="tw-text-3xl tw-mb-3 tw-text-center"></i>
-            <span class="tw-text-center sm:tw-text-lg tw-text-sm">{{i.label}}</span>
-          </div>
-        </template>
-        <p>
-           <!-- {{i}} -->
-        </p>
-      </TabPanel>
-    </TabView>
+  <TabView :activeIndex="Object.keys(tabs).indexOf(active)" @tabClick="changeTab">
+    <TabPanel v-for="(tab, key) in tabs">
+      <template #header>
+        <div class="tw-flex tw-flex-col sm:tw-w-auto tw-max-w-[8rem] tw-text-center">
+          <i :class="tab.icon" class="fa-2x tw-mb-3"></i>
+          <div class="tw-text-sm tw-font-normal">{{ t(tab.label) }}</div>
+          <div
+            :class="{ 'tw-bg-pri-900': active === key }"
+            class="tw-h-1 tw-w-full tw-rounded-full tw-mt-2"
+          ></div>
+        </div>
+      </template>
+    </TabPanel>
+  </TabView>
 </template>
 
 <script setup lang="ts">
-import TabView from 'primevue/tabview'
+import TabView, { TabViewClickEvent } from 'primevue/tabview'
 import TabPanel from 'primevue/tabpanel'
 
-defineProps({
-    data : {type: Object, default: {}}
+const props = defineProps({
+  tabs: { type: Object, default: {} },
+  active: { type: String, default: '' },
 })
+const emit = defineEmits(['changeTab'])
+
+import { useI18n } from 'vue-i18n'
+const { t } = useI18n()
+
+function changeTab(e: TabViewClickEvent) {
+  emit('changeTab', Object.keys(props.tabs)[e.index])
+}
 </script>
