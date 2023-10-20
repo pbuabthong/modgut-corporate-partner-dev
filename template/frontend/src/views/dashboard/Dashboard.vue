@@ -11,33 +11,49 @@
         />
       </template>
       <div class="tw-grid tw-grid-cols-4 tw-grid-rows-3 tw-gap-6">
-        <VisualizerCard :title="t('title.customers')" :subtitle="t('instruction.dashboard30DaysDiff')" class="tw-row-span-2">
+        <VisualizerCard
+          :title="t('title.customersAmount')"
+          :subtitle="t('instruction.dashboard30DaysDiff')"
+          class="tw-row-span-2"
+        >
           <DifferentVisualizer :data="data.customer" />
         </VisualizerCard>
-        <VisualizerCard :title="t('title.consentsActive')" :subtitle="t('instruction.dashboard30DaysDiff')">
+        <VisualizerCard
+          :title="t('title.consentedAmount')"
+          :subtitle="t('instruction.dashboard30DaysDiff')"
+        >
           <DifferentVisualizer :data="data.consent" />
         </VisualizerCard>
         <VisualizerCard :title="t('title.orderStatuses')" class="tw-col-span-2 tw-row-span-3" />
-        <VisualizerCard :title="t('title.kitsRegisteredAmount')" :subtitle="t('instruction.dashboard30DaysDiff')">
+        <VisualizerCard
+          :title="t('title.kitsRegistered')"
+          :subtitle="t('instruction.dashboard30DaysDiff')"
+        >
           <DifferentVisualizer :data="data.lab_test" />
         </VisualizerCard>
-        <VisualizerCard :title="t('title.kitPackage')" class="tw-col-span-2" />
+        <VisualizerCard :title="t('title.kitPackage')" class="tw-col-span-2">
+          <TreeMapVisualizer id="test-package" :data="data.test_package" />
+        </VisualizerCard>
       </div>
     </Container>
     <div id="tester" class="tw-w-full tw-h-96"></div>
   </div>
 </template>
 <script lang="ts" setup>
-import { computed, onMounted, ref } from 'vue'
-import Plotly from 'plotly.js-dist-min'
+import { computed, ref, watch } from 'vue'
 
 import Container from '@/components/Container.vue'
 import VisualizerCard from './components/VisualizerCard.vue'
+import DifferentVisualizer from './components/DifferentVisualizer.vue'
+import TreeMapVisualizer from './components/TreeMapVisualizer.vue'
 
 import { IAffiliate } from '@/types/data'
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
+
+import { useRouter } from 'vue-router'
+const router = useRouter()
 
 // Affiliate Dropdown -------------------------------------
 
@@ -49,6 +65,10 @@ const currentAffiliate = ref(-1)
 
 const options = computed(() => {
   return [{ label: t('title.affiliateAll'), value: -1 }, ...AFFILIATE_OPTIONS.value]
+})
+
+watch(currentAffiliate, (id: number) => {
+  router.replace({ query: { affiliate: id === -1 ? undefined : id } })
 })
 
 async function initAffiliates() {
@@ -63,26 +83,8 @@ initAffiliates()
 
 import dashboardMock from '@/mocks/dashboard.json'
 import { IDashboard } from '@/types/dashboard'
-import DifferentVisualizer from './components/DifferentVisualizer.vue'
 
 const data = ref<IDashboard>(dashboardMock)
 
 // --------------------------------------------------------
-
-onMounted(() => {
-  const tester = document.getElementById('tester')
-  if (!tester) return
-  Plotly.newPlot(
-    tester,
-    [
-      {
-        x: [1, 2, 3, 4, 5],
-        y: [1, 2, 4, 8, 16],
-      },
-    ],
-    {
-      margin: { t: 0 },
-    }
-  )
-})
 </script>

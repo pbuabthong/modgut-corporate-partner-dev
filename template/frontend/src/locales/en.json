@@ -16,6 +16,7 @@
     "customerInfo": "Customer Information",
     "customer": "Customer",
     "customers": "Customers",
+    "customersAmount": "Amount of Customers",
     "customerNew": "New Customer",
     "customerExisting": "Existing Customer",
     "healthInfo": "Health Information",
@@ -50,18 +51,10 @@
     "preferLanguage": "Language using in the report",
     "notifyLanguage": "Language using in the notification and email",
 
-    "consented": "Consented",
-    "notConsented": "Not Consented",
-    "consentClientApp": "Client Application",
-    "consentPartnerSMS": "SMS on Partner System",
-    "consentPartnerEmail": "E-mail on Partner System",
-    "consentPartnerPaper": "Paper-based on Partner System",
-    "consentsActive": "Active Consents",
-
+    
     "kit": "Test Kit",
     "kits": "Test Kits",
     "kitsRegistered": "Registered Test Kits",
-    "kitsRegisteredAmount": "Amount of Registered Test Kits",
     "kitRegisteredInfo": "Registered Test Kit Information",
     "kitRegister": "Register Test Kit",
     "kitInfo": "Registered Test Kit Information",
@@ -74,22 +67,29 @@
       "my": "Adult",
       "family": "Minor"
     },
-
+    
     "labNumber": "Lab Number",
     "questionnaire": "Questionnaire",
     "orderInfo": "Test Order Information",
     "orderId": "Order ID",
     "orderStatuses": "Order Statuses",
     "testReport": "Test Report",
-
+    
     "accounts": "Accounts",
     "account": "User Account",
     "accountAmount": "Amount of Accounts",
     "type": "Type",
     "role": "Role",
     "status": "Status",
-
+    
     "consent": "Consent",
+    "consented": "Consented",
+    "consentedAmount": "Amount of Consented",
+    "notConsented": "Not Consented",
+    "consentClientApp": "Client Application",
+    "consentPartnerSMS": "SMS on Partner System",
+    "consentPartnerEmail": "E-mail on Partner System",
+    "consentPartnerPaper": "Paper-based on Partner System",
     "consentCantReceive": "Cannot receive document",
     "consentChangeToEmail": "Change to email",
     "consentChangeToMobile": "Change to mobile",
