@@ -271,7 +271,6 @@ function addAccount() {
   // Generate temporary id
   data.id = -(newAccounts.value.length + 1)
   const dataInstance = JSON.parse(JSON.stringify(data)) as IAccount
-  console.log(dataInstance)
   newAccounts.value.push(dataInstance)
   resetFormData()
 }

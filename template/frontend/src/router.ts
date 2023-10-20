@@ -132,8 +132,8 @@ const router = createRouter({
         },
         {
           path: 'consent',
-          name: 'consentMethods',
-          component: () => import('./views/consent-methods/ConsentMethods.vue'),
+          name: 'consentTypes',
+          component: () => import('./views/consent-types/consentTypes.vue'),
         },
         {
           path: 'consent/request',

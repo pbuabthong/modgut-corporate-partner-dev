@@ -96,7 +96,6 @@ async function initKitDetail() {
   Object.assign(order.value, formatTestOrder(result.test_order, result.lab_test))
   Object.assign(kit.value, formatTestKitInfo(result.lab_test))
   Object.assign(customer.value, result.customer)
-  console.log(order.value, kit.value, customer.value)
 }
 initKitDetail()
 

@@ -2,7 +2,7 @@
   <div>
     <div class="tw-my-12">
       <div class="sm:tw-text-2xl tw-text-xl tw-font-medium tw-text-center tw-my-12">
-        {{ t('instruction.chooseConsentMethods') }}
+        {{ t('instruction.chooseconsentTypes') }}
       </div>
       <div class="tw-flex sm:tw-flex-row tw-flex-col tw-items-center sm:tw-items-stretch tw-justify-center sm:tw-gap-12 tw-gap-6">
         <JumboButton

@@ -89,7 +89,7 @@ async function submit() {
     if (validation.error) throw validation.error
     // Request to create new customer
     await axios.post('/api/customer_account/info', customer, getCSRFConfig())
-    router.push({ name: 'consentMethods' })
+    router.push({ name: 'consentTypes' })
   } catch (error) {
     displayMessage.severity = 'error'
     if (error instanceof ValidationError) {
