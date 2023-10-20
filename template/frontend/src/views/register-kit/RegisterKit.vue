@@ -264,7 +264,6 @@ async function getActiveConsent() {
       params: { user_id: route.query.cid },
     })
     if(!result.data.is_active) confirming.value = true
-    console.log()
   } catch (error) {
     console.log(error)
     console.log(`Error getting active consent.`)
