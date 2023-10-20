@@ -14,9 +14,9 @@ const router = createRouter({
       children: [
         {
           path: '',
-          name: 'home',
-          component: () => import('./views/home/Home.vue'),
-          meta: { title: 'Home' },
+          name: 'dashboard',
+          component: () => import('./views/dashboard/Dashboard.vue'),
+          meta: { title: 'Dashboard' },
         },
         // Affiliate Routes
         {
@@ -211,7 +211,7 @@ const router = createRouter({
     },
     {
       path: '/:pathMatch(.*)*',
-      redirect: { name: 'home', params: {} },
+      redirect: { name: 'dashboard', params: {} },
     },
   ],
 })
@@ -244,7 +244,7 @@ router.beforeEach(async (to, from, next) => {
   const destination = to.path === '/home' ? undefined : to.fullPath
   if (!accountInfo && to.name !== 'login')
     return next({ name: 'login', query: { next: destination } })
-  if (accountInfo && to.name === 'login') return next({ name: 'home' })
+  if (accountInfo && to.name === 'login') return next({ name: 'dashboard' })
 
   // Check if the user has the required permission
   const requiredPermissions = (to.meta.permissions as string[]) || []

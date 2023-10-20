@@ -364,6 +364,18 @@
   resolved "https://registry.yarnpkg.com/@types/node/-/node-20.4.7.tgz#74d323a93f1391a63477b27b9aec56669c98b2ab"
   integrity sha512-bUBrPjEry2QUTsnuEjzjbS7voGWCc30W0qzgMf90GPeDGFRakvrz47ju+oqDAKCXLUCe39u57/ORMl/O/04/9g==
 
+"@types/plotly.js-dist-min@^2.3.3":
+  version "2.3.3"
+  resolved "https://registry.yarnpkg.com/@types/plotly.js-dist-min/-/plotly.js-dist-min-2.3.3.tgz#3a731fa06041cb9465250da4f44c1cf86e835a89"
+  integrity sha512-CKwzbkQsRRexzo8aLKGk8NvMeu30YRHHu82n9rNrqTHplT+fiGh2podCKFt1dsaEQhvw0dOO9bROWCRfkrwKTQ==
+  dependencies:
+    "@types/plotly.js" "*"
+
+"@types/plotly.js@*":
+  version "2.12.29"
+  resolved "https://registry.yarnpkg.com/@types/plotly.js/-/plotly.js-2.12.29.tgz#ae16313ada6f644860f56377151cf22a6ce4c906"
+  integrity sha512-eaZGh/DFrjBKE6FnWT/CU2Hx1CQ9hT01LvVpiHHB20iVOLmgM5qPV74y08JrM4VjyF7Gx7hAx91dxusqQzE+nQ==
+
 "@types/vue@^2.0.0":
   version "2.0.0"
   resolved "https://registry.yarnpkg.com/@types/vue/-/vue-2.0.0.tgz#ec77b3d89591deb9ca5cb052368aa9c32be088e7"
@@ -1420,6 +1432,11 @@ pkg-types@^1.0.3:
     jsonc-parser "^3.2.0"
     mlly "^1.2.0"
     pathe "^1.1.0"
+
+plotly.js-dist-min@^2.26.2:
+  version "2.26.2"
+  resolved "https://registry.yarnpkg.com/plotly.js-dist-min/-/plotly.js-dist-min-2.26.2.tgz#ad9a1ee56b2cb691e17298063a724541ea375537"
+  integrity sha512-2EVZTkYgWOkLNkjX6YdgOcISFbHf1mi4aDOtPjQE2cCWtYskTuRHSMpcEfMhbRXDNmi0jv3jZlQzo/SjvrJ1PA==
 
 popper.js@^1.16.1:
   version "1.16.1"
