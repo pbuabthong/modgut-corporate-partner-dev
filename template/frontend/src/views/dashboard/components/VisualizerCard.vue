@@ -2,7 +2,7 @@
   <div class="vz-card">
     <div class="tw-text-center tw-mb-6">
       <div class="tw-text-base tw-font-medium">{{ title }}</div>
-      <div>{{ subtitle }}</div>
+      <div class="tw-text-xs tw-text-slate-500 tw-mt-1">({{ subtitle }})</div>
     </div>
     <slot></slot>
   </div>

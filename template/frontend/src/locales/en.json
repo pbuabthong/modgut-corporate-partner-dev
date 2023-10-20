@@ -61,6 +61,7 @@
     "kit": "Test Kit",
     "kits": "Test Kits",
     "kitsRegistered": "Registered Test Kits",
+    "kitsRegisteredAmount": "Amount of Registered Test Kits",
     "kitRegisteredInfo": "Registered Test Kit Information",
     "kitRegister": "Register Test Kit",
     "kitInfo": "Registered Test Kit Information",
@@ -273,7 +274,8 @@
     ],
     "successfulKitRegistration": "Successfully registered sample collection kit",
     "enterLoginUser": "Enter Username / Email / Phone Number",
-    "enterPassword": "Enter Password"
+    "enterPassword": "Enter Password",
+    "dashboard30DaysDiff": "Compare to 30 days ago"
   },
   "common": {
     "removeAll": "Remove All",
