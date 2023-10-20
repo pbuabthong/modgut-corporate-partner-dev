@@ -5,7 +5,7 @@ from django.views.decorators.csrf import csrf_protect
 from rest_framework import status
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.views import APIView
-
+from django.conf import settings
 from partner.models import partner
 
 import logging
@@ -16,9 +16,8 @@ class Partner(APIView):
     @method_decorator(csrf_protect)
     def get(self, request):
         try:
-            partner_id = request.query_params.get('partner_id')
-            partner_obj = partner.objects.get(id=partner_id)
-            return JsonResponse({'name':partner_obj.name})
+            partner_obj = partner.objects.get(id=settings.PARTNER_ID)
+            return JsonResponse({"name":partner_obj.name})
         except Exception as e:
             logging.error(e)
             return JsonResponse({
