@@ -258,11 +258,8 @@ const confirming = ref(false)
 const confirmSent = ref(false)
 async function getActiveConsent() {
   try {
-    const result = await axios({
-      method: 'GET',
-      url: `/api/consent/is_active`,
-      params: { user_id: route.query.cid },
-    })
+    const params = { user_id: route.query.cid }
+    const result = await axios.get('/api/consent/is_active', { params })
     if(!result.data.is_active) confirming.value = true
   } catch (error) {
     console.log(error)
