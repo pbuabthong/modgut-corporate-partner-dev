@@ -7,107 +7,122 @@ import { accountAuthStore } from './stores/auth'
 const router = createRouter({
   history: createWebHistory(),
   routes: [
+    // Standard Routes
     {
       path: '/',
       component: () => import('./templates/main/Main.vue'),
       children: [
         {
-          path: 'home',
+          path: '',
           name: 'home',
           component: () => import('./views/home/Home.vue'),
           meta: { title: 'Home' },
         },
         // Affiliate Routes
         {
-          path: '/affiliates',
+          path: 'affiliates',
           name: 'affiliates',
           component: () => import('./views/affiliates/Affiliates.vue'),
           meta: { title: 'Affiliates' },
         },
         {
-          path: '/affiliate/add',
+          path: 'affiliate/add',
           name: 'addAffiliate',
           component: () => import('./views/affiliate-form/AffiliateForm.vue'),
           meta: { title: 'Add new Affiliate' },
         },
         {
-          path: '/affiliate/edit/:id',
+          path: 'affiliate/edit/:id',
           name: 'editAffiliate',
           component: () => import('./views/affiliate-form/AffiliateForm.vue'),
           meta: { title: 'Edit Affiliate', isForm: true },
         },
         // Kit Routes
         {
-          path: '/kits',
+          path: 'kits',
           name: 'kits',
           component: () => import('./views/kits/Kits.vue'),
           meta: { title: 'Kits' },
         },
         {
-          path: '/kit/info/:code',
+          path: 'kit/info/:code',
           name: 'kitInfo',
           component: () => import('./views/kit-info/KitInfo.vue'),
           meta: { title: 'Kit Information' },
         },
         // Account Routes
         {
-          path: '/accounts',
+          path: 'accounts',
           name: 'accounts',
           component: () => import('./views/accounts/Accounts.vue'),
           meta: { title: 'Accounts' },
         },
         {
-          path: '/account/add',
+          path: 'account/add',
           name: 'addAccount',
           component: () => import('./views/account-form/AccountForm.vue'),
           meta: { title: 'Add new Account' },
         },
         {
-          path: '/account/info/:id',
+          path: 'account/info/:id',
           name: 'account',
           component: () => import('./views/profile/Profile.vue'),
           meta: { title: 'View Account', permissions: ['authentication.view_staff_account'] },
         },
         {
-          path: '/account/edit/:id',
+          path: 'account/edit/:id',
           name: 'editAccount',
           component: () => import('./views/profile/Profile.vue'),
           meta: { title: 'Edit Account', isForm: true },
         },
         // Customer Routes
         {
-          path: '/customers',
+          path: 'customers',
           name: 'customers',
           component: () => import('./views/customers/Customers.vue'),
           meta: { title: 'Customers' },
         },
         {
-          path: '/customer/info/:id',
+          path: 'customer/info/:id',
           name: 'customerInfo',
           component: () => import('./views/customer-info/CustomerInfo.vue'),
           meta: { title: 'Customer Info' },
         },
         // User Profile Routes
         {
-          path: '/profile',
+          path: 'profile',
           name: 'profile',
           component: () => import('./views/profile/Profile.vue'),
           meta: { title: 'Profile' },
         },
         {
-          path: '/profile/edit',
+          path: 'profile/edit',
           name: 'editProfile',
           component: () => import('./views/profile/Profile.vue'),
           meta: { title: 'Edit Profile', isForm: true },
         },
         {
-          path: '/setting',
+          path: 'setting',
           name: 'setting',
           component: () => import('./views/editWeb/EditWeb.vue'),
           meta: { title: 'Setting' },
         },
       ],
     },
+    // Login Routes
+    {
+      path: '/',
+      component: () => import('./templates/auth/Auth.vue'),
+      children: [
+        {
+          path: 'login',
+          name: 'login',
+          component: () => import('./views/login/Login.vue'),
+          meta: { title: 'Login' },
+        },
+      ],
+    },
+    // Kit Registration Routes
     {
       path: '/register/',
       component: () => import('./templates/light/Light.vue'),
@@ -175,6 +190,7 @@ const router = createRouter({
         },
       ],
     },
+    // Consent Routes
     {
       path: '/consent/',
       component: () => import('./templates/light/Light.vue'),
@@ -194,20 +210,8 @@ const router = createRouter({
       ],
     },
     {
-      path: '/',
-      component: () => import('./templates/auth/Auth.vue'),
-      children: [
-        {
-          path: 'login',
-          name: 'login',
-          component: () => import('./views/login/Login.vue'),
-          meta: { title: 'Login' },
-        },
-      ],
-    },
-    {
       path: '/:pathMatch(.*)*',
-      redirect: { name: 'home' },
+      redirect: { name: 'home', params: {} },
     },
   ],
 })
