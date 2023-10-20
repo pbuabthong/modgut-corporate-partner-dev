@@ -57,7 +57,7 @@ const router = createRouter({
           meta: { title: 'Accounts' },
         },
         {
-          path: '/account/add',
+          path: '/account/:affiliate_id/add',
           name: 'addAccount',
           component: () => import('./views/account-form/AccountForm.vue'),
           meta: { title: 'Add new Account' },

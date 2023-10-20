@@ -219,8 +219,8 @@ getPartner()
 import { getAccountList, insertAccountDT } from '@/modules/account'
 
 if (route.name === 'addAccount') {
-  getAccountList().then((result) => (accounts.value = insertAccountDT(result)))
   const affiliateId = parseInt(route.query.affiliate as string)
+  getAccountList(50, affiliateId).then((result) => (accounts.value = insertAccountDT(result)))
   data.affiliate = affiliates.value.find((affiliate) => affiliate.id === affiliateId)
 }
 

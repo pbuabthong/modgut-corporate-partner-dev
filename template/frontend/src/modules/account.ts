@@ -2,9 +2,9 @@ import { IAccount, IAccountDT } from '@/types/data'
 import { getFullname } from '@/utils/profile'
 import axios from 'axios'
 
-export async function getAccountList(limit: number = 50) {
+export async function getAccountList(limit: number = 50, affiliate_id: number) {
   try {
-    const params = { params: { limit: limit } }
+    const params = { params: { limit: limit, affiliate_id:affiliate_id } }
     const result = await axios.get('/api/staff_account/list', params)
     return result.data as IAccount[]
   } catch (error) {
