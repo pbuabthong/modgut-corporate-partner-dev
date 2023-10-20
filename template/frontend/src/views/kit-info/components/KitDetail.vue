@@ -1,6 +1,16 @@
 <template>
   <div>
     <Container :title="t('title.kitInfo')" bordered>
+      <template #headerRight>
+        <Button
+          @click="router.push({ query: { section: 'consent' } })"
+          :label="t('title.consent')"
+          icon="fa-solid fa-file-pdf"
+          buttonType="rightSlash"
+          rounded
+          class="c-btn-pri"
+        />
+      </template>
       <div class="tw-grid tw-grid-cols-12 tw-gap-3">
         <InputBox
           v-for="(field, key) in form"
@@ -23,6 +33,9 @@ import { TEST_KIT_INFO_INITIATE_STATE } from '@/assets/default'
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
+
+import { useRouter } from 'vue-router'
+const router = useRouter()
 
 defineProps({
   data: { type: Object as PropType<ITestKitInfo>, default: { ...TEST_KIT_INFO_INITIATE_STATE } },

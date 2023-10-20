@@ -4,6 +4,7 @@
       <template #headerRight>
         <div class="tw-flex tw-items-center tw-gap-2">
           <Button
+            @click="router.push({ query: { section: 'questionnaire' } })"
             :label="t('title.questionnaire')"
             icon="fa-solid fa-clipboard-question"
             buttonType="rightSlash"
@@ -11,6 +12,7 @@
             class="c-btn-pri"
           />
           <Button
+            @click="router.push({ query: { section: 'report' } })"
             :label="t('title.testReport')"
             icon="fa-solid fa-file-contract"
             buttonType="rightSlash"
@@ -45,11 +47,17 @@ import { ITestOrderInfo } from '@/types/data'
 import { TEST_ORDER_INFO_INITIATE_STATE } from '@/assets/default'
 
 defineProps({
-  data: { type: Object as PropType<ITestOrderInfo>, default: { ...TEST_ORDER_INFO_INITIATE_STATE } },
+  data: {
+    type: Object as PropType<ITestOrderInfo>,
+    default: { ...TEST_ORDER_INFO_INITIATE_STATE },
+  },
 })
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
+
+import { useRouter } from 'vue-router'
+const router = useRouter()
 
 // Form Config
 import { config } from '../configs/orderConfig'
