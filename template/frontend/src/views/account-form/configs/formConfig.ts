@@ -1,15 +1,6 @@
 import { ACCOUNT_ROLE_OPTIONS, INTER_CALL_CODE_OPTIONS } from '@/assets/default'
-
-import { IDropdownOption } from '@/types'
-import { IAffiliateIdentifier } from '@/types/data'
 import { IAccountForm } from '@/types/form'
-
-// List of affiliates
-export const AFFILIATE_OPTIONS: IDropdownOption[] = []
-export function setAffiliates(inputList: IAffiliateIdentifier[]) {
-  const options = inputList.map((item) => ({ label: item.name, value: item }))
-  AFFILIATE_OPTIONS.splice(0, AFFILIATE_OPTIONS.length, ...options)
-}
+import { AFFILIATE_OPTIONS } from '@/modules/affiliate'
 
 // Config
 export const config = {
@@ -56,7 +47,7 @@ export const config = {
     dataKey: 'affiliate',
     label: 'title.affiliate',
     type: 'dropdown',
-    options: AFFILIATE_OPTIONS,
+    options: AFFILIATE_OPTIONS.value,
     showFilter: true,
     required: true,
     span: 'sm:tw-col-span-6 tw-col-span-12',

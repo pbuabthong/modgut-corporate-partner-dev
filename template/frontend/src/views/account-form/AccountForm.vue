@@ -117,7 +117,7 @@ import InlineDisplay from '@/components/InlineDisplay.vue'
 import DataTable from '@/components/DataTable.vue'
 import Dialog from '@/components/Dialog.vue'
 
-import { IAffiliate, IAffiliateIdentifier, IAccount, IAccountDT } from '@/types/data'
+import { IAffiliate, IAccount, IAccountDT } from '@/types/data'
 import { ACCOUNT_FORM_INITIATE_STATE } from '@/assets/default'
 
 import { useI18n } from 'vue-i18n'
@@ -136,7 +136,7 @@ const successful = ref(false)
 
 // Form config ------------------------------------------------------------
 import { IAccountForm } from '@/types/form'
-import { config, setAffiliates } from './configs/formConfig'
+import { config } from './configs/formConfig'
 import axios from 'axios'
 
 const form = reactive<IAccountForm>(config)
@@ -156,26 +156,20 @@ const isIncompleteForm = computed(() =>
 
 // Affiliate --------------------------------------------------------------
 
+import { getAffiliates, setAffiliateOptions } from '@/modules/affiliate'
+
 const affiliates = ref<IAffiliate[]>([])
 
-async function getAffiliateList() {
+async function initAffiliates() {
   try {
-    const result = await axios.get('/api/affiliate/list')
-    affiliates.value = (result.data as IAffiliate[]).map((affiliate) => ({
-      id: affiliate.id,
-      name: affiliate.name,
-      location: affiliate.location,
-      type: affiliate.type,
-      primary_email: affiliate.primary_email,
-      is_active: affiliate.is_active,
-    }))
-    setAffiliates(affiliates.value as IAffiliateIdentifier[])
+    affiliates.value = await getAffiliates()
+    setAffiliateOptions(affiliates.value)
   } catch (error) {
     // TODO: Handle error
     console.log(`Error getting affiliates.`)
   }
 }
-getAffiliateList()
+initAffiliates()
 
 // ------------------------------------------------------------------------
 

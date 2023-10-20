@@ -60,49 +60,49 @@
   </div>
 </template>
 <script lang="ts" setup>
-import ProfileDetail from '@/views/profile/components/ProfileDetail.vue'
 import { computed, reactive, ref, watch } from 'vue'
+
+import ProfileDetail from '@/views/profile/components/ProfileDetail.vue'
 import Button from '@/components/Button.vue'
 import Container from '@/components/Container.vue'
 import Message from 'primevue/message'
+
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
-import axios, { AxiosError } from 'axios'
+
+import { useRoute, useRouter } from 'vue-router'
+const router = useRouter()
+const route = useRoute()
 
 // Data
-import { IAccount, IAccountProfile, IAffiliate, IAffiliateIdentifier } from '@/types/data'
+import { IAccount, IAccountProfile, IAffiliate } from '@/types/data'
 import { ACCOUNT_PROFILE_INITIATE_STATE, INITIAL_DISPLAY_STATE } from '@/assets/default'
 const data = reactive<IAccountProfile>(ACCOUNT_PROFILE_INITIATE_STATE)
 
 // Form config
-import { config, setAffiliates } from './configs/formConfig'
+import { config } from './configs/formConfig'
+const fields = reactive(config)
+
+// Affiliates ---------------------------------------------
+
+import { getAffiliates, setAffiliateOptions } from '@/modules/affiliate'
 
 const affiliates = ref<IAffiliate[]>([])
-getAffiliateList()
 
-const fields = reactive(config)
-async function getAffiliateList() {
+async function initAffiliateList() {
   try {
-    const result = await axios.get(`/api/affiliate/list`)
-    affiliates.value = (result.data as IAffiliate[]).map((affiliate) => ({
-      id: affiliate.id,
-      name: affiliate.name,
-      location: affiliate.location,
-      type: affiliate.type,
-      primary_email: affiliate.primary_email,
-      is_active: affiliate.is_active,
-    }))
-    setAffiliates(affiliates.value as IAffiliateIdentifier[])
+    affiliates.value = await getAffiliates()
+    setAffiliateOptions(affiliates.value, 'name')
   } catch (error) {
     // TODO: Handle error
     console.log(`Error getting affiliates.`)
   }
 }
+initAffiliateList()
+
+// --------------------------------------------------------
 
 // Profile Editing
-import { useRoute, useRouter } from 'vue-router'
-const router = useRouter()
-const route = useRoute()
 const EDITING_ROUTES = ['editProfile', 'editAccount']
 const isEditing = computed(() => EDITING_ROUTES.includes(route.name as string))
 
@@ -110,6 +110,12 @@ const isEditing = computed(() => EDITING_ROUTES.includes(route.name as string))
 const successful = ref(false)
 const successMessage = ref<string>('')
 const staffId = ref(parseInt(route.params.id as string) || -1)
+
+// Get staff data --------------------------------------------------
+
+import axios, { AxiosError } from 'axios'
+import { accountAuthStore } from '@/stores/auth'
+
 async function getSpecificStaff() {
   try {
     const params = {
@@ -135,6 +141,13 @@ async function getSpecificStaff() {
   }
 }
 getSpecificStaff()
+
+// ---------------------------------------------------------------
+
+// Save changes -----------------------------------------------------
+
+import { getCSRFConfig } from '@/utils/auth'
+import { getResponseErrorMessage } from '@/utils/error'
 
 async function saveSpecificStaff(staff_id: number) {
   try {
@@ -162,6 +175,8 @@ async function saveSpecificStaff(staff_id: number) {
     displayMessage.isShown = true
   }
 }
+
+// ---------------------------------------------------------------
 
 function go2ViewStaffAccount() {
   route.meta.isDirty = false
@@ -218,9 +233,6 @@ const page = computed(() => {
 import { ValidationError } from 'joi'
 import { validateAccountProfile } from '../accounts/validators/account'
 import { scrollToTop } from '@/utils/screen'
-import { getResponseErrorMessage } from '@/utils/error'
-import { getCSRFConfig } from '@/utils/auth'
-import { accountAuthStore } from '@/stores/auth'
 const validationError = ref<ValidationError>()
 const displayMessage = reactive({ ...INITIAL_DISPLAY_STATE })
 function submit() {
