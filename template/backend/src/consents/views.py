@@ -121,9 +121,9 @@ class Consent(APIView):
             consent_file =  os.path.join(PROJECT_DIR, f'protected/client/{real_path}')
             renamed_consent_file = os.path.join(PROJECT_DIR, f"protected/client/u_{format(customer_id, '08d')}/consent/renamed.pdf")
             protected_file = os.path.join(PROJECT_DIR, f"protected/client/u_{format(customer_id, '08d')}/consent/{pdf_file_name}")
-            # os.rename(consent_file, renamed_consent_file)
-            # encrypt_pdf(renamed_consent_file, owner_pwd, protected_file)
-            # os.remove(renamed_consent_file)
+            os.rename(consent_file, renamed_consent_file)
+            encrypt_pdf(renamed_consent_file, owner_pwd, protected_file)
+            os.remove(renamed_consent_file)
         except Exception as error:
             logging.error(f'Error at encrypt pdf consent adult: {error}')
             raise error
@@ -183,9 +183,9 @@ class ConsentInfo(APIView):
                     consent_file =  os.path.join(PROJECT_DIR, f'protected/client/{real_path}')
                     renamed_consent_file = os.path.join(PROJECT_DIR, f"protected/client/u_{format(user_id, '08d')}/consent/renamed.pdf")
                     protected_file = os.path.join(PROJECT_DIR, f"protected/client/u_{format(user_id, '08d')}/consent/{pdf_file_name}")
-                    # os.rename(consent_file, renamed_consent_file)
-                    # encrypt_pdf(renamed_consent_file, owner_pwd, protected_file)
-                    # os.remove(renamed_consent_file)
+                    os.rename(consent_file, renamed_consent_file)
+                    encrypt_pdf(renamed_consent_file, owner_pwd, protected_file)
+                    os.remove(renamed_consent_file)
                 return JsonResponse({
                     'amount': len(consent_obj),
                     'file_path': os.path.join(filter_consent_obj[0].hash_path, filter_consent_obj[0].real_path),
