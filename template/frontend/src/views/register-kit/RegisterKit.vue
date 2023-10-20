@@ -96,7 +96,7 @@
     >
       <div class="tw-text-center">
         <div class="tw-mb-6">
-          ลูกค้ายังไม่ให้คำยินยอมกรุณาให้คำยินยอม
+          {{t('instruction.noActiveConsent')}}
         </div>
       </div>
       <template #action>
@@ -104,7 +104,7 @@
           <!-- go2DoConsent -->
           <Button
             @click="go2DoConsent"
-            :label="t('common.close')"
+            :label="t('title.consentGive')"
             icon="fa-solid fa-xmark"
             rounded
             buttonType="leftSlash"
@@ -273,7 +273,7 @@ async function getActiveConsent() {
 getActiveConsent()
 
 function go2DoConsent(){
-  router.push({ name: 'consentMethods' })
+  router.push({ name: 'consentTypes' })
 }
 // –-------------------------------------------------------------
 </script>
