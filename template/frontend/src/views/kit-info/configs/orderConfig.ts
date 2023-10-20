@@ -1,3 +1,5 @@
+import { ref } from 'vue'
+
 import { MASK_LAB_NUMBER } from '@/assets/default'
 import { ITimelineEvent } from '@/types'
 import { ITestOrderForm } from '@/types/form'
@@ -32,9 +34,9 @@ export const config = {
   },
 } as ITestOrderForm
 
-export const orderProcesses = [
+export const orderProcesses = ref<ITimelineEvent[]>([
   { title: 'status.kitRegister', subtitle: '', icon: 'fa-solid fa-id-card-clip' },
   { title: 'status.received', subtitle: '', icon: 'fa-solid fa-flask' },
   { title: 'status.sendReport2Partner', subtitle: '', icon: 'fa-solid fa-file-import' },
   { title: 'status.partnerReceivedReport', subtitle: '', icon: 'fa-solid fa-file-circle-check' },
-] as ITimelineEvent[]
+])

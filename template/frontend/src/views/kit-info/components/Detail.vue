@@ -1,6 +1,6 @@
 <template>
   <div>
-    <Timeline :events="orderProcesses" />
+    <Timeline :events="timeline.processes" :currentIndex="timeline.currentIndex" />
     <OrderDetail :key="order.lab_number" :data="order">
       <template #headerRight>
         <div class="tw-flex tw-items-center tw-gap-3">
@@ -57,7 +57,7 @@
   </div>
 </template>
 <script lang="ts" setup>
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 
 import Button from '@/components/Button.vue'
 
@@ -75,7 +75,6 @@ const route = useRoute()
 const router = useRouter()
 
 import { tabConfig } from '../configs/kitConfig'
-import { orderProcesses } from '../configs/orderConfig'
 
 // Kit Detail -----------------------------------------
 
@@ -98,6 +97,27 @@ async function initKitDetail() {
   Object.assign(customer.value, result.customer)
 }
 initKitDetail()
+
+// ----------------------------------------------------
+
+// Timeline -------------------------------------------
+
+import { orderProcesses } from '../configs/orderConfig'
+
+const timeline = computed(() => {
+  let currentIndex
+  if (order.value.show_report2research_date) {
+    orderProcesses.value[2].subtitle = order.value.show_report2research_date
+    currentIndex = 2
+  } else if (order.value.received_date) {
+    orderProcesses.value[1].subtitle = order.value.received_date
+    currentIndex = 1
+  } else if (kit.value.register_date) {
+    orderProcesses.value[0].subtitle = kit.value.register_date
+    currentIndex = 0
+  }
+  return { processes: orderProcesses.value, currentIndex }
+})
 
 // ----------------------------------------------------
 </script>
