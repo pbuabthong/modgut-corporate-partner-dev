@@ -16,10 +16,9 @@
           <VisualizerCard
             :title="t('title.customersAmount')"
             :subtitle="t('instruction.dashboard30DaysDiff')"
-            size="lg"
             class="tw-row-span-2"
           >
-            <DifferentVisualizer :data="data.customer" size="lg" />
+            <DifferentVisualizer :data="data.customer" />
             <div></div>
           </VisualizerCard>
           <VisualizerCard
