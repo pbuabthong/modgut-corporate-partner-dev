@@ -220,7 +220,6 @@ async function getAffiliateID() {
   await getAccountList(50, affiliateId.value).then(
     (result) => (accounts.value = insertAccountDT(result))
   )
-  // await getAffiliateList(affiliateId.value)
   data.affiliate = affiliates.value.find((affiliate) => affiliate.id === affiliateId.value)
 }
 
