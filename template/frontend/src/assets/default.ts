@@ -155,7 +155,7 @@ export const ACCOUNT_FORM_INITIATE_STATE: IAccount = {
   email: '',
   inter_call_code: '',
   account_mobile: '',
-  affiliate: null,
+  affiliate: undefined,
   role: ACCOUNT_ROLE_INITIATE_STATE,
 }
 

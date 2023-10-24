@@ -148,10 +148,28 @@ const EXCEPT_FIELDS = ['id', 'middle_name', 'email', 'account_mobile', 'inter_ca
 const isIncompleteForm = computed(() =>
   Object.entries(data).some(([key, val]) => {
     if (EXCEPT_FIELDS.includes(key)) return false
+    // make val (proxy) to object to compare
+    if(key == 'role') return areObjectsEqual(Object.assign({}, val), ACCOUNT_FORM_INITIATE_STATE[key as keyof IAccount])   
     return ACCOUNT_FORM_INITIATE_STATE[key as keyof IAccount] === val
   })
 )
 
+function areObjectsEqual(obj1:any, obj2:any) {
+  const keys1 = Object.keys(obj1);
+  const keys2 = Object.keys(obj2);
+
+  if (keys1.length !== keys2.length) {
+    return false;
+  }
+
+  for (const key of keys1) {
+    if (obj1[key] !== obj2[key]) {
+      return false;
+    }
+  }
+
+  return true;
+}
 // ------------------------------------------------------------------------
 
 // Affiliate --------------------------------------------------------------
