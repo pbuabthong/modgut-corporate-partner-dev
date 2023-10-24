@@ -10,29 +10,34 @@
           class="tw-w-64"
         />
       </template>
-      <div class="tw-grid tw-grid-cols-4 tw-grid-rows-3 tw-gap-6">
-        <VisualizerCard
-          :title="t('title.customersAmount')"
-          :subtitle="t('instruction.dashboard30DaysDiff')"
-          class="tw-row-span-2"
-        >
-          <DifferentVisualizer :data="data.customer" />
+      <div class="tw-grid tw-grid-cols-2 tw-gap-6">
+        <div class="tw-grid tw-grid-cols-2 tw-gap-6">
+          <VisualizerCard
+            :title="t('title.customersAmount')"
+            :subtitle="t('instruction.dashboard30DaysDiff')"
+            size="lg"
+            class="tw-row-span-2"
+          >
+            <DifferentVisualizer :data="data.customer" size="lg" />
+          </VisualizerCard>
+          <VisualizerCard
+            :title="t('title.consentedAmount')"
+            :subtitle="t('instruction.dashboard30DaysDiff')"
+          >
+            <DifferentVisualizer :data="data.consent" />
+          </VisualizerCard>
+          <VisualizerCard
+            :title="t('title.kitsRegistered')"
+            :subtitle="t('instruction.dashboard30DaysDiff')"
+          >
+            <DifferentVisualizer :data="data.lab_test" />
+          </VisualizerCard>
+        </div>
+        <VisualizerCard :title="t('title.orderStatuses')" class="tw-row-span-2">
+          <FunnelVisualizer id="order-statuses" :data="orderStatusData" />
         </VisualizerCard>
-        <VisualizerCard
-          :title="t('title.consentedAmount')"
-          :subtitle="t('instruction.dashboard30DaysDiff')"
-        >
-          <DifferentVisualizer :data="data.consent" />
-        </VisualizerCard>
-        <VisualizerCard :title="t('title.orderStatuses')" class="tw-col-span-2 tw-row-span-3" />
-        <VisualizerCard
-          :title="t('title.kitsRegistered')"
-          :subtitle="t('instruction.dashboard30DaysDiff')"
-        >
-          <DifferentVisualizer :data="data.lab_test" />
-        </VisualizerCard>
-        <VisualizerCard :title="t('title.kitPackage')" class="tw-col-span-2">
-          <TreeMapVisualizer id="test-package" :data="data.test_package" />
+        <VisualizerCard :title="t('title.kitPackage')">
+          <TreeMapVisualizer id="test-package" :data="packageData" />
         </VisualizerCard>
       </div>
     </Container>
@@ -46,6 +51,7 @@ import Container from '@/components/Container.vue'
 import VisualizerCard from './components/VisualizerCard.vue'
 import DifferentVisualizer from './components/DifferentVisualizer.vue'
 import TreeMapVisualizer from './components/TreeMapVisualizer.vue'
+import FunnelVisualizer from './components/FunnelVisualizer.vue'
 
 import { IAffiliate } from '@/types/data'
 
@@ -82,9 +88,27 @@ initAffiliates()
 // Data ---------------------------------------------------
 
 import dashboardMock from '@/mocks/dashboard.json'
-import { IDashboard } from '@/types/dashboard'
+import { IDashboard, IFunnelVisualizer, ITreeMapVisualizer } from '@/types/dashboard'
 
 const data = ref<IDashboard>(dashboardMock)
+
+const orderStatusData = computed<IFunnelVisualizer>(() => {
+  const raw = data.value.order_status
+  return {
+    x: raw.count_status,
+    y: raw.status.short,
+    tooltips: raw.status.full,
+  }
+})
+
+const packageData = computed<ITreeMapVisualizer>(() => {
+  const raw = data.value.test_package
+  return {
+    labels: raw.affiliate,
+    parents: raw.test_package,
+    values: raw.count_tube,
+  }
+})
 
 // --------------------------------------------------------
 </script>
