@@ -25,7 +25,7 @@
     <Dialog
       :visible="isExisting && !chosen"
       :header="t('title.existingCustomerFound')"
-      :closable="true"
+      :closable="false"
       class="tw-min-w-[48rem]"
     >
       <div class="tw-text-center tw-mb-6">{{ t('instruction.chooseExistingCustomer') }}</div>
