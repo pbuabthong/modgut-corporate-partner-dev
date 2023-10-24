@@ -31,6 +31,17 @@ onMounted(() => {
     ],
     {
       margin: { l: 0, r: 0, b: 0, t: 0, pad: 0 },
+      colorway: [
+        '#78d0c4',
+        '#00bfaf',
+        '#339990',
+        '#004c48',
+        '#FBECB2',
+        '#fbb64e',
+        '#eebcb3',
+        '#f8a9a9',
+        '#dd8372',
+      ],
     },
     DEFAULT_CONFIG
   )

@@ -5,8 +5,9 @@
         <InputBox
           id="main-dropdown"
           v-model="currentAffiliate"
-          :options="options"
           type="dropdown"
+          :options="options"
+          showFilter
           class="tw-w-64"
         />
       </template>
@@ -19,6 +20,7 @@
             class="tw-row-span-2"
           >
             <DifferentVisualizer :data="data.customer" size="lg" />
+            <div></div>
           </VisualizerCard>
           <VisualizerCard
             :title="t('title.consentedAmount')"
@@ -34,14 +36,18 @@
           </VisualizerCard>
         </div>
         <VisualizerCard :title="t('title.orderStatuses')" class="tw-row-span-2">
-          <FunnelVisualizer id="order-statuses" :data="orderStatusData" />
+          <FunnelVisualizer
+            id="order-statuses"
+            :data="orderStatusData"
+            :interactableLabels="interactableStatus"
+            @clickLabel=""
+          />
         </VisualizerCard>
         <VisualizerCard :title="t('title.kitPackage')">
           <TreeMapVisualizer id="test-package" :data="packageData" />
         </VisualizerCard>
       </div>
     </Container>
-    <div id="tester" class="tw-w-full tw-h-96"></div>
   </div>
 </template>
 <script lang="ts" setup>
@@ -92,6 +98,19 @@ import { IDashboard, IFunnelVisualizer, ITreeMapVisualizer } from '@/types/dashb
 
 const data = ref<IDashboard>(dashboardMock)
 
+const packageData = computed<ITreeMapVisualizer>(() => {
+  const raw = data.value.test_package
+  return {
+    labels: raw.affiliate,
+    parents: raw.test_package,
+    values: raw.count_tube,
+  }
+})
+
+// --------------------------------------------------------
+
+// Order Statuses ------------------------------------------
+
 const orderStatusData = computed<IFunnelVisualizer>(() => {
   const raw = data.value.order_status
   return {
@@ -101,14 +120,7 @@ const orderStatusData = computed<IFunnelVisualizer>(() => {
   }
 })
 
-const packageData = computed<ITreeMapVisualizer>(() => {
-  const raw = data.value.test_package
-  return {
-    labels: raw.affiliate,
-    parents: raw.test_package,
-    values: raw.count_tube,
-  }
-})
+const interactableStatus = ['Successful or Closed']
 
 // --------------------------------------------------------
 </script>

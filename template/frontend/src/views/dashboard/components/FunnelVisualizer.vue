@@ -3,7 +3,15 @@
     <div class="tw-grid tw-grid-cols-12 tw-gap-3">
       <div class="tw-col-span-4">
         <div v-for="(label, i) in data.y" class="tw-flex tw-flex-nowrap tw-truncate tw-py-3">
-          <span v-tooltip.right="data.tooltips[i]">{{ label }}</span>
+          <span
+            @click="handleClick(label)"
+            v-tooltip.right="data.tooltips[i]"
+            :class="{ 'c-btn-pri-text tw-cursor-pointer': isInteractable(label) }"
+            class="tw-flex tw-items-center"
+          >
+            {{ label }}
+            <i v-if="isInteractable(label)" class="fa-solid fa-eye tw-ml-1"></i>
+          </span>
         </div>
       </div>
       <div :id="id" class="tw-w-full tw-col-span-8"></div>
@@ -17,12 +25,12 @@ import Plotly from 'plotly.js-dist-min'
 import type { IFunnelVisualizer } from '@/types/dashboard'
 import { DEFAULT_CONFIG } from '@/utils/dashboard'
 
-// import type {  } from '@/types/dashboard'
-
 const props = defineProps({
   id: { type: String, required: true },
   data: { type: Object as PropType<IFunnelVisualizer>, required: true },
+  interactableLabels: { type: Array as PropType<string[]>, default: [] },
 })
+const emit = defineEmits(['clickLabel'])
 
 onMounted(() => {
   const element = document.getElementById(props.id)
@@ -34,8 +42,18 @@ onMounted(() => {
       margin: { l: 0, r: 0, b: 0, t: 0 },
       xaxis: { fixedrange: true },
       yaxis: { fixedrange: true },
+      colorway: ['007771']
     },
     { ...DEFAULT_CONFIG }
   )
 })
+
+function isInteractable(label: string) {
+  return props.interactableLabels.includes(label)
+}
+
+function handleClick(label: string) {
+  if (!isInteractable(label)) return
+  emit('clickLabel', label)
+}
 </script>

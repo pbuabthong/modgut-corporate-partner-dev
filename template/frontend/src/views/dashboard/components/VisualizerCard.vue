@@ -1,5 +1,5 @@
 <template>
-  <div class="vz-card tw-flex tw-flex-col tw-justify-center">
+  <div class="vz-card tw-justify-center">
     <div class="tw-text-center tw-mb-6">
       <div
         :class="{
