@@ -3,7 +3,7 @@
     <Container :title="t('title.accounts')" icon="fa-solid fa-user-doctor">
       <template #headerRight>
         <Button
-          @click="router.push({ name: 'addAccount', params: { affiliate_id: accountInfo.affiliate_id } })"
+          @click="router.push({ name: 'addAccount' })"
           :label="t('action.addAccount')"
           icon="fa-solid fa-user-plus"
           buttonType="rightSlash"
@@ -54,17 +54,27 @@ import { IAccountDT } from '@/types/data'
 import headers from './configs/headers.json'
 import Container from '@/components/Container.vue'
 const accounts = ref<IAccountDT[]>([])
-import { getAccountInfo } from '@/utils/auth'
-const accountInfo = await getAccountInfo()
 
+import { getAccountInfo } from '@/utils/auth'
 import { getAccountList, insertAccountDT } from '@/modules/account'
-getAccountList(50, accountInfo.affiliate_id).then((result) => (accounts.value = insertAccountDT(result)))
+const affiliate_id = ref<number>()
+async function getAffiliateID() {
+  const accountInfo = await getAccountInfo()
+  affiliate_id.value = accountInfo.affiliate_id
+  getAccountList(50, affiliate_id.value).then(
+    (result) => (accounts.value = insertAccountDT(result))
+  )
+}
+
+getAffiliateID()
 
 // Handle filters
 import { IFilters } from '@/types'
 const filters = ref({ searches: [], limit: 0 } as IFilters)
 const handleSearch = ({ searches, limit }: IFilters) => {
   filters.value = { searches, limit }
-  getAccountList(limit,accountInfo.affiliate_id).then((result) => (accounts.value = insertAccountDT(result)))
+  getAccountList(limit, affiliate_id.value).then(
+    (result) => (accounts.value = insertAccountDT(result))
+  )
 }
 </script>

@@ -158,9 +158,10 @@ const isIncompleteForm = computed(() =>
 
 const affiliates = ref<IAffiliate[]>([])
 
-async function getAffiliateList() {
+async function getAffiliateList(affiliate_id: number|undefined) {
   try {
-    const result = await axios.get('/api/affiliate/list')
+    const params = { params: { affiliate_id: affiliate_id } }
+    const result = await axios.get('/api/affiliate/list', params)
     affiliates.value = (result.data as IAffiliate[]).map((affiliate) => ({
       id: affiliate.id,
       name: affiliate.name,
@@ -175,7 +176,6 @@ async function getAffiliateList() {
     console.log(`Error getting affiliates.`)
   }
 }
-getAffiliateList()
 
 // ------------------------------------------------------------------------
 
@@ -217,11 +217,21 @@ getPartner()
 // Adding Page ------------------------------------------------------------
 
 import { getAccountList, insertAccountDT } from '@/modules/account'
+import { getAccountInfo } from '@/utils/auth'
+const affiliateId = ref<number>()
+
+async function getAffiliateID() {
+  const accountInfo = await getAccountInfo()
+  affiliateId.value = ['Super Admin', 'Super Super Admin'].includes(accountAuthStore.system_role) ? undefined : accountInfo.affiliate_id
+  await getAccountList(50, affiliateId.value).then(
+    (result) => (accounts.value = insertAccountDT(result))
+  )
+  await getAffiliateList(affiliateId.value)
+  data.affiliate = affiliates.value.find((affiliate) => affiliate.id === affiliateId.value)
+}
 
 if (route.name === 'addAccount') {
-  const affiliateId = parseInt(route.query.affiliate as string)
-  getAccountList(50, affiliateId).then((result) => (accounts.value = insertAccountDT(result)))
-  data.affiliate = affiliates.value.find((affiliate) => affiliate.id === affiliateId)
+  getAffiliateID()
 }
 
 // ------------------------------------------------------------------------
@@ -256,6 +266,9 @@ async function saveNewStaff() {
 
 // Check if field is disabled
 function checkDisableField(dataKey: string) {
+  // If user is a Site Admin then disable affiliate field
+  if (accountAuthStore.system_role == 'Site Admin') return dataKey === 'affiliate'
+
   // Disable affiliate field if affiliate is specified in query params
   if (route.name === 'addAccount' && route.query.affiliate) return dataKey === 'affiliate'
 }
