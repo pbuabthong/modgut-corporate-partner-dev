@@ -29,8 +29,7 @@ class AffiliateList(APIView):
             affiliate_id = request.query_params.get('affiliate_id', None)
             fields = ['name', 'location']
             affiliates = filter_by_parts(affiliates.data, request, fields)
-            if affiliate_id:
-                affiliates = list(filter(lambda aff: aff['id'] == int(affiliate_id), affiliates)) if affiliate_id else affiliates
+            affiliates = list(filter(lambda aff: aff['id'] == int(affiliate_id), affiliates)) if affiliate_id else affiliates
             return JsonResponse(affiliates, safe=False)
         except Exception as e:
             logging.error(e)
