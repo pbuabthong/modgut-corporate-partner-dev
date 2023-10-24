@@ -211,11 +211,20 @@ getPartner()
 // Adding Page ------------------------------------------------------------
 
 import { getAccountList, insertAccountDT } from '@/modules/account'
+import { getAccountInfo } from '@/utils/auth'
+const affiliateId = ref<number>()
+
+async function getAffiliateID() {
+  const accountInfo = await getAccountInfo()
+  affiliateId.value = ['Super Admin', 'Super Super Admin'].includes(accountAuthStore.system_role) ? undefined : accountInfo.affiliate_id
+  await getAccountList(50, affiliateId.value).then(
+    (result) => (accounts.value = insertAccountDT(result))
+  )
+  data.affiliate = affiliates.value.find((affiliate) => affiliate.id === affiliateId.value)
+}
 
 if (route.name === 'addAccount') {
-  getAccountList().then((result) => (accounts.value = insertAccountDT(result)))
-  const affiliateId = parseInt(route.query.affiliate as string)
-  data.affiliate = affiliates.value.find((affiliate) => affiliate.id === affiliateId)
+  getAffiliateID()
 }
 
 // ------------------------------------------------------------------------
@@ -250,6 +259,9 @@ async function saveNewStaff() {
 
 // Check if field is disabled
 function checkDisableField(dataKey: string) {
+  // If user is a Site Admin then disable affiliate field
+  if (accountAuthStore.system_role == 'Site Admin') return dataKey === 'affiliate'
+
   // Disable affiliate field if affiliate is specified in query params
   if (route.name === 'addAccount' && route.query.affiliate) return dataKey === 'affiliate'
 }
