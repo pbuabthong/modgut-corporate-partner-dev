@@ -41,7 +41,7 @@ export const DEFAULT_LIMIT_OPTIONS: IDropdownOption[] = [
   { label: 'ALL', value: -1 },
 ]
 
-export const AFFILIATE_OPTIONS: IDropdownOption[] = [
+export const AFFILIATE_TYPE_OPTIONS: IDropdownOption[] = [
   { label: 'Hospital', value: 'Hospital' },
   { label: 'Clinic', value: 'Clinic' },
   { label: 'Wellness', value: 'Wellness' },

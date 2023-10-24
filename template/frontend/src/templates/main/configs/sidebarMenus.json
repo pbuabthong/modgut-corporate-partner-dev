@@ -3,6 +3,12 @@
     "title": "navbar.title.user",
     "menus": [
       {
+        "title": "title.dashboard",
+        "routeName": "dashboard",
+        "icon": "fa-solid fa-chart-line",
+        "permissions": []
+      },
+      {
         "title": "title.customers",
         "routeName": "customers",
         "icon": "fa-solid fa-users",

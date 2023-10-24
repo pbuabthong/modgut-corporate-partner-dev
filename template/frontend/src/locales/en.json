@@ -11,6 +11,7 @@
     "affiliateName": "Affiliate Name",
     "affiliateAmount": "Amount of Affiliates",
     "affiliateLocation": "Location",
+    "affiliateAll": "All Affiliates",
 
     "customerInfo": "Customer Information",
     "customer": "Customer",
@@ -55,10 +56,12 @@
     "consentPartnerSMS": "SMS on Partner System",
     "consentPartnerEmail": "E-mail on Partner System",
     "consentPartnerPaper": "Paper-based on Partner System",
+    "consentsActive": "Active Consents",
 
     "kit": "Test Kit",
     "kits": "Test Kits",
     "kitsRegistered": "Registered Test Kits",
+    "kitsRegisteredAmount": "Amount of Registered Test Kits",
     "kitRegisteredInfo": "Registered Test Kit Information",
     "kitRegister": "Register Test Kit",
     "kitInfo": "Registered Test Kit Information",
@@ -76,6 +79,7 @@
     "questionnaire": "Questionnaire",
     "orderInfo": "Test Order Information",
     "orderId": "Order ID",
+    "orderStatuses": "Order Statuses",
     "testReport": "Test Report",
 
     "accounts": "Accounts",
@@ -256,6 +260,7 @@
     "findExistingName": "Used for searching an existing customer from firstname and lastname",
     "chooseExistingCustomer": "Already have an account that matches information. Please select the account you want to import data.",
     "alreadyHaveActiveConsent": "Consent has already been given.",
+    "noActiveConsent": "Customer's active consent not found in the system. Please let the customer give consent.",
     "confirmKitRegistration": [
       "You are registering sample collection kit number",
       "which test package is",
@@ -269,7 +274,8 @@
     ],
     "successfulKitRegistration": "Successfully registered sample collection kit",
     "enterLoginUser": "Enter Username / Email / Phone Number",
-    "enterPassword": "Enter Password"
+    "enterPassword": "Enter Password",
+    "dashboard30DaysDiff": "Compare to 30 days ago"
   },
   "common": {
     "removeAll": "Remove All",
