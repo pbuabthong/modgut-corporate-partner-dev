@@ -103,6 +103,14 @@ export interface ITestOrderInfo {
   show_report2research_date: string
 }
 
+export interface IQTNForm {
+  order_id: string
+  lab_number: string
+  received_date: string
+  gen_report_date: string
+  show_report2research_date: string
+}
+
 // Account ------------------------------------------
 
 export interface IAccount {
