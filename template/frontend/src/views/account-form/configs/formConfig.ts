@@ -1,6 +1,7 @@
-import { ACCOUNT_ROLE_OPTIONS, INTER_CALL_CODE_OPTIONS } from '@/assets/default'
+import { INTER_CALL_CODE_OPTIONS } from '@/assets/default'
 import { IAccountForm } from '@/types/form'
 import { AFFILIATE_OPTIONS } from '@/modules/affiliate'
+import { ACCOUNT_ROLE_OPTIONS } from '@/modules/account'
 
 // Config
 export const config = {
@@ -56,7 +57,7 @@ export const config = {
     dataKey: 'role',
     label: 'title.role',
     type: 'dropdown',
-    options: ACCOUNT_ROLE_OPTIONS,
+    options: ACCOUNT_ROLE_OPTIONS.value,
     required: true,
     span: 'sm:tw-col-span-6 tw-col-span-12',
   },

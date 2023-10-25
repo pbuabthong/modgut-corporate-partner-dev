@@ -1,10 +1,14 @@
-import { IAccount, IAccountDT } from '@/types/data'
+import { ref } from 'vue'
+import { IAccount, IAccountDT, IAccountRole } from '@/types/data'
 import { getFullname } from '@/utils/profile'
 import axios from 'axios'
+import { IDropdownOption } from '@/types'
 
-export async function getAccountList(limit: number = 50, affiliate_id: number|undefined) {
+export const ACCOUNT_ROLE_OPTIONS = ref<IDropdownOption[]>([])
+
+export async function getAccountList(limit: number = 50, affiliate_id: number | undefined) {
   try {
-    const params = { params: { limit: limit, affiliate_id:affiliate_id } }
+    const params = { params: { limit: limit, affiliate_id: affiliate_id } }
     const result = await axios.get('/api/staff_account/list', params)
     return result.data as IAccount[]
   } catch (error) {
@@ -26,4 +30,17 @@ export function insertAccountDT(accounts: IAccount[]) {
     }
   })
   return accountDT as IAccountDT[]
+}
+
+export async function getAllRoleOptions() {
+  try {
+    const result = await axios.get('/api/staff_account/role')
+    ACCOUNT_ROLE_OPTIONS.value = result.data.all_roles.map((role: IAccountRole) => ({
+      label: `${role.display_role} - ${role.system_role}`,
+      value: role,
+    }))
+  } catch (error) {
+    // TODO: Handle error
+    console.error(error)
+  }
 }
