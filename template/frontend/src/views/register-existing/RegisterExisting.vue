@@ -1,6 +1,6 @@
 <template>
   <div>
-    <FilterPanel @search="handleSearch" class="tw-mb-3" />
+    <FilterPanel @search="handleSearch" :isLoading="isLoading" class="tw-mb-3" />
     <DataTable
       :data="customers"
       :headers="headers"
@@ -8,6 +8,7 @@
       v-model:selected="selected"
       dataKey="hn"
       selectable
+      :isLoading="isLoading"
     >
       <template #col(affiliate)="slotProps">
         <RichCell>
@@ -67,23 +68,31 @@
 </template>
 <script lang="ts" setup>
 import { ref } from 'vue'
+import axios from 'axios'
+
 import { ICustomerExistingDT, ICustomer } from '@/types/data'
 
 import FilterPanel from '@/components/FilterPanel.vue'
 import DataTable from '@/components/DataTable.vue'
 import RichCell from '@/components/RichCell.vue'
-import axios from 'axios'
+
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
 
 import { useRouter } from 'vue-router'
 const router = useRouter()
 
+import { useLoading } from '@/composables/loading'
+const { isLoading, setLoading } = useLoading()
+
+// Customers ------------------------------------------------
+
 import headers from './configs/headers.json'
+import { getFullname } from '@/utils/profile'
+
 const customers = ref<ICustomerExistingDT[]>([])
 const selected = ref<ICustomerExistingDT | undefined>(undefined)
 
-import { getFullname } from '@/utils/profile'
 async function getExistingCustomers(limit: number) {
   try {
     const result = await axios({
@@ -99,6 +108,7 @@ async function getExistingCustomers(limit: number) {
       location: customer.affiliate.location,
       registered_kit_amount: customer.registered_kit_amount,
     }))
+    setLoading(false)
   } catch (error) {
     // TODO: Handle error
     console.log(`Error getting existing customers.`)
@@ -106,6 +116,10 @@ async function getExistingCustomers(limit: number) {
 }
 // Initial default with limit 50
 getExistingCustomers(50)
+
+// --------------------------------------------------------
+
+// Select Customer ----------------------------------------
 
 // Check if customer is selected
 function checkSelected(id: number) {
@@ -117,6 +131,8 @@ function toggleSelect(id: number) {
   if (checkSelected(id)) return (selected.value = undefined)
   selected.value = customers.value.find((customer) => customer.id === id)
 }
+
+// --------------------------------------------------------
 
 // Handle filters
 import { IFilters } from '@/types'

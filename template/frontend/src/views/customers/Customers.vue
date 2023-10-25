@@ -1,8 +1,8 @@
 <template>
   <div>
     <Container :title="t('title.customers')" icon="fa-solid fa-users">
-      <FilterPanel @search="handleSearch" class="tw-mb-3" />
-      <DataTable :data="customers" :headers="headers" :filters="filters">
+      <FilterPanel @search="handleSearch" :isLoading="isLoading" class="tw-mb-3" />
+      <DataTable :data="customers" :headers="headers" :filters="filters" :isLoading="isLoading">
         <template #col(hn)="slotProps">
           {{ mask(slotProps.datatable.data.hn, MASK_HN) }}
         </template>
@@ -66,13 +66,14 @@ import { ICustomer, ICustomerDT } from '@/types/data'
 
 import headers from './configs/headers.json'
 
-
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
 
 import { useRouter } from 'vue-router'
 const router = useRouter()
 
+import { useLoading } from '@/composables/loading'
+const { isLoading, setLoading } = useLoading()
 
 // Customers ------------------------------------------------
 
@@ -90,6 +91,7 @@ async function getCustomers() {
     registered_kit_amount: user.registered_kit_amount,
     status: user.status,
   }))
+  setLoading(false)
 }
 getCustomers()
 

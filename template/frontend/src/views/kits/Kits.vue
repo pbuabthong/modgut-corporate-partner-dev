@@ -1,8 +1,8 @@
 <template>
   <div>
     <Container :title="t('title.kits')" icon="fa-solid fa-vial">
-      <FilterPanel @search="handleSearch" class="tw-mb-3" />
-      <DataTable :data="kits" :headers="headers" :filters="filters">
+      <FilterPanel @search="handleSearch" :isLoading="isLoading" class="tw-mb-3" />
+      <DataTable :data="kits" :headers="headers" :filters="filters" :isLoading="isLoading">
         <template #col(lab_number)="slotProps">
           <RichCell>
             <template #title>
@@ -64,8 +64,10 @@ import FilterPanel from '@/components/FilterPanel.vue'
 import Container from '@/components/Container.vue'
 import StatusCell from './components/StatusCell.vue'
 
-import { mask } from '@/utils/mask'
 import { IFilters } from '@/types'
+import { ITestKitDT } from '@/types/data'
+
+import { mask } from '@/utils/mask'
 import { formatDate } from '@/utils/date'
 import { MASK_HN, MASK_LAB_NUMBER } from '@/assets/default'
 
@@ -75,7 +77,9 @@ const { t } = useI18n()
 import { useRouter } from 'vue-router'
 const router = useRouter()
 
-import { ITestKitDT } from '@/types/data'
+import { useLoading } from '@/composables/loading'
+const { isLoading, setLoading } = useLoading()
+
 import headers from './configs/headers.json'
 
 // Get kits --------------------------------------------------
@@ -87,6 +91,7 @@ const kits = ref<ITestKitDT[]>([])
 async function initTestKits() {
   const result = await getTestKits()
   kits.value = insertTestKitDT(result)
+  setLoading(false)
 }
 initTestKits()
 

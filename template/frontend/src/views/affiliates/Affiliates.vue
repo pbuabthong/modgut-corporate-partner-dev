@@ -11,8 +11,8 @@
           class="c-btn-pri"
         />
       </template>
-      <FilterPanel @search="handleSearch" class="tw-mb-3" />
-      <DataTable :data="affiliates" :headers="headers" :filters="filters">
+      <FilterPanel @search="handleSearch" :isLoading="isLoading" class="tw-mb-3" />
+      <DataTable :data="affiliates" :headers="headers" :filters="filters" :isLoading="isLoading">
         <template #col(name)="slotProps">
           <RichCell>
             <template #title>{{ slotProps.datatable.data.name }}</template>
@@ -75,6 +75,9 @@ const router = useRouter()
 import { IAffiliate } from '@/types/data'
 import headers from './configs/headers.json'
 
+import { useLoading } from '@/composables/loading'
+const { isLoading, setLoading } = useLoading()
+
 // Affiliates ---------------------------------------------
 
 import { getAffiliates, setAffiliateOptions } from '@/modules/affiliate'
@@ -85,6 +88,7 @@ async function initAffiliateList() {
   try {
     affiliates.value = await getAffiliates()
     setAffiliateOptions(affiliates.value)
+    setLoading(false)
   } catch (error) {
     // TODO: Handle error
     console.log(`Error getting affiliates.`)

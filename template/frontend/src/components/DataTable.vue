@@ -1,6 +1,8 @@
 <template>
   <div>
+    <LoadingScreen v-if="isLoading" />
     <DataTable
+      v-else
       ref="datatable"
       :value="filteredData"
       :frozenValue="frozenData"
@@ -40,8 +42,10 @@
 </template>
 <script lang="ts" setup>
 import { PropType, computed } from 'vue'
+
 import DataTable from 'primevue/datatable'
 import Column from 'primevue/column'
+import LoadingScreen from './built-in/LoadingScreen.vue'
 
 import { IFilters } from '@/types'
 
@@ -53,9 +57,6 @@ interface IHeaders {
     scale: number
   }
 }
-
-import { useI18n } from 'vue-i18n'
-const { t } = useI18n()
 
 const props = defineProps({
   // {a:1, b:2, c:z, ...}
@@ -72,8 +73,13 @@ const props = defineProps({
   paginator: { type: Boolean, default: true },
   noorder: { type: Boolean, default: false },
   emptyText: { type: String, default: '' },
+  // Loading State
+  isLoading: { type: Boolean, default: false },
 })
 defineEmits(['update:selected'])
+
+import { useI18n } from 'vue-i18n'
+const { t } = useI18n()
 
 // Get title from header config
 function getTitle(header: IHeaders[keyof IHeaders]) {
