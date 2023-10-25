@@ -4,19 +4,22 @@
     "login": "Login",
     "user": "User",
 
+    "dashboard": "Dashboard",
+    "mainDashboardTitle": "Service Overview",
+
     "partner": "Partner",
     "partnerName": "Partner Name",
     "affiliate": "Affiliate",
     "affiliates": "Affiliates",
     "affiliateName": "Affiliate Name",
-    "affiliateAmount": "Amount of Affiliates",
+    "affiliateNumber": "Number of Affiliates",
     "affiliateLocation": "Location",
     "affiliateAll": "All Affiliates",
 
     "customerInfo": "Customer Information",
     "customer": "Customer",
     "customers": "Customers",
-    "customersAmount": "Amount of Customers",
+    "customersNumber": "Number of Customers",
     "customerNew": "New Customer",
     "customerExisting": "Existing Customer",
     "healthInfo": "Health Information",
@@ -51,7 +54,6 @@
     "preferLanguage": "Language using in the report",
     "notifyLanguage": "Language using in the notification and email",
 
-    
     "kit": "Test Kit",
     "kits": "Test Kits",
     "kitsRegistered": "Registered Test Kits",
@@ -59,7 +61,7 @@
     "kitRegister": "Register Test Kit",
     "kitInfo": "Registered Test Kit Information",
     "kitPackage": "Test Package",
-    "kitRegisteredAmount": "Amount of Registered Kits",
+    "kitRegisteredNumber": "Number of Registered Kits",
     "kitRegisterableAccountType": "Registerable Account Type",
     "kitDoctorPartner": "Doctor",
     "kitCustomer": "Customer",
@@ -67,24 +69,24 @@
       "my": "Adult",
       "family": "Minor"
     },
-    
+
     "labNumber": "Lab Number",
     "questionnaire": "Questionnaire",
     "orderInfo": "Test Order Information",
     "orderId": "Order ID",
     "orderStatuses": "Order Statuses",
     "testReport": "Test Report",
-    
+
     "accounts": "Accounts",
     "account": "User Account",
-    "accountAmount": "Amount of Accounts",
+    "accountNumber": "Number of Accounts",
     "type": "Type",
     "role": "Role",
     "status": "Status",
-    
+
     "consent": "Consent",
     "consented": "Consented",
-    "consentedAmount": "Amount of Consented",
+    "consentNumber": "Number of Consents",
     "notConsented": "Not Consented",
     "consentClientApp": "Client Application",
     "consentPartnerSMS": "SMS on Partner System",
@@ -216,10 +218,10 @@
     "givenConsent": "Give consent successfully.",
     "consentAcceptedByCustomer": "Customer has accepted consent.",
     "consentNoResponseByCustomer": "Customer has not responded to consent in time.",
-    "addStaffAccount": "Add new staff account success {amount} account(s).",
+    "addStaffAccount": "Add new staff account success {number} account(s).",
     "editStaffAccount": "Edit staff account success.",
     "editAffiliate": "Edit affiliate success.",
-    "addAffiliate": "Add new affiliate success {amount} affiliate(s)."
+    "addAffiliate": "Add new affiliate success {number} affiliate(s)."
   },
   "action": {
     "addAccount": "Add new account",

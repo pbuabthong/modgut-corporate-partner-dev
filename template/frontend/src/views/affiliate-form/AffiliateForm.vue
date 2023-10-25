@@ -3,7 +3,7 @@
     <Container :title="pageTitle" icon="fa-solid fa-building" type="2Columns" haveToggleHeader>
       <template #left>
         <template v-if="route.name === 'addAffiliate'">
-          <InlineDisplay :title="t('title.affiliateAmount')" size="lg" class="tw-mb-6">
+          <InlineDisplay :title="t('title.affiliateNumber')" size="lg" class="tw-mb-6">
             {{ amount }}
             <span v-if="additional" class="tw-text-slate-500 tw-ml-1">(+{{ additional }})</span>
           </InlineDisplay>
@@ -364,7 +364,7 @@ async function saveNewAffiliate() {
       const body = { affiliates: newAffiliatesList }
       const result = await axios.post(`/api/affiliate/info`, body, getCSRFConfig())
       confirming.value = true
-      successMessage.value = t('success.addAffiliate', { amount: result.data.new_aff_length })
+      successMessage.value = t('success.addAffiliate', { number: result.data.new_aff_length })
     }
   } catch (error) {
     console.log(`Error getting existing staffs.`)

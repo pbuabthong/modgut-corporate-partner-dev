@@ -1,6 +1,6 @@
 <template>
   <div>
-    <Container title="Dashboard">
+    <Container :title="t('title.mainDashboardTitle')">
       <template #headerRight>
         <InputBox
           id="main-dropdown"
@@ -14,7 +14,7 @@
       <div class="tw-grid tw-grid-cols-2 tw-gap-6">
         <div class="tw-grid tw-grid-cols-2 tw-gap-6">
           <VisualizerCard
-            :title="t('title.customersAmount')"
+            :title="t('title.customersNumber')"
             :subtitle="t('instruction.dashboard30DaysDiff')"
             class="tw-row-span-2"
           >
@@ -22,13 +22,13 @@
             <div></div>
           </VisualizerCard>
           <VisualizerCard
-            :title="t('title.consentedAmount')"
+            :title="t('title.consentNumber')"
             :subtitle="t('instruction.dashboard30DaysDiff')"
           >
             <DifferentVisualizer :data="data.consent" />
           </VisualizerCard>
           <VisualizerCard
-            :title="t('title.kitsRegistered')"
+            :title="t('title.kitRegisteredNumber')"
             :subtitle="t('instruction.dashboard30DaysDiff')"
           >
             <DifferentVisualizer :data="data.lab_test" />

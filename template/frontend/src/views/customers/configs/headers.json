@@ -10,7 +10,7 @@
     "scale": 3
   },
   "registered_kit_amount": {
-    "titleKey": "title.kitRegisteredAmount",
+    "titleKey": "title.kitRegisteredNumber",
     "sortable": true,
     "scale": 0.5
   },
