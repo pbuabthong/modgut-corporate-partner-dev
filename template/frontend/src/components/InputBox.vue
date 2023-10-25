@@ -260,7 +260,7 @@ function formatI18nOptions(options: IDropdownOption[] | undefined) {
 }
 
 // format the date data
-const formatDateData = formatDate(data.value)
+const formatDateData = props.disabled ? formatDate(data.value) : data
 
 // Password --------------------------------------
 
