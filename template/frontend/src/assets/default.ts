@@ -22,7 +22,7 @@ export const INITIAL_DISPLAY_STATE = { severity: 'error', message: '', isShown: 
 
 // MASK ---------------------------------------------------------------------
 
-export const MASK_HN = '99-99-9999'
+export const MASK_HN = '99-99-999999'
 export const MASK_LAB_NUMBER = '***-***-****'
 
 // DATE ---------------------------------------------------------------------
