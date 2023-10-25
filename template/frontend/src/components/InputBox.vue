@@ -107,7 +107,7 @@
       <Calendar
         v-else-if="type === 'date'"
         :id="id"
-        v-model="data"
+        v-model="formatDateData"
         :dateFormat="DEFAULT_DATE_PRIMEVUE_FORMAT"
         :maxDate="lqPresent ? new Date() : undefined"
         showIcon
@@ -168,7 +168,8 @@
   </div>
 </template>
 <script lang="ts" setup>
-import { PropType, onMounted, ref, watch } from 'vue'
+import { PropType, onMounted, ref, watch, computed } from 'vue'
+import { formatDate } from '@/utils/date'
 import InputText from 'primevue/inputtext'
 import InputNumber from 'primevue/inputnumber'
 import InputMask from 'primevue/inputmask'
@@ -257,6 +258,11 @@ function formatI18nOptions(options: IDropdownOption[] | undefined) {
     label: t(option.label),
   }))
 }
+
+// format the date data
+const formatDateData = computed(() => {
+  return formatDate(data.value)
+})
 
 // Password --------------------------------------
 

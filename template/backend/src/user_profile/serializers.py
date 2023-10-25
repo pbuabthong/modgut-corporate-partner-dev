@@ -2,7 +2,6 @@ from rest_framework import serializers
 from user_profile.models import custom_user
 
 class CustomUserSerializer(serializers.ModelSerializer):
-    dob = serializers.SerializerMethodField()
     class Meta:
         model = custom_user
         fields = [
@@ -29,6 +28,3 @@ class CustomUserSerializer(serializers.ModelSerializer):
             'abnormalities',
             'other_abnormalities',
         ]
-    def get_dob(self, obj):
-        if obj.dob:
-            return obj.dob.strftime('%d/%m/%Y')
