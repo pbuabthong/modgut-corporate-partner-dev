@@ -34,12 +34,24 @@
             <DifferentVisualizer :data="data.lab_test" />
           </VisualizerCard>
         </div>
-        <VisualizerCard :title="t('title.orderStatuses')" class="tw-row-span-2">
+        <VisualizerCard
+          :title="t('title.orderStatuses')"
+          :subtitle="selectedStatus"
+          :showPrevious="!!selectedStatus"
+          @previous="changeChart(undefined)"
+          class="tw-row-span-2"
+        >
+          <SunBurstVisualizer
+            v-if="selectedStatus === 'Successful or Closed'"
+            id="success-statuses"
+            :data="successStatusData"
+          />
           <FunnelVisualizer
+            v-else
             id="order-statuses"
             :data="orderStatusData"
             :interactableLabels="interactableStatus"
-            @clickLabel=""
+            @clickLabel="changeChart"
           />
         </VisualizerCard>
         <VisualizerCard :title="t('title.kitPackage')">
@@ -93,7 +105,14 @@ initAffiliates()
 // Data ---------------------------------------------------
 
 import dashboardMock from '@/mocks/dashboard.json'
-import { IDashboard, IFunnelVisualizer, ITreeMapVisualizer } from '@/types/dashboard'
+import {
+  IDashboard,
+  IFunnelVisualizer,
+  ISuccessStatusVisualizer,
+  ISunBurstVisualizer,
+  ITreeMapVisualizer,
+} from '@/types/dashboard'
+import SunBurstVisualizer from './components/SunBurstVisualizer.vue'
 
 const data = ref<IDashboard>(dashboardMock)
 
@@ -120,6 +139,35 @@ const orderStatusData = computed<IFunnelVisualizer>(() => {
 })
 
 const interactableStatus = ['Successful or Closed']
+const selectedStatus = ref<string>()
+
+function changeChart(label: string | undefined) {
+  selectedStatus.value = label
+}
+
+// --------------------------------------------------------
+
+// Success/Close Statuses ----------------------------------
+
+function countGroupMembers(raw: ISuccessStatusVisualizer) {
+  let successCount = 0
+  let closeCount = 0
+  raw.task_group.forEach((group, index) => {
+    if (group === 'Successes') successCount += raw.count_status[index]
+    else if (group === 'Closes') closeCount += raw.count_status[index]
+  })
+  return { successCount, closeCount }
+}
+
+const successStatusData = computed<ISunBurstVisualizer>(() => {
+  const raw = data.value.success_status
+  const { successCount, closeCount } = countGroupMembers(raw)
+  return {
+    labels: ['Successes', 'Closes', ...raw.status],
+    parents: ['', '', ...raw.task_group],
+    values: [successCount, closeCount, ...raw.count_status],
+  }
+})
 
 // --------------------------------------------------------
 </script>

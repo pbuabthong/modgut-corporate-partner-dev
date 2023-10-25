@@ -23,7 +23,7 @@ import { PropType, onMounted } from 'vue'
 import Plotly from 'plotly.js-dist-min'
 
 import type { IFunnelVisualizer } from '@/types/dashboard'
-import { DEFAULT_CONFIG } from '@/utils/dashboard'
+import { DEFAULT_PLOTLY_CONFIG } from '@/defaults/dashboard'
 
 const props = defineProps({
   id: { type: String, required: true },
@@ -44,7 +44,7 @@ onMounted(() => {
       yaxis: { fixedrange: true },
       colorway: ['007771']
     },
-    { ...DEFAULT_CONFIG }
+    { ...DEFAULT_PLOTLY_CONFIG }
   )
 })
 

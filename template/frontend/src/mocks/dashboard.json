@@ -55,14 +55,14 @@
     ],
     "count_status": [58, 39, 9, 6, 3, 2, 1, 1],
     "task_group": [
-      "Successful",
-      "Closed",
-      "Closed",
-      "Successful",
-      "Successful",
-      "Closed",
-      "Closed",
-      "Successful"
+      "Successes",
+      "Closes",
+      "Closes",
+      "Successes",
+      "Successes",
+      "Closes",
+      "Closes",
+      "Successes"
     ],
     "percentage": [
       85.29411764705883, 76.47058823529412, 17.647058823529413, 8.823529411764707,

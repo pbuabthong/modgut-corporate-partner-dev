@@ -8,7 +8,7 @@ import { PropType, onMounted } from 'vue'
 import Plotly, { Data } from 'plotly.js-dist-min'
 
 import type { ITreeMapVisualizer } from '@/types/dashboard'
-import { DEFAULT_CONFIG } from '@/utils/dashboard'
+import { COLOR_SCHEME_LG, DEFAULT_PLOTLY_CONFIG } from '@/defaults/dashboard'
 
 const props = defineProps({
   id: { type: String, required: true },
@@ -31,19 +31,9 @@ onMounted(() => {
     ],
     {
       margin: { l: 0, r: 0, b: 0, t: 0, pad: 0 },
-      colorway: [
-        '#78d0c4',
-        '#00bfaf',
-        '#339990',
-        '#004c48',
-        '#FBECB2',
-        '#fbb64e',
-        '#eebcb3',
-        '#f8a9a9',
-        '#dd8372',
-      ],
+      colorway: COLOR_SCHEME_LG,
     },
-    DEFAULT_CONFIG
+    DEFAULT_PLOTLY_CONFIG
   )
 })
 </script>

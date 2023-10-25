@@ -22,10 +22,10 @@ export interface IFunnelAreaVisualizer {
   text: string[]
 }
 
-// Plot Data --------------------------------------------
-
-export interface ITreeMapData extends Data {
-  maxdepth: number
+export interface ISunBurstVisualizer {
+  parents: string[]
+  labels: string[]
+  values: number[]
 }
 
 // Specific ---------------------------------------------
