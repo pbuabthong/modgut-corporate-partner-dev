@@ -1,6 +1,15 @@
 <template>
   <div class="tw-flex tw-items-center tw-justify-center tw-gap-3">
-    <div class="tw-text-4xl tw-font-medium">{{ data.all }}</div>
+    <div
+      :class="{
+        'tw-text-2xl': size === 'sm',
+        'tw-text-4xl': size === 'md',
+        'tw-text-6xl': size === 'lg',
+      }"
+      class="tw-font-medium"
+    >
+      {{ data.all }}
+    </div>
     <div
       v-if="diff !== 0"
       :class="{
@@ -26,7 +35,8 @@ import { IDifferentVisualizer } from '@/types/dashboard'
 
 const props = defineProps({
   data: { type: Object as PropType<IDifferentVisualizer>, required: true },
+  size: { type: String as PropType<'sm' | 'md' | 'lg'>, default: 'md' },
 })
 
-const diff = computed(() => props.data.all - props.data.previous_month)
+const diff = computed(() => props.data.all - props.data.previous)
 </script>

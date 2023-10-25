@@ -5,7 +5,7 @@
         <InlineDisplay :title="t('title.partner')" size="lg" class="tw-mb-6">
           {{ partner }}
         </InlineDisplay>
-        <InlineDisplay :title="t('title.accountAmount')" size="lg" class="tw-mb-6">
+        <InlineDisplay :title="t('title.accountNumber')" size="lg" class="tw-mb-6">
           {{ amount }}
           <span v-if="additional" class="tw-text-slate-500 tw-ml-1">(+{{ additional }})</span>
         </InlineDisplay>
@@ -253,7 +253,7 @@ async function saveNewStaff() {
       const body = { new_staffs: newAccountsList }
       const result = await axios.post('/api/staff_account/info', body, getCSRFConfig())
       successful.value = true
-      successMessage.value = t('success.addStaffAccount', { amount: result.data.new_staff_length })
+      successMessage.value = t('success.addStaffAccount', { number: result.data.new_staff_length })
     }
   } catch (error) {
     console.log(`Error getting existing staffs.`)
