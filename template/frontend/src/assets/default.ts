@@ -172,23 +172,6 @@ export const ACCOUNT_PROFILE_INITIATE_STATE: IAccountProfile = {
   role: ACCOUNT_ROLE_INITIATE_STATE,
 }
 
-export let ACCOUNT_ROLE_OPTIONS: IDropdownOption[] = []
-
-async function getAllRoleOptions() {
-  try {
-    // TODO: Optimize to get only once
-    const result = await axios.get('/api/staff_account/role')
-    ACCOUNT_ROLE_OPTIONS = result.data.all_roles.map((role: IAccountRole) => ({
-      label: `${role.display_role} - ${role.system_role}`,
-      value: role,
-    }))
-    return result.data
-  } catch (error) {
-    console.log(`Error getting roles.`)
-  }
-}
-getAllRoleOptions()
-
 export const ACCOUNT_AUTH_STORE_INITIATE_STATE: IAccountAuthStore = {
   id: null,
   username: '',

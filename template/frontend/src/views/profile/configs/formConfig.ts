@@ -1,6 +1,6 @@
 import { IAccountProfileForm } from '@/types/form'
-import { ACCOUNT_ROLE_OPTIONS } from '@/assets/default'
 import { AFFILIATE_OPTIONS } from '@/modules/affiliate'
+import { ACCOUNT_ROLE_OPTIONS } from '@/modules/account'
 
 export const config = {
   first_name: {
@@ -39,7 +39,7 @@ export const config = {
     dataKey: 'role',
     label: 'title.role',
     type: 'dropdown',
-    options: ACCOUNT_ROLE_OPTIONS,
+    options: ACCOUNT_ROLE_OPTIONS.value,
     required: true,
     span: 'sm:tw-col-span-4 tw-col-span-12',
   },
