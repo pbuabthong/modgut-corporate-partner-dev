@@ -277,7 +277,7 @@
     "successfulKitRegistration": "Successfully registered sample collection kit",
     "enterLoginUser": "Enter Username / Email / Phone Number",
     "enterPassword": "Enter Password",
-    "dashboard30DaysDiff": "Compare to 30 days ago"
+    "dashboard30DaysDiff": "Compare with the data from 30 days ago."
   },
   "common": {
     "removeAll": "Remove All",

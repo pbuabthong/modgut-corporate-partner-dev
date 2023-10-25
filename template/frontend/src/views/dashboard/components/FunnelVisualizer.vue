@@ -23,7 +23,7 @@ import { PropType, onMounted } from 'vue'
 import Plotly from 'plotly.js-dist-min'
 
 import type { IFunnelVisualizer } from '@/types/dashboard'
-import { DEFAULT_PLOTLY_CONFIG } from '@/defaults/dashboard'
+import { DEFAULT_PLOTLY_CONFIG, DEFAULT_PLOTLY_LAYOUT } from '@/defaults/dashboard'
 
 const props = defineProps({
   id: { type: String, required: true },
@@ -39,7 +39,7 @@ onMounted(() => {
     element,
     [{ type: 'funnel', ...props.data }],
     {
-      margin: { l: 0, r: 0, b: 0, t: 0 },
+      ...DEFAULT_PLOTLY_LAYOUT,
       xaxis: { fixedrange: true },
       yaxis: { fixedrange: true },
       colorway: ['007771']
