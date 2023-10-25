@@ -168,7 +168,7 @@
   </div>
 </template>
 <script lang="ts" setup>
-import { PropType, onMounted, ref, watch, computed } from 'vue'
+import { PropType, onMounted, ref, watch } from 'vue'
 import { formatDate } from '@/utils/date'
 import InputText from 'primevue/inputtext'
 import InputNumber from 'primevue/inputnumber'
@@ -260,9 +260,7 @@ function formatI18nOptions(options: IDropdownOption[] | undefined) {
 }
 
 // format the date data
-const formatDateData = computed(() => {
-  return formatDate(data.value)
-})
+const formatDateData = formatDate(data.value)
 
 // Password --------------------------------------
 
