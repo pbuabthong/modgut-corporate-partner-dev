@@ -55,26 +55,24 @@ import headers from './configs/headers.json'
 import Container from '@/components/Container.vue'
 const accounts = ref<IAccountDT[]>([])
 
-import { getAccountInfo } from '@/utils/auth'
 import { getAccountList, insertAccountDT } from '@/modules/account'
-const affiliate_id = ref<number>()
-async function getAffiliateID() {
-  const accountInfo = await getAccountInfo()
-  affiliate_id.value = accountInfo.affiliate_id
-  getAccountList(50, affiliate_id.value).then(
-    (result) => (accounts.value = insertAccountDT(result))
-  )
-}
+import { accountAuthStore } from '@/stores/auth'
 
-getAffiliateID()
+// Affiliate -------------------------------
+
+async function initAccountList(limit: number = 50) {
+  const result = await getAccountList(limit, accountAuthStore.affiliate_id)
+  accounts.value = insertAccountDT(result)
+}
+initAccountList()
+
+// -----------------------------------------
 
 // Handle filters
 import { IFilters } from '@/types'
 const filters = ref({ searches: [], limit: 0 } as IFilters)
 const handleSearch = ({ searches, limit }: IFilters) => {
   filters.value = { searches, limit }
-  getAccountList(limit, affiliate_id.value).then(
-    (result) => (accounts.value = insertAccountDT(result))
-  )
+  initAccountList(limit)
 }
 </script>

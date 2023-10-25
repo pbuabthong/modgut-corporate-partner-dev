@@ -6,7 +6,7 @@ import { IDropdownOption } from '@/types'
 
 export const ACCOUNT_ROLE_OPTIONS = ref<IDropdownOption[]>([])
 
-export async function getAccountList(limit: number = 50, affiliate_id: number | undefined) {
+export async function getAccountList(limit: number = 50, affiliate_id: number | null | undefined) {
   try {
     const params = { params: { limit: limit, affiliate_id: affiliate_id } }
     const result = await axios.get('/api/staff_account/list', params)
