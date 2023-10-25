@@ -107,7 +107,8 @@
       <Calendar
         v-else-if="type === 'date'"
         :id="id"
-        v-model="formatDateData"
+        :modelValue="formatDate(data)"
+        @update:modelValue="(val) => (data = val)"
         :dateFormat="DEFAULT_DATE_PRIMEVUE_FORMAT"
         :maxDate="lqPresent ? new Date() : undefined"
         showIcon
