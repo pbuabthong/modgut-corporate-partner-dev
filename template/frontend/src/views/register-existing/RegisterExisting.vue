@@ -68,9 +68,8 @@
 </template>
 <script lang="ts" setup>
 import { ref } from 'vue'
-import axios from 'axios'
 
-import { ICustomerExistingDT, ICustomer } from '@/types/data'
+import { ICustomerExistingDT } from '@/types/data'
 
 import FilterPanel from '@/components/FilterPanel.vue'
 import DataTable from '@/components/DataTable.vue'
@@ -88,33 +87,22 @@ const { isLoading, setLoading } = useLoading()
 // Customers ------------------------------------------------
 
 import headers from './configs/headers.json'
-import { getFullname } from '@/utils/profile'
+import { formatExistingCustomerDT, getCustomers } from '@/modules/customer'
 
 const customers = ref<ICustomerExistingDT[]>([])
 const selected = ref<ICustomerExistingDT | undefined>(undefined)
 
 async function getExistingCustomers(limit: number) {
   try {
-    const result = await axios({
-      method: 'GET',
-      url: `/api/customer_account/list`,
-      params: { limit: limit },
-    })
-    customers.value = (result.data as ICustomer[]).map((customer) => ({
-      id: customer.id,
-      hn: customer.hn,
-      fullname: getFullname(customer),
-      affiliate: customer.affiliate.name,
-      location: customer.affiliate.location,
-      registered_kit_amount: customer.registered_kit_amount,
-    }))
-    setLoading(false)
+    const result = await getCustomers(limit)
+    customers.value = formatExistingCustomerDT(result)
   } catch (error) {
     // TODO: Handle error
-    console.log(`Error getting existing customers.`)
+    console.error(error)
+  } finally {
+    setLoading(false)
   }
 }
-// Initial default with limit 50
 getExistingCustomers(50)
 
 // --------------------------------------------------------

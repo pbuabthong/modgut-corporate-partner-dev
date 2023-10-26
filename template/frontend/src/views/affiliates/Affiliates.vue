@@ -88,10 +88,11 @@ async function initAffiliateList() {
   try {
     affiliates.value = await getAffiliates()
     setAffiliateOptions(affiliates.value)
-    setLoading(false)
   } catch (error) {
     // TODO: Handle error
-    console.log(`Error getting affiliates.`)
+    console.error(error)
+  } finally {
+    setLoading(false)
   }
 }
 initAffiliateList()

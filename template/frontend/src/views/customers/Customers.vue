@@ -62,7 +62,7 @@ import Container from '@/components/Container.vue'
 
 import { mask } from '@/utils/mask'
 import { MASK_HN } from '@/assets/default'
-import { ICustomer, ICustomerDT } from '@/types/data'
+import { ICustomerDT } from '@/types/data'
 
 import headers from './configs/headers.json'
 
@@ -77,23 +77,22 @@ const { isLoading, setLoading } = useLoading()
 
 // Customers ------------------------------------------------
 
-import axios from 'axios'
-import { getFullname } from '@/utils/profile'
+import { formatCustomerDT, getCustomers } from '@/modules/customer'
 
 const customers = ref<ICustomerDT[]>([])
 
-async function getCustomers() {
-  const result = await axios.get('/api/customer_account/list')
-  customers.value = (result.data as ICustomer[]).map((user) => ({
-    id: user.id,
-    hn: user.hn,
-    fullname: getFullname(user),
-    registered_kit_amount: user.registered_kit_amount,
-    status: user.status,
-  }))
-  setLoading(false)
+async function initCustomers() {
+  try {
+    const result = await getCustomers()
+    customers.value = formatCustomerDT(result)
+  } catch (error) {
+    // TODO: handle error
+    console.error(error)
+  } finally {
+    setLoading(false)
+  }
 }
-getCustomers()
+initCustomers()
 
 // ----------------------------------------------------------
 

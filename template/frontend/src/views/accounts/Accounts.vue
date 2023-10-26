@@ -68,9 +68,15 @@ import headers from './configs/headers.json'
 const accounts = ref<IAccountDT[]>([])
 
 async function initAccountList(limit: number = 50) {
-  const result = await getAccountList(limit, accountAuthStore.affiliate_id)
-  accounts.value = insertAccountDT(result)
-  setLoading(false)
+  try {
+    const result = await getAccountList(limit, accountAuthStore.affiliate_id)
+    accounts.value = insertAccountDT(result)
+  } catch (error) {
+    // TODO: handle error
+    console.error(error)
+  } finally {
+    setLoading(false)
+  }
 }
 initAccountList()
 
