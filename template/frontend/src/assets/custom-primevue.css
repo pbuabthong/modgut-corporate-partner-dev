@@ -61,6 +61,7 @@
 }
 
 /* Tab */
+
 .p-tabview-nav {
   @apply tw-justify-center;
   border-color: transparent !important;
@@ -73,4 +74,10 @@
 .p-tabview-nav-link {
   padding: 0.5rem 1rem !important;
   border-color: transparent !important;
+}
+
+/* Progress Spinner */
+
+.p-progress-spinner-circle {
+  stroke: var(--primary-color) !important;
 }

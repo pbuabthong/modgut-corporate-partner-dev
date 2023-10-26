@@ -1,5 +1,33 @@
-import { ICustomerProfile } from '@/types/data'
+import { ICustomer, ICustomerDT, ICustomerExistingDT, ICustomerProfile } from '@/types/data'
+import { getFullname } from '@/utils/profile'
 import axios from 'axios'
+
+export async function getCustomers(limit: number = 50) {
+  const params = { params: { limit } }
+  const result = await axios.get('/api/customer_account/list', params)
+  return result.data as ICustomer[]
+}
+
+export function formatCustomerDT(customers: ICustomer[]) {
+  return customers.map((user) => ({
+    id: user.id,
+    hn: user.hn,
+    fullname: getFullname(user),
+    registered_kit_amount: user.registered_kit_amount,
+    status: user.status,
+  })) as ICustomerDT[]
+}
+
+export function formatExistingCustomerDT(customers: ICustomer[]) {
+  return customers.map((customer) => ({
+    id: customer.id,
+    hn: customer.hn,
+    fullname: getFullname(customer),
+    affiliate: customer.affiliate.name,
+    location: customer.affiliate.location,
+    registered_kit_amount: customer.registered_kit_amount,
+  })) as ICustomerExistingDT[]
+}
 
 export async function getCustomerInfo(id: number) {
   const params = { id }

@@ -3,7 +3,7 @@
     <Container :title="pageTitle" icon="fa-solid fa-building" type="2Columns" haveToggleHeader>
       <template #left>
         <template v-if="route.name === 'addAffiliate'">
-          <InlineDisplay :title="t('title.affiliateAmount')" size="lg" class="tw-mb-6">
+          <InlineDisplay :title="t('title.affiliateNumber')" size="lg" class="tw-mb-6">
             {{ amount }}
             <span v-if="additional" class="tw-text-slate-500 tw-ml-1">(+{{ additional }})</span>
           </InlineDisplay>
@@ -14,6 +14,7 @@
             size="sm"
             :paginator="false"
             noorder
+            :isLoading="isLoading"
           >
             <template #action="slotProps">
               <button
@@ -97,12 +98,13 @@
               icon="fa-solid fa-floppy-disk"
               buttonType="rightSlash"
               rounded
+              :disabled="isSaveLoading"
               class="c-btn-pri"
             />
           </div>
         </div>
       </template>
-      <template #headerRight >
+      <template #headerRight>
         <SwitchToggler
           v-model="data.is_active"
           :offLabel="AFFILIATE_STATUSES[0]"
@@ -154,6 +156,9 @@ import { useRouter, useRoute } from 'vue-router'
 const router = useRouter()
 const route = useRoute()
 
+import { useLoading } from '@/composables/loading'
+const { isLoading, setLoading } = useLoading()
+
 // Page Route -----------------------------------------
 
 const EDITING_ROUTES = ['editAffiliate']
@@ -176,7 +181,10 @@ const form = reactive<IAffiliateForm>(config)
 // -----------------------------------------------------
 
 // Data of the table ----------------------------------
+
+import { getAffiliates } from '@/modules/affiliate'
 import headers from './configs/headers.json'
+
 const affiliates = ref<IAffiliate[]>([])
 const newAffiliates = ref<IAffiliate[]>([])
 const amount = computed(() => affiliates.value.length)
@@ -187,6 +195,20 @@ function removeNewAffiliate(id: number) {
   newAffiliates.value = newAffiliates.value.filter((affiliate) => affiliate.id !== id)
 }
 
+async function initAffiliates() {
+  try {
+    const result = await getAffiliates()
+    affiliates.value = result
+  } catch (error) {
+    // TODO: Handle error
+    console.error(error)
+  } finally {
+    setLoading(false)
+  }
+}
+
+if (route.name === 'addAffiliate') initAffiliates()
+
 // -----------------------------------------------------
 
 // Adding ---------------------------------------------
@@ -194,25 +216,6 @@ function removeNewAffiliate(id: number) {
 // Confirmation Modal
 const confirming = ref(false)
 const successMessage = ref<string>('')
-
-async function getAffiliateList() {
-  try {
-    const result = await axios.get('/api/affiliate/list')
-    affiliates.value = (result.data as IAffiliate[]).map((affiliate) => ({
-      id: affiliate.id,
-      name: affiliate.name,
-      location: affiliate.location,
-      type: affiliate.type,
-      primary_email: affiliate.primary_email,
-      is_active: affiliate.is_active,
-    }))
-  } catch (error) {
-    // TODO: Handle error
-    console.log(`Error getting affiliates.`)
-  }
-}
-
-if (route.name === 'addAffiliate') getAffiliateList()
 
 // Data of the form
 const data = reactive<IAffiliate>({ ...AFFILIATE_FORM_INITIATE_STATE })
@@ -308,6 +311,9 @@ import { validateAffiliate } from '../affiliates/validators/affiliate'
 import { scrollToTop } from '@/utils/screen'
 import { INITIAL_DISPLAY_STATE } from '@/assets/default'
 
+const { isLoading: isSaveLoading, setLoading: setSaveLoading } = useLoading()
+setSaveLoading(false)
+
 const dataKeys = Object.keys(AFFILIATE_FORM_INITIATE_STATE)
 const validationState = reactive<IFormValidationState>(setFormValidationStates(dataKeys))
 const validationError = ref() // TODO: Assign type 'ValidationError' and fix type error on watching
@@ -315,7 +321,12 @@ const displayMessage = reactive({ ...INITIAL_DISPLAY_STATE })
 
 // Validation + Submit Form
 function submit() {
+  // Prevent multiple submit
+  if (isSaveLoading.value) return
+  setSaveLoading(true)
+  // Reset validation state
   validationError.value = undefined
+  // Send submit request
   try {
     id.value = parseInt(route.params.id as string)
     const validation = validateAffiliate(data)
@@ -331,6 +342,8 @@ function submit() {
     } else {
     }
     displayMessage.isShown = true
+  } finally {
+    setSaveLoading(false)
   }
 }
 
@@ -364,7 +377,7 @@ async function saveNewAffiliate() {
       const body = { affiliates: newAffiliatesList }
       const result = await axios.post(`/api/affiliate/info`, body, getCSRFConfig())
       confirming.value = true
-      successMessage.value = t('success.addAffiliate', { amount: result.data.new_aff_length })
+      successMessage.value = t('success.addAffiliate', { number: result.data.new_aff_length })
     }
   } catch (error) {
     console.log(`Error getting existing staffs.`)

@@ -4,18 +4,22 @@
     "login": "Login",
     "user": "User",
 
+    "dashboard": "Dashboard",
+    "mainDashboardTitle": "Service Overview",
+
     "partner": "Partner",
     "partnerName": "Partner Name",
     "affiliate": "Affiliate",
     "affiliates": "Affiliates",
     "affiliateName": "Affiliate Name",
-    "affiliateAmount": "Amount of Affiliates",
+    "affiliateNumber": "Number of Affiliates",
     "affiliateLocation": "Location",
     "affiliateAll": "All Affiliates",
 
     "customerInfo": "Customer Information",
     "customer": "Customer",
     "customers": "Customers",
+    "customersNumber": "Number of Customers",
     "customerNew": "New Customer",
     "customerExisting": "Existing Customer",
     "healthInfo": "Health Information",
@@ -50,23 +54,14 @@
     "preferLanguage": "Language using in the report",
     "notifyLanguage": "Language using in the notification and email",
 
-    "consented": "Consented",
-    "notConsented": "Not Consented",
-    "consentClientApp": "Client Application",
-    "consentPartnerSMS": "SMS on Partner System",
-    "consentPartnerEmail": "E-mail on Partner System",
-    "consentPartnerPaper": "Paper-based on Partner System",
-    "consentsActive": "Active Consents",
-
     "kit": "Test Kit",
     "kits": "Test Kits",
     "kitsRegistered": "Registered Test Kits",
-    "kitsRegisteredAmount": "Amount of Registered Test Kits",
     "kitRegisteredInfo": "Registered Test Kit Information",
     "kitRegister": "Register Test Kit",
     "kitInfo": "Registered Test Kit Information",
     "kitPackage": "Test Package",
-    "kitRegisteredAmount": "Amount of Registered Kits",
+    "kitRegisteredNumber": "Number of Registered Kits",
     "kitRegisterableAccountType": "Registerable Account Type",
     "kitDoctorPartner": "Doctor",
     "kitCustomer": "Customer",
@@ -84,12 +79,19 @@
 
     "accounts": "Accounts",
     "account": "User Account",
-    "accountAmount": "Amount of Accounts",
+    "accountNumber": "Number of Accounts",
     "type": "Type",
     "role": "Role",
     "status": "Status",
 
     "consent": "Consent",
+    "consented": "Consented",
+    "consentNumber": "Number of Consents",
+    "notConsented": "Not Consented",
+    "consentClientApp": "Client Application",
+    "consentPartnerSMS": "SMS on Partner System",
+    "consentPartnerEmail": "E-mail on Partner System",
+    "consentPartnerPaper": "Paper-based on Partner System",
     "consentCantReceive": "Cannot receive document",
     "consentChangeToEmail": "Change to email",
     "consentChangeToMobile": "Change to mobile",
@@ -181,7 +183,9 @@
     "invalidHnFormat": "Invalid HN format.",
 
     "error400": "Invalid input, please check again. (400) ({0})",
-    "error500": "An unspecified error occurred. Please contact administrator. (500) ({0})"
+    "error500": "An unspecified error occurred. Please contact administrator. (500) ({0})",
+
+    "cannotLoadData": "Cannot load data. Please try again later or contact admin."
   },
   "validation": {
     "invalid": {
@@ -216,10 +220,10 @@
     "givenConsent": "Give consent successfully.",
     "consentAcceptedByCustomer": "Customer has accepted consent.",
     "consentNoResponseByCustomer": "Customer has not responded to consent in time.",
-    "addStaffAccount": "Add new staff account success {amount} account(s).",
+    "addStaffAccount": "Add new staff account success {number} account(s).",
     "editStaffAccount": "Edit staff account success.",
     "editAffiliate": "Edit affiliate success.",
-    "addAffiliate": "Add new affiliate success {amount} affiliate(s)."
+    "addAffiliate": "Add new affiliate success {number} affiliate(s)."
   },
   "action": {
     "addAccount": "Add new account",
@@ -275,7 +279,8 @@
     "successfulKitRegistration": "Successfully registered sample collection kit",
     "enterLoginUser": "Enter Username / Email / Phone Number",
     "enterPassword": "Enter Password",
-    "dashboard30DaysDiff": "Compare to 30 days ago"
+    "dashboard30DaysDiff": "Compare with the data from 30 days ago.",
+    "isLoading": "The system is loading data. Please wait."
   },
   "common": {
     "removeAll": "Remove All",

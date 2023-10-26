@@ -9,7 +9,6 @@ import {
   IConsentInfo,
   ITestKitRegistration,
   IAccountAuthStore,
-  IAccountRole,
   ICustomerIdentifier,
   ITestKitDT,
   ITestKitInfo,
@@ -22,7 +21,7 @@ export const INITIAL_DISPLAY_STATE = { severity: 'error', message: '', isShown: 
 
 // MASK ---------------------------------------------------------------------
 
-export const MASK_HN = '99-99-9999'
+export const MASK_HN = '99-99-999999'
 export const MASK_LAB_NUMBER = '***-***-****'
 
 // DATE ---------------------------------------------------------------------
@@ -145,6 +144,8 @@ export const INTER_CALL_CODE_OPTIONS: IDropdownOption[] = INTER_CALL_CODE_LIST.m
 
 // ACCOUNT ------------------------------------------------------------------
 
+export const ACCOUNT_ROLE_SUPER_ADMINS = ['Super Super Admin', 'Super Admin']
+
 export const ACCOUNT_ROLE_INITIATE_STATE = { system_role: '', display_role: '' }
 
 export const ACCOUNT_FORM_INITIATE_STATE: IAccount = {
@@ -171,23 +172,6 @@ export const ACCOUNT_PROFILE_INITIATE_STATE: IAccountProfile = {
   location: null,
   role: ACCOUNT_ROLE_INITIATE_STATE,
 }
-
-export let ACCOUNT_ROLE_OPTIONS: IDropdownOption[] = []
-
-async function getAllRoleOptions() {
-  try {
-    // TODO: Optimize to get only once
-    const result = await axios.get('/api/staff_account/role')
-    ACCOUNT_ROLE_OPTIONS = result.data.all_roles.map((role: IAccountRole) => ({
-      label: `${role.display_role} - ${role.system_role}`,
-      value: role,
-    }))
-    return result.data
-  } catch (error) {
-    console.log(`Error getting roles.`)
-  }
-}
-getAllRoleOptions()
 
 export const ACCOUNT_AUTH_STORE_INITIATE_STATE: IAccountAuthStore = {
   id: null,

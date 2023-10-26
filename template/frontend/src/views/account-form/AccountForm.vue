@@ -1,11 +1,16 @@
 <template>
   <div>
-    <Container :title="pageTitle" icon="fa-solid fa-user" type="2Columns">
+    <Container :title="t('action.addAccount')" icon="fa-solid fa-user" type="2Columns">
       <template #left>
-        <InlineDisplay :title="t('title.partner')" size="lg" class="tw-mb-6">
-          {{ partner }}
+        <InlineDisplay
+          v-if="route.query.affiliate"
+          :title="t('title.affiliateName')"
+          size="lg"
+          class="tw-mb-6"
+        >
+          {{ currentAffiliate }}
         </InlineDisplay>
-        <InlineDisplay :title="t('title.accountAmount')" size="lg" class="tw-mb-6">
+        <InlineDisplay :title="t('title.accountNumber')" size="lg" class="tw-mb-6">
           {{ amount }}
           <span v-if="additional" class="tw-text-slate-500 tw-ml-1">(+{{ additional }})</span>
         </InlineDisplay>
@@ -16,6 +21,7 @@
           size="sm"
           :paginator="false"
           noorder
+          :isLoading="isLoading"
         >
           <template #col(account_mobile)="slotProps">
             <div v-if="slotProps.datatable.data.inter_call_code">
@@ -52,7 +58,7 @@
               :options="field.options"
               :showFilter="field.showFilter"
               :required="field.required"
-              :disabled="checkDisableField(field.dataKey)"
+              :disabled="isLoading || checkDisableField(field.dataKey)"
               :class="field.span"
               class="tw-w-full"
             />
@@ -79,13 +85,13 @@
             class="c-btn-slate"
           />
           <Button
+            @click="saveNewStaff"
             :label="t('common.save')"
             icon="fa-solid fa-floppy-disk"
             buttonType="rightSlash"
             rounded
             class="c-btn-pri"
-            @click="saveNewStaff"
-            :disabled="!newAccountsDT.length"
+            :disabled="isSaveLoading || !newAccountsDT.length"
           />
         </div>
       </template>
@@ -112,6 +118,8 @@
 </template>
 <script lang="ts" setup>
 import { computed, reactive, ref, watch } from 'vue'
+import axios from 'axios'
+
 import Container from '@/components/Container.vue'
 import InlineDisplay from '@/components/InlineDisplay.vue'
 import DataTable from '@/components/DataTable.vue'
@@ -127,29 +135,38 @@ import { useRouter, useRoute } from 'vue-router'
 const router = useRouter()
 const route = useRoute()
 
-const pageTitle = computed(() => {
-  if (route.name === 'addAccount') return t('action.addAccount')
-  if (route.name === 'editAccount') return t('action.editAccount')
-})
+import { useLoading } from '@/composables/loading'
+const { isLoading, setLoading } = useLoading()
+
+// Page -------------------------------------------------------------------
+
 const successMessage = ref<string>('')
 const successful = ref(false)
 
+// ------------------------------------------------------------------------
+
 // Form config ------------------------------------------------------------
+
 import { IAccountForm } from '@/types/form'
+import { areObjectsEqual } from '@/utils/form'
 import { config } from './configs/formConfig'
-import axios from 'axios'
 
 const form = reactive<IAccountForm>(config)
 
 // Data of the form
 const data = reactive<IAccount>({ ...ACCOUNT_FORM_INITIATE_STATE })
+
 // TODO: Computed dataBeforeChange to format names to fullname
 const EXCEPT_FIELDS = ['id', 'middle_name', 'email', 'account_mobile', 'inter_call_code']
 const isIncompleteForm = computed(() =>
   Object.entries(data).some(([key, val]) => {
     if (EXCEPT_FIELDS.includes(key)) return false
     // make val (proxy) to object to compare
-    if(key == 'role') return areObjectsEqual(Object.assign({}, val), ACCOUNT_FORM_INITIATE_STATE[key as keyof IAccount])   
+    if (key == 'role')
+      return areObjectsEqual(
+        Object.assign({}, val),
+        ACCOUNT_FORM_INITIATE_STATE[key as keyof IAccount]
+      )
     return ACCOUNT_FORM_INITIATE_STATE[key as keyof IAccount] === val
   })
 )
@@ -158,9 +175,17 @@ const isIncompleteForm = computed(() =>
 
 // Affiliate --------------------------------------------------------------
 
-import { getAffiliates, setAffiliateOptions } from '@/modules/affiliate'
+import { getAffiliateInfo, getAffiliates, setAffiliateOptions } from '@/modules/affiliate'
 
 const affiliates = ref<IAffiliate[]>([])
+const currentAffiliate = ref<string>()
+
+async function initCurrentAffiliate() {
+  const affiliateId = parseInt(route.query.affiliate as string)
+  if (!affiliateId) return undefined
+  const result = await getAffiliateInfo(affiliateId)
+  currentAffiliate.value = `${result.name} (${result.location})`
+}
 
 async function initAffiliates() {
   try {
@@ -168,21 +193,27 @@ async function initAffiliates() {
     setAffiliateOptions(affiliates.value)
   } catch (error) {
     // TODO: Handle error
-    console.log(`Error getting affiliates.`)
+    console.error(error)
   }
 }
-initAffiliates()
 
 // ------------------------------------------------------------------------
 
 // Data of the table ------------------------------------------------------
 
+import { getAccountList, insertAccountDT } from '@/modules/account'
 import headers from './configs/headers.json'
 
 const accounts = ref<IAccountDT[]>([])
 const newAccounts = ref<IAccount[]>([])
 const amount = computed(() => accounts.value.length)
 const additional = computed(() => newAccounts.value.length)
+
+async function initAccounts() {
+  const affiliateId = parseInt(route.query.affiliate as string) || undefined
+  const result = await getAccountList(50, affiliateId)
+  accounts.value = insertAccountDT(result)
+}
 
 // Remove new account from the table (unsave)
 function removeNewAccount(id: number) {
@@ -192,51 +223,18 @@ function removeNewAccount(id: number) {
 
 // ------------------------------------------------------------------------
 
-// Partner ----------------------------------------------------------------
-
-const partner = ref<string>('')
-
-async function getPartner() {
-  try {
-    const params = { params: { partner_id: accountAuthStore.partner_id } }
-    const result = await axios.get('/api/partner/name', params)
-    partner.value = result.data.name
-  } catch (error) {
-    // TODO: Handle error
-    console.log(`Error getting partner's name.`)
-  }
-}
-getPartner()
-
-// ------------------------------------------------------------------------
-
-// Adding Page ------------------------------------------------------------
-
-import { getAccountList, insertAccountDT } from '@/modules/account'
-import { getAccountInfo } from '@/utils/auth'
-import { areObjectsEqual } from '@/utils/form'
-const affiliateId = ref<number>()
-
-async function getAffiliateID() {
-  const accountInfo = await getAccountInfo()
-  affiliateId.value = ['Super Admin', 'Super Super Admin'].includes(accountAuthStore.system_role) ? undefined : accountInfo.affiliate_id
-  await getAccountList(50, affiliateId.value).then(
-    (result) => (accounts.value = insertAccountDT(result))
-  )
-  data.affiliate = affiliates.value.find((affiliate) => affiliate.id === affiliateId.value)
-}
-
-if (route.name === 'addAccount') {
-  getAffiliateID()
-}
-
-// ------------------------------------------------------------------------
-
 // New staff --------------------------------------------------------------
 
 const newAccountsDT = computed(() => insertAccountDT(newAccounts.value))
 
+const { isLoading: isSaveLoading, setLoading: setSaveLoading } = useLoading()
+setSaveLoading(false)
+
 async function saveNewStaff() {
+  // Prevent multiple click
+  if (isSaveLoading.value) return
+  setSaveLoading(true)
+  // Send save request
   try {
     let newAccountsList = newAccounts.value.map((account) => ({
       id: account.id as number,
@@ -253,10 +251,13 @@ async function saveNewStaff() {
       const body = { new_staffs: newAccountsList }
       const result = await axios.post('/api/staff_account/info', body, getCSRFConfig())
       successful.value = true
-      successMessage.value = t('success.addStaffAccount', { amount: result.data.new_staff_length })
+      successMessage.value = t('success.addStaffAccount', { number: result.data.new_staff_length })
     }
   } catch (error) {
-    console.log(`Error getting existing staffs.`)
+    // TODO: Handle error
+    console.error(error)
+  } finally {
+    setSaveLoading(false)
   }
 }
 
@@ -304,6 +305,18 @@ function handleSuccessfulLeave() {
   cleanDirty(route)
   router.push({ name: 'accounts' })
 }
+
+// ------------------------------------------------------------------------
+
+// On created -------------------------------------------------------------
+
+async function init() {
+  await initAccounts()
+  if (route.name === 'addAccount') await initAffiliates()
+  if (route.query.affiliate) await initCurrentAffiliate()
+  setLoading(false)
+}
+init()
 
 // ------------------------------------------------------------------------
 </script>

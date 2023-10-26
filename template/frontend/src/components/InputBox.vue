@@ -10,6 +10,7 @@
             :id="id"
             v-model="data"
             size="small"
+            :disabled="disabled"
             :class="{ 'p-invalid': invalid }"
             class="p-outline-none tw-border-0 tw-w-full tw-p-0 tw-pl-3"
           />
@@ -31,6 +32,7 @@
           :options="options"
           optionLabel="label"
           optionValue="value"
+          :disabled="disabled"
           :class="{ 'p-invalid': invalid }"
           class="tw-w-full -tw-mt-2 p-padding-none p-outline-none p-trigger-right tw-border-none"
         />
@@ -259,9 +261,6 @@ function formatI18nOptions(options: IDropdownOption[] | undefined) {
     label: t(option.label),
   }))
 }
-
-// format the date data
-const formatDateData = props.disabled ? formatDate(data.value) : data
 
 // Password --------------------------------------
 
