@@ -8,7 +8,7 @@ import {
   ITestOrder,
   ITestKitInfo,
   ITestOrderInfo,
-  IQTNInfo,
+  IQuestionnaire,
 } from './data'
 
 interface IFormValidationState {
@@ -75,6 +75,6 @@ export interface ITestOrderForm {
 
 export interface IQTNForm {
   [key: string]: {
-    dataKey: keyof IQTNInfo
+    dataKey: keyof IQuestionnaire
   } & IFormConfig
 }

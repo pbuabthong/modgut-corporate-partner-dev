@@ -103,14 +103,6 @@ export interface ITestOrderInfo {
   show_report2research_date: string
 }
 
-export interface IQTNForm {
-  order_id: string
-  lab_number: string
-  received_date: string
-  gen_report_date: string
-  show_report2research_date: string
-}
-
 // Account ------------------------------------------
 
 export interface IAccount {
@@ -245,4 +237,16 @@ export interface IConsentInfo {
 export interface IConsentNotify {
   id: number
   token: string
+}
+
+
+export interface IQuestionnaire {
+  question: string
+  question_type: string
+  required: boolean
+  question_name: string
+  choices: Array[]
+  answer: string | undefined
+  description: string | undefined | null
+  superscript: boolean | undefined | null
 }

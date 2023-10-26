@@ -319,5 +319,17 @@
       "profile": "My Profile",
       "logout": "Logout"
     }
+  },
+  "qtn":{
+    "label": { 
+      "section_1": "Dietary pattern",
+      "section_2": "Life-Style",
+      "section_3": "Health"
+    },
+    "sub_label": { 
+      "section_1": "What is your current dietary habits?",
+      "section_2": "What are your habits of resting and exercising?",
+      "section_3": "How is your overall health?"
+    }
   }
 }

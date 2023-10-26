@@ -1,44 +1,65 @@
 <template>
     <div>
         <Container :title="t('title.questionnaire')" bordered>
-        
-      <template #headerRight>
-        <ProgressBar :value="50"/>
-      </template>
       <template #default>
-        <div class="tw-grid tw-grid-cols-12 tw-gap-3">
-          <InputBox
-            v-for="(field, key) in form"
-            :id="key"
-            :label="t(field.label)"
-            :modelValue="data[key as keyof ITestOrderInfo]"
-            :type="field.type"
-            :mask="field.mask"
-            disabled
-            :class="field.span"
-          />
+        <div class="tw-mb-12 tw-pt-3 sm:tw-mx-12">
+          <VerticalTimeline :events="timeline.processes" :currentIndex="timeline.currentIndex" />
         </div>
+        <ProgressBar :value="50"/>
+        <div v-for="(each_question) in qtnSrc['page1']">
+          <div v-if="each_question.question_type == 'radio_button'">
+            <RadioButtonForm :data="(each_question)"/>
+          </div>
+          <div v-else-if="each_question.question_type == 'checkbox'">
+            <div class="tw-mt-5"> {{ each_question.question }}</div>
+            <div v-for="(choice) in each_question.choices">
+                <Checkbox
+                v-model="each_question.answer"
+                :value="choice.value"
+                name="underlyingDiseases"
+                :disabled="false"
+                class="tw-mt-1"
+              />
+                <label for="q" class="tw-mb-0 tw-ml-2">{{ choice.label }}</label>
+            </div>
+          </div>
+          
+          <div v-else>
+            <div class="tw-mt-5"> {{ each_question.question }}</div>
+            <!-- tags-input -->
+
+          </div>
+        </div>
+        
       </template>
     </Container>
         
     </div>
 </template>
 <script lang="ts" setup>
-import { PropType, ref } from 'vue'
+import VerticalTimeline from '@/components/VerticalTimeline.vue'
+import {  computed } from 'vue'
+// import RadioButton from 'primevue/radiobutton'
+import Checkbox from 'primevue/checkbox'
 import Container from '@/components/Container.vue'
-import { ITestOrderInfo } from '@/types/data'
-import { TEST_ORDER_INFO_INITIATE_STATE } from '@/assets/default'
 import ProgressBar from '@/components/ProgressBar.vue'
 import { useI18n } from 'vue-i18n'
+import qtnSrc from '@/mocks/questionnaireTH.json'
+import RadioButtonForm from './RadioButtonForm.vue'
 const { t } = useI18n()
 
-defineProps({
-  data: {
-    type: Object as PropType<ITestOrderInfo>,
-    default: { ...TEST_ORDER_INFO_INITIATE_STATE },
-  },
+
+// const data = ref<IQuestionnaire>[](qtnSrc['page1'])
+
+import { qtnProcesses } from '../configs/qtnConfig'
+
+// Timeline -------------------------------------------
+
+const timeline = computed(() => {
+  let currentIndex
+    currentIndex = 0
+  return { processes: qtnProcesses.value, currentIndex }
 })
 
-import { config } from '../configs/qtnConfig'
-const form = ref(config)
+// ----------------------------------------------------
 </script>
