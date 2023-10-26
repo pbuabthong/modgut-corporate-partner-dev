@@ -10,6 +10,9 @@
       selectable
       :isLoading="isLoading"
     >
+      <template #col(hn)="slotProps">
+        {{ mask(slotProps.datatable.data.hn, MASK_HN) }}
+      </template>
       <template #col(affiliate)="slotProps">
         <RichCell>
           <template #title>{{ slotProps.datatable.data.affiliate }}</template>
@@ -70,6 +73,7 @@
 import { ref } from 'vue'
 
 import { ICustomerExistingDT } from '@/types/data'
+import { mask } from '@/utils/mask'
 
 import FilterPanel from '@/components/FilterPanel.vue'
 import DataTable from '@/components/DataTable.vue'
@@ -124,6 +128,7 @@ function toggleSelect(id: number) {
 
 // Handle filters
 import { IFilters } from '@/types'
+import { MASK_HN } from '@/assets/default'
 const filters = ref({ searches: [], limit: 0 } as IFilters)
 const handleSearch = ({ searches, limit }: IFilters) => {
   filters.value = { searches, limit }
