@@ -55,6 +55,10 @@
       />
     </template>
     <template v-else-if="type === 'tags'">
+      <label class="tw-font-medium tw-mb-3">
+        {{ label }}
+        <span v-if="required" class="tw-text-rose-500">*</span>
+      </label>
       <label
         :for="id"
         :class="{ 'tw-border-rose-500': invalid }"
@@ -77,12 +81,33 @@
                 type="text"
                 @keypress.enter="(e) => emit('onPressEnter', e)"
                 :placeholder="placeholder"
+                :disabled="disabled"
                 class="tw-w-full focus:tw-outline-none"
               />
             </div>
           </template>
         </Tags>
       </label>
+    </template>
+    <template v-else-if="type === 'radio'">
+      <label class="tw-font-medium tw-mb-3">
+        {{ label }}
+        <span v-if="required" class="tw-text-rose-500">*</span>
+      </label>
+      <div v-for="(option, index) in options" :class="{ 'tw-mt-2': index }">
+        <RadioButton v-model="data" :inputId="`${id}-${index}`" :name="id" :value="option.value" :disabled="disabled" />
+        <label :for="`${id}-${index}`" class="tw-mb-0 tw-ml-2">{{ option.label }}</label>
+      </div>
+    </template>
+    <template v-else-if="type === 'checkbox'">
+      <label class="tw-font-medium tw-mb-3">
+        {{ label }}
+        <span v-if="required" class="tw-text-rose-500">*</span>
+      </label>
+      <div v-for="(option, index) in options" :class="{ 'tw-mt-2': index }">
+        <Checkbox v-model="data" :inputId="`${id}-${index}`" :name="id" :value="option.value" :disabled="disabled" />
+        <label :for="`${id}-${index}`" class="tw-mb-0 tw-ml-2">{{ option.label }}</label>
+      </div>
     </template>
     <template v-else>
       <label :for="id" class="tw-flex">
@@ -173,11 +198,14 @@
 <script lang="ts" setup>
 import { PropType, onMounted, ref, watch } from 'vue'
 import { formatDate } from '@/utils/date'
+
 import InputText from 'primevue/inputtext'
 import InputNumber from 'primevue/inputnumber'
 import InputMask from 'primevue/inputmask'
+import RadioButton from 'primevue/radiobutton'
 import Calendar from 'primevue/calendar'
 import Dropdown from 'primevue/dropdown'
+import Checkbox from 'primevue/checkbox'
 import Tags from './Tags.vue'
 
 import { IDropdownOption, InputBoxType } from '@/types'
@@ -203,8 +231,9 @@ const props = defineProps({
   errorMessage: { type: String, default: '' },
   badge: { type: String, default: undefined },
   badgeTooltip: { type: String, default: '' },
-  // Dropdown options
+  // Dropdown
   showFilter: { type: Boolean, default: false },
+  // Dropdown & Radio & Checkbox
   options: {
     type: Array as PropType<IDropdownOption[] | undefined>,
     default: DEFAULT_LIMIT_OPTIONS,
@@ -227,6 +256,7 @@ const emit = defineEmits([
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
 
+// TODO: Use `computed` to sync prop `modelValue` instead
 const data = ref(null as any)
 
 // Initial data with modelValue or default
