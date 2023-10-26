@@ -9,7 +9,6 @@ import {
   IConsentInfo,
   ITestKitRegistration,
   IAccountAuthStore,
-  IAccountRole,
   ICustomerIdentifier,
   ITestKitDT,
   ITestKitInfo,
@@ -22,7 +21,7 @@ export const INITIAL_DISPLAY_STATE = { severity: 'error', message: '', isShown: 
 
 // MASK ---------------------------------------------------------------------
 
-export const MASK_HN = '99-99-9999'
+export const MASK_HN = '99-99-999999'
 export const MASK_LAB_NUMBER = '***-***-****'
 
 // DATE ---------------------------------------------------------------------
@@ -144,6 +143,8 @@ export const INTER_CALL_CODE_OPTIONS: IDropdownOption[] = INTER_CALL_CODE_LIST.m
 }))
 
 // ACCOUNT ------------------------------------------------------------------
+
+export const ACCOUNT_ROLE_SUPER_ADMINS = ['Super Super Admin', 'Super Admin']
 
 export const ACCOUNT_ROLE_INITIATE_STATE = { system_role: '', display_role: '' }
 

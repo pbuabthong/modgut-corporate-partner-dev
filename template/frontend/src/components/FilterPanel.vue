@@ -7,6 +7,7 @@
         type="floatLabel"
         id="searchText"
         :placeholder="t('template', { th: 'ค้นหา', en: 'Search' })"
+        :disabled="isLoading"
         class="tw-col-span-12 sm:tw-col-span-6 xl:tw-col-span-8"
       />
       <InputBox
@@ -14,6 +15,7 @@
         type="floatLabelDropdown"
         id="limit"
         :placeholder="t('template', { th: 'จำกัด', en: 'Limit' })"
+        :disabled="isLoading"
         class="tw-col-span-12 sm:tw-col-span-3 xl:tw-col-span-2"
       />
       <div class="tw-col-span-12 sm:tw-col-span-3 xl:tw-col-span-2">
@@ -22,6 +24,7 @@
           :label="t('common.search')"
           size="large"
           icon="pi pi-search"
+          :disabled="isLoading"
           class="c-btn-pri c-btn-border-thick tw-w-full tw-mb-2"
         />
       </div>
@@ -38,6 +41,10 @@ import Tags from './Tags.vue'
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
+
+defineProps({
+  isLoading: { type: Boolean, default: false },
+})
 
 import { DEFAULT_LIMIT_SELECTED } from '@/assets/default'
 const searches = ref([] as string[])

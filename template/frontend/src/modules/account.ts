@@ -6,14 +6,13 @@ import { IDropdownOption } from '@/types'
 
 export const ACCOUNT_ROLE_OPTIONS = ref<IDropdownOption[]>([])
 
-export async function getAccountList(limit: number = 50, affiliate_id: number | null | undefined) {
-  try {
-    const params = { params: { limit: limit, affiliate_id: affiliate_id } }
-    const result = await axios.get('/api/staff_account/list', params)
-    return result.data as IAccount[]
-  } catch (error) {
-    return []
-  }
+export async function getAccountList(
+  limit: number = 50,
+  affiliate_id: number | null | undefined = undefined
+) {
+  const params = { params: { limit: limit, affiliate_id: affiliate_id } }
+  const result = await axios.get('/api/staff_account/list', params)
+  return result.data as IAccount[]
 }
 
 export function insertAccountDT(accounts: IAccount[]) {
@@ -33,14 +32,9 @@ export function insertAccountDT(accounts: IAccount[]) {
 }
 
 export async function getAllRoleOptions() {
-  try {
-    const result = await axios.get('/api/staff_account/role')
-    ACCOUNT_ROLE_OPTIONS.value = result.data.all_roles.map((role: IAccountRole) => ({
-      label: `${role.display_role} - ${role.system_role}`,
-      value: role,
-    }))
-  } catch (error) {
-    // TODO: Handle error
-    console.error(error)
-  }
+  const result = await axios.get('/api/staff_account/role')
+  ACCOUNT_ROLE_OPTIONS.value = result.data.all_roles.map((role: IAccountRole) => ({
+    label: `${role.display_role} - ${role.system_role}`,
+    value: role,
+  }))
 }

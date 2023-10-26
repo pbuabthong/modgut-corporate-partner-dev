@@ -172,12 +172,23 @@ class StaffList(APIView):
     @method_decorator(csrf_protect)
     def get(self, request):
         try:
-            staffs = User.objects.all()
+            # Get all staffs
+            # * If requester belong to admin (belong_admin_unit) then get all staffs,
+            # * otherwise get staffs under requester's affiliate
+            if request.user.belong_admin_unit:
+                staffs = User.objects.all()
+            else:
+                staffs = User.objects.filter(affiliate=request.user.affiliate)
+            
+            # Serialize data
             staffs = AccountSerializer(staffs, many=True)
+            
+            # Filter by search query
             fields = ['affiliate']
             staffs = filter_by_parts(staffs.data, request, fields)
             staffs = get_query_limit(staffs, request)
-            # Filter by query params: role_id, affiliate
+
+            # Specific filter by query params: role_id, affiliate
             affiliate_id = request.query_params.get('affiliate_id', None)
             affiliate_obj = affiliate.objects.get(id=int(affiliate_id)) if affiliate_id else None
             role_id = request.query_params.get('role_id', None)
