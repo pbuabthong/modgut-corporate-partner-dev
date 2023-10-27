@@ -123,6 +123,9 @@ const questionsInPage = computed(() => {
   return questionnaires.value[page.value]
 })
 
+// Scroll to top when page changes
+watch(page, () => scrollToTop())
+
 // ---------------------------------------------
 
 // Timeline ------------------------------------
@@ -182,6 +185,7 @@ const completePercentage = computed(() => {
 
 import { qtnProcesses } from '../configs/qtnConfig'
 import { IChoice, ILocaleChoice, ILocaleLabel } from '@/types'
+import { scrollToTop } from '@/utils/screen'
 
 function formatQuestion(question: ILocaleLabel, key: string) {
   const questionNumber = key.substring(1, key.length).replace('_', '.')
@@ -282,7 +286,6 @@ watch(questionnaires.value[0].q1_8, (q1_8) => {
   const q1_10 = questionnaires.value[0].q1_10
   if (!q1_8.answer?.length) q1_10.answer = ''
 })
-
 
 // ---------------------------------------------
 </script>
