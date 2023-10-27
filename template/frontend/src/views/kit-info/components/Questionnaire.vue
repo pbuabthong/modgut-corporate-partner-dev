@@ -16,7 +16,7 @@
                 type="tags"
                 :id="(key as string)"
                 :label="formatQuestion(question.question, key as string)"
-                :required="question.required"
+                :required="isRequired(question, key as string)"
                 :tags="question.answer as string[] || []"
                 @onPressEnter="handlePressEnter"
                 @onTagRemove="handleTagRemove"
@@ -30,7 +30,7 @@
                 :id="(key as string)"
                 :label="formatQuestion(question.question, key as string)"
                 :options="localizeChoices(question.choices)"
-                :required="question.required"
+                :required="isRequired(question, key as string)"
                 :disabled="isDisabledQuestion(key as string)"
                 class="tw-mb-6"
               />
@@ -66,7 +66,7 @@
             :label="t('common.next')"
             icon="fa-solid fa-chevron-right"
             @click="router.push({ query: { ...route.query, page: neighbor.next } })"
-            :disabled="neighbor.next === null"
+            :disabled="neighbor.next === null || !isCompletelyFilled"
             buttonType="rightSlash"
             class="c-btn-pri"
           ></Button>
@@ -125,6 +125,20 @@ const timeline = computed(() => {
 
 // ---------------------------------------------
 
+// Form ----------------------------------------
+
+const isCompletelyFilled = computed(() => {
+  const questions = questionnaires.value[page.value]
+  for (const key in questions) {
+    const question = questions[key]
+    // If question is required and not filled (text: using `answer` property, choice: using `length` property)
+    if (isRequired(question, key) && (!question.answer || !question.answer.length)) return false
+  }
+  return true
+})
+
+// ---------------------------------------------
+
 // Config --------------------------------------
 
 import { qtnProcesses } from '../configs/qtnConfig'
@@ -178,11 +192,21 @@ function isDisabledQuestion(key: string) {
     case 'q1_9':
       const comparator = q1_8.choices[q1_8.choices.length - 1].value
       return !q1_8.answer?.includes(comparator)
-    // Enable `q1_10` if `q1_8` has `Other` as its answer
+    // Enable `q1_10` if `q1_8` has answer
     case 'q1_10':
       return !q1_8.answer?.length
     default:
       return false
+  }
+}
+
+function isRequired(question: IQuestion, key: string) {
+  switch (key) {
+    case 'q1_9':
+    case 'q1_10':
+      return !isDisabledQuestion(key)
+    default:
+      return question.required
   }
 }
 
