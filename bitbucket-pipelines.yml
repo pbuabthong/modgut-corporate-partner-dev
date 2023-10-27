@@ -12,6 +12,8 @@ pipelines:
               --image="partner-v1" \
               --project=$GCLOUD_PROJECT \
               --machine-type="e2-medium" \
+              --boot-disk-size="20GB" \
+              --boot-disk-type="pd-balanced" \
               --network="default" \
               --address="public-ip-partner" \
               --network-tier="premium" \
@@ -29,4 +31,6 @@ pipelines:
                 else
                     echo \"Failed to send webhook message.\"
                 fi'"
-          - gcloud compute instance-groups managed set-instance-template "instance-group-name" --template="template-v1"
+          - gcloud compute instance-groups managed set-instance-template "partner-group" \
+            --template="template-v1" \
+            --project=$GCLOUD_PROJECT \
