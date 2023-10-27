@@ -7,6 +7,24 @@ pipelines:
         script:
           - echo $GCLOUD_API_KEY > gcp-key.json
           - gcloud auth activate-service-account --key-file=gcp-key.json
-          - gcloud compute images create "partner-v1" --source-disk=$GCLOUD_SRC_DISK --source-disk-zone=$GCLOUD_SRC_DISK_ZONE --project=$GCLOUD_PROJECT
-          - gcloud compute instance-templates create "template-v1" --image="partner-v1"
+          - gcloud compute instance-templates create "template-v1" \
+              --image="partner-v1" \
+              --project=$GCLOUD_PROJECT \
+              --machine-type="e2-medium" \
+              --network="default" \
+              --tags="http-server,https-server,test-web,test-8100,web" \
+              --metadata="startup-script='#!/bin/bash
+                  sudo apt-get update
+                  sudo apt-get install -y jq                
+                  WEBHOOK_URL=\"http://34.142.241.45:8080/api/webhook/webhook_callback\"
+                  VM_NAME=\$(curl -H \"Metadata-Flavor: Google\" http://metadata.google.internal/computeMetadata/v1/instance/name)
+                  echo \"\$VM_NAME\"
+                  JSON_DATA='{\"vm_name\":\"'\"\$VM_NAME\"'\"}'
+                  echo \"\$JSON_DATA\" | jq '.' > /tmp/webhook_data.json
+                  if curl -X POST -H \"Content-Type: application/json\" --data @/tmp/webhook_data.json \"\$WEBHOOK_URL\"; then
+                      echo \"Webhook message sent successfully.\"
+                  else
+                      echo \"Failed to send webhook message.\"
+                  fi'" \
+              --network-interface "access-configs=[{'name':'public-ip-partner','type':'ONE_TO_ONE_NAT','networkTier':'PREMIUM','kind':'compute#instanceTemplateAccessConfig'}]"
           - gcloud compute instance-groups managed set-instance-template "instance-group-name" --template="template-v1"
