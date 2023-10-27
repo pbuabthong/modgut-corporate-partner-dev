@@ -7,6 +7,6 @@ pipelines:
         script:
           - echo $GCLOUD_API_KEY > gcp-key.json
           - gcloud auth activate-service-account --key-file=gcp-key.json
-          - gcloud compute images create "partner_v1" --source-disk=GCLOUD_SRC_DISK --source-image-project=GCLOUD_PROJECT
+          - gcloud compute images create "partner_v1" --source-disk=$GCLOUD_SRC_DISK --project=$GCLOUD_PROJECT
           - gcloud compute instance-templates create "template_v1" --image="partner_v1"
           - gcloud compute instance-groups managed set-instance-template "instance-group-name" --template="template_v1"
