@@ -1,16 +1,38 @@
 export type Severity = 'info' | 'success' | 'warning' | 'error'
-export type InputBoxType = 'text' | 'number' | 'date' | 'mask' | 'tags' | 'dropdown' | 'floatLabelDropdown' | 'floatLabel' | 'password'
+export type InputBoxType =
+  | 'text'
+  | 'number'
+  | 'date'
+  | 'radio'
+  | 'checkbox'
+  | 'mask'
+  | 'tags'
+  | 'dropdown'
+  | 'floatLabelDropdown'
+  | 'floatLabel'
+  | 'password'
+
 export type CustomerSectionType = 'info' | 'kits'
 export type ConsentChannel = 'mobile' | 'email'
+
+export interface ILocaleLabel {
+  th: string
+  en: string
+}
 
 export interface IFilters {
   searches: string[]
   limit: number
 }
 
-export interface IDropdownOption {
+export interface IChoice {
   label: string
   value: any
+  superscript?: boolean
+}
+
+export interface ILocaleChoice extends IChoice {
+  label: ILocaleLabel
 }
 
 export interface ITimelineEvent {

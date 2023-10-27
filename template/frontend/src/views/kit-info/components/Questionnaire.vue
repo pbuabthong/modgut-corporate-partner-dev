@@ -1,65 +1,197 @@
 <template>
-    <div>
-        <Container :title="t('title.questionnaire')" bordered>
+  <div>
+    <Container :title="t('title.questionnaire')" bordered>
       <template #default>
-        <div class="tw-mb-12 tw-pt-3 sm:tw-mx-12">
-          <VerticalTimeline :events="timeline.processes" :currentIndex="timeline.currentIndex" />
-        </div>
-        <ProgressBar :value="50"/>
-        <div v-for="(each_question) in qtnSrc['page1']">
-          <div v-if="each_question.question_type == 'radio_button'">
-            <RadioButtonForm :data="(each_question)"/>
-          </div>
-          <div v-else-if="each_question.question_type == 'checkbox'">
-            <div class="tw-mt-5"> {{ each_question.question }}</div>
-            <div v-for="(choice) in each_question.choices">
-                <Checkbox
-                v-model="each_question.answer"
-                :value="choice.value"
-                name="underlyingDiseases"
-                :disabled="false"
-                class="tw-mt-1"
+        <ProgressBar :value="50" />
+        <div class="tw-grid tw-grid-cols-3 tw-gap-6">
+          <div class="tw-col-span-2">
+            <div
+              v-for="(question, key) in questionsInPage"
+              :class="{'tw-bg-slate-100 tw-opacity-30 tw-rounded-lg tw-py-3 tw-cursor-not-allowed': isDisabledQuestion(key as string)}"
+              class="tw-px-3 tw-my-3"
+            >
+              <InputBox
+                v-if="question.type === 'tags'"
+                v-model="tempInput"
+                type="tags"
+                :id="(key as string)"
+                :label="formatQuestion(question.question, key as string)"
+                :required="question.required"
+                :tags="question.answer as string[] || []"
+                @onPressEnter="handlePressEnter"
+                @onTagRemove="handleTagRemove"
+                :disabled="isDisabledQuestion(key as string)"
+                class="tw-mb-6"
               />
-                <label for="q" class="tw-mb-0 tw-ml-2">{{ choice.label }}</label>
+              <InputBox
+                v-else
+                v-model="question.answer"
+                :type="question.type"
+                :id="(key as string)"
+                :label="formatQuestion(question.question, key as string)"
+                :options="localizeChoices(question.choices)"
+                :required="question.required"
+                :disabled="isDisabledQuestion(key as string)"
+                class="tw-mb-6"
+              />
+              <div
+                v-if="showDescription(key as string)"
+                class="tw-border-l-2 tw-pl-6 tw-py-2 tw-mb-6 tw-text-slate-500 tw-italic"
+              >
+                {{ t('template', { th: question.description?.th, en: question.description?.en }) }}
+              </div>
             </div>
           </div>
-          
-          <div v-else>
-            <div class="tw-mt-5"> {{ each_question.question }}</div>
-            <!-- tags-input -->
-
+          <div>
+            <div class="tw-border tw-rounded-lg tw-py-6">
+              <VerticalTimeline
+                :events="timeline.processes"
+                :currentIndex="timeline.currentIndex"
+              />
+            </div>
           </div>
         </div>
-        
+        <div class="tw-flex tw-justify-between">
+          <Button
+            id="previous-qtn-page"
+            :label="t('common.previous')"
+            icon="fa-solid fa-chevron-left"
+            @click="router.push({ query: { ...route.query, page: neighbor.prev } })"
+            :disabled="neighbor.prev === null"
+            buttonType="leftSlash"
+            class="c-btn-slate"
+          ></Button>
+          <Button
+            id="next-qtn-page"
+            :label="t('common.next')"
+            icon="fa-solid fa-chevron-right"
+            @click="router.push({ query: { ...route.query, page: neighbor.next } })"
+            :disabled="neighbor.next === null"
+            buttonType="rightSlash"
+            class="c-btn-pri"
+          ></Button>
+        </div>
       </template>
     </Container>
-        
-    </div>
+  </div>
 </template>
 <script lang="ts" setup>
+import { computed, ref } from 'vue'
+
 import VerticalTimeline from '@/components/VerticalTimeline.vue'
-import {  computed } from 'vue'
-// import RadioButton from 'primevue/radiobutton'
-import Checkbox from 'primevue/checkbox'
 import Container from '@/components/Container.vue'
 import ProgressBar from '@/components/ProgressBar.vue'
+import InputBox from '@/components/InputBox.vue'
+import Button from '@/components/Button.vue'
+
 import { useI18n } from 'vue-i18n'
-import qtnSrc from '@/mocks/questionnaireTH.json'
-import RadioButtonForm from './RadioButtonForm.vue'
-const { t } = useI18n()
+const { t, locale } = useI18n()
 
+import { useRoute, useRouter } from 'vue-router'
+const route = useRoute()
+const router = useRouter()
 
-// const data = ref<IQuestionnaire>[](qtnSrc['page1'])
+// Questionnaire Page --------------------------
 
-import { qtnProcesses } from '../configs/qtnConfig'
+import { questionnaireTemplate } from '../configs/questionnaire'
+import { IQuestionnaire, IQuestion } from '@/types/data'
 
-// Timeline -------------------------------------------
+const questionnaires = ref<IQuestionnaire[]>(questionnaireTemplate)
+
+if (!route.query.page) router.replace({ query: { ...route.query, page: 1 } })
+
+const page = computed(() => parseInt(route.query.page as string) - 1)
+const neighbor = computed(() => {
+  let prev: number | null = page.value
+  let next: number | null = page.value + 2
+  if (prev < 1) prev = null
+  if (next > questionnaires.value.length) next = null
+  return { prev, next }
+})
+
+const questionsInPage = computed(() => {
+  return questionnaires.value[page.value]
+})
+
+// ---------------------------------------------
+
+// Timeline ------------------------------------
 
 const timeline = computed(() => {
   let currentIndex
-    currentIndex = 0
+  currentIndex = 0
   return { processes: qtnProcesses.value, currentIndex }
 })
 
-// ----------------------------------------------------
+// ---------------------------------------------
+
+// Config --------------------------------------
+
+import { qtnProcesses } from '../configs/qtnConfig'
+import { IChoice, ILocaleChoice, ILocaleLabel } from '@/types'
+
+function formatQuestion(question: ILocaleLabel, key: string) {
+  const questionNumber = key.substring(1, key.length).replace('_', '.')
+  return `${questionNumber}. ${t('template', { th: question.th, en: question.en })}`
+}
+
+// ---------------------------------------------
+
+// Choices -------------------------------------
+
+function localizeChoices(choices: ILocaleChoice[]) {
+  return choices.map((choice) => ({
+    label: t('template', { th: choice.label.th, en: choice.label.en }),
+    value: choice.value,
+    superscript: locale.value === 'en' ? choice.superscript : undefined,
+  })) as IChoice[]
+}
+
+// ---------------------------------------------
+
+// Tags Input ----------------------------------
+
+const tempInput = ref<string>('')
+
+function handlePressEnter(e: KeyboardEvent) {
+  const elem = e.target as HTMLInputElement
+  const question = questionnaires.value[page.value][elem.id] as IQuestion
+  const tags = question.answer as string[]
+  if (tempInput.value && !tags.includes(tempInput.value)) tags.push(tempInput.value)
+  tempInput.value = ''
+}
+
+function handleTagRemove(_: string, index: number, id: string) {
+  const question = questionnaires.value[page.value][id] as IQuestion
+  if (!question.answer) return
+  ;(question.answer as string[]).splice(index, 1)
+}
+
+// ---------------------------------------------
+
+// Condition -----------------------------------
+
+function isDisabledQuestion(key: string) {
+  const q1_8 = questionnaires.value[0].q1_8
+  switch (key) {
+    // Enable `q1_9` if `q1_8` has `Other` as its answer
+    case 'q1_9':
+      const comparator = q1_8.choices[q1_8.choices.length - 1].value
+      return !q1_8.answer?.includes(comparator)
+    // Enable `q1_10` if `q1_8` has `Other` as its answer
+    case 'q1_10':
+      return !q1_8.answer?.length
+    default:
+      return false
+  }
+}
+
+function showDescription(key: string) {
+  switch (key) {
+    case 'q1_1':
+      return locale.value === 'en'
+  }
+}
+
+// ---------------------------------------------
 </script>

@@ -95,8 +95,17 @@
         <span v-if="required" class="tw-text-rose-500">*</span>
       </label>
       <div v-for="(option, index) in options" :class="{ 'tw-mt-2': index }">
-        <RadioButton v-model="data" :inputId="`${id}-${index}`" :name="id" :value="option.value" :disabled="disabled" />
-        <label :for="`${id}-${index}`" class="tw-mb-0 tw-ml-2">{{ option.label }}</label>
+        <RadioButton
+          v-model="data"
+          :inputId="`${id}-${index}`"
+          :name="id"
+          :value="option.value"
+          :disabled="disabled"
+        />
+        <label :for="`${id}-${index}`" class="tw-mb-0 tw-ml-2">
+          {{ option.label }}
+          <sup v-show="option.superscript">{{ getSuperscriptNumber(option) }}</sup>
+        </label>
       </div>
     </template>
     <template v-else-if="type === 'checkbox'">
@@ -105,7 +114,13 @@
         <span v-if="required" class="tw-text-rose-500">*</span>
       </label>
       <div v-for="(option, index) in options" :class="{ 'tw-mt-2': index }">
-        <Checkbox v-model="data" :inputId="`${id}-${index}`" :name="id" :value="option.value" :disabled="disabled" />
+        <Checkbox
+          v-model="data"
+          :inputId="`${id}-${index}`"
+          :name="id"
+          :value="option.value"
+          :disabled="disabled"
+        />
         <label :for="`${id}-${index}`" class="tw-mb-0 tw-ml-2">{{ option.label }}</label>
       </div>
     </template>
@@ -208,7 +223,7 @@ import Dropdown from 'primevue/dropdown'
 import Checkbox from 'primevue/checkbox'
 import Tags from './Tags.vue'
 
-import { IDropdownOption, InputBoxType } from '@/types'
+import { IChoice, InputBoxType } from '@/types'
 import { DEFAULT_DATE_PRIMEVUE_FORMAT, DEFAULT_LIMIT_OPTIONS } from '@/assets/default'
 
 const TYPES = {
@@ -235,7 +250,7 @@ const props = defineProps({
   showFilter: { type: Boolean, default: false },
   // Dropdown & Radio & Checkbox
   options: {
-    type: Array as PropType<IDropdownOption[] | undefined>,
+    type: Array as PropType<IChoice[] | undefined>,
     default: DEFAULT_LIMIT_OPTIONS,
   },
   // Calendar
@@ -283,7 +298,7 @@ onMounted(() => {
 })
 
 // Format options if label need i18n
-function formatI18nOptions(options: IDropdownOption[] | undefined) {
+function formatI18nOptions(options: IChoice[] | undefined) {
   if (!options) return options
   if (!props.isI18n) return options
   return options.map((option) => ({
@@ -295,6 +310,17 @@ function formatI18nOptions(options: IDropdownOption[] | undefined) {
 // Password --------------------------------------
 
 const showPassword = ref(false)
+
+// -----------------------------------------------
+
+// Choices ---------------------------------------
+
+function getSuperscriptNumber(option: IChoice) {
+  if (!props.options) return
+  console.log(props.options)
+  const superscriptedOptions = props.options.filter((option) => option.superscript)
+  return superscriptedOptions.indexOf(option) + 1
+}
 
 // -----------------------------------------------
 </script>

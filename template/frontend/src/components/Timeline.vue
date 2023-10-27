@@ -1,5 +1,5 @@
 <template>
-  <div class="tw-mb-12 tw-pt-3 sm:tw-mx-12">
+  <div class="tw-my-12 sm:tw-mx-12">
     <Timeline :value="events" layout="horizontal" align="top" class="-tw-mt-8">
       <template #marker="slotProps">
         <div class="tw-relative tw-flex tw-flex-col tw-px-5 tw-items-center">

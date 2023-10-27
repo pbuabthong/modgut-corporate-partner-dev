@@ -1,20 +1,21 @@
 <template>
-  <div class="tw-mb-12 tw-pt-3 sm:tw-mx-12">
-    <Timeline :value="events" class="w-full md:w-20rem">
+  <div>
+    <Timeline :value="events" class="w-full">
       <template #marker="slotProps">
         <div class="tw-relative tw-flex tw-flex-col tw-px-5 tw-items-center">
           <div
             :class="isActiveEventClass(slotProps.index)"
             class="sm:tw-w-10 sm:tw-h-10 tw-w-12 tw-h-12 tw-flex tw-items-center tw-justify-center tw-rounded-full"
           >
+            <i v-if="isActiveEvent(slotProps.index)" class="fa-solid fa-check"></i>
           </div>
         </div>
       </template>
       <template #content="slotProps">
-          {{ t(slotProps.item.title) || '&nbsp;' }}
-          <div class="tw-text-slate-500 tw-text-xs">
-              {{ t(slotProps.item.subtitle) || '&nbsp;' }}
-            </div>
+        {{ t(slotProps.item.title) || '&nbsp;' }}
+        <div class="tw-text-slate-500 tw-text-xs">
+          {{ t(slotProps.item.subtitle) || '&nbsp;' }}
+        </div>
       </template>
     </Timeline>
   </div>
@@ -31,6 +32,10 @@ const props = defineProps({
   events: { type: Array as PropType<ITimelineEvent[]>, required: true },
   currentIndex: { type: Number, default: -1 },
 })
+
+function isActiveEvent(index: number) {
+  return index <= props.currentIndex
+}
 
 function isActiveEventClass(index: number) {
   if (index <= props.currentIndex) return 'tw-bg-emerald-500 tw-text-white'

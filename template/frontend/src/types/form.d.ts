@@ -1,4 +1,4 @@
-import { IDropdownOption, InputBoxType } from '.'
+import { IChoice, InputBoxType } from '.'
 import {
   IAffiliate,
   IAccount,
@@ -29,7 +29,7 @@ interface IFormConfig {
   badge?: string
   badgeTooltip?: string
   // Dropdown
-  options?: IDropdownOption[]
+  options?: IChoice[]
   showFilter?: boolean
   // Date
   lqPresent?: boolean
