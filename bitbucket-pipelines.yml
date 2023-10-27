@@ -13,8 +13,8 @@ pipelines:
               --project=$GCLOUD_PROJECT \
               --machine-type="e2-medium" \
               --network="default" \
-              -- address="public-ip-partner" \
-              -- network-tier="premium" \
+              --address="public-ip-partner" \
+              --network-tier="premium" \
               --tags="http-server,https-server,test-web,test-8100,web" \
               --metadata="startup-script: |
                 #!/bin/bash
