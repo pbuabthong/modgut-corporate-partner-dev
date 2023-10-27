@@ -68,16 +68,36 @@
           ></Button>
           <Button
             id="next-qtn-page"
-            :label="t('common.next')"
-            icon="fa-solid fa-chevron-right"
-            @click="router.push({ query: { ...route.query, page: neighbor.next } })"
-            :disabled="neighbor.next === null || !isCompletelyFilled"
+            :label="
+              page === questionnaires.length - 1
+                ? t('action.submitQuestionnaire')
+                : t('common.next')
+            "
+            :icon="
+              page === questionnaires.length - 1 ? 'fa-solid fa-check' : 'fa-solid fa-chevron-right'
+            "
+            @click="handleNextPage"
+            :disabled="!isCompletelyFilled"
             buttonType="rightSlash"
             class="c-btn-pri"
           ></Button>
         </div>
       </template>
     </Container>
+    <Dialog
+      v-model:visible="confirming"
+      @confirm="submit"
+      type="warning"
+      :yesLabel="t('common.submit')"
+      :noLabel="t('common.cancel')"
+    >
+      <div class="tw-text-center">
+        <div class="tw-text-lg tw-font-medium tw-mb-3">
+          {{ t('instruction.confirmSubmitQuestionnaire[0]') }}
+        </div>
+        <div>{{ t('instruction.confirmSubmitQuestionnaire[1]') }}</div>
+      </div>
+    </Dialog>
   </div>
 </template>
 <script lang="ts" setup>
@@ -88,6 +108,7 @@ import Container from '@/components/Container.vue'
 import ProgressBar from '@/components/ProgressBar.vue'
 import InputBox from '@/components/InputBox.vue'
 import Button from '@/components/Button.vue'
+import Dialog from '@/components/Dialog.vue'
 
 import { IQuestionnaire, IQuestion, ICustomerProfile } from '@/types/data'
 
@@ -107,6 +128,7 @@ const router = useRouter()
 import { questionnaireTemplate } from '../configs/questionnaire'
 
 const questionnaires = ref<IQuestionnaire[]>(questionnaireTemplate)
+const confirming = ref<boolean>(false)
 
 if (!route.query.page) router.replace({ query: { ...route.query, page: 1 } })
 
@@ -122,6 +144,12 @@ const neighbor = computed(() => {
 const questionsInPage = computed(() => {
   return questionnaires.value[page.value]
 })
+
+function handleNextPage() {
+  // If last page, open confirmation modal, otherwise, go to next page
+  if (page.value === questionnaires.value.length - 1) return (confirming.value = true)
+  router.push({ query: { ...route.query, page: neighbor.value.next } })
+}
 
 // Scroll to top when page changes
 watch(page, () => scrollToTop())
@@ -178,6 +206,9 @@ const completePercentage = computed(() => {
   // Calculate percentage
   return Math.round((numberOfFilledQuestions / numberOfQuestions) * 100)
 })
+
+// TODO: Submit questionnaire
+function submit() {}
 
 // ---------------------------------------------
 

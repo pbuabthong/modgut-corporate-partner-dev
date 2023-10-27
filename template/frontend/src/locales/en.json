@@ -233,7 +233,8 @@
     "editProfile": "Edit profile",
     "editAffiliate": "Edit affiliate",
     "viewReport": "View report",
-    "viewTestKit": "View test kit detail"
+    "viewTestKit": "View test kit detail",
+    "submitQuestionnaire": "Submit questionnaire"
   },
   "instruction": {
     "reportDateDiff": "Report will be sent in {diff} day(s)",
@@ -275,6 +276,10 @@
     "confirmCustomerProfileOnKitRegister": [
       "Confirm the correctness of the customer information?",
       "This customer information will be part of the sample collection kit information and cannot be changed later."
+    ],
+    "confirmSubmitQuestionnaire": [
+      "You are submitting the questionnaire.",
+      "Please confirm the correctness of the questionnaire information. You will not be able to go back and edit it."
     ],
     "successfulKitRegistration": "Successfully registered sample collection kit",
     "enterLoginUser": "Enter Username / Email / Phone Number",
@@ -325,13 +330,13 @@
       "logout": "Logout"
     }
   },
-  "qtn":{
-    "label": { 
+  "qtn": {
+    "label": {
       "section_1": "Dietary pattern",
       "section_2": "Life-Style",
       "section_3": "Health"
     },
-    "sub_label": { 
+    "sub_label": {
       "section_1": "What is your current dietary habits?",
       "section_2": "What are your habits of resting and exercising?",
       "section_3": "How is your overall health?"
