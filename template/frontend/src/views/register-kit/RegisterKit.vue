@@ -117,7 +117,7 @@
 </template>
 <script lang="ts" setup>
 import { reactive, ref, watch } from 'vue'
-import { IDropdownOption } from '@/types'
+import { IChoice } from '@/types'
 
 import { IAccount, ITestKitPackage } from '@/types/data'
 
@@ -142,7 +142,7 @@ import axios from 'axios'
 
 import { getFullname } from '@/utils/profile'
 
-const doctors = ref<IDropdownOption[]>([])
+const doctors = ref<IChoice[]>([])
 
 // Get list of doctors
 async function getDoctors() {

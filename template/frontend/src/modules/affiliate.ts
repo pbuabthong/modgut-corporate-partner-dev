@@ -1,10 +1,10 @@
 import { ref } from 'vue'
 import axios from 'axios'
 
-import { IDropdownOption } from '@/types'
+import { IChoice } from '@/types'
 import { IAffiliate, IAffiliateIdentifier } from '@/types/data'
 
-export const AFFILIATE_OPTIONS = ref<IDropdownOption[]>([])
+export const AFFILIATE_OPTIONS = ref<IChoice[]>([])
 
 export async function getAffiliates() {
   const result = await axios.get(`/api/affiliate/list`)

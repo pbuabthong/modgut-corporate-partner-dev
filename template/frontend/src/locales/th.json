@@ -232,7 +232,8 @@
     "editProfile": "แก้ไขโปรไฟล์",
     "editAffiliate": "แก้ไขหน่วยงาน",
     "viewReport": "ดูรายงานผลตรวจ",
-    "viewTestKit": "ดูรายละเอียดชุดเก็บตัวอย่าง"
+    "viewTestKit": "ดูรายละเอียดชุดเก็บตัวอย่าง",
+    "submitQuestionnaire": "ส่งแบบสอบถาม"
   },
   "instruction": {
     "reportDateDiff": "รายงานจะออกภายใน {diff} วัน",
@@ -271,6 +272,14 @@
     "confirmCustomerProfileOnKitRegister": [
       "ยืนยันความถูกต้องของข้อมูลลูกค้าดังกล่าวหรือไม่?",
       "ข้อมูลลูกค้าดังกล่าวนี้จะเป็นส่วนหนึ่งของข้อมูลชุดเก็บตัวอย่าง และจะไม่สามารถแก้ไขได้อีกต่อไป"
+    ],
+    "confirmSubmitQuestionnaire1": [
+      "You are submitting the questionnaire.",
+      "Please confirm the correctness of the questionnaire information. You will not be able to go back and edit it."
+    ],
+    "confirmSubmitQuestionnaire": [
+      "คุณกำลังส่งแบบสอบถาม",
+      "กรุณายืนยันความถูกต้องของข้อมูล คุณไม่สามารถย้อนกลับมาแก้ไขได้อีกในภายหลัง"
     ],
     "successfulKitRegistration": "ลงทะเบียนชุดเก็บตัวอย่างสำเร็จ",
     "enterLoginUser": "กรอกชื่อบัญชี / อีเมล / เบอร์โทรศัพท์",
@@ -319,6 +328,18 @@
     "dropdown": {
       "profile": "โปรไฟล์ของฉัน",
       "logout": "ออกจากระบบ"
+    }
+  },
+  "qtn": {
+    "label": {
+      "section_1": "การรับประทานอาหาร",
+      "section_2": "รูปแบบการใช้ชีวิต",
+      "section_3": "สุขภาพ"
+    },
+    "sub_label": {
+      "section_1": "นิสัยในการรับประทานอาหารของท่านปัจจุบันเป็นอย่างไร",
+      "section_2": "ท่านมีนิสัยในการพักผ่อนและออกกำลังกายอย่างไร",
+      "section_3": "สุขภาพโดยรวมของท่านเป็นอย่างไร"
     }
   }
 }

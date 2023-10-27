@@ -21,12 +21,7 @@
     "noFallthroughCasesInSwitch": true,
 
     /* Types */
-    "types": [
-      "vite/client",
-      "vitest/globals",
-      "vue",
-      "@intlify/unplugin-vue-i18n/messages"
-    ],
+    "types": ["vite/client", "vitest/globals", "vue", "@intlify/unplugin-vue-i18n/messages"],
 
     /* alias */
     "paths": {

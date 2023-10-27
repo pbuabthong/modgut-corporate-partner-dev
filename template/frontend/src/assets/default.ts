@@ -1,4 +1,4 @@
-import { IDropdownOption } from '@/types'
+import { IChoice } from '@/types'
 import {
   AffiliateStatus,
   IAccount,
@@ -33,14 +33,14 @@ export const DEFAULT_DATE_PRIMEVUE_FORMAT = 'dd/mm/yy'
 
 export const DEFAULT_LIMIT_SELECTED = 50
 
-export const DEFAULT_LIMIT_OPTIONS: IDropdownOption[] = [
+export const DEFAULT_LIMIT_OPTIONS: IChoice[] = [
   { label: '50', value: 50 },
   { label: '100', value: 100 },
   { label: '150', value: 150 },
   { label: 'ALL', value: -1 },
 ]
 
-export const AFFILIATE_TYPE_OPTIONS: IDropdownOption[] = [
+export const AFFILIATE_TYPE_OPTIONS: IChoice[] = [
   { label: 'Hospital', value: 'Hospital' },
   { label: 'Clinic', value: 'Clinic' },
   { label: 'Wellness', value: 'Wellness' },
@@ -102,14 +102,14 @@ export const CUSTOMER_IDENTIFIER_INITIATE_STATE: ICustomerIdentifier = {
 }
 
 import NATIONALITY_LIST from '@/assets/json/nation-wo-th.json'
-export const PROFILE_NATIONALITY_OTHER_OPTIONS: IDropdownOption[] = NATIONALITY_LIST.map(
+export const PROFILE_NATIONALITY_OTHER_OPTIONS: IChoice[] = NATIONALITY_LIST.map(
   (nation) => ({
     label: nation,
     value: nation,
   })
 )
 
-export const PROFILE_TITLE_OPTIONS: IDropdownOption[] = [
+export const PROFILE_TITLE_OPTIONS: IChoice[] = [
   { label: 'nameTitle.mr', value: 'Mr.' },
   { label: 'nameTitle.mrs', value: 'Mrs.' },
   { label: 'nameTitle.ms', value: 'Ms.' },
@@ -117,7 +117,7 @@ export const PROFILE_TITLE_OPTIONS: IDropdownOption[] = [
   // { label: 'nameTitle.master', value: 'Master' },
 ]
 
-export const PROFILE_RELIGION_OPTIONS: IDropdownOption[] = [
+export const PROFILE_RELIGION_OPTIONS: IChoice[] = [
   { label: 'religion.buddhism', value: 'buddhism' },
   { label: 'religion.christianity', value: 'christianity' },
   { label: 'religion.islam', value: 'islam' },
@@ -137,7 +137,7 @@ export const TITLE_GENDER_MAP: ITitleGenderMap = {
 
 import INTER_CALL_CODE_LIST from '@/assets/json/callcode.json'
 import axios from 'axios'
-export const INTER_CALL_CODE_OPTIONS: IDropdownOption[] = INTER_CALL_CODE_LIST.map((code) => ({
+export const INTER_CALL_CODE_OPTIONS: IChoice[] = INTER_CALL_CODE_LIST.map((code) => ({
   label: code,
   value: code,
 }))

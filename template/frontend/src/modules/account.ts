@@ -2,9 +2,9 @@ import { ref } from 'vue'
 import { IAccount, IAccountDT, IAccountRole } from '@/types/data'
 import { getFullname } from '@/utils/profile'
 import axios from 'axios'
-import { IDropdownOption } from '@/types'
+import { IChoice } from '@/types'
 
-export const ACCOUNT_ROLE_OPTIONS = ref<IDropdownOption[]>([])
+export const ACCOUNT_ROLE_OPTIONS = ref<IChoice[]>([])
 
 export async function getAccountList(
   limit: number = 50,

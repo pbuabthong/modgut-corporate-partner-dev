@@ -1,3 +1,5 @@
+import { IChoice, ILocaleChoice, ILocaleLabel, Severity } from '.'
+
 export type NameTitle = 'Mr.' | 'Mrs.' | 'Ms.' // TODO: | 'Miss' | 'Master'
 export type Gender = 'male' | 'female'
 export type AffiliateStatus = 'active' | 'inactive'
@@ -237,4 +239,20 @@ export interface IConsentInfo {
 export interface IConsentNotify {
   id: number
   token: string
+}
+
+// Questionnaire ------------------------------------
+
+export interface IQuestionnaire {
+  [key: string]: IQuestion
+}
+
+export interface IQuestion {
+  question: ILocaleLabel
+  type: 'radio' | 'checkbox' | 'tags'
+  required: boolean
+  answer: string | string[] | null | undefined
+  choices: ILocaleChoice[]
+  description: ILocaleLabel | null | undefined
+  descriptionType: Severity
 }

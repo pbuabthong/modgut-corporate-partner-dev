@@ -13,7 +13,7 @@ export const config = {
   },
   doctor_partner: {
     dataKey: 'doctor_partner',
-    label: 'Doctor',
+    label: 'title.kitDoctorPartner',
     span: 'sm:tw-col-span-4 tw-col-span-12',
   },
   affiliate: {

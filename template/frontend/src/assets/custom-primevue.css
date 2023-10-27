@@ -81,3 +81,10 @@
 .p-progress-spinner-circle {
   stroke: var(--primary-color) !important;
 }
+
+/* Timeline */
+
+.p-timeline-event-opposite {
+  max-width: 0 !important;
+  padding: 0 !important;
+}
