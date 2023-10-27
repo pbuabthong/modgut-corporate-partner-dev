@@ -15,7 +15,6 @@ pipelines:
               --boot-disk-size="20GB" \
               --boot-disk-type="pd-balanced" \
               --network="default" \
-              --address="public-ip-partner" \
               --network-tier="premium" \
               --tags="http-server,https-server,test-web,test-8100,web" \
              --metadata="startup-script='#!/bin/bash
