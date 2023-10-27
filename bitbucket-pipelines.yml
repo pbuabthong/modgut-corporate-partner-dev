@@ -1,0 +1,12 @@
+image: google/cloud-sdk
+
+pipelines:
+  default:
+    - step:
+        name: Clone VM Image and Update Instance Group
+        script:
+          - echo $GCLOUD_API_KEY | base64 -d > `pwd`/gcloud-api-key.json
+          - gcloud auth activate-service-account --key-file `pwd`/gcloud-api-key.json
+          - gcloud compute images create "partner_v1" --source-disk=GCLOUD_SRC_DISK --source-image-project=GCLOUD_PROJECT
+          - gcloud compute instance-templates create "template_v1" --image="partner_v1"
+          - gcloud compute instance-groups managed set-instance-template "instance-group-name" --template="template_v1"
