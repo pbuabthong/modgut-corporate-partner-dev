@@ -20,7 +20,7 @@ pipelines:
           - NEW_TEMPLATE_NAME="template-v$NEW_TEMPLATE_VERSION"
           - |-
             gcloud compute instance-templates create "$NEW_TEMPLATE_NAME" \
-              --image="partner-v1" \
+              --image="$NEW_IMAGE_NAME" \
               --project=$GCLOUD_PROJECT \
               --machine-type="e2-medium" \
               --boot-disk-size="20GB" \
