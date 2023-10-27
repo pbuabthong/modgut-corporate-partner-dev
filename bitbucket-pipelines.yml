@@ -7,8 +7,19 @@ pipelines:
         script:
           - echo $GCLOUD_API_KEY > gcp-key.json
           - gcloud auth activate-service-account --key-file=gcp-key.json
+
+          # Get the latest image version
+          - LATEST_IMAGE_VERSION=$(gcloud compute images list --project=$GCLOUD_PROJECT --filter="name~^partner-v[0-9]*$" --format="value(NAME)" | awk -F 'v' '{print $2}' | sort -n | tail -n 1)
+          - NEW_IMAGE_VERSION=$((LATEST_IMAGE_VERSION + 1))
+          - NEW_IMAGE_NAME="partner-v$NEW_IMAGE_VERSION"
+          - gcloud compute images create "$NEW_IMAGE_NAME" --source-disk=$GCLOUD_SRC_DISK --source-disk-zone=$GCLOUD_SRC_DISK_ZONE --project=$GCLOUD_PROJECT
+
+          # Get the latest instance template version
+          - LATEST_TEMPLATE_VERSION=$(gcloud compute instance-templates list --project=$GCLOUD_PROJECT --filter="name~^template-v[0-9]*$" --format="value(NAME)" | awk -F 'v' '{print $2}' | sort -n | tail -n 1)
+          - NEW_TEMPLATE_VERSION=$((LATEST_TEMPLATE_VERSION + 1))
+          - NEW_TEMPLATE_NAME="template-v$NEW_TEMPLATE_VERSION"
           - |-
-            gcloud compute instance-templates create "template-v1" \
+            gcloud compute instance-templates create "$NEW_TEMPLATE_NAME" \
               --image="partner-v1" \
               --project=$GCLOUD_PROJECT \
               --machine-type="e2-medium" \
@@ -30,4 +41,4 @@ pipelines:
                 else
                     echo \"Failed to send webhook message.\"
                 fi'"
-          - gcloud compute instance-groups managed set-instance-template "partner-group" --template="template-v1" --project=$GCLOUD_PROJECT --zone=$GCLOUD_SRC_DISK_ZONE
+          - gcloud compute instance-groups managed set-instance-template "partner-group" --template="$NEW_TEMPLATE_NAME" --project=$GCLOUD_PROJECT --zone=$GCLOUD_SRC_DISK_ZONE
