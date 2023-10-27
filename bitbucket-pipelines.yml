@@ -31,6 +31,4 @@ pipelines:
                 else
                     echo \"Failed to send webhook message.\"
                 fi'"
-          - gcloud compute instance-groups managed set-instance-template "partner-group" \
-            --template="template-v1" \
-            --project=$GCLOUD_PROJECT \
+          - gcloud compute instance-groups managed set-instance-template "partner-group" --template="template-v1" --project=$GCLOUD_PROJECT --zone=$GCLOUD_SRC_DISK_ZONE
