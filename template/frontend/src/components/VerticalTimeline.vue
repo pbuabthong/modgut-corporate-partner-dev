@@ -4,10 +4,16 @@
       <template #marker="slotProps">
         <div class="tw-relative tw-flex tw-flex-col tw-px-5 tw-items-center">
           <div
-            :class="isActiveEventClass(slotProps.index)"
-            class="sm:tw-w-10 sm:tw-h-10 tw-w-12 tw-h-12 tw-flex tw-items-center tw-justify-center tw-rounded-full"
+            :class="{
+              'tw-border-emerald-700 tw-animate-pulse': isCurrentEvent(slotProps.index),
+              'tw-bg-emerald-500 tw-border-emerald-500 tw-text-white': isPassedEvent(
+                slotProps.index
+              ),
+              'tw-bg-slate-200': !isPassedEvent(slotProps.index),
+            }"
+            class="sm:tw-w-10 sm:tw-h-10 tw-w-12 tw-h-12 tw-flex tw-items-center tw-justify-center tw-rounded-full tw-border-4"
           >
-            <i v-if="isActiveEvent(slotProps.index)" class="fa-solid fa-check"></i>
+            <i v-if="isPassedEvent(slotProps.index)" class="fa-solid fa-check"></i>
           </div>
         </div>
       </template>
@@ -25,21 +31,20 @@ import { PropType } from 'vue'
 import Timeline from 'primevue/timeline'
 import { ITimelineEvent } from '@/types'
 
-import { useI18n } from 'vue-i18n'
-const { t } = useI18n()
-
 const props = defineProps({
   events: { type: Array as PropType<ITimelineEvent[]>, required: true },
+  passedIndexes: { type: Array as PropType<number[]>, default: [] },
   currentIndex: { type: Number, default: -1 },
 })
 
-function isActiveEvent(index: number) {
-  return index <= props.currentIndex
+import { useI18n } from 'vue-i18n'
+const { t } = useI18n()
+
+function isPassedEvent(index: number) {
+  return props.passedIndexes.includes(index)
 }
 
-function isActiveEventClass(index: number) {
-  if (index <= props.currentIndex) return 'tw-bg-emerald-500 tw-text-white'
-  if (props.events[index].colorClass) return props.events[index].colorClass
-  return 'tw-bg-slate-200'
+function isCurrentEvent(index: number) {
+  return props.currentIndex === index
 }
 </script>

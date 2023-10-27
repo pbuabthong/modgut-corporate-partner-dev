@@ -2,7 +2,7 @@
   <div>
     <Container :title="t('title.questionnaire')" bordered>
       <template #default>
-        <ProgressBar :value="50" />
+        <ProgressBar :value="completePercentage" />
         <div class="tw-grid tw-grid-cols-3 tw-gap-6">
           <div class="tw-col-span-2">
             <div
@@ -50,6 +50,7 @@
             <div class="tw-border tw-rounded-lg tw-py-6">
               <VerticalTimeline
                 :events="timeline.processes"
+                :passedIndexes="completedPageIndexes"
                 :currentIndex="timeline.currentIndex"
               />
             </div>
@@ -127,23 +128,52 @@ const questionsInPage = computed(() => {
 // Timeline ------------------------------------
 
 const timeline = computed(() => {
-  let currentIndex
-  currentIndex = 0
-  return { processes: qtnProcesses.value, currentIndex }
+  return { processes: qtnProcesses.value, currentIndex: parseInt(route.query.page as string) - 1 }
+})
+
+const completedPageIndexes = ref<number[]>([])
+
+watch(page, () => {
+  completedPageIndexes.value = []
+  questionnaires.value.forEach((_, index) => {
+    if (checkCompletelyFilled(index)) completedPageIndexes.value.push(index)
+  })
 })
 
 // ---------------------------------------------
 
 // Form ----------------------------------------
 
-const isCompletelyFilled = computed(() => {
-  const questions = questionnaires.value[page.value]
+const isCompletelyFilled = computed(() => checkCompletelyFilled())
+
+function checkCompletelyFilled(index: number | undefined = undefined) {
+  const questions = questionnaires.value[index || index === 0 ? index : page.value]
   for (const key in questions) {
     const question = questions[key]
     // If question is required and not filled (text: using `answer` property, choice: using `length` property)
-    if (isRequired(question, key) && (!question.answer || !question.answer.length)) return false
+    if (isRequired(question, key) && (!question.answer || !question.answer?.length)) return false
   }
   return true
+}
+
+const completePercentage = computed(() => {
+  // Get list of questions
+  const listOfQuestions: { [key: string]: any } = {}
+  questionnaires.value.forEach((page) => {
+    for (const [key, q] of Object.entries(page)) {
+      listOfQuestions[key] = q
+    }
+  })
+  // Get total number of questions (without disabled questions and not required questions)
+  const numberOfQuestions = Object.entries(listOfQuestions).filter(
+    ([key, q]) => !isDisabledQuestion(key) && isRequired(q, key)
+  ).length
+  // Get number of filled questions
+  const numberOfFilledQuestions = Object.entries(listOfQuestions).filter(
+    ([key, q]) => !isDisabledQuestion(key) && isRequired(q, key) && (q.answer || q.answer?.length)
+  ).length
+  // Calculate percentage
+  return Math.round((numberOfFilledQuestions / numberOfQuestions) * 100)
 })
 
 // ---------------------------------------------
@@ -240,6 +270,19 @@ watch(props.customer, (customer) => {
   const q3_3 = questionnaires.value[2].q3_3
   if (customer.gender === 'male') q3_3.answer = 'ไม่ใช่'
 })
+
+// Auto reset `q1_9` if `q1_8` not has `Other` as its answer
+// Auto reset `q1_10` if `q1_8` not has answer
+watch(questionnaires.value[0].q1_8, (q1_8) => {
+  // q1_9
+  const q1_9 = questionnaires.value[0].q1_9
+  const comparator = q1_8.choices[q1_8.choices.length - 1].value
+  if (!q1_8.answer?.includes(comparator)) q1_9.answer = []
+  // q1_10
+  const q1_10 = questionnaires.value[0].q1_10
+  if (!q1_8.answer?.length) q1_10.answer = ''
+})
+
 
 // ---------------------------------------------
 </script>

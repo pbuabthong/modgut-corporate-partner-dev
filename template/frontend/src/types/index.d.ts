@@ -39,7 +39,6 @@ export interface ITimelineEvent {
   title: string
   subtitle: string
   icon: string
-  colorClass?: string
 }
 
 export interface ISelectButtonOption {
