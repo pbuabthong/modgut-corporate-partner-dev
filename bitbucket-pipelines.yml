@@ -16,10 +16,9 @@ pipelines:
               --address="public-ip-partner" \
               --network-tier="premium" \
               --tags="http-server,https-server,test-web,test-8100,web" \
-              --metadata="startup-script: |
-                #!/bin/bash
+             --metadata="startup-script='#!/bin/bash
                 sudo apt-get update
-                sudo apt-get install -y jq                
+                sudo apt-get install -y jq
                 WEBHOOK_URL=\"http://34.142.241.45:8080/api/webhook/webhook_callback\"
                 VM_NAME=\$(curl -H \"Metadata-Flavor: Google\" http://metadata.google.internal/computeMetadata/v1/instance/name)
                 echo \"\$VM_NAME\"
@@ -29,5 +28,5 @@ pipelines:
                     echo \"Webhook message sent successfully.\"
                 else
                     echo \"Failed to send webhook message.\"
-                fi'" \
+                fi'"
           - gcloud compute instance-groups managed set-instance-template "instance-group-name" --template="template-v1"
