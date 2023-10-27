@@ -57,48 +57,30 @@
   </div>
 </template>
 <script lang="ts" setup>
-import { computed, ref } from 'vue'
+import { PropType, computed } from 'vue'
 
 import Button from '@/components/Button.vue'
-
 import Timeline from '@/components/Timeline.vue'
 import CustomerDetail from '@/views/customer-info/components/CustomerDetail.vue'
 import HealthDetail from '@/views/customer-info/components/HealthDetail.vue'
 import OrderDetail from './OrderDetail.vue'
 import KitDetail from './KitDetail.vue'
 
+import { ITestKitInfo, ITestOrderInfo, ICustomerProfile } from '@/types/data'
+
+const props = defineProps({
+  order: { type: Object as PropType<ITestOrderInfo>, required: true },
+  kit: { type: Object as PropType<ITestKitInfo>, required: true },
+  customer: { type: Object as PropType<ICustomerProfile>, required: true },
+})
+
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
 
-import { useRoute, useRouter } from 'vue-router'
-const route = useRoute()
+import { useRouter } from 'vue-router'
 const router = useRouter()
 
 import { tabConfig } from '../configs/kitConfig'
-
-// Kit Detail -----------------------------------------
-
-import { getTestKit, formatTestKitInfo, formatTestOrder } from '@/modules/kit'
-import { ICustomerProfile, ITestKitInfo, ITestOrderInfo } from '@/types/data'
-import {
-  CUSTOMER_PROFILE_FORM_INITIATE_STATE,
-  TEST_KIT_INFO_INITIATE_STATE,
-  TEST_ORDER_INFO_INITIATE_STATE,
-} from '@/assets/default'
-
-const order = ref<ITestOrderInfo>({ ...TEST_ORDER_INFO_INITIATE_STATE })
-const kit = ref<ITestKitInfo>({ ...TEST_KIT_INFO_INITIATE_STATE })
-const customer = ref<ICustomerProfile>({ ...CUSTOMER_PROFILE_FORM_INITIATE_STATE })
-
-async function initKitDetail() {
-  const result = await getTestKit(route.params.code as string)
-  Object.assign(order.value, formatTestOrder(result.test_order, result.lab_test))
-  Object.assign(kit.value, formatTestKitInfo(result.lab_test))
-  Object.assign(customer.value, result.customer)
-}
-initKitDetail()
-
-// ----------------------------------------------------
 
 // Timeline -------------------------------------------
 
@@ -106,14 +88,14 @@ import { orderProcesses } from '../configs/orderConfig'
 
 const timeline = computed(() => {
   let currentIndex
-  if (order.value.show_report2research_date) {
-    orderProcesses.value[2].subtitle = order.value.show_report2research_date
+  if (props.order.show_report2research_date) {
+    orderProcesses.value[2].subtitle = props.order.show_report2research_date
     currentIndex = 2
-  } else if (order.value.received_date) {
-    orderProcesses.value[1].subtitle = order.value.received_date
+  } else if (props.order.received_date) {
+    orderProcesses.value[1].subtitle = props.order.received_date
     currentIndex = 1
-  } else if (kit.value.register_date) {
-    orderProcesses.value[0].subtitle = kit.value.register_date
+  } else if (props.kit.register_date) {
+    orderProcesses.value[0].subtitle = props.kit.register_date
     currentIndex = 0
   }
   return { processes: orderProcesses.value, currentIndex }

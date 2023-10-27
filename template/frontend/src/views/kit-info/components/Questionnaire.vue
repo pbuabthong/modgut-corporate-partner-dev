@@ -36,7 +36,11 @@
               />
               <div
                 v-if="showDescription(key as string)"
-                class="tw-border-l-2 tw-pl-6 tw-py-2 tw-mb-6 tw-text-slate-500 tw-italic"
+                :class="{
+                  'tw-text-slate-500': question.descriptionType === 'info',
+                  'tw-text-rose-500 tw-border-rose-500': question.descriptionType === 'warning',
+                }"
+                class="tw-border-l-2 tw-pl-6 tw-py-2 tw-mb-6 tw-italic"
               >
                 {{ t('template', { th: question.description?.th, en: question.description?.en }) }}
               </div>
@@ -76,13 +80,19 @@
   </div>
 </template>
 <script lang="ts" setup>
-import { computed, ref } from 'vue'
+import { PropType, computed, ref, watch } from 'vue'
 
 import VerticalTimeline from '@/components/VerticalTimeline.vue'
 import Container from '@/components/Container.vue'
 import ProgressBar from '@/components/ProgressBar.vue'
 import InputBox from '@/components/InputBox.vue'
 import Button from '@/components/Button.vue'
+
+import { IQuestionnaire, IQuestion, ICustomerProfile } from '@/types/data'
+
+const props = defineProps({
+  customer: { type: Object as PropType<ICustomerProfile>, required: true },
+})
 
 import { useI18n } from 'vue-i18n'
 const { t, locale } = useI18n()
@@ -94,7 +104,6 @@ const router = useRouter()
 // Questionnaire Page --------------------------
 
 import { questionnaireTemplate } from '../configs/questionnaire'
-import { IQuestionnaire, IQuestion } from '@/types/data'
 
 const questionnaires = ref<IQuestionnaire[]>(questionnaireTemplate)
 
@@ -188,13 +197,16 @@ function handleTagRemove(_: string, index: number, id: string) {
 function isDisabledQuestion(key: string) {
   const q1_8 = questionnaires.value[0].q1_8
   switch (key) {
-    // Enable `q1_9` if `q1_8` has `Other` as its answer
+    // Disable `q1_9` if `q1_8` not has `Other` as its answer
     case 'q1_9':
       const comparator = q1_8.choices[q1_8.choices.length - 1].value
       return !q1_8.answer?.includes(comparator)
-    // Enable `q1_10` if `q1_8` has answer
+    // Disable `q1_10` if `q1_8` not has answer
     case 'q1_10':
       return !q1_8.answer?.length
+    // Disable `q3_3` if customer is male
+    case 'q3_3':
+      return props.customer.gender === 'male'
     default:
       return false
   }
@@ -214,8 +226,20 @@ function showDescription(key: string) {
   switch (key) {
     case 'q1_1':
       return locale.value === 'en'
+    case 'q3_7':
+      return questionnaires.value[2].q3_7.answer === 'ภายใน 1 เดือนที่ผ่านมา'
   }
 }
+
+// ---------------------------------------------
+
+// Auto-fill -----------------------------------
+
+// Auto-fill `q3_3` if customer gender is `male`
+watch(props.customer, (customer) => {
+  const q3_3 = questionnaires.value[2].q3_3
+  if (customer.gender === 'male') q3_3.answer = 'ไม่ใช่'
+})
 
 // ---------------------------------------------
 </script>

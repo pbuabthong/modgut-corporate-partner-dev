@@ -1,4 +1,4 @@
-import { IChoice, ILocaleChoice, ILocaleLabel } from '.'
+import { IChoice, ILocaleChoice, ILocaleLabel, Severity } from '.'
 
 export type NameTitle = 'Mr.' | 'Mrs.' | 'Ms.' // TODO: | 'Miss' | 'Master'
 export type Gender = 'male' | 'female'
@@ -254,4 +254,5 @@ export interface IQuestion {
   answer: string | string[] | null | undefined
   choices: ILocaleChoice[]
   description: ILocaleLabel | null | undefined
+  descriptionType: Severity
 }

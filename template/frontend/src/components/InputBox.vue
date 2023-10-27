@@ -317,7 +317,6 @@ const showPassword = ref(false)
 
 function getSuperscriptNumber(option: IChoice) {
   if (!props.options) return
-  console.log(props.options)
   const superscriptedOptions = props.options.filter((option) => option.superscript)
   return superscriptedOptions.indexOf(option) + 1
 }

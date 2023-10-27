@@ -60,6 +60,7 @@
         }
       ],
       "answer": null,
+      "descriptionType": "info",
       "description": {
         "th": "",
         "en": "(1) vegetarian food (j-food): abtrain from the comsumption of animal-related diet and vegetables that have a strong flavor, such as garlic, red onions, green onions, chinese chives and parsley."
@@ -117,6 +118,7 @@
         }
       ],
       "answer": null,
+      "descriptionType": "info",
       "description": null
     },
     "q1_3": {
@@ -171,6 +173,7 @@
         }
       ],
       "answer": null,
+      "descriptionType": "info",
       "description": null
     },
     "q1_4": {
@@ -225,6 +228,7 @@
         }
       ],
       "answer": null,
+      "descriptionType": "info",
       "description": null
     },
     "q1_5": {
@@ -279,6 +283,7 @@
         }
       ],
       "answer": null,
+      "descriptionType": "info",
       "description": null
     },
     "q1_6": {
@@ -333,6 +338,7 @@
         }
       ],
       "answer": null,
+      "descriptionType": "info",
       "description": null
     },
     "q1_7": {
@@ -380,6 +386,7 @@
         }
       ],
       "answer": null,
+      "descriptionType": "info",
       "description": null
     },
     "q1_8": {
@@ -455,6 +462,7 @@
         }
       ],
       "answer": [],
+      "descriptionType": "info",
       "description": null
     },
     "q1_9": {
@@ -466,6 +474,7 @@
       "required": false,
       "choices": [],
       "answer": [],
+      "descriptionType": "info",
       "description": null
     },
     "q1_10": {
@@ -513,6 +522,7 @@
         }
       ],
       "answer": null,
+      "descriptionType": "info",
       "description": null
     }
   },
@@ -569,6 +579,7 @@
         }
       ],
       "answer": null,
+      "descriptionType": "info",
       "description": null
     },
     "q2_2": {
@@ -623,6 +634,7 @@
         }
       ],
       "answer": null,
+      "descriptionType": "info",
       "description": null
     },
     "q2_3": {
@@ -670,6 +682,7 @@
         }
       ],
       "answer": null,
+      "descriptionType": "info",
       "description": null
     },
     "q2_4": {
@@ -724,6 +737,7 @@
         }
       ],
       "answer": null,
+      "descriptionType": "info",
       "description": null
     },
     "q2_5": {
@@ -778,6 +792,7 @@
         }
       ],
       "answer": null,
+      "descriptionType": "info",
       "description": null
     }
   },
@@ -813,6 +828,7 @@
         }
       ],
       "answer": null,
+      "descriptionType": "info",
       "description": null
     },
     "q3_2": {
@@ -846,6 +862,7 @@
         }
       ],
       "answer": null,
+      "descriptionType": "info",
       "description": null
     },
     "q3_3": {
@@ -879,6 +896,7 @@
         }
       ],
       "answer": null,
+      "descriptionType": "info",
       "description": null
     },
     "q3_4": {
@@ -912,6 +930,7 @@
         }
       ],
       "answer": null,
+      "descriptionType": "info",
       "description": null
     },
     "q3_5": {
@@ -945,6 +964,7 @@
         }
       ],
       "answer": null,
+      "descriptionType": "info",
       "description": null
     },
     "q3_6": {
@@ -999,6 +1019,7 @@
         }
       ],
       "answer": null,
+      "descriptionType": "info",
       "description": null
     },
     "q3_7": {
@@ -1053,7 +1074,11 @@
         }
       ],
       "answer": null,
-      "description": "คำเตือน: คุณรับประทานยาปฏิชีวนะ ภายใน 1 เดือนที่ผ่านมา ซึ่งอาจทำให้ความหลากหลายของจุลินทรีย์ลดลงและผลตรวจที่ได้ไม่สัมพันธ์กับภาวะปกติที่ควรจะเป็นของคุณ"
+      "descriptionType": "warning",
+      "description": {
+        "th": "คำเตือน: คุณรับประทานยาปฏิชีวนะ ภายใน 1 เดือนที่ผ่านมา ซึ่งอาจทำให้ความหลากหลายของจุลินทรีย์ลดลงและผลตรวจที่ได้ไม่สัมพันธ์กับภาวะปกติที่ควรจะเป็นของคุณ",
+        "en": "Warning: You took antibiotics within a month, which may reduce the diversity of bacteria and the result may not reflect your normal condition."
+      }
     },
     "q3_8": {
       "question": {
@@ -1093,6 +1118,7 @@
         }
       ],
       "answer": null,
+      "descriptionType": "info",
       "description": null
     },
     "q3_9": {
@@ -1168,6 +1194,7 @@
         }
       ],
       "answer": null,
+      "descriptionType": "info",
       "description": null
     }
   }
