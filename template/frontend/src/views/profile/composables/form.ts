@@ -1,11 +1,12 @@
 import { reactive } from 'vue'
 import { IAccountProfileForm } from '@/types/form'
-import { AFFILIATE_OPTIONS } from '@/modules/affiliate'
+import { useAffiliate } from '@/composables/affiliate'
 
 import { useAccount } from '@/composables/account'
 
 export function useProfileForm() {
-  const { getAllRoleOptions, ACCOUNT_ROLE_OPTIONS } = useAccount()
+  const { ACCOUNT_ROLE_OPTIONS, getAllRoleOptions } = useAccount()
+  const { AFFILIATE_OPTIONS, getAffiliates, setAffiliateOptions } = useAffiliate()
 
   const fields = reactive<IAccountProfileForm>({
     first_name: {
@@ -71,6 +72,9 @@ export function useProfileForm() {
   async function init() {
     await getAllRoleOptions()
     fields.role.options = ACCOUNT_ROLE_OPTIONS.value
+    const result = await getAffiliates()
+    setAffiliateOptions(result, 'name')
+    fields.affiliate.options = AFFILIATE_OPTIONS.value
   }
   init()
 

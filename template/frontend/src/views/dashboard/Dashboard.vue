@@ -65,6 +65,7 @@
 import { computed, ref, watch } from 'vue'
 
 import Container from '@/components/Container.vue'
+import InputBox from '@/components/InputBox.vue'
 import VisualizerCard from './components/VisualizerCard.vue'
 import DifferentVisualizer from './components/DifferentVisualizer.vue'
 import TreeMapVisualizer from './components/TreeMapVisualizer.vue'
@@ -80,8 +81,8 @@ const router = useRouter()
 
 // Affiliate Dropdown -------------------------------------
 
-import { getAffiliates, setAffiliateOptions, AFFILIATE_OPTIONS } from '@/modules/affiliate'
-import InputBox from '@/components/InputBox.vue'
+import { useAffiliate } from '@/composables/affiliate'
+const { getAffiliates, setAffiliateOptions, AFFILIATE_OPTIONS } = useAffiliate()
 
 const affiliates = ref<IAffiliate[]>([])
 const currentAffiliate = ref(-1)

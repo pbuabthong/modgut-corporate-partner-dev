@@ -124,7 +124,8 @@ const successMessage = ref<string>('')
 
 // Affiliates ----------------------------------------------------
 
-import { getAffiliates, setAffiliateOptions } from '@/modules/affiliate'
+import { useAffiliate } from '@/composables/affiliate'
+const { getAffiliates, setAffiliateOptions } = useAffiliate()
 
 const affiliates = ref<IAffiliate[]>([])
 

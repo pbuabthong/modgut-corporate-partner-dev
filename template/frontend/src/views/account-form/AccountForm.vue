@@ -174,7 +174,8 @@ const isIncompleteForm = computed(() =>
 
 // Affiliate --------------------------------------------------------------
 
-import { getAffiliateInfo, getAffiliates, setAffiliateOptions } from '@/modules/affiliate'
+import { useAffiliate } from '@/composables/affiliate'
+const { getAffiliateInfo, getAffiliates, setAffiliateOptions } = useAffiliate()
 
 const affiliates = ref<IAffiliate[]>([])
 const currentAffiliate = ref<string>()
