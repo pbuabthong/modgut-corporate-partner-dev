@@ -6,14 +6,14 @@
           <div
             :class="{
               'tw-border-emerald-700 tw-animate-pulse': isCurrentEvent(slotProps.index),
-              'tw-bg-emerald-500 tw-border-emerald-500 tw-text-white': isPassedEvent(
-                slotProps.index
-              ),
-              'tw-bg-slate-200': !isPassedEvent(slotProps.index),
+              'tw-bg-emerald-500 tw-border-emerald-500 tw-text-white': isPassed(slotProps.index),
+              'tw-bg-slate-200': !isPassed(slotProps.index),
             }"
             class="sm:tw-w-10 sm:tw-h-10 tw-w-12 tw-h-12 tw-flex tw-items-center tw-justify-center tw-rounded-full tw-border-4"
           >
-            <i v-if="isPassedEvent(slotProps.index)" class="fa-solid fa-check"></i>
+            <span v-show="isPassed(slotProps.index)">
+              <i class="fa-solid fa-check"></i>
+            </span>
           </div>
         </div>
       </template>
@@ -33,15 +33,15 @@ import { ITimelineEvent } from '@/types'
 
 const props = defineProps({
   events: { type: Array as PropType<ITimelineEvent[]>, required: true },
-  passedIndexes: { type: Array as PropType<number[]>, default: [] },
+  passedEvents: { type: Array as PropType<number[]>, default: [] },
   currentIndex: { type: Number, default: -1 },
 })
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
 
-function isPassedEvent(index: number) {
-  return props.passedIndexes.includes(index)
+function isPassed(index: number) {
+  return props.passedEvents.includes(index)
 }
 
 function isCurrentEvent(index: number) {

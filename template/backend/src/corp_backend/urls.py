@@ -27,4 +27,5 @@ urlpatterns = [
     path('api/partner/', include('partner.urls')),
     path('api/kit/', include('mykits.urls')),
     path('api/dashboard/', include('dashboard.urls')),
+    path('api/questionnaire/', include('questionnaire.urls')),
 ]
