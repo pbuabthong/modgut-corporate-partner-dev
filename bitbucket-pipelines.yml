@@ -16,6 +16,7 @@ definitions:
           - yarn build
         artifacts:
           - "frontend/**"
+
     - step: &pushback
         name: Pushback changes to repository
         clone:
@@ -26,6 +27,7 @@ definitions:
           - git push
         artifacts:
           - "frontend/**"
+    
     - step: &clone-vm-and-update-template
         name: Clone VM Image and Update Instance Group
         image: google/cloud-sdk
@@ -78,10 +80,18 @@ definitions:
                 fi'"
           - gcloud compute instance-groups managed set-instance-template "partner-group" --template="$NEW_TEMPLATE_NAME" --project=$GCLOUD_PROJECT --zone=$GCLOUD_SRC_DISK_ZONE
 
+    - step: &rsync-update-and-ssh-run
+        name: Update files and run deploy commands
+        script:
+          - rsync -ru --chmod=ugo=rwX --delete-after --exclude=.env --exclude=**/__pycache__/ $SOURCE_PATHS $REMOTE_USER@$REMOTE_IP:$REMOTE_PATH
+          - ssh -A $REMOTE_USER@$REMOTE_IP "cd $REMOTE_PATH && $DEPLOY_COMMAND"
+
 
 pipelines:
   custom:
     deploy:
       - step:
           <<: *clone-vm-and-update-template
-      
+    test-gg:
+      - step:
+          <<: *rsync-update-and-ssh-run
