@@ -2,13 +2,6 @@
   <div :key="route.fullPath">
     <Container :title="page.title" :icon="page.icon">
       <template #headerRight>
-        <Message
-          v-if="displayMessage.isShown"
-          :severity="displayMessage.severity"
-          :closable="false"
-        >
-          {{ displayMessage.message }}
-        </Message>
         <Button
           v-if="!isEditing"
           @click="handleGoToEdit"
@@ -19,10 +12,28 @@
           class="c-btn-pri"
         />
       </template>
-      <ProfileDetail editable v-model:data="data" :validationError="validationError" />
+      <Message v-if="displayMessage.isShown" :severity="displayMessage.severity" :closable="false">
+        {{ displayMessage.message }}
+      </Message>
+      <div class="tw-grid tw-grid-cols-12 tw-gap-3">
+        <div v-for="(field, key) in fields" :class="field.span">
+          <InputBox
+            :id="(key as string)"
+            :type="field.type"
+            :options="field.options"
+            :showFilter="field.showFilter"
+            :required="field.required"
+            :label="t(field.label)"
+            v-model="data[field.dataKey]"
+            :disabled="!isEditing"
+            v-model:invalid="validationState[field.dataKey].state"
+            v-model:errorMessage="validationState[field.dataKey].message"
+          />
+        </div>
+      </div>
       <div v-if="isEditing" class="tw-flex tw-items-center tw-justify-end tw-gap-3 tw-mt-7">
         <Button
-          @click="handleCancelChange"
+          @click="handleGoingBack"
           :label="t('common.cancel')"
           icon="fa-solid fa-xmark"
           buttonType="rightSlash"
@@ -46,7 +57,7 @@
       <template #action>
         <div class="tw-flex tw-items-center tw-justify-center tw-gap-2 tw-mt-6">
           <Button
-            @click="go2ViewStaffAccount"
+            @click="handleSuccessfulLeave"
             :label="t('common.close')"
             icon="fa-solid fa-xmark"
             rounded
@@ -56,16 +67,15 @@
         </div>
       </template>
     </Dialog>
-    <UnsaveDialog v-model:visible="isShownUnsave" @leave="handleGoingBack" />
   </div>
 </template>
 <script lang="ts" setup>
 import { computed, reactive, ref, watch } from 'vue'
 
-import ProfileDetail from '@/views/profile/components/ProfileDetail.vue'
 import Button from '@/components/Button.vue'
 import Container from '@/components/Container.vue'
 import Message from 'primevue/message'
+import Dialog from '@/components/Dialog.vue'
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
@@ -74,16 +84,44 @@ import { useRoute, useRouter } from 'vue-router'
 const router = useRouter()
 const route = useRoute()
 
-// Data
+// Page ----------------------------------------------------------
+
+const page = computed(() => {
+  switch (route.name) {
+    case 'editProfile':
+      return { title: t('action.editProfile'), icon: 'fa-solid fa-pen-to-square' }
+    case 'account':
+      return { title: t('title.account'), icon: 'fa-solid fa-address-card' }
+    case 'editAccount':
+      return { title: t('action.editAccount'), icon: 'fa-solid fa-pen-to-square' }
+    case 'profile':
+    default:
+      return { title: t('title.myProfile'), icon: 'fa-solid fa-user' }
+  }
+})
+
+// Profile Editing
+const EDITING_ROUTES = ['editProfile', 'editAccount']
+const isEditing = computed(() => EDITING_ROUTES.includes(route.name as string))
+
+// ---------------------------------------------------------------
+
+// Form ----------------------------------------------------------
+
 import { IAccount, IAccountProfile, IAffiliate } from '@/types/data'
 import { ACCOUNT_PROFILE_INITIATE_STATE, INITIAL_DISPLAY_STATE } from '@/assets/default'
-const data = reactive<IAccountProfile>(ACCOUNT_PROFILE_INITIATE_STATE)
-
-// Form config
 import { config } from './configs/formConfig'
+
+const data = reactive<IAccountProfile>(ACCOUNT_PROFILE_INITIATE_STATE)
 const fields = reactive(config)
 
-// Affiliates ---------------------------------------------
+// Successful Modal
+const successful = ref(false)
+const successMessage = ref<string>('')
+
+// ---------------------------------------------------------------
+
+// Affiliates ----------------------------------------------------
 
 import { getAffiliates, setAffiliateOptions } from '@/modules/affiliate'
 
@@ -95,26 +133,19 @@ async function initAffiliateList() {
     setAffiliateOptions(affiliates.value, 'name')
   } catch (error) {
     // TODO: Handle error
-    console.log(`Error getting affiliates.`)
+    console.error(error)
   }
 }
 initAffiliateList()
 
-// --------------------------------------------------------
+// ---------------------------------------------------------------
 
-// Profile Editing
-const EDITING_ROUTES = ['editProfile', 'editAccount']
-const isEditing = computed(() => EDITING_ROUTES.includes(route.name as string))
-
-// Confirmation Modal
-const successful = ref(false)
-const successMessage = ref<string>('')
-const staffId = ref(parseInt(route.params.id as string) || -1)
-
-// Get staff data --------------------------------------------------
+// Staff Data ----------------------------------------------------
 
 import axios, { AxiosError } from 'axios'
 import { accountAuthStore } from '@/stores/auth'
+
+const staffId = ref(parseInt(route.params.id as string) || -1)
 
 async function getSpecificStaff() {
   try {
@@ -137,7 +168,7 @@ async function getSpecificStaff() {
     } as IAccountProfile)
   } catch (error) {
     // TODO: Handle error
-    console.log(`Error getting specific staff.`)
+    console.error(error)
   }
 }
 getSpecificStaff()
@@ -146,8 +177,34 @@ getSpecificStaff()
 
 // Save changes -----------------------------------------------------
 
+import { ValidationError } from 'joi'
+import { validateAccountProfile } from '../accounts/validators/account'
+import { scrollToTop } from '@/utils/screen'
 import { getCSRFConfig } from '@/utils/auth'
 import { getResponseErrorMessage } from '@/utils/error'
+
+const validationError = ref<ValidationError>()
+const displayMessage = reactive({ ...INITIAL_DISPLAY_STATE })
+
+// Submit & Validation
+function submit() {
+  validationError.value = undefined
+  try {
+    const validation = validateAccountProfile(data)
+    if (validation.error) throw validation.error
+    displayMessage.isShown = false
+    saveSpecificStaff(staffId.value)
+  } catch (error) {
+    displayMessage.severity = 'error'
+    if (error instanceof ValidationError) {
+      validationError.value = error
+      scrollToTop()
+      displayMessage.message = t('error.invalidStaffProfile')
+    } else {
+    }
+    displayMessage.isShown = true
+  }
+}
 
 async function saveSpecificStaff(staff_id: number) {
   try {
@@ -178,23 +235,41 @@ async function saveSpecificStaff(staff_id: number) {
 
 // ---------------------------------------------------------------
 
-function go2ViewStaffAccount() {
-  route.meta.isDirty = false
+// Validation ----------------------------------------------------
+
+import { getInvalidKeys, setFormValidationStates } from '@/utils/form'
+import { IFormValidationState } from '@/types/form'
+
+const dataKeys = Object.keys(ACCOUNT_PROFILE_INITIATE_STATE)
+const validationState = reactive<IFormValidationState>(setFormValidationStates(dataKeys))
+
+watch(validationError, (ve: ValidationError | undefined) => {
+  if (!ve) return
+  const invalidKeys = getInvalidKeys(ve)
+  invalidKeys.forEach((k) => {
+    validationState[k as string].state = true
+    const message = ve.details.find((d) => d.context?.label === k)?.message
+    validationState[k as string].message = message as string
+  })
+})
+
+// ---------------------------------------------------------------
+
+// Handle unsave changes -----------------------------------------
+
+import { useDirty } from '@/composables/dirty'
+const { isDirty, setDirty, clearDirty } = useDirty()
+
+watch(fields, () => isEditing.value && !isDirty.value && setDirty())
+
+function handleSuccessfulLeave() {
+  clearDirty()
   router.push({ name: 'account', params: { id: route.params.id } })
 }
 
-// Handle unsave changes
-import UnsaveDialog from '@/components/built-in/UnsaveDialog.vue'
-import Dialog from '@/components/Dialog.vue'
-import { isDirty, setDirty } from '@/utils/form'
-const isShownUnsave = ref(false)
-watch(fields, () => isEditing && !isDirty && setDirty(route))
+// ---------------------------------------------------------------
 
-// Handle cancle change
-function handleCancelChange() {
-  if (route.meta.isDirty) return (isShownUnsave.value = true)
-  handleGoingBack()
-}
+// Router --------------------------------------------------------
 
 function handleGoingBack() {
   switch (route.name) {
@@ -214,43 +289,5 @@ function handleGoToEdit() {
   }
 }
 
-// Page Data
-const page = computed(() => {
-  switch (route.name) {
-    case 'editProfile':
-      return { title: t('action.editProfile'), icon: 'fa-solid fa-pen-to-square' }
-    case 'account':
-      return { title: t('title.account'), icon: 'fa-solid fa-address-card' }
-    case 'editAccount':
-      return { title: t('action.editAccount'), icon: 'fa-solid fa-pen-to-square' }
-    case 'profile':
-    default:
-      return { title: t('title.myProfile'), icon: 'fa-solid fa-user' }
-  }
-})
-
-// Validation + Submit Form
-import { ValidationError } from 'joi'
-import { validateAccountProfile } from '../accounts/validators/account'
-import { scrollToTop } from '@/utils/screen'
-const validationError = ref<ValidationError>()
-const displayMessage = reactive({ ...INITIAL_DISPLAY_STATE })
-function submit() {
-  validationError.value = undefined
-  try {
-    const validation = validateAccountProfile(data)
-    if (validation.error) throw validation.error
-    displayMessage.isShown = false
-    saveSpecificStaff(staffId.value)
-  } catch (error) {
-    displayMessage.severity = 'error'
-    if (error instanceof ValidationError) {
-      validationError.value = error
-      scrollToTop()
-      displayMessage.message = t('error.invalidStaffProfile')
-    } else {
-    }
-    displayMessage.isShown = true
-  }
-}
+// ---------------------------------------------------------------
 </script>
