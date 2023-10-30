@@ -110,10 +110,11 @@ const isEditing = computed(() => EDITING_ROUTES.includes(route.name as string))
 
 import { IAccount, IAccountProfile, IAffiliate } from '@/types/data'
 import { ACCOUNT_PROFILE_INITIATE_STATE, INITIAL_DISPLAY_STATE } from '@/assets/default'
-import { config } from './configs/formConfig'
 
-const data = reactive<IAccountProfile>(ACCOUNT_PROFILE_INITIATE_STATE)
-const fields = reactive(config)
+import { useProfileForm } from './composables/form'
+const { fields } = useProfileForm()
+
+const data = reactive<IAccountProfile>({ ...ACCOUNT_PROFILE_INITIATE_STATE })
 
 // Successful Modal
 const successful = ref(false)
@@ -166,6 +167,7 @@ async function getSpecificStaff() {
       location: resultData.affiliate?.location,
       role: resultData.role,
     } as IAccountProfile)
+    console.log(data)
   } catch (error) {
     // TODO: Handle error
     console.error(error)
@@ -178,7 +180,7 @@ getSpecificStaff()
 // Save changes -----------------------------------------------------
 
 import { ValidationError } from 'joi'
-import { validateAccountProfile } from '../accounts/validators/account'
+import { validateAccountProfile } from '@/views/accounts/validators/account'
 import { scrollToTop } from '@/utils/screen'
 import { getCSRFConfig } from '@/utils/auth'
 import { getResponseErrorMessage } from '@/utils/error'

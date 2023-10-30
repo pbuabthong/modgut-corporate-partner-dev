@@ -50,7 +50,7 @@
         <div class="sm:tw-w-5/6 tw-w-11/12 tw-mx-auto">
           <div class="tw-grid tw-grid-cols-6 tw-gap-3">
             <InputBox
-              v-for="(field, key) in form"
+              v-for="(field, key) in fields"
               v-model="data[field.dataKey]"
               :id="key"
               :label="t(field.label)"
@@ -147,11 +147,10 @@ const successful = ref(false)
 
 // Form config ------------------------------------------------------------
 
-import { IAccountForm } from '@/types/form'
 import { areObjectsEqual } from '@/utils/form'
-import { config } from './configs/formConfig'
 
-const form = reactive<IAccountForm>(config)
+import { useAccountForm } from './composables/form'
+const { fields } = useAccountForm()
 
 // Data of the form
 const data = reactive<IAccount>({ ...ACCOUNT_FORM_INITIATE_STATE })
@@ -201,8 +200,10 @@ async function initAffiliates() {
 
 // Data of the table ------------------------------------------------------
 
-import { getAccountList, insertAccountDT } from '@/modules/account'
 import headers from './configs/headers.json'
+
+import { useAccount } from '@/composables/account'
+const { getAccountList, insertAccountDT } = useAccount()
 
 const accounts = ref<IAccountDT[]>([])
 const newAccounts = ref<IAccount[]>([])

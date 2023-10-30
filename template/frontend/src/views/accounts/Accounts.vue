@@ -60,8 +60,10 @@ const { isLoading, setLoading } = useLoading()
 
 // Accounts -------------------------------
 
-import { getAccountList, insertAccountDT } from '@/modules/account'
 import { accountAuthStore } from '@/stores/auth'
+
+import { useAccount } from '@/composables/account'
+const { getAccountList, insertAccountDT } = useAccount()
 
 import headers from './configs/headers.json'
 
