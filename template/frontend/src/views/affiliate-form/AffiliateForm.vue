@@ -129,7 +129,6 @@
         </div>
       </template>
     </Dialog>
-    <UnsaveDialog v-model:visible="isShownUnsave" @leave="router.push({ name: 'affiliates' })" />
   </div>
 </template>
 <script lang="ts" setup>
@@ -140,7 +139,6 @@ import InlineDisplay from '@/components/InlineDisplay.vue'
 import DataTable from '@/components/DataTable.vue'
 import TitleBox from '@/components/TitleBox.vue'
 import Dialog from '@/components/Dialog.vue'
-import UnsaveDialog from '@/components/built-in/UnsaveDialog.vue'
 import Message from 'primevue/message'
 
 import axios, { AxiosError } from 'axios'
@@ -182,8 +180,10 @@ const form = reactive<IAffiliateForm>(config)
 
 // Data of the table ----------------------------------
 
-import { getAffiliates } from '@/modules/affiliate'
 import headers from './configs/headers.json'
+
+import { useAffiliate } from '@/composables/affiliate'
+const { getAffiliates } = useAffiliate()
 
 const affiliates = ref<IAffiliate[]>([])
 const newAffiliates = ref<IAffiliate[]>([])
@@ -278,20 +278,15 @@ if (route.name === 'editAffiliate') {
 import { getInvalidKeys, setFormValidationStates } from '@/utils/form'
 
 import { useDirty } from '@/composables/dirty'
-const { isDirty, setDirty, clearDirty } = useDirty()
+const { setDirty, clearDirty } = useDirty()
 
-const isShownUnsave = ref(false)
-watch(data, () => isEditing && !isDirty.value && setDirty())
+watch(data, () => isEditing && setDirty())
 
 // Handle successful close
 function handleSuccessfulClose() {
   clearDirty()
   router.push({ name: 'affiliates' })
 }
-
-// Wacthing dirty state
-const fields = reactive(config)
-watch(fields, () => !isDirty.value && setDirty())
 
 // -----------------------------------------------------
 

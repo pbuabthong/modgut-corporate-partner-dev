@@ -293,9 +293,9 @@ function addAccount() {
 // Handle unsave changes --------------------------------------------------
 
 import { useDirty } from '@/composables/dirty'
-const { isDirty, setDirty, clearDirty } = useDirty()
+const { setDirty, clearDirty } = useDirty()
 
-watch(data, () => !isDirty.value && setDirty())
+watch(data, () => setDirty())
 
 // Handle leave on successful
 function handleSuccessfulLeave() {
