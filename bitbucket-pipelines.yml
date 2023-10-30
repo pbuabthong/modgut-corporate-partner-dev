@@ -1,54 +1,54 @@
-image: google/cloud-sdk
-
 pipelines:
-  default:
-    - step:
-        name: Clone VM Image and Update Instance Group
-        script:
-          - echo $GCLOUD_API_KEY > gcp-key.json
-          - gcloud auth activate-service-account --key-file=gcp-key.json
+  custom:
+    deploy:
+      - step:
+          name: Clone VM Image and Update Instance Group
+          image: google/cloud-sdk
+          script:
+            - echo $GCLOUD_API_KEY > gcp-key.json
+            - gcloud auth activate-service-account --key-file=gcp-key.json
 
-          # Get the latest image version
-          - LATEST_IMAGE_VERSION=$(gcloud compute images list --project=$GCLOUD_PROJECT --filter="name~^partner-v[0-9]*$" --format="value(NAME)" | awk -F 'v' '{print $2}' | sort -n | tail -n 1)
-          - |
-            if [ -z "$LATEST_IMAGE_VERSION" ]; then
-              NEW_IMAGE_VERSION=1
-            else
-              NEW_IMAGE_VERSION=$((LATEST_IMAGE_VERSION + 1))
-            fi
-          - NEW_IMAGE_NAME="partner-v$NEW_IMAGE_VERSION"
-          - gcloud compute images create "$NEW_IMAGE_NAME" --source-disk=$GCLOUD_SRC_DISK --source-disk-zone=$GCLOUD_SRC_DISK_ZONE --project=$GCLOUD_PROJECT
+            # Get the latest image version
+            - LATEST_IMAGE_VERSION=$(gcloud compute images list --project=$GCLOUD_PROJECT --filter="name~^partner-v[0-9]*$" --format="value(NAME)" | awk -F 'v' '{print $2}' | sort -n | tail -n 1)
+            - |
+              if [ -z "$LATEST_IMAGE_VERSION" ]; then
+                NEW_IMAGE_VERSION=1
+              else
+                NEW_IMAGE_VERSION=$((LATEST_IMAGE_VERSION + 1))
+              fi
+            - NEW_IMAGE_NAME="partner-v$NEW_IMAGE_VERSION"
+            - gcloud compute images create "$NEW_IMAGE_NAME" --source-disk=$GCLOUD_SRC_DISK --source-disk-zone=$GCLOUD_SRC_DISK_ZONE --project=$GCLOUD_PROJECT
 
-          # Get the latest instance template version
-          - LATEST_TEMPLATE_VERSION=$(gcloud compute instance-templates list --project=$GCLOUD_PROJECT --filter="name~^template-v[0-9]*$" --format="value(NAME)" | awk -F 'v' '{print $2}' | sort -n | tail -n 1)
-          - |
-            if [ -z "$LATEST_TEMPLATE_VERSION" ]; then
-              NEW_TEMPLATE_VERSION=1
-            else
-              NEW_TEMPLATE_VERSION=$((LATEST_TEMPLATE_VERSION + 1))
-            fi
-          - NEW_TEMPLATE_NAME="template-v$NEW_TEMPLATE_VERSION"
-          - |-
-            gcloud compute instance-templates create "$NEW_TEMPLATE_NAME" \
-              --image="$NEW_IMAGE_NAME" \
-              --project=$GCLOUD_PROJECT \
-              --machine-type="e2-medium" \
-              --boot-disk-size="20GB" \
-              --boot-disk-type="pd-balanced" \
-              --network="default" \
-              --network-tier="premium" \
-              --tags="http-server,https-server,test-web,test-8100,web" \
-             --metadata="startup-script='#!/bin/bash
-                sudo apt-get update
-                sudo apt-get install -y jq
-                WEBHOOK_URL=\"http://34.142.241.45:8080/api/webhook/webhook_callback\"
-                VM_NAME=\$(curl -H \"Metadata-Flavor: Google\" http://metadata.google.internal/computeMetadata/v1/instance/name)
-                echo \"\$VM_NAME\"
-                JSON_DATA='{\"vm_name\":\"'\"\$VM_NAME\"'\"}'
-                echo \"\$JSON_DATA\" | jq '.' > /tmp/webhook_data.json
-                if curl -X POST -H \"Content-Type: application/json\" --data @/tmp/webhook_data.json \"\$WEBHOOK_URL\"; then
-                    echo \"Webhook message sent successfully.\"
-                else
-                    echo \"Failed to send webhook message.\"
-                fi'"
-          - gcloud compute instance-groups managed set-instance-template "partner-group" --template="$NEW_TEMPLATE_NAME" --project=$GCLOUD_PROJECT --zone=$GCLOUD_SRC_DISK_ZONE
+            # Get the latest instance template version
+            - LATEST_TEMPLATE_VERSION=$(gcloud compute instance-templates list --project=$GCLOUD_PROJECT --filter="name~^template-v[0-9]*$" --format="value(NAME)" | awk -F 'v' '{print $2}' | sort -n | tail -n 1)
+            - |
+              if [ -z "$LATEST_TEMPLATE_VERSION" ]; then
+                NEW_TEMPLATE_VERSION=1
+              else
+                NEW_TEMPLATE_VERSION=$((LATEST_TEMPLATE_VERSION + 1))
+              fi
+            - NEW_TEMPLATE_NAME="template-v$NEW_TEMPLATE_VERSION"
+            - |-
+              gcloud compute instance-templates create "$NEW_TEMPLATE_NAME" \
+                --image="$NEW_IMAGE_NAME" \
+                --project=$GCLOUD_PROJECT \
+                --machine-type="e2-medium" \
+                --boot-disk-size="20GB" \
+                --boot-disk-type="pd-balanced" \
+                --network="default" \
+                --network-tier="premium" \
+                --tags="http-server,https-server,test-web,test-8100,web" \
+              --metadata="startup-script='#!/bin/bash
+                  sudo apt-get update
+                  sudo apt-get install -y jq
+                  WEBHOOK_URL=\"http://34.142.241.45:8080/api/webhook/webhook_callback\"
+                  VM_NAME=\$(curl -H \"Metadata-Flavor: Google\" http://metadata.google.internal/computeMetadata/v1/instance/name)
+                  echo \"\$VM_NAME\"
+                  JSON_DATA='{\"vm_name\":\"'\"\$VM_NAME\"'\"}'
+                  echo \"\$JSON_DATA\" | jq '.' > /tmp/webhook_data.json
+                  if curl -X POST -H \"Content-Type: application/json\" --data @/tmp/webhook_data.json \"\$WEBHOOK_URL\"; then
+                      echo \"Webhook message sent successfully.\"
+                  else
+                      echo \"Failed to send webhook message.\"
+                  fi'"
+            - gcloud compute instance-groups managed set-instance-template "partner-group" --template="$NEW_TEMPLATE_NAME" --project=$GCLOUD_PROJECT --zone=$GCLOUD_SRC_DISK_ZONE
