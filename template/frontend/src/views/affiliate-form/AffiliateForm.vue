@@ -74,7 +74,7 @@
       <template #bottom>
         <div class="tw-flex tw-items-center tw-justify-end tw-gap-3 tw-mt-12">
           <Button
-            @click="handleCancelChange"
+            @click="router.push({ name: 'affiliates' })"
             :label="t('common.cancel')"
             icon="fa-solid fa-xmark"
             buttonType="rightSlash"
@@ -275,31 +275,23 @@ if (route.name === 'editAffiliate') {
 
 // Handle unsave changes --------------------------------
 
-import {
-  isDirty,
-  setDirty,
-  getInvalidKeys,
-  setFormValidationStates,
-  cleanDirty,
-} from '@/utils/form'
-const isShownUnsave = ref(false)
-watch(data, () => isEditing && !isDirty && setDirty(route))
+import { getInvalidKeys, setFormValidationStates } from '@/utils/form'
 
-// Handle cancle change
-function handleCancelChange() {
-  if (route.meta.isDirty) return (isShownUnsave.value = true)
-  router.push({ name: 'affiliates' })
-}
+import { useDirty } from '@/composables/dirty'
+const { isDirty, setDirty, clearDirty } = useDirty()
+
+const isShownUnsave = ref(false)
+watch(data, () => isEditing && !isDirty.value && setDirty())
 
 // Handle successful close
 function handleSuccessfulClose() {
-  cleanDirty(route)
+  clearDirty()
   router.push({ name: 'affiliates' })
 }
 
 // Wacthing dirty state
 const fields = reactive(config)
-watch(fields, () => !isDirty && setDirty(route))
+watch(fields, () => !isDirty.value && setDirty())
 
 // -----------------------------------------------------
 

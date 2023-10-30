@@ -35,7 +35,7 @@ const router = createRouter({
           path: 'affiliate/edit/:id',
           name: 'editAffiliate',
           component: () => import('./views/affiliate-form/AffiliateForm.vue'),
-          meta: { title: 'Edit Affiliate', isForm: true },
+          meta: { title: 'Edit Affiliate' },
         },
         // Kit Routes
         {
@@ -217,13 +217,7 @@ const router = createRouter({
 })
 
 // Before the route is resolved (Global)
-router.beforeEach(async (to, from, next) => {
-  // Handle unsave changes
-  if (from.meta.isDirty) {
-    next(false)
-    return (location.href = to.fullPath)
-  }
-
+router.beforeEach(async (to, _, next) => {
   // Assign web title
   const TITLE = `Modgut | ${metadata.name}`
   window.document.title = to.meta.title ? `${TITLE} - ${to.meta.title}` : TITLE
