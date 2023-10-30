@@ -84,7 +84,7 @@
         :label="t('common.save')"
         icon="fa-solid fa-caret-right"
         rounded
-        :disabled="receivedNotify"
+        :disabled="!receivedNotify"
         class="c-btn-pri"
       />
     </div>

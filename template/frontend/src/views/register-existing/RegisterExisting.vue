@@ -57,7 +57,7 @@
           {{ t('common.selecting') }} {{ selected?.fullname }} (HN: {{ selected?.id }})
         </div>
         <Button
-          @click="router.push({ name: 'registerKit', query: { cid: selected?.id } })"
+          @click="handleSuccessfulLeave"
           buttonType="rightSlash"
           :label="t('common.next')"
           icon="fa-solid fa-caret-right"
@@ -70,7 +70,7 @@
   </div>
 </template>
 <script lang="ts" setup>
-import { ref } from 'vue'
+import { ref, watch } from 'vue'
 
 import { ICustomerExistingDT } from '@/types/data'
 import { mask } from '@/utils/mask'
@@ -126,12 +126,27 @@ function toggleSelect(id: number) {
 
 // --------------------------------------------------------
 
-// Handle filters
+// Unsaved changes -----------------------------------------
+
+import { useDirty } from '@/composables/dirty'
+const { setDirty, clearDirty } = useDirty()
+
+watch(customers, () => setDirty())
+
+function handleSuccessfulLeave() {
+  clearDirty()
+  router.push({ name: 'registerKit', query: { cid: selected.value?.id } })
+}
+
+// --------------------------------------------------------
+
+// Handle filters -----------------------------------------
 import { IFilters } from '@/types'
 import { MASK_HN } from '@/assets/default'
 const filters = ref({ searches: [], limit: 0 } as IFilters)
 const handleSearch = ({ searches, limit }: IFilters) => {
   filters.value = { searches, limit }
   getExistingCustomers(limit)
+  // --------------------------------------------------------
 }
 </script>
