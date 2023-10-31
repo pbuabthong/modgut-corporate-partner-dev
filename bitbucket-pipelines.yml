@@ -4,17 +4,17 @@ definitions:
     yarn: /usr/local/share/.cache/yarn
   steps:
     - step:
-      name: &check-ts-build
-      image: node:16
-      caches:
-        - node-modules
-        - yarn
-      script:
-        - cd template/frontend
-        - yarn --frozen-lockfile
-        - npx tsc --noEmit
-      artifacts:
-        - "template/frontend/**"
+        name: &check-ts-build
+        image: node:16
+        caches:
+          - node-modules
+          - yarn
+        script:
+          - cd template/frontend
+          - yarn --frozen-lockfile
+          - npx tsc --noEmit
+        artifacts:
+          - "template/frontend/**"
 
     - step: &build-vue-app
         name: Build Vue app
