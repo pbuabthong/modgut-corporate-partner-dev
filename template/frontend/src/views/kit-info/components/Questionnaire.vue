@@ -11,7 +11,16 @@
         <template v-else>
           <Message v-if="loadError" severity="error" :closable="false">{{ loadError }}</Message>
           <ProgressBar :value="completePercentage" />
-          <div class="tw-grid tw-grid-cols-3 tw-gap-6">
+          <div class="tw-grid tw-grid-cols-1 xl:tw-grid-cols-3 tw-gap-6">
+            <div class="xl:tw-order-last">
+              <div class="tw-border tw-rounded-lg tw-py-6">
+                <VerticalTimeline
+                  :events="timeline.processes"
+                  :passedEvents="completedPageState"
+                  :currentIndex="timeline.currentIndex"
+                />
+              </div>
+            </div>
             <div class="tw-col-span-2">
               <div
                 v-for="(question, key) in questionsInPage"
@@ -54,15 +63,6 @@
                     t('template', { th: question.description?.th, en: question.description?.en })
                   }}
                 </div>
-              </div>
-            </div>
-            <div>
-              <div class="tw-border tw-rounded-lg tw-py-6">
-                <VerticalTimeline
-                  :events="timeline.processes"
-                  :passedEvents="completedPageState"
-                  :currentIndex="timeline.currentIndex"
-                />
               </div>
             </div>
           </div>
