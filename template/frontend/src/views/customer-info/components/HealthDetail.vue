@@ -160,7 +160,7 @@ const { t } = useI18n()
 
 const props = defineProps({
   data: { type: Object as PropType<ICustomerProfile>, required: true },
-  validationError: { type: Object as PropType<ValidationError>, default: {} },
+  validationError: { type: Object as PropType<ValidationError> },
   editable: { type: Boolean, default: false },
 })
 const emit = defineEmits(['update:data', 'update:validationError'])
@@ -298,7 +298,7 @@ const dataKeys = Object.keys(CUSTOMER_PROFILE_FORM_INITIATE_STATE)
 const validationState = reactive<IFormValidationState>(setFormValidationStates(dataKeys))
 watch(
   () => props.validationError,
-  (ve: ValidationError) => {
+  (ve: ValidationError | undefined) => {
     if (!ve) return
     const invalidKeys = getInvalidKeys(ve)
     invalidKeys.forEach((k) => {

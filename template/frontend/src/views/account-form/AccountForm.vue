@@ -50,7 +50,7 @@
         <div class="sm:tw-w-5/6 tw-w-11/12 tw-mx-auto">
           <div class="tw-grid tw-grid-cols-6 tw-gap-3">
             <InputBox
-              v-for="(field, key) in form"
+              v-for="(field, key) in fields"
               v-model="data[field.dataKey]"
               :id="key"
               :label="t(field.label)"
@@ -77,7 +77,7 @@
       <template #bottom>
         <div class="tw-flex tw-items-center tw-justify-end tw-gap-3 tw-mt-12">
           <Button
-            @click="handleCancelChange"
+            @click="router.push({ name: 'accounts' })"
             :label="t('common.cancel')"
             icon="fa-solid fa-xmark"
             buttonType="rightSlash"
@@ -113,7 +113,6 @@
         </div>
       </template>
     </Dialog>
-    <UnsaveDialog v-model:visible="isShownUnsave" @leave="router.push({ name: 'accounts' })" />
   </div>
 </template>
 <script lang="ts" setup>
@@ -124,6 +123,7 @@ import Container from '@/components/Container.vue'
 import InlineDisplay from '@/components/InlineDisplay.vue'
 import DataTable from '@/components/DataTable.vue'
 import Dialog from '@/components/Dialog.vue'
+import RichCell from '@/components/RichCell.vue'
 
 import { IAffiliate, IAccount, IAccountDT } from '@/types/data'
 import { ACCOUNT_FORM_INITIATE_STATE } from '@/assets/default'
@@ -147,11 +147,10 @@ const successful = ref(false)
 
 // Form config ------------------------------------------------------------
 
-import { IAccountForm } from '@/types/form'
 import { areObjectsEqual } from '@/utils/form'
-import { config } from './configs/formConfig'
 
-const form = reactive<IAccountForm>(config)
+import { useAccountForm } from './composables/form'
+const { fields } = useAccountForm()
 
 // Data of the form
 const data = reactive<IAccount>({ ...ACCOUNT_FORM_INITIATE_STATE })
@@ -175,7 +174,8 @@ const isIncompleteForm = computed(() =>
 
 // Affiliate --------------------------------------------------------------
 
-import { getAffiliateInfo, getAffiliates, setAffiliateOptions } from '@/modules/affiliate'
+import { useAffiliate } from '@/composables/affiliate'
+const { getAffiliateInfo, getAffiliates, setAffiliateOptions } = useAffiliate()
 
 const affiliates = ref<IAffiliate[]>([])
 const currentAffiliate = ref<string>()
@@ -201,8 +201,10 @@ async function initAffiliates() {
 
 // Data of the table ------------------------------------------------------
 
-import { getAccountList, insertAccountDT } from '@/modules/account'
 import headers from './configs/headers.json'
+
+import { useAccount } from '@/composables/account'
+const { getAccountList, insertAccountDT } = useAccount()
 
 const accounts = ref<IAccountDT[]>([])
 const newAccounts = ref<IAccount[]>([])
@@ -224,6 +226,9 @@ function removeNewAccount(id: number) {
 // ------------------------------------------------------------------------
 
 // New staff --------------------------------------------------------------
+
+import { accountAuthStore } from '@/stores/auth'
+import { getCSRFConfig } from '@/utils/auth'
 
 const newAccountsDT = computed(() => insertAccountDT(newAccounts.value))
 
@@ -285,24 +290,16 @@ function addAccount() {
   resetFormData()
 }
 
-// Handle unsave changes
-import UnsaveDialog from '@/components/built-in/UnsaveDialog.vue'
-import { cleanDirty, isDirty, setDirty } from '@/utils/form'
-import { accountAuthStore } from '@/stores/auth'
-import RichCell from '@/components/RichCell.vue'
-import { getCSRFConfig } from '@/utils/auth'
-const isShownUnsave = ref(false)
-watch(data, () => !isDirty && setDirty(route))
+// Handle unsave changes --------------------------------------------------
 
-// Handle cancle change
-function handleCancelChange() {
-  if (route.meta.isDirty) return (isShownUnsave.value = true)
-  router.push({ name: 'accounts' })
-}
+import { useDirty } from '@/composables/dirty'
+const { setDirty, clearDirty } = useDirty()
+
+watch(data, () => setDirty())
 
 // Handle leave on successful
 function handleSuccessfulLeave() {
-  cleanDirty(route)
+  clearDirty()
   router.push({ name: 'accounts' })
 }
 
