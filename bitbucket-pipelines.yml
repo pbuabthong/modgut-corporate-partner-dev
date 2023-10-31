@@ -3,8 +3,8 @@ definitions:
     node-modules: ./node_modules
     yarn: /usr/local/share/.cache/yarn
   steps:
-    - step:
-        name: &check-ts-build
+    - step: &check-ts-build
+        name: Check TypeScript Build
         image: node:16
         caches:
           - node-modules
