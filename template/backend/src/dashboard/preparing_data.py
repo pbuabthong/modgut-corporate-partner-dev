@@ -2,6 +2,7 @@
 import json, os
 import pandas as pd
 import numpy as np
+from datetime import datetime
 
 # import variables
 from mykits.models import STATUS_CHOICES
@@ -113,15 +114,37 @@ def count_lab_test(current_month, df):
 
     return count_status, successful_close_group, previous_month_lab_test, df.shape[0]
 
-def count_customer(current_month, df):
-    # # query condition
-    # if affiliate_id != "": df = df.query(f"affiliate=={affiliate_id}'")
+def count_customer(current_time, current_month, df):
 
     # count customer
     previous_month_customer = df.query(f"date_joined < '{current_month}'").shape[0]
     all_customer            = df.shape[0]
 
-    return previous_month_customer, all_customer
+    # previous 3 months
+    if (current_time.month - 3) <= 0:
+        start_query_date    = pd.to_datetime(datetime(current_time.year - 1, current_time.month - 3 + 12, 1), utc=True)
+        end_query_date      = pd.to_datetime(datetime(current_time.year, current_time.month, 1), utc=True)
+
+    else:
+        start_query_date    = pd.to_datetime(datetime(current_time.year, current_time.month - 3, 1), utc=True)
+        end_query_date      = pd.to_datetime(datetime(current_time.year, current_time.month, 1), utc=True)
+
+    previous_3_month_customer                   = df.copy().query(f"date_joined >= '{start_query_date}' & date_joined < '{end_query_date}'")
+    previous_3_month_customer['month']          = previous_3_month_customer.date_joined.dt.month
+    previous_3_month_customer['year']           = previous_3_month_customer.date_joined.dt.year
+    previous_3_month_customer['month-year']     = previous_3_month_customer.date_joined.dt.strftime('%b-%Y')
+
+    previous_3_month_customer = (
+        previous_3_month_customer
+        .groupby(by=['month', 'year', 'month-year'])
+        .size()
+        .reset_index(name='count_customer')
+        .sort_values(by=['month', 'year'], ascending=[True, True])
+        .drop(columns=['month', 'year'])
+        .to_dict('list')
+    )
+
+    return previous_3_month_customer, previous_month_customer, all_customer
 
 def count_consent(current_month, df):
     # # query condition

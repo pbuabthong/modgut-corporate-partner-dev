@@ -55,7 +55,7 @@ class Dashboard_data(APIView):
                     .values()
                 )
             )
-            previous_month_customer, all_customer = count_customer(current_month, df_customer)
+            previous_3_month_customer, previous_month_customer, all_customer = count_customer(current_time, current_month, df_customer)
 
             # query lab_test where affiliate_id is not null (lab_test.objects.exclude(affiliate_id__isnull=True))
             df_lab_test = pd.DataFrame(
@@ -96,7 +96,7 @@ class Dashboard_data(APIView):
                 affiliate_id                = user_data['affiliate_id'],
                 affiliate_list              = affiliate_list,
                 current_month               = f"{current_month.month_name()} {current_month.year}",
-                customer                    = dict(previous_month=previous_month_customer, all=all_customer),
+                customer                    = dict(previous_3_months_customer=previous_3_month_customer, previous_month=previous_month_customer, all=all_customer),
                 consent                     = dict(previous_month=previous_month_consent, all=all_consent),
                 lab_test                    = dict(previous_month=previous_month_lab_test, all=all_lab_test),
                 order_status                = count_status,
@@ -105,10 +105,10 @@ class Dashboard_data(APIView):
                 time_series                 = ts_data
             )
 
-            # # # save json file (D:\TBI\working-space\modgut_corporate_partner\template\frontend\src\mocks\dashboard.json)
-            print("save mockup dashboard data")
-            with open("../../frontend/src/mocks/dashboard.json", "w") as outfile: 
-                json.dump(data, outfile, indent=4)
+            # # save json file (D:\TBI\working-space\modgut_corporate_partner\template\frontend\src\mocks\dashboard.json)
+            # print("save mockup dashboard data")
+            # with open("../../frontend/src/mocks/dashboard.json", "w") as outfile: 
+            #     json.dump(data, outfile, indent=4)
 
             # test render
             return JsonResponse(data, safe=False, json_dumps_params={'ensure_ascii': False})
