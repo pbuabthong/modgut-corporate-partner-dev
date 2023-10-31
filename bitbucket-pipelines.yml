@@ -5,8 +5,7 @@ definitions:
   steps:
     - step: &build-vue-app
         name: Build Vue app
-        image: node:14
-        deployment: Build Vue app
+        image: node:16
         caches:
           - node-modules
           - yarn
