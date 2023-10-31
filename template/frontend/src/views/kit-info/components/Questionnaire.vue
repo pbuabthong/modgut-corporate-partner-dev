@@ -18,6 +18,7 @@
                   :events="timeline.processes"
                   :passedEvents="completedPageState"
                   :currentIndex="timeline.currentIndex"
+                  @click="handleJumpToPage"
                 />
               </div>
             </div>
@@ -178,6 +179,24 @@ const completed = computed(() => {
   return Object.values(finishState.value).every((state) => state)
 })
 
+async function handleNextPage() {
+  // If last page, open confirmation modal, otherwise, go to next page
+  if (pageIndex.value === questionnaires.value.length - 1) return (confirming.value = true)
+  await submit()
+  clearDirty()
+  router.push({ query: { ...route.query, page: neighbor.value.next } })
+}
+
+async function handleFinishQuestionnaire() {
+  if (!completed.value) await submit()
+  clearDirty()
+  router.push({ query: { ...route.query, page: 1 } })
+}
+
+function handleJumpToPage(index: number) {
+  router.push({ query: { ...route.query, page: index + 1 } })
+}
+
 async function initAnswers() {
   try {
     await getQuestionnaireAnswers(props.hashCode)
@@ -239,20 +258,6 @@ function checkCompletelyFilled(index: number | undefined = undefined) {
     if (isRequired(question, key) && (!question.answer || !question.answer?.length)) return false
   }
   return true
-}
-
-async function handleNextPage() {
-  // If last page, open confirmation modal, otherwise, go to next page
-  if (pageIndex.value === questionnaires.value.length - 1) return (confirming.value = true)
-  await submit()
-  clearDirty()
-  router.push({ query: { ...route.query, page: neighbor.value.next } })
-}
-
-async function handleFinishQuestionnaire() {
-  if (!completed.value) await submit()
-  clearDirty()
-  router.push({ query: { ...route.query, page: 1 } })
 }
 
 // Submit questionnaire

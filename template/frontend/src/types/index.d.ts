@@ -39,6 +39,7 @@ export interface ITimelineEvent {
   title: string
   subtitle: string
   icon: string
+  isLink?: boolean
 }
 
 export interface ISelectButtonOption {
