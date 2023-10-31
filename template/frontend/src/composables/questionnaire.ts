@@ -17,15 +17,6 @@ export function useQuestionnaire() {
     return object
   })
 
-  const incompletePage = computed(() => {
-    const page = questionnaires.value.findIndex((page) => {
-      return Object.values(page)
-        .filter((q) => q.required)
-        .some((q) => q.answer === null || !q.answer?.length)
-    })
-    return page === -1 ? 1 : page + 1
-  })
-
   function getCurrentAnswersByPageIndex(index: number) {
     const object: { [key: string]: any } = {}
     Object.entries(questionnaires.value[index]).forEach(([key, q]) => (object[key] = q.answer))
@@ -49,7 +40,6 @@ export function useQuestionnaire() {
     id,
     questionnaires,
     listOfQuestions,
-    incompletePage,
     getCurrentAnswersByPageIndex,
     getQuestionnaireAnswers,
   }

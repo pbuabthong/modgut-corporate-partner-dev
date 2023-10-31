@@ -1,9 +1,15 @@
 <template>
   <div>
     <Container :title="t('title.questionnaire')" bordered>
+      <template #headerRight>
+        <InlineMessage v-if="completed" severity="success" class="tw-capitalize">
+          {{ t('success.completedQuestionnaire') }}
+        </InlineMessage>
+      </template>
       <template #default>
         <LoadingScreen v-if="isLoading" />
         <template v-else>
+          <Message v-if="loadError" severity="error" :closable="false">{{ loadError }}</Message>
           <ProgressBar :value="completePercentage" />
           <div class="tw-grid tw-grid-cols-3 tw-gap-6">
             <div class="tw-col-span-2">
@@ -71,6 +77,7 @@
               class="c-btn-slate"
             ></Button>
             <Button
+              v-if="(completed && pageIndex !== questionnaires.length - 1) || !completed"
               id="next-qtn-page"
               :label="
                 pageIndex === questionnaires.length - 1
@@ -111,6 +118,8 @@
 <script lang="ts" setup>
 import { PropType, computed, ref, watch } from 'vue'
 
+import Message from 'primevue/message'
+import InlineMessage from 'primevue/inlinemessage'
 import LoadingScreen from '@/components/built-in/LoadingScreen.vue'
 import VerticalTimeline from '@/components/VerticalTimeline.vue'
 import Container from '@/components/Container.vue'
@@ -123,6 +132,7 @@ import { IQuestion, ICustomerProfile } from '@/types/data'
 
 const props = defineProps({
   customer: { type: Object as PropType<ICustomerProfile>, required: true },
+  hashCode: { type: String, required: true },
 })
 
 import { useI18n } from 'vue-i18n'
@@ -135,26 +145,41 @@ const router = useRouter()
 // Questionnaire Page --------------------------
 
 const confirming = ref<boolean>(false)
+const editable = ref<boolean>(true)
 
 import { useQuestionnaire } from '@/composables/questionnaire'
 const {
   id: questionnaireId,
   listOfQuestions,
   questionnaires,
-  incompletePage,
   getCurrentAnswersByPageIndex,
   getQuestionnaireAnswers,
 } = useQuestionnaire()
 
-const { isLoading, setLoading } = useLoading()
+const { isLoading, loadError, setLoading } = useLoading()
+
+const incompletePage = computed(() => {
+  const page = questionnaires.value.findIndex((page) => {
+    return Object.values(page)
+      .filter((q) => q.required)
+      .some((q) => q.answer === null || !q.answer?.length)
+  })
+  return page === -1 ? 1 : page + 1
+})
 
 async function initAnswers() {
-  await getQuestionnaireAnswers(route.params.code as string)
-  if (!route.query.page) {
-    route.meta.bypass = true
-    router.replace({ query: { ...route.query, page: incompletePage.value } })
+  try {
+    await getQuestionnaireAnswers(props.hashCode)
+    if (!route.query.page) {
+      route.meta.bypass = true
+      router.replace({ query: { ...route.query, page: incompletePage.value } })
+    }
+  } catch (error) {
+    editable.value = false
+    loadError.value = t('error.getQuestionnaire')
+  } finally {
+    setLoading(false)
   }
-  setLoading(false)
 }
 initAnswers()
 
@@ -184,7 +209,7 @@ const questionsInPage = computed(() => {
 import { useDirty } from '@/composables/dirty'
 const { setDirty, clearDirty } = useDirty()
 
-watch(questionnaires.value, () => setDirty())
+watch(questionnaires.value, () => completed.value || setDirty())
 
 function handlePreviousPage() {
   clearDirty()
@@ -234,6 +259,14 @@ function checkCompletelyFilled(index: number | undefined = undefined) {
   return true
 }
 
+const completed = computed(() => {
+  return questionnaires.value.every((page) => {
+    return Object.values(page)
+      .filter((q) => q.required)
+      .every((q) => q.answer !== null && q.answer?.length)
+  })
+})
+
 const completePercentage = computed(() => {
   // Get total number of questions (without disabled questions and not required questions)
   const numberOfQuestions = Object.entries(listOfQuestions.value).filter(
@@ -256,12 +289,12 @@ async function handleNextPage() {
 }
 
 async function handleFinishQuestionnaire() {
-  await submit()
+  if (!completed.value) await submit()
   clearDirty()
   router.push({ query: { ...route.query, page: 1 } })
 }
 
-// TODO: Submit questionnaire
+// Submit questionnaire
 async function submit() {
   try {
     // Submit answers
@@ -330,6 +363,8 @@ function handleTagRemove(_: string, index: number, id: string) {
 // Condition -----------------------------------
 
 function isDisabledQuestion(key: string) {
+  // If completed or not editable, all questions are disabled, otherwise, check each question
+  if (!editable.value || completed.value) return true
   const q1_8 = questionnaires.value[0].q1_8
   switch (key) {
     // Disable `q1_9` if `q1_8` not has `Other` as its answer
