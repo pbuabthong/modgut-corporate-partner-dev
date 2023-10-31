@@ -3,6 +3,19 @@ definitions:
     node-modules: ./node_modules
     yarn: /usr/local/share/.cache/yarn
   steps:
+    - step:
+      name: &check-ts-build
+      image: node:16
+      caches:
+        - node-modules
+        - yarn
+      script:
+        - cd template/frontend
+        - yarn --frozen-lockfile
+        - npx tsc --noEmit
+      artifacts:
+        - "template/frontend/**"
+
     - step: &build-vue-app
         name: Build Vue app
         image: node:16
@@ -11,7 +24,6 @@ definitions:
           - yarn
         script:
           - cd template/frontend
-          - yarn --frozen-lockfile
           - yarn build
         artifacts:
           - "template/frontend/**"
@@ -110,6 +122,12 @@ pipelines:
       - step:
           <<: *clone-vm-and-update-template
     test-gg:
+      - step:
+          <<: *check-ts-build
+          artifacts:
+            - ".git/**"
+            - ".gitignore"
+            - "template/frontend/**"
       - step:
           <<: *build-vue-app
           artifacts:
