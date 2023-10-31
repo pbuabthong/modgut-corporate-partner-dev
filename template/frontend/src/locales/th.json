@@ -225,6 +225,7 @@
     "editAffiliate": "แก้ไขหน่วยงานย่อยสำเร็จ",
     "addAffiliate": "เพิ่มหน่วยงานย่อยใหม่สำเร็จ {amount} หน่วยงาน",
     "kitRegistration": "ลงทะเบียนชุดเก็บตัวอย่างสำเร็จ",
+    "customerAndKitRegistration": "เสร็จสิ้นขั้นตอนการบันทึกข้อมูลลูกค้า และลงทะเบียนชุดตรวจ",
     "completedQuestionnaire": "ตอบแบบสอบถามครบถ้วนแล้ว"
   },
   "action": {
@@ -236,6 +237,7 @@
     "editAffiliate": "แก้ไขหน่วยงาน",
     "viewReport": "ดูรายงานผลตรวจ",
     "viewTestKit": "ดูรายละเอียดชุดเก็บตัวอย่าง",
+    "doQuestionnaire": "ทำแบบสอบถาม",
     "submitQuestionnaire": "ส่งแบบสอบถาม"
   },
   "instruction": {
@@ -287,7 +289,8 @@
     "enterLoginUser": "กรอกชื่อบัญชี / อีเมล / เบอร์โทรศัพท์",
     "enterPassword": "กรอกรหัสผ่าน",
     "dashboard30DaysDiff": "เปรียบเทียบกับข้อมูลเมื่อ 30 วันที่ผ่านมา",
-    "isLoading": "ระบบกำลังนำเข้าข้อมูล กรุณารอสักครู่"
+    "isLoading": "ระบบกำลังนำเข้าข้อมูล กรุณารอสักครู่",
+    "giveKitToCustomer": "สามารถนำชุดตรวจให้ลูกค้าไปเก็บตัวอย่างได้"
   },
   "common": {
     "removeAll": "นำออกทั้งหมด",
@@ -304,6 +307,7 @@
     "have": "มี",
     "notHave": "ไม่มี",
     "leave": "ออก",
+    "leavePage": "ออกจากหน้านี้",
     "continue": "ดำเนินการต่อ",
     "previous": "ย้อนกลับ",
     "select": "เลือก",

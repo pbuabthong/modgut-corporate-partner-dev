@@ -226,6 +226,7 @@
     "editAffiliate": "Edit affiliate success.",
     "addAffiliate": "Add new affiliate success {number} affiliate(s).",
     "kitRegistration": "Successfully registered sample collection kit",
+    "customerAndKitRegistration": "Successfully registered customer and sample collection kit",
     "completedQuestionnaire": "Completed questionnaire"
   },
   "action": {
@@ -237,6 +238,7 @@
     "editAffiliate": "Edit affiliate",
     "viewReport": "View report",
     "viewTestKit": "View test kit detail",
+    "doQuestionnaire": "Do questionnaire",
     "submitQuestionnaire": "Submit questionnaire"
   },
   "instruction": {
@@ -287,7 +289,8 @@
     "enterLoginUser": "Enter Username / Email / Phone Number",
     "enterPassword": "Enter Password",
     "dashboard30DaysDiff": "Compare with the data from 30 days ago.",
-    "isLoading": "The system is loading data. Please wait."
+    "isLoading": "The system is loading data. Please wait.",
+    "giveKitToCustomer": "Able to give sample collection kit to customer"
   },
   "common": {
     "removeAll": "Remove All",
@@ -304,6 +307,7 @@
     "have": "Have",
     "notHave": "Do not have",
     "leave": "Leave",
+    "leavePage": "Leave this page",
     "continue": "Continue",
     "previous": "Previous",
     "select": "Select",
