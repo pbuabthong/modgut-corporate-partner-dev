@@ -67,8 +67,8 @@
         <Tags
           :texts="tags"
           :showEmpty="disabled"
-          interactable
-          @interact="(t, i) => emit('onTagRemove', t, i, id)"
+          :interactable="!disabled"
+          @interact="(t, i) => !disabled && emit('onTagRemove', t, i, id)"
         >
           <template #tail>
             <div class="tw-flex tw-items-center tw-flex-grow">

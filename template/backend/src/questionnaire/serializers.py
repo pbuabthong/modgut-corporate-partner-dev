@@ -8,6 +8,9 @@ class QuestionnaireV2Serailizer(serializers.ModelSerializer):
         model = questionnaire_v2
         fields = [
             'id',
+            'finish_p1',
+            'finish_p2',
+            'finish_p3',
             'q1_1',
             'q1_2',
             'q1_3',

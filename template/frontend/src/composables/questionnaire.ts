@@ -6,6 +6,7 @@ import { IQuestion, IQuestionnaire, IQuestionnaireAnswer } from '@/types/data'
 export function useQuestionnaire() {
   const id = ref<number>()
   const questionnaires = ref<IQuestionnaire[]>(questionnaire as unknown as IQuestionnaire[])
+  const finishState = ref({ finish_p1: false, finish_p2: false, finish_p3: false })
 
   const listOfQuestions = computed<{ [key: string]: IQuestion }>(() => {
     const object: { [key: string]: any } = {}
@@ -33,6 +34,10 @@ export function useQuestionnaire() {
       const isArrayType = ['tags', 'checkbox'].includes(q.type)
       q.answer = isArrayType && answer ? (answer as string).split('|') : answer
     })
+    // Map finish state
+    Object.entries(finishState.value).forEach(([key, _]) => {
+      finishState.value[key as keyof typeof finishState.value] = result.data[key]
+    })
     return result.data as IQuestionnaireAnswer
   }
 
@@ -40,6 +45,7 @@ export function useQuestionnaire() {
     id,
     questionnaires,
     listOfQuestions,
+    finishState,
     getCurrentAnswersByPageIndex,
     getQuestionnaireAnswers,
   }

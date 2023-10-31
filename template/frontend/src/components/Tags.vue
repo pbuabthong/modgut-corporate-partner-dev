@@ -20,7 +20,7 @@
         </span>
       </button>
     </template>
-    <div v-if="showEmpty" class="tw-text-slate-500">{{ t('empty.default') }}</div>
+    <div v-if="showEmpty && !texts.length" class="tw-text-slate-500">{{ t('empty.default') }}</div>
     <slot name="tail"></slot>
   </div>
 </template>

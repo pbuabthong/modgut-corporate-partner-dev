@@ -152,6 +152,7 @@ const {
   id: questionnaireId,
   listOfQuestions,
   questionnaires,
+  finishState,
   getCurrentAnswersByPageIndex,
   getQuestionnaireAnswers,
 } = useQuestionnaire()
@@ -260,11 +261,7 @@ function checkCompletelyFilled(index: number | undefined = undefined) {
 }
 
 const completed = computed(() => {
-  return questionnaires.value.every((page) => {
-    return Object.values(page)
-      .filter((q) => q.required)
-      .every((q) => q.answer !== null && q.answer?.length)
-  })
+  return Object.values(finishState.value).every((state) => state)
 })
 
 const completePercentage = computed(() => {
@@ -305,6 +302,7 @@ async function submit() {
       answers: getCurrentAnswersByPageIndex(pageIndex.value),
     }
     await axios.put('/api/questionnaire/answer', body, getCSRFConfig())
+    finishState.value[`finish_p${pageIndex.value + 1}` as keyof typeof finishState.value] = true
   } catch (error) {
     // TODO: Handle error
     console.log(error)
