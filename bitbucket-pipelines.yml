@@ -11,22 +11,22 @@ definitions:
           - node-modules
           - yarn
         script:
-          - cd frontend
+          - cd template/frontend
           - yarn --frozen-lockfile
           - yarn build
         artifacts:
-          - "frontend/**"
+          - "template/frontend/**"
 
     - step: &pushback
         name: Pushback changes to repository
         clone:
           enabled: false
         script:
-          - git add -fA frontend/dist/**
+          - git add -fA template/frontend/dist/**
           - git commit -m "[skip ci] Build Vue app" || true
           - git push
         artifacts:
-          - "frontend/**"
+          - "template/frontend/**"
     
     - step: &clone-vm-and-update-template
         name: Clone VM Image and Update Instance Group
@@ -95,4 +95,12 @@ pipelines:
           <<: *clone-vm-and-update-template
     test-gg:
       - step:
+          <<: *build-vue-app
+          artifacts:
+            - ".git/**"
+            - ".gitignore"
+            - "template/frontend/**"
+      - step: *pushback
+      - step:
           <<: *rsync-update-and-ssh-run
+          deployment: Test
