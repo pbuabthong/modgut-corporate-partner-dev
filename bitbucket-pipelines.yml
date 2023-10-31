@@ -117,6 +117,9 @@ definitions:
 
 
 pipelines:
+  pull-requests:
+    develop:
+      - step: *check-ts-build
   custom:
     deploy:
       - step:
