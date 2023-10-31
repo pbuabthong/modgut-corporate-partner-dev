@@ -115,6 +115,7 @@ definitions:
           - git commit -m "[skip ci] Bump version" && git push || true
           - git tag $APP_VERSION && git push origin refs/tags/${APP_VERSION} || true
 
+pipelines:
   custom:
     deploy:
       - step:
