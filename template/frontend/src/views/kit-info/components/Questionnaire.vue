@@ -77,18 +77,10 @@
               class="c-btn-slate"
             ></Button>
             <Button
-              v-if="(completed && pageIndex !== questionnaires.length - 1) || !completed"
+              v-if="isShowNextButton"
               id="next-qtn-page"
-              :label="
-                pageIndex === questionnaires.length - 1
-                  ? t('action.submitQuestionnaire')
-                  : t('common.next')
-              "
-              :icon="
-                pageIndex === questionnaires.length - 1
-                  ? 'fa-solid fa-check'
-                  : 'fa-solid fa-chevron-right'
-              "
+              :label="nextButtonState ? t('action.submitQuestionnaire') : t('common.next')"
+              :icon="nextButtonState ? 'fa-solid fa-check' : 'fa-solid fa-chevron-right'"
               @click="handleNextPage"
               :disabled="!isCompletelyFilled || isSubmitLoading"
               :isLoading="isSubmitLoading"
@@ -144,9 +136,6 @@ const router = useRouter()
 
 // Questionnaire Page --------------------------
 
-const confirming = ref<boolean>(false)
-const editable = ref<boolean>(true)
-
 import { useQuestionnaire } from '@/composables/questionnaire'
 const {
   id: questionnaireId,
@@ -159,13 +148,34 @@ const {
 
 const { isLoading, loadError, setLoading } = useLoading()
 
+const confirming = ref<boolean>(false)
+const editable = ref<boolean>(true)
+
 const incompletePage = computed(() => {
   const page = questionnaires.value.findIndex((page) => {
-    return Object.values(page)
-      .filter((q) => q.required)
-      .some((q) => q.answer === null || !q.answer?.length)
+    return Object.entries(page)
+      .filter(([key, q]) => isRequired(q, key))
+      .some(([_, q]) => q.answer === null || !q.answer?.length)
   })
   return page === -1 ? 1 : page + 1
+})
+
+const pageIndex = computed(() => parseInt(route.query.page as string) - 1)
+
+const neighbor = computed(() => {
+  let prev: number | null = pageIndex.value
+  let next: number | null = pageIndex.value + 2
+  if (prev < 1) prev = null
+  if (next > questionnaires.value.length) next = null
+  return { prev, next }
+})
+
+const questionsInPage = computed(() => {
+  return questionnaires.value[pageIndex.value]
+})
+
+const completed = computed(() => {
+  return Object.values(finishState.value).every((state) => state)
 })
 
 async function initAnswers() {
@@ -189,19 +199,81 @@ if (!route.query.page) {
   router.replace({ query: { ...route.query, page: incompletePage.value } })
 }
 
-const pageIndex = computed(() => parseInt(route.query.page as string) - 1)
+// ---------------------------------------------
 
-const neighbor = computed(() => {
-  let prev: number | null = pageIndex.value
-  let next: number | null = pageIndex.value + 2
-  if (prev < 1) prev = null
-  if (next > questionnaires.value.length) next = null
-  return { prev, next }
+// Form ----------------------------------------
+
+import axios from 'axios'
+import { getCSRFConfig } from '@/utils/auth'
+
+import { useLoading } from '@/composables/loading'
+const { isLoading: isSubmitLoading, setLoading: setSubmitLoading } = useLoading(false)
+
+const isCompletelyFilled = computed(() => checkCompletelyFilled())
+
+const isShowNextButton = computed(
+  () => (completed.value && pageIndex.value !== questionnaires.value.length - 1) || !completed.value
+)
+
+const nextButtonState = computed(() => pageIndex.value === questionnaires.value.length - 1)
+
+const completePercentage = computed(() => {
+  // Get total number of questions (without disabled questions and not required questions)
+  const numberOfQuestions = Object.entries(listOfQuestions.value).filter(
+    ([key, q]) => !isDisabledQuestion(key) && isRequired(q, key)
+  ).length
+  // Get number of filled questions
+  const numberOfFilledQuestions = Object.entries(listOfQuestions.value).filter(
+    ([key, q]) => !isDisabledQuestion(key) && isRequired(q, key) && (q.answer || q.answer?.length)
+  ).length
+  // Calculate percentage
+  if (completed.value) return 100
+  return Math.round((numberOfFilledQuestions / numberOfQuestions) * 100)
 })
 
-const questionsInPage = computed(() => {
-  return questionnaires.value[pageIndex.value]
-})
+function checkCompletelyFilled(index: number | undefined = undefined) {
+  const questions = questionnaires.value[index || index === 0 ? index : pageIndex.value]
+  for (const key in questions) {
+    const question = questions[key]
+    // If question is required and not filled (text: using `answer` property, choice: using `length` property)
+    if (isRequired(question, key) && (!question.answer || !question.answer?.length)) return false
+  }
+  return true
+}
+
+async function handleNextPage() {
+  // If last page, open confirmation modal, otherwise, go to next page
+  if (pageIndex.value === questionnaires.value.length - 1) return (confirming.value = true)
+  await submit()
+  clearDirty()
+  router.push({ query: { ...route.query, page: neighbor.value.next } })
+}
+
+async function handleFinishQuestionnaire() {
+  if (!completed.value) await submit()
+  clearDirty()
+  router.push({ query: { ...route.query, page: 1 } })
+}
+
+// Submit questionnaire
+async function submit() {
+  try {
+    // Submit answers
+    setSubmitLoading(true)
+    const body = {
+      questionnaire_id: questionnaireId.value,
+      page: pageIndex.value + 1,
+      answers: getCurrentAnswersByPageIndex(pageIndex.value),
+    }
+    await axios.put('/api/questionnaire/answer', body, getCSRFConfig())
+    finishState.value[`finish_p${pageIndex.value + 1}` as keyof typeof finishState.value] = true
+  } catch (error) {
+    // TODO: Handle error
+    console.log(error)
+  } finally {
+    setSubmitLoading(false)
+  }
+}
 
 // ---------------------------------------------
 
@@ -237,79 +309,6 @@ const completedPageState = computed(() => {
   })
   return completes.filter((c) => c !== null) as number[]
 })
-
-// ---------------------------------------------
-
-// Form ----------------------------------------
-
-import axios from 'axios'
-import { getCSRFConfig } from '@/utils/auth'
-
-import { useLoading } from '@/composables/loading'
-const { isLoading: isSubmitLoading, setLoading: setSubmitLoading } = useLoading(false)
-
-const isCompletelyFilled = computed(() => checkCompletelyFilled())
-
-function checkCompletelyFilled(index: number | undefined = undefined) {
-  const questions = questionnaires.value[index || index === 0 ? index : pageIndex.value]
-  for (const key in questions) {
-    const question = questions[key]
-    // If question is required and not filled (text: using `answer` property, choice: using `length` property)
-    if (isRequired(question, key) && (!question.answer || !question.answer?.length)) return false
-  }
-  return true
-}
-
-const completed = computed(() => {
-  return Object.values(finishState.value).every((state) => state)
-})
-
-const completePercentage = computed(() => {
-  // Get total number of questions (without disabled questions and not required questions)
-  const numberOfQuestions = Object.entries(listOfQuestions.value).filter(
-    ([key, q]) => !isDisabledQuestion(key) && isRequired(q, key)
-  ).length
-  // Get number of filled questions
-  const numberOfFilledQuestions = Object.entries(listOfQuestions.value).filter(
-    ([key, q]) => !isDisabledQuestion(key) && isRequired(q, key) && (q.answer || q.answer?.length)
-  ).length
-  // Calculate percentage
-  return Math.round((numberOfFilledQuestions / numberOfQuestions) * 100)
-})
-
-async function handleNextPage() {
-  // If last page, open confirmation modal, otherwise, go to next page
-  if (pageIndex.value === questionnaires.value.length - 1) return (confirming.value = true)
-  await submit()
-  clearDirty()
-  router.push({ query: { ...route.query, page: neighbor.value.next } })
-}
-
-async function handleFinishQuestionnaire() {
-  if (!completed.value) await submit()
-  clearDirty()
-  router.push({ query: { ...route.query, page: 1 } })
-}
-
-// Submit questionnaire
-async function submit() {
-  try {
-    // Submit answers
-    setSubmitLoading(true)
-    const body = {
-      questionnaire_id: questionnaireId.value,
-      page: pageIndex.value + 1,
-      answers: getCurrentAnswersByPageIndex(pageIndex.value),
-    }
-    await axios.put('/api/questionnaire/answer', body, getCSRFConfig())
-    finishState.value[`finish_p${pageIndex.value + 1}` as keyof typeof finishState.value] = true
-  } catch (error) {
-    // TODO: Handle error
-    console.log(error)
-  } finally {
-    setSubmitLoading(false)
-  }
-}
 
 // ---------------------------------------------
 
