@@ -28,7 +28,8 @@ export const config = {
   },
   register_date: {
     dataKey: 'register_date',
-    label: 'date.received',
+    type: 'date',
+    label: 'date.kitRegister',
     span: 'tw-col-span-3',
   },
   consent_requester: {
@@ -48,6 +49,7 @@ export const config = {
   },
   consent_date: {
     dataKey: 'consent_date',
+    type: 'date',
     label: 'date.consent',
     span: 'tw-col-span-3',
   },
