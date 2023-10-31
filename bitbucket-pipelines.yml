@@ -115,11 +115,6 @@ definitions:
           - git commit -m "[skip ci] Bump version" && git push || true
           - git tag $APP_VERSION && git push origin refs/tags/${APP_VERSION} || true
 
-
-pipelines:
-  pull-requests:
-    'feature/MCP-18-page-to-setting':
-      - step: *check-ts-build
   custom:
     deploy:
       - step:
