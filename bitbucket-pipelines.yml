@@ -118,7 +118,7 @@ definitions:
 
 pipelines:
   pull-requests:
-    develop:
+    'feature/MCP-18-page-to-setting':
       - step: *check-ts-build
   custom:
     deploy:
