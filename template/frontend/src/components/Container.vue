@@ -58,6 +58,7 @@ import Header from './Header.vue'
 defineProps({
   icon: { type: String },
   title: { type: String, default: 'Title' },
+  subTitle: { type: String, default: 'subTitle' },
   type: { type: String as PropType<'2Columns'>, default: '' },
   bordered: { type: Boolean, default: false },
   notitle: { type: Boolean, default: false },

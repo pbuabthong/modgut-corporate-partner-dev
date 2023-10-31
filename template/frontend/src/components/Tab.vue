@@ -1,6 +1,6 @@
 <template>
     <TabView>
-      <TabPanel v-for="i in data">
+      <TabPanel v-for="(i, key) in data">
         <template #header>
           <div class="tw-flex tw-flex-col sm:tw-w-auto tw-w-[7rem]">
             <i :class="i.icon" class="tw-text-3xl tw-mb-3 tw-text-center"></i>
@@ -8,7 +8,8 @@
           </div>
         </template>
         <p>
-          <slot></slot>
+          <slot name="role" v-if="key=='role'"></slot>
+          <slot name="website" v-else-if="key=='website'"></slot>
         </p>
       </TabPanel>
     </TabView>

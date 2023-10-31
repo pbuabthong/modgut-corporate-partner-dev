@@ -18,6 +18,9 @@
         <span v-if="interactable" class="tw-ml-2">
           <i class="fa-solid fa-xmark fa-xs tw-text-slate-500"></i>
         </span>
+        <span class="tw-ml-2" @click="alertFunc()">
+          <i class="fa-solid fa-circle-chevron-down tw-text-slate-500"></i>
+        </span>
       </button>
     </template>
     <div v-if="showEmpty" class="tw-text-slate-500">{{ t('empty.default') }}</div>
@@ -36,4 +39,8 @@ defineProps({
   showEmpty: { type: Boolean, default: false },
 })
 defineEmits(['interact'])
+
+function alertFunc(){
+  alert("test index")
+}
 </script>

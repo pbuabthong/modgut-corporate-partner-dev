@@ -1,7 +1,10 @@
 <template>
   <div>
     <Dialog v-model:visible="visible" modal :draggable="false" :closable="false" class="lg:tw-w-1/4 sm:tw-w-3/5 tw-w-4/5">
-      <div
+      <div v-if="haveInputBox" class="tw-border-b">
+        <Header :icon="icon" :title="header"></Header>
+      </div>
+      <div v-else
         :class="{
           'tw-bg-emerald-500': type === 'success',
           'tw-bg-rose-500': type === 'error',
@@ -10,7 +13,7 @@
         }"
         class="tw-w-24 tw-h-24 tw-rounded-full tw-text-white tw-flex tw-items-center tw-justify-center tw-mx-auto"
       >
-        <i
+        <i 
           :class="{
             'fa-check': type === 'success',
             'fa-times': type === 'error',
@@ -24,6 +27,13 @@
         <slot></slot>
       </div>
       <slot name="action">
+        <InputBox
+        v-if="haveInputBox"
+        :id="displayRole"
+        label="ชื่อบทบาท"
+        v-model="displayRole"
+        class="tw-pb-5"
+      ></InputBox>
         <div class="tw-flex tw-items-center tw-justify-center tw-gap-2 tw-mt-6">
           <Button
             @click="visible = false"
@@ -34,7 +44,7 @@
             class="c-btn-slate"
           />
           <Button
-            @click=";(visible = false), $emit('confirm')"
+            @click=";(visible = false), $emit('confirm'), addNewRole()"
             :label="t(yesLabel)"
             icon="fa-solid fa-caret-right"
             rounded
@@ -50,6 +60,8 @@
 <script lang="ts" setup>
 import { PropType, ref, watch } from 'vue'
 import Dialog from 'primevue/dialog'
+import InputBox from '@/components/InputBox.vue'
+import Header from '@/components/Header.vue'
 
 import { Severity } from '@/types'
 
@@ -62,8 +74,12 @@ const props = defineProps({
   noLabel: { type: String, default: 'common.no' },
   yesLabel: { type: String, default: 'common.yes' },
   disabled: { type: Boolean, default: false },
+  haveInputBox : {type: Boolean, default:false},
+  header : {type: String, default: 'title'},
+  icon: { type: String },
 })
 
+const displayRole = ref('')
 const emit = defineEmits(['update:visible', 'confirm'])
 
 const visible = ref(false)
@@ -72,4 +88,10 @@ watch(
   (val) => (visible.value = val)
 )
 watch(visible, (val) => emit('update:visible', val))
+
+function addNewRole(){
+  emit('newRole' as any, displayRole.value)
+  displayRole.value = ""
+}
+
 </script>

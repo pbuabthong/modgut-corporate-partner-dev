@@ -27,7 +27,12 @@
         :style="{ minWidth: `${96 * header.scale}px` }"
       >
         <template #body="slotProps">
-          <slot :name="`col(${key})`" :datatable="slotProps">{{ slotProps.data[key] }}</slot>
+          <slot v-if="slotProps.data[key]===true" :name="`col(${key})`" :datatable="slotProps"><i class="fa-solid fa-circle-check tw-text-xl" style="color: #33b457"></i></slot>
+          <slot v-else-if="slotProps.data[key]===false" :name="`col(${key})`" :datatable="slotProps"><i class="fa-solid fa-circle-xmark tw-text-xl" style="color: #a7abb7;"></i></slot>
+          <slot v-else-if="typeof slotProps.data[key] === 'object'">
+            <DisplayRoleTag :displayRoleList="slotProps.data[key]"></DisplayRoleTag>
+          </slot>
+          <slot v-else :name="`col(${key})`" :datatable="slotProps">{{ slotProps.data[key] }}</slot>
         </template>
       </Column>
       <Column field="id" alignFrozen="right" frozen>
@@ -42,7 +47,7 @@
 import { PropType, computed } from 'vue'
 import DataTable from 'primevue/datatable'
 import Column from 'primevue/column'
-
+import DisplayRoleTag from '@/components/DisplayRoleTag.vue'
 import { IFilters } from '@/types'
 
 interface IHeaders {
