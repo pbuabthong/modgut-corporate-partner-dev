@@ -17,10 +17,14 @@ definitions:
                 echo "TypeScript build check succeeded."
               else
                 echo "TypeScript build check failed. Requesting changes..."
-                # Use Bitbucket's REST API to add a comment to the pull request
-                curl -X POST -H "Content-Type: application/json" -H "Authorization: Bearer ${REPO_ACCESS_TOKEN}" -d '{
+                curl --request POST \
+                --url "https://api.bitbucket.org/2.0/repositories/${BITBUCKET_REPO_FULL_NAME}/pullrequests/${BITBUCKET_PR_ID}/comments"
+                --header "Authorization: Bearer ${REPO_ACCESS_TOKEN}" \
+                --header "Content-Type: application/json" \
+                --header "Accept: application/json" \
+                --data '{
                   "text": "Please make the necessary changes to fix the TypeScript build issues."
-                }' "https://api.bitbucket.org/2.0/repositories/${BITBUCKET_REPO_FULL_NAME}/pullrequests/${BITBUCKET_PR_ID}/comments"
+                }'
                 # You'll need to replace {workspace}, {repository}, and {pull_request_id} with the appropriate values.
               fi
         artifacts:
