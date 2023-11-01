@@ -18,20 +18,19 @@ definitions:
               else
                 echo "TypeScript build check failed. Requesting changes..."
                 # Request changes
-                curl -X POST 'https://api.bitbucket.org/2.0/repositories/${BITBUCKET_REPO_FULL_NAME}/pullrequests/${BITBUCKET_PR_ID}/request-changes' \
-                -H "Authorization: Bearer ${PR_ACCESS_TOKEN}" \
-                -H "Accept: application/json"
-                # Comment
-                # curl -X POST "https://api.bitbucket.org/2.0/repositories/${BITBUCKET_REPO_FULL_NAME}/pullrequests/${BITBUCKET_PR_ID}/comments" \
+                # curl -X POST 'https://api.bitbucket.org/2.0/repositories/${BITBUCKET_REPO_FULL_NAME}/pullrequests/${BITBUCKET_PR_ID}/request-changes' \
                 # -H "Authorization: Bearer ${PR_ACCESS_TOKEN}" \
-                # -H "Content-Type: application/json" \
-                # -H "Accept: application/json" \
-                # -d '{
-                #   "content": {
-                #   "raw":"Please make the necessary changes to fix the TypeScript build issues."
-                #   }
-                # }'
-                # You'll need to replace {workspace}, {repository}, and {pull_request_id} with the appropriate values.
+                # -H "Accept: application/json"
+                # Comment
+                curl -X POST "https://api.bitbucket.org/2.0/repositories/${BITBUCKET_REPO_FULL_NAME}/pullrequests/${BITBUCKET_PR_ID}/comments" \
+                -H "Authorization: Bearer ${PR_ACCESS_TOKEN}" \
+                -H "Content-Type: application/json" \
+                -H "Accept: application/json" \
+                -d '{
+                  "content": {
+                  "raw":"Please make the necessary changes to fix the TypeScript build issues."
+                  }
+                }'
               fi
         artifacts:
           - "template/frontend/**"
