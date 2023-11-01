@@ -138,8 +138,21 @@ definitions:
 
 pipelines:
   pull-requests:
+    # '**':
     'feature/test_pipe/*':
       - step: *check-ts-build
+  # branches:
+  #   develop:
+  #     - step:
+  #         <<: *build-vue-app
+  #         artifacts:
+  #           - ".git/**"
+  #           - ".gitignore"
+  #           - "template/frontend/**"
+  #     - step: *pushback
+  #     - step:
+  #         <<: *rsync-update-and-ssh-run
+  #         deployment: Test
   custom:
     deploy:
       - step:
