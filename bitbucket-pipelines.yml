@@ -119,7 +119,7 @@ definitions:
 pipelines:
   pull-requests:
     'feature/test_pipe/*':
-      - step: *bump-and-tag-app-ver
+      - step: *check-ts-build
   custom:
     deploy:
       - step:
