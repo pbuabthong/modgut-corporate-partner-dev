@@ -118,7 +118,7 @@ import SunBurstVisualizer from './components/SunBurstVisualizer.vue'
 const data = ref<IDashboard>(dashboardMock)
 
 const packageData = computed<ITreeMapVisualizer>(() => {
-  const raw = data.value.test_package
+  const raw = data.value.test_packages
   return {
     labels: raw.affiliate,
     parents: raw.test_package,

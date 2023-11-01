@@ -62,7 +62,10 @@ async function getActiveConsent() {
       amount: result.data.amount,
       method: result.data.destination,
       consent_date: dayjs(result.data.consent_date).format('DD/MM/YYYY'),
+      consent_destination: result.data.destination,
       advisor: result.data.requester,
+      type: result.data.type,
+      requester: result.data.requester,
     }
     // TODO: use env variable replace host:port
     consentFile.value = `http://127.0.0.1:8080/api/consent/files/${result.data.file_path}`

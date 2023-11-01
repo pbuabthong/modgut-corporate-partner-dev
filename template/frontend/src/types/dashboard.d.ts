@@ -1,7 +1,7 @@
 import type { Data } from 'plotly.js-dist-min'
 
 export interface IDifferentVisualizer {
-  previous: number
+  previous_month: number
   all: number
 }
 
@@ -51,12 +51,22 @@ export interface ITestPackageVisualizer {
   count_tube: number[]
 }
 
+export interface ITimeSeriesVisualizer {
+  date: string[]
+  partner: string[]
+  affiliate: string[]
+  count_tube: number[]
+}
+
 export interface IDashboard {
   affiliate_id: number | null | undefined
+  affiliate_list: string[]
+  current_month: string
   customer: IDifferentVisualizer
   consent: IDifferentVisualizer
   lab_test: IDifferentVisualizer
   order_status: ILabTestVisualizer
   success_status: ISuccessStatusVisualizer
-  test_package: ITestPackageVisualizer
+  test_packages: ITestPackageVisualizer
+  time_series: ITimeSeriesVisualizer
 }

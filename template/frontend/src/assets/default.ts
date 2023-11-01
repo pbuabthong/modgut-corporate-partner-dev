@@ -136,7 +136,6 @@ export const TITLE_GENDER_MAP: ITitleGenderMap = {
 }
 
 import INTER_CALL_CODE_LIST from '@/assets/json/callcode.json'
-import axios from 'axios'
 export const INTER_CALL_CODE_OPTIONS: IChoice[] = INTER_CALL_CODE_LIST.map((code) => ({
   label: code,
   value: code,
@@ -194,6 +193,8 @@ export const CONSENT_INFO_INITIATE_STATE: IConsentInfo = {
   consent_date: '',
   consent_destination: '',
   requester: ACCOUNT_PROFILE_INITIATE_STATE,
+  method: '',
+  advisor: ACCOUNT_PROFILE_INITIATE_STATE,
 }
 
 // KITS --------------------------------------------------------------------

@@ -186,11 +186,7 @@ class ConsentInfo(APIView):
                     os.rename(consent_file, renamed_consent_file)
                     encrypt_pdf(renamed_consent_file, owner_pwd, protected_file)
                     os.remove(renamed_consent_file)
-                return JsonResponse({
-                    'amount': len(consent_obj),
-                    'file_path': os.path.join(filter_consent_obj[0].hash_path, filter_consent_obj[0].real_path),
-                    'destination': filter_consent_obj[0].consent_destination if not filter_consent_obj[0].type == 'client_app' else 'client.modgut.com',
-                    'requester': {
+                    requestor =  {
                         'id':staff_obj[0].id, 
                         'first_name':staff_obj[0].first_name, 
                     'middle_name':staff_obj[0].middle_name,
@@ -210,7 +206,13 @@ class ConsentInfo(APIView):
                     'location':None,
                     'email':None,
                     'mobile':None,
-                    },
+                    }
+                return JsonResponse({
+                    'amount': len(consent_obj),
+                    'file_path': os.path.join(filter_consent_obj[0].hash_path, filter_consent_obj[0].real_path),
+                    'destination': filter_consent_obj[0].consent_destination if not filter_consent_obj[0].type == 'client_app' else 'client.modgut.com',
+                    'type': filter_consent_obj[0].type,
+                    'requester': requestor,
                     'consent_date': filter_consent_obj[0].consent_date
                     })
         except Exception as error:
