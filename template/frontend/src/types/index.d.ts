@@ -29,6 +29,7 @@ export interface IChoice {
   label: string
   value: any
   superscript?: boolean
+  image?: string
 }
 
 export interface ILocaleChoice extends IChoice {

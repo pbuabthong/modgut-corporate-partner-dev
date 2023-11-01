@@ -25,7 +25,7 @@
             <div class="tw-col-span-2">
               <div
                 v-for="(question, key) in questionsInPage"
-                :class="{'tw-bg-slate-100 tw-opacity-30 tw-rounded-lg tw-py-3 tw-cursor-not-allowed': isDisabledQuestion(key as string)}"
+                :class="{'tw-rounded-lg tw-py-3 tw-cursor-not-allowed': isDisabledQuestion(key as string), 'tw-bg-slate-100 tw-opacity-30': isDisabledQuestion(key as string) && !completed}"
                 class="tw-px-3 tw-my-3"
               >
                 <InputBox
@@ -337,6 +337,7 @@ function localizeChoices(choices: ILocaleChoice[]) {
     label: t('template', { th: choice.label.th, en: choice.label.en }),
     value: choice.value,
     superscript: locale.value === 'en' ? choice.superscript : undefined,
+    image: choice.image,
   })) as IChoice[]
 }
 

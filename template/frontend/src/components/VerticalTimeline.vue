@@ -23,8 +23,9 @@
         <span
           @click="handleLink(slotProps.index)"
           :class="{ 'tw-cursor-pointer tw-underline': slotProps.item.isLink }"
-          >{{ t(slotProps.item.title) || '&nbsp;' }}</span
         >
+          {{ t(slotProps.item.title) || '&nbsp;' }}
+        </span>
         <div class="tw-text-slate-500 tw-text-xs">
           {{ t(slotProps.item.subtitle) || '&nbsp;' }}
         </div>

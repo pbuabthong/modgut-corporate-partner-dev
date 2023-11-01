@@ -94,7 +94,7 @@
         {{ label }}
         <span v-if="required" class="tw-text-rose-500">*</span>
       </label>
-      <div v-for="(option, index) in options" :class="{ 'tw-mt-2': index }">
+      <div v-for="(option, index) in options" :class="{ 'tw-mt-2': index }" class="tw-flex tw-itesm-center">
         <RadioButton
           v-model="data"
           :inputId="`${id}-${index}`"
@@ -102,10 +102,13 @@
           :value="option.value"
           :disabled="disabled"
         />
-        <label :for="`${id}-${index}`" class="tw-mb-0 tw-ml-2">
-          {{ option.label }}
-          <sup v-show="option.superscript">{{ getSuperscriptNumber(option) }}</sup>
-        </label>
+        <div class="tw-mb-0 tw-ml-2">
+          <label :for="`${id}-${index}`">
+            {{ option.label }}
+            <sup v-show="option.superscript">{{ getSuperscriptNumber(option) }}</sup>
+          </label>
+          <img v-if="option.image" :src="option.image" :alt="option.label" class="tw-rounded" />
+        </div>
       </div>
     </template>
     <template v-else-if="type === 'checkbox'">
