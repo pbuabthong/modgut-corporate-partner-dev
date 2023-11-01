@@ -73,7 +73,7 @@ async def process_consent_responsed():
 
 async def main():
     print(f'Starting Websocket Server at port {WS_PORT}')
-    async with websockets.serve(handler, 'localhost', WS_PORT):
+    async with websockets.serve(handler, '0.0.0.0', WS_PORT):
         await process_consent_responsed()  # run forever
 
 if __name__ == "__main__":
