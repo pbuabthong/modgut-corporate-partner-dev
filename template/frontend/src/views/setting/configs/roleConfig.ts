@@ -1,3 +1,14 @@
+export const tableTitles = {
+  mainPartner:{
+    title: "พาร์ทเนอร์หลัก",
+    icon: "fa-solid fa-users"
+  }, 
+  affiliate:{        
+    title: "หน่วยงานย่อย",
+    icon: "fa-solid fa-users"
+  }
+}
+
 export const tableHeaders = {
   mainPartner:{
     label: {

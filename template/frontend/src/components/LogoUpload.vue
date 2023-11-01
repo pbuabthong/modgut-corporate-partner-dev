@@ -1,6 +1,6 @@
 <template>
   <div
-    class="tw-relative tw-flex tw-h-2/3 tw-items-center tw-justify-center tw-flex-col sm:tw-w-auto tw-w-full"
+    class="tw-relative tw-h-2/3 tw-flex tw-items-center tw-justify-center tw-flex-col sm:tw-w-auto tw-w-full"
     :class="{ 'sm:tw-h-1/4 tw-h-4/4 sm:tw-mt-20': !logoStatus }"
   >
     <div
@@ -69,7 +69,6 @@ async function onFileChanged(_: Event) {
   if (!files) return
   file.value = files[0]
   if (file.value) {
-    // await setTimeout(() => 0);
     await nextTick()
     const element = document.getElementById('image') as HTMLImageElement
     element.setAttribute('src', URL.createObjectURL(file.value))

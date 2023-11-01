@@ -1,28 +1,4 @@
-export const tabConfig = {
-  role: {
-    dataKey: '',
-    label: 'การตั้งค่าบทบาท',
-    icon: 'fa-solid fa-users',
-    isTable: true,
-    titles: {
-      mainPartner:{
-        title: "พาร์ทเนอร์หลัก",
-        icon: "fa-solid fa-users"
-      }, 
-      affiliate:{        
-        title: "หน่วยงานย่อย",
-        icon: "fa-solid fa-users"
-      }
-    }
-  },
-  website: {
-    dataKey: '',
-    label: 'การตั้งค่าเว็บไซต์',
-    icon: 'fa-solid fa-globe',
-    title:[
-      "โลโก้ และข้อมูลเบื้องต้น", "A. การตั้งค่าเกี่ยวกับลูกค้าของพาร์ทเนอร์หลัก", "B. การแจ้งเตือน", "C. แบบสอบถาม Lifestyle"
-    ],
-    part: {
+export const webConfig = {
       logoAndInfo:{
         title: "โลโก้ และข้อมูลเบื้องต้น",
         logoUpload: true,
@@ -152,6 +128,6 @@ export const tabConfig = {
           },
         }
       },
-    }
-  },
+
+
 }
