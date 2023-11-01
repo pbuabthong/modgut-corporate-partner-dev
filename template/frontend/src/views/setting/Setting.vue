@@ -31,6 +31,6 @@ function changeTab(key: string){
   router.replace({ query: { section: key } })
 }
 
-if (!route.query.section) changeTab('roleSetting')
+if (!route.query.section) changeTab('role')
 
 </script>
