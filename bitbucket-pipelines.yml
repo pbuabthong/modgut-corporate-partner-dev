@@ -17,12 +17,13 @@ definitions:
                 echo "TypeScript build check succeeded."
               else
                 echo "TypeScript build check failed. Requesting changes..."
-                curl --request POST \
-                --url "https://api.bitbucket.org/2.0/repositories/${BITBUCKET_REPO_FULL_NAME}/pullrequests/${BITBUCKET_PR_ID}/comments"
-                --header "Authorization: Bearer ${REPO_ACCESS_TOKEN}" \
-                --header "Content-Type: application/json" \
-                --header "Accept: application/json" \
-                --data '{
+                echo ${BITBUCKET_REPO_FULL_NAME}
+                echo ${BITBUCKET_PR_ID}
+                curl -X POST "https://api.bitbucket.org/2.0/repositories/${BITBUCKET_REPO_FULL_NAME}/pullrequests/${BITBUCKET_PR_ID}/comments"
+                -H "Authorization: Bearer ${REPO_ACCESS_TOKEN}" \
+                -H "Content-Type: application/json" \
+                -H "Accept: application/json" \
+                -d '{
                   "text": "Please make the necessary changes to fix the TypeScript build issues."
                 }'
                 # You'll need to replace {workspace}, {repository}, and {pull_request_id} with the appropriate values.
