@@ -24,7 +24,9 @@ definitions:
                 -H "Content-Type: application/json" \
                 -H "Accept: application/json" \
                 -d '{
-                  "text": "Please make the necessary changes to fix the TypeScript build issues."
+                  "content": {
+                  "raw":"Please make the necessary changes to fix the TypeScript build issues."
+                  }
                 }'
                 # You'll need to replace {workspace}, {repository}, and {pull_request_id} with the appropriate values.
               fi
