@@ -11,8 +11,8 @@
           class="c-btn-pri"
         />
       </template>
-      <FilterPanel @search="handleSearch" class="tw-mb-3" />
-      <DataTable :data="affiliates" :headers="headers" :filters="filters">
+      <FilterPanel @search="handleSearch" :isLoading="isLoading" class="tw-mb-3" />
+      <DataTable :data="affiliates" :headers="headers" :filters="filters" :isLoading="isLoading">
         <template #col(name)="slotProps">
           <RichCell>
             <template #title>{{ slotProps.datatable.data.name }}</template>
@@ -60,6 +60,7 @@
 </template>
 <script lang="ts" setup>
 import { ref } from 'vue'
+
 import RichCell from '@/components/RichCell.vue'
 import DataTable from '@/components/DataTable.vue'
 import FilterPanel from '@/components/FilterPanel.vue'
@@ -67,34 +68,37 @@ import Container from '@/components/Container.vue'
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
-import axios from 'axios'
+
 import { useRouter } from 'vue-router'
 const router = useRouter()
 
-import { IAffiliate, IAffiliateIdentifier } from '@/types/data'
+import { IAffiliate } from '@/types/data'
 import headers from './configs/headers.json'
-const affiliates = ref<IAffiliate[]>([])
-import { setAffiliates } from '../profile/configs/formConfig'
-// Get affiliates
-getAffiliateList()
 
-async function getAffiliateList() {
+import { useLoading } from '@/composables/loading'
+const { isLoading, setLoading } = useLoading()
+
+// Affiliates ---------------------------------------------
+
+import { useAffiliate } from '@/composables/affiliate'
+const { getAffiliates, setAffiliateOptions } = useAffiliate()
+
+const affiliates = ref<IAffiliate[]>([])
+
+async function initAffiliateList() {
   try {
-    const result = await axios.get(`/api/affiliate/list`)
-    affiliates.value = (result.data as IAffiliate[]).map((affiliate) => ({
-      id: affiliate.id,
-      name: affiliate.name,
-      location: affiliate.location,
-      type: affiliate.type,
-      primary_email: affiliate.primary_email,
-      is_active: affiliate.is_active,
-    }))
-    setAffiliates(affiliates.value as IAffiliateIdentifier[])
+    affiliates.value = await getAffiliates()
+    setAffiliateOptions(affiliates.value)
   } catch (error) {
     // TODO: Handle error
-    console.log(`Error getting affiliates.`)
+    console.error(error)
+  } finally {
+    setLoading(false)
   }
 }
+initAffiliateList()
+
+// --------------------------------------------------------
 
 // Handle filters
 import { IFilters } from '@/types'

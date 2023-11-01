@@ -1,5 +1,5 @@
 <template>
-  <div class="tw-mb-12 tw-pt-3 sm:tw-mx-12">
+  <div class="tw-my-12 sm:tw-mx-12">
     <Timeline :value="events" layout="horizontal" align="top" class="-tw-mt-8">
       <template #marker="slotProps">
         <div class="tw-relative tw-flex tw-flex-col tw-px-5 tw-items-center">
@@ -10,9 +10,9 @@
             <i :class="slotProps.item.icon" class="sm:tw-text-2xl tw-text-xl"></i>
           </div>
           <div class="tw-absolute sm:tw-w-48 tw-w-20 sm:tw-top-20 tw-top-16 text-center">
-            <div class="sm:tw-text-base tw-text-xs" >{{ t(slotProps.item.title) || '&nbsp;' }}</div>
+            <div class="sm:tw-text-base tw-text-xs">{{ t(slotProps.item.title) || '&nbsp;' }}</div>
             <div class="tw-text-slate-500 tw-text-xs">
-              {{ t(slotProps.item.subtitle) || '&nbsp;' }}
+              {{ slotProps.item.subtitle || '&nbsp;' }}
             </div>
           </div>
         </div>
@@ -35,7 +35,6 @@ const props = defineProps({
 
 function isActiveEventClass(index: number) {
   if (index <= props.currentIndex) return 'tw-bg-emerald-500 tw-text-white'
-  if (props.events[index].colorClass) return props.events[index].colorClass
   return 'tw-bg-slate-200'
 }
 </script>

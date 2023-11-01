@@ -73,7 +73,9 @@
                   value="english"
                   :disabled="getDisabledConstraints(field.disabled, field.dataKey)"
                 />
-                <label :for="`${key}-english`" class="tw-mb-0 tw-ml-2">{{ t('common.english') }}</label>
+                <label :for="`${key}-english`" class="tw-mb-0 tw-ml-2">{{
+                  t('common.english')
+                }}</label>
               </div>
             </div>
           </div>
@@ -106,7 +108,7 @@
       </div>
     </Container>
     <CustomerExisting
-      v-if="!isConfirm"
+      v-if="!isConfirm && editable"
       :formData="formData"
       @check="$emit('checkExisting')"
       @selectExisting="handleSelectedExisting"
@@ -125,7 +127,7 @@ import { ValidationError } from 'joi'
 
 const props = defineProps({
   data: { type: Object as PropType<ICustomerProfile>, required: true },
-  validationError: { type: Object as PropType<ValidationError>, default: {} },
+  validationError: { type: Object as PropType<ValidationError> },
   editable: { type: Boolean, default: false },
   isConfirm: { type: Boolean, default: false },
 })
@@ -138,7 +140,7 @@ import {
   CUSTOMER_PROFILE_FORM_INITIATE_STATE,
   PROFILE_NATIONALITY_OTHER_OPTIONS,
 } from '@/assets/default'
-const formData = reactive<ICustomerProfile>(CUSTOMER_PROFILE_FORM_INITIATE_STATE)
+const formData = reactive<ICustomerProfile>({ ...CUSTOMER_PROFILE_FORM_INITIATE_STATE })
 
 // Set initial data & update on props change
 Object.assign(formData, props.data)
@@ -210,7 +212,7 @@ const validationState = reactive<IFormValidationState>(setFormValidationStates(d
 
 watch(
   () => props.validationError,
-  (ve: ValidationError) => {
+  (ve: ValidationError | undefined) => {
     if (!ve) return
     const invalidKeys = getInvalidKeys(ve)
     invalidKeys.forEach((k) => {
@@ -236,17 +238,15 @@ watch(
 
 // Existing Customer ------------------------------------------
 
-import axios from 'axios'
+import { getCustomerInfo } from '@/modules/customer'
 
 const isExisting = ref(false)
 
 // Handle existing customer selection
 async function handleSelectedExisting(id: number) {
   isExisting.value = true
-  const param = { params: { id } }
-  const result = await axios.get('/api/customer_account/info', param)
-  const data = { hn: result.data.hn, ...result.data.custom_user } as ICustomerProfile
-  Object.assign(formData, data)
+  const result = await getCustomerInfo(id)
+  Object.assign(formData, result)
 }
 
 // -----------------------------------------------------------

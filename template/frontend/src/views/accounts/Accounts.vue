@@ -11,8 +11,8 @@
           class="c-btn-pri"
         />
       </template>
-      <FilterPanel @search="handleSearch" class="tw-mb-3" />
-      <DataTable :data="accounts" :headers="headers" :filters="filters">
+      <FilterPanel @search="handleSearch" :isLoading="isLoading" class="tw-mb-3" />
+      <DataTable :data="accounts" :headers="headers" :filters="filters" :isLoading="isLoading">
         <template #col(role)="slotProps">
           <RichCell>
             <template #title>{{ slotProps.datatable.data.role.display_role }}</template>
@@ -41,28 +41,59 @@
 </template>
 <script lang="ts" setup>
 import { ref } from 'vue'
+
+import Container from '@/components/Container.vue'
 import RichCell from '@/components/RichCell.vue'
 import DataTable from '@/components/DataTable.vue'
 import FilterPanel from '@/components/FilterPanel.vue'
+
+import { IAccountDT } from '@/types/data'
+
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
 
 import { useRouter } from 'vue-router'
 const router = useRouter()
 
-import { IAccountDT } from '@/types/data'
+import { useLoading } from '@/composables/loading'
+const { isLoading, setLoading } = useLoading()
+
+// Accounts -------------------------------
+
+import { accountAuthStore } from '@/stores/auth'
+
+import { useAccount } from '@/composables/account'
+const { getAccountList, insertAccountDT } = useAccount()
+
 import headers from './configs/headers.json'
-import Container from '@/components/Container.vue'
+
 const accounts = ref<IAccountDT[]>([])
 
-import { getAccountList, insertAccountDT } from '@/modules/account'
-getAccountList().then((result) => (accounts.value = insertAccountDT(result)))
+async function initAccountList(limit: number = 50) {
+  try {
+    const result = await getAccountList(limit, accountAuthStore.affiliate_id)
+    accounts.value = insertAccountDT(result)
+  } catch (error) {
+    // TODO: handle error
+    console.error(error)
+  } finally {
+    setLoading(false)
+  }
+}
+initAccountList()
 
-// Handle filters
+// -----------------------------------------
+
+// Filter ----------------------------------
+
 import { IFilters } from '@/types'
+
 const filters = ref({ searches: [], limit: 0 } as IFilters)
+
 const handleSearch = ({ searches, limit }: IFilters) => {
   filters.value = { searches, limit }
-  getAccountList(limit).then((result) => (accounts.value = insertAccountDT(result)))
+  initAccountList(limit)
 }
+
+// -----------------------------------------
 </script>

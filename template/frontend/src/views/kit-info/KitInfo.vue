@@ -1,0 +1,69 @@
+<template>
+  <div>
+    <Container v-if="currentSection !== 'detail'" notitle>
+      <Tab :tabs="tabs" :active="(route.query.section as string)" @changeTab="changeTab" />
+    </Container>
+    <Component :is="currentComponent" :order="order" :kit="kit" :customer="customer" />
+  </div>
+</template>
+<script setup lang="ts">
+import { ref, computed } from 'vue'
+
+import Container from '@/components/Container.vue'
+import Tab from '@/components/Tab.vue'
+import Detail from './components/Detail.vue'
+import Questionnaire from './components/Questionnaire.vue'
+import Report from './components/Report.vue'
+import Consent from './components/Consent.vue'
+
+import { useRoute, useRouter } from 'vue-router'
+const route = useRoute()
+const router = useRouter()
+
+// Tabs ---------------------------------------------
+
+const tabComponents = {
+  detail: Detail,
+  questionnaire: Questionnaire,
+  report: Report,
+  consent: Consent,
+}
+
+import { tabConfig } from './configs/kitConfig'
+const tabs = ref(tabConfig)
+
+const currentSection = computed(() => route.query.section as keyof typeof tabs.value)
+const currentComponent = computed(() => tabComponents[currentSection.value])
+
+function changeTab(key: string) {
+  router.replace({ query: { section: key } })
+}
+
+if (!route.query.section) changeTab('detail')
+
+// --------------------------------------------------
+
+// Kit Info -----------------------------------------
+
+import { getTestKit, formatTestKitInfo, formatTestOrder } from '@/modules/kit'
+import { ICustomerProfile, ITestKitInfo, ITestOrderInfo } from '@/types/data'
+import {
+  CUSTOMER_PROFILE_FORM_INITIATE_STATE,
+  TEST_KIT_INFO_INITIATE_STATE,
+  TEST_ORDER_INFO_INITIATE_STATE,
+} from '@/assets/default'
+
+const order = ref<ITestOrderInfo>({ ...TEST_ORDER_INFO_INITIATE_STATE })
+const kit = ref<ITestKitInfo>({ ...TEST_KIT_INFO_INITIATE_STATE })
+const customer = ref<ICustomerProfile>({ ...CUSTOMER_PROFILE_FORM_INITIATE_STATE })
+
+async function initKitDetail() {
+  const result = await getTestKit(route.params.code as string)
+  Object.assign(order.value, formatTestOrder(result.test_order, result.lab_test))
+  Object.assign(kit.value, formatTestKitInfo(result.lab_test))
+  Object.assign(customer.value, result.customer)
+}
+initKitDetail()
+
+// --------------------------------------------------
+</script>

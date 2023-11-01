@@ -1,9 +1,7 @@
 from rest_framework import serializers
-
 from user_profile.models import custom_user
 
 class CustomUserSerializer(serializers.ModelSerializer):
-
     class Meta:
         model = custom_user
         fields = [

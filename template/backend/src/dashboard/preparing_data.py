@@ -1,6 +1,8 @@
 # import libs
+import json, os
 import pandas as pd
 import numpy as np
+from datetime import datetime
 
 # import variables
 from mykits.models import STATUS_CHOICES
@@ -31,10 +33,10 @@ def count_successful_close_group(df):
 
     return successful_close_group
 
-def count_lab_test(current_month, df, affiliate_id):
-    # query condition
-    if affiliate_id != "":
-        df = df.query(f"affiliate_id=={affiliate_id}'")
+def count_lab_test(current_month, df):
+    # # query condition
+    # if affiliate_id != "":
+    #     df = df.query(f"affiliate_id=={affiliate_id}'")
 
     # status order
     status_order = {
@@ -62,6 +64,25 @@ def count_lab_test(current_month, df, affiliate_id):
         'Complete Order'                    : 11
     }
 
+    # status short
+    status_short = {
+        'Preparation'                       : 'Preparation',
+        'Collected Sample'                  : 'Collected Sample',
+        'Delivered'                         : 'Delivered',
+        'Received to Lab'                   : 'Received to Lab',
+        'In Process of Analysis'            : 'In Process of Analysis',
+
+        # Problem
+        'Make Offer and Inform Client to Collect New Sample'    : 'Make Offer and Inform Client',
+        'Wait to Collect New Sample'                            : 'Wait to Collect New Sample',
+        'Receive Payment and Place Replacement Order'           : 'Receive Payment',
+        'Place Replacement Order'                               : 'Place Replacement Order',
+        'Prepare Replacement'                                   : 'Prepare Replacement',
+
+        # Successful or Closed
+        'Successful or Closed'              : 'Successful or Closed'
+    }
+
     # create dict status choices
     mapper_status = {i[0]: i[1] for i in STATUS_CHOICES}
 
@@ -73,7 +94,17 @@ def count_lab_test(current_month, df, affiliate_id):
 
     # map status order
     count_status['status_order']  = count_status.status.map(status_order)
+
+    # create count_status status short
+    count_status['short'] = count_status.status.map(status_short)
+    count_status = count_status.rename(columns={'status': 'full'})
     count_status = count_status.sort_values(by=['status_order'], ascending=[True]).drop(columns=['status_order']).to_dict('list')
+
+    # re-shape count_status (dict)
+    count_status = dict(
+        status = dict(full = count_status['full'], short = count_status['short']),
+        count_status = count_status['count_status']
+    )
 
     # success and closed group
     successful_close_group = count_successful_close_group(df.copy()).to_dict('list')
@@ -83,19 +114,41 @@ def count_lab_test(current_month, df, affiliate_id):
 
     return count_status, successful_close_group, previous_month_lab_test, df.shape[0]
 
-def count_customer(current_month, df, affiliate_id):
-    # query condition
-    if affiliate_id != "": df = df.query(f"affiliate=={affiliate_id}'")
+def count_customer(current_time, current_month, df):
 
     # count customer
     previous_month_customer = df.query(f"date_joined < '{current_month}'").shape[0]
     all_customer            = df.shape[0]
 
-    return previous_month_customer, all_customer
+    # previous 3 months
+    if (current_time.month - 3) <= 0:
+        start_query_date    = pd.to_datetime(datetime(current_time.year - 1, current_time.month - 3 + 12, 1), utc=True)
+        end_query_date      = pd.to_datetime(datetime(current_time.year, current_time.month, 1), utc=True)
 
-def count_consent(current_month, df, affiliate_id):
-     # query condition
-    if affiliate_id != "": df = df.query(f"affiliate=={affiliate_id}'")
+    else:
+        start_query_date    = pd.to_datetime(datetime(current_time.year, current_time.month - 3, 1), utc=True)
+        end_query_date      = pd.to_datetime(datetime(current_time.year, current_time.month, 1), utc=True)
+
+    previous_3_month_customer                   = df.copy().query(f"date_joined >= '{start_query_date}' & date_joined < '{end_query_date}'")
+    previous_3_month_customer['month']          = previous_3_month_customer.date_joined.dt.month
+    previous_3_month_customer['year']           = previous_3_month_customer.date_joined.dt.year
+    previous_3_month_customer['month-year']     = previous_3_month_customer.date_joined.dt.strftime('%b-%Y')
+
+    previous_3_month_customer = (
+        previous_3_month_customer
+        .groupby(by=['month', 'year', 'month-year'])
+        .size()
+        .reset_index(name='count_customer')
+        .sort_values(by=['month', 'year'], ascending=[True, True])
+        .drop(columns=['month', 'year'])
+        .to_dict('list')
+    )
+
+    return previous_3_month_customer, previous_month_customer, all_customer
+
+def count_consent(current_month, df):
+    # # query condition
+    # if affiliate_id != "": df = df.query(f"affiliate=={affiliate_id}'")
 
     # count previous month consent
     previous_month_consent = (df.query(f"created_at < '{current_month}'").shape[0])
@@ -140,3 +193,65 @@ def mockup_treemap_data():
     treemap_data = pd.concat([data, pd.DataFrame(treemap_data)]).to_dict('list')
 
     return treemap_data, data.affiliate.unique().tolist()
+
+def filtering(df, filter_val):
+    query_condition = ""
+    for key, val in filter_val.items():
+        
+        # if is admin
+        if filter_val['belong_admin_unit']:
+
+            if (key == 'belong_admin_unit') or (key == 'affiliate'):  continue
+
+            # filter test packages in list
+            elif key == 'test_package':
+                # if belong_admin_unit is True + query total (all packages)
+                if val == []:   continue
+
+                # if belong_admin_unit is True, but test_package > 1. this func will return only first choice.
+                else: query_condition += f"({key} in {[val[0]]})"
+
+            else:   query_condition += f"({key}=='{val}')"
+
+        else:
+
+            if (key == 'belong_admin_unit'):  continue
+
+            elif key == 'test_package': query_condition += f"({key} in {val})"
+
+            else: query_condition += f"({key}=='{val}')"
+
+        query_condition += ' & '
+
+    # query with conditions
+    print(query_condition)
+    try:    filter_df = df.copy().query(query_condition)
+    except: filter_df = df.copy().query(query_condition[:-3])
+    return  filter_df
+
+def mockup_time_series_data(user_data, filter_package):
+    # user data (from request)
+    user_data = dict(partner=f"Partner_{user_data['partner_id']}", affiliate=f"Affiliate_{user_data['affiliate_id']}", belong_admin_unit=user_data['belong_admin_unit'])
+    user_data.update(filter_package)
+    print(user_data)
+
+    # load mockup data
+    with open("./dashboard/mockup_time_series.json", 'r') as f:
+        df = pd.DataFrame(json.load(f))
+    df['date'] = pd.to_datetime(df.date, format="%Y-%m-%d")
+
+    # filtering
+    filter_df = filtering(df, user_data)
+    
+    # Checked is admin
+    group_data = filter_df.copy()
+    if user_data['belong_admin_unit'] and user_data['test_package'] == []:
+        group_data = group_data.groupby(by=['date', 'partner', 'affiliate']).count_tube.sum().reset_index()
+    
+    else:
+        group_data = group_data.groupby(by=['date', 'partner', 'affiliate', 'test_package']).count_tube.sum().reset_index()
+
+    group_data['date'] = group_data['date'].astype(str)
+    group_data = group_data.to_dict('list')
+
+    return group_data

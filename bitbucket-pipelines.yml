@@ -1,0 +1,153 @@
+definitions:
+  caches:
+    node-modules: ./node_modules
+    yarn: /usr/local/share/.cache/yarn
+  steps:
+    - step: &check-ts-build
+        name: Check TypeScript Build
+        image: node:16
+        caches:
+          - node-modules
+          - yarn
+        script:
+          - cd template/frontend
+          - yarn --frozen-lockfile
+          - |
+              if npx tsc --noEmit; then
+                echo "TypeScript build check succeeded."
+              else
+                echo "TypeScript build check failed. Requesting changes..."
+                # Use Bitbucket's REST API to add a comment to the pull request
+                curl -X POST -H "Content-Type: application/json" -d '{
+                  "text": "Please make the necessary changes to fix the TypeScript build issues."
+                }' "https://api.bitbucket.org/2.0/repositories/${BITBUCKET_REPO_FULL_NAME}/pullrequests/${BITBUCKET_PR_ID}/comments"
+                # You'll need to replace {workspace}, {repository}, and {pull_request_id} with the appropriate values.
+              fi
+        artifacts:
+          - "template/frontend/**"
+
+    - step: &build-vue-app
+        name: Build Vue app
+        image: node:16
+        caches:
+          - node-modules
+          - yarn
+        script:
+          - cd template/frontend
+          - yarn build
+        artifacts:
+          - "template/frontend/**"
+
+    - step: &pushback
+        name: Pushback changes to repository
+        clone:
+          enabled: false
+        script:
+          - git add -fA template/frontend/dist/**
+          - git commit -m "[skip ci] Build Vue app" || true
+          - git push
+        artifacts:
+          - "template/frontend/**"
+    
+    - step: &clone-vm-and-update-template
+        name: Clone VM Image and Update Instance Group
+        image: google/cloud-sdk
+        script:
+          - echo $GCLOUD_API_KEY > gcp-key.json
+          - gcloud auth activate-service-account --key-file=gcp-key.json
+
+          # Get the latest image version
+          - LATEST_IMAGE_VERSION=$(gcloud compute images list --project=$GCLOUD_PROJECT --filter="name~^partner-v[0-9]*$" --format="value(NAME)" | awk -F 'v' '{print $2}' | sort -n | tail -n 1)
+          - |
+            if [ -z "$LATEST_IMAGE_VERSION" ]; then
+              NEW_IMAGE_VERSION=1
+            else
+              NEW_IMAGE_VERSION=$((LATEST_IMAGE_VERSION + 1))
+            fi
+          - NEW_IMAGE_NAME="partner-v$NEW_IMAGE_VERSION"
+          - gcloud compute images create "$NEW_IMAGE_NAME" --source-disk=$GCLOUD_SRC_DISK --source-disk-zone=$GCLOUD_SRC_DISK_ZONE --project=$GCLOUD_PROJECT
+
+          # Get the latest instance template version
+          - LATEST_TEMPLATE_VERSION=$(gcloud compute instance-templates list --project=$GCLOUD_PROJECT --filter="name~^template-v[0-9]*$" --format="value(NAME)" | awk -F 'v' '{print $2}' | sort -n | tail -n 1)
+          - |
+            if [ -z "$LATEST_TEMPLATE_VERSION" ]; then
+              NEW_TEMPLATE_VERSION=1
+            else
+              NEW_TEMPLATE_VERSION=$((LATEST_TEMPLATE_VERSION + 1))
+            fi
+          - NEW_TEMPLATE_NAME="template-v$NEW_TEMPLATE_VERSION"
+          - |-
+            gcloud compute instance-templates create "$NEW_TEMPLATE_NAME" \
+              --image="$NEW_IMAGE_NAME" \
+              --project=$GCLOUD_PROJECT \
+              --machine-type="e2-medium" \
+              --boot-disk-size="20GB" \
+              --boot-disk-type="pd-balanced" \
+              --network="default" \
+              --network-tier="premium" \
+              --tags="http-server,https-server,test-web,test-8100,web" \
+            --metadata="startup-script='#!/bin/bash
+                sudo apt-get update
+                sudo apt-get install -y jq
+                WEBHOOK_URL=\"http://34.142.241.45:8080/api/webhook/webhook_callback\"
+                VM_NAME=\$(curl -H \"Metadata-Flavor: Google\" http://metadata.google.internal/computeMetadata/v1/instance/name)
+                echo \"\$VM_NAME\"
+                JSON_DATA='{\"vm_name\":\"'\"\$VM_NAME\"'\"}'
+                echo \"\$JSON_DATA\" | jq '.' > /tmp/webhook_data.json
+                if curl -X POST -H \"Content-Type: application/json\" --data @/tmp/webhook_data.json \"\$WEBHOOK_URL\"; then
+                    echo \"Webhook message sent successfully.\"
+                else
+                    echo \"Failed to send webhook message.\"
+                fi'"
+          - gcloud compute instance-groups managed set-instance-template "partner-group" --template="$NEW_TEMPLATE_NAME" --project=$GCLOUD_PROJECT --zone=$GCLOUD_SRC_DISK_ZONE
+
+    - step: &rsync-update-and-ssh-run
+        name: Update files and run deploy commands
+        deployment: Test
+        script:
+          - rsync -ru --chmod=ugo=rwX --delete-after --exclude=.env --exclude=**/__pycache__/ $SOURCE_PATHS $REMOTE_USER@$REMOTE_IP:$REMOTE_PATH
+          - ssh -A $REMOTE_USER@$REMOTE_IP "cd $REMOTE_PATH && $DEPLOY_COMMAND"
+    
+    - step: &bump-and-tag-app-ver
+        name: Bump app version and tag commit for main branch
+        script:
+          # - if [ "$BITBUCKET_PR_DESTINATION_BRANCH" != main ]; then exit 0 ; fi
+          # This will only run on PRs to main branch (main)
+          - apt-get update && apt-get -y install jq
+          # REPO_ACCESS_TOKEN from Repository Settings > Access tokens
+          - |
+            export APP_VERSION=$(curl -fsS -H 'Content-Type: application/json' -H "Authorization: Bearer ${REPO_ACCESS_TOKEN}" \
+            "https://api.bitbucket.org/2.0/repositories/${BITBUCKET_REPO_FULL_NAME}/pullrequests/${BITBUCKET_PR_ID}" \
+            | jq -r '.title' | cut -d" " -f1)
+          - echo "App version=${APP_VERSION}"
+          - echo "v${APP_VERSION}_$(date +%d%m%Y)"
+          # - echo "v${APP_VERSION}_$(date +%d%m%Y)" > research_web/version.txt
+          # - git add research_web/version.txt
+          # - git commit -m "[skip ci] Bump version" && git push || true
+          # - git tag $APP_VERSION && git push origin refs/tags/${APP_VERSION} || true
+
+pipelines:
+  pull-requests:
+    'feature/test_pipe/*':
+      - step: *check-ts-build
+  custom:
+    deploy:
+      - step:
+          <<: *clone-vm-and-update-template
+    test-gg:
+      - step:
+          <<: *check-ts-build
+          artifacts:
+            - ".git/**"
+            - ".gitignore"
+            - "template/frontend/**"
+      - step:
+          <<: *build-vue-app
+          artifacts:
+            - ".git/**"
+            - ".gitignore"
+            - "template/frontend/**"
+      - step: *pushback
+      - step:
+          <<: *rsync-update-and-ssh-run
+          deployment: Test

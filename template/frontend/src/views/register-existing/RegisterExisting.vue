@@ -1,6 +1,6 @@
 <template>
   <div>
-    <FilterPanel @search="handleSearch" class="tw-mb-3" />
+    <FilterPanel @search="handleSearch" :isLoading="isLoading" class="tw-mb-3" />
     <DataTable
       :data="customers"
       :headers="headers"
@@ -8,7 +8,11 @@
       v-model:selected="selected"
       dataKey="hn"
       selectable
+      :isLoading="isLoading"
     >
+      <template #col(hn)="slotProps">
+        {{ mask(slotProps.datatable.data.hn, MASK_HN) }}
+      </template>
       <template #col(affiliate)="slotProps">
         <RichCell>
           <template #title>{{ slotProps.datatable.data.affiliate }}</template>
@@ -53,7 +57,7 @@
           {{ t('common.selecting') }} {{ selected?.fullname }} (HN: {{ selected?.id }})
         </div>
         <Button
-          @click="router.push({ name: 'registerKit', query: { cid: selected?.id } })"
+          @click="handleSuccessfulLeave"
           buttonType="rightSlash"
           :label="t('common.next')"
           icon="fa-solid fa-caret-right"
@@ -66,46 +70,48 @@
   </div>
 </template>
 <script lang="ts" setup>
-import { ref } from 'vue'
-import { ICustomerExistingDT, ICustomer } from '@/types/data'
+import { ref, watch } from 'vue'
+
+import { ICustomerExistingDT } from '@/types/data'
+import { mask } from '@/utils/mask'
 
 import FilterPanel from '@/components/FilterPanel.vue'
 import DataTable from '@/components/DataTable.vue'
 import RichCell from '@/components/RichCell.vue'
-import axios from 'axios'
+
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
 
 import { useRouter } from 'vue-router'
 const router = useRouter()
 
+import { useLoading } from '@/composables/loading'
+const { isLoading, setLoading } = useLoading()
+
+// Customers ------------------------------------------------
+
 import headers from './configs/headers.json'
+import { formatExistingCustomerDT, getCustomers } from '@/modules/customer'
+
 const customers = ref<ICustomerExistingDT[]>([])
 const selected = ref<ICustomerExistingDT | undefined>(undefined)
 
-import { getFullname } from '@/utils/profile'
 async function getExistingCustomers(limit: number) {
   try {
-    const result = await axios({
-      method: 'GET',
-      url: `/api/customer_account/list`,
-      params: { limit: limit },
-    })
-    customers.value = (result.data as ICustomer[]).map((customer) => ({
-      id: customer.id,
-      hn: customer.hn,
-      fullname: getFullname(customer),
-      affiliate: customer.affiliate.name,
-      location: customer.affiliate.location,
-      registered_kit_amount: customer.registered_kit_amount,
-    }))
+    const result = await getCustomers(limit)
+    customers.value = formatExistingCustomerDT(result)
   } catch (error) {
     // TODO: Handle error
-    console.log(`Error getting existing customers.`)
+    console.error(error)
+  } finally {
+    setLoading(false)
   }
 }
-// Initial default with limit 50
 getExistingCustomers(50)
+
+// --------------------------------------------------------
+
+// Select Customer ----------------------------------------
 
 // Check if customer is selected
 function checkSelected(id: number) {
@@ -118,11 +124,29 @@ function toggleSelect(id: number) {
   selected.value = customers.value.find((customer) => customer.id === id)
 }
 
-// Handle filters
+// --------------------------------------------------------
+
+// Unsaved changes -----------------------------------------
+
+import { useDirty } from '@/composables/dirty'
+const { setDirty, clearDirty } = useDirty()
+
+watch(customers, () => setDirty())
+
+function handleSuccessfulLeave() {
+  clearDirty()
+  router.push({ name: 'registerKit', query: { cid: selected.value?.id } })
+}
+
+// --------------------------------------------------------
+
+// Handle filters -----------------------------------------
 import { IFilters } from '@/types'
+import { MASK_HN } from '@/assets/default'
 const filters = ref({ searches: [], limit: 0 } as IFilters)
 const handleSearch = ({ searches, limit }: IFilters) => {
   filters.value = { searches, limit }
   getExistingCustomers(limit)
+  // --------------------------------------------------------
 }
 </script>

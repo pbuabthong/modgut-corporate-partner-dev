@@ -25,6 +25,7 @@
     <Dialog
       :visible="isExisting && !chosen"
       :header="t('title.existingCustomerFound')"
+      :closable="false"
       class="tw-min-w-[48rem]"
     >
       <div class="tw-text-center tw-mb-6">{{ t('instruction.chooseExistingCustomer') }}</div>
@@ -56,7 +57,7 @@
       </DataTable>
       <div class="tw-flex tw-items-center tw-justify-between tw-gap-3 tw-mt-6">
         <Button
-          @click="chosen = false"
+          @click="closeDialog"
           :label="t('title.existingCustomerNotUse')"
           icon="fa-solid fa-chevron-left"
           buttonType="leftSlash"
@@ -165,5 +166,10 @@ function handleSelectExisting() {
   if (!selected.value) return
   emit('selectExisting', selected.value.id)
   chosen.value = true
+}
+
+function closeDialog(){
+  chosen.value = false
+  isExisting.value = false
 }
 </script>

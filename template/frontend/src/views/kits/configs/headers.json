@@ -1,5 +1,5 @@
 {
-  "labNumber": {
+  "lab_number": {
     "titleKey": "title.labNumber",
     "sortable": true,
     "scale": 1

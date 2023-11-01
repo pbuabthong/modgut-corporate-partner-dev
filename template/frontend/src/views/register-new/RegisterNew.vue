@@ -3,8 +3,19 @@
     <Message v-if="displayMessage.isShown" :severity="displayMessage.severity" :closable="false">
       {{ displayMessage.message }}
     </Message>
-    <CustomerDetail :data="customer" @update:data="handleCustomerUpdate" @checkExisting="existingChecked = true" :validationError="validationError" editable />
-    <HealthDetail :data="customer" @update:data="handleCustomerUpdate" :validationError="validationError" editable />
+    <CustomerDetail
+      :data="customer"
+      @update:data="handleCustomerUpdate"
+      @checkExisting="existingChecked = true"
+      :validationError="validationError"
+      editable
+    />
+    <HealthDetail
+      :data="customer"
+      @update:data="handleCustomerUpdate"
+      :validationError="validationError"
+      editable
+    />
     <div class="tw-flex tw-justify-between tw-items-center">
       <Button
         @click="router.push({ name: 'register' })"
@@ -27,7 +38,7 @@
   </div>
 </template>
 <script lang="ts" setup>
-import { reactive, ref } from 'vue'
+import { reactive, ref, watch } from 'vue'
 
 import Message from 'primevue/message'
 import Button from '@/components/Button.vue'
@@ -56,19 +67,32 @@ function handleCustomerUpdate(update: ICustomerProfile) {
 
 // ----------------------------------------------------------------------
 
-const existingChecked = ref(false)
+// Unsaved changes ------------------------------------------------------
 
-// Submit Form
+import { useDirty } from '@/composables/dirty'
+const { setDirty, clearDirty } = useDirty()
+
+watch(customer, () => setDirty())
+
+function handleSuccessfulLeave() {
+  clearDirty()
+  router.push({ name: 'consentTypes' })
+}
+
+// ----------------------------------------------------------------------
+
+// Submit Form ----------------------------------------------------------
 
 import axios, { AxiosError } from 'axios'
-import { getCSRFConfig } from '@/utils/auth'
 import { ValidationError } from 'joi'
-import { validateCustomer } from '../customer-info/validators/customer'
+import { getCSRFConfig } from '@/utils/auth'
+import { validateCustomer } from '@/views/customer-info/validators/customer'
 import { scrollToTop } from '@/utils/screen'
 import { getResponseErrorMessage } from '@/utils/error'
 
 const validationError = ref<ValidationError>()
 const displayMessage = reactive({ ...INITIAL_DISPLAY_STATE })
+const existingChecked = ref(false)
 
 async function submit() {
   if (!existingChecked.value) return
@@ -78,7 +102,7 @@ async function submit() {
     if (validation.error) throw validation.error
     // Request to create new customer
     await axios.post('/api/customer_account/info', customer, getCSRFConfig())
-    router.push({ name: 'consentMethods' })
+    handleSuccessfulLeave()
   } catch (error) {
     displayMessage.severity = 'error'
     if (error instanceof ValidationError) {
@@ -90,8 +114,11 @@ async function submit() {
       displayMessage.message = e.isI18n ? t(e.message) : e.message
     } else {
       // TODO: Handle other errors
+      console.error(error)
     }
     displayMessage.isShown = true
   }
 }
+
+// ----------------------------------------------------------------------
 </script>

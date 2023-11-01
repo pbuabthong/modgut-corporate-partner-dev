@@ -39,7 +39,9 @@
         required
         class="sm:tw-col-span-6 tw-col-span-12 sm:tw-order-4 tw-order-7"
       />
-      <div class="sm:tw-col-span-5 tw-col-span-12 tw-flex tw-flex-col tw-justify-center sm:tw-order-5 tw-order-3">
+      <div
+        class="sm:tw-col-span-5 tw-col-span-12 tw-flex tw-flex-col tw-justify-center sm:tw-order-5 tw-order-3"
+      >
         <div class="tw-text-slate-500 tw-mb-1">{{ t('title.kitRegisterableAccountType') }}</div>
         <div>
           {{
@@ -47,10 +49,14 @@
           }}
         </div>
       </div>
-      <div class="tw-text-right tw-text-slate-500 tw-flex tw-flex-col tw-justify-center sm:tw-order-6 tw-order-4">
+      <div
+        class="tw-text-right tw-text-slate-500 tw-flex tw-flex-col tw-justify-center sm:tw-order-6 tw-order-4"
+      >
         {{ t('title.kitCustomer') }}:
       </div>
-      <div class="sm:tw-col-span-6 tw-col-span-12 tw-flex tw-flex-col tw-justify-center sm:tw-order-7 tw-order-5">
+      <div
+        class="sm:tw-col-span-6 tw-col-span-12 tw-flex tw-flex-col tw-justify-center sm:tw-order-7 tw-order-5"
+      >
         {{ getFullname(customer) }}
       </div>
     </div>
@@ -79,18 +85,46 @@
       :customer="customer"
       @confirm="submit"
     />
+    <!-- Dialog for doing consent if customer do not have active consent -->
+    <Dialog
+      v-model:visible="confirming"
+      type="warning"
+      noLabel="common.cancel"
+      yesLabel="common.save"
+      :disabled="!confirmSent"
+      @confirm=""
+    >
+      <div class="tw-text-center">
+        <div class="tw-mb-6">
+          {{t('instruction.noActiveConsent')}}
+        </div>
+      </div>
+      <template #action>
+        <div class="tw-flex tw-items-center tw-justify-center tw-gap-2 tw-mt-6">
+          <!-- go2DoConsent -->
+          <Button
+            @click="go2DoConsent"
+            :label="t('title.consentGive')"
+            icon="fa-solid fa-xmark"
+            rounded
+            buttonType="leftSlash"
+            class="c-btn-slate"
+          />
+        </div>
+      </template>
+    </Dialog>
   </div>
 </template>
 <script lang="ts" setup>
 import { reactive, ref, watch } from 'vue'
-import { IDropdownOption } from '@/types'
+import { IChoice } from '@/types'
 
 import { IAccount, ITestKitPackage } from '@/types/data'
 
 import Header from '@/components/Header.vue'
 import InputBox from '@/components/InputBox.vue'
 import ConfirmDialog from './components/ConfirmDialog.vue'
-
+import Dialog from '@/components/Dialog.vue'
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
 
@@ -108,7 +142,7 @@ import axios from 'axios'
 
 import { getFullname } from '@/utils/profile'
 
-const doctors = ref<IDropdownOption[]>([])
+const doctors = ref<IChoice[]>([])
 
 // Get list of doctors
 async function getDoctors() {
@@ -128,23 +162,19 @@ getDoctors()
 // Customer -----------------------------------------------------
 
 import { testKitRegistrationStore } from '@/stores/kit'
+import { getCustomerInfo } from '@/modules/customer'
 const customer = ref(testKitRegistrationStore.customer)
 
 // Get customer info and set to store
-async function getCustomerInfo() {
-  const params = { id: route.query.cid }
+async function storeCustomerInfo() {
   try {
-    const result = await axios.get('/api/customer_account/info', { params })
-    Object.assign(testKitRegistrationStore.customer, {
-      id: result.data.id,
-      hn: result.data.hn,
-      ...result.data.custom_user,
-    })
+    const result = await getCustomerInfo(parseInt(route.query.cid as string))
+    Object.assign(testKitRegistrationStore.customer, result)
   } catch (error) {
     // TODO: Handle error on getting customer info
   }
 }
-getCustomerInfo()
+storeCustomerInfo()
 
 // --------------------------------------------------------------
 
@@ -224,6 +254,22 @@ function submit() {
   Object.assign(testKitRegistrationStore.registration, formData)
   router.push({ name: 'registerKitConfirmProfile' })
 }
+const confirming = ref(false)
+const confirmSent = ref(false)
+async function getActiveConsent() {
+  try {
+    const params = { user_id: route.query.cid }
+    const result = await axios.get('/api/consent/is_active', { params })
+    if(!result.data.is_active) confirming.value = true
+  } catch (error) {
+    console.log(error)
+    console.log(`Error getting active consent.`)
+  }
+}
+getActiveConsent()
 
+function go2DoConsent(){
+  router.push({ name: 'consentTypes' })
+}
 // –-------------------------------------------------------------
 </script>

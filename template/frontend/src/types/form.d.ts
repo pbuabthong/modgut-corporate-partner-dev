@@ -1,5 +1,15 @@
-import { IDropdownOption, InputBoxType } from '.'
-import { IAffiliate, IAccount, ICustomerProfile, IAccountProfile } from './data'
+import { IChoice, InputBoxType } from '.'
+import {
+  IAffiliate,
+  IAccount,
+  ICustomerProfile,
+  IAccountProfile,
+  ITestKit,
+  ITestOrder,
+  ITestKitInfo,
+  ITestOrderInfo,
+  IQuestionnaire,
+} from './data'
 
 interface IFormValidationState {
   [key: string]: {
@@ -19,7 +29,7 @@ interface IFormConfig {
   badge?: string
   badgeTooltip?: string
   // Dropdown
-  options?: IDropdownOption[]
+  options?: IChoice[]
   showFilter?: boolean
   // Date
   lqPresent?: boolean
@@ -48,5 +58,23 @@ export interface IAccountProfileForm {
 export interface ICustomerForm {
   [key: string]: {
     dataKey: keyof ICustomerProfile
+  } & IFormConfig
+}
+
+export interface ITestKitForm {
+  [key: string]: {
+    dataKey: keyof ITestKitInfo
+  } & IFormConfig
+}
+
+export interface ITestOrderForm {
+  [key: string]: {
+    dataKey: keyof ITestOrderInfo
+  } & IFormConfig
+}
+
+export interface IQTNForm {
+  [key: string]: {
+    dataKey: keyof IQuestionnaire
   } & IFormConfig
 }

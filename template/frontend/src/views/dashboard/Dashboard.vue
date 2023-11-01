@@ -1,0 +1,174 @@
+<template>
+  <div>
+    <Container :title="t('title.mainDashboardTitle')">
+      <template #headerRight>
+        <InputBox
+          id="main-dropdown"
+          v-model="currentAffiliate"
+          type="dropdown"
+          :options="options"
+          showFilter
+          class="tw-w-64"
+        />
+      </template>
+      <div class="tw-grid tw-grid-cols-2 tw-gap-6">
+        <div class="tw-grid tw-grid-cols-2 tw-gap-6">
+          <VisualizerCard
+            :title="t('title.customersNumber')"
+            :subtitle="t('instruction.dashboard30DaysDiff')"
+            class="tw-row-span-2"
+          >
+            <DifferentVisualizer :data="data.customer" />
+            <div></div>
+          </VisualizerCard>
+          <VisualizerCard
+            :title="t('title.consentNumber')"
+            :subtitle="t('instruction.dashboard30DaysDiff')"
+          >
+            <DifferentVisualizer :data="data.consent" />
+          </VisualizerCard>
+          <VisualizerCard
+            :title="t('title.kitRegisteredNumber')"
+            :subtitle="t('instruction.dashboard30DaysDiff')"
+          >
+            <DifferentVisualizer :data="data.lab_test" />
+          </VisualizerCard>
+        </div>
+        <VisualizerCard
+          :title="t('title.orderStatuses')"
+          :subtitle="selectedStatus"
+          :showPrevious="!!selectedStatus"
+          @previous="changeChart(undefined)"
+          class="tw-row-span-2"
+        >
+          <SunBurstVisualizer
+            v-if="selectedStatus === 'Successful or Closed'"
+            id="success-statuses"
+            :data="successStatusData"
+          />
+          <FunnelVisualizer
+            v-else
+            id="order-statuses"
+            :data="orderStatusData"
+            :interactableLabels="interactableStatus"
+            @clickLabel="changeChart"
+          />
+        </VisualizerCard>
+        <VisualizerCard :title="t('title.kitPackage')">
+          <TreeMapVisualizer id="test-package" :data="packageData" />
+        </VisualizerCard>
+      </div>
+    </Container>
+  </div>
+</template>
+<script lang="ts" setup>
+import { computed, ref, watch } from 'vue'
+
+import Container from '@/components/Container.vue'
+import InputBox from '@/components/InputBox.vue'
+import VisualizerCard from './components/VisualizerCard.vue'
+import DifferentVisualizer from './components/DifferentVisualizer.vue'
+import TreeMapVisualizer from './components/TreeMapVisualizer.vue'
+import FunnelVisualizer from './components/FunnelVisualizer.vue'
+
+import { IAffiliate } from '@/types/data'
+
+import { useI18n } from 'vue-i18n'
+const { t } = useI18n()
+
+import { useRouter } from 'vue-router'
+const router = useRouter()
+
+// Affiliate Dropdown -------------------------------------
+
+import { useAffiliate } from '@/composables/affiliate'
+const { getAffiliates, setAffiliateOptions, AFFILIATE_OPTIONS } = useAffiliate()
+
+const affiliates = ref<IAffiliate[]>([])
+const currentAffiliate = ref(-1)
+
+const options = computed(() => {
+  return [{ label: t('title.affiliateAll'), value: -1 }, ...AFFILIATE_OPTIONS.value]
+})
+
+watch(currentAffiliate, (id: number) => {
+  router.replace({ query: { affiliate: id === -1 ? undefined : id } })
+})
+
+async function initAffiliates() {
+  affiliates.value = await getAffiliates()
+  setAffiliateOptions(affiliates.value, 'id')
+}
+initAffiliates()
+
+// --------------------------------------------------------
+
+// Data ---------------------------------------------------
+
+import dashboardMock from '@/mocks/dashboard.json'
+import {
+  IDashboard,
+  IFunnelVisualizer,
+  ISuccessStatusVisualizer,
+  ISunBurstVisualizer,
+  ITreeMapVisualizer,
+} from '@/types/dashboard'
+import SunBurstVisualizer from './components/SunBurstVisualizer.vue'
+
+const data = ref<IDashboard>(dashboardMock)
+
+const packageData = computed<ITreeMapVisualizer>(() => {
+  const raw = data.value.test_package
+  return {
+    labels: raw.affiliate,
+    parents: raw.test_package,
+    values: raw.count_tube,
+  }
+})
+
+// --------------------------------------------------------
+
+// Order Statuses ------------------------------------------
+
+const orderStatusData = computed<IFunnelVisualizer>(() => {
+  const raw = data.value.order_status
+  return {
+    x: raw.count_status,
+    y: raw.status.short,
+    tooltips: raw.status.full,
+  }
+})
+
+const interactableStatus = ['Successful or Closed']
+const selectedStatus = ref<string>()
+
+function changeChart(label: string | undefined) {
+  selectedStatus.value = label
+}
+
+// --------------------------------------------------------
+
+// Success/Close Statuses ----------------------------------
+
+function countGroupMembers(raw: ISuccessStatusVisualizer) {
+  let successCount = 0
+  let closeCount = 0
+  raw.task_group.forEach((group, index) => {
+    if (group === 'Successes') successCount += raw.count_status[index]
+    else if (group === 'Closes') closeCount += raw.count_status[index]
+  })
+  return { successCount, closeCount }
+}
+
+const successStatusData = computed<ISunBurstVisualizer>(() => {
+  const raw = data.value.success_status
+  const { successCount, closeCount } = countGroupMembers(raw)
+  return {
+    labels: ['Successes', 'Closes', ...raw.status],
+    parents: ['', '', ...raw.task_group],
+    values: [successCount, closeCount, ...raw.count_status],
+  }
+})
+
+// --------------------------------------------------------
+</script>

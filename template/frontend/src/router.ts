@@ -7,113 +7,122 @@ import { accountAuthStore } from './stores/auth'
 const router = createRouter({
   history: createWebHistory(),
   routes: [
+    // Standard Routes
     {
       path: '/',
       component: () => import('./templates/main/Main.vue'),
       children: [
         {
-          path: 'home',
-          name: 'home',
-          component: () => import('./views/home/Home.vue'),
-          meta: { title: 'Home' },
+          path: '',
+          name: 'dashboard',
+          component: () => import('./views/dashboard/Dashboard.vue'),
+          meta: { title: 'Dashboard' },
         },
         // Affiliate Routes
         {
-          path: '/affiliates',
+          path: 'affiliates',
           name: 'affiliates',
           component: () => import('./views/affiliates/Affiliates.vue'),
           meta: { title: 'Affiliates' },
         },
         {
-          path: '/affiliate/add',
+          path: 'affiliate/add',
           name: 'addAffiliate',
           component: () => import('./views/affiliate-form/AffiliateForm.vue'),
           meta: { title: 'Add new Affiliate' },
         },
         {
-          path: '/affiliate/edit/:id',
+          path: 'affiliate/edit/:id',
           name: 'editAffiliate',
           component: () => import('./views/affiliate-form/AffiliateForm.vue'),
-          meta: { title: 'Edit Affiliate', isForm: true },
+          meta: { title: 'Edit Affiliate' },
         },
         // Kit Routes
         {
-          path: '/kits',
+          path: 'kits',
           name: 'kits',
           component: () => import('./views/kits/Kits.vue'),
           meta: { title: 'Kits' },
         },
         {
-          path: '/order/info/:id',
-          name: 'orderInfo',
-          component: () => import('./views/order-info/OrderInfo.vue'),
-          meta: { title: 'Order Info' },
+          path: 'kit/info/:code',
+          name: 'kitInfo',
+          component: () => import('./views/kit-info/KitInfo.vue'),
+          meta: { title: 'Kit Information' },
         },
         // Account Routes
         {
-          path: '/accounts',
+          path: 'accounts',
           name: 'accounts',
           component: () => import('./views/accounts/Accounts.vue'),
           meta: { title: 'Accounts' },
         },
         {
-          path: '/account/add',
+          path: 'account/add',
           name: 'addAccount',
           component: () => import('./views/account-form/AccountForm.vue'),
           meta: { title: 'Add new Account' },
         },
         {
-          path: '/account/info/:id',
+          path: 'account/info/:id',
           name: 'account',
           component: () => import('./views/profile/Profile.vue'),
           meta: { title: 'View Account', permissions: ['authentication.view_staff_account'] },
         },
         {
-          path: '/account/edit/:id',
+          path: 'account/edit/:id',
           name: 'editAccount',
           component: () => import('./views/profile/Profile.vue'),
           meta: { title: 'Edit Account', isForm: true },
         },
         // Customer Routes
         {
-          path: '/customers',
+          path: 'customers',
           name: 'customers',
           component: () => import('./views/customers/Customers.vue'),
           meta: { title: 'Customers' },
         },
         {
-          path: '/customer/info/:id',
+          path: 'customer/info/:id',
           name: 'customerInfo',
           component: () => import('./views/customer-info/CustomerInfo.vue'),
           meta: { title: 'Customer Info' },
         },
         // User Profile Routes
         {
-          path: '/profile',
+          path: 'profile',
           name: 'profile',
           component: () => import('./views/profile/Profile.vue'),
           meta: { title: 'Profile' },
         },
         {
-          path: '/profile/edit',
+          path: 'profile/edit',
           name: 'editProfile',
           component: () => import('./views/profile/Profile.vue'),
           meta: { title: 'Edit Profile', isForm: true },
         },
         {
-          path: '/kits/detail',
-          name: 'kitDetail',
-          component: () => import('./views/kit-detail/KitDetail.vue'),
-          meta: { title: 'Kit Detail' },
-        },
-        {
-          path: '/setting',
+          path: 'setting',
           name: 'setting',
           component: () => import('./views/web-edit/EditWeb.vue'),
           meta: { title: 'Setting' },
         },
       ],
     },
+    // Login Routes
+    {
+      path: '/',
+      component: () => import('./templates/auth/Auth.vue'),
+      children: [
+        {
+          path: 'login',
+          name: 'login',
+          component: () => import('./views/login/Login.vue'),
+          meta: { title: 'Login' },
+        },
+      ],
+    },
+    // Kit Registration Routes
     {
       path: '/register/',
       component: () => import('./templates/light/Light.vue'),
@@ -138,8 +147,8 @@ const router = createRouter({
         },
         {
           path: 'consent',
-          name: 'consentMethods',
-          component: () => import('./views/consent-methods/ConsentMethods.vue'),
+          name: 'consentTypes',
+          component: () => import('./views/consent-types/consentTypes.vue'),
         },
         {
           path: 'consent/request',
@@ -181,6 +190,7 @@ const router = createRouter({
         },
       ],
     },
+    // Consent Routes
     {
       path: '/consent/',
       component: () => import('./templates/light/Light.vue'),
@@ -200,32 +210,14 @@ const router = createRouter({
       ],
     },
     {
-      path: '/',
-      component: () => import('./templates/auth/Auth.vue'),
-      children: [
-        {
-          path: 'login',
-          name: 'login',
-          component: () => import('./views/login/Login.vue'),
-          meta: { title: 'Login' },
-        },
-      ],
-    },
-    {
       path: '/:pathMatch(.*)*',
-      redirect: { name: 'home' },
+      redirect: { name: 'dashboard', params: {} },
     },
   ],
 })
 
 // Before the route is resolved (Global)
-router.beforeEach(async (to, from, next) => {
-  // Handle unsave changes
-  if (from.meta.isDirty) {
-    next(false)
-    return (location.href = to.fullPath)
-  }
-
+router.beforeEach(async (to, _, next) => {
   // Assign web title
   const TITLE = `Modgut | ${metadata.name}`
   window.document.title = to.meta.title ? `${TITLE} - ${to.meta.title}` : TITLE
@@ -246,7 +238,7 @@ router.beforeEach(async (to, from, next) => {
   const destination = to.path === '/home' ? undefined : to.fullPath
   if (!accountInfo && to.name !== 'login')
     return next({ name: 'login', query: { next: destination } })
-  if (accountInfo && to.name === 'login') return next({ name: 'home' })
+  if (accountInfo && to.name === 'login') return next({ name: 'dashboard' })
 
   // Check if the user has the required permission
   const requiredPermissions = (to.meta.permissions as string[]) || []

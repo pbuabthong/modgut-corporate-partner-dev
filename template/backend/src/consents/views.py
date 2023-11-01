@@ -217,6 +217,18 @@ class ConsentInfo(APIView):
             logging.error(f'Error at get consent info: {error}')
             return JsonResponse({'msg': 'Get consent failed.'})
 
+class ActiveConsent(APIView):
+    def get(self, request):
+        try:
+            user_id = int(request.query_params.get('user_id'))
+            consent_obj = consent.objects.filter(user_id=user_id, status = 'active').order_by('-created_at')
+            return JsonResponse({
+                    'is_active': len(consent_obj) > 0,
+                    })
+        except Exception as error:
+            logging.error(f'Error at get consent info: {error}')
+            return JsonResponse({'msg': 'Get consent failed.'})
+
 
 class ConsentURL(APIView):
     def get(self, request):
