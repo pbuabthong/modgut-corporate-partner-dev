@@ -116,10 +116,20 @@ definitions:
           # - git commit -m "[skip ci] Bump version" && git push || true
           # - git tag $APP_VERSION && git push origin refs/tags/${APP_VERSION} || true
 
+    - step: &handle-failure
+        name: Handle Failure
+        script:
+          - |
+            if [ $? -ne 0 ]; then
+              echo "TypeScript compilation failed. You can handle this failure here."
+              # You can add actions to request changes or perform other actions here
+            fi
+
 pipelines:
   pull-requests:
     'feature/test_pipe/*':
       - step: *check-ts-build
+      - step: *handle-failure
   custom:
     deploy:
       - step:
