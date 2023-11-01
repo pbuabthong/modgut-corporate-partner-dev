@@ -1,7 +1,7 @@
 <template>
   <Dialog v-model:visible="visible" type="success">
     <div class="tw-text-center">
-      {{ t('instruction.successfulKitRegistration') }}
+      {{ t('success.kitRegistration') }}
     </div>
     <template #action>
       <div class="tw-text-center">

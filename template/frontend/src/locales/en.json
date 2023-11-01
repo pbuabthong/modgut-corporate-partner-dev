@@ -166,6 +166,7 @@
 
     "invalidTubeId": "Invalid Tube ID format.",
     "getTubePackageType": "Cannot get list of tube package type.",
+    "getQuestionnaire": "ไม่สามารถดึงข้อมูลแบบสอบถามได้",
 
     "invalidStaffProfile": "There is some invalid data in staff profile. Please check again.",
     "getStaffInfo": "Cannot get information of staff.",
@@ -223,7 +224,10 @@
     "addStaffAccount": "Add new staff account success {number} account(s).",
     "editStaffAccount": "Edit staff account success.",
     "editAffiliate": "Edit affiliate success.",
-    "addAffiliate": "Add new affiliate success {number} affiliate(s)."
+    "addAffiliate": "Add new affiliate success {number} affiliate(s).",
+    "kitRegistration": "Successfully registered sample collection kit",
+    "customerAndKitRegistration": "Successfully registered customer and sample collection kit",
+    "completedQuestionnaire": "Completed questionnaire"
   },
   "action": {
     "addAccount": "Add new account",
@@ -234,6 +238,7 @@
     "editAffiliate": "Edit affiliate",
     "viewReport": "View report",
     "viewTestKit": "View test kit detail",
+    "doQuestionnaire": "Do questionnaire",
     "submitQuestionnaire": "Submit questionnaire"
   },
   "instruction": {
@@ -281,11 +286,11 @@
       "You are submitting the questionnaire.",
       "Please confirm the correctness of the questionnaire information. You will not be able to go back and edit it."
     ],
-    "successfulKitRegistration": "Successfully registered sample collection kit",
     "enterLoginUser": "Enter Username / Email / Phone Number",
     "enterPassword": "Enter Password",
     "dashboard30DaysDiff": "Compare with the data from 30 days ago.",
-    "isLoading": "The system is loading data. Please wait."
+    "isLoading": "The system is loading data. Please wait.",
+    "giveKitToCustomer": "Able to give sample collection kit to customer"
   },
   "common": {
     "removeAll": "Remove All",
@@ -302,6 +307,7 @@
     "have": "Have",
     "notHave": "Do not have",
     "leave": "Leave",
+    "leavePage": "Leave this page",
     "continue": "Continue",
     "previous": "Previous",
     "select": "Select",
