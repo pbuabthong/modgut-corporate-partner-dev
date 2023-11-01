@@ -19,7 +19,7 @@ definitions:
                 echo "TypeScript build check failed. Requesting changes..."
                 echo ${BITBUCKET_REPO_FULL_NAME}
                 echo ${BITBUCKET_PR_ID}
-                curl -X POST "https://api.bitbucket.org/2.0/repositories/${BITBUCKET_REPO_FULL_NAME}/pullrequests/${BITBUCKET_PR_ID}/comments"
+                curl -X POST "https://api.bitbucket.org/2.0/repositories/${BITBUCKET_REPO_FULL_NAME}/pullrequests/${BITBUCKET_PR_ID}/comments" \
                 -H "Authorization: Bearer ${REPO_ACCESS_TOKEN}" \
                 -H "Content-Type: application/json" \
                 -H "Accept: application/json" \
