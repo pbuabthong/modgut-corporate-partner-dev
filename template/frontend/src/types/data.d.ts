@@ -247,6 +247,14 @@ export interface IQuestionnaire {
   [key: string]: IQuestion
 }
 
+export interface IQuestionnaireAnswer {
+  id: number
+  finish_p1: boolean
+  finish_p2: boolean
+  finish_p3: boolean
+  [key: string]: string | string[] | null | undefined
+}
+
 export interface IQuestion {
   question: ILocaleLabel
   type: 'radio' | 'checkbox' | 'tags'

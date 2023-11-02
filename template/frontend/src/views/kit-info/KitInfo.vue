@@ -3,7 +3,7 @@
     <Container v-if="currentSection !== 'detail'" notitle>
       <Tab :tabs="tabs" :active="(route.query.section as string)" @changeTab="changeTab" />
     </Container>
-    <Component :is="currentComponent" :order="order" :kit="kit" :customer="customer" />
+    <Component :is="currentComponent" :order="order" :kit="kit" :customer="customer" :hashCode="route.params.code" />
   </div>
 </template>
 <script setup lang="ts">

@@ -19,16 +19,19 @@ export const config = {
   },
   received_date: {
     dataKey: 'received_date',
+    type: 'date',
     label: 'date.received',
     span: 'sm:tw-col-span-4 tw-col-span-12',
   },
   gen_report_date: {
     dataKey: 'gen_report_date',
+    type: 'date',
     label: 'date.genReport',
     span: 'sm:tw-col-span-4 tw-col-span-12',
   },
   show_report2research_date: {
     dataKey: 'show_report2research_date',
+    type: 'date',
     label: 'date.sendReport2Partner',
     span: 'sm:tw-col-span-4 tw-col-span-12',
   },

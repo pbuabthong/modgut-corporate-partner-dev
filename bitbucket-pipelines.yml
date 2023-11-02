@@ -17,11 +17,20 @@ definitions:
                 echo "TypeScript build check succeeded."
               else
                 echo "TypeScript build check failed. Requesting changes..."
-                # Use Bitbucket's REST API to add a comment to the pull request
-                curl -X POST -H "Content-Type: application/json" -d '{
-                  "text": "Please make the necessary changes to fix the TypeScript build issues."
-                }' "https://api.bitbucket.org/2.0/repositories/${BITBUCKET_REPO_FULL_NAME}/pullrequests/${BITBUCKET_PR_ID}/comments"
-                # You'll need to replace {workspace}, {repository}, and {pull_request_id} with the appropriate values.
+                # Request changes
+                # curl -X POST 'https://api.bitbucket.org/2.0/repositories/${BITBUCKET_REPO_FULL_NAME}/pullrequests/${BITBUCKET_PR_ID}/request-changes' \
+                # -H "Authorization: Bearer ${PR_ACCESS_TOKEN}" \
+                # -H "Accept: application/json"
+                # Comment
+                curl -X POST "https://api.bitbucket.org/2.0/repositories/${BITBUCKET_REPO_FULL_NAME}/pullrequests/${BITBUCKET_PR_ID}/comments" \
+                -H "Authorization: Bearer ${PR_ACCESS_TOKEN}" \
+                -H "Content-Type: application/json" \
+                -H "Accept: application/json" \
+                -d '{
+                  "content": {
+                  "raw":"Please make the necessary changes to fix the TypeScript build issues."
+                  }
+                }'
               fi
         artifacts:
           - "template/frontend/**"
@@ -128,8 +137,21 @@ definitions:
 
 pipelines:
   pull-requests:
+    # '**':
     'feature/test_pipe/*':
       - step: *check-ts-build
+  # branches:
+  #   develop:
+  #     - step:
+  #         <<: *build-vue-app
+  #         artifacts:
+  #           - ".git/**"
+  #           - ".gitignore"
+  #           - "template/frontend/**"
+  #     - step: *pushback
+  #     - step:
+  #         <<: *rsync-update-and-ssh-run
+  #         deployment: Test
   custom:
     deploy:
       - step:

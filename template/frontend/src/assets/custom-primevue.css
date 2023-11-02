@@ -4,8 +4,12 @@
 }
 
 /* Force smaller font-size */
-.p-tooltip {
-  font-size: 14px;
+.p-tooltip, .p-inline-message-text {
+  font-size: 14px !important;
+}
+
+.p-inline-message-text {
+  @apply tw-font-medium
 }
 
 /* Custom Classes for PrimeVue Component */

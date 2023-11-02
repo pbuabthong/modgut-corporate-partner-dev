@@ -1134,6 +1134,7 @@
             "th": "อุจจาระมีลักษณะแยกกันเป็นก้อน ๆ คล้ายเมล็ดถั่ว (ชับถ่ายยาก)",
             "en": "Seperate hard lumps"
           },
+          "image": "/images/stools/type_1.webp",
           "value": "ประเภทที่ 1"
         },
         {
@@ -1141,6 +1142,7 @@
             "th": "อุจจาระมีลักษณะคล้ายไส้กรอก แต่เป็นก้อน พื้นผิวนูน ๆ ไม่เรียบ",
             "en": "Lumpy and sausage like"
           },
+          "image": "/images/stools/type_2.webp",
           "value": "ประเภทที่ 2"
         },
         {
@@ -1148,6 +1150,7 @@
             "th": "อุจจาระมีลักษณะคล้ายไส้กรอก แต่มีรอยแตกที่พื้นผิว",
             "en": "A sausage shapre with cracks in the surface"
           },
+          "image": "/images/stools/type_3.webp",
           "value": "ประเภทที่ 3"
         },
         {
@@ -1155,6 +1158,7 @@
             "th": "อุจจาระมีลักษณะคล้ายไส้กรอก หรือ งู พื้นผิวเรียบและอ่อนนุ่ม",
             "en": "Like a smooth, soft sausage or snake"
           },
+          "image": "/images/stools/type_4.webp",
           "value": "ประเภทที่ 4"
         },
         {
@@ -1162,6 +1166,7 @@
             "th": "อุจจาระมีลักษณะเป็นก้อนนุ่ม แยกกันเป็นก้อน ๆ",
             "en": "Soft blobs with clear-cut edges"
           },
+          "image": "/images/stools/type_5.webp",
           "value": "ประเภทที่ 5"
         },
         {
@@ -1169,6 +1174,7 @@
             "th": "อุจจาระมีลักษณะอ่อน มีขอบหยัก หนาอ่อนนุ่ม",
             "en": "Mushy consistency with ragged edges"
           },
+          "image": "/images/stools/type_6.webp",
           "value": "ประเภทที่ 6"
         },
         {
@@ -1176,6 +1182,7 @@
             "th": "อุจจาระมีลักษณะเป็นน้ำ เหลว ไม่เป็นก้อน",
             "en": "Liquid consistency with no solid pieces"
           },
+          "image": "/images/stools/type_7.webp",
           "value": "ประเภทที่ 7"
         },
         {

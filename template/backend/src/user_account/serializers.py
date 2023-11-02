@@ -11,8 +11,6 @@ from affiliate.serializers import AffiliateSerializer
 
 from app_utils.censor import censor_string
 
-import json
-
 class UserAccountSerializer(serializers.ModelSerializer):
     affiliate = serializers.SerializerMethodField()
     hn = serializers.SerializerMethodField()

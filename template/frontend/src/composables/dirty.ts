@@ -1,17 +1,22 @@
 import { ref } from 'vue'
-import { onBeforeRouteLeave } from 'vue-router'
+import { onBeforeRouteUpdate, useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 
 export function useDirty() {
   const isDirty = ref(false)
   const { t } = useI18n()
 
+  const route = useRoute()
+
   // Check `isDirty` before leaving the page
   // If `isDirty` is true, ask the user if they want to leave the page
   // If the user confirms, clear `isDirty` and leave the page
   // If the user cancels, stay on the page
-  onBeforeRouteLeave((_, __, next) => {
-    if (!isDirty.value) return next()
+  onBeforeRouteUpdate((_, __, next) => {
+    if (!isDirty.value || route.meta.bypass) {
+      route.meta.bypass = undefined
+      return next()
+    }
     if (window.confirm(t('instruction.willNotSaveChange'))) {
       clearDirty()
       return next()

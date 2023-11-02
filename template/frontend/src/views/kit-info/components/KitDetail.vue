@@ -15,6 +15,7 @@
         <InputBox
           v-for="(field, key) in form"
           :id="key"
+          :type="field.type"
           :label="t(field.label)"
           :modelValue="data[key as keyof ITestKitInfo]"
           disabled

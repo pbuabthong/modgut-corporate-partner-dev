@@ -1,92 +1,100 @@
 <template>
   <div>
     <Container :title="t('title.questionnaire')" bordered>
+      <template #headerRight>
+        <InlineMessage v-if="completed" severity="success" class="tw-capitalize">
+          {{ t('success.completedQuestionnaire') }}
+        </InlineMessage>
+      </template>
       <template #default>
-        <ProgressBar :value="completePercentage" />
-        <div class="tw-grid tw-grid-cols-3 tw-gap-6">
-          <div class="tw-col-span-2">
-            <div
-              v-for="(question, key) in questionsInPage"
-              :class="{'tw-bg-slate-100 tw-opacity-30 tw-rounded-lg tw-py-3 tw-cursor-not-allowed': isDisabledQuestion(key as string)}"
-              class="tw-px-3 tw-my-3"
-            >
-              <InputBox
-                v-if="question.type === 'tags'"
-                v-model="tempInput"
-                type="tags"
-                :id="(key as string)"
-                :label="formatQuestion(question.question, key as string)"
-                :required="isRequired(question, key as string)"
-                :tags="question.answer as string[] || []"
-                @onPressEnter="handlePressEnter"
-                @onTagRemove="handleTagRemove"
-                :disabled="isDisabledQuestion(key as string)"
-                class="tw-mb-6"
-              />
-              <InputBox
-                v-else
-                v-model="question.answer"
-                :type="question.type"
-                :id="(key as string)"
-                :label="formatQuestion(question.question, key as string)"
-                :options="localizeChoices(question.choices)"
-                :required="isRequired(question, key as string)"
-                :disabled="isDisabledQuestion(key as string)"
-                class="tw-mb-6"
-              />
+        <LoadingScreen v-if="isLoading" />
+        <template v-else>
+          <Message v-if="loadError" severity="error" :closable="false">{{ loadError }}</Message>
+          <ProgressBar :value="completePercentage" />
+          <div class="tw-grid tw-grid-cols-1 xl:tw-grid-cols-3 tw-gap-6">
+            <div class="xl:tw-order-last">
+              <div class="tw-border tw-rounded-lg tw-py-6">
+                <VerticalTimeline
+                  :events="timeline.processes"
+                  :passedEvents="completedPageState"
+                  :currentIndex="timeline.currentIndex"
+                  @click="handleJumpToPage"
+                />
+              </div>
+            </div>
+            <div class="tw-col-span-2">
               <div
-                v-if="showDescription(key as string)"
-                :class="{
-                  'tw-text-slate-500': question.descriptionType === 'info',
-                  'tw-text-rose-500 tw-border-rose-500': question.descriptionType === 'warning',
-                }"
-                class="tw-border-l-2 tw-pl-6 tw-py-2 tw-mb-6 tw-italic"
+                v-for="(question, key) in questionsInPage"
+                :class="{'tw-rounded-lg tw-py-3 tw-cursor-not-allowed': isDisabledQuestion(key as string), 'tw-bg-slate-100 tw-opacity-30': isDisabledQuestion(key as string) && !completed}"
+                class="tw-px-3 tw-my-3"
               >
-                {{ t('template', { th: question.description?.th, en: question.description?.en }) }}
+                <InputBox
+                  v-if="question.type === 'tags'"
+                  v-model="tempInput"
+                  type="tags"
+                  :id="(key as string)"
+                  :label="formatQuestion(question.question, key as string)"
+                  :required="isRequired(question, key as string)"
+                  :tags="question.answer as string[] || []"
+                  @onPressEnter="handlePressEnter"
+                  @onTagRemove="handleTagRemove"
+                  :disabled="isDisabledQuestion(key as string)"
+                  class="tw-mb-6"
+                />
+                <InputBox
+                  v-else
+                  v-model="question.answer"
+                  :type="question.type"
+                  :id="(key as string)"
+                  :label="formatQuestion(question.question, key as string)"
+                  :options="localizeChoices(question.choices)"
+                  :required="isRequired(question, key as string)"
+                  :disabled="isDisabledQuestion(key as string)"
+                  class="tw-mb-6"
+                />
+                <div
+                  v-if="showDescription(key as string)"
+                  :class="{
+                    'tw-text-slate-500': question.descriptionType === 'info',
+                    'tw-text-rose-500 tw-border-rose-500': question.descriptionType === 'warning',
+                  }"
+                  class="tw-border-l-2 tw-pl-6 tw-py-2 tw-mb-6 tw-italic"
+                >
+                  {{
+                    t('template', { th: question.description?.th, en: question.description?.en })
+                  }}
+                </div>
               </div>
             </div>
           </div>
-          <div>
-            <div class="tw-border tw-rounded-lg tw-py-6">
-              <VerticalTimeline
-                :events="timeline.processes"
-                :passedIndexes="completedPageIndexes"
-                :currentIndex="timeline.currentIndex"
-              />
-            </div>
+          <div class="tw-flex tw-justify-between">
+            <Button
+              id="previous-qtn-page"
+              :label="t('common.previous')"
+              icon="fa-solid fa-chevron-left"
+              @click="handlePreviousPage"
+              :disabled="neighbor.prev === null"
+              buttonType="leftSlash"
+              class="c-btn-slate"
+            ></Button>
+            <Button
+              v-if="isShowNextButton"
+              id="next-qtn-page"
+              :label="nextButtonState ? t('action.submitQuestionnaire') : t('common.next')"
+              :icon="nextButtonState ? 'fa-solid fa-check' : 'fa-solid fa-chevron-right'"
+              @click="handleNextPage"
+              :disabled="!isCompletelyFilled || isSubmitLoading"
+              :isLoading="isSubmitLoading"
+              buttonType="rightSlash"
+              class="c-btn-pri"
+            ></Button>
           </div>
-        </div>
-        <div class="tw-flex tw-justify-between">
-          <Button
-            id="previous-qtn-page"
-            :label="t('common.previous')"
-            icon="fa-solid fa-chevron-left"
-            @click="router.push({ query: { ...route.query, page: neighbor.prev } })"
-            :disabled="neighbor.prev === null"
-            buttonType="leftSlash"
-            class="c-btn-slate"
-          ></Button>
-          <Button
-            id="next-qtn-page"
-            :label="
-              page === questionnaires.length - 1
-                ? t('action.submitQuestionnaire')
-                : t('common.next')
-            "
-            :icon="
-              page === questionnaires.length - 1 ? 'fa-solid fa-check' : 'fa-solid fa-chevron-right'
-            "
-            @click="handleNextPage"
-            :disabled="!isCompletelyFilled"
-            buttonType="rightSlash"
-            class="c-btn-pri"
-          ></Button>
-        </div>
+        </template>
       </template>
     </Container>
     <Dialog
       v-model:visible="confirming"
-      @confirm="submit"
+      @confirm="handleFinishQuestionnaire"
       type="warning"
       :yesLabel="t('common.submit')"
       :noLabel="t('common.cancel')"
@@ -103,6 +111,9 @@
 <script lang="ts" setup>
 import { PropType, computed, ref, watch } from 'vue'
 
+import Message from 'primevue/message'
+import InlineMessage from 'primevue/inlinemessage'
+import LoadingScreen from '@/components/built-in/LoadingScreen.vue'
 import VerticalTimeline from '@/components/VerticalTimeline.vue'
 import Container from '@/components/Container.vue'
 import ProgressBar from '@/components/ProgressBar.vue'
@@ -110,10 +121,11 @@ import InputBox from '@/components/InputBox.vue'
 import Button from '@/components/Button.vue'
 import Dialog from '@/components/Dialog.vue'
 
-import { IQuestionnaire, IQuestion, ICustomerProfile } from '@/types/data'
+import { IQuestion, ICustomerProfile } from '@/types/data'
 
 const props = defineProps({
   customer: { type: Object as PropType<ICustomerProfile>, required: true },
+  hashCode: { type: String, required: true },
 })
 
 import { useI18n } from 'vue-i18n'
@@ -125,34 +137,165 @@ const router = useRouter()
 
 // Questionnaire Page --------------------------
 
-import { questionnaireTemplate } from '../configs/questionnaire'
+import { useQuestionnaire } from '@/composables/questionnaire'
+const {
+  id: questionnaireId,
+  listOfQuestions,
+  questionnaires,
+  finishState,
+  getCurrentAnswersByPageIndex,
+  getQuestionnaireAnswers,
+} = useQuestionnaire()
 
-const questionnaires = ref<IQuestionnaire[]>(questionnaireTemplate)
+const { isLoading, loadError, setLoading } = useLoading()
+
 const confirming = ref<boolean>(false)
+const editable = ref<boolean>(true)
 
-if (!route.query.page) router.replace({ query: { ...route.query, page: 1 } })
+const incompletePage = computed(() => {
+  const page = questionnaires.value.findIndex((page) => {
+    return Object.entries(page)
+      .filter(([key, q]) => isRequired(q, key))
+      .some(([_, q]) => q.answer === null || !q.answer?.length)
+  })
+  return page === -1 ? 1 : page + 1
+})
 
-const page = computed(() => parseInt(route.query.page as string) - 1)
+const pageIndex = computed(() => parseInt(route.query.page as string) - 1)
+
 const neighbor = computed(() => {
-  let prev: number | null = page.value
-  let next: number | null = page.value + 2
+  let prev: number | null = pageIndex.value
+  let next: number | null = pageIndex.value + 2
   if (prev < 1) prev = null
   if (next > questionnaires.value.length) next = null
   return { prev, next }
 })
 
 const questionsInPage = computed(() => {
-  return questionnaires.value[page.value]
+  return questionnaires.value[pageIndex.value]
 })
 
-function handleNextPage() {
+const completed = computed(() => {
+  return Object.values(finishState.value).every((state) => state)
+})
+
+async function handleNextPage() {
   // If last page, open confirmation modal, otherwise, go to next page
-  if (page.value === questionnaires.value.length - 1) return (confirming.value = true)
+  if (pageIndex.value === questionnaires.value.length - 1) return (confirming.value = true)
+  await submit()
+  clearDirty()
   router.push({ query: { ...route.query, page: neighbor.value.next } })
 }
 
+async function handleFinishQuestionnaire() {
+  if (!completed.value) await submit()
+  clearDirty()
+  router.push({ query: { ...route.query, page: 1 } })
+}
+
+function handleJumpToPage(index: number) {
+  router.push({ query: { ...route.query, page: index + 1 } })
+}
+
+async function initAnswers() {
+  try {
+    await getQuestionnaireAnswers(props.hashCode)
+    if (!route.query.page) {
+      route.meta.bypass = true
+      router.replace({ query: { ...route.query, page: incompletePage.value } })
+    }
+  } catch (error) {
+    editable.value = false
+    loadError.value = t('error.getQuestionnaire')
+  } finally {
+    setLoading(false)
+  }
+}
+initAnswers()
+
+if (!route.query.page) {
+  route.meta.bypass = true
+  router.replace({ query: { ...route.query, page: incompletePage.value } })
+}
+
+// ---------------------------------------------
+
+// Form ----------------------------------------
+
+import axios from 'axios'
+import { getCSRFConfig } from '@/utils/auth'
+
+import { useLoading } from '@/composables/loading'
+const { isLoading: isSubmitLoading, setLoading: setSubmitLoading } = useLoading(false)
+
+const isCompletelyFilled = computed(() => checkCompletelyFilled())
+
+const isShowNextButton = computed(
+  () => (completed.value && pageIndex.value !== questionnaires.value.length - 1) || !completed.value
+)
+
+const nextButtonState = computed(() => pageIndex.value === questionnaires.value.length - 1)
+
+const completePercentage = computed(() => {
+  // Get total number of questions (without disabled questions and not required questions)
+  const numberOfQuestions = Object.entries(listOfQuestions.value).filter(
+    ([key, q]) => !isDisabledQuestion(key) && isRequired(q, key)
+  ).length
+  // Get number of filled questions
+  const numberOfFilledQuestions = Object.entries(listOfQuestions.value).filter(
+    ([key, q]) => !isDisabledQuestion(key) && isRequired(q, key) && (q.answer || q.answer?.length)
+  ).length
+  // Calculate percentage
+  if (completed.value) return 100
+  return Math.round((numberOfFilledQuestions / numberOfQuestions) * 100)
+})
+
+function checkCompletelyFilled(index: number | undefined = undefined) {
+  const questions = questionnaires.value[index || index === 0 ? index : pageIndex.value]
+  for (const key in questions) {
+    const question = questions[key]
+    // If question is required and not filled (text: using `answer` property, choice: using `length` property)
+    if (isRequired(question, key) && (!question.answer || !question.answer?.length)) return false
+  }
+  return true
+}
+
+// Submit questionnaire
+async function submit() {
+  try {
+    // Submit answers
+    setSubmitLoading(true)
+    const body = {
+      questionnaire_id: questionnaireId.value,
+      page: pageIndex.value + 1,
+      answers: getCurrentAnswersByPageIndex(pageIndex.value),
+    }
+    await axios.put('/api/questionnaire/answer', body, getCSRFConfig())
+    finishState.value[`finish_p${pageIndex.value + 1}` as keyof typeof finishState.value] = true
+  } catch (error) {
+    // TODO: Handle error
+    console.log(error)
+  } finally {
+    setSubmitLoading(false)
+  }
+}
+
+// ---------------------------------------------
+
+// Unsaved changes -----------------------------
+
+import { useDirty } from '@/composables/dirty'
+const { setDirty, clearDirty } = useDirty()
+
+watch(questionnaires.value, () => completed.value || setDirty())
+
+function handlePreviousPage() {
+  clearDirty()
+  router.push({ query: { ...route.query, page: neighbor.value.prev } })
+}
+
 // Scroll to top when page changes
-watch(page, () => scrollToTop())
+watch(pageIndex, () => scrollToTop())
 
 // ---------------------------------------------
 
@@ -162,53 +305,15 @@ const timeline = computed(() => {
   return { processes: qtnProcesses.value, currentIndex: parseInt(route.query.page as string) - 1 }
 })
 
-const completedPageIndexes = ref<number[]>([])
-
-watch(page, () => {
-  completedPageIndexes.value = []
-  questionnaires.value.forEach((_, index) => {
-    if (checkCompletelyFilled(index)) completedPageIndexes.value.push(index)
+const completedPageState = computed(() => {
+  const completes = questionnaires.value.map((page, index) => {
+    const isComplete = Object.entries(page)
+      .filter(([key, q]) => isRequired(q, key))
+      .every(([_, q]) => q.answer !== null && q.answer?.length)
+    return isComplete ? index : null
   })
+  return completes.filter((c) => c !== null) as number[]
 })
-
-// ---------------------------------------------
-
-// Form ----------------------------------------
-
-const isCompletelyFilled = computed(() => checkCompletelyFilled())
-
-function checkCompletelyFilled(index: number | undefined = undefined) {
-  const questions = questionnaires.value[index || index === 0 ? index : page.value]
-  for (const key in questions) {
-    const question = questions[key]
-    // If question is required and not filled (text: using `answer` property, choice: using `length` property)
-    if (isRequired(question, key) && (!question.answer || !question.answer?.length)) return false
-  }
-  return true
-}
-
-const completePercentage = computed(() => {
-  // Get list of questions
-  const listOfQuestions: { [key: string]: any } = {}
-  questionnaires.value.forEach((page) => {
-    for (const [key, q] of Object.entries(page)) {
-      listOfQuestions[key] = q
-    }
-  })
-  // Get total number of questions (without disabled questions and not required questions)
-  const numberOfQuestions = Object.entries(listOfQuestions).filter(
-    ([key, q]) => !isDisabledQuestion(key) && isRequired(q, key)
-  ).length
-  // Get number of filled questions
-  const numberOfFilledQuestions = Object.entries(listOfQuestions).filter(
-    ([key, q]) => !isDisabledQuestion(key) && isRequired(q, key) && (q.answer || q.answer?.length)
-  ).length
-  // Calculate percentage
-  return Math.round((numberOfFilledQuestions / numberOfQuestions) * 100)
-})
-
-// TODO: Submit questionnaire
-function submit() {}
 
 // ---------------------------------------------
 
@@ -232,6 +337,7 @@ function localizeChoices(choices: ILocaleChoice[]) {
     label: t('template', { th: choice.label.th, en: choice.label.en }),
     value: choice.value,
     superscript: locale.value === 'en' ? choice.superscript : undefined,
+    image: choice.image,
   })) as IChoice[]
 }
 
@@ -243,14 +349,14 @@ const tempInput = ref<string>('')
 
 function handlePressEnter(e: KeyboardEvent) {
   const elem = e.target as HTMLInputElement
-  const question = questionnaires.value[page.value][elem.id] as IQuestion
+  const question = questionnaires.value[pageIndex.value][elem.id] as IQuestion
   const tags = question.answer as string[]
   if (tempInput.value && !tags.includes(tempInput.value)) tags.push(tempInput.value)
   tempInput.value = ''
 }
 
 function handleTagRemove(_: string, index: number, id: string) {
-  const question = questionnaires.value[page.value][id] as IQuestion
+  const question = questionnaires.value[pageIndex.value][id] as IQuestion
   if (!question.answer) return
   ;(question.answer as string[]).splice(index, 1)
 }
@@ -260,6 +366,8 @@ function handleTagRemove(_: string, index: number, id: string) {
 // Condition -----------------------------------
 
 function isDisabledQuestion(key: string) {
+  // If completed or not editable, all questions are disabled, otherwise, check each question
+  if (!editable.value || completed.value) return true
   const q1_8 = questionnaires.value[0].q1_8
   switch (key) {
     // Disable `q1_9` if `q1_8` not has `Other` as its answer

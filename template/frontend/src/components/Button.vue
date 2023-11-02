@@ -2,6 +2,7 @@
   <button
     :key="icon"
     type="button"
+    :disabled="disabled"
     :class="{
       'tw-rounded-lg tw-p-0.5': !rounded && buttonType != 'circle',
       'tw-rounded-full sm:tw-w-auto tw-w-12 sm:tw-h-auto tw-h-12 sm:tw-p-0.5':
@@ -54,7 +55,12 @@
         ]"
         class="tw-flex tw-w-10 tw-rounded-r tw-items-center tw-justify-center"
       >
-        <i :class="icon" class="tw-text-lg"></i>
+        <span v-if="isLoading" class="tw-flex items-center tw-justify-center">
+          <i class="fa-solid fa-circle-notch tw-text-lg tw-animate-spin"></i>
+        </span>
+        <span v-else class="tw-flex items-center tw-justify-center">
+          <i :class="icon" class="tw-text-lg"></i>
+        </span>
       </div>
     </div>
   </button>
@@ -72,6 +78,8 @@ const props = defineProps({
     default: 'default',
   },
   showTextOnSM: { type: Boolean, default: false },
+  disabled: { type: Boolean, default: false },
+  isLoading: { type: Boolean, default: false },
 })
 
 const heightClass = computed(() => {

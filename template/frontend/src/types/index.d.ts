@@ -29,6 +29,7 @@ export interface IChoice {
   label: string
   value: any
   superscript?: boolean
+  image?: string
 }
 
 export interface ILocaleChoice extends IChoice {
@@ -39,6 +40,7 @@ export interface ITimelineEvent {
   title: string
   subtitle: string
   icon: string
+  isLink?: boolean
 }
 
 export interface ISelectButtonOption {
