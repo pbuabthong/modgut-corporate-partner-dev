@@ -104,7 +104,7 @@ const router = createRouter({
         {
           path: 'setting',
           name: 'setting',
-          component: () => import('./views/editWeb/EditWeb.vue'),
+          component: () => import('./views/setting/Setting.vue'),
           meta: { title: 'Setting' },
         },
       ],
@@ -188,6 +188,12 @@ const router = createRouter({
           component: () => import('./views/register-complete/RegisterComplete.vue'),
           meta: { title: 'Registration Complete' },
         },
+        {
+          path: 'questionnaire',
+          name: 'registerQuestionnaire',
+          component: () => import('./views/register-questionnaire/RegisterQuestionnaire.vue'),
+          meta: { title: 'Questionnaire' },
+        }
       ],
     },
     // Consent Routes

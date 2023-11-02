@@ -4,8 +4,12 @@
 }
 
 /* Force smaller font-size */
-.p-tooltip {
-  font-size: 14px;
+.p-tooltip, .p-inline-message-text {
+  font-size: 14px !important;
+}
+
+.p-inline-message-text {
+  @apply tw-font-medium
 }
 
 /* Custom Classes for PrimeVue Component */
@@ -87,4 +91,14 @@
 .p-timeline-event-opposite {
   max-width: 0 !important;
   padding: 0 !important;
+}
+
+/* Overlay Menu */
+
+.p-menu-overlay {
+  @apply tw-p-0 tw-mt-2 tw-rounded-lg;
+}
+.p-menuitem,
+.p-menuitem-content {
+  border-radius: 0.5rem !important;
 }
