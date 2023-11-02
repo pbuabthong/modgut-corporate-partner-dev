@@ -14,6 +14,14 @@
       type="checkbox"
       :options="createChoices(affiliates)"
     />
+    <button
+      @click="selectedAffiliateValues = []"
+      type="button"
+      :disabled="!selectedAffiliateValues.length"
+      class="c-btn-slate-light tw-w-full px-3 py-2 tw-rounded-full tw-mt-3"
+    >
+      {{ t('common.clearFilter') }}
+    </button>
   </div>
 </template>
 <script lang="ts" setup>
@@ -38,7 +46,7 @@ const selectedAffiliateValues = computed({
 })
 
 const selectedPackageValue = computed({
-  get: () => props.selectedAffiliates,
+  get: () => props.selectedPackage,
   set: (value) => emit('update:selectedPackage', value),
 })
 </script>

@@ -6,6 +6,10 @@
 
     "dashboard": "แดชบอร์ด",
     "mainDashboardTitle": "ภาพรวมการให้บริการ",
+    "kitRegisteredNumberTimeSeries": "จำนวนชุดเก็บตัวอย่างที่ลงทะเบียน",
+    "filterByPackage": "กรองข้อมูลตามแพ็คเกจการตรวจ",
+    "filterByAffiliate": "กรองข้อมูลตามหน่วยงานย่อย",
+    "viewOverview": "ดูภาพรวม",
 
     "partner": "องค์กรหลัก",
     "partnerName": "ชื่อองค์กรหลัก",
@@ -318,7 +322,9 @@
     "ordering": "ลำดับ",
     "setting": "ตั้งค่า",
     "close": "ปิด",
-    "ps": "หมายเหตุ"
+    "ps": "หมายเหตุ",
+    "clearAll": "นำออกทั้งหมด",
+    "clearFilter": "ล้างตัวกรอง"
   },
   "navbar": {
     "localeTooltip": "กดเพื่อเปลี่ยนภาษา",

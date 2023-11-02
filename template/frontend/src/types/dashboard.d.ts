@@ -35,6 +35,7 @@ export interface ITimeSeriesVisualizer {
   type?: string
   mode?: string
   fill?: string
+  line?: { color?: string }
 }
 
 // Specific ---------------------------------------------

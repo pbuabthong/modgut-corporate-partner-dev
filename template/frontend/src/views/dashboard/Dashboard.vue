@@ -62,6 +62,7 @@
             <TimeSeriesFilter
               :affiliates="labTestTimeSeries.affiliates"
               v-model:selectedAffiliates="selectedAffiliates"
+              v-model:selectedPackage="selectedPackage"
               class="tw-col-span-3 tw-border-r tw-pr-6"
             />
             <TimeSeriesVisualizer
@@ -154,20 +155,43 @@ const packageData = computed<ITreeMapVisualizer>(() => {
 
 // Time Series --------------------------------------------
 
+import { COLOR_SCHEME_LG } from '@/defaults/dashboard'
+
 const selectedAffiliates = ref<string[]>([])
+const selectedPackage = ref<string>('')
+
+function isSelectedAffiliate(affiliate: string) {
+  return selectedAffiliates.value.length === 0 || selectedAffiliates.value.includes(affiliate)
+}
 
 const labTestTimeSeries = computed<labTestTimeSeriesProps>(() => {
-  // Create array of unique affiliates
+  // Create array of unique affiliates (after passed selected affiliates filter)
   const raw = data.value.time_series
   const uniqueAffiliates = [...new Set(raw.affiliate)]
-  const dataByAffiliate = Object.fromEntries(
-    uniqueAffiliates.map((affiliate) => [
+  // Create color map for each affiliate
+  const colorMap = Object.fromEntries(
+    uniqueAffiliates.map((affiliate, index) => [
       affiliate,
-      { name: affiliate, x: [], y: [] } as ITimeSeriesVisualizer,
+      COLOR_SCHEME_LG[index % COLOR_SCHEME_LG.length],
     ])
   )
-  // Assign data to each affiliate
+  // Create data object for each affiliate
+  const dataByAffiliate = Object.fromEntries(
+    uniqueAffiliates
+      .filter((affiliate) => isSelectedAffiliate(affiliate))
+      .map((affiliate) => [
+        affiliate,
+        {
+          name: affiliate,
+          x: [],
+          y: [],
+          line: { color: colorMap[affiliate] },
+        } as ITimeSeriesVisualizer,
+      ])
+  )
+  // Assign data to each affiliate (after passed selected affiliates filter)
   raw.affiliate.forEach((affiliate, index) => {
+    if (!isSelectedAffiliate(affiliate)) return
     dataByAffiliate[affiliate].x.push(raw.date[index])
     dataByAffiliate[affiliate].y.push(raw.count_tube[index])
   })
