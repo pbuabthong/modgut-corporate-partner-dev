@@ -193,8 +193,6 @@ export const CONSENT_INFO_INITIATE_STATE: IConsentInfo = {
   consent_date: '',
   consent_destination: '',
   requester: ACCOUNT_PROFILE_INITIATE_STATE,
-  method: '',
-  advisor: ACCOUNT_PROFILE_INITIATE_STATE,
 }
 
 // KITS --------------------------------------------------------------------
