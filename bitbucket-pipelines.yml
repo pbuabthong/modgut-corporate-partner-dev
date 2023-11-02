@@ -132,7 +132,7 @@ definitions:
     - step: &bump-and-tag-app-ver
         name: Bump app version and tag commit for main branch
         script:
-          # - if [ "$BITBUCKET_PR_DESTINATION_BRANCH" != main ]; then exit 0 ; fi
+          - if [ "$BITBUCKET_PR_DESTINATION_BRANCH" != main ]; then exit 0 ; fi
           # This will only run on PRs to main branch (main)
           - apt-get update && apt-get -y install jq
           # REPO_ACCESS_TOKEN from Repository Settings > Access tokens
@@ -142,10 +142,10 @@ definitions:
             | jq -r '.title' | cut -d" " -f1)
           - echo "App version=${APP_VERSION}"
           - echo "v${APP_VERSION}_$(date +%d%m%Y)"
-          # - echo "v${APP_VERSION}_$(date +%d%m%Y)" > research_web/version.txt
-          # - git add research_web/version.txt
-          # - git commit -m "[skip ci] Bump version" && git push || true
-          # - git tag $APP_VERSION && git push origin refs/tags/${APP_VERSION} || true
+          - echo "v${APP_VERSION}_$(date +%d%m%Y)" > template/version.txt
+          - git add template/version.txt
+          - git commit -m "[skip ci] Bump version" && git push || true
+          - git tag $APP_VERSION && git push origin refs/tags/${APP_VERSION} || true
 
 pipelines:
   pull-requests:
