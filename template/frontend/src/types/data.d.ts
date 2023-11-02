@@ -233,8 +233,6 @@ export interface IConsentInfo {
   type: string
   consent_date: string
   consent_destination: string
-  method: string
-  advisor: IAccountProfile
   requester: IAccountProfile
 }
 

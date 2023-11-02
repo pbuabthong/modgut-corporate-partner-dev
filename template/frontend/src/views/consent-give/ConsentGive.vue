@@ -122,7 +122,7 @@ async function decryptURL() {
     consent_destination.value = result.data.contact
     consent_type.value = result.data.consent_type
     staff_id.value = result.data.staff_id
-    consent_giver.value = getFullname(result.data.customer_info.custom_user)
+    consent_giver.value = getFullname({first_name: result.data.customer_info.first_name,  middle_name: result.data.customer_info.middle_name, last_name: result.data.customer_info.last_name})
   } catch (error) {
     console.log(error)
     console.log(`Error getting specific customer info.`)

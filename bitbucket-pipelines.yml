@@ -149,8 +149,7 @@ definitions:
 
 pipelines:
   pull-requests:
-    # '**':
-    'feature/test_pipe/*':
+    '**':
       - step: *check-ts-build
   # branches:
   #   develop:

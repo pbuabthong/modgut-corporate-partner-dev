@@ -11,7 +11,7 @@
         />
         <InputBox
           id="consent-method"
-          :modelValue="consentInfo.method"
+          :modelValue="consentInfo.consent_destination"
           :label="t('title.consentType')"
           :disabled="true"
         />
@@ -23,7 +23,7 @@
         />
         <InputBox
           id="consent-advisor"
-          :modelValue="getFullname(consentInfo.advisor)"
+          :modelValue="getFullname(consentInfo.requester)"
           :label="t('title.consentRequester')"
           :disabled="true"
         />
@@ -60,10 +60,8 @@ async function getActiveConsent() {
     })
     consentInfo.value = {
       amount: result.data.amount,
-      method: result.data.destination,
       consent_date: dayjs(result.data.consent_date).format('DD/MM/YYYY'),
       consent_destination: result.data.destination,
-      advisor: result.data.requester,
       type: result.data.type,
       requester: result.data.requester,
     }
