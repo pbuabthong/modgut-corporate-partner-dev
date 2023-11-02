@@ -29,7 +29,10 @@
         :style="{ minWidth: `${96 * header.scale}px` }"
       >
         <template #body="slotProps">
-          <slot :name="`col(${key})`" :datatable="slotProps">{{ slotProps.data[key] }}</slot>
+          <slot v-if="simpleSlot" :data="slotProps.data[key]">
+            {{ slotProps.data[key] }}
+          </slot>
+          <slot v-else :name="`col(${key})`" :datatable="slotProps">{{ slotProps.data[key] }}</slot>
         </template>
       </Column>
       <Column field="id" alignFrozen="right" frozen>
@@ -72,6 +75,7 @@ const props = defineProps({
   filters: { type: Object as PropType<IFilters> },
   paginator: { type: Boolean, default: true },
   noorder: { type: Boolean, default: false },
+  simpleSlot: { type: Boolean, default: false },
   emptyText: { type: String, default: '' },
   // Loading State
   isLoading: { type: Boolean, default: false },

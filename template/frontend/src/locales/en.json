@@ -238,8 +238,9 @@
     "editAffiliate": "Edit affiliate",
     "viewReport": "View report",
     "viewTestKit": "View test kit detail",
+    "submitQuestionnaire": "Submit questionnaire",
     "doQuestionnaire": "Do questionnaire",
-    "submitQuestionnaire": "Submit questionnaire"
+    "addDisplayRole": "Add display role"
   },
   "instruction": {
     "reportDateDiff": "Report will be sent in {diff} day(s)",
