@@ -4,9 +4,11 @@
     type="button"
     :disabled="disabled"
     :class="{
-      'tw-rounded-lg tw-p-0.5': !rounded,
+      'tw-rounded-lg tw-p-0.5': !rounded && buttonType != 'circle',
       'tw-rounded-full sm:tw-w-auto tw-w-12 sm:tw-h-auto tw-h-12 sm:tw-p-0.5':
         rounded && !showTextOnSM,
+      'tw-rounded-full tw-w-16 tw-h-16 tw-flex tw-items-center tw-text-center tw-justify-center tw-text-white':
+        buttonType === 'circle',
       'tw-pr-1': buttonType === 'rightSlash' && rounded,
       'tw-pl-1': buttonType === 'leftSlash' && rounded,
       'tw-rounded-full tw-p-0.5': showTextOnSM,
@@ -72,7 +74,7 @@ const props = defineProps({
   rounded: { type: Boolean, default: false },
   size: { type: String as PropType<'default' | 'large'>, default: 'default' },
   buttonType: {
-    type: String as PropType<'default' | 'rightSlash' | 'leftSlash'>,
+    type: String as PropType<'default' | 'rightSlash' | 'leftSlash' | 'circle'>,
     default: 'default',
   },
   showTextOnSM: { type: Boolean, default: false },

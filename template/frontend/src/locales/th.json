@@ -238,7 +238,8 @@
     "viewReport": "ดูรายงานผลตรวจ",
     "viewTestKit": "ดูรายละเอียดชุดเก็บตัวอย่าง",
     "doQuestionnaire": "ทำแบบสอบถาม",
-    "submitQuestionnaire": "ส่งแบบสอบถาม"
+    "submitQuestionnaire": "ส่งแบบสอบถาม",
+    "addDisplayRole": "เพิ่มชื่อของบทบาท"
   },
   "instruction": {
     "reportDateDiff": "รายงานจะออกภายใน {diff} วัน",
