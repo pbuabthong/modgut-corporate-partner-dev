@@ -23,13 +23,13 @@
           class="tw-ml-2"
           @click="menuToggle"
           aria-haspopup="true"
-          aria-controls="overlay_menu"
+          aria-controls="overlay-menu"
         >
           <i class="fa-solid fa-circle-chevron-down tw-text-slate-500"></i>
         </span>
       </button>
 
-      <Menu ref="menu" id="overlay_menu" :model="menuItems" :popup="true" />
+      <Menu ref="menu" id="overlay-menu" :model="menuItems" :popup="true" />
     </template>
     <div v-if="showEmpty" class="tw-text-slate-500">{{ t('empty.default') }}</div>
     <slot name="tail"></slot>
@@ -37,6 +37,7 @@
 </template>
 <script lang="ts" setup>
 import { PropType, ref } from 'vue'
+
 import Menu from 'primevue/menu'
 
 import { useI18n } from 'vue-i18n'
@@ -45,11 +46,11 @@ const { t } = useI18n()
 defineProps({
   texts: { type: Array as PropType<string[]>, required: true },
   interactable: { type: Boolean, default: false },
-  showEmpty: { type: Boolean, default: false },
   editable: { type: Boolean, default: false },
+  showEmpty: { type: Boolean, default: false },
 })
-
 const emit = defineEmits(['interact', 'editModal', 'removeModal', 'edit'])
+
 const editModal = ref(false)
 const removeModal = ref(false)
 const menu = ref()

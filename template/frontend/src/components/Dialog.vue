@@ -7,7 +7,7 @@
       :closable="false"
       class="lg:tw-w-1/4 sm:tw-w-3/5 tw-w-4/5"
     >
-      <div v-if="interactType!='default' && interactType!='remove'" class="tw-border-b">
+      <div v-if="interactType != 'default' && interactType != 'remove'" class="tw-border-b">
         <Header :icon="icon" :title="header"></Header>
       </div>
       <div
@@ -35,7 +35,7 @@
       </div>
       <slot name="action">
         <InputBox
-          v-if="interactType!='default' && interactType!='remove'"
+          v-if="interactType != 'default' && interactType != 'remove'"
           :id="displayRole"
           label="ชื่อบทบาท"
           v-model="displayRole"
@@ -83,8 +83,11 @@ const props = defineProps({
   disabled: { type: Boolean, default: false },
   header: { type: String, default: 'title' },
   icon: { type: String },
-  interactType: { type: String as PropType<'default'| 'add' | 'edit' | 'remove'>, default: 'default'},
-  modelValue: {type: String, default: ''},
+  interactType: {
+    type: String as PropType<'default' | 'add' | 'edit' | 'remove'>,
+    default: 'default',
+  },
+  modelValue: { type: String, default: '' },
 })
 
 const displayRole = ref('')
@@ -97,20 +100,17 @@ const visible = computed({
   },
   set(value) {
     emit('update:visible', value)
-  }
+  },
 })
 
-function saveTagChange(){
-  if(props.interactType === 'add'){
+function saveTagChange() {
+  if (props.interactType === 'add') {
     emit('newRole', displayRole.value)
     displayRole.value = ''
-  }
-  else if (props.interactType === 'edit'){
+  } else if (props.interactType === 'edit') {
     emit('editRole', displayRole.value)
-  }
-  else if (props.interactType === 'remove'){
+  } else if (props.interactType === 'remove') {
     emit('removeRole')
   }
 }
-
 </script>
