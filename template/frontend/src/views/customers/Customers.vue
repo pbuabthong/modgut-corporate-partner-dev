@@ -7,24 +7,37 @@
           {{ mask(slotProps.datatable.data.hn, MASK_HN) }}
         </template>
         <template #col(status)="slotProps">
-          <div>
-            <div
+          <div class="tw-grid tw-grid-cols-12 tw-gap-4">
+            <div class="tw-col-span-2 tw-flex tw-items-center tw-justify-center tw-align-middle">
+              <i 
+              class="tw-text-lg"
               :class="{
-                'tw-text-green-500': slotProps.datatable.data.status !== 'Not Consented',
-                'tw-text-red-500': slotProps.datatable.data.status === 'Not Consented',
+                  'fa-solid fa-circle-check' : slotProps.datatable.data.status !== 'Not Consented',
+                  'fa-solid fa-circle-xmark' : slotProps.datatable.data.status === 'Not Consented',
+                  'tw-text-green-500': slotProps.datatable.data.status !== 'Not Consented',
+                  'tw-text-red-500': slotProps.datatable.data.status === 'Not Consented',
               }"
-            >
-              {{
-                slotProps.datatable.data.status === 'Not Consented'
-                  ? t('title.notConsented')
-                  : t('title.consented')
-              }}
+              ></i>
             </div>
-            <div
-              v-if="slotProps.datatable.data.status !== 'Not Consented'"
-              class="tw-text-slate-400 tw-text-xs"
-            >
-              {{ formatConsentType(slotProps.datatable.data.status) }}
+            <div class="tw-col-span-10">
+              <div
+                :class="{
+                  'tw-text-green-500': slotProps.datatable.data.status !== 'Not Consented',
+                  'tw-text-red-500': slotProps.datatable.data.status === 'Not Consented',
+                }"
+              >
+                {{
+                  slotProps.datatable.data.status === 'Not Consented'
+                    ? t('title.notConsented')
+                    : t('title.consented')
+                }}
+              </div>
+              <div
+                v-if="slotProps.datatable.data.status !== 'Not Consented'"
+                class="tw-text-slate-400 tw-text-xs"
+              >
+                {{ formatConsentType(slotProps.datatable.data.status) }}
+              </div>
             </div>
           </div>
         </template>
