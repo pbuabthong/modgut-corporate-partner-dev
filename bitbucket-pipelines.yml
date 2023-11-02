@@ -10,17 +10,30 @@ definitions:
           - node-modules
           - yarn
         script:
+          - apt-get update && apt-get -y install jq
           - cd template/frontend
           - yarn --frozen-lockfile
           - |
               if npx tsc --noEmit; then
                 echo "TypeScript build check succeeded."
+                RESPONSE=$(curl -s -X GET "https://api.bitbucket.org/2.0/repositories/${BITBUCKET_REPO_FULL_NAME}/pullrequests/${BITBUCKET_PR_ID}" -H "Authorization: Bearer ${PR_ACCESS_TOKEN}")
+                REVIEWERS=$(echo $RESPONSE | jq -r '.participants | map(select(.role == "REVIEWER" and .approved == false).user.display_name) | join(", ")')
+                if [ -n "$REVIEWERS" ]; then
+                  echo "Reviewers requesting changes: $REVIEWERS";
+                  echo "Case: Pass then remove requesting changes.";
+                  curl --request DELETE \
+                  --url "https://api.bitbucket.org/2.0/repositories/${BITBUCKET_REPO_FULL_NAME}/pullrequests/${BITBUCKET_PR_ID}/request-changes" \
+                  -H "Authorization: Bearer ${PR_ACCESS_TOKEN}"
+                else
+                  echo "No requested changes found. Go to next step."
+                fi
               else
-                echo "TypeScript build check failed. Requesting changes..."
+                echo "TypeScript build check failed. Requesting changes..."              
                 # Request changes
-                # curl -X POST 'https://api.bitbucket.org/2.0/repositories/${BITBUCKET_REPO_FULL_NAME}/pullrequests/${BITBUCKET_PR_ID}/request-changes' \
-                # -H "Authorization: Bearer ${PR_ACCESS_TOKEN}" \
-                # -H "Accept: application/json"
+                echo "https://api.bitbucket.org/2.0/repositories/${BITBUCKET_REPO_FULL_NAME}/pullrequests/${BITBUCKET_PR_ID}/request-changes"
+                curl -X POST "https://api.bitbucket.org/2.0/repositories/${BITBUCKET_REPO_FULL_NAME}/pullrequests/${BITBUCKET_PR_ID}/request-changes" \
+                -H "Authorization: Bearer ${PR_ACCESS_TOKEN}" \
+                -H "Accept: application/json"
                 # Comment
                 curl -X POST "https://api.bitbucket.org/2.0/repositories/${BITBUCKET_REPO_FULL_NAME}/pullrequests/${BITBUCKET_PR_ID}/comments" \
                 -H "Authorization: Bearer ${PR_ACCESS_TOKEN}" \
