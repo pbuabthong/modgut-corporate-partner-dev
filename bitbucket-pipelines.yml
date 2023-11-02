@@ -151,18 +151,18 @@ pipelines:
   pull-requests:
     '**':
       - step: *check-ts-build
-  # branches:
-  #   develop:
-  #     - step:
-  #         <<: *build-vue-app
-  #         artifacts:
-  #           - ".git/**"
-  #           - ".gitignore"
-  #           - "template/frontend/**"
-  #     - step: *pushback
-  #     - step:
-  #         <<: *rsync-update-and-ssh-run
-  #         deployment: Test
+  branches:
+    develop:
+      - step:
+          <<: *build-vue-app
+          artifacts:
+            - ".git/**"
+            - ".gitignore"
+            - "template/frontend/**"
+      - step: *pushback
+      - step:
+          <<: *rsync-update-and-ssh-run
+          deployment: Test
   custom:
     deploy:
       - step:
