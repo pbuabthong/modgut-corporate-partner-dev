@@ -37,7 +37,9 @@
     <hr v-if="bordered" class="tw-mb-6" />
     <div v-if="type === '2Columns'">
       <div class="tw-grid tw-grid-cols-12">
-        <div class="sm:tw-col-span-6 tw-col-span-12 sm:tw-mb-0 tw-mb-12 sm:tw-border-r sm:tw-pl-6 sm:tw-pr-12">
+        <div
+          class="sm:tw-col-span-6 tw-col-span-12 sm:tw-mb-0 tw-mb-12 sm:tw-border-r sm:tw-pl-6 sm:tw-pr-12"
+        >
           <slot name="left"></slot>
         </div>
         <div class="sm:tw-col-span-6 tw-col-span-12 sm:tw-pl-10">
@@ -58,6 +60,7 @@ import Header from './Header.vue'
 defineProps({
   icon: { type: String },
   title: { type: String, default: 'Title' },
+  subTitle: { type: String, default: 'subTitle' },
   type: { type: String as PropType<'2Columns'>, default: '' },
   bordered: { type: Boolean, default: false },
   notitle: { type: Boolean, default: false },
