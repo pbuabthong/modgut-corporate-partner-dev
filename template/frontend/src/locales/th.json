@@ -233,7 +233,8 @@
     "editAffiliate": "แก้ไขหน่วยงาน",
     "viewReport": "ดูรายงานผลตรวจ",
     "viewTestKit": "ดูรายละเอียดชุดเก็บตัวอย่าง",
-    "submitQuestionnaire": "ส่งแบบสอบถาม"
+    "submitQuestionnaire": "ส่งแบบสอบถาม",
+    "addDisplayRole": "เพิ่มชื่อของบทบาท"
   },
   "instruction": {
     "reportDateDiff": "รายงานจะออกภายใน {diff} วัน",

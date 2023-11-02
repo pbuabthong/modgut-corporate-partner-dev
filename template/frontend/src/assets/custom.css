@@ -61,7 +61,7 @@ body {
 /* Tertiary */
 
 .c-btn-tri {
-  @apply c-btn tw-border-tri-800 tw-text-white tw-bg-tri-800 enabled:hover:tw-text-tri-100 enabled:hover:tw-bg-tri-900 enabled:hover:tw-border-tri-900;
+  @apply c-btn tw-border-tri-400 tw-text-white tw-bg-tri-400 enabled:hover:tw-text-tri-100 enabled:hover:tw-bg-tri-900 enabled:hover:tw-border-tri-900;
 }
 
 .c-btn-tri-light {
@@ -98,6 +98,10 @@ body {
 
 .c-btn-pen {
   @apply c-btn tw-border-pen-800 tw-text-white tw-bg-pen-800 enabled:hover:tw-text-pen-100 enabled:hover:tw-bg-pen-900 enabled:hover:tw-border-pen-900;
+}
+
+.c-btn-pen-light {
+  @apply c-btn tw-text-slate-800 tw-bg-pen-200 enabled:hover:tw-bg-pen-300;
 }
 
 .c-btn-pen-outline {

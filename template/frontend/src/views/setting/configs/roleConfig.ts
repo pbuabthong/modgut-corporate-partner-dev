@@ -1,16 +1,16 @@
 export const tableTitles = {
-  mainPartner:{
-    title: "พาร์ทเนอร์หลัก",
-    icon: "fa-solid fa-users"
-  }, 
-  affiliate:{        
-    title: "หน่วยงานย่อย",
-    icon: "fa-solid fa-users"
-  }
+  mainPartner: {
+    title: 'พาร์ทเนอร์หลัก',
+    icon: 'fa-solid fa-users',
+  },
+  affiliate: {
+    title: 'หน่วยงานย่อย',
+    icon: 'fa-solid fa-users',
+  },
 }
 
 export const tableHeaders = {
-  mainPartner:{
+  mainPartner: {
     label: {
       titleKey: 'title.permission',
       sortable: false,
@@ -24,10 +24,10 @@ export const tableHeaders = {
     admin: {
       titleKey: 'Admin',
       sortable: false,
-      scale: 1,
+      scale: 2,
     },
   },
-  affiliate:{
+  affiliate: {
     label: {
       titleKey: 'title.permission',
       sortable: false,
@@ -48,17 +48,17 @@ export const tableHeaders = {
       sortable: false,
       scale: 1,
     },
-  }
+  },
 }
 
 export const tableData = [
   {
     label: 'ชื่อของบทบาท',
-    superAdmin: ["Super Admin"],
-    admin: ["Admin"],
-    siteAdmin: ["Site Admin"],
-    doctor: ["Doctor"],
-    medicalSupport: ["Medical Support"]
+    superAdmin: ['Super Admin'],
+    admin: ['Admin'],
+    siteAdmin: ['Site Admin'],
+    doctor: ['Doctor'],
+    medicalSupport: ['Medical Support'],
   },
   {
     label: 'การมองเห็นผลการตรวจ',
@@ -66,7 +66,7 @@ export const tableData = [
     admin: 'ทั้งหมด',
     siteAdmin: 'เฉพาะในหน่วยงาน',
     doctor: 'เฉพาะในความดูแล',
-    medicalSupport: 'เฉพาะในหน่วยงาน'
+    medicalSupport: 'เฉพาะในหน่วยงาน',
   },
   {
     label: 'การมองเห็นรายการชุดตรวจ',
@@ -74,7 +74,7 @@ export const tableData = [
     admin: 'ทั้งหมด',
     siteAdmin: 'เฉพาะในหน่วยงาน',
     doctor: 'เฉพาะในความดูแล',
-    medicalSupport: 'เฉพาะในหน่วยงาน'
+    medicalSupport: 'เฉพาะในหน่วยงาน',
   },
   {
     label: 'การมองเห็นแถบสถานะชุดตรวจ',
@@ -82,7 +82,7 @@ export const tableData = [
     admin: true,
     siteAdmin: false,
     doctor: false,
-    medicalSupport: false
+    medicalSupport: false,
   },
   {
     label: 'การอนุมัติรายงาน',
@@ -90,7 +90,7 @@ export const tableData = [
     admin: true,
     siteAdmin: false,
     doctor: false,
-    medicalSupport: false
+    medicalSupport: false,
   },
   {
     label: 'การมองเห็นข้อมูลและรายการลูกค้า',
@@ -98,7 +98,7 @@ export const tableData = [
     admin: 'ทั้งหมด',
     siteAdmin: 'เฉพาะในหน่วยงาน',
     doctor: 'เฉพาะในความดูแล',
-    medicalSupport: 'เฉพาะในหน่วยงาน'
+    medicalSupport: 'เฉพาะในหน่วยงาน',
   },
   {
     label: 'การแก้ไขข้อมูลลูกค้า',
@@ -106,7 +106,7 @@ export const tableData = [
     admin: true,
     siteAdmin: true,
     doctor: false,
-    medicalSupport: true
+    medicalSupport: true,
   },
   {
     label: 'การมองเห็นหน่วยงานในเครือ',
@@ -114,7 +114,7 @@ export const tableData = [
     admin: true,
     siteAdmin: false,
     doctor: false,
-    medicalSupport: false
+    medicalSupport: false,
   },
   {
     label: 'การสร้างและแก้ไขข้อมูลหน่วยงานในเครือ',
@@ -122,7 +122,7 @@ export const tableData = [
     admin: false,
     siteAdmin: false,
     doctor: false,
-    medicalSupport: false
+    medicalSupport: false,
   },
   {
     label: 'การมองเห็นรายการและข้อมูลบัญชีผู้ใช้',
@@ -130,7 +130,7 @@ export const tableData = [
     admin: 'ทั้งหมด',
     siteAdmin: 'เฉพาะในหน่วยงาน',
     doctor: false,
-    medicalSupport: false
+    medicalSupport: false,
   },
   {
     label: 'การสร้างและแก้ไขข้อมูลบัญชีผู้ใช้',
@@ -138,7 +138,7 @@ export const tableData = [
     admin: false,
     siteAdmin: true,
     doctor: false,
-    medicalSupport: false
+    medicalSupport: false,
   },
   {
     label: 'การลงเบียนชุดตรวจ',
@@ -146,7 +146,7 @@ export const tableData = [
     admin: false,
     siteAdmin: true,
     doctor: false,
-    medicalSupport: true
+    medicalSupport: true,
   },
   {
     label: 'การตั้งค่าเว็บไซต์และบทบาท',
@@ -154,6 +154,6 @@ export const tableData = [
     admin: false,
     siteAdmin: false,
     doctor: false,
-    medicalSupport: false
+    medicalSupport: false,
   },
 ]

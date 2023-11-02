@@ -88,3 +88,13 @@
   max-width: 0 !important;
   padding: 0 !important;
 }
+
+/* Overlay Menu */
+
+.p-menu-overlay {
+  @apply tw-p-0 tw-mt-2 tw-rounded-lg;
+}
+.p-menuitem,
+.p-menuitem-content {
+  border-radius: 0.5rem !important;
+}
