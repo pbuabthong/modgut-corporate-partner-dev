@@ -40,7 +40,7 @@ definitions:
                 -H "Accept: application/json" \
                 -d '{
                   "content": {
-                  "raw":"Please make the necessary changes to fix the TypeScript build issues."
+                  "raw":"Please run `yarn ts_check` locally to fix the TypeScript build issues."
                   }
                 }'
               fi
