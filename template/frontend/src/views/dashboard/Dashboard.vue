@@ -57,6 +57,21 @@
         <VisualizerCard :title="t('title.kitPackage')">
           <TreeMapVisualizer id="test-package" :data="packageData" />
         </VisualizerCard>
+        <VisualizerCard :title="t('title.kitRegisteredNumberTimeSeries')" class="tw-col-span-2">
+          <div class="tw-grid tw-grid-cols-12 tw-gap-6">
+            <TimeSeriesFilter
+              :affiliates="labTestTimeSeries.affiliates"
+              v-model:selectedAffiliates="selectedAffiliates"
+              class="tw-col-span-3 tw-border-r tw-pr-6"
+            />
+            <TimeSeriesVisualizer
+              id="lab-test-timeseries"
+              :data="labTestTimeSeries.data"
+              :range="labTestTimeSeries.range"
+              class="tw-col-span-9"
+            />
+          </div>
+        </VisualizerCard>
       </div>
     </Container>
   </div>
@@ -70,6 +85,8 @@ import VisualizerCard from './components/VisualizerCard.vue'
 import DifferentVisualizer from './components/DifferentVisualizer.vue'
 import TreeMapVisualizer from './components/TreeMapVisualizer.vue'
 import FunnelVisualizer from './components/FunnelVisualizer.vue'
+import SunBurstVisualizer from './components/SunBurstVisualizer.vue'
+import TimeSeriesVisualizer from './components/TimeSeriesVisualizer.vue'
 
 import { IAffiliate } from '@/types/data'
 
@@ -111,9 +128,16 @@ import {
   IFunnelVisualizer,
   ISuccessStatusVisualizer,
   ISunBurstVisualizer,
+  ITimeSeriesVisualizer,
   ITreeMapVisualizer,
 } from '@/types/dashboard'
-import SunBurstVisualizer from './components/SunBurstVisualizer.vue'
+import TimeSeriesFilter from './components/TimeSeriesFilter.vue'
+
+interface labTestTimeSeriesProps {
+  affiliates: string[]
+  data: ITimeSeriesVisualizer[]
+  range: [string, string]
+}
 
 const data = ref<IDashboard>(dashboardMock)
 
@@ -123,6 +147,44 @@ const packageData = computed<ITreeMapVisualizer>(() => {
     labels: raw.affiliate,
     parents: raw.test_package,
     values: raw.count_tube,
+  }
+})
+
+// --------------------------------------------------------
+
+// Time Series --------------------------------------------
+
+const selectedAffiliates = ref<string[]>([])
+
+const labTestTimeSeries = computed<labTestTimeSeriesProps>(() => {
+  // Create array of unique affiliates
+  const raw = data.value.time_series
+  const uniqueAffiliates = [...new Set(raw.affiliate)]
+  const dataByAffiliate = Object.fromEntries(
+    uniqueAffiliates.map((affiliate) => [
+      affiliate,
+      { name: affiliate, x: [], y: [] } as ITimeSeriesVisualizer,
+    ])
+  )
+  // Assign data to each affiliate
+  raw.affiliate.forEach((affiliate, index) => {
+    dataByAffiliate[affiliate].x.push(raw.date[index])
+    dataByAffiliate[affiliate].y.push(raw.count_tube[index])
+  })
+  // Sort affiliate by highest count
+  const sortedData = Object.values(dataByAffiliate)
+  sortedData.sort((a, b) => {
+    const aSum = Math.max(...a.y)
+    const bSum = Math.max(...b.y)
+    return bSum - aSum
+  })
+  // Get date min-max range
+  const dates = [...raw.date]
+  dates.sort()
+  return {
+    affiliates: uniqueAffiliates,
+    data: sortedData,
+    range: [dates[0], dates[dates.length - 1]],
   }
 })
 

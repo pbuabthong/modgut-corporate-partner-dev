@@ -1,3 +1,4 @@
+import { IChoice } from '@/types'
 import { ValidationError } from 'joi'
 
 export function getInvalidKeys(ve: ValidationError) {
@@ -17,4 +18,8 @@ export function areObjectsEqual(obj1: any, obj2: any) {
     if (obj1[key] !== obj2[key]) return false
   }
   return true
+}
+
+export function createChoices(choices: string[]): IChoice[] {
+  return choices.map((choice) => ({ label: choice, value: choice }))
 }

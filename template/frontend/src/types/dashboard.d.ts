@@ -28,6 +28,15 @@ export interface ISunBurstVisualizer {
   values: number[]
 }
 
+export interface ITimeSeriesVisualizer {
+  x: string[]
+  y: number[]
+  name: string
+  type?: string
+  mode?: string
+  fill?: string
+}
+
 // Specific ---------------------------------------------
 
 export interface ILabTestVisualizer {
@@ -51,6 +60,13 @@ export interface ITestPackageVisualizer {
   count_tube: number[]
 }
 
+export interface ILabTestTimeSeriesVisualizer {
+  date: string[]
+  partner: string[]
+  affiliate: string[]
+  count_tube: number[]
+}
+
 export interface IDashboard {
   affiliate_id: number | null | undefined
   customer: IDifferentVisualizer
@@ -59,4 +75,5 @@ export interface IDashboard {
   order_status: ILabTestVisualizer
   success_status: ISuccessStatusVisualizer
   test_package: ITestPackageVisualizer
+  time_series: ILabTestTimeSeriesVisualizer
 }
