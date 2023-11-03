@@ -57,6 +57,7 @@ definitions:
           - yarn
         script:
           - cd template/frontend
+          - npm install -g vue-tsc
           - yarn build
         artifacts:
           - "template/frontend/**"
