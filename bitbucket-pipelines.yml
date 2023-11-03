@@ -151,7 +151,11 @@ definitions:
 pipelines:
   pull-requests:
     '**':
-      - step: *check-ts-build
+      - step: 
+          name: Check ts build
+          script: 
+            - chmod +x pipeline_scripts/check_ts_build.sh
+            - pipeline_scripts/check_ts_build.sh template/frontend
   branches:
     develop:
       - step:
