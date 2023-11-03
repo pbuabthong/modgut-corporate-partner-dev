@@ -3,7 +3,7 @@ apt-get update && apt-get -y install jq
 cd $front_end_path
 yarn --frozen-lockfile
 npm install -g vue-tsc
-if npx tsc --noEmit && vue-tsc --noEmit; then
+if /usr/local/bin/npx tsc --noEmit && vue-tsc --noEmit; then
     echo "TypeScript build check succeeded."
     RESPONSE=$(curl -s -X GET "https://api.bitbucket.org/2.0/repositories/${BITBUCKET_REPO_FULL_NAME}/pullrequests/${BITBUCKET_PR_ID}" -H "Authorization: Bearer ${PR_ACCESS_TOKEN}")
     PARTICIPANTS=$(echo $RESPONSE | jq -r '.participants | map(select(.role == "PARTICIPANT" and .state == "changes_requested" and .approved == false).user.display_name) | join(", ")')
