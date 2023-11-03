@@ -78,3 +78,9 @@ export interface IQTNForm {
     dataKey: keyof IQuestionnaire
   } & IFormConfig
 }
+
+export interface IPartnerForm {
+  [key: string]: {
+    dataKey: keyof IPartner
+  } & IFormConfig
+}

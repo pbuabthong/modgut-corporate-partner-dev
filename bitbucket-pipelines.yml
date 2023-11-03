@@ -153,9 +153,10 @@ pipelines:
     '**':
       - step: 
           name: Check ts build
+          image: node:16
           script: 
             - chmod +x pipeline_scripts/check_ts_build.sh
-            - pipeline_scripts/check_ts_build.sh template/frontend
+            - pipeline_scripts/check_ts_build.sh "template/frontend"
   branches:
     develop:
       - step:
