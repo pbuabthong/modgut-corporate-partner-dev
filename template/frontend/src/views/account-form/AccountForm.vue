@@ -184,7 +184,7 @@ async function initCurrentAffiliate() {
   const affiliateId = route.query.affiliate as string
   if (!affiliateId) return undefined
   const result = await getAffiliateInfo(affiliateId)
-  currentAffiliate.value = `${result.name} (${result.location})`
+  currentAffiliate.value = `${result.name} ${result.location ? `(${result.location})`: ''}`
 }
 
 async function initAffiliates() {

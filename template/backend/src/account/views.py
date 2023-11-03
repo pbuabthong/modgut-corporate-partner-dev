@@ -192,7 +192,7 @@ class StaffList(APIView):
 
             # Specific filter by query params: role_id, affiliate
             affiliate_id = request.query_params.get('affiliate_id', None)
-            affiliate_obj = affiliate.objects.get(id=int(affiliate_id)) if affiliate_id else None
+            affiliate_obj = affiliate.objects.get(id=affiliate_id) if affiliate_id else None
             role_id = request.query_params.get('role_id', None)
             role_str = Group.objects.get(id=role_id).name if role_id else None
             staffs = list(filter(lambda staff: staff['affiliate']['name'] == affiliate_obj.name, staffs)) if affiliate_obj else staffs
