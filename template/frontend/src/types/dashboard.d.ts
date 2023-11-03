@@ -70,8 +70,6 @@ export interface ILabTestTimeSeriesVisualizer {
 
 export interface IDashboard {
   affiliate_id: number | null | undefined
-  affiliate_list: string[]
-  current_month: string
   customer: IDifferentVisualizer
   consent: IDifferentVisualizer
   lab_test: IDifferentVisualizer

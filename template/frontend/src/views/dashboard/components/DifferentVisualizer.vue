@@ -38,5 +38,5 @@ const props = defineProps({
   size: { type: String as PropType<'sm' | 'md' | 'lg'>, default: 'md' },
 })
 
-const diff = computed(() => props.data.all - props.data.previous_month)
+const diff = computed(() => props.data.all - props.data.previous)
 </script>
