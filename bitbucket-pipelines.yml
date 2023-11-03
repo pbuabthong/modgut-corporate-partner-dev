@@ -154,8 +154,8 @@ pipelines:
   pull-requests:
     '**':
       - step: *check-ts-build
-      changes:
-        - "template/frontend/**" 
+        changes:
+          - "template/frontend/**" 
   branches:
     develop:
       - step:
@@ -164,18 +164,18 @@ pipelines:
             - ".git/**"
             - ".gitignore"
             - "template/frontend/**"
-      changes:
-        - "template/frontend/**"
+        changes:
+          - "template/frontend/**"
 
       - step: *pushback
-      changes:
-        - "template/frontend/**"
+        changes:
+          - "template/frontend/**"
 
       - step:
           <<: *rsync-update-and-ssh-run
           deployment: Test
-      changes:
-        - "template/**"
+        changes:
+          - "template/**"
   custom:
     manual-update-template-version:
       - step:
@@ -202,8 +202,8 @@ pipelines:
 #   pull-requests:
 #     '**':
 #       - step: *check-ts-build-portal
-#       changes:
-#         - "portal/frontend/**" 
+#         changes:
+#           - "portal/frontend/**" 
 #   branches:
 #     develop:
 #       - step:
@@ -212,13 +212,13 @@ pipelines:
 #             - ".git/**"
 #             - ".gitignore"
 #             - "portal/frontend/**"
-#       changes:
-#         - "portal/frontend/**" 
+#         changes:
+#           - "portal/frontend/**" 
 #       - step: *pushback-portal
-#       changes:
-#         - "portal/frontend/**" 
+#         changes:
+#           - "portal/frontend/**" 
 #       - step:
 #           <<: *rsync-update-and-ssh-run-portal
 #           deployment: Test
-#       changes:
-#         - "portal/**" 
+#         changes:
+#           - "portal/**" 
