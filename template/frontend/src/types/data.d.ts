@@ -15,7 +15,7 @@ export interface ITitleGenderMap {
 // Affiliate ----------------------------------------
 
 export interface IAffiliate {
-  id: number | null
+  id: string | null
   name: string
   location: string
   type: string
@@ -24,7 +24,7 @@ export interface IAffiliate {
 }
 
 export interface IAffiliateIdentifier {
-  id: number
+  id: string
   name: string
 }
 
@@ -157,7 +157,7 @@ export interface IAccountAuthStore {
   system_role: string
   display_role: string | null
   partner_id: number | null
-  affiliate_id: number | null
+  affiliate_id: string | null
   permissions: Array
 }
 

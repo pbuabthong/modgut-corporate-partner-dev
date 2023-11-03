@@ -19,7 +19,7 @@ export function useAccount() {
 
   async function getAccountList(
     limit: number = 50,
-    affiliate_id: number | null | undefined = undefined
+    affiliate_id: string | null | undefined = undefined
   ) {
     const params = { params: { limit: limit, affiliate_id: affiliate_id } }
     const result = await axios.get('/api/staff_account/list', params)

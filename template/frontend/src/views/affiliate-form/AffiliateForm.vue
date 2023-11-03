@@ -191,7 +191,7 @@ const amount = computed(() => affiliates.value.length)
 const additional = computed(() => newAffiliates.value.length)
 
 // Remove new affiliate from the table (unsave)
-function removeNewAffiliate(id: number) {
+function removeNewAffiliate(id: string) {
   newAffiliates.value = newAffiliates.value.filter((affiliate) => affiliate.id !== id)
 }
 
@@ -237,7 +237,7 @@ function resetFormData() {
 // Add new affiliate to the table (unsave)
 function addAffiliate() {
   // Generate temporary id
-  data.id = -(newAffiliates.value.length + 1)
+  data.id = `TEMP${-(newAffiliates.value.length + 1)}`
   const dataInstance = JSON.parse(JSON.stringify(data)) as IAffiliate
   newAffiliates.value.push(dataInstance)
   resetFormData()
@@ -248,9 +248,9 @@ function addAffiliate() {
 // Edting page ----------------------------------------
 
 const dataBeforeChange = ref<IAffiliate>()
-const id = ref<number>()
+const id = ref<string>()
 
-async function getSpecificAffiliate(affiliateId: number) {
+async function getSpecificAffiliate(affiliateId: string) {
   try {
     const params = { params: { affiliate_id: affiliateId } }
     const result = await axios.get('/api/affiliate/info', params)
@@ -267,7 +267,7 @@ async function getSpecificAffiliate(affiliateId: number) {
 // On editing page
 if (route.name === 'editAffiliate') {
   // TODO: Getting current affiliate data from API
-  id.value = parseInt(route.params.id as string)
+  id.value = route.params.id as string
   getSpecificAffiliate(id.value)
 }
 
@@ -315,7 +315,7 @@ function submit() {
   validationError.value = undefined
   // Send submit request
   try {
-    id.value = parseInt(route.params.id as string)
+    id.value = route.params.id as string
     const validation = validateAffiliate(data)
     if (validation.error) throw validation.error
     displayMessage.isShown = false
@@ -371,7 +371,7 @@ async function saveNewAffiliate() {
   }
 }
 
-async function saveSpecificAffiliate(affiliateId: number) {
+async function saveSpecificAffiliate(affiliateId: string) {
   try {
     const body = {
       id: affiliateId,

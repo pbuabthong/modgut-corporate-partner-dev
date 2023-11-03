@@ -9,6 +9,7 @@ class affiliate(models.Model):
         ('Wellness', 'Wellness'),
     ]
     
+    id = models.CharField(max_length=24, primary_key=True)
     partner = models.ForeignKey(partner, on_delete=models.CASCADE)
     name = models.CharField(max_length=256)
     location = models.CharField(max_length=256, null=True)

@@ -181,7 +181,7 @@ const affiliates = ref<IAffiliate[]>([])
 const currentAffiliate = ref<string>()
 
 async function initCurrentAffiliate() {
-  const affiliateId = parseInt(route.query.affiliate as string)
+  const affiliateId = route.query.affiliate as string
   if (!affiliateId) return undefined
   const result = await getAffiliateInfo(affiliateId)
   currentAffiliate.value = `${result.name} (${result.location})`
@@ -212,7 +212,7 @@ const amount = computed(() => accounts.value.length)
 const additional = computed(() => newAccounts.value.length)
 
 async function initAccounts() {
-  const affiliateId = parseInt(route.query.affiliate as string) || undefined
+  const affiliateId = route.query.affiliate as string
   const result = await getAccountList(50, affiliateId)
   accounts.value = insertAccountDT(result)
 }
