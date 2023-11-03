@@ -9,24 +9,28 @@ export const webConfig = {
             label: "คำสำคัญ (สำหรับใส่ใน web url)",
             type: "text",
             span: 'tw-col-span-12',
+            required: true,
           },
           partnerId:{
             id: "partnerId",
             label: "รหัสพาร์ทเนอร์หลัก",
             type: "text",
             span: 'tw-col-span-12',
+            required: true,
           },
           type:{
             id: "type",
             label: "ประเภท",
             type: "dropdown",
             span: 'tw-col-span-12',
+            required: true,
           },
           email:{
             id: "email",
             label: "อีเมล",
             type: "text",
             span: 'tw-col-span-12',
+            required: true,
           },
           interCall:{
             id: "interCall",
