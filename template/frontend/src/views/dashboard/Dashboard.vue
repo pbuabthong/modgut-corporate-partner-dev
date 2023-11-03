@@ -61,6 +61,7 @@
           <div class="tw-grid tw-grid-cols-12 tw-gap-6">
             <TimeSeriesFilter
               :affiliates="labTestTimeSeries.affiliates"
+              :colors="labTestTimeSeries.colorMap"
               v-model:selectedAffiliates="selectedAffiliates"
               v-model:selectedPackage="selectedPackage"
               class="tw-col-span-3 tw-border-r tw-pr-6"
@@ -94,8 +95,9 @@ import { IAffiliate } from '@/types/data'
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
 
-import { useRouter } from 'vue-router'
+import { useRouter, useRoute } from 'vue-router'
 const router = useRouter()
+const route = useRoute()
 
 // Affiliate Dropdown -------------------------------------
 
@@ -116,6 +118,7 @@ watch(currentAffiliate, (id: number) => {
 async function initAffiliates() {
   affiliates.value = await getAffiliates()
   setAffiliateOptions(affiliates.value, 'id')
+  currentAffiliate.value = parseInt(route.query.affiliate as string) || -1
 }
 initAffiliates()
 
@@ -136,6 +139,7 @@ import TimeSeriesFilter from './components/TimeSeriesFilter.vue'
 
 interface labTestTimeSeriesProps {
   affiliates: string[]
+  colorMap: { [key: string]: string }
   data: ITimeSeriesVisualizer[]
   range: [string, string]
 }
@@ -207,6 +211,7 @@ const labTestTimeSeries = computed<labTestTimeSeriesProps>(() => {
   dates.sort()
   return {
     affiliates: uniqueAffiliates,
+    colorMap: colorMap,
     data: sortedData,
     range: [dates[0], dates[dates.length - 1]],
   }

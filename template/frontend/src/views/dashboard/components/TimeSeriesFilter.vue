@@ -1,19 +1,34 @@
 <template>
   <div>
-    <InputBox
-      id="package-filter"
-      v-model="selectedPackageValue"
-      :label="t('title.filterByPackage')"
-      type="dropdown"
-      class="tw-font-medium tw-mb-6"
-    />
-    <InputBox
-      id="affiliate-filter"
-      v-model="selectedAffiliateValues"
-      :label="t('title.filterByAffiliate')"
-      type="checkbox"
-      :options="createChoices(affiliates)"
-    />
+    <template v-if="isAdmin">
+      <InputBox
+        id="package-filter"
+        v-model="selectedPackageValue"
+        :label="t('title.filterByPackage')"
+        type="dropdown"
+        class="tw-font-medium tw-mb-6"
+      />
+      <div class="tw-flex tw-items-end">
+        <div class="tw-flex-grow">
+          <InputBox
+            id="affiliate-filter"
+            v-model="selectedAffiliateValues"
+            :label="t('title.filterByAffiliate')"
+            type="checkbox"
+            :options="createChoices(affiliates)"
+          />
+        </div>
+        <div>
+          <div class="tw-flex tw-flex-col tw-mb-2">
+            <div
+              v-for="affiliate in affiliates"
+              :style="{ backgroundColor: colors[affiliate] }"
+              class="tw-w-6 tw-h-6 tw-rounded-lg tw-mt-1.5"
+            ></div>
+          </div>
+        </div>
+      </div>
+    </template>
     <button
       @click="selectedAffiliateValues = []"
       type="button"
@@ -35,6 +50,7 @@ const { t } = useI18n()
 
 const props = defineProps({
   affiliates: { type: Array as PropType<string[]>, required: true },
+  colors: { type: Object as PropType<{ [key: string]: string }>, default: {} },
   selectedAffiliates: { type: Array as PropType<string[]>, required: true },
   selectedPackage: { type: String, required: true },
 })
@@ -49,4 +65,13 @@ const selectedPackageValue = computed({
   get: () => props.selectedPackage,
   set: (value) => emit('update:selectedPackage', value),
 })
+
+// User -------------------------------------
+
+import { accountAuthStore } from '@/stores/auth'
+import { ACCOUNT_ROLE_SUPER_ADMINS } from '@/assets/default'
+
+const isAdmin = computed(() => ACCOUNT_ROLE_SUPER_ADMINS.includes(accountAuthStore.system_role))
+
+// ------------------------------------------
 </script>
