@@ -169,11 +169,12 @@ pipelines:
               includePaths:
                 - "template/frontend/**"
 
-      - step: *pushback
-        condition:
-          changesets:
-            includePaths:
-              - "template/frontend/**"
+      - step: 
+          <<: *pushback
+          condition:
+            changesets:
+              includePaths:
+                - "template/frontend/**"
 
       - step:
           <<: *rsync-update-and-ssh-run
