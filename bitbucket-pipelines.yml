@@ -3,6 +3,7 @@ definitions:
     node-modules: ./node_modules
     yarn: /usr/local/share/.cache/yarn
   steps:
+    # template step
     - step: &check-ts-build
         name: Check TypeScript Build
         image: node:16
@@ -148,15 +149,13 @@ definitions:
           - git commit -m "[skip ci] Bump version" && git push || true
           - git tag $APP_VERSION && git push origin refs/tags/${APP_VERSION} || true
 
+# Pipeline for template/
 pipelines:
   pull-requests:
     '**':
-      - step: 
-          name: Check ts build
-          image: node:16
-          script: 
-            - chmod +x pipeline_scripts/check_ts_build.sh
-            - pipeline_scripts/check_ts_build.sh "template/frontend"
+      - step: *check-ts-build
+      changes:
+        - "template/frontend/**" 
   branches:
     develop:
       - step:
@@ -165,15 +164,20 @@ pipelines:
             - ".git/**"
             - ".gitignore"
             - "template/frontend/**"
+      changes:
+        - "template/frontend/**"
+
       - step: *pushback
+      changes:
+        - "template/frontend/**"
+
       - step:
           <<: *rsync-update-and-ssh-run
           deployment: Test
+      changes:
+        - "template/**"
   custom:
-    deploy:
-      - step:
-          <<: *clone-vm-and-update-template
-    test-gg:
+    manual-update-template-version:
       - step:
           <<: *check-ts-build
           artifacts:
@@ -190,3 +194,31 @@ pipelines:
       - step:
           <<: *rsync-update-and-ssh-run
           deployment: Test
+      - step:
+          <<: *clone-vm-and-update-template
+
+# Pipeline for portal/
+# pipelines:
+#   pull-requests:
+#     '**':
+#       - step: *check-ts-build-portal
+#       changes:
+#         - "portal/frontend/**" 
+#   branches:
+#     develop:
+#       - step:
+#           <<: *build-vue-app-portal
+#           artifacts:
+#             - ".git/**"
+#             - ".gitignore"
+#             - "portal/frontend/**"
+#       changes:
+#         - "portal/frontend/**" 
+#       - step: *pushback-portal
+#       changes:
+#         - "portal/frontend/**" 
+#       - step:
+#           <<: *rsync-update-and-ssh-run-portal
+#           deployment: Test
+#       changes:
+#         - "portal/**" 
