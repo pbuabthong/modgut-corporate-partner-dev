@@ -26,6 +26,7 @@ export function formatExistingCustomerDT(customers: ICustomer[]) {
     affiliate: customer.affiliate.name,
     location: customer.affiliate.location,
     registered_kit_amount: customer.registered_kit_amount,
+    status: customer.status,
   })) as ICustomerExistingDT[]
 }
 

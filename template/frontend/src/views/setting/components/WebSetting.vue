@@ -14,6 +14,7 @@
             class="tw-mb-3"
             :modelValue="input.id"
             @onPressEnter=""
+            :required="input.required"
           />
         </div>
       </div>

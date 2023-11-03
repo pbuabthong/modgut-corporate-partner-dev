@@ -102,12 +102,10 @@ export const CUSTOMER_IDENTIFIER_INITIATE_STATE: ICustomerIdentifier = {
 }
 
 import NATIONALITY_LIST from '@/assets/json/nation-wo-th.json'
-export const PROFILE_NATIONALITY_OTHER_OPTIONS: IChoice[] = NATIONALITY_LIST.map(
-  (nation) => ({
-    label: nation,
-    value: nation,
-  })
-)
+export const PROFILE_NATIONALITY_OTHER_OPTIONS: IChoice[] = NATIONALITY_LIST.map((nation) => ({
+  label: nation,
+  value: nation,
+}))
 
 export const PROFILE_TITLE_OPTIONS: IChoice[] = [
   { label: 'nameTitle.mr', value: 'Mr.' },
@@ -136,7 +134,6 @@ export const TITLE_GENDER_MAP: ITitleGenderMap = {
 }
 
 import INTER_CALL_CODE_LIST from '@/assets/json/callcode.json'
-import axios from 'axios'
 export const INTER_CALL_CODE_OPTIONS: IChoice[] = INTER_CALL_CODE_LIST.map((code) => ({
   label: code,
   value: code,

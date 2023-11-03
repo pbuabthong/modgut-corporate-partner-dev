@@ -24,15 +24,15 @@
     ],
     "current_month": "October 2023",
     "customer": {
-        "previous_month": 261,
+        "previous": 261,
         "all": 261
     },
     "consent": {
-        "previous_month": 141,
+        "previous": 141,
         "all": 142
     },
     "lab_test": {
-        "previous_month": 368,
+        "previous": 368,
         "all": 369
     },
     "order_status": {
@@ -117,7 +117,7 @@
             1.4492753623188406
         ]
     },
-    "test_packages": {
+    "test_package": {
         "affiliate": [
             "affiliate_1",
             "affiliate_1",

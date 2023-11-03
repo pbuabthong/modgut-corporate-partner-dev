@@ -6,6 +6,10 @@
 
     "dashboard": "Dashboard",
     "mainDashboardTitle": "Service Overview",
+    "kitRegisteredNumberTimeSeries": "Number of Registered Kits",
+    "filterByPackage": "Filter by Test Package",
+    "filterByAffiliate": "Filter by Affiliate",
+    "viewOverview": "View Overview",
 
     "partner": "Partner",
     "partnerName": "Partner Name",
@@ -325,7 +329,9 @@
     "ordering": "Order",
     "setting": "Setting",
     "close": "Close",
-    "ps": "PS."
+    "ps": "PS.",
+    "clearAll": "Clear All",
+    "clearFilter": "Clear Filter"
   },
   "navbar": {
     "localeTooltip": "Click to change language",
