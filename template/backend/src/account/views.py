@@ -11,6 +11,7 @@ from rest_framework import status
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.views import APIView
 
+from app_utils.id import generate_id
 from app_utils.query_request import filter_by_parts, get_query_limit
 from .utils import generate_username
 
@@ -69,6 +70,7 @@ class AccountInfo(APIView):
                 account_mobile = staff['account_mobile'] or None
                 email = staff['email'] or None
                 User.objects.create(
+                    id=generate_id(f'{partner_obj.domain_slug.upper()}_U', User),
                     first_name=staff['first_name'],
                     middle_name=staff['middle_name'],
                     last_name=staff['last_name'],
@@ -190,7 +192,7 @@ class StaffList(APIView):
 
             # Specific filter by query params: role_id, affiliate
             affiliate_id = request.query_params.get('affiliate_id', None)
-            affiliate_obj = affiliate.objects.get(id=int(affiliate_id)) if affiliate_id else None
+            affiliate_obj = affiliate.objects.get(id=affiliate_id) if affiliate_id else None
             role_id = request.query_params.get('role_id', None)
             role_str = Group.objects.get(id=role_id).name if role_id else None
             staffs = list(filter(lambda staff: staff['affiliate']['name'] == affiliate_obj.name, staffs)) if affiliate_obj else staffs

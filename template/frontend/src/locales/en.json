@@ -121,6 +121,7 @@
   "id": {
     "account": "Account ID",
     "partner": "Partner ID",
+    "affiliate": "Affiliate ID",
     "customer": "Customer ID",
     "kit": "Test Kit Code"
   },

@@ -7,6 +7,7 @@ from rest_framework import status
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.views import APIView
 
+from app_utils.id import generate_id
 from app_utils.query_request import filter_by_parts
 
 from affiliate.serializers import AffiliateSerializer
@@ -75,6 +76,7 @@ class Affiliate(APIView):
 
             for afl in new_affiliates:
                 affiliate.objects.create(
+                    id=generate_id(partner_obj.domain_slug.upper(), affiliate),
                     name=afl['name'],
                     location=afl['location'],
                     type=afl['type'],

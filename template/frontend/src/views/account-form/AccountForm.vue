@@ -181,10 +181,10 @@ const affiliates = ref<IAffiliate[]>([])
 const currentAffiliate = ref<string>()
 
 async function initCurrentAffiliate() {
-  const affiliateId = parseInt(route.query.affiliate as string)
+  const affiliateId = route.query.affiliate as string
   if (!affiliateId) return undefined
   const result = await getAffiliateInfo(affiliateId)
-  currentAffiliate.value = `${result.name} (${result.location})`
+  currentAffiliate.value = `${result.name} ${result.location ? `(${result.location})`: ''}`
 }
 
 async function initAffiliates() {
@@ -212,13 +212,13 @@ const amount = computed(() => accounts.value.length)
 const additional = computed(() => newAccounts.value.length)
 
 async function initAccounts() {
-  const affiliateId = parseInt(route.query.affiliate as string) || undefined
+  const affiliateId = route.query.affiliate as string
   const result = await getAccountList(50, affiliateId)
   accounts.value = insertAccountDT(result)
 }
 
 // Remove new account from the table (unsave)
-function removeNewAccount(id: number) {
+function removeNewAccount(id: string) {
   const index = newAccounts.value.findIndex((account) => account.id === id)
   newAccounts.value.splice(index, 1)
 }
@@ -242,7 +242,7 @@ async function saveNewStaff() {
   // Send save request
   try {
     let newAccountsList = newAccounts.value.map((account) => ({
-      id: account.id as number,
+      id: account.id,
       first_name: account.first_name,
       middle_name: account.middle_name,
       last_name: account.last_name,
@@ -284,7 +284,7 @@ function resetFormData() {
 // Add new affiliate to the table (unsave)
 function addAccount() {
   // Generate temporary id
-  data.id = -(newAccounts.value.length + 1)
+  data.id = `TEMP${-(newAccounts.value.length + 1)}`
   const dataInstance = JSON.parse(JSON.stringify(data)) as IAccount
   newAccounts.value.push(dataInstance)
   resetFormData()

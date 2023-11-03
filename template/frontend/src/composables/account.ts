@@ -19,7 +19,7 @@ export function useAccount() {
 
   async function getAccountList(
     limit: number = 50,
-    affiliate_id: number | null | undefined = undefined
+    affiliate_id: string | null | undefined = undefined
   ) {
     const params = { params: { limit: limit, affiliate_id: affiliate_id } }
     const result = await axios.get('/api/staff_account/list', params)
@@ -29,7 +29,7 @@ export function useAccount() {
   function insertAccountDT(accounts: IAccount[]) {
     const accountDT = accounts.map((account) => {
       return {
-        id: account.id as number,
+        id: account.id,
         fullname: getFullname(account),
         email: account.email,
         inter_call_code: account.inter_call_code,

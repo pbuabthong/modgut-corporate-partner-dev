@@ -11,7 +11,7 @@ export function useAffiliate() {
     return result.data as IAffiliate[]
   }
 
-  async function getAffiliateInfo(id: number) {
+  async function getAffiliateInfo(id: string) {
     const params = { params: { affiliate_id: id } }
     const result = await axios.get(`/api/affiliate/info`, params)
     return result.data as IAffiliate

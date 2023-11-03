@@ -158,7 +158,7 @@ export const ACCOUNT_FORM_INITIATE_STATE: IAccount = {
 }
 
 export const ACCOUNT_PROFILE_INITIATE_STATE: IAccountProfile = {
-  id: 0,
+  id: '',
   first_name: '',
   middle_name: '',
   last_name: '',
