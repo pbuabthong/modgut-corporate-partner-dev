@@ -1,6 +1,7 @@
 #!/bin/bash
 apt-get update && apt-get -y install jq
 cd $front_end_path
+pwd
 yarn --frozen-lockfile
 npm install -g vue-tsc
 if /usr/local/bin/npx tsc --noEmit && vue-tsc --noEmit; then
