@@ -1,7 +1,7 @@
 import type { Data } from 'plotly.js-dist-min'
 
 export interface IDifferentVisualizer {
-  previous_month: number
+  previous: number
   all: number
 }
 
