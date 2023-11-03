@@ -57,6 +57,23 @@
         <VisualizerCard :title="t('title.kitPackage')">
           <TreeMapVisualizer id="test-package" :data="packageData" />
         </VisualizerCard>
+        <VisualizerCard :title="t('title.kitRegisteredNumberTimeSeries')" class="tw-col-span-2">
+          <div class="tw-grid tw-grid-cols-12 tw-gap-6">
+            <TimeSeriesFilter
+              :affiliates="labTestTimeSeries.affiliates"
+              :colors="labTestTimeSeries.colorMap"
+              v-model:selectedAffiliates="selectedAffiliates"
+              v-model:selectedPackage="selectedPackage"
+              class="tw-col-span-3 tw-border-r tw-pr-6"
+            />
+            <TimeSeriesVisualizer
+              id="lab-test-timeseries"
+              :data="labTestTimeSeries.data"
+              :range="labTestTimeSeries.range"
+              class="tw-col-span-9"
+            />
+          </div>
+        </VisualizerCard>
       </div>
     </Container>
   </div>
@@ -70,14 +87,17 @@ import VisualizerCard from './components/VisualizerCard.vue'
 import DifferentVisualizer from './components/DifferentVisualizer.vue'
 import TreeMapVisualizer from './components/TreeMapVisualizer.vue'
 import FunnelVisualizer from './components/FunnelVisualizer.vue'
+import SunBurstVisualizer from './components/SunBurstVisualizer.vue'
+import TimeSeriesVisualizer from './components/TimeSeriesVisualizer.vue'
 
 import { IAffiliate } from '@/types/data'
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
 
-import { useRouter } from 'vue-router'
+import { useRouter, useRoute } from 'vue-router'
 const router = useRouter()
+const route = useRoute()
 
 // Affiliate Dropdown -------------------------------------
 
@@ -98,6 +118,7 @@ watch(currentAffiliate, (id: number) => {
 async function initAffiliates() {
   affiliates.value = await getAffiliates()
   setAffiliateOptions(affiliates.value, 'id')
+  currentAffiliate.value = parseInt(route.query.affiliate as string) || -1
 }
 initAffiliates()
 
@@ -111,9 +132,17 @@ import {
   IFunnelVisualizer,
   ISuccessStatusVisualizer,
   ISunBurstVisualizer,
+  ITimeSeriesVisualizer,
   ITreeMapVisualizer,
 } from '@/types/dashboard'
-import SunBurstVisualizer from './components/SunBurstVisualizer.vue'
+import TimeSeriesFilter from './components/TimeSeriesFilter.vue'
+
+interface labTestTimeSeriesProps {
+  affiliates: string[]
+  colorMap: { [key: string]: string }
+  data: ITimeSeriesVisualizer[]
+  range: [string, string]
+}
 
 const data = ref<IDashboard>(dashboardMock)
 
@@ -123,6 +152,68 @@ const packageData = computed<ITreeMapVisualizer>(() => {
     labels: raw.affiliate,
     parents: raw.test_package,
     values: raw.count_tube,
+  }
+})
+
+// --------------------------------------------------------
+
+// Time Series --------------------------------------------
+
+import { COLOR_SCHEME_LG } from '@/defaults/dashboard'
+
+const selectedAffiliates = ref<string[]>([])
+const selectedPackage = ref<string>('')
+
+function isSelectedAffiliate(affiliate: string) {
+  return selectedAffiliates.value.length === 0 || selectedAffiliates.value.includes(affiliate)
+}
+
+const labTestTimeSeries = computed<labTestTimeSeriesProps>(() => {
+  // Create array of unique affiliates (after passed selected affiliates filter)
+  const raw = data.value.time_series
+  const uniqueAffiliates = [...new Set(raw.affiliate)]
+  // Create color map for each affiliate
+  const colorMap = Object.fromEntries(
+    uniqueAffiliates.map((affiliate, index) => [
+      affiliate,
+      COLOR_SCHEME_LG[index % COLOR_SCHEME_LG.length],
+    ])
+  )
+  // Create data object for each affiliate
+  const dataByAffiliate = Object.fromEntries(
+    uniqueAffiliates
+      .filter((affiliate) => isSelectedAffiliate(affiliate))
+      .map((affiliate) => [
+        affiliate,
+        {
+          name: affiliate,
+          x: [],
+          y: [],
+          line: { color: colorMap[affiliate] },
+        } as ITimeSeriesVisualizer,
+      ])
+  )
+  // Assign data to each affiliate (after passed selected affiliates filter)
+  raw.affiliate.forEach((affiliate, index) => {
+    if (!isSelectedAffiliate(affiliate)) return
+    dataByAffiliate[affiliate].x.push(raw.date[index])
+    dataByAffiliate[affiliate].y.push(raw.count_tube[index])
+  })
+  // Sort affiliate by highest count
+  const sortedData = Object.values(dataByAffiliate)
+  sortedData.sort((a, b) => {
+    const aSum = Math.max(...a.y)
+    const bSum = Math.max(...b.y)
+    return bSum - aSum
+  })
+  // Get date min-max range
+  const dates = [...raw.date]
+  dates.sort()
+  return {
+    affiliates: uniqueAffiliates,
+    colorMap: colorMap,
+    data: sortedData,
+    range: [dates[0], dates[dates.length - 1]],
   }
 })
 

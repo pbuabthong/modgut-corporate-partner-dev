@@ -13,6 +13,28 @@
       <template #col(hn)="slotProps">
         {{ mask(slotProps.datatable.data.hn, MASK_HN) }}
       </template>
+      <template #col(status)="slotProps">
+        <div>
+          <div
+            :class="{
+              'tw-text-green-500': slotProps.datatable.data.status !== 'Not Consented',
+              'tw-text-red-500': slotProps.datatable.data.status === 'Not Consented',
+            }"
+          >
+            {{
+              slotProps.datatable.data.status === 'Not Consented'
+                ? t('title.notConsented')
+                : t('title.consented')
+            }}
+          </div>
+          <div
+            v-if="slotProps.datatable.data.status !== 'Not Consented'"
+            class="tw-text-slate-400 tw-text-xs"
+          >
+            {{ formatConsentType(slotProps.datatable.data.status) }}
+          </div>
+        </div>
+      </template>
       <template #col(affiliate)="slotProps">
         <RichCell>
           <template #title>{{ slotProps.datatable.data.affiliate }}</template>
@@ -149,4 +171,19 @@ const handleSearch = ({ searches, limit }: IFilters) => {
   getExistingCustomers(limit)
   // --------------------------------------------------------
 }
+
+// Consent --------------------------------------------------
+
+const CONSENT_TYPE_DISPLAY = {
+  client_app: t('title.consentClientApp'),
+  partner_sms: t('title.consentPartnerSMS'),
+  partner_email: t('title.consentPartnerEmail'),
+  partner_paper: t('title.consentPartnerPaper'),
+}
+
+function formatConsentType(consentType: string) {
+  return CONSENT_TYPE_DISPLAY[consentType as keyof typeof CONSENT_TYPE_DISPLAY]
+}
+
+// ----------------------------------------------------------
 </script>

@@ -33,7 +33,7 @@ onMounted(() => {
       ...DEFAULT_PLOTLY_LAYOUT,
       colorway: COLOR_SCHEME_LG,
     },
-    DEFAULT_PLOTLY_CONFIG
+    DEFAULT_PLOTLY_CONFIG,
   )
 })
 </script>

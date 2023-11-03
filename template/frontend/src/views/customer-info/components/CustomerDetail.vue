@@ -9,7 +9,7 @@
           <div v-if="key === 'nationality'" :class="field.span" class="tw-my-3">
             <label>
               {{ t(field.label) }}
-              <span class="tw-text-red-500">*</span>
+              <span class="tw-text-rose-500"> *</span>
             </label>
             <div class="tw-flex tw-items-center tw-gap-6">
               <div>
@@ -52,7 +52,7 @@
           >
             <label>
               {{ t(field.label) }}
-              <span class="tw-text-red-500">*</span>
+              <span class="tw-text-rose-500"> *</span>
             </label>
             <div class="tw-flex tw-items-center tw-gap-6">
               <div>

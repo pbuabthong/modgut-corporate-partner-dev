@@ -18,5 +18,10 @@
     "titleKey": "title.kitRegisteredNumber",
     "sortable": true,
     "scale": 0.5
+  },
+  "status": {
+    "titleKey": "title.consentStatus",
+    "sortable": true,
+    "scale": 1
   }
 }

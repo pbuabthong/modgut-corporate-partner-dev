@@ -94,7 +94,11 @@
         {{ label }}
         <span v-if="required" class="tw-text-rose-500">*</span>
       </label>
-      <div v-for="(option, index) in options" :class="{ 'tw-mt-2': index }" class="tw-flex tw-itesm-center">
+      <div
+        v-for="(option, index) in options"
+        :class="{ 'tw-mt-2': index }"
+        class="tw-flex tw-itesm-center"
+      >
         <RadioButton
           v-model="data"
           :inputId="`${id}-${index}`"

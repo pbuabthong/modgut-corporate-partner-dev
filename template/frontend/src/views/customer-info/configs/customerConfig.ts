@@ -88,6 +88,7 @@ export const config = {
     label: 'title.age',
     type: 'number',
     span: 'sm:tw-col-span-3 tw-col-span-6',
+    required: true,
     disabled: true,
   },
   gender: {
@@ -96,6 +97,7 @@ export const config = {
     type: 'text',
     isI18n: true,
     span: 'sm:tw-col-span-3 tw-col-span-12',
+    required: true,
     disabled: true,
   },
   religion: {
@@ -134,6 +136,7 @@ export const config = {
     type: 'dropdown',
     options: INTER_CALL_CODE_OPTIONS,
     showFilter: true,
+    required: true,
     span: 'sm:tw-col-span-3 tw-col-span-12',
   },
   mobile: {
