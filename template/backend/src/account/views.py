@@ -11,6 +11,7 @@ from rest_framework import status
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.views import APIView
 
+from app_utils.id import generate_id
 from app_utils.query_request import filter_by_parts, get_query_limit
 from .utils import generate_username
 
@@ -69,6 +70,7 @@ class AccountInfo(APIView):
                 account_mobile = staff['account_mobile'] or None
                 email = staff['email'] or None
                 User.objects.create(
+                    id=generate_id(f'{partner_obj.domain_slug.upper()}_U', User),
                     first_name=staff['first_name'],
                     middle_name=staff['middle_name'],
                     last_name=staff['last_name'],

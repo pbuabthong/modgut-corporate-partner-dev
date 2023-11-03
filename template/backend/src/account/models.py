@@ -13,6 +13,7 @@ class display_role(models.Model):
 
 # User >>> Staff
 class User(AbstractUser):
+    id=models.CharField(max_length=24, primary_key=True)
     first_name = models.CharField('first name', max_length=150, blank=True)
     middle_name = models.CharField('middle name', max_length=150, blank=True, null=True)
     last_name = models.CharField('last name', max_length=150, blank=True)

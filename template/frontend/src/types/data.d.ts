@@ -108,7 +108,7 @@ export interface ITestOrderInfo {
 // Account ------------------------------------------
 
 export interface IAccount {
-  id: number | null
+  id: string | null
   first_name: string
   middle_name: string
   last_name: string
@@ -125,7 +125,7 @@ export interface IAccountRole {
 }
 
 export interface IAccountDT {
-  id: number
+  id: string
   fullname: string
   email: string | undefined
   inter_call_code: string | undefined
@@ -136,7 +136,7 @@ export interface IAccountDT {
 }
 
 export interface IAccountProfile {
-  id: number
+  id: string
   first_name: string
   middle_name: string
   last_name: string
@@ -149,7 +149,7 @@ export interface IAccountProfile {
 }
 
 export interface IAccountAuthStore {
-  id: number | null
+  id: string | null
   username: string
   first_name: string
   middle_name: string

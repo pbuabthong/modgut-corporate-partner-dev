@@ -29,7 +29,7 @@ export function useAccount() {
   function insertAccountDT(accounts: IAccount[]) {
     const accountDT = accounts.map((account) => {
       return {
-        id: account.id as number,
+        id: account.id,
         fullname: getFullname(account),
         email: account.email,
         inter_call_code: account.inter_call_code,
