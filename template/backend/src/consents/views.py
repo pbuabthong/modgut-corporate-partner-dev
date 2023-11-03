@@ -2,7 +2,7 @@ from django.http import JsonResponse
 from django.shortcuts import get_object_or_404
 from django.utils.decorators import method_decorator
 from django.views.decorators.csrf import csrf_protect
-
+from account.serializers import AccountSerializer
 from rest_framework.views import APIView
 from rest_framework import status
 from rest_framework.response import Response
@@ -167,6 +167,7 @@ class ConsentInfo(APIView):
             customer_obj = customer.objects.get(id=user_id)
             custom_user_obj = custom_user.objects.get(user_id=customer_obj)
             staff_obj = User.objects.filter(id=filter_consent_obj[0].requester)
+            staff_data = AccountSerializer(staff_obj[0]).data if len(staff_obj) else {'id':None, 'first_name':None, 'middle_name':None, 'last_name':None, 'role':None, 'affiliate' :None, 'location':None, 'email':None, 'mobile':None}
             if len(filter_consent_obj):
                 is_consent_store_in_sys = os.path.exists(os.path.join(settings.BASE_DIR, 'protected/client/', filter_consent_obj[0].real_path))
                 if not is_consent_store_in_sys:
@@ -190,27 +191,8 @@ class ConsentInfo(APIView):
                     'amount': len(consent_obj),
                     'file_path': os.path.join(filter_consent_obj[0].hash_path, filter_consent_obj[0].real_path),
                     'destination': filter_consent_obj[0].consent_destination if not filter_consent_obj[0].type == 'client_app' else 'client.modgut.com',
-                    'requester': {
-                        'id':staff_obj[0].id, 
-                        'first_name':staff_obj[0].first_name, 
-                    'middle_name':staff_obj[0].middle_name,
-                    'last_name':staff_obj[0].last_name,
-                    'role':str(staff_obj[0].role),
-                    'affiliate' :staff_obj[0].affiliate.name,
-                    'location':staff_obj[0].affiliate.location,
-                    'email':staff_obj[0].email,
-                    'mobile':staff_obj[0].account_mobile,
-                    } if len(staff_obj) else {
-                        'id':None, 
-                        'first_name':None, 
-                    'middle_name':None,
-                    'last_name':None,
-                    'role':None,
-                    'affiliate' :None,
-                    'location':None,
-                    'email':None,
-                    'mobile':None,
-                    },
+                    'type': filter_consent_obj[0].type,
+                    'requester': staff_data,
                     'consent_date': filter_consent_obj[0].consent_date
                     })
         except Exception as error:

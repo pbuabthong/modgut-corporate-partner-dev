@@ -3,6 +3,7 @@ definitions:
     node-modules: ./node_modules
     yarn: /usr/local/share/.cache/yarn
   steps:
+
     - step: &check-ts-build
         name: Check TypeScript Build
         image: node:16
@@ -10,17 +11,30 @@ definitions:
           - node-modules
           - yarn
         script:
+          - apt-get update && apt-get -y install jq
           - cd template/frontend
           - yarn --frozen-lockfile
+          - npm install -g vue-tsc  # Install vue-tsc globally
           - |
-              if npx tsc --noEmit; then
+              if npx tsc --noEmit && vue-tsc --noEmit; then
                 echo "TypeScript build check succeeded."
+                RESPONSE=$(curl -s -X GET "https://api.bitbucket.org/2.0/repositories/${BITBUCKET_REPO_FULL_NAME}/pullrequests/${BITBUCKET_PR_ID}" -H "Authorization: Bearer ${PR_ACCESS_TOKEN}")
+                PARTICIPANTS=$(echo $RESPONSE | jq -r '.participants | map(select(.role == "PARTICIPANT" and .state == "changes_requested" and .approved == false).user.display_name) | join(", ")')
+                if [ -n "$PARTICIPANTS" ]; then
+                  echo "PARTICIPANTS requesting changes: $PARTICIPANTS";
+                  echo "Case: Pass then remove requesting changes.";
+                  curl --request DELETE \
+                  --url "https://api.bitbucket.org/2.0/repositories/${BITBUCKET_REPO_FULL_NAME}/pullrequests/${BITBUCKET_PR_ID}/request-changes" \
+                  -H "Authorization: Bearer ${PR_ACCESS_TOKEN}"
+                else
+                  echo "No requested changes found. Go to next step."
+                fi
               else
-                echo "TypeScript build check failed. Requesting changes..."
+                echo "TypeScript build check failed. Requesting changes..."              
                 # Request changes
-                # curl -X POST 'https://api.bitbucket.org/2.0/repositories/${BITBUCKET_REPO_FULL_NAME}/pullrequests/${BITBUCKET_PR_ID}/request-changes' \
-                # -H "Authorization: Bearer ${PR_ACCESS_TOKEN}" \
-                # -H "Accept: application/json"
+                curl -X POST "https://api.bitbucket.org/2.0/repositories/${BITBUCKET_REPO_FULL_NAME}/pullrequests/${BITBUCKET_PR_ID}/request-changes" \
+                -H "Authorization: Bearer ${PR_ACCESS_TOKEN}" \
+                -H "Accept: application/json"
                 # Comment
                 curl -X POST "https://api.bitbucket.org/2.0/repositories/${BITBUCKET_REPO_FULL_NAME}/pullrequests/${BITBUCKET_PR_ID}/comments" \
                 -H "Authorization: Bearer ${PR_ACCESS_TOKEN}" \
@@ -28,7 +42,7 @@ definitions:
                 -H "Accept: application/json" \
                 -d '{
                   "content": {
-                  "raw":"Please make the necessary changes to fix the TypeScript build issues."
+                  "raw":"Please run `yarn ts_check` locally to fix the TypeScript build issues."
                   }
                 }'
               fi
@@ -120,7 +134,7 @@ definitions:
     - step: &bump-and-tag-app-ver
         name: Bump app version and tag commit for main branch
         script:
-          # - if [ "$BITBUCKET_PR_DESTINATION_BRANCH" != main ]; then exit 0 ; fi
+          - if [ "$BITBUCKET_PR_DESTINATION_BRANCH" != main ]; then exit 0 ; fi
           # This will only run on PRs to main branch (main)
           - apt-get update && apt-get -y install jq
           # REPO_ACCESS_TOKEN from Repository Settings > Access tokens
@@ -130,33 +144,41 @@ definitions:
             | jq -r '.title' | cut -d" " -f1)
           - echo "App version=${APP_VERSION}"
           - echo "v${APP_VERSION}_$(date +%d%m%Y)"
-          # - echo "v${APP_VERSION}_$(date +%d%m%Y)" > research_web/version.txt
-          # - git add research_web/version.txt
-          # - git commit -m "[skip ci] Bump version" && git push || true
-          # - git tag $APP_VERSION && git push origin refs/tags/${APP_VERSION} || true
+          - echo "v${APP_VERSION}_$(date +%d%m%Y)" > template/version.txt
+          - git add template/version.txt
+          - git commit -m "[skip ci] Bump version" && git push || true
+          - git tag $APP_VERSION && git push origin refs/tags/${APP_VERSION} || true
 
 pipelines:
   pull-requests:
-    # '**':
-    'feature/test_pipe/*':
+    '**':
       - step: *check-ts-build
-  # branches:
-  #   develop:
-  #     - step:
-  #         <<: *build-vue-app
-  #         artifacts:
-  #           - ".git/**"
-  #           - ".gitignore"
-  #           - "template/frontend/**"
-  #     - step: *pushback
-  #     - step:
-  #         <<: *rsync-update-and-ssh-run
-  #         deployment: Test
-  custom:
-    deploy:
+        changes:
+          - "template/frontend/**" 
+  branches:
+    develop:
       - step:
-          <<: *clone-vm-and-update-template
-    test-gg:
+          <<: *build-vue-app
+          artifacts:
+            - ".git/**"
+            - ".gitignore"
+            - "template/frontend/**"
+          condition:
+            changesets:
+              includePaths:
+                - "template/frontend/**"
+
+      - step: *pushback
+        condition:
+          changesets:
+            includePaths:
+              - "template/frontend/**"
+
+      - step:
+          <<: *rsync-update-and-ssh-run
+          deployment: Test
+  custom:
+    manual-update-template-version:
       - step:
           <<: *check-ts-build
           artifacts:
@@ -173,3 +195,5 @@ pipelines:
       - step:
           <<: *rsync-update-and-ssh-run
           deployment: Test
+      - step:
+          <<: *clone-vm-and-update-template

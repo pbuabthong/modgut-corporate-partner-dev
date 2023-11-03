@@ -1,52 +1,64 @@
+// TODO: Better organize this interface
+import {IPartnerForm} from '@/types/form'
+
+interface IWebConfig {
+  logoAndInfo: { [key: string]: any }
+  mainPartnerToCustomerSetting: { [key: string]: any }
+  notification: { [key: string]: any }
+  lifestyleQuestionnaire: { [key: string]: any }
+}
+
+const infoConfig = {
+  domain_slug: {
+    dataKey: 'domain_slug',
+    label: 'คำสำคัญ (สำหรับใส่ใน web url)',
+    type: 'text',
+    span: 'tw-col-span-12',
+    required: true,
+  },
+  id: {
+    dataKey: 'id',
+    label: 'รหัสพาร์ทเนอร์หลัก',
+    type: 'text',
+    span: 'tw-col-span-12',
+    required: true,
+  },
+  type: {
+    dataKey: 'type',
+    label: 'ประเภท',
+    type: 'dropdown',
+    span: 'tw-col-span-12',
+    required: true,
+  },
+  primary_email: {
+    dataKey: 'primary_email',
+    label: 'อีเมล',
+    type: 'text',
+    span: 'tw-col-span-12',
+    required: true,
+  },
+  inter_call_code: {
+    dataKey: 'inter_call_code',
+    label: 'รหัสโทรศัพท์',
+    type: 'text',
+    span: 'sm:tw-col-span-4 tw-col-span-12',
+  },
+  primary_mobile: {
+    dataKey: 'primary_mobile',
+    label: 'เบอร์โทรศัพท์',
+    type: 'text',
+    span: 'sm:tw-col-span-8 tw-col-span-12',
+  },
+} as IPartnerForm
+
 export const webConfig = {
-      logoAndInfo:{
-        title: "โลโก้ และข้อมูลเบื้องต้น",
-        logoUpload: true,
-        containerType: "2Columns",
-        inputBox: {
-          slug:{
-            id: "slug",
-            label: "คำสำคัญ (สำหรับใส่ใน web url)",
-            type: "text",
-            span: 'tw-col-span-12',
-            required: true,
-          },
-          partnerId:{
-            id: "partnerId",
-            label: "รหัสพาร์ทเนอร์หลัก",
-            type: "text",
-            span: 'tw-col-span-12',
-            required: true,
-          },
-          type:{
-            id: "type",
-            label: "ประเภท",
-            type: "dropdown",
-            span: 'tw-col-span-12',
-            required: true,
-          },
-          email:{
-            id: "email",
-            label: "อีเมล",
-            type: "text",
-            span: 'tw-col-span-12',
-            required: true,
-          },
-          interCall:{
-            id: "interCall",
-            label: "รหัสโทรศัพท์",
-            type: "text",
-            span: 'sm:tw-col-span-4 tw-col-span-12',
-          },
-          phoneNumber:{
-            id: "phoneNumber",
-            label: "เบอร์โทรศัพท์",
-            type: "text",
-            span: 'sm:tw-col-span-8 tw-col-span-12',
-          },
-        }
-      },
-      mainPartnerToCustomerSetting:{
+  logoAndInfo: {
+    title: 'โลโก้ และข้อมูลเบื้องต้น',
+    logoUpload: true,
+    containerType: '2Columns',
+    inputBox: infoConfig,
+  },
+  mainPartnerToCustomerSetting:{
         title: "A. การตั้งค่าเกี่ยวกับลูกค้าของพาร์ทเนอร์หลัก",
         logoUpload: false,
         containerType: "",
@@ -132,6 +144,4 @@ export const webConfig = {
           },
         }
       },
-
-
-}
+} as IWebConfig

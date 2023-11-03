@@ -264,3 +264,15 @@ export interface IQuestion {
   description: ILocaleLabel | null | undefined
   descriptionType: Severity
 }
+
+
+export interface IPartner {
+  id: number
+  name: string
+  type: string
+  location: string
+  domain_slug: string
+  primary_email: string
+  inter_call_code: string
+  primary_mobile: string
+}
