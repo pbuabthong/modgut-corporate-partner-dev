@@ -2,7 +2,16 @@
   <div>
     <Container :title="t('title.customerInfo')" bordered>
       <template #headerRight>
-        <slot name="headerRight"></slot>
+        <slot name="headerRight">
+          <Button
+          @click="router.push({ query: { section: 'consent' } })"
+          :label="t('title.consent')"
+          icon="fa-solid fa-file-pdf"
+          buttonType="rightSlash"
+          rounded
+          class="c-btn-pri"
+        />
+        </slot>
       </template>
       <div class="tw-grid tw-grid-cols-12 tw-gap-3">
         <template v-for="(field, key) in form">
@@ -124,6 +133,9 @@ import CustomerExisting from './CustomerExisting.vue'
 
 import { ICustomerProfile, NameTitle } from '@/types/data'
 import { ValidationError } from 'joi'
+
+import { useRouter } from 'vue-router'
+const router = useRouter()
 
 const props = defineProps({
   data: { type: Object as PropType<ICustomerProfile>, required: true },
