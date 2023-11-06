@@ -225,10 +225,10 @@
     "givenConsent": "ให้คำยินยอมสำเร็จ",
     "consentAcceptedByCustomer": "ลูกค้าให้คำยินยอมเรียบร้อยแล้ว",
     "consentNoResponseByCustomer": "ลูกค้าไม่ได้ให้คำยินยอมในระยะเวลาที่กำหนด",
-    "addStaffAccount": "เพิ่มบัญชีเจ้าหน้าที่ใหม่สำเร็จ {amount} บัญชี",
+    "addStaffAccount": "เพิ่มบัญชีเจ้าหน้าที่ใหม่สำเร็จ {number} บัญชี",
     "editStaffAccount": "แก้ไขบัญชีเจ้าหน้าที่สำเร็จ",
     "editAffiliate": "แก้ไขหน่วยงานย่อยสำเร็จ",
-    "addAffiliate": "เพิ่มหน่วยงานย่อยใหม่สำเร็จ {amount} หน่วยงาน",
+    "addAffiliate": "เพิ่มหน่วยงานย่อยใหม่สำเร็จ {number} หน่วยงาน",
     "kitRegistration": "ลงทะเบียนชุดเก็บตัวอย่างสำเร็จ",
     "customerAndKitRegistration": "เสร็จสิ้นขั้นตอนการบันทึกข้อมูลลูกค้า และลงทะเบียนชุดตรวจ",
     "completedQuestionnaire": "ตอบแบบสอบถามครบถ้วนแล้ว"

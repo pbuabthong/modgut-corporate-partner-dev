@@ -72,7 +72,6 @@ const accounts = ref<IAccountDT[]>([])
 async function initAccountList(limit: number = 50) {
   try {
     const result = await getAccountList(limit, accountAuthStore.affiliate_id)
-    console.log(result)
     accounts.value = insertAccountDT(result)
   } catch (error) {
     // TODO: handle error
