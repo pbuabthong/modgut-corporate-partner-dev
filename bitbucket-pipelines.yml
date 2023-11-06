@@ -16,7 +16,7 @@ definitions:
           - yarn add vue-tsc
           - yarn --frozen-lockfile
           - |
-              if npx tsc --noEmit && vue-tsc --noEmit; then
+              if yarn ts_check; then
                 echo "TypeScript build check succeeded."
                 RESPONSE=$(curl -s -X GET "https://api.bitbucket.org/2.0/repositories/${BITBUCKET_REPO_FULL_NAME}/pullrequests/${BITBUCKET_PR_ID}" -H "Authorization: Bearer ${PR_ACCESS_TOKEN}")
                 PARTICIPANTS=$(echo $RESPONSE | jq -r '.participants | map(select(.role == "PARTICIPANT" and .state == "changes_requested" and .approved == false).user.display_name) | join(", ")')
