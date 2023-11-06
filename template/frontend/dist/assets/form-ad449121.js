@@ -1,0 +1,2 @@
+function r(e){return e.details?e.details.map(t=>{var s;return(s=t.context)==null?void 0:s.label}):[]}function l(e,t=!1){return e.reduce((s,a)=>({...s,[a]:{state:t,message:""}}),{})}function u(e,t){const s=Object.keys(e),a=Object.keys(t);if(s.length!==a.length)return!1;for(const n of s)if(e[n]!==t[n])return!1;return!0}function c(e){return e.map(t=>({label:t,value:t}))}export{u as a,c,r as g,l as s};
+//# sourceMappingURL=form-ad449121.js.map

@@ -11,10 +11,12 @@ export function useAccount() {
   async function getAllRoleOptions(affiliateId: number | undefined = undefined) {
     const params = { params: { affiliate_id: affiliateId } }
     const result = await axios.get('/api/staff_account/role', params)
-    ACCOUNT_ROLE_OPTIONS.value = result.data.all_roles.map((role: IAccountRole) => ({
-      label: `${role.display_role} - ${role.system_role}`,
-      value: role,
-    }))
+    ACCOUNT_ROLE_OPTIONS.value = result.data.all_roles.map((role: IAccountRole) => {
+      const label = role.display_role
+        ? `${role.display_role} - ${role.system_role}`
+        : role.system_role
+      return { label, value: role }
+    })
   }
 
   async function getAccountList(

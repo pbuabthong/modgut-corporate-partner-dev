@@ -1,6 +1,6 @@
 definitions:
   caches:
-    node-modules: ./node_modules
+    node-modules: template/frontend/node_modules
     yarn: /usr/local/share/.cache/yarn
   steps:
 

@@ -16,6 +16,21 @@
             noorder
             :isLoading="isLoading"
           >
+            <template #col(is_active)="slotProps">
+              <div>
+                <span
+                  v-if="slotProps.datatable.data.is_active"
+                  class="tw-flex tw-items-center tw-text-emerald-500"
+                >
+                  <i class="fa-solid fa-check-circle fa-lg tw-mr-2"></i>
+                  Active
+                </span>
+                <span v-else class="tw-flex tw-items-center tw-text-rose-500">
+                  <i class="fa-solid fa-xmark-circle fa-lg tw-mr-2"></i>
+                  Inactive
+                </span>
+              </div>
+            </template>
             <template #action="slotProps">
               <button
                 v-if="slotProps.datatable.frozenRow"

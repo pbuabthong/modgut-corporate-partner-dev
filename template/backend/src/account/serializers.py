@@ -15,12 +15,10 @@ class AccountSerializer(serializers.ModelSerializer):
         fields = ['id', 'first_name', 'last_name', 'middle_name', 'role', 'affiliate', 'contact_channel', 'email', 'inter_call_code', 'account_mobile']
     
     def get_role(self, obj):
-        partner_obj = partner.objects.get(id=int(settings.PARTNER_ID))
-        try:
-          display_role_obj = display_role.objects.get(partner=partner_obj, role=obj.role)
-          return {'display_role': str(display_role_obj.name), 'system_role': str(obj.role)}
-        except display_role.DoesNotExist:
-          return {'display_role': '', 'system_role': str(obj.role)}
+        account = User.objects.get(id=obj.id)
+        if account.display_role:
+            return {'display_role': account.display_role.name, 'system_role': account.role.name}
+        return {'display_role': '', 'system_role': account.role.name}
     
     def get_affiliate(self, obj):
         affiliate = {
