@@ -19,6 +19,7 @@ from account.validations.account import validate_account_info
 
 from account.serializers import AccountSerializer
 
+from django.contrib.auth.models import Group
 from affiliate.models import affiliate
 from account.models import display_role
 from partner.models import partner
@@ -212,12 +213,21 @@ class StaffRole(APIView):
     def get(self, request):
         try:
             partner_obj = partner.objects.get(id=int(settings.PARTNER_ID))
-            display_role_obj = display_role.objects.filter(partner=partner_obj)
+            system_role_objs = Group.objects.all()
+            display_role_objs = display_role.objects.filter(partner=partner_obj)
             
-            return JsonResponse({
-            'all_roles': [ {'display_role': str(each_dis_role.name),
-                           'system_role': str(each_dis_role.role.name)} for each_dis_role in display_role_obj]
-        }, status=status.HTTP_200_OK)
+            # Create list of roles
+            roles = []
+            for each_sys_role in system_role_objs:
+                display, system = '', ''
+                display_role_obj = display_role_objs.filter(role=each_sys_role)
+                system = each_sys_role.name
+                if display_role_obj:
+                    display = display_role_obj[0].name
+                roles.append({'display_role': display, 'system_role': system})
+
+            return JsonResponse({'all_roles': roles}, status=status.HTTP_200_OK)
+        
         except Exception as e:
             logging.error(e)
             return JsonResponse({
