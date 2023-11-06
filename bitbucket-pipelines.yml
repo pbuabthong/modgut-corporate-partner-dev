@@ -1,6 +1,6 @@
 definitions:
   caches:
-    node-modules: ./node_modules
+    node-modules: template/frontend/node_modules
     yarn: /usr/local/share/.cache/yarn
   steps:
 
@@ -14,7 +14,6 @@ definitions:
           - apt-get update && apt-get -y install jq
           - cd template/frontend
           - yarn --frozen-lockfile
-          - npm install -g vue-tsc  # Install vue-tsc globally
           - |
               if npx tsc --noEmit && vue-tsc --noEmit; then
                 echo "TypeScript build check succeeded."
