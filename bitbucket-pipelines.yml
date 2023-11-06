@@ -1,6 +1,6 @@
 definitions:
   caches:
-    node-modules: ./node_modules
+    node-modules: template/frontend/node_modules
     yarn: /usr/local/share/.cache/yarn
   steps:
 
@@ -58,6 +58,7 @@ definitions:
         script:
           - cd template/frontend
           - npm install -g vue-tsc
+          - yarn install
           - yarn build
         artifacts:
           - "template/frontend/**"
