@@ -234,7 +234,7 @@ router.beforeEach(async (to, _, next) => {
   if (!SUPPORTED_LOCALES.includes(locale)) locale = 'en'
   i18n.global.locale.value = locale as 'en' | 'th'
 
-  // For Page that not need to authenticate
+  // For Page that not need to authenticate.
   const noNeed2AuthenNameList = ['viewCustomerConsent', 'customerGiveConsent']
   if (noNeed2AuthenNameList.includes(to.name as string)) return next()
 
