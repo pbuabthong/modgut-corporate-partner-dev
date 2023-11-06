@@ -14,7 +14,7 @@ definitions:
           - apt-get update && apt-get -y install jq
           - cd template/frontend
           - yarn --frozen-lockfile
-          - yarn global add vue-tsc  # Install vue-tsc globally
+          - npm install -g vue-tsc  # Install vue-tsc globally
           - |
               if npx tsc --noEmit && vue-tsc --noEmit; then
                 echo "TypeScript build check succeeded."
@@ -57,7 +57,7 @@ definitions:
           - yarn
         script:
           - cd template/frontend
-          - yarn global add vue-tsc
+          - npm install -g vue-tsc
           - yarn install
           - yarn build
         artifacts:
