@@ -1,5 +1,5 @@
 import { ref } from 'vue'
-import { onBeforeRouteUpdate, onBeforeRouteLeave, useRoute } from 'vue-router'
+import { onBeforeRouteUpdate, onBeforeRouteLeave, useRoute, NavigationGuardNext } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 
 export function useDirty() {
@@ -12,7 +12,7 @@ export function useDirty() {
   // If `isDirty` is true, ask the user if they want to leave the page
   // If the user confirms, clear `isDirty` and leave the page
   // If the user cancels, stay on the page
-  function checkDirty(next) {
+  function checkDirty(next: NavigationGuardNext) {
     if (!isDirty.value || route.meta.bypass) {
       route.meta.bypass = undefined
       return next()
