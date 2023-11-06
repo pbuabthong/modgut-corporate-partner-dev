@@ -13,7 +13,6 @@ definitions:
         script:
           - apt-get update && apt-get -y install jq
           - cd template/frontend
-          - yarn add vue-tsc
           - yarn --frozen-lockfile
           - |
               if yarn ts_check; then
