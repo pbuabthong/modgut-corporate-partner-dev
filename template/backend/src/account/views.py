@@ -62,10 +62,10 @@ class AccountInfo(APIView):
 
             for staff in new_staffs:
                 # Related model objects
-                affiliate_obj = affiliate.objects.get(name=staff['affiliate'])
-                role_obj = Group.objects.get(name=staff['role']['system_role'])
-                display_role_obj = display_role.objects.get(role=role_obj)
                 partner_obj = partner.objects.get(id=settings.PARTNER_ID)
+                affiliate_obj = affiliate.objects.get(name=staff['affiliate'])
+                system_role_obj = Group.objects.get(name=staff['role']['system_role'])
+                display_role_obj = display_role.objects.get(partner=partner_obj, role=system_role_obj, name=staff['role']['display_role'])
                 # Generated & Formatted data
                 username = generate_username(staff['id'], staff['first_name'], staff['last_name'])
                 account_mobile = staff['account_mobile'] or None
@@ -78,7 +78,7 @@ class AccountInfo(APIView):
                     email=email,
                     account_mobile=account_mobile,
                     affiliate=affiliate_obj,
-                    role=role_obj,
+                    role=system_role_obj,
                     display_role=display_role_obj,
                     partner=partner_obj,
                     username=username
@@ -87,9 +87,15 @@ class AccountInfo(APIView):
             return JsonResponse({
                 'new_staff_length': len(new_staffs)
             })
+        
         except PermissionError as e:
             logging.error(f'Permission Denied: {str(e)}')
             return JsonResponse({'message': str(e)}, status=status.HTTP_403_FORBIDDEN)
+        
+        except display_role.DoesNotExist as e:
+            logging.error(f'Invalid display role: {str(e)}')
+            return JsonResponse({'message': str(e)}, status=status.HTTP_400_BAD_REQUEST)
+        
         except Exception as e:
             logging.error(e)
             return JsonResponse({
@@ -100,6 +106,9 @@ class AccountInfo(APIView):
     @method_decorator(csrf_protect)
     @method_decorator(permission_required('authentication.edit_staff_account', raise_exception=True))
     def put(self, request):
+        """
+        Update staff info
+        """
         # Get data
         staff_id = request.data.get('staff_id')
         first_name = request.data.get('first_name')
@@ -110,14 +119,19 @@ class AccountInfo(APIView):
         aff = request.data.get('affiliate')
         role = request.data.get('role')
         location = request.data.get('location')
+
         try:
             # Validate data
-            # TODO: Uncomment when login is implemented
-            # if int(staff_id) != request.user.id:
-            #     return JsonResponse({'message': 'You do not have permission to do this action.'}, status=status.HTTP_403_FORBIDDEN)
-            update_col = {'first_name':first_name, 'middle_name':middle_name, 'last_name':last_name, 'email':email, 'mobile':mobile,
-                    'affiliate':aff, 'role':role, 'location':location
-                    }
+            update_col = {
+                'first_name': first_name,
+                'middle_name': middle_name,
+                'last_name': last_name,
+                'email': email,
+                'mobile': mobile,
+                'affiliate': aff,
+                'role': role,
+                'location': location
+            }
             validate_account_info(update_col)
             account_user_obj = User.objects.get(id=int(staff_id))
 
@@ -135,18 +149,24 @@ class AccountInfo(APIView):
             account_user_obj.account_mobile = mobile
             account_user_obj.affiliate = affiliate.objects.get(name=aff)
             
-            # Group Issue: if group (role) change
-            if old_group_obj != new_group:
+            # Update display role on change system role or display role
+            system_role_changed = old_group_obj != new_group_obj
+            display_role_changed = account_user_obj.display_role.name != role['display_role']
+            if system_role_changed:
                 account_user_obj.role = new_group_obj
-                account_user_obj.display_role = display_role.objects.get(role=new_group_obj, partner=partner_obj)
+            if system_role_changed or (not system_role_changed and display_role_changed):
+                account_user_obj.display_role = display_role.objects.get(partner=partner_obj, role=new_group_obj, name=role['display_role'])
             account_user_obj.save()
             return JsonResponse({'message': 'แก้ไขข้อมูลเรียบร้อยแล้ว'}, status=status.HTTP_200_OK)
+        
         except PermissionError as e:
             logging.error(f'Permission Denied: {str(e)}')
             return JsonResponse({'message': str(e)}, status=status.HTTP_403_FORBIDDEN)
+        
         except ValueError as e:
             logging.error(f'Invalid account info to update: {str(e)}')
             return JsonResponse({'message': str(e)}, status=status.HTTP_400_BAD_REQUEST)
+        
         except Exception as e:
             logging.error(f'Cannot update account info: {str(e)}')
             return JsonResponse({'message': 'ไม่สามารถแก้ไขข้อมูลได้ กรุณาติดต่อผู้ดูแลระบบ'}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
@@ -214,17 +234,18 @@ class StaffRole(APIView):
         try:
             partner_obj = partner.objects.get(id=int(settings.PARTNER_ID))
             system_role_objs = Group.objects.all()
-            display_role_objs = display_role.objects.filter(partner=partner_obj)
             
             # Create list of roles
             roles = []
             for each_sys_role in system_role_objs:
-                display, system = '', ''
-                display_role_obj = display_role_objs.filter(role=each_sys_role)
+                display_role_objs = display_role.objects.filter(role=each_sys_role, partner=partner_obj)
                 system = each_sys_role.name
-                if display_role_obj:
-                    display = display_role_obj[0].name
-                roles.append({'display_role': display, 'system_role': system})
+                if not len(display_role_objs):
+                    roles.append({'display_role': '', 'system_role': system})
+                else:
+                    for each_display_role in display_role_objs:
+                        display = each_display_role.name
+                        roles.append({'display_role': display, 'system_role': system})
 
             return JsonResponse({'all_roles': roles}, status=status.HTTP_200_OK)
         
