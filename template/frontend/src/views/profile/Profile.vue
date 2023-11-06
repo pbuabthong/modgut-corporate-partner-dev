@@ -147,12 +147,12 @@ initAffiliateList()
 import axios, { AxiosError } from 'axios'
 import { accountAuthStore } from '@/stores/auth'
 
-const staffId = ref(parseInt(route.params.id as string) || -1)
+const staffId = ref<string>(route.params.id as string)
 
 async function getSpecificStaff() {
   try {
     const params = {
-      params: { staff_id: staffId.value === -1 ? accountAuthStore.id : staffId.value },
+      params: { staff_id: staffId.value || accountAuthStore.id },
     }
     const result = await axios.get('/api/staff_account/info', params)
     const resultData = result.data as IAccount
@@ -209,7 +209,7 @@ function submit() {
   }
 }
 
-async function saveSpecificStaff(staff_id: number) {
+async function saveSpecificStaff(staff_id: string) {
   try {
     const body = {
       staff_id: staff_id,
