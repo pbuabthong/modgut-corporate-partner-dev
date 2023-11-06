@@ -1,0 +1,2 @@
+import{h as a}from"./index-7d5f5f9a.js";const{Axios:n,AxiosError:i,CanceledError:g,isCancel:l,CancelToken:m,VERSION:c,all:d,Cancel:f,isAxiosError:p,spread:x,toFormData:A,AxiosHeaders:C,HttpStatusCode:u,formToJSON:E,getAdapter:I,mergeConfig:S}=a;function H(r){var o;const s=(o=r.response)==null?void 0:o.data,e={isI18n:!1,message:""};return s.error_i18n?(e.isI18n=!0,e.message=s.error_i18n):s.error?e.message=s.error:e.message=r.message,e}export{i as A,H as g};
+//# sourceMappingURL=error-cf4e233e.js.map
