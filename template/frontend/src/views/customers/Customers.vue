@@ -52,13 +52,22 @@
               <i class="fa-solid fa-info-circle"></i>
             </button>
             <button
-              v-if="slotProps.datatable.data.status === 'Consented'"
+              v-if="slotProps.datatable.data.status === 'Not Consented'"
+              @click="
+                router.push({ name: 'consentTypes'})
+              "
+              class="c-btn-slate-light c-btn-square tw-rounded-lg tw-shadow"
+            >
+              <i class="fa-solid fa-file-pdf"></i>
+            </button>
+            <button
+            v-else
+              @click="
+                router.push({ name: 'customerInfo', params: { id: slotProps.datatable.data.id}, query: { section: 'kits' }})
+              "
               class="c-btn-slate-light c-btn-square tw-rounded-lg tw-shadow"
             >
               <i class="fa-solid fa-vial"></i>
-            </button>
-            <button v-else class="c-btn-slate-light c-btn-square tw-rounded-lg tw-shadow">
-              <i class="fa-solid fa-file-pdf"></i>
             </button>
           </div>
         </template>
