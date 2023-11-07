@@ -179,17 +179,26 @@ class KitInfo(APIView):
         @params hash_code   REQUIRED    Hash code of the test kit
         """
         hash_code = request.GET.get('hash_code', None)
-        affiiate_id = request.user.affiliate_id
         
         try:
-            lab_test_obj = get_object_or_404(lab_test, hash_code=hash_code, affiliate_id=affiiate_id)
+            # Get test kit information
+            # * If requester belong to admin (belong_admin_unit) then get all kits with related `partner_id`,
+            # * otherwise get kits with related `affiliate_id` and `partner_id` of requester
+            partner_id = request.user.partner_id
+            affiiate_id = request.user.affiliate_id
+            if request.user.belong_admin_unit:
+                lab_test_obj = get_object_or_404(lab_test, hash_code=hash_code, partner_id=partner_id)
+            else:
+                lab_test_obj = get_object_or_404(lab_test, hash_code=hash_code, partner_id=partner_id, affiliate_id=affiiate_id)
             return JsonResponse(TestKitRelatedInfoSerializer(lab_test_obj).data)
+        
         except Http404:
             logging.error(f'Invalid hash code: {hash_code}')
             return JsonResponse({
                 'error': 'Invalid hash code',
                 'error_i18n': 'error.invalidHashCode'
-            }, status=status.HTTP_400_BAD_REQUEST)
+            }, status=status.HTTP_404_NOT_FOUND)
+        
         except Exception as e:
             logging.error(f'Error occured while getting test kit information: {str(e)}')
             return JsonResponse({
