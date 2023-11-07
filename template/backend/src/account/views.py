@@ -65,7 +65,8 @@ class AccountInfo(APIView):
                 partner_obj = partner.objects.get(id=settings.PARTNER_ID)
                 affiliate_obj = affiliate.objects.get(name=staff['affiliate'])
                 system_role_obj = Group.objects.get(name=staff['role']['system_role'])
-                display_role_obj = display_role.objects.get(partner=partner_obj, role=system_role_obj, name=staff['role']['display_role'])
+                display_role_objs = display_role.objects.filter(partner=partner_obj, role=system_role_obj, name=staff['role']['display_role'])
+                display_role_obj = display_role_objs[0] if len(display_role_objs) else None
                 # Generated & Formatted data
                 username = generate_username(staff['id'], staff['first_name'], staff['last_name'])
                 account_mobile = staff['account_mobile'] or None
@@ -91,10 +92,6 @@ class AccountInfo(APIView):
         except PermissionError as e:
             logging.error(f'Permission Denied: {str(e)}')
             return JsonResponse({'message': str(e)}, status=status.HTTP_403_FORBIDDEN)
-        
-        except display_role.DoesNotExist as e:
-            logging.error(f'Invalid display role: {str(e)}')
-            return JsonResponse({'message': str(e)}, status=status.HTTP_400_BAD_REQUEST)
         
         except Exception as e:
             logging.error(e)
