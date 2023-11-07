@@ -24,14 +24,25 @@ class AffiliateList(APIView):
 
     @method_decorator(csrf_protect)
     def get(self, request):
+        """
+        Get list of affiliates
+        """
         try:
-            affiliates = affiliate.objects.all()
+            # Get a list of affiliates
+            # * If requester belong to admin (belong_admin_unit) then get all affiliates,
+            # * otherwise get only affiliates that requester belong to
+            if request.user.belong_admin_unit:
+                affiliates = affiliate.objects.all()
+            else:
+                affiliates = [request.user.affiliate]
+            # Serialize and filter affiliates
             affiliates = AffiliateSerializer(affiliates, many=True)
             affiliate_id = request.query_params.get('affiliate_id', None)
             fields = ['name', 'location']
             affiliates = filter_by_parts(affiliates.data, request, fields)
             affiliates = list(filter(lambda aff: aff['id'] == int(affiliate_id), affiliates)) if affiliate_id else affiliates
             return JsonResponse(affiliates, safe=False)
+        
         except Exception as e:
             logging.error(e)
             return JsonResponse({
