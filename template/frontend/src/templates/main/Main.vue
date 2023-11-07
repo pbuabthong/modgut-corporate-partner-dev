@@ -137,7 +137,7 @@
                     </ul>
                   </li>
                   <li
-                    v-else-if="checkPermissions(menu.permissions)"
+                    v-else-if="checkPermissions(menu.routeName)"
                     :class="{ 'mm-active': menu.routeName === route.name }"
                     class="tw-py-1"
                   >
@@ -192,8 +192,14 @@ onMounted(() => {
 })
 
 // Route Watcher
-import { useRoute } from 'vue-router'
+
+import { useI18n } from 'vue-i18n'
+const { t } = useI18n()
+
+import { useRoute, useRouter } from 'vue-router'
 const route = useRoute()
+const router = useRouter()
+
 watch(route, () => {
   let isActive
   // Close sidebar
@@ -211,10 +217,12 @@ watch(route, () => {
   isActive = dropdownElement.classList.contains('show')
   if (isActive) dropdownElement.classList.remove('show')
 })
-import { useI18n } from 'vue-i18n'
-const { t } = useI18n()
 
-function checkPermissions(permissionList: string[]) {
+function checkPermissions(routeName: string) {
+  const destination = router.getRoutes().find((route) => route.name === routeName)
+  const permissionList = destination?.meta?.permissions as string[]
+  console.log(permissionList)
+  if (!permissionList) return true
   if (permissionList.length)
     return accountAuthStore.permissions.some((perm: string) => permissionList.includes(perm))
   return true
