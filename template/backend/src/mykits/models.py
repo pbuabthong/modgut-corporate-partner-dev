@@ -123,7 +123,7 @@ class lab_test(models.Model):
     # Corporate Data
     lab_number = models.CharField(max_length=30, null=True)
     affiliate_id = models.CharField(max_length=24, null=True)
-    doctor_partner_id = models.IntegerField(null=True)
+    doctor_partner_id = models.CharField(max_length=24, null=True)
     # Etc.
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)

@@ -58,7 +58,7 @@ export interface ITestKitDT {
 export interface ITestKitRegistration {
   hash_code: string
   lab_number: string
-  doctor_partner_id: number | null
+  doctor_partner_id: string | null
 }
 
 export interface ITestKitRegistrationStore {
