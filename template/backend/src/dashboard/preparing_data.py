@@ -7,6 +7,204 @@ from datetime import datetime
 # import variables
 from mykits.models import STATUS_CHOICES
 
+"""Mockup dashboard data"""
+def mockup_dashboard_data(user_data, filter_affiliate, current_time, current_month):
+    # LOAD DATA (data_keys = ['customer', 'lab_test', 'consent', 'time_series'])
+    def load_data():
+        path = os.path.join(os.getcwd(), "dashboard/mockup_data/mockup_dashboard_data.json")
+        with open(path, 'r') as f: all_data = json.load(f)
+        customer    = format_date(pd.DataFrame(all_data['customer']))
+        lab_test    = pd.DataFrame(all_data['lab_test'])
+        consent     = format_date(pd.DataFrame(all_data['consent']))
+        time_series = format_date(pd.DataFrame(all_data['time_series']))
+        # treemap     = mockup_treemap_data(ts_df=time_series)
+        return customer, lab_test, consent, time_series
+
+    # FORMAT DATE
+    def format_date(df):
+        df['date'] = pd.to_datetime(df.date, format="%Y-%m-%d")
+        return df
+    
+    # CREATE TREEMAP DATA
+    def mockup_treemap_data(ts_df):
+        df_1                = ts_df.copy().groupby(by=['test_package', 'affiliate']).count_tube.sum().reset_index(name='count_tube')
+        all_test_package    = ts_df.copy().groupby(by=['test_package']).count_tube.sum().reset_index(name='count_tube')
+        df_2 = pd.DataFrame(
+            dict(
+                test_package    = ['total' for _ in range(all_test_package.shape[0] )] + [''],
+                affiliate       = all_test_package.test_package.tolist() + ['total'],
+                count_tube      = all_test_package.count_tube.tolist() + [all_test_package.count_tube.sum()]
+            )
+        )
+        return pd.concat([df_1, df_2]).to_dict(orient='list')
+    
+    # PREPARE CUSTOMER DATA
+    def prepare_customer(customer_df):
+        all_cus         = int(customer_df.iloc[:, 1:].sum().sum())
+        previous_cus    = int(customer_df.loc[customer_df.date < current_month.to_datetime64()].iloc[:, 1:].sum().sum())
+
+        # GET PREVIOUS 3 MONTHS
+        previous = 3
+        if (current_time.month - previous) <= 0:
+            start_query_date    = pd.to_datetime(datetime(current_time.year - 1, current_time.month - previous + 12, 1), utc=True).to_datetime64()
+            end_query_date      = pd.to_datetime(datetime(current_time.year, current_time.month, 1), utc=True).to_datetime64()
+
+        else:
+            start_query_date    = pd.to_datetime(datetime(current_time.year, current_time.month - previous, 1), utc=True).to_datetime64()
+            end_query_date      = pd.to_datetime(datetime(current_time.year, current_time.month, 1), utc=True).to_datetime64()
+        
+        previous_3_month                   = customer_df.copy().loc[(customer_df.date >= start_query_date) & (customer_df.date < end_query_date)]
+        previous_3_month['month']          = previous_3_month.date.dt.month
+        previous_3_month['year']           = previous_3_month.date.dt.year
+        previous_3_month['month-year']     = previous_3_month.date.dt.strftime('%b-%Y')
+        previous_3_month                   = previous_3_month.drop(columns=['date', 'month', 'year']).groupby('month-year').sum().reset_index()
+        previous_3_month['count_customer'] = previous_3_month.iloc[:, 1:].sum(axis=1)
+        previous_3_month                   = previous_3_month[['month-year', 'count_customer']].to_dict(orient='list')
+        return all_cus, previous_cus, previous_3_month
+
+    # PREPARE LAB-TEST DATA
+    def prepare_lab_test(lab_test_df, customer_df):
+        # Status order
+        status_order = {
+            'Preparation'                       : 1,
+            'Collected Sample'                  : 2,
+            'Delivered'                         : 3,
+            'Received to Lab'                   : 4,
+            'In Process of Analysis'            : 5,
+
+            # Problem
+            'Make Offer and Inform Client to Collect New Sample'    : 6,
+            'Wait to Collect New Sample'                            : 7,
+            'Receive Payment and Place Replacement Order'           : 8,
+            'Place Replacement Order'                               : 9,
+            'Prepare Replacement'                                   : 10,
+
+            # Successful or Closed
+            'Successful or Closed'              : 11,
+            'Successful Report'                 : 11,
+            'Successful Report & To See Doctor' : 11,
+            'Consulted Doctor'                  : 11,
+            'Closed w Send Replc'               : 11,
+            'Closed with Refund'                : 11,
+            'Canceled'                          : 11, 
+            'Complete Order'                    : 11
+        }
+
+        # Status short
+        status_short = {
+            'Preparation'                       : 'Preparation',
+            'Collected Sample'                  : 'Collected Sample',
+            'Delivered'                         : 'Delivered',
+            'Received to Lab'                   : 'Received to Lab',
+            'In Process of Analysis'            : 'In Process of Analysis',
+
+            # Problem
+            'Make Offer and Inform Client to Collect New Sample'    : 'Make Offer and Inform Client',
+            'Wait to Collect New Sample'                            : 'Wait to Collect New Sample',
+            'Receive Payment and Place Replacement Order'           : 'Receive Payment',
+            'Place Replacement Order'                               : 'Place Replacement Order',
+            'Prepare Replacement'                                   : 'Prepare Replacement',
+
+            # Successful or Closed
+            'Successful or Closed'              : 'Successful or Closed'
+        }
+
+        # Funnel data
+        funnel_data = lab_test_df.copy()
+        funnel_data['status'] = funnel_data.status.apply(
+            lambda row: "Successful or Closed" 
+            if (('Successful' in row) or ('Consulted' in row) or ('Complete' in row) or ('Closed' in row) or ('Canceled' in row)) 
+            else row
+        )
+        funnel_data                     = funnel_data.groupby(by=['status']).sum().reset_index()
+        funnel_data['All_Affiliate']    = funnel_data.iloc[:, 1:].sum(axis=1)
+        funnel_data['status_order']     = funnel_data.status.map(status_order)
+        funnel_data                     = funnel_data.sort_values(by=['status_order'], ascending=[True]).drop(columns=['status_order'])
+        # Add short status
+        funnel_data['short']            = funnel_data.status.map(status_short)
+        funnel_data                     = funnel_data.rename(columns={"status": "full"})
+        funnel_data                     = funnel_data.to_dict('list')
+
+        # sunburst data
+        # define group
+        group = ['Successful Report', 'Successful Report & To See Doctor', 'Consulted Doctor', 'Complete Order', 'Closed', 'Closed w Send Replc', 'Closed with Refund', 'Canceled']
+
+        # copy dataframe and count rows of status
+        successful_close_group                  = lab_test_df.copy().query(f"status in {group}")
+        successful_close_group['All_Affiliate'] = successful_close_group.iloc[:, 1:].sum(axis=1)
+        # assign values for column task_group
+        successful_close_group['task_group']    = successful_close_group.status.apply(lambda row: 'Closed' if (('Closed' in row) or ('Canceled' in row)) else 'Successful')
+
+        # calculate percent for each group
+        total_counts                            = successful_close_group.groupby('task_group')['All_Affiliate'].transform('sum')
+        successful_close_group['percentage']    = (successful_close_group['All_Affiliate'] / total_counts) * 100
+        successful_close_group                  = successful_close_group.sort_values(by=['percentage'], ascending=[False])
+
+        # Lab test all & previous
+        all_lab_test         = int(customer_df.iloc[:, 1:].sum().sum())
+        previous_lab_test    = int(customer_df.loc[customer_df.date < current_month.to_datetime64()].iloc[:, 1:].sum().sum())
+
+        # Format return dict
+        format_funnel_data  = dict(
+            status          = dict(full = funnel_data['full'], short = funnel_data['short']), 
+            count_status    = funnel_data['All_Affiliate']
+        )
+
+        sunbursh_data = successful_close_group[['status', 'task_group', 'percentage', 'All_Affiliate']].rename(columns={'All_Affiliate':'count_status'})
+        sunbursh_data = sunbursh_data.to_dict("list")
+
+        return format_funnel_data, sunbursh_data, all_lab_test, previous_lab_test
+
+    # PREPARE CONSENT DATA
+    def prepare_consent_data(consent_df):
+        all_consent             = consent_df.iloc[:, 1:].sum().sum()
+        previous_month_consent  = consent_df.loc[consent_df.date < current_month.to_datetime64()].iloc[:, 1:].sum().sum()
+        return int(all_consent), int(previous_month_consent)
+
+    # VALIDATE PRIVILEGE & QUERY
+    def query_data(customer, lab_test, consent, time_series):
+        # calculate percent for each group
+        if user_data['belong_admin_unit'] == True and filter_affiliate == None:
+            time_series_all_test_packs = time_series.copy().groupby(['date', 'affiliate']).count_tube.sum().reset_index(name='count_tube')
+            time_series_all_test_packs = time_series_all_test_packs.to_dict("list")
+        else:
+            # filter
+            aff         = filter_affiliate if filter_affiliate != None else f"Affiliate_{user_data['affiliate_id']}"
+            customer    = customer[['date', aff]]
+            lab_test    = lab_test[['status', aff]]
+            consent     = consent[['date', aff]]
+            time_series = time_series.loc[time_series.affiliate == aff]
+            time_series_all_test_packs  = None
+            
+        treemap         = mockup_treemap_data(time_series)
+        affiliate_list  = time_series.copy().affiliate.unique().tolist()
+        
+        return customer, lab_test, consent, time_series, time_series_all_test_packs, treemap, affiliate_list
+
+    #  PREPARING
+    customer, lab_test, consent, time_series                                                        = load_data()
+    customer, lab_test, consent, time_series, time_series_all_test_packs, treemap, affiliate_list   = query_data(customer, lab_test, consent, time_series)
+    customer_all_cus, customer_previous_cus, customer_previous_3_month                              = prepare_customer(customer_df=customer)
+    consent_all_consent, consent_previous_month_consent                                             = prepare_consent_data(consent_df=consent)
+
+    funnel_data, sunbursh_data, all_lab_test, previous_lab_test                                     = prepare_lab_test(lab_test_df=lab_test, customer_df=customer)
+
+    # RETURN DATA
+    data = dict(
+        affiliate_id                = user_data['affiliate_id'],
+        affiliate_list              = affiliate_list,
+        current_month               = f"{current_month.month_name()} {current_month.year}",
+        customer                    = dict(previous_3_months_customer=customer_previous_3_month, previous_month=customer_previous_cus, all=customer_all_cus),
+        consent                     = dict(previous_month=consent_previous_month_consent, all=consent_all_consent),
+        lab_test                    = dict(previous_month=previous_lab_test, all=all_lab_test),
+        order_status                = funnel_data,
+        success_status              = sunbursh_data,
+        test_packages               = treemap,
+        time_series                 = dict(all_test_packs=time_series_all_test_packs, each_test_packs=time_series.to_dict("list"))
+    )
+
+    return data
+
 """Preparing lab_test data"""
 def count_successful_close_group(df):
 
