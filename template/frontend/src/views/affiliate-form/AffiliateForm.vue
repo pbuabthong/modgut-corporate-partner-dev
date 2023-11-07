@@ -49,7 +49,21 @@
             :title="t(headers.editDisplay[key].titleKey)"
             class="tw-my-6"
           >
-            {{ data }}
+            <div v-if="key == 'is_active'">
+              <div>
+                <span v-if="data" class="tw-flex tw-items-center tw-text-emerald-500">
+                  <i class="fa-solid fa-check-circle fa-lg tw-mr-2"></i>
+                  Active
+                </span>
+                <span v-else class="tw-flex tw-items-center tw-text-rose-500">
+                  <i class="fa-solid fa-xmark-circle fa-lg tw-mr-2"></i>
+                  Inactive
+                </span>
+              </div>
+            </div>
+            <div v-else>
+              {{ data }}
+            </div>
           </InlineDisplay>
         </template>
       </template>
