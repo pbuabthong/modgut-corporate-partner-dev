@@ -221,7 +221,6 @@ watch(route, () => {
 function checkPermissions(routeName: string) {
   const destination = router.getRoutes().find((route) => route.name === routeName)
   const permissionList = destination?.meta?.permissions as string[]
-  console.log(permissionList)
   if (!permissionList) return true
   if (permissionList.length)
     return accountAuthStore.permissions.some((perm: string) => permissionList.includes(perm))
