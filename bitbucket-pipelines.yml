@@ -13,6 +13,7 @@ definitions:
         script:
           - apt-get update && apt-get -y install jq
           - cd template/frontend
+          - yarn install
           - yarn --frozen-lockfile
           - |
               if yarn ts_check; then
@@ -56,19 +57,8 @@ definitions:
           - yarn
         script:
           - cd template/frontend
-          - yarn build
-        artifacts:
-          - "template/frontend/**"
-
-    - step: &build-vue-app-test
-        name: Build Vue app
-        image: node:16
-        caches:
-          - node-modules
-          - yarn
-        script:
-          - cd template/frontend
           - yarn install
+          - yarn build
         artifacts:
           - "template/frontend/**"
 
@@ -190,9 +180,6 @@ pipelines:
           <<: *rsync-update-and-ssh-run
           deployment: Test
   custom:
-    manual-build-vue-app:
-      - step:
-          <<: *build-vue-app-test
     manual-update-template-version:
       - step:
           <<: *check-ts-build
