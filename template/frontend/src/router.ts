@@ -23,19 +23,19 @@ const router = createRouter({
           path: 'affiliates',
           name: 'affiliates',
           component: () => import('./views/affiliates/Affiliates.vue'),
-          meta: { title: 'Affiliates' },
+          meta: { title: 'Affiliates', permissions: ['authentication.view_affiliate'] },
         },
         {
           path: 'affiliate/add',
           name: 'addAffiliate',
           component: () => import('./views/affiliate-form/AffiliateForm.vue'),
-          meta: { title: 'Add new Affiliate' },
+          meta: { title: 'Add new Affiliate', permissions: ['authentication.create_affiliate'] },
         },
         {
           path: 'affiliate/edit/:id',
           name: 'editAffiliate',
           component: () => import('./views/affiliate-form/AffiliateForm.vue'),
-          meta: { title: 'Edit Affiliate' },
+          meta: { title: 'Edit Affiliate', permissions: ['authentication.edit_affiliate'] },
         },
         // Kit Routes
         {
@@ -55,13 +55,13 @@ const router = createRouter({
           path: 'accounts',
           name: 'accounts',
           component: () => import('./views/accounts/Accounts.vue'),
-          meta: { title: 'Accounts' },
+          meta: { title: 'Accounts', permissions: ['authentication.view_staff_account'] },
         },
         {
           path: 'account/add',
           name: 'addAccount',
           component: () => import('./views/account-form/AccountForm.vue'),
-          meta: { title: 'Add new Account' },
+          meta: { title: 'Add new Account', permissions: ['authentication.create_staff_account'] },
         },
         {
           path: 'account/info/:id',
@@ -73,7 +73,11 @@ const router = createRouter({
           path: 'account/edit/:id',
           name: 'editAccount',
           component: () => import('./views/profile/Profile.vue'),
-          meta: { title: 'Edit Account', isForm: true },
+          meta: {
+            title: 'Edit Account',
+            permissions: ['authentication.edit_staff_account'],
+            isForm: true,
+          },
         },
         // Customer Routes
         {
@@ -101,11 +105,15 @@ const router = createRouter({
           component: () => import('./views/profile/Profile.vue'),
           meta: { title: 'Edit Profile', isForm: true },
         },
+        // Web Config
         {
           path: 'setting',
           name: 'setting',
           component: () => import('./views/setting/Setting.vue'),
-          meta: { title: 'Setting' },
+          meta: {
+            title: 'Setting',
+            permissions: ['authentication.view_web_config', 'authentication.edit_web_config'],
+          },
         },
       ],
     },
@@ -126,12 +134,16 @@ const router = createRouter({
     {
       path: '/register/',
       component: () => import('./templates/light/Light.vue'),
+      meta: { permissions: ['authentication.create_test_kit'] },
       children: [
         {
           path: '',
           name: 'register',
           component: () => import('./views/register/Register.vue'),
-          meta: { title: 'Choose Registration Type' },
+          meta: {
+            title: 'Choose Registration Type',
+            permissions: ['authentication.create_test_kit'], // Use by main navigation menu
+          },
         },
         {
           path: 'new',
@@ -193,7 +205,7 @@ const router = createRouter({
           name: 'registerQuestionnaire',
           component: () => import('./views/register-questionnaire/RegisterQuestionnaire.vue'),
           meta: { title: 'Questionnaire' },
-        }
+        },
       ],
     },
     // Consent Routes

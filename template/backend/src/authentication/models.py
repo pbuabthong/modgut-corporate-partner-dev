@@ -8,7 +8,22 @@ class CustomPermission(Permission):
         default_permissions = ()
         # TODO: update permissions to more formal
         permissions = (
-            ("view_staff_account", "View staff account (Super Admin, Site Admin (only in their own affiliate))"),
-            ("create_staff_account", "Create staff account (Super Admin, Site Admin (only in their own affiliate))"),
-            ("edit_staff_account", "Edit staff account (Super Admin, Site Admin (only in their own affiliate))"),
+            # Account (Staff Account)
+            ("view_staff_account", "View staff account"),
+            ("create_staff_account", "Create staff account"),
+            ("edit_staff_account", "Edit staff account"),
+            # Web Config
+            ("view_web_config", "View web configuration"),
+            ("edit_web_config", "Edit web configuration"),
+            # Test Kit
+            ("create_test_kit", "Create test kit"),
+            # Affiliate
+            ("view_affiliate", "View affiliate"),
+            ("create_affiliate", "Create affiliate"),
+            ("edit_affiliate", "Edit affiliate"),
+            # Customer
+            ("view_customer", "View customer"),
+            ("create_customer", "Create customer"),
+            ("edit_customer", "Edit customer"),
+            # TODO: Report
         )
