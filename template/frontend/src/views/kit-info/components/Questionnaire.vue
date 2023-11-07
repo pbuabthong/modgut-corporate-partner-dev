@@ -69,6 +69,7 @@
           </div>
           <div class="tw-flex tw-justify-between">
             <Button
+              rounded
               id="previous-qtn-page"
               :label="t('common.previous')"
               icon="fa-solid fa-chevron-left"
@@ -79,6 +80,7 @@
             ></Button>
             <Button
               v-if="isShowNextButton"
+              rounded
               id="next-qtn-page"
               :label="nextButtonState ? t('action.submitQuestionnaire') : t('common.next')"
               :icon="nextButtonState ? 'fa-solid fa-check' : 'fa-solid fa-chevron-right'"
