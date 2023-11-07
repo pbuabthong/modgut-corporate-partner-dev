@@ -146,15 +146,30 @@ class RegisteredKitList(APIView):
         Get a list of registered kits of all or a specific customers depending on the query parameters
         @params customer_id     OPTIONAL    ID of specific customer
         """
-        partner_id = request.user.partner_id
-        affiliate_id = request.user.affiliate_id
-        customer_id = request.GET.get('customer_id', None)
-        if customer_id:
-            lab_test_objs = lab_test.objects.filter(custom_user__user_id=customer_id, affiliate_id=affiliate_id)
-        else:
-            lab_test_objs = lab_test.objects.filter(affiliate_id=affiliate_id)
+        try:
+            # Get a list of registered kits
+            # * If requester belong to admin (belong_admin_unit) then get all kits with related `partner_id`,
+            # * otherwise get kits with related `affiliate_id` and `partner_id` of requester
+            partner_id = request.user.partner_id
+            affiliate_id = request.user.affiliate_id
+            if request.user.belong_admin_unit:
+                lab_test_objs = lab_test.objects.filter(partner_id=partner_id)
+            else:
+                lab_test_objs = lab_test.objects.filter(partner_id=partner_id, affiliate_id=affiliate_id)
+
+            # Filter by customer_id if provided
+            customer_id = request.GET.get('customer_id', None)
+            if customer_id:
+                lab_test_objs = lab_test_objs.filter(custom_user__user_id=customer_id)
+            
+            return JsonResponse(TestKitSerializer(lab_test_objs, many=True).data, safe=False)
         
-        return JsonResponse(TestKitSerializer(lab_test_objs, many=True).data, safe=False)
+        except Exception as e:
+            logging.error(f'Error occured while getting registered kits: {str(e)}')
+            return JsonResponse({
+                'error': 'Error occured while getting registered kits',
+                'error_i18n': 'error.getRegisteredKits'
+            }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
 
 class KitInfo(APIView):
 
