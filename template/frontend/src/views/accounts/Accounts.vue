@@ -60,8 +60,6 @@ const { isLoading, setLoading } = useLoading()
 
 // Accounts -------------------------------
 
-import { accountAuthStore } from '@/stores/auth'
-
 import { useAccount } from '@/composables/account'
 const { getAccountList, insertAccountDT } = useAccount()
 
@@ -71,7 +69,7 @@ const accounts = ref<IAccountDT[]>([])
 
 async function initAccountList(limit: number = 50) {
   try {
-    const result = await getAccountList(limit, accountAuthStore.affiliate_id)
+    const result = await getAccountList(limit)
     accounts.value = insertAccountDT(result)
   } catch (error) {
     // TODO: handle error
