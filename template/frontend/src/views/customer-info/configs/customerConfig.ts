@@ -136,7 +136,7 @@ export const config = {
     type: 'dropdown',
     options: INTER_CALL_CODE_OPTIONS,
     showFilter: true,
-    required: true,
+    required: false,
     span: 'sm:tw-col-span-3 tw-col-span-12',
   },
   mobile: {
