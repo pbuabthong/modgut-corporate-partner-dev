@@ -56,7 +56,8 @@ definitions:
           - yarn
         script:
           - cd template/frontend
-          - yarn build
+          - yarn install
+          # - yarn build
         artifacts:
           - "template/frontend/**"
 
@@ -178,6 +179,9 @@ pipelines:
           <<: *rsync-update-and-ssh-run
           deployment: Test
   custom:
+    manual-build-vue-app:
+      - step:
+          <<: *build-vue-app
     manual-update-template-version:
       - step:
           <<: *check-ts-build
