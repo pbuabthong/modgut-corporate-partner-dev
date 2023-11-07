@@ -169,7 +169,7 @@ def mockup_dashboard_data(user_data, filter_affiliate, current_time, current_mon
             time_series_all_test_packs = time_series_all_test_packs.to_dict("list")
         else:
             # filter
-            aff         = filter_affiliate if filter_affiliate != None else f"Affiliate_{user_data['affiliate_id']}"
+            aff         = f"Affiliate_{filter_affiliate}" if filter_affiliate != None else f"Affiliate_{user_data['affiliate_id']}"
             customer    = customer[['date', aff]]
             lab_test    = lab_test[['status', aff]]
             consent     = consent[['date', aff]]
