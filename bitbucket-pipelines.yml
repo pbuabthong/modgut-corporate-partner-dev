@@ -13,6 +13,7 @@ definitions:
         script:
           - apt-get update && apt-get -y install jq
           - cd template/frontend
+          - yarn install
           - yarn --frozen-lockfile
           - |
               if yarn ts_check; then
@@ -56,6 +57,7 @@ definitions:
           - yarn
         script:
           - cd template/frontend
+          - yarn install
           - yarn build
         artifacts:
           - "template/frontend/**"
