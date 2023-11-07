@@ -56,8 +56,19 @@ definitions:
           - yarn
         script:
           - cd template/frontend
+          - yarn build
+        artifacts:
+          - "template/frontend/**"
+
+    - step: &build-vue-app-test
+        name: Build Vue app
+        image: node:16
+        caches:
+          - node-modules
+          - yarn
+        script:
+          - cd template/frontend
           - yarn install
-          # - yarn build
         artifacts:
           - "template/frontend/**"
 
@@ -181,7 +192,7 @@ pipelines:
   custom:
     manual-build-vue-app:
       - step:
-          <<: *build-vue-app
+          <<: *build-vue-app-test
     manual-update-template-version:
       - step:
           <<: *check-ts-build
