@@ -185,12 +185,17 @@ async function initCurrentAffiliate() {
   if (!affiliateId) return undefined
   const result = await getAffiliateInfo(affiliateId)
   currentAffiliate.value = `${result.name} ${result.location ? `(${result.location})`: ''}`
+  // lock value to specific affiliate
+  data.affiliate = affiliates.value.find((affiliate) => affiliate.id === affiliateId)
 }
 
 async function initAffiliates() {
   try {
     affiliates.value = await getAffiliates()
     setAffiliateOptions(affiliates.value)
+    // affiliates length will be 1 if user is a specific staff of affiliate or
+    // there is only one affiliate in system so auto pick is not that bad
+    if(affiliates.value.length == 1) data.affiliate = affiliates.value[0]
   } catch (error) {
     // TODO: Handle error
     console.error(error)
