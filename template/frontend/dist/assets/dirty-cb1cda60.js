@@ -1,0 +1,2 @@
+import{G as f,u as l,m as c,aT as d,aU as w}from"./index-4d0c5bfe.js";function m(){const o=f(!1),{t:a}=l(),n=c();function r(e){return!o.value||n.meta.bypass?(n.meta.bypass=void 0,e()):window.confirm(a("instruction.willNotSaveChange"))?(u(),e()):e(!1)}d((e,i,t)=>r(t)),w((e,i,t)=>r(t));function s(){o.value=!0,window.onbeforeunload=()=>!0}function u(){o.value=!1,window.onbeforeunload=null}return{isDirty:o,setDirty:s,clearDirty:u}}export{m as u};
+//# sourceMappingURL=dirty-cb1cda60.js.map
