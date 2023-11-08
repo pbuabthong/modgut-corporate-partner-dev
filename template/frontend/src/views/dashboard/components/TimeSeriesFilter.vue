@@ -69,9 +69,9 @@ const selectedPackageValue = computed({
 // User -------------------------------------
 
 import { accountAuthStore } from '@/stores/auth'
-import { ACCOUNT_ROLE_SUPER_ADMINS } from '@/assets/default'
+import { ACCOUNT_ROLE_ADMINS } from '@/assets/default'
 
-const isAdmin = computed(() => ACCOUNT_ROLE_SUPER_ADMINS.includes(accountAuthStore.system_role))
+const isAdmin = computed(() => ACCOUNT_ROLE_ADMINS.includes(accountAuthStore.system_role))
 
 // ------------------------------------------
 </script>

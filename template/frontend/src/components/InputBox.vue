@@ -231,7 +231,7 @@ import Checkbox from 'primevue/checkbox'
 import Tags from './Tags.vue'
 
 import { IChoice, InputBoxType } from '@/types'
-import { DEFAULT_DATE_PRIMEVUE_FORMAT, DEFAULT_LIMIT_OPTIONS } from '@/assets/default'
+import { DEFAULT_DATE_PRIMEVUE_FORMAT, DEFAULT_LIMIT_CHOICES } from '@/assets/default'
 
 const TYPES = {
   INPUT_TEXT: ['floatLabel'],
@@ -258,7 +258,7 @@ const props = defineProps({
   // Dropdown & Radio & Checkbox
   options: {
     type: Array as PropType<IChoice[] | undefined>,
-    default: DEFAULT_LIMIT_OPTIONS,
+    default: DEFAULT_LIMIT_CHOICES,
   },
   // Calendar
   lqPresent: { type: Boolean, default: false },

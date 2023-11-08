@@ -1,11 +1,11 @@
-import { reactive } from 'vue'
+import { reactive, watch } from 'vue'
 import { IAccountForm } from '@/types/form'
 import { useAccount } from '@/composables/account'
 import { useAffiliate } from '@/composables/affiliate'
-import { INTER_CALL_CODE_OPTIONS } from '@/assets/default'
+import { INTER_CALL_CODE_CHOICES } from '@/assets/default'
 
 export function useAccountForm() {
-  const { ACCOUNT_ROLE_OPTIONS, getAllRoleOptions } = useAccount()
+  const { hasAffiliate, ACCOUNT_ROLE_CHOICES, getAllRoleOptions } = useAccount()
   const { AFFILIATE_OPTIONS, getAffiliates, setAffiliateOptions } = useAffiliate()
 
   const fields = reactive<IAccountForm>({
@@ -37,7 +37,7 @@ export function useAccountForm() {
       dataKey: 'inter_call_code',
       label: 'title.callCode',
       type: 'dropdown',
-      options: INTER_CALL_CODE_OPTIONS,
+      options: INTER_CALL_CODE_CHOICES,
       showFilter: true,
       required: false,
       span: 'sm:tw-col-span-3 tw-col-span-12',
@@ -61,7 +61,7 @@ export function useAccountForm() {
       dataKey: 'role',
       label: 'title.role',
       type: 'dropdown',
-      options: ACCOUNT_ROLE_OPTIONS.value,
+      options: ACCOUNT_ROLE_CHOICES.value,
       required: true,
       span: 'sm:tw-col-span-6 tw-col-span-12',
     },
@@ -69,12 +69,13 @@ export function useAccountForm() {
 
   async function init() {
     await getAllRoleOptions()
-    fields.role.options = ACCOUNT_ROLE_OPTIONS.value
     const result = await getAffiliates()
     setAffiliateOptions(result)
     fields.affiliate.options = AFFILIATE_OPTIONS.value
   }
   init()
 
-  return { fields }
+  watch(ACCOUNT_ROLE_CHOICES, () => (fields.role.options = ACCOUNT_ROLE_CHOICES.value))
+
+  return { fields, hasAffiliate }
 }

@@ -13,7 +13,7 @@ from rest_framework.views import APIView
 
 from app_utils.id import generate_id
 from app_utils.query_request import filter_by_parts, get_query_limit
-from .utils import generate_username
+from .utils import SYSTEM_ROLES_PRIORITY, generate_username
 
 from account.validations.account import validate_account_info
 
@@ -180,8 +180,8 @@ class CurrentAccountInfo(APIView):
             'last_name': request.user.last_name,
             'system_role': request.user.role.name,
             'display_role': request.user.display_role.name if request.user.display_role else None,
-            'partner_id': request.user.affiliate.partner.id,
-            'affiliate_id': request.user.affiliate.id,
+            'partner_id': request.user.partner.id,
+            'affiliate_id': request.user.affiliate.id if request.user.affiliate else None,
             'permissions': list(request.user.get_all_permissions())
         }, status=status.HTTP_200_OK)
 
@@ -242,6 +242,9 @@ class StaffRole(APIView):
                     for each_display_role in display_role_objs:
                         display = each_display_role.name
                         roles.append({'display_role': display, 'system_role': system})
+            
+            # Sort roles by system_role priority
+            roles = sorted(roles, key=lambda role: -SYSTEM_ROLES_PRIORITY.index(role['system_role']))
 
             return JsonResponse({'all_roles': roles}, status=status.HTTP_200_OK)
         

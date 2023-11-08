@@ -4,7 +4,7 @@ import { checkValidThaiCitizenId, getAge } from '@/utils/profile'
 import nation from '@/assets/json/nation-wo-th.json'
 import {
   TITLE_GENDER_MAP,
-  PROFILE_RELIGION_OPTIONS,
+  PROFILE_RELIGION_CHOICES,
   MOBILE_REGEX,
   ENGLISH_NAME_REGEX,
   THAI_NAME_REGEX,
@@ -69,7 +69,7 @@ export const customerSchema = Joi.object({
       'date.base': 'validation.empty.any',
       'custom.invalid.age': 'validation.invalid.age',
     }),
-  religion: Joi.string().allow(...PROFILE_RELIGION_OPTIONS.map((option) => option.value), ''),
+  religion: Joi.string().allow(...PROFILE_RELIGION_CHOICES.map((option) => option.value), ''),
   weight: Joi.number().positive().messages({ 'number.positive': 'validation.number.positive' }),
   height: Joi.number().positive().messages({ 'number.positive': 'validation.number.positive' }),
   inter_call_code: Joi.string().allow(''),
