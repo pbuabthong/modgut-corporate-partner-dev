@@ -162,6 +162,9 @@
 </template>
 <script lang="ts" setup>
 import { computed, reactive, ref, watch } from 'vue'
+import axios, { AxiosError } from 'axios'
+import type { IAffiliate } from '@/types/data'
+import { AFFILIATE_FORM_INITIATE_STATE, AFFILIATE_STATUSES } from '@/assets/default'
 
 import Container from '@/components/Container.vue'
 import InlineDisplay from '@/components/InlineDisplay.vue'
@@ -169,12 +172,6 @@ import DataTable from '@/components/DataTable.vue'
 import TitleBox from '@/components/TitleBox.vue'
 import Dialog from '@/components/Dialog.vue'
 import Message from 'primevue/message'
-
-import axios, { AxiosError } from 'axios'
-
-import type { IAffiliate } from '@/types/data'
-
-import { AFFILIATE_FORM_INITIATE_STATE, AFFILIATE_STATUSES } from '@/assets/default'
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()

@@ -12,12 +12,14 @@ export function useAccount() {
   const ACCOUNT_ROLE_CHOICES = ref<IChoice[]>([]) // Filtered role choices
 
   // Watch `hasAffiliate` to filter role choices
-  watch(hasAffiliate, () => {
+  watch(hasAffiliate, () => filterRoleChoices())
+
+  function filterRoleChoices() {
     if (!hasAffiliate.value) ACCOUNT_ROLE_CHOICES.value = choices.value
     ACCOUNT_ROLE_CHOICES.value = choices.value.filter(
-      (role) => !ACCOUNT_ROLE_ADMINS.includes(role.label)
+      (role) => !ACCOUNT_ROLE_ADMINS.includes(role.system_role)
     )
-  })
+  }
 
   async function getAllRoleOptions(affiliateId: number | undefined = undefined) {
     const params = { params: { affiliate_id: affiliateId } }
@@ -26,7 +28,7 @@ export function useAccount() {
       const label = role.display_role
         ? `${role.display_role} - ${role.system_role}`
         : role.system_role
-      return { label, value: role }
+      return { label, value: role, system_role: role.system_role }
     })
     ACCOUNT_ROLE_CHOICES.value = choices.value
   }

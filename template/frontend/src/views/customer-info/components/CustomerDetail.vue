@@ -47,7 +47,7 @@
               v-model="formData.nationality"
               id="nationality-other"
               type="dropdown"
-              :options="PROFILE_NATIONALITY_OTHER_OPTIONS"
+              :options="PROFILE_NATIONALITY_OTHER_CHOICES"
               showFilter
               v-model:invalid="validationState.nationality.state"
               v-model:errorMessage="validationState.nationality.message"
@@ -150,7 +150,7 @@ const { t } = useI18n()
 
 import {
   CUSTOMER_PROFILE_FORM_INITIATE_STATE,
-  PROFILE_NATIONALITY_OTHER_OPTIONS,
+  PROFILE_NATIONALITY_OTHER_CHOICES,
 } from '@/assets/default'
 const formData = reactive<ICustomerProfile>({ ...CUSTOMER_PROFILE_FORM_INITIATE_STATE })
 

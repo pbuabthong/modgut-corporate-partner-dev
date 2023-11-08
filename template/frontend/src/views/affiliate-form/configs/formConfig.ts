@@ -1,4 +1,4 @@
-import { AFFILIATE_TYPE_OPTIONS } from '@/assets/default'
+import { AFFILIATE_TYPE_CHOICES } from '@/assets/default'
 import { IAffiliateForm } from '@/types/form'
 export const config = {
   name: {
@@ -14,7 +14,7 @@ export const config = {
     dataKey: 'type',
     label: 'title.type',
     type: 'dropdown',
-    options: AFFILIATE_TYPE_OPTIONS,
+    options: AFFILIATE_TYPE_CHOICES,
     required: true,
   },
   primary_email: {
