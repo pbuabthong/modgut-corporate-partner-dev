@@ -13,7 +13,7 @@ from rest_framework.views import APIView
 
 from app_utils.id import generate_id
 from app_utils.query_request import filter_by_parts, get_query_limit
-from .utils import generate_username
+from .utils import SYSTEM_ROLES_PRIORITY, generate_username
 
 from account.validations.account import validate_account_info
 
@@ -242,6 +242,13 @@ class StaffRole(APIView):
                     for each_display_role in display_role_objs:
                         display = each_display_role.name
                         roles.append({'display_role': display, 'system_role': system})
+            
+            # Sort roles by system_role priority
+            # * Remove `Super Super Admin` from the list and filter out upper role of current user
+            roles = sorted(roles, key=lambda role: -SYSTEM_ROLES_PRIORITY.index(role['system_role']))
+            roles = list(filter(lambda role: role['system_role'] != 'Super Super Admin' \
+                                and SYSTEM_ROLES_PRIORITY.index(role['system_role']) >= SYSTEM_ROLES_PRIORITY.index(request.user.role.name) \
+                                , roles))
 
             return JsonResponse({'all_roles': roles}, status=status.HTTP_200_OK)
         
