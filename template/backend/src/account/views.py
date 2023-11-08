@@ -113,9 +113,8 @@ class AccountInfo(APIView):
         last_name = request.data.get('last_name')
         email = request.data.get('email')
         mobile = request.data.get('mobile')
-        aff = request.data.get('affiliate')
+        affiliate_id = request.data.get('affiliate_id')
         role = request.data.get('role')
-        location = request.data.get('location')
 
         try:
             # Validate data
@@ -125,12 +124,11 @@ class AccountInfo(APIView):
                 'last_name': last_name,
                 'email': email,
                 'mobile': mobile,
-                'affiliate': aff,
+                'affiliate_id': affiliate_id,
                 'role': role,
-                'location': location
             }
             validate_account_info(update_col)
-            account_user_obj = User.objects.get(id=int(staff_id))
+            account_user_obj = User.objects.get(id=staff_id)
 
             # User old data
             partner_obj = partner.objects.get(id=int(settings.PARTNER_ID))
@@ -144,7 +142,7 @@ class AccountInfo(APIView):
             account_user_obj.last_name = last_name
             account_user_obj.email = email
             account_user_obj.account_mobile = mobile
-            account_user_obj.affiliate = affiliate.objects.get(name=aff)
+            account_user_obj.affiliate = affiliate.objects.get(id=affiliate_id)
             
             # Update display role on change system role or display role
             system_role_changed = old_group_obj != new_group_obj

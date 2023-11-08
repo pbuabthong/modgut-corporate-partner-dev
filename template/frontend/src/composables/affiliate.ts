@@ -17,25 +17,28 @@ export function useAffiliate() {
     return result.data as IAffiliate
   }
 
-  function formatAffiliateIdentifiers(affiliates: IAffiliate[]) {
-    return affiliates.map((affiliate) => ({
-      id: affiliate.id,
-      name: affiliate.name,
-      location: affiliate.location,
-      type: affiliate.type,
-      primary_email: affiliate.primary_email,
-      is_active: affiliate.is_active,
-    })) as IAffiliateIdentifier[]
+  function formatAffiliateIdentifiers(affiliates: IAffiliate[], withLocation: boolean = false) {
+    return affiliates.map((affiliate) => {
+      const nameWithLocation = `${affiliate.name} ${
+        affiliate.location ? `(${affiliate.location})` : ''
+      }`.trimEnd()
+      return {
+        id: affiliate.id,
+        name: affiliate.name,
+        display: withLocation ? nameWithLocation : affiliate.name,
+      }
+    }) as IAffiliateIdentifier[]
   }
 
   // List of affiliates
   function setAffiliateOptions(
     affiliates: IAffiliate[],
-    valueKey: keyof IAffiliateIdentifier | null = null
+    valueKey: keyof IAffiliateIdentifier | null = null,
+    withLocation: boolean = false
   ) {
-    const inputList = formatAffiliateIdentifiers(affiliates)
+    const inputList = formatAffiliateIdentifiers(affiliates, withLocation)
     const options = inputList.map((item) => ({
-      label: item.name,
+      label: item.display,
       value: valueKey ? item[valueKey] : item,
     }))
     AFFILIATE_OPTIONS.value.splice(0, AFFILIATE_OPTIONS.value.length, ...options)
