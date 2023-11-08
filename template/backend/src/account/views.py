@@ -146,11 +146,12 @@ class AccountInfo(APIView):
             
             # Update display role on change system role or display role
             system_role_changed = old_group_obj != new_group_obj
-            display_role_changed = account_user_obj.display_role.name != role['display_role']
+            display_role_changed = account_user_obj.display_role and account_user_obj.display_role.name != role['display_role']
             if system_role_changed:
                 account_user_obj.role = new_group_obj
             if system_role_changed or (not system_role_changed and display_role_changed):
-                account_user_obj.display_role = display_role.objects.get(partner=partner_obj, role=new_group_obj, name=role['display_role'])
+                display_role_objs = display_role.objects.filter(partner=partner_obj, role=new_group_obj, name=role['display_role'])
+                account_user_obj.display_role = display_role_objs[0] if len(display_role_objs) else None
             account_user_obj.save()
             return JsonResponse({'message': 'แก้ไขข้อมูลเรียบร้อยแล้ว'}, status=status.HTTP_200_OK)
         
