@@ -1,3 +1,4 @@
+from app_utils.decorators import permission_required
 from django.http import JsonResponse
 from django.utils.decorators import method_decorator
 from django.views.decorators.csrf import csrf_protect
@@ -54,6 +55,7 @@ class Affiliate(APIView):
     permission_classes = [IsAuthenticated]
 
     @method_decorator(csrf_protect)
+    @permission_required('authentication.custom_view_affiliate')
     def get(self, request):
         """
         Get affiliate info
@@ -71,6 +73,7 @@ class Affiliate(APIView):
             }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
     
     @method_decorator(csrf_protect)
+    @permission_required('authentication.create_affiliate')
     def post(self, request):
         """
         Create new affiliate(s)
@@ -111,6 +114,7 @@ class Affiliate(APIView):
             }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
 
     @method_decorator(csrf_protect)
+    @permission_required('authentication.edit_affiliate')
     def put(self, request):
         """
         Update affiliate info
