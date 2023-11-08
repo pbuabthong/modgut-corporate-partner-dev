@@ -1,10 +1,11 @@
 from django.http import JsonResponse, Http404
 from django.shortcuts import get_object_or_404
 from django.utils.decorators import method_decorator
+from django.contrib.auth.decorators import permission_required
 from django.views.decorators.csrf import csrf_protect
 
-from datetime import date
 from app_utils.changes import check_changes
+
 from user_account.utils import update_customer_data
 
 from qr_code.models import qr_table, MINOR_PACKAGES
@@ -17,6 +18,7 @@ from mykits.serializers import TestKitRelatedInfoSerializer, TestKitSerializer
 from rest_framework.views import APIView, status
 from rest_framework.permissions import IsAuthenticated
 
+from datetime import date
 import logging
 
 class KitPackage(APIView):
@@ -63,6 +65,7 @@ class KitRegistration(APIView):
     permission_classes = [IsAuthenticated]
 
     @method_decorator(csrf_protect)
+    @method_decorator(permission_required('authentication.create_test_kit', raise_exception=True))
     def post(self, request):
         """
         Register new test kit into D3:lab_test
