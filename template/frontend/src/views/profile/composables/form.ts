@@ -1,11 +1,11 @@
-import { reactive } from 'vue'
+import { reactive, watch } from 'vue'
 import { IAccountProfileForm } from '@/types/form'
 import { useAffiliate } from '@/composables/affiliate'
 
 import { useAccount } from '@/composables/account'
 
 export function useProfileForm() {
-  const { ACCOUNT_ROLE_OPTIONS, getAllRoleOptions } = useAccount()
+  const { hasAffiliate, ACCOUNT_ROLE_CHOICES, getAllRoleOptions } = useAccount()
   const { AFFILIATE_OPTIONS, getAffiliates, setAffiliateOptions } = useAffiliate()
 
   const fields = reactive<IAccountProfileForm>({
@@ -40,7 +40,7 @@ export function useProfileForm() {
       dataKey: 'role',
       label: 'title.role',
       type: 'dropdown',
-      options: ACCOUNT_ROLE_OPTIONS.value,
+      options: ACCOUNT_ROLE_CHOICES.value,
       required: true,
       span: 'sm:tw-col-span-4 tw-col-span-12',
     },
@@ -66,12 +66,13 @@ export function useProfileForm() {
 
   async function init() {
     await getAllRoleOptions()
-    fields.role.options = ACCOUNT_ROLE_OPTIONS.value
     const result = await getAffiliates()
     setAffiliateOptions(result, 'id', true)
     fields.affiliate.options = AFFILIATE_OPTIONS.value
   }
   init()
 
-  return { fields }
+  watch(ACCOUNT_ROLE_CHOICES, () => (fields.role.options = ACCOUNT_ROLE_CHOICES.value))
+
+  return { fields, hasAffiliate }
 }

@@ -112,9 +112,15 @@ import { IAccount, IAccountProfile } from '@/types/data'
 import { ACCOUNT_PROFILE_INITIATE_STATE, INITIAL_DISPLAY_STATE } from '@/assets/default'
 
 import { useProfileForm } from './composables/form'
-const { fields } = useProfileForm()
+const { fields, hasAffiliate } = useProfileForm()
 
 const data = reactive<IAccountProfile>({ ...ACCOUNT_PROFILE_INITIATE_STATE })
+
+// Update `hasAffiliate` when `data.affiliate` is changed, for dynamic role choices
+watch(
+  () => data.affiliate,
+  () => (hasAffiliate.value = !!data.affiliate)
+)
 
 // Successful Modal
 const successful = ref(false)

@@ -1,22 +1,34 @@
-import { ref } from 'vue'
+import { ref, watch } from 'vue'
 import axios from 'axios'
 
 import { IChoice } from '@/types'
 import { IAccount, IAccountDT, IAccountRole } from '@/types/data'
 import { getFullname } from '@/utils/profile'
+import { ACCOUNT_ROLE_ADMINS } from '@/assets/default'
 
 export function useAccount() {
-  const ACCOUNT_ROLE_OPTIONS = ref<IChoice[]>([])
+  const hasAffiliate = ref(false)
+  const choices = ref<IChoice[]>([]) // All role choices
+  const ACCOUNT_ROLE_CHOICES = ref<IChoice[]>([]) // Filtered role choices
+
+  // Watch `hasAffiliate` to filter role choices
+  watch(hasAffiliate, () => {
+    if (!hasAffiliate.value) ACCOUNT_ROLE_CHOICES.value = choices.value
+    ACCOUNT_ROLE_CHOICES.value = choices.value.filter(
+      (role) => !ACCOUNT_ROLE_ADMINS.includes(role.label)
+    )
+  })
 
   async function getAllRoleOptions(affiliateId: number | undefined = undefined) {
     const params = { params: { affiliate_id: affiliateId } }
     const result = await axios.get('/api/staff_account/role', params)
-    ACCOUNT_ROLE_OPTIONS.value = result.data.all_roles.map((role: IAccountRole) => {
+    choices.value = result.data.all_roles.map((role: IAccountRole) => {
       const label = role.display_role
         ? `${role.display_role} - ${role.system_role}`
         : role.system_role
       return { label, value: role }
     })
+    ACCOUNT_ROLE_CHOICES.value = choices.value
   }
 
   async function getAccountList(
@@ -44,5 +56,5 @@ export function useAccount() {
     return accountDT as IAccountDT[]
   }
 
-  return { ACCOUNT_ROLE_OPTIONS, getAllRoleOptions, getAccountList, insertAccountDT }
+  return { hasAffiliate, ACCOUNT_ROLE_CHOICES, getAllRoleOptions, getAccountList, insertAccountDT }
 }
