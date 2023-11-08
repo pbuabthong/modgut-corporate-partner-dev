@@ -46,6 +46,7 @@
             class="c-btn-slate"
           />
           <Button
+            v-if="yesLabel!='null'"
             @click="handleConfirm"
             :label="t(yesLabel)"
             icon="fa-solid fa-caret-right"

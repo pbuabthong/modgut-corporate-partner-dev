@@ -232,7 +232,8 @@
     "addAffiliate": "เพิ่มหน่วยงานย่อยใหม่สำเร็จ {number} หน่วยงาน",
     "kitRegistration": "ลงทะเบียนชุดเก็บตัวอย่างสำเร็จ",
     "customerAndKitRegistration": "เสร็จสิ้นขั้นตอนการบันทึกข้อมูลลูกค้า และลงทะเบียนชุดตรวจ",
-    "completedQuestionnaire": "ตอบแบบสอบถามครบถ้วนแล้ว"
+    "completedQuestionnaire": "ตอบแบบสอบถามครบถ้วนแล้ว",
+    "successSubmitQuestionnaire": "บันทึกแบบสอบถามสำเร็จ"
   },
   "action": {
     "addAccount": "เพิ่มบัญชีผู้ใช้ใหม่",

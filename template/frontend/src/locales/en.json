@@ -233,7 +233,8 @@
     "addAffiliate": "Add new affiliate success {number} affiliate(s).",
     "kitRegistration": "Successfully registered sample collection kit",
     "customerAndKitRegistration": "Successfully registered customer and sample collection kit",
-    "completedQuestionnaire": "Completed questionnaire"
+    "completedQuestionnaire": "Completed questionnaire",
+    "successSubmitQuestionnaire": "The questionnaire was saved."
   },
   "action": {
     "addAccount": "Add new account",
