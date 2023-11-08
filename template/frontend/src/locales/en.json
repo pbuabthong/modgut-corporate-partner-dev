@@ -60,6 +60,7 @@
 
     "kit": "Test Kit",
     "kits": "Test Kits",
+    "allKits": "All Test Kits",
     "kitsRegistered": "Registered Test Kits",
     "kitRegisteredInfo": "Registered Test Kit Information",
     "kitRegister": "Register Test Kit",

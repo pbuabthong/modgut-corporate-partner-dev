@@ -18,7 +18,7 @@ class CustomPermission(Permission):
             # Test Kit
             ("create_test_kit", "Create test kit"),
             # Affiliate
-            ("view_affiliate", "View affiliate"),
+            ("custom_view_affiliate", "Custom View affiliate"),
             ("create_affiliate", "Create affiliate"),
             ("edit_affiliate", "Edit affiliate"),
             # Customer

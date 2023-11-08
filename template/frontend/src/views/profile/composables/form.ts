@@ -34,12 +34,7 @@ export function useProfileForm() {
       options: AFFILIATE_OPTIONS.value,
       showFilter: true,
       required: true,
-      span: 'sm:tw-col-span-4 tw-col-span-12',
-    },
-    location: {
-      dataKey: 'location',
-      label: 'title.affiliateLocation',
-      span: 'sm:tw-col-span-4 tw-col-span-12',
+      span: 'sm:tw-col-span-8 tw-col-span-12',
     },
     role: {
       dataKey: 'role',
@@ -73,7 +68,7 @@ export function useProfileForm() {
     await getAllRoleOptions()
     fields.role.options = ACCOUNT_ROLE_OPTIONS.value
     const result = await getAffiliates()
-    setAffiliateOptions(result, 'name')
+    setAffiliateOptions(result, 'id', true)
     fields.affiliate.options = AFFILIATE_OPTIONS.value
   }
   init()
