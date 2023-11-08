@@ -108,7 +108,7 @@ const isEditing = computed(() => EDITING_ROUTES.includes(route.name as string))
 
 // Form ----------------------------------------------------------
 
-import { IAccount, IAccountProfile, IAffiliate } from '@/types/data'
+import { IAccount, IAccountProfile } from '@/types/data'
 import { ACCOUNT_PROFILE_INITIATE_STATE, INITIAL_DISPLAY_STATE } from '@/assets/default'
 
 import { useProfileForm } from './composables/form'
@@ -119,26 +119,6 @@ const data = reactive<IAccountProfile>({ ...ACCOUNT_PROFILE_INITIATE_STATE })
 // Successful Modal
 const successful = ref(false)
 const successMessage = ref<string>('')
-
-// ---------------------------------------------------------------
-
-// Affiliates ----------------------------------------------------
-
-import { useAffiliate } from '@/composables/affiliate'
-const { getAffiliates, setAffiliateOptions } = useAffiliate()
-
-const affiliates = ref<IAffiliate[]>([])
-
-async function initAffiliateList() {
-  try {
-    affiliates.value = await getAffiliates()
-    setAffiliateOptions(affiliates.value, 'name')
-  } catch (error) {
-    // TODO: Handle error
-    console.error(error)
-  }
-}
-initAffiliateList()
 
 // ---------------------------------------------------------------
 
@@ -164,11 +144,9 @@ async function getSpecificStaff() {
       email: resultData.email,
       inter_call_code: resultData.inter_call_code,
       account_mobile: resultData.account_mobile,
-      affiliate: resultData.affiliate?.name,
-      location: resultData.affiliate?.location,
+      affiliate: resultData.affiliate?.id,
       role: resultData.role,
     } as IAccountProfile)
-    console.log(data)
   } catch (error) {
     // TODO: Handle error
     console.error(error)
@@ -216,8 +194,7 @@ async function saveSpecificStaff(staff_id: string) {
       first_name: data.first_name,
       last_name: data.last_name,
       middle_name: data.middle_name,
-      affiliate: data.affiliate,
-      location: data.location,
+      affiliate_id: data.affiliate,
       role: data.role,
       email: data.email,
       inter_call_code: data.inter_call_code,

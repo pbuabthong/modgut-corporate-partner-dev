@@ -26,6 +26,7 @@ export interface IAffiliate {
 export interface IAffiliateIdentifier {
   id: string
   name: string
+  display: string
 }
 
 // Test Kit -----------------------------------------

@@ -25,9 +25,9 @@ def validate_role(role):
     if role['system_role'] not in VALID_ROLE:
         raise ValueError('ไม่มีบทบาท {} ในระบบ'.format(role))
 
-def validate_affiliate(aff):
-    affiliate_list = list(affiliate.objects.values_list('name', flat=True))
-    if aff not in affiliate_list:
+def validate_affiliate(affiliate_id):
+    affiliates = affiliate.objects.filter(id=affiliate_id)
+    if not len(affiliates):
         raise ValueError('ไม่มีหน่วยงานย่อย "{}" ในระบบ'.format(affiliate))
 
 def validate_account_info(data):
@@ -38,6 +38,6 @@ def validate_account_info(data):
         # TODO: Uncomment if necessary else delete it
         # validate_contact(data['email'], data['mobile'])
         validate_role(data['role'])
-        validate_affiliate(data['affiliate'])
+        validate_affiliate(data['affiliate_id'])
     except ValueError as e:
         raise e
