@@ -21,18 +21,13 @@ from dashboard.preparing_data import *
 # Create your views here.
 class Dashboard_data(APIView):
 
-    # [ ] Mockup Test package แบบรายเดือน (Timeseries data)
-    # [x] แก้เรื่องการ group ค่าที่ return กลับมาสำหรับแต่ละ figure
-    # [x] Funnel return status full, short (ref. modgut_corporate_partner/template/frontend/src/mocks/dashboard.json)
-    # [ ] จำนวนลูกค้าเพิ่ม diff 3 เดือนย้อนหลัง (3เดือนที่แล้วเพิ่ม X, 2 เดือนที่แล้วเพิ่ม X+n2, 1 เดือนที่แล้วเพิ่ม X+n3)
-
     def get(self, request):
         try:
             # user checker
             user_data = dict(partner_id=1, belong_admin_unit=True, affiliate_id=2)
 
             # filter affiliate
-            filter_affiliate = None
+            filter_affiliate = request.query_params.get('affiliate_id', None)
 
             # # query all affiliate name from partner
             # affiliate_list = [
