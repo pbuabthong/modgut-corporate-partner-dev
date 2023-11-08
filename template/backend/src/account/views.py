@@ -180,8 +180,8 @@ class CurrentAccountInfo(APIView):
             'last_name': request.user.last_name,
             'system_role': request.user.role.name,
             'display_role': request.user.display_role.name if request.user.display_role else None,
-            'partner_id': request.user.affiliate.partner.id,
-            'affiliate_id': request.user.affiliate.id,
+            'partner_id': request.user.partner.id,
+            'affiliate_id': request.user.affiliate.id if request.user.affiliate else None,
             'permissions': list(request.user.get_all_permissions())
         }, status=status.HTTP_200_OK)
 
@@ -244,11 +244,7 @@ class StaffRole(APIView):
                         roles.append({'display_role': display, 'system_role': system})
             
             # Sort roles by system_role priority
-            # * Remove `Super Super Admin` from the list and filter out upper role of current user
             roles = sorted(roles, key=lambda role: -SYSTEM_ROLES_PRIORITY.index(role['system_role']))
-            roles = list(filter(lambda role: role['system_role'] != 'Super Super Admin' \
-                                and SYSTEM_ROLES_PRIORITY.index(role['system_role']) >= SYSTEM_ROLES_PRIORITY.index(request.user.role.name) \
-                                , roles))
 
             return JsonResponse({'all_roles': roles}, status=status.HTTP_200_OK)
         
