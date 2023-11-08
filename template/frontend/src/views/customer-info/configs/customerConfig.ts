@@ -128,6 +128,7 @@ export const config = {
     label: 'title.bmi',
     type: 'text',
     span: 'sm:tw-col-span-4 tw-col-span-12',
+    required: true,
     disabled: true,
   },
   inter_call_code: {
@@ -136,7 +137,6 @@ export const config = {
     type: 'dropdown',
     options: INTER_CALL_CODE_OPTIONS,
     showFilter: true,
-    required: false,
     span: 'sm:tw-col-span-3 tw-col-span-12',
   },
   mobile: {
