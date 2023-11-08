@@ -114,12 +114,11 @@ definitions:
                 sudo apt-get update
                 sudo apt-get install -y jq
                 WEBHOOK_URL=\"http://34.142.241.45:8080/api/webhook/webhook_callback\"
-                API_KEY=\"antza-555\"
                 VM_NAME=\$(curl -H \"Metadata-Flavor: Google\" http://metadata.google.internal/computeMetadata/v1/instance/name)
                 echo \"\$VM_NAME\"
                 JSON_DATA='{\"vm_name\":\"'\"\$VM_NAME\"'\"}'
                 echo \"\$JSON_DATA\" | jq '.' > /tmp/webhook_data.json
-                if curl -X POST -H \"Content-Type: application/json\" -H \"X-Webhook-Api-Key: $API_KEY\" --data @/tmp/webhook_data.json \"\$WEBHOOK_URL\"; then
+                if curl -X POST -H \"Content-Type: application/json\" -H \"X-Webhook-Api-Key: antza-555\" --data @/tmp/webhook_data.json \"\$WEBHOOK_URL\"; then
                     echo \"Webhook message sent successfully.\"
                 else
                     echo \"Failed to send webhook message.\"
