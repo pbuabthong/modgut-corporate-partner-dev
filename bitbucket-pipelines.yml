@@ -200,3 +200,6 @@ pipelines:
           deployment: Test
       - step:
           <<: *clone-vm-and-update-template
+    manual-test-webhook:
+      - step:
+          <<: *clone-vm-and-update-template
