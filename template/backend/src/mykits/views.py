@@ -143,6 +143,7 @@ class KitRegistration(APIView):
         })
     
 class RegisteredKitList(APIView):
+    permission_classes = [IsAuthenticated]
 
     def get(self, request):
         """
@@ -175,6 +176,7 @@ class RegisteredKitList(APIView):
             }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
 
 class KitInfo(APIView):
+    permission_classes = [IsAuthenticated]
 
     def get(self, request):
         """
