@@ -117,7 +117,7 @@
     >
       <div class="tw-text-center">
         <div class="tw-text-lg tw-font-medium tw-mb-3">
-          {{ t('instruction.successSubmitQuestionnaire') }}
+          {{ t('success.successSubmitQuestionnaire') }}
         </div>
       </div>
     </Dialog>
