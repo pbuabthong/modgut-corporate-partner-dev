@@ -21,7 +21,6 @@ export interface IAffiliate {
   type: string
   primary_email: string
   is_active: boolean
-  display?: string
 }
 
 export interface IAffiliateIdentifier {
