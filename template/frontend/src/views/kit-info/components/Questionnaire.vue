@@ -164,7 +164,7 @@ const {
 
 const { isLoading, loadError, setLoading } = useLoading()
 
-const confirming = ref<boolean>(true)
+const confirming = ref<boolean>(false)
 const success = ref<boolean>(false)
 const editable = ref<boolean>(true)
 
