@@ -37,7 +37,7 @@ import axios from 'axios'
 
 import { getFullname } from '@/utils/profile'
 import { IConsentInfo } from '@/types/data'
-import { CONSENT_INFO_INITIATE_STATE } from '@/assets/default'
+import { CONSENT_INFO_INIT_STATE } from '@/assets/default'
 
 import InputBox from '@/components/InputBox.vue'
 
@@ -48,7 +48,7 @@ import { useRoute } from 'vue-router'
 import dayjs from 'dayjs'
 const route = useRoute()
 
-const consentInfo = ref<IConsentInfo>({ ...CONSENT_INFO_INITIATE_STATE })
+const consentInfo = ref<IConsentInfo>({ ...CONSENT_INFO_INIT_STATE })
 const consentFile = ref()
 
 async function getActiveConsent() {

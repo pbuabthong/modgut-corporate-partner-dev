@@ -132,9 +132,9 @@ import { useRouter, useRoute } from 'vue-router'
 const router = useRouter()
 const route = useRoute()
 
-import { TEST_KIT_REGISTRATION_INITIATE_STATE } from '@/assets/default'
-const formData = reactive({ ...TEST_KIT_REGISTRATION_INITIATE_STATE })
-const dataKeys = Object.keys(TEST_KIT_REGISTRATION_INITIATE_STATE)
+import { TEST_KIT_REGISTRATION_INIT_STATE } from '@/assets/default'
+const formData = reactive({ ...TEST_KIT_REGISTRATION_INIT_STATE })
+const dataKeys = Object.keys(TEST_KIT_REGISTRATION_INIT_STATE)
 
 import axios from 'axios'
 
@@ -182,15 +182,15 @@ storeCustomerInfo()
 
 import { validateTestKitCode, validateKitRegistration } from './validators/kit'
 
-const KIT_INITIATE_STATE = { package_name: '', package_account_type: '' }
-const kit = reactive<ITestKitPackage>({ ...KIT_INITIATE_STATE })
+const KIT_INIT_STATE = { package_name: '', package_account_type: '' }
+const kit = reactive<ITestKitPackage>({ ...KIT_INIT_STATE })
 const isChecking = ref(false)
 
 watch(
   () => formData.hash_code,
   async (val) => {
     // Reset old kit info
-    Object.assign(kit, { ...KIT_INITIATE_STATE })
+    Object.assign(kit, { ...KIT_INIT_STATE })
     // Validate test kit code pattern, on valid, get kit package
     const validation = validateTestKitCode(val)
     if (validation.error) return

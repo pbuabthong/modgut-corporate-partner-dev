@@ -48,14 +48,14 @@ if (!route.query.section) changeTab('detail')
 import { getTestKit, formatTestKitInfo, formatTestOrder } from '@/modules/kit'
 import { ICustomerProfile, ITestKitInfo, ITestOrderInfo } from '@/types/data'
 import {
-  CUSTOMER_PROFILE_FORM_INITIATE_STATE,
-  TEST_KIT_INFO_INITIATE_STATE,
-  TEST_ORDER_INFO_INITIATE_STATE,
+  CUSTOMER_PROFILE_FORM_INIT_STATE,
+  TEST_KIT_INFO_INIT_STATE,
+  TEST_ORDER_INFO_INIT_STATE,
 } from '@/assets/default'
 
-const order = ref<ITestOrderInfo>({ ...TEST_ORDER_INFO_INITIATE_STATE })
-const kit = ref<ITestKitInfo>({ ...TEST_KIT_INFO_INITIATE_STATE })
-const customer = ref<ICustomerProfile>({ ...CUSTOMER_PROFILE_FORM_INITIATE_STATE })
+const order = ref<ITestOrderInfo>({ ...TEST_ORDER_INFO_INIT_STATE })
+const kit = ref<ITestKitInfo>({ ...TEST_KIT_INFO_INIT_STATE })
+const customer = ref<ICustomerProfile>({ ...CUSTOMER_PROFILE_FORM_INIT_STATE })
 
 async function initKitDetail() {
   const result = await getTestKit(route.params.code as string)
