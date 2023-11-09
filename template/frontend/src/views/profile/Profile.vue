@@ -109,12 +109,12 @@ const isEditing = computed(() => EDITING_ROUTES.includes(route.name as string))
 // Form ----------------------------------------------------------
 
 import { IAccount, IAccountProfile } from '@/types/data'
-import { ACCOUNT_PROFILE_INITIATE_STATE, INITIAL_DISPLAY_STATE } from '@/assets/default'
+import { ACCOUNT_PROFILE_INIT_STATE, INITIAL_DISPLAY_STATE } from '@/assets/default'
 
 import { useProfileForm } from './composables/form'
 const { fields, hasAffiliate } = useProfileForm()
 
-const data = reactive<IAccountProfile>({ ...ACCOUNT_PROFILE_INITIATE_STATE })
+const data = reactive<IAccountProfile>({ ...ACCOUNT_PROFILE_INIT_STATE })
 
 // Update `hasAffiliate` when `data.affiliate` is changed, for dynamic role choices
 watch(
@@ -226,7 +226,7 @@ async function saveSpecificStaff(staff_id: string) {
 import { getInvalidKeys, setFormValidationStates } from '@/utils/form'
 import { IFormValidationState } from '@/types/form'
 
-const dataKeys = Object.keys(ACCOUNT_PROFILE_INITIATE_STATE)
+const dataKeys = Object.keys(ACCOUNT_PROFILE_INIT_STATE)
 const validationState = reactive<IFormValidationState>(setFormValidationStates(dataKeys))
 
 watch(validationError, (ve: ValidationError | undefined) => {

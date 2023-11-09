@@ -45,12 +45,12 @@ import Container from '@/components/Container.vue'
 import Button from '@/components/Button.vue'
 
 import { ITestOrderInfo } from '@/types/data'
-import { TEST_ORDER_INFO_INITIATE_STATE } from '@/assets/default'
+import { TEST_ORDER_INFO_INIT_STATE } from '@/assets/default'
 
 defineProps({
   data: {
     type: Object as PropType<ITestOrderInfo>,
-    default: { ...TEST_ORDER_INFO_INITIATE_STATE },
+    default: { ...TEST_ORDER_INFO_INIT_STATE },
   },
 })
 

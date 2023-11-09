@@ -42,8 +42,8 @@ import SelectButton from '@/components/SelectButton.vue'
 import { ICustomerIdentifier, ICustomerProfile } from '@/types/data'
 
 import {
-  CUSTOMER_IDENTIFIER_INITIATE_STATE,
-  CUSTOMER_PROFILE_FORM_INITIATE_STATE,
+  CUSTOMER_IDENTIFIER_INIT_STATE,
+  CUSTOMER_PROFILE_FORM_INIT_STATE,
   MASK_HN,
 } from '@/assets/default'
 
@@ -56,8 +56,8 @@ const { t } = useI18n()
 
 // Customer Info --------------------------------------------------
 
-const customer = ref<ICustomerProfile>({ ...CUSTOMER_PROFILE_FORM_INITIATE_STATE })
-const identifier = ref<ICustomerIdentifier>({ ...CUSTOMER_IDENTIFIER_INITIATE_STATE })
+const customer = ref<ICustomerProfile>({ ...CUSTOMER_PROFILE_FORM_INIT_STATE })
+const identifier = ref<ICustomerIdentifier>({ ...CUSTOMER_IDENTIFIER_INIT_STATE })
 
 import { getCustomerInfo } from '@/modules/customer'
 import { getFullname } from '@/utils/profile'

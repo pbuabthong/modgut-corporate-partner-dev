@@ -149,10 +149,10 @@ import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
 
 import {
-  CUSTOMER_PROFILE_FORM_INITIATE_STATE,
+  CUSTOMER_PROFILE_FORM_INIT_STATE,
   PROFILE_NATIONALITY_OTHER_CHOICES,
 } from '@/assets/default'
-const formData = reactive<ICustomerProfile>({ ...CUSTOMER_PROFILE_FORM_INITIATE_STATE })
+const formData = reactive<ICustomerProfile>({ ...CUSTOMER_PROFILE_FORM_INIT_STATE })
 
 // Set initial data & update on props change
 Object.assign(formData, props.data)
@@ -219,7 +219,7 @@ watch(
 import { IFormValidationState } from '@/types/form'
 import { getInvalidKeys, setFormValidationStates } from '@/utils/form'
 
-const dataKeys = Object.keys(CUSTOMER_PROFILE_FORM_INITIATE_STATE)
+const dataKeys = Object.keys(CUSTOMER_PROFILE_FORM_INIT_STATE)
 const validationState = reactive<IFormValidationState>(setFormValidationStates(dataKeys))
 
 watch(
