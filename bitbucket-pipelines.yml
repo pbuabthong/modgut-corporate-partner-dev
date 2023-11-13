@@ -88,8 +88,9 @@ definitions:
             else
               NEW_IMAGE_VERSION=$((LATEST_IMAGE_VERSION + 1))
             fi
-          - NEW_IMAGE_NAME="partner-v$NEW_IMAGE_VERSION"
-          - gcloud compute images create "$NEW_IMAGE_NAME" --source-disk=$GCLOUD_SRC_DISK --source-disk-zone=$GCLOUD_SRC_DISK_ZONE --project=$GCLOUD_PROJECT
+          - NEW_IMAGE_NAME="partner-v7"
+          # - NEW_IMAGE_NAME="partner-v$NEW_IMAGE_VERSION"
+          # - gcloud compute images create "$NEW_IMAGE_NAME" --source-disk=$GCLOUD_SRC_DISK --source-disk-zone=$GCLOUD_SRC_DISK_ZONE --project=$GCLOUD_PROJECT
 
           # Get the latest instance template version
           - LATEST_TEMPLATE_VERSION=$(gcloud compute instance-templates list --project=$GCLOUD_PROJECT --filter="name~^template-v[0-9]*$" --format="value(NAME)" | awk -F 'v' '{print $2}' | sort -n | tail -n 1)
