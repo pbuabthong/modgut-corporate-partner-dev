@@ -101,7 +101,8 @@ definitions:
               NEW_TEMPLATE_VERSION=$((LATEST_TEMPLATE_VERSION + 1))
             fi
           - NEW_TEMPLATE_NAME="template-v$NEW_TEMPLATE_VERSION"
-          - gcloud compute instance-templates create "$NEW_TEMPLATE_NAME" \
+          - |-
+            gcloud compute instance-templates create "$NEW_TEMPLATE_NAME" \
               --image="$NEW_IMAGE_NAME" \
               --project="$GCLOUD_PROJECT" \
               --machine-type="e2-medium" \
@@ -110,7 +111,18 @@ definitions:
               --network="default" \
               --network-tier="premium" \
               --tags="http-server,https-server,test-web,test-8100,web" \
-              --metadata="startup-script="vm_startup_script.sh"
+              --metadata="startup-script='#!/bin/bash
+                set -x
+                WEBHOOK_URL=\"http://34.142.241.45:8080/api/webhook/webhook_callback\"
+                VM_NAME=\$(curl -H \"Metadata-Flavor: Google\" http://metadata.google.internal/computeMetadata/v1/instance/name)
+                echo \"\$VM_NAME\"
+                JSON_DATA='{\"vm_name\":\"'\"\$VM_NAME\"'\"}'
+                echo \"\$JSON_DATA\"
+                if curl -X POST -H \"Content-Type: application/json\" -H \"X-Webhook-Api-Key: antza-555\" --data \"\$JSON_DATA\" \"\$WEBHOOK_URL\"; then
+                    echo \"Webhook message sent successfully.\"
+                else
+                    echo \"Failed to send webhook message.\"
+                fi'"
           - gcloud compute instance-groups managed set-instance-template "partner-group" --template="$NEW_TEMPLATE_NAME" --project=$GCLOUD_PROJECT --zone=$GCLOUD_SRC_DISK_ZONE
 
     - step: &rsync-update-and-ssh-run
