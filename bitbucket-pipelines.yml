@@ -110,15 +110,13 @@ definitions:
               --network="default" \
               --network-tier="premium" \
               --tags="http-server,https-server,test-web,test-8100,web" \
-            --metadata="startup-script='#!/bin/bash
+              --metadata="startup-script='#!/bin/bash
                 sudo apt-get update
                 sudo apt-get install -y jq
                 WEBHOOK_URL=\"http://34.142.241.45:8080/api/webhook/webhook_callback\"
                 VM_NAME=\$(curl -H \"Metadata-Flavor: Google\" http://metadata.google.internal/computeMetadata/v1/instance/name)
                 echo \"\$VM_NAME\"
                 JSON_DATA=\"{\\\"vm_name\\\":\\\"\$VM_NAME\\\"}\"
-                echo "Current user: $(whoami)"
-                ls -l /tmp
                 echo "$JSON_DATA" | jq '.'
                 echo "555"
                 echo \"\$JSON_DATA\" | jq '.'
