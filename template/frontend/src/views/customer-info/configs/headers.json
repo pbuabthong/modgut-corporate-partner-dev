@@ -31,6 +31,11 @@
       "titleKey": "title.fullname",
       "sortable": true,
       "scale": 1
+    },
+    "is_partner_customer": {
+      "titleKey": "",
+      "sortable": false,
+      "scale": 0.5
     }
   }
 }

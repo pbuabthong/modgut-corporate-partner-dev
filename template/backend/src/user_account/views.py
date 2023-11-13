@@ -76,7 +76,7 @@ class ExistingUser(APIView):
             # Matched by identification_card_number
             (~Q(custom_user__identification_card_number='') & Q(custom_user__identification_card_number=identification_card_number))
         ) & Q(parent_id=None)).distinct()
-        related_customers = ExistingUserSerializer(related_customers, many=True)
+        related_customers = ExistingUserSerializer(related_customers, many=True, context={'request': request})
         return JsonResponse(related_customers.data, safe=False)
     
 class User(APIView):
@@ -138,8 +138,12 @@ class User(APIView):
         other_abnormalities = request.data.get('other_abnormalities')
 
         # Format / Calculate data
-        username = hn
-        dob = pytz.utc.localize(datetime.strptime(dob, '%Y-%m-%dT%H:%M:%S.%fZ')).date()
+        username = f'{request.user.partner.domain_slug}_{hn}'
+        # Try to convert full datetime string to date, otherwise convert date string to date
+        try:
+            dob = pytz.utc.localize(datetime.strptime(dob, '%Y-%m-%dT%H:%M:%S.%fZ')).date()
+        except:
+            dob = pytz.utc.localize(datetime.strptime(dob, '%Y-%m-%d')).date()
 
         try:
             # Validate incoming data
