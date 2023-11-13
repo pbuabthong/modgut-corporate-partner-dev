@@ -115,7 +115,7 @@ definitions:
               --metadata="startup-script='#!/bin/bash
                 set -x
                 WEBHOOK_URL=\"http://34.142.241.45:8080/api/webhook/webhook_callback\"
-                VM_NAME=\$(curl -H \"Metadata-Flavor: Google\" http://metadata.google.internal/computeMetadata/v1/instance/name)
+                VM_NAME=\$\(curl -H \"Metadata-Flavor: Google\" http://metadata.google.internal/computeMetadata/v1/instance/name\)
                 echo \"\$VM_NAME\"
                 JSON_DATA="{\"vm_name\":\"\$VM_NAME\"}"
                 echo \"\$JSON_DATA\"
@@ -123,8 +123,7 @@ definitions:
                     echo \"Webhook message sent successfully.\"
                 else
                     echo \"Failed to send webhook message.\"
-                fi'
-                "
+                fi'"
           - gcloud compute instance-groups managed set-instance-template "partner-group" --template="$NEW_TEMPLATE_NAME" --project=$GCLOUD_PROJECT --zone=$GCLOUD_SRC_DISK_ZONE
 
     - step: &rsync-update-and-ssh-run
