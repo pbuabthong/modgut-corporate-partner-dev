@@ -96,23 +96,7 @@
         </div>
       </template>
     </Container>
-    <Dialog v-model:visible="successful" type="success">
-      <div class="tw-text-center">
-        <div>{{ successMessage }}</div>
-      </div>
-      <template #action>
-        <div class="tw-flex tw-items-center tw-justify-center tw-gap-2 tw-mt-6">
-          <Button
-            @click="handleSuccessfulLeave"
-            :label="t('common.close')"
-            icon="fa-solid fa-xmark"
-            rounded
-            buttonType="rightSlash"
-            class="c-btn-slate"
-          />
-        </div>
-      </template>
-    </Dialog>
+    <SuccessDialog :visible="successful" :message="successMessage" @close="handleSuccessfulLeave" />
   </div>
 </template>
 <script lang="ts" setup>
@@ -122,8 +106,8 @@ import axios from 'axios'
 import Container from '@/components/Container.vue'
 import InlineDisplay from '@/components/InlineDisplay.vue'
 import DataTable from '@/components/DataTable.vue'
-import Dialog from '@/components/Dialog.vue'
 import RichCell from '@/components/RichCell.vue'
+import SuccessDialog from '@/components/built-in/SuccessDialog.vue'
 
 import { IAffiliate, IAccount, IAccountDT } from '@/types/data'
 import { ACCOUNT_FORM_INIT_STATE } from '@/assets/default'
@@ -138,13 +122,6 @@ const route = useRoute()
 import { useLoading } from '@/composables/loading'
 const { isLoading, setLoading } = useLoading()
 
-// Page -------------------------------------------------------------------
-
-const successMessage = ref<string>('')
-const successful = ref(false)
-
-// ------------------------------------------------------------------------
-
 // Form config ------------------------------------------------------------
 
 import { areObjectsEqual } from '@/utils/form'
@@ -156,16 +133,20 @@ const { fields, hasAffiliate } = useAccountForm()
 const data = reactive<IAccount>({ ...ACCOUNT_FORM_INIT_STATE })
 
 // TODO: Computed dataBeforeChange to format names to fullname
-const EXCEPT_FIELDS = ['id', 'middle_name', 'email', 'account_mobile', 'inter_call_code', 'affiliate']
+const EXCEPT_FIELDS = [
+  'id',
+  'middle_name',
+  'email',
+  'account_mobile',
+  'inter_call_code',
+  'affiliate',
+]
 const isIncompleteForm = computed(() =>
   Object.entries(data).some(([key, val]) => {
     if (EXCEPT_FIELDS.includes(key)) return false
     // make val (proxy) to object to compare
     if (key == 'role')
-      return areObjectsEqual(
-        Object.assign({}, val),
-        ACCOUNT_FORM_INIT_STATE[key as keyof IAccount]
-      )
+      return areObjectsEqual(Object.assign({}, val), ACCOUNT_FORM_INIT_STATE[key as keyof IAccount])
     return ACCOUNT_FORM_INIT_STATE[key as keyof IAccount] === val
   })
 )
@@ -241,10 +222,13 @@ function removeNewAccount(id: string) {
 import { accountAuthStore } from '@/stores/auth'
 import { getCSRFConfig } from '@/utils/auth'
 
-const newAccountsDT = computed(() => insertAccountDT(newAccounts.value))
-
 const { isLoading: isSaveLoading, setLoading: setSaveLoading } = useLoading()
 setSaveLoading(false)
+
+const successMessage = ref<string>('')
+const successful = ref(false)
+
+const newAccountsDT = computed(() => insertAccountDT(newAccounts.value))
 
 async function saveNewStaff() {
   // Prevent multiple click
