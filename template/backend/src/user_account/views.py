@@ -139,7 +139,11 @@ class User(APIView):
 
         # Format / Calculate data
         username = hn
-        dob = pytz.utc.localize(datetime.strptime(dob, '%Y-%m-%dT%H:%M:%S.%fZ')).date()
+        # Try to convert full datetime string to date, otherwise convert date string to date
+        try:
+            dob = pytz.utc.localize(datetime.strptime(dob, '%Y-%m-%dT%H:%M:%S.%fZ')).date()
+        except:
+            dob = pytz.utc.localize(datetime.strptime(dob, '%Y-%m-%d')).date()
 
         try:
             # Validate incoming data
