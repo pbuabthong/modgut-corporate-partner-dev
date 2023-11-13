@@ -61,7 +61,7 @@
           :label="t('title.existingCustomerNotUse')"
           icon="fa-solid fa-chevron-left"
           buttonType="leftSlash"
-          :disabled="selected"
+          :disabled="!!selected"
           rounded
           class="c-btn-slate"
         />
