@@ -41,8 +41,8 @@ INTERNAL_API_ALLOWED_IP = env.list('INTERNAL_API_ALLOWED_IP')
 DEFAULT_GROUPS_AND_PERMISSIONS = {
     'Super Super Admin': ['view_staff_account', 'create_staff_account', 'edit_staff_account', 'custom_view_affiliate', 'create_affiliate', 'edit_affiliate'],
     'Super Admin': ['view_staff_account', 'create_staff_account', 'edit_staff_account', 'custom_view_affiliate', 'create_affiliate', 'edit_affiliate'],
-    'Site Admin': ['view_staff_account', 'create_staff_account', 'edit_staff_account', 'custom_view_affiliate', 'create_affiliate', 'edit_affiliate'],
     'Admin': [],
+    'Site Admin': ['view_staff_account', 'create_staff_account', 'edit_staff_account', 'custom_view_affiliate', 'create_affiliate', 'edit_affiliate'],
     'Doctor': [],
     'Nurse': [],
 }

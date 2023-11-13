@@ -5,7 +5,7 @@ from django.views.decorators.csrf import csrf_protect
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Group
 from django.contrib.auth.decorators import permission_required
-from account.validations.account import validate_account_info
+from account.validations.account import validate_account_info, validate_maximum_accounts
 
 from rest_framework import status
 from rest_framework.permissions import IsAuthenticated
@@ -13,6 +13,7 @@ from rest_framework.views import APIView
 
 from app_utils.id import generate_id
 from app_utils.query_request import filter_by_parts, get_query_limit
+from app_utils.error import CustomError
 from .utils import SYSTEM_ROLES_PRIORITY, generate_username
 
 from account.validations.account import validate_account_info
@@ -30,6 +31,7 @@ logging = logging.getLogger(__name__)
 
 class AccountInfo(APIView):
     permission_classes = [IsAuthenticated]
+    
     @method_decorator(csrf_protect)
     @method_decorator(permission_required('authentication.view_staff_account', raise_exception=True))
     def get(self, request):
@@ -59,18 +61,33 @@ class AccountInfo(APIView):
         """
         try:
             new_staffs = request.data.get('new_staffs')
+            
+            # Validate maximum number of accounts
+            new_staff_role_counts = {}
+            system_roles = map(lambda s: s['role']['system_role'], new_staffs)
+            for role in system_roles:
+                new_staff_role_counts[role] = new_staff_role_counts.get(role, 0) + 1
+            reached_maximum_accounts = False
+            for role, count in new_staff_role_counts.items():
+                if not validate_maximum_accounts(count, role, request.user.partner, request.user.affiliate):
+                    reached_maximum_accounts = True
+                    break
+            if reached_maximum_accounts:
+                raise CustomError('Reached maximum number of accounts for some roles.')
 
             for staff in new_staffs:
                 # Related model objects
                 partner_obj = partner.objects.get(id=settings.PARTNER_ID)
-                affiliate_obj = affiliate.objects.get(name=staff['affiliate'])
+                affiliate_obj = affiliate.objects.get(name=staff['affiliate']) if staff['affiliate'] else None
                 system_role_obj = Group.objects.get(name=staff['role']['system_role'])
                 display_role_objs = display_role.objects.filter(partner=partner_obj, role=system_role_obj, name=staff['role']['display_role'])
                 display_role_obj = display_role_objs[0] if len(display_role_objs) else None
+                
                 # Generated & Formatted data
                 username = generate_username(staff['id'], staff['first_name'], staff['last_name'])
                 account_mobile = staff['account_mobile'] or None
                 email = staff['email'] or None
+
                 User.objects.create(
                     id=generate_id(f'{partner_obj.domain_slug.upper()}_U', User),
                     first_name=staff['first_name'],
@@ -93,8 +110,15 @@ class AccountInfo(APIView):
             logging.error(f'Permission Denied: {str(e)}')
             return JsonResponse({'message': str(e)}, status=status.HTTP_403_FORBIDDEN)
         
+        except CustomError as e:
+            logging.error(f'Cannot create new staff: {str(e)}')
+            return JsonResponse({
+                'error': str(e),
+                'error_i18n': 'error.reachMaximum'
+            }, status=status.HTTP_400_BAD_REQUEST)
+        
         except Exception as e:
-            logging.error(e)
+            logging.error(f'Error occured on create new staff accounts: {e}')
             return JsonResponse({
                 'error': 'Error occured while getting account info of staff',
                 'error_i18n': 'error.getStaffInfo'

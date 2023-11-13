@@ -54,7 +54,7 @@ export function useAccountForm() {
       type: 'dropdown',
       options: AFFILIATE_OPTIONS.value,
       showFilter: true,
-      required: true,
+      required: false,
       span: 'sm:tw-col-span-6 tw-col-span-12',
     },
     role: {

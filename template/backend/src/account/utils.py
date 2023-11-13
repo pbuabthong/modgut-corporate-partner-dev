@@ -1,11 +1,13 @@
 from django.contrib.auth.tokens import PasswordResetTokenGenerator
 from django.contrib.auth import get_user_model
 
+from app_utils.role import ADMIN_UNIT_ROLES, AFFILIATE_ROLES
+
 import six
 
 User = get_user_model()
 
-SYSTEM_ROLES_PRIORITY = ['Super Super Admin', 'Super Admin', 'Admin', 'Site Admin', 'Doctor', 'Nurse']
+SYSTEM_ROLES_PRIORITY = ADMIN_UNIT_ROLES + AFFILIATE_ROLES
 
 class TokenGenerator(PasswordResetTokenGenerator):
     def _make_hash_value(self, user, timestamp):

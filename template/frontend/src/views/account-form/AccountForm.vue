@@ -156,7 +156,7 @@ const { fields, hasAffiliate } = useAccountForm()
 const data = reactive<IAccount>({ ...ACCOUNT_FORM_INIT_STATE })
 
 // TODO: Computed dataBeforeChange to format names to fullname
-const EXCEPT_FIELDS = ['id', 'middle_name', 'email', 'account_mobile', 'inter_call_code']
+const EXCEPT_FIELDS = ['id', 'middle_name', 'email', 'account_mobile', 'inter_call_code', 'affiliate']
 const isIncompleteForm = computed(() =>
   Object.entries(data).some(([key, val]) => {
     if (EXCEPT_FIELDS.includes(key)) return false
@@ -260,7 +260,7 @@ async function saveNewStaff() {
       email: account.email,
       inter_call_code: account.inter_call_code,
       account_mobile: account.account_mobile,
-      affiliate: account.affiliate?.name,
+      affiliate: account.affiliate?.name || null,
       role: account.role,
     }))
     if (newAccountsList.length > 0) {
