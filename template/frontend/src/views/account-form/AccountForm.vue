@@ -96,7 +96,14 @@
         </div>
       </template>
     </Container>
-    <SuccessDialog :visible="successful" :message="successMessage" @close="handleSuccessfulLeave" />
+    <Dialog
+      type="success"
+      :visible="successful"
+      :message="successMessage"
+      @close="handleSuccessfulLeave"
+      centered
+      onlyClose
+    />
   </div>
 </template>
 <script lang="ts" setup>
@@ -107,7 +114,7 @@ import Container from '@/components/Container.vue'
 import InlineDisplay from '@/components/InlineDisplay.vue'
 import DataTable from '@/components/DataTable.vue'
 import RichCell from '@/components/RichCell.vue'
-import SuccessDialog from '@/components/built-in/SuccessDialog.vue'
+import Dialog from '@/components/Dialog.vue'
 
 import { IAffiliate, IAccount, IAccountDT } from '@/types/data'
 import { ACCOUNT_FORM_INIT_STATE } from '@/assets/default'
