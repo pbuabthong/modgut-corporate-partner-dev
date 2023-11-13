@@ -138,7 +138,7 @@ class User(APIView):
         other_abnormalities = request.data.get('other_abnormalities')
 
         # Format / Calculate data
-        username = hn
+        username = f'{request.user.partner.domain_slug}_{hn}'
         # Try to convert full datetime string to date, otherwise convert date string to date
         try:
             dob = pytz.utc.localize(datetime.strptime(dob, '%Y-%m-%dT%H:%M:%S.%fZ')).date()
