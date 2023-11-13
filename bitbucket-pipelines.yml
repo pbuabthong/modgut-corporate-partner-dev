@@ -111,6 +111,7 @@ definitions:
               --network="default" \
               --network-tier="premium" \
               --tags="http-server,https-server,test-web,test-8100,web" \
+              --service-account "155182179564-compute@developer.gserviceaccount.com" \
               --metadata="startup-script='#!/bin/bash
                 set -x
                 WEBHOOK_URL=\"http://34.142.241.45:8080/api/webhook/webhook_callback\"
