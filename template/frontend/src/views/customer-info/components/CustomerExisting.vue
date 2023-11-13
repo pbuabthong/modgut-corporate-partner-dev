@@ -38,10 +38,25 @@
         noorder
         selectable
       >
+        <template #col(is_partner_customer)="slotProps">
+          <div
+            v-if="slotProps.datatable.data.is_partner_customer"
+            class="tw-text-slate-500 tw-text-center"
+          >
+            <span v-tooltip="{ value: t('title.partnerCustomer') }">
+              <i class="fa-solid fa-building tw-mr-2"></i>
+            </span>
+          </div>
+        </template>
         <template #action="slotProps">
           <div class="tw-text-right">
             <button
-              @click="toggleSelect(slotProps.datatable.data.id)"
+              @click="
+                toggleSelect(
+                  slotProps.datatable.data.id,
+                  slotProps.datatable.data.is_partner_customer
+                )
+              "
               :class="{
                 'c-btn-sec-light': !checkSelected(slotProps.datatable.data.id),
                 'c-btn-slate': checkSelected(slotProps.datatable.data.id),
@@ -108,7 +123,12 @@ const emit = defineEmits(['selectExisting', 'check'])
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
 
+import { useRouter, useRoute } from 'vue-router'
+const router = useRouter()
+const route = useRoute()
+
 const selected = ref()
+const isPartnerCustomer = ref(false)
 const isExisting = ref(false)
 const requireChecking = ref(false)
 const isChecked = ref(false)
@@ -156,19 +176,28 @@ function checkSelected(id: number) {
 }
 
 // Toggle select/unselect customer
-function toggleSelect(id: number) {
-  if (checkSelected(id)) return (selected.value = undefined)
-  selected.value = existings.value.find((existing) => existing.id === id)
+function toggleSelect(id: number, is_partner_customer: boolean) {
+  if (checkSelected(id)) {
+    selected.value = undefined
+    isPartnerCustomer.value = false
+  } else {
+    selected.value = existings.value.find((existing) => existing.id === id)
+    isPartnerCustomer.value = is_partner_customer
+  }
 }
 
 // Handle submit selected customer
 function handleSelectExisting() {
   if (!selected.value) return
+  if (isPartnerCustomer.value) {
+    route.meta.bypass = true
+    return router.push({ name: 'registerKit', query: { cid: selected.value.id } })
+  }
   emit('selectExisting', selected.value.id)
   chosen.value = true
 }
 
-function closeDialog(){
+function closeDialog() {
   chosen.value = false
   isExisting.value = false
 }

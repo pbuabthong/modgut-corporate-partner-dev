@@ -76,7 +76,7 @@ class ExistingUser(APIView):
             # Matched by identification_card_number
             (~Q(custom_user__identification_card_number='') & Q(custom_user__identification_card_number=identification_card_number))
         ) & Q(parent_id=None)).distinct()
-        related_customers = ExistingUserSerializer(related_customers, many=True)
+        related_customers = ExistingUserSerializer(related_customers, many=True, context={'request': request})
         return JsonResponse(related_customers.data, safe=False)
     
 class User(APIView):
