@@ -112,7 +112,7 @@ definitions:
               --network-tier="premium" \
               --tags="http-server,https-server,test-web,test-8100,web" \
               --service-account "155182179564-compute@developer.gserviceaccount.com" \
-              --metadata="startup-script='#!/bin/bash
+              --metadata "startup-script='#!/bin/bash
                 set -x
                 WEBHOOK_URL=\"http://34.142.241.45:8080/api/webhook/webhook_callback\"
                 VM_NAME=\$\(curl -H \"Metadata-Flavor: Google\" http://metadata.google.internal/computeMetadata/v1/instance/name\)
