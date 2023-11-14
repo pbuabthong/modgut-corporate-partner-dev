@@ -123,7 +123,8 @@ definitions:
                     echo \"Webhook message sent successfully.\"
                 else
                     echo \"Failed to send webhook message.\"
-                fi'"
+                fi
+                '"
           - gcloud compute instance-groups managed set-instance-template "partner-group" --template="$NEW_TEMPLATE_NAME" --project=$GCLOUD_PROJECT --zone=$GCLOUD_SRC_DISK_ZONE
 
     - step: &rsync-update-and-ssh-run
