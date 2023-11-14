@@ -20,30 +20,30 @@ definitions:
               RESPONSE=$(curl -s -X GET "https://api.bitbucket.org/2.0/repositories/${BITBUCKET_REPO_FULL_NAME}/pullrequests/${BITBUCKET_PR_ID}" -H "Authorization: Bearer ${PR_ACCESS_TOKEN}")
               PARTICIPANTS=$(echo $RESPONSE | jq -r '.participants | map(select(.role == "PARTICIPANT" and .state == "changes_requested" and .approved == false).user.display_name) | join(", ")')
               if [ -n "$PARTICIPANTS" ]; then
-                echo "PARTICIPANTS requesting changes: $PARTICIPANTS";
-                echo "Case: Pass then remove requesting changes.";
+                echo "PARTICIPANTS requesting changes: $PARTICIPANTS"
+                echo "Case: Pass then remove requesting changes."
                 curl --request DELETE \
-                --url "https://api.bitbucket.org/2.0/repositories/${BITBUCKET_REPO_FULL_NAME}/pullrequests/${BITBUCKET_PR_ID}/request-changes" \
-                -H "Authorization: Bearer ${PR_ACCESS_TOKEN}"
+                  --url "https://api.bitbucket.org/2.0/repositories/${BITBUCKET_REPO_FULL_NAME}/pullrequests/${BITBUCKET_PR_ID}/request-changes" \
+                  -H "Authorization: Bearer ${PR_ACCESS_TOKEN}"
               else
-                echo "No requested changes found. Go to next step."
+                echo "No requested changes found. Go to the next step."
               fi
             else
-              echo "TypeScript build check failed. Requesting changes..."              
+              echo "TypeScript build check failed. Requesting changes..."
               # Request changes
               curl -X POST "https://api.bitbucket.org/2.0/repositories/${BITBUCKET_REPO_FULL_NAME}/pullrequests/${BITBUCKET_PR_ID}/request-changes" \
-              -H "Authorization: Bearer ${PR_ACCESS_TOKEN}" \
-              -H "Accept: application/json"
+                -H "Authorization: Bearer ${PR_ACCESS_TOKEN}" \
+                -H "Accept: application/json"
               # Comment
               curl -X POST "https://api.bitbucket.org/2.0/repositories/${BITBUCKET_REPO_FULL_NAME}/pullrequests/${BITBUCKET_PR_ID}/comments" \
-              -H "Authorization: Bearer ${PR_ACCESS_TOKEN}" \
-              -H "Content-Type: application/json" \
-              -H "Accept: application/json" \
-              -d '{
-                "content": {
-                "raw":"Please run `yarn ts_check` locally to fix the TypeScript build issues."
-                }
-              }'
+                -H "Authorization: Bearer ${PR_ACCESS_TOKEN}" \
+                -H "Content-Type: application/json" \
+                -H "Accept: application/json" \
+                -d '{
+                  "content": {
+                    "raw":"Please run `yarn ts_check` locally to fix the TypeScript build issues."
+                  }
+                }'
             fi
         artifacts:
           - 'template/frontend/**'
@@ -62,7 +62,7 @@ definitions:
           - 'template/frontend/**'
 
     - step: &pushback
-        name: Pushback changes to repository
+        name: Pushback changes to the repository
         clone:
           enabled: false
         script:
@@ -100,7 +100,7 @@ definitions:
               NEW_TEMPLATE_VERSION=$((LATEST_TEMPLATE_VERSION + 1))
             fi
           - NEW_TEMPLATE_NAME="template-v$NEW_TEMPLATE_VERSION"
-          - |
+          - |-
             gcloud compute instance-templates create "$NEW_TEMPLATE_NAME" \
               --image="$NEW_IMAGE_NAME" \
               --project="$GCLOUD_PROJECT" \
@@ -110,21 +110,18 @@ definitions:
               --network="default" \
               --network-tier="premium" \
               --tags="http-server,https-server,test-web,test-8100,web" \
-              --metadata startup-script:$(cat <<EOF
-                #!/bin/bash
+              --metadata startup-script="#!/bin/bash
                 set -x
                 WEBHOOK_URL="http://34.142.241.45:8080/api/webhook/webhook_callback"
                 VM_NAME=\$(curl -H "Metadata-Flavor: Google" http://metadata.google.internal/computeMetadata/v1/instance/name)
-                echo "\$VM_NAME"
+                echo \"\$VM_NAME\"
                 JSON_DATA="{\"vm_name\":\"\$VM_NAME\"}"
-                echo "\$JSON_DATA"
-                if curl -X POST -H "Content-Type: application/json" -H "X-Webhook-Api-Key: antza-555" --data "\$JSON_DATA" "\$WEBHOOK_URL"; then
-                    echo "Webhook message sent successfully."
+                echo \"\$JSON_DATA\"
+                if curl -X POST -H "Content-Type: application/json" -H "X-Webhook-Api-Key: antza-555" --data \"\$JSON_DATA\" \"\$WEBHOOK_URL\"; then
+                  echo "Webhook message sent successfully."
                 else
-                    echo "Failed to send webhook message."
-                fi
-              EOF
-              )"
+                  echo "Failed to send a webhook message."
+                fi"
           - gcloud compute instance-groups managed set-instance-template "partner-group" --template="$NEW_TEMPLATE_NAME" --project=$GCLOUD_PROJECT --zone=$GCLOUD_SRC_DISK_ZONE
 
     - step: &rsync-update-and-ssh-run
@@ -135,16 +132,16 @@ definitions:
           - ssh -A $REMOTE_USER@$REMOTE_IP "cd $REMOTE_PATH && $DEPLOY_COMMAND"
 
     - step: &bump-and-tag-app-ver
-        name: Bump app version and tag commit for main branch
+        name: Bump app version and tag commit for the main branch
         script:
           - if [ "$BITBUCKET_PR_DESTINATION_BRANCH" != main ]; then exit 0 ; fi
-          # This will only run on PRs to main branch (main)
+          # This will only run on PRs to the main branch (main)
           - apt-get update && apt-get -y install jq
           # REPO_ACCESS_TOKEN from Repository Settings > Access tokens
           - |
             export APP_VERSION=$(curl -fsS -H 'Content-Type: application/json' -H "Authorization: Bearer ${REPO_ACCESS_TOKEN}" \
-            "https://api.bitbucket.org/2.0/repositories/${BITBUCKET_REPO_FULL_NAME}/pullrequests/${BITBUCKET_PR_ID}" \
-            | jq -r '.title' | cut -d" " -f1)
+              "https://api.bitbucket.org/2.0/repositories/${BITBUCKET_REPO_FULL_NAME}/pullrequests/${BITBUCKET_PR_ID}" \
+              | jq -r '.title' | cut -d" " -f1)
           - echo "App version=${APP_VERSION}"
           - echo "v${APP_VERSION}_$(date +%d%m%Y)"
           - echo "v${APP_VERSION}_$(date +%d%m%Y)" > template/version.txt
