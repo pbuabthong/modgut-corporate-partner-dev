@@ -111,7 +111,8 @@ definitions:
               --network="default" \
               --network-tier="premium" \
               --tags="http-server,https-server,test-web,test-8100,web" \
-              --metadata "startup-script='#!/bin/bash
+              --metadata startup-script="$(cat <<EOF
+                #!/bin/bash
                 set -x
                 WEBHOOK_URL=\"http://34.142.241.45:8080/api/webhook/webhook_callback\"
                 VM_NAME=$(curl -H \"Metadata-Flavor: Google\" http://metadata.google.internal/computeMetadata/v1/instance/name)
@@ -123,7 +124,8 @@ definitions:
                 else
                     echo \"Failed to send webhook message.\"
                 fi
-            '"
+              EOF
+              )"
           - gcloud compute instance-groups managed set-instance-template "partner-group" --template="$NEW_TEMPLATE_NAME" --project=$GCLOUD_PROJECT --zone=$GCLOUD_SRC_DISK_ZONE
 
     - step: &rsync-update-and-ssh-run
