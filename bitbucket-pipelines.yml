@@ -3,7 +3,6 @@ definitions:
     node-modules: template/frontend/node_modules
     yarn: /usr/local/share/.cache/yarn
   steps:
-
     - step: &check-ts-build
         name: Check TypeScript Build
         image: node:16
@@ -16,38 +15,38 @@ definitions:
           - yarn install
           - yarn --frozen-lockfile
           - |
-              if yarn ts_check; then
-                echo "TypeScript build check succeeded."
-                RESPONSE=$(curl -s -X GET "https://api.bitbucket.org/2.0/repositories/${BITBUCKET_REPO_FULL_NAME}/pullrequests/${BITBUCKET_PR_ID}" -H "Authorization: Bearer ${PR_ACCESS_TOKEN}")
-                PARTICIPANTS=$(echo $RESPONSE | jq -r '.participants | map(select(.role == "PARTICIPANT" and .state == "changes_requested" and .approved == false).user.display_name) | join(", ")')
-                if [ -n "$PARTICIPANTS" ]; then
-                  echo "PARTICIPANTS requesting changes: $PARTICIPANTS";
-                  echo "Case: Pass then remove requesting changes.";
-                  curl --request DELETE \
-                  --url "https://api.bitbucket.org/2.0/repositories/${BITBUCKET_REPO_FULL_NAME}/pullrequests/${BITBUCKET_PR_ID}/request-changes" \
-                  -H "Authorization: Bearer ${PR_ACCESS_TOKEN}"
-                else
-                  echo "No requested changes found. Go to next step."
-                fi
+            if yarn ts_check; then
+              echo "TypeScript build check succeeded."
+              RESPONSE=$(curl -s -X GET "https://api.bitbucket.org/2.0/repositories/${BITBUCKET_REPO_FULL_NAME}/pullrequests/${BITBUCKET_PR_ID}" -H "Authorization: Bearer ${PR_ACCESS_TOKEN}")
+              PARTICIPANTS=$(echo $RESPONSE | jq -r '.participants | map(select(.role == "PARTICIPANT" and .state == "changes_requested" and .approved == false).user.display_name) | join(", ")')
+              if [ -n "$PARTICIPANTS" ]; then
+                echo "PARTICIPANTS requesting changes: $PARTICIPANTS";
+                echo "Case: Pass then remove requesting changes.";
+                curl --request DELETE \
+                --url "https://api.bitbucket.org/2.0/repositories/${BITBUCKET_REPO_FULL_NAME}/pullrequests/${BITBUCKET_PR_ID}/request-changes" \
+                -H "Authorization: Bearer ${PR_ACCESS_TOKEN}"
               else
-                echo "TypeScript build check failed. Requesting changes..."              
-                # Request changes
-                curl -X POST "https://api.bitbucket.org/2.0/repositories/${BITBUCKET_REPO_FULL_NAME}/pullrequests/${BITBUCKET_PR_ID}/request-changes" \
-                -H "Authorization: Bearer ${PR_ACCESS_TOKEN}" \
-                -H "Accept: application/json"
-                # Comment
-                curl -X POST "https://api.bitbucket.org/2.0/repositories/${BITBUCKET_REPO_FULL_NAME}/pullrequests/${BITBUCKET_PR_ID}/comments" \
-                -H "Authorization: Bearer ${PR_ACCESS_TOKEN}" \
-                -H "Content-Type: application/json" \
-                -H "Accept: application/json" \
-                -d '{
-                  "content": {
-                  "raw":"Please run `yarn ts_check` locally to fix the TypeScript build issues."
-                  }
-                }'
+                echo "No requested changes found. Go to next step."
               fi
+            else
+              echo "TypeScript build check failed. Requesting changes..."              
+              # Request changes
+              curl -X POST "https://api.bitbucket.org/2.0/repositories/${BITBUCKET_REPO_FULL_NAME}/pullrequests/${BITBUCKET_PR_ID}/request-changes" \
+              -H "Authorization: Bearer ${PR_ACCESS_TOKEN}" \
+              -H "Accept: application/json"
+              # Comment
+              curl -X POST "https://api.bitbucket.org/2.0/repositories/${BITBUCKET_REPO_FULL_NAME}/pullrequests/${BITBUCKET_PR_ID}/comments" \
+              -H "Authorization: Bearer ${PR_ACCESS_TOKEN}" \
+              -H "Content-Type: application/json" \
+              -H "Accept: application/json" \
+              -d '{
+                "content": {
+                "raw":"Please run `yarn ts_check` locally to fix the TypeScript build issues."
+                }
+              }'
+            fi
         artifacts:
-          - "template/frontend/**"
+          - 'template/frontend/**'
 
     - step: &build-vue-app
         name: Build Vue app
@@ -60,7 +59,7 @@ definitions:
           - yarn install
           - yarn build
         artifacts:
-          - "template/frontend/**"
+          - 'template/frontend/**'
 
     - step: &pushback
         name: Pushback changes to repository
@@ -71,8 +70,8 @@ definitions:
           - git commit -m "[skip ci] Build Vue app" || true
           - git push
         artifacts:
-          - "template/frontend/**"
-    
+          - 'template/frontend/**'
+
     - step: &clone-vm-and-update-template
         name: Clone VM Image and Update Instance Group
         image: google/cloud-sdk
@@ -134,7 +133,7 @@ definitions:
         script:
           - rsync -ru --chmod=ugo=rwX --delete-after --exclude=.env --exclude=**/__pycache__/ $SOURCE_PATHS $REMOTE_USER@$REMOTE_IP:$REMOTE_PATH
           - ssh -A $REMOTE_USER@$REMOTE_IP "cd $REMOTE_PATH && $DEPLOY_COMMAND"
-    
+
     - step: &bump-and-tag-app-ver
         name: Bump app version and tag commit for main branch
         script:
@@ -158,26 +157,26 @@ pipelines:
     '**':
       - step: *check-ts-build
         changes:
-          - "template/frontend/**" 
+          - 'template/frontend/**'
   branches:
     develop:
       - step:
           <<: *build-vue-app
           artifacts:
-            - ".git/**"
-            - ".gitignore"
-            - "template/frontend/**"
+            - '.git/**'
+            - '.gitignore'
+            - 'template/frontend/**'
           condition:
             changesets:
               includePaths:
-                - "template/frontend/**"
+                - 'template/frontend/**'
 
-      - step: 
+      - step:
           <<: *pushback
           condition:
             changesets:
               includePaths:
-                - "template/frontend/**"
+                - 'template/frontend/**'
 
       - step:
           <<: *rsync-update-and-ssh-run
@@ -187,15 +186,15 @@ pipelines:
       - step:
           <<: *check-ts-build
           artifacts:
-            - ".git/**"
-            - ".gitignore"
-            - "template/frontend/**"
+            - '.git/**'
+            - '.gitignore'
+            - 'template/frontend/**'
       - step:
           <<: *build-vue-app
           artifacts:
-            - ".git/**"
-            - ".gitignore"
-            - "template/frontend/**"
+            - '.git/**'
+            - '.gitignore'
+            - 'template/frontend/**'
       - step: *pushback
       - step:
           <<: *rsync-update-and-ssh-run
