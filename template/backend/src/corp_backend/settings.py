@@ -39,12 +39,12 @@ INTERNAL_API_ALLOWED_IP = env.list('INTERNAL_API_ALLOWED_IP')
 
 # TODO: update permissions to more formal
 DEFAULT_GROUPS_AND_PERMISSIONS = {
-    'Super Super Admin': ['view_staff_account', 'create_staff_account', 'edit_staff_account', 'custom_view_affiliate', 'create_affiliate', 'edit_affiliate'],
+    'Super Super Admin': ['view_staff_account', 'create_staff_account', 'edit_staff_account', 'custom_view_affiliate', 'create_affiliate', 'edit_affiliate', 'custom_view_customer', 'create_customer', 'edit_customer', 'view_test_kit', 'create_test_kit', 'view_web_config', 'edit_web_config'],
     'Super Admin': ['view_staff_account', 'create_staff_account', 'edit_staff_account', 'custom_view_affiliate', 'create_affiliate', 'edit_affiliate'],
-    'Admin': [],
+    'Admin': ['view_staff_account', 'custom_view_affiliate', 'custom_view_customer', 'create_customer', 'edit_customer'],
     'Site Admin': ['view_staff_account', 'create_staff_account', 'edit_staff_account', 'custom_view_affiliate', 'create_affiliate', 'edit_affiliate'],
-    'Doctor': [],
-    'Nurse': [],
+    'Doctor': ['view_test_kit', 'create_test_kit', 'custom_view_customer'],
+    'Nurse': ['view_test_kit', 'create_test_kit', 'custom_view_customer', 'create_customer', 'edit_customer'],
 }
 # Application definition
 
