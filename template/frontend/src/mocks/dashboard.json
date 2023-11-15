@@ -97,14 +97,14 @@
             1
         ],
         "task_group": [
-            "Successful",
-            "Closed",
-            "Closed",
-            "Successful",
-            "Successful",
-            "Closed",
-            "Closed",
-            "Successful"
+            "Successes",
+            "Closes",
+            "Closes",
+            "Successes",
+            "Successes",
+            "Closes",
+            "Closes",
+            "Successes"
         ],
         "percentage": [
             85.5072463768116,
