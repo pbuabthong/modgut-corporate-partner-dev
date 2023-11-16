@@ -10,6 +10,11 @@
       "sortable": false,
       "scale": 2
     },
+    "affiliate": {
+      "titleKey": "title.affiliate",
+      "sortable": false,
+      "scale": 2
+    },
     "email": {
       "titleKey": "title.email",
       "sortable": false,
@@ -19,11 +24,6 @@
       "titleKey": "title.mobile",
       "sortable": false,
       "scale": 1.5
-    },
-    "affiliate": {
-      "titleKey": "title.affiliate",
-      "sortable": false,
-      "scale": 2
     }
   },
   "editDisplay": {

@@ -100,6 +100,7 @@ async function submit() {
   try {
     const validation = validateCustomer(customer)
     if (validation.error) throw validation.error
+    displayMessage.isShown = false
     // Request to create new customer
     await axios.post('/api/customer_account/info', customer, getCSRFConfig())
     handleSuccessfulLeave()

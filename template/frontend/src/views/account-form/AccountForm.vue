@@ -1,6 +1,16 @@
 <template>
   <div>
     <Container :title="t('action.addAccount')" icon="fa-solid fa-user" type="2Columns">
+      <template #top>
+        <Message
+          v-if="displayMessage.isShown"
+          :severity="displayMessage.severity"
+          :closable="false"
+          class="tw-mb-6"
+        >
+          {{ displayMessage.message }}
+        </Message>
+      </template>
       <template #left>
         <InlineDisplay
           v-if="route.query.affiliate"
@@ -119,16 +129,17 @@
 </template>
 <script lang="ts" setup>
 import { computed, reactive, ref, watch } from 'vue'
-import axios from 'axios'
+import axios, { AxiosError } from 'axios'
 
 import Container from '@/components/Container.vue'
 import InlineDisplay from '@/components/InlineDisplay.vue'
 import DataTable from '@/components/DataTable.vue'
 import RichCell from '@/components/RichCell.vue'
 import Dialog from '@/components/Dialog.vue'
+import Message from 'primevue/message'
 
 import { IAffiliate, IAccount, IAccountDT, IMaximumAccounts } from '@/types/data'
-import { ACCOUNT_FORM_INIT_STATE } from '@/assets/default'
+import { ACCOUNT_FORM_INIT_STATE, INITIAL_DISPLAY_STATE } from '@/assets/default'
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
@@ -231,6 +242,7 @@ function removeNewAccount(id: string) {
 
 // Submit account ---------------------------------------------------------
 
+import { getResponseErrorMessage } from '@/utils/error'
 import { accountAuthStore } from '@/stores/auth'
 import { getCSRFConfig } from '@/utils/auth'
 
@@ -239,6 +251,7 @@ setSaveLoading(false)
 
 const successMessage = ref<string>('')
 const successful = ref(false)
+const displayMessage = reactive({ ...INITIAL_DISPLAY_STATE })
 
 const newAccountsDT = computed(() => insertAccountDT(newAccounts.value))
 
@@ -246,6 +259,7 @@ async function saveNewStaff() {
   // Prevent multiple click
   if (isSaveLoading.value) return
   setSaveLoading(true)
+  displayMessage.isShown = false
   // Send save request
   try {
     let newAccountsList = newAccounts.value.map((account) => ({
@@ -266,8 +280,13 @@ async function saveNewStaff() {
       successMessage.value = t('success.addStaffAccount', { number: result.data.new_staff_length })
     }
   } catch (error) {
-    // TODO: Handle error
-    console.error(error)
+    displayMessage.severity = 'error'
+    if (error instanceof AxiosError) {
+      const e = getResponseErrorMessage(error)
+      displayMessage.message = e.isI18n ? t(e.message) : e.message
+    } else {
+      console.error(error)
+    }
   } finally {
     setSaveLoading(false)
   }

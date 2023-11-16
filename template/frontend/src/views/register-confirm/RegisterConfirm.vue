@@ -96,6 +96,7 @@ async function submit() {
   try {
     const validation = validateCustomer(customer)
     if (validation.error) throw validation.error
+    displayMessage.isShown = false
     await axios.post('/api/kit/register', body, getCSRFConfig())
     completeDialog.value.visible = true
   } catch (error) {
