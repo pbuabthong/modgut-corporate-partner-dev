@@ -5,6 +5,7 @@ import { IChoice } from '@/types'
 import { IAccount, IAccountDT, IAccountRole, IMaximumAccounts } from '@/types/data'
 import { getFullname } from '@/utils/profile'
 import { HIGH_LEVEL_ROLES, S1_RESERVED_ROLES } from '@/defaults/account'
+import { createRoleChoices } from '@/utils/form'
 
 export function useAccount() {
   const hasAffiliate = ref(false)
@@ -27,12 +28,7 @@ export function useAccount() {
     const roles = result.data.all_roles.filter(
       (role: IAccountRole) => !choosable || !S1_RESERVED_ROLES.includes(role.system_role)
     )
-    choices.value = roles.map((role: IAccountRole) => {
-      const label = role.display_role
-        ? `${role.display_role} - ${role.system_role}`
-        : role.system_role
-      return { label, value: role, system_role: role.system_role }
-    })
+    choices.value = createRoleChoices(roles)
     ACCOUNT_ROLE_CHOICES.value = choices.value
   }
 

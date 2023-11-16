@@ -1,14 +1,18 @@
-import { reactive, watch } from 'vue'
-import { useRoute } from 'vue-router'
+import { reactive, ref, watch } from 'vue'
 import { IAccountProfileForm } from '@/types/form'
 import { useAffiliate } from '@/composables/affiliate'
 
 import { useAccount } from '@/composables/account'
+import { ACCOUNT_ROLE_INIT_STATE, INTER_CALL_CODE_CHOICES } from '@/assets/default'
+import { S1_RESERVED_ROLES } from '@/defaults/account'
+import { IAccountRole } from '@/types/data'
+import { createRoleChoice } from '@/utils/form'
 
 export function useProfileForm() {
   const { hasAffiliate, ACCOUNT_ROLE_CHOICES, getAllRoleOptions } = useAccount()
   const { AFFILIATE_OPTIONS, getAffiliates, setAffiliateOptions } = useAffiliate()
-  const route = useRoute()
+
+  const role = ref<IAccountRole>({ ...ACCOUNT_ROLE_INIT_STATE })
 
   const fields = reactive<IAccountProfileForm>({
     first_name: {
@@ -55,6 +59,8 @@ export function useProfileForm() {
     inter_call_code: {
       dataKey: 'inter_call_code',
       label: 'title.callCode',
+      type: 'dropdown',
+      options: INTER_CALL_CODE_CHOICES,
       required: false,
       span: 'sm:tw-col-span-3 tw-col-span-12',
     },
@@ -67,8 +73,7 @@ export function useProfileForm() {
   })
 
   async function init() {
-    const choosableRoles = ['editAccount', 'editProfile'].includes(route.name as string)
-    await getAllRoleOptions(undefined, choosableRoles)
+    await getAllRoleOptions(undefined, true)
     const result = await getAffiliates()
     setAffiliateOptions(result, 'id', true)
     fields.affiliate.options = AFFILIATE_OPTIONS.value
@@ -76,6 +81,12 @@ export function useProfileForm() {
   init()
 
   watch(ACCOUNT_ROLE_CHOICES, () => (fields.role.options = ACCOUNT_ROLE_CHOICES.value))
+  watch(role, (r) => {
+    if (!S1_RESERVED_ROLES.includes(r.system_role)) return
+    fields.affiliate.disabled = true
+    fields.role.disabled = true
+    ACCOUNT_ROLE_CHOICES.value.push(createRoleChoice(r)) // add role to choices for display
+  })
 
-  return { fields, hasAffiliate }
+  return { fields, hasAffiliate, role }
 }

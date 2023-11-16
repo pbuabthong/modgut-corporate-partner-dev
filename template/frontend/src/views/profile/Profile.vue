@@ -25,7 +25,7 @@
             :required="field.required"
             :label="t(field.label)"
             v-model="data[field.dataKey]"
-            :disabled="!isEditing"
+            :disabled="field.disabled || !isEditing"
             v-model:invalid="validationState[field.dataKey].state"
             v-model:errorMessage="validationState[field.dataKey].message"
           />
@@ -112,7 +112,7 @@ import { IAccount, IAccountProfile } from '@/types/data'
 import { ACCOUNT_PROFILE_INIT_STATE, INITIAL_DISPLAY_STATE } from '@/assets/default'
 
 import { useProfileForm } from './composables/form'
-const { fields, hasAffiliate } = useProfileForm()
+const { fields, hasAffiliate, role } = useProfileForm()
 
 const data = reactive<IAccountProfile>({ ...ACCOUNT_PROFILE_INIT_STATE })
 
@@ -153,6 +153,8 @@ async function getSpecificStaff() {
       affiliate: resultData.affiliate?.id,
       role: resultData.role,
     } as IAccountProfile)
+    // Set system role in `userProfileForm`
+    role.value = resultData.role
   } catch (error) {
     // TODO: Handle error
     console.error(error)
