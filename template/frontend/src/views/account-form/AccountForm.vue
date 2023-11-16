@@ -49,7 +49,7 @@
           <div class="tw-font-medium tw-mb-1">
             หมายเหตุ: จำนวนบัญชีที่สามารถสร้างได้ของแต่ละบทบาท
           </div>
-          <div class="tw-grid tw-grid-cols-4">
+          <div class="tw-grid tw-grid-cols-2 tw-gap-1">
             <div v-for="(max, role) in maximumAccounts">
               {{ role }}: {{ availableAccounts[role] }}/{{ max }} บัญชี
             </div>

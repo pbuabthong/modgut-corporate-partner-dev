@@ -236,7 +236,7 @@ class StaffList(APIView):
             affiliate_obj = affiliate.objects.get(id=affiliate_id) if affiliate_id else None
             role_id = request.query_params.get('role_id', None)
             role_str = Group.objects.get(id=role_id).name if role_id else None
-            staffs = list(filter(lambda staff: staff['affiliate']['name'] == affiliate_obj.name, staffs)) if affiliate_obj else staffs
+            staffs = list(filter(lambda staff: staff['affiliate']['name'] == affiliate_obj.name if staff['affiliate'] else False, staffs)) if affiliate_obj else staffs
             staffs = list(filter(lambda staff: staff['role']['system_role'] == role_str, staffs)) if role_str else staffs
             return JsonResponse(staffs, safe=False)
         except Exception as e:
@@ -299,7 +299,6 @@ class StaffMaximumAccount(APIView):
             system_role_objs = Group.objects.all().exclude(name__in=['Super Super Admin', 'Super Admin'])
             role_limits = {}
             for each_sys_role in system_role_objs:
-                print(each_sys_role.name, partner_obj, affiliate_obj)
                 role_limits[each_sys_role.name] = get_role_maximum_accounts(each_sys_role.name, partner_obj, affiliate_obj)
             # Sort roles by system_role priority
             role_limits = dict(sorted(role_limits.items(), key=lambda role: -SYSTEM_ROLES_PRIORITY.index(role[0])))
