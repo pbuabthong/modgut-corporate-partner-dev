@@ -30,7 +30,7 @@ export function useAccountForm() {
     email: {
       dataKey: 'email',
       label: 'title.email',
-      required: false,
+      required: true,
       span: 'sm:tw-col-span-6 tw-col-span-12',
     },
     inter_call_code: {

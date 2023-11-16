@@ -5,6 +5,11 @@
       "sortable": false,
       "scale": 2
     },
+    "role": {
+      "titleKey": "title.role",
+      "sortable": false,
+      "scale": 2
+    },
     "email": {
       "titleKey": "title.email",
       "sortable": false,
@@ -17,11 +22,6 @@
     },
     "affiliate": {
       "titleKey": "title.affiliate",
-      "sortable": false,
-      "scale": 2
-    },
-    "role": {
-      "titleKey": "title.role",
       "sortable": false,
       "scale": 2
     }

@@ -2,9 +2,9 @@ import { ref, watch } from 'vue'
 import axios from 'axios'
 
 import { IChoice } from '@/types'
-import { IAccount, IAccountDT, IAccountRole } from '@/types/data'
+import { IAccount, IAccountDT, IAccountRole, IMaximumAccounts } from '@/types/data'
 import { getFullname } from '@/utils/profile'
-import { ACCOUNT_ROLE_ADMINS } from '@/assets/default'
+import { ACCOUNT_ROLE_ADMINS } from '@/defaults/account'
 
 export function useAccount() {
   const hasAffiliate = ref(false)
@@ -21,7 +21,7 @@ export function useAccount() {
     )
   }
 
-  async function getAllRoleOptions(affiliateId: number | undefined = undefined) {
+  async function getAllRoleOptions(affiliateId: string | undefined = undefined) {
     const params = { params: { affiliate_id: affiliateId } }
     const result = await axios.get('/api/staff_account/role', params)
     choices.value = result.data.all_roles.map((role: IAccountRole) => {
@@ -31,6 +31,12 @@ export function useAccount() {
       return { label, value: role, system_role: role.system_role }
     })
     ACCOUNT_ROLE_CHOICES.value = choices.value
+  }
+
+  async function getRoleMaximumAccounts(affiliateId: string | undefined = undefined) {
+    const params = { params: { affiliate_id: affiliateId } }
+    const result = await axios.get('/api/staff_account/max', params)
+    return result.data as IMaximumAccounts
   }
 
   async function getAccountList(
@@ -58,5 +64,12 @@ export function useAccount() {
     return accountDT as IAccountDT[]
   }
 
-  return { hasAffiliate, ACCOUNT_ROLE_CHOICES, getAllRoleOptions, getAccountList, insertAccountDT }
+  return {
+    hasAffiliate,
+    ACCOUNT_ROLE_CHOICES,
+    getAllRoleOptions,
+    getRoleMaximumAccounts,
+    getAccountList,
+    insertAccountDT,
+  }
 }

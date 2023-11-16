@@ -296,12 +296,14 @@ class StaffMaximumAccount(APIView):
             else:
                 affiliate_obj = request.user.affiliate
             # Create dict for role's maximum accounts
-            system_role_objs = Group.objects.all()
+            system_role_objs = Group.objects.all().exclude(name__in=['Super Super Admin', 'Super Admin'])
             role_limits = {}
             for each_sys_role in system_role_objs:
                 print(each_sys_role.name, partner_obj, affiliate_obj)
                 role_limits[each_sys_role.name] = get_role_maximum_accounts(each_sys_role.name, partner_obj, affiliate_obj)
-            return JsonResponse({'role_limits': role_limits}, status=status.HTTP_200_OK)
+            # Sort roles by system_role priority
+            role_limits = dict(sorted(role_limits.items(), key=lambda role: -SYSTEM_ROLES_PRIORITY.index(role[0])))
+            return JsonResponse(role_limits, status=status.HTTP_200_OK)
         
         except Exception as e:
             logging.error(e)

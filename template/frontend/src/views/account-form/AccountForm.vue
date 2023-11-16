@@ -19,7 +19,7 @@
           :frozenData="newAccountsDT"
           :headers="headers.addTable"
           size="sm"
-          :paginator="false"
+          paginator
           noorder
           :isLoading="isLoading"
         >
@@ -45,6 +45,16 @@
             </button>
           </template>
         </DataTable>
+        <div class="tw-mt-6 tw-text-slate-500">
+          <div class="tw-font-medium tw-mb-1">
+            หมายเหตุ: จำนวนบัญชีที่สามารถสร้างได้ของแต่ละบทบาท
+          </div>
+          <div class="tw-grid tw-grid-cols-4">
+            <div v-for="(max, role) in maximumAccounts">
+              {{ role }}: {{ availableAccounts[role] }}/{{ max }} บัญชี
+            </div>
+          </div>
+        </div>
       </template>
       <template #right>
         <div class="sm:tw-w-5/6 tw-w-11/12 tw-mx-auto">
@@ -59,6 +69,8 @@
               :showFilter="field.showFilter"
               :required="field.required"
               :disabled="isLoading || checkDisableField(field.dataKey)"
+              v-model:invalid="validationState[field.dataKey].state"
+              v-model:errorMessage="validationState[field.dataKey].message"
               :class="field.span"
               class="tw-w-full"
             />
@@ -68,7 +80,6 @@
               @click="addAccount"
               :label="t('common.add')"
               icon="fa-solid fa-plus"
-              :disabled="isIncompleteForm"
               class="c-btn-pri tw-p-1 tw-w-full"
             />
           </div>
@@ -116,7 +127,7 @@ import DataTable from '@/components/DataTable.vue'
 import RichCell from '@/components/RichCell.vue'
 import Dialog from '@/components/Dialog.vue'
 
-import { IAffiliate, IAccount, IAccountDT } from '@/types/data'
+import { IAffiliate, IAccount, IAccountDT, IMaximumAccounts } from '@/types/data'
 import { ACCOUNT_FORM_INIT_STATE } from '@/assets/default'
 
 import { useI18n } from 'vue-i18n'
@@ -131,7 +142,7 @@ const { isLoading, setLoading } = useLoading()
 
 // Form config ------------------------------------------------------------
 
-import { areObjectsEqual } from '@/utils/form'
+import { getInvalidKeys, setFormValidationStates } from '@/utils/form'
 
 import { useAccountForm } from './composables/form'
 const { fields, hasAffiliate } = useAccountForm()
@@ -139,24 +150,13 @@ const { fields, hasAffiliate } = useAccountForm()
 // Data of the form
 const data = reactive<IAccount>({ ...ACCOUNT_FORM_INIT_STATE })
 
-// TODO: Computed dataBeforeChange to format names to fullname
-const EXCEPT_FIELDS = [
-  'id',
-  'middle_name',
-  'email',
-  'account_mobile',
-  'inter_call_code',
-  'affiliate',
-]
-const isIncompleteForm = computed(() =>
-  Object.entries(data).some(([key, val]) => {
-    if (EXCEPT_FIELDS.includes(key)) return false
-    // make val (proxy) to object to compare
-    if (key == 'role')
-      return areObjectsEqual(Object.assign({}, val), ACCOUNT_FORM_INIT_STATE[key as keyof IAccount])
-    return ACCOUNT_FORM_INIT_STATE[key as keyof IAccount] === val
-  })
-)
+// Check if field is disabled
+function checkDisableField(dataKey: string) {
+  // If user is a Site Admin then disable affiliate field
+  if (accountAuthStore.system_role == 'Site Admin') return dataKey === 'affiliate'
+  // Disable affiliate field if affiliate is specified in query params
+  if (route.name === 'addAccount' && route.query.affiliate) return dataKey === 'affiliate'
+}
 
 // Update `hasAffiliate` when `data.affiliate` is changed, for dynamic role choices
 watch(
@@ -167,6 +167,8 @@ watch(
 // ------------------------------------------------------------------------
 
 // Affiliate --------------------------------------------------------------
+
+import { MAXIMUM_ACCOUNTS_INIT_STATE } from '@/defaults/account'
 
 import { useAffiliate } from '@/composables/affiliate'
 const { getAffiliateInfo, getAffiliates, setAffiliateOptions } = useAffiliate()
@@ -203,8 +205,9 @@ async function initAffiliates() {
 import headers from './configs/headers.json'
 
 import { useAccount } from '@/composables/account'
-const { getAccountList, insertAccountDT } = useAccount()
+const { getAccountList, insertAccountDT, getRoleMaximumAccounts } = useAccount()
 
+const maximumAccounts = ref<IMaximumAccounts>({ ...MAXIMUM_ACCOUNTS_INIT_STATE })
 const accounts = ref<IAccountDT[]>([])
 const newAccounts = ref<IAccount[]>([])
 const amount = computed(() => accounts.value.length)
@@ -214,6 +217,8 @@ async function initAccounts() {
   const affiliateId = route.query.affiliate as string
   const result = await getAccountList(50, affiliateId)
   accounts.value = insertAccountDT(result)
+  // Get maximum account of each role
+  maximumAccounts.value = await getRoleMaximumAccounts(affiliateId)
 }
 
 // Remove new account from the table (unsave)
@@ -224,7 +229,7 @@ function removeNewAccount(id: string) {
 
 // ------------------------------------------------------------------------
 
-// New staff --------------------------------------------------------------
+// Submit account ---------------------------------------------------------
 
 import { accountAuthStore } from '@/stores/auth'
 import { getCSRFConfig } from '@/utils/auth'
@@ -268,14 +273,28 @@ async function saveNewStaff() {
   }
 }
 
-// Check if field is disabled
-function checkDisableField(dataKey: string) {
-  // If user is a Site Admin then disable affiliate field
-  if (accountAuthStore.system_role == 'Site Admin') return dataKey === 'affiliate'
+// ------------------------------------------------------------------------
 
-  // Disable affiliate field if affiliate is specified in query params
-  if (route.name === 'addAccount' && route.query.affiliate) return dataKey === 'affiliate'
-}
+// Add new account -------------------------------------------------------
+
+import { ValidationError } from 'joi'
+import { accountSchema, setMaximumAccounts } from './validators/account'
+import { IFormValidationState } from '@/types/form'
+
+const dataKeys = Object.keys(ACCOUNT_FORM_INIT_STATE)
+const validationState = reactive<IFormValidationState>(setFormValidationStates(dataKeys))
+
+const availableAccounts = computed(() => {
+  const available = { ...maximumAccounts.value }
+  Object.entries(available).forEach(([key, val]) => {
+    const role = key as keyof IMaximumAccounts
+    const amount = [...accounts.value, ...newAccounts.value].filter(
+      (account) => account.role.system_role === role
+    ).length
+    available[role] = val - amount
+  })
+  return available
+})
 
 // Reset data of the form to initial state
 function resetFormData() {
@@ -283,14 +302,40 @@ function resetFormData() {
     data[key as keyof IAccount] = val as never
   })
 }
+
 // Add new affiliate to the table (unsave)
 function addAccount() {
-  // Generate temporary id
-  data.id = `TEMP${-(newAccounts.value.length + 1)}`
-  const dataInstance = JSON.parse(JSON.stringify(data)) as IAccount
-  newAccounts.value.push(dataInstance)
-  resetFormData()
+  try {
+    // Validate
+    setMaximumAccounts(availableAccounts.value)
+    const dataForValidation = {
+      ...data,
+      role: data.role.system_role,
+      affiliate: data.affiliate?.id,
+    }
+    const validation = accountSchema.validate(dataForValidation, { abortEarly: false })
+    if (validation.error) throw validation.error
+    // Generate temporary id
+    data.id = `TEMP${-(newAccounts.value.length + 1)}`
+    const dataInstance = JSON.parse(JSON.stringify(data)) as IAccount
+    newAccounts.value.push(dataInstance)
+    resetFormData()
+  } catch (error) {
+    if (error instanceof ValidationError) {
+      const ve = error as ValidationError
+      const invalidKeys = getInvalidKeys(ve)
+      invalidKeys.forEach((k) => {
+        validationState[k as string].state = true
+        const message = ve.details.find((d) => d.context?.label === k)?.message
+        validationState[k as string].message = message as string
+      })
+    } else {
+      console.error(error)
+    }
+  }
 }
+
+// ------------------------------------------------------------------------
 
 // Handle unsave changes --------------------------------------------------
 

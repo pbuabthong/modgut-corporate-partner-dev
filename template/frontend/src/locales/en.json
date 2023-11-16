@@ -200,7 +200,9 @@
       "mobile": "Invalid phone number.",
       "thaiCitizenId": "Invalid Thai citizen ID number.",
       "healthData": "Please choose at least one option.",
-      "age": "Age must be more than 18."
+      "age": "Age must be more than 18.",
+      "roleAdmins": "Must be the role of an Admin only",
+      "roleAffiliates": "Must be the roles of Site Admin, Doctor, or Nurse only"
     },
     "empty": {
       "any": "Please fill in this field.",
@@ -217,7 +219,8 @@
       "labNumber": "Must be numeric (0-9) and length 10 digits only"
     },
     "number": {
-      "positive": "Must be positive number only."
+      "positive": "Must be positive number only.",
+      "maximumAccounts": "Maximum account creation limit reached."
     },
     "required": "Please fill in this field."
   },
