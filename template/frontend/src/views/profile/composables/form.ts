@@ -33,7 +33,7 @@ export function useProfileForm() {
       type: 'dropdown',
       options: AFFILIATE_OPTIONS.value,
       showFilter: true,
-      required: true,
+      required: false,
       span: 'sm:tw-col-span-8 tw-col-span-12',
     },
     role: {
@@ -47,7 +47,7 @@ export function useProfileForm() {
     email: {
       dataKey: 'email',
       label: 'title.email',
-      required: false,
+      required: true,
       span: 'sm:tw-col-span-5 tw-col-span-12',
     },
     inter_call_code: {

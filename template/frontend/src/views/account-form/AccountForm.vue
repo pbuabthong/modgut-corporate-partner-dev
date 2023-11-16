@@ -278,7 +278,7 @@ async function saveNewStaff() {
 // Add new account -------------------------------------------------------
 
 import { ValidationError } from 'joi'
-import { accountSchema, setMaximumAccounts } from './validators/account'
+import { validateAccount } from './validators/account'
 import { IFormValidationState } from '@/types/form'
 
 const dataKeys = Object.keys(ACCOUNT_FORM_INIT_STATE)
@@ -308,13 +308,7 @@ function resetFormData() {
 function addAccount() {
   try {
     // Validate
-    setMaximumAccounts(availableAccounts.value)
-    const dataForValidation = {
-      ...data,
-      role: data.role.system_role,
-      affiliate: data.affiliate?.id,
-    }
-    const validation = accountSchema.validate(dataForValidation, { abortEarly: false })
+    const validation = validateAccount(data, availableAccounts.value)
     if (validation.error) throw validation.error
     // Generate temporary id
     data.id = `TEMP${-(newAccounts.value.length + 1)}`

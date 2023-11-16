@@ -165,7 +165,7 @@ getSpecificStaff()
 // Save changes -----------------------------------------------------
 
 import { ValidationError } from 'joi'
-import { validateAccountProfile } from '@/views/accounts/validators/account'
+import { validateAccountProfile } from '@/views/account-form/validators/account'
 import { scrollToTop } from '@/utils/screen'
 import { getCSRFConfig } from '@/utils/auth'
 import { getResponseErrorMessage } from '@/utils/error'
