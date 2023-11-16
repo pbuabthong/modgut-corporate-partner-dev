@@ -1,11 +1,12 @@
 from django.contrib.auth.tokens import PasswordResetTokenGenerator
 from django.contrib.auth import get_user_model
 
-from app_utils.role import ADMIN_UNIT_ROLES, AFFILIATE_ROLES
-
 import six
 
 User = get_user_model()
+
+ADMIN_UNIT_ROLES = ['Super Super Admin', 'Super Admin', 'Admin']
+AFFILIATE_ROLES = ['Site Admin', 'Doctor', 'Nurse']
 
 SYSTEM_ROLES_PRIORITY = ADMIN_UNIT_ROLES + AFFILIATE_ROLES
 
@@ -22,3 +23,22 @@ def generate_username(id, first_name, last_name):
     username = f"{first_name}_{last_name[0]}"
     user = User.objects.filter(username=username)
     return f"{username}_{id}" if user else username
+
+def get_role_maximum_accounts(system_role, partner_obj, affiliate_obj=None):
+    """
+    Get maximum number of accounts for each role
+    """
+    if system_role == 'Super Admin':
+        maximum = partner_obj.max_super_admin
+    elif system_role == 'Admin':
+        maximum = partner_obj.max_admin
+    elif system_role == 'Site Admin':
+        maximum = affiliate_obj.max_site_admin if affiliate_obj else partner_obj.max_site_admin
+    elif system_role == 'Doctor':
+        maximum = affiliate_obj.max_doctor if affiliate_obj else partner_obj.max_doctor
+    elif system_role == 'Nurse':
+        maximum = affiliate_obj.max_nurse if affiliate_obj else partner_obj.max_nurse
+    else:
+        maximum = -1
+
+    return maximum

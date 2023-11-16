@@ -14,7 +14,7 @@ from rest_framework.views import APIView
 from app_utils.id import generate_id
 from app_utils.query_request import filter_by_parts, get_query_limit
 from app_utils.error import CustomError
-from .utils import SYSTEM_ROLES_PRIORITY, generate_username
+from .utils import SYSTEM_ROLES_PRIORITY, generate_username, get_role_maximum_accounts
 
 from account.validations.account import validate_account_info
 
@@ -279,3 +279,33 @@ class StaffRole(APIView):
                 'error_i18n': 'error.getRoleList'
             }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
     
+class StaffMaximumAccount(APIView):
+    permission_classes = [IsAuthenticated]
+
+    @method_decorator(csrf_protect)
+    def get(self, request):
+        """
+        Get maximum number of staffs for each role
+        """
+        try:
+            # Get specific partner and affiliate
+            partner_obj = partner.objects.get(id=int(settings.PARTNER_ID))
+            if request.user.belong_admin_unit:
+                affiliate_id = request.query_params.get('affiliate_id', None)
+                affiliate_obj = affiliate.objects.get(id=affiliate_id) if affiliate_id else None
+            else:
+                affiliate_obj = request.user.affiliate
+            # Create dict for role's maximum accounts
+            system_role_objs = Group.objects.all()
+            role_limits = {}
+            for each_sys_role in system_role_objs:
+                print(each_sys_role.name, partner_obj, affiliate_obj)
+                role_limits[each_sys_role.name] = get_role_maximum_accounts(each_sys_role.name, partner_obj, affiliate_obj)
+            return JsonResponse({'role_limits': role_limits}, status=status.HTTP_200_OK)
+        
+        except Exception as e:
+            logging.error(e)
+            return JsonResponse({
+                'error': 'Error occured while getting role  maximum accounts',
+                'error_i18n': 'error.getRoleMaximumAccounts'
+            }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
