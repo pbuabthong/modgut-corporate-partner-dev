@@ -57,11 +57,11 @@
         </DataTable>
         <div class="tw-mt-6 tw-text-slate-500">
           <div class="tw-font-medium tw-mb-1">
-            หมายเหตุ: จำนวนบัญชีที่สามารถสร้างได้ของแต่ละบทบาท
+            {{t('common.ps')}}: {{ t('instruction.maximumAccounts') }}
           </div>
           <div class="tw-grid tw-grid-cols-2 tw-gap-1">
             <div v-for="(max, role) in maximumAccounts">
-              {{ role }}: {{ availableAccounts[role] }}/{{ max }} บัญชี
+              {{ role }}: {{ availableAccounts[role] }}/{{ max }} {{ t('unit.account') }}
             </div>
           </div>
         </div>
