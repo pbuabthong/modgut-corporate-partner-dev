@@ -301,6 +301,7 @@ function resetFormData() {
   Object.entries(ACCOUNT_FORM_INIT_STATE).forEach(([key, val]) => {
     data[key as keyof IAccount] = val as never
   })
+  hasAffiliate.value = false
 }
 
 // Add new affiliate to the table (unsave)

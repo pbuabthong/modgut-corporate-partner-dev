@@ -15,7 +15,7 @@ export function useAccount() {
   watch(hasAffiliate, () => filterRoleChoices())
 
   function filterRoleChoices() {
-    if (!hasAffiliate.value) ACCOUNT_ROLE_CHOICES.value = choices.value
+    if (!hasAffiliate.value) return (ACCOUNT_ROLE_CHOICES.value = choices.value)
     ACCOUNT_ROLE_CHOICES.value = choices.value.filter(
       (role) => !ACCOUNT_ROLE_ADMINS.includes(role.system_role)
     )
