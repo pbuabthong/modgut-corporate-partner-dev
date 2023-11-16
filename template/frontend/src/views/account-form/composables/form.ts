@@ -68,7 +68,7 @@ export function useAccountForm() {
   })
 
   async function init() {
-    await getAllRoleOptions()
+    await getAllRoleOptions(undefined, true)
     const result = await getAffiliates()
     setAffiliateOptions(result)
     fields.affiliate.options = AFFILIATE_OPTIONS.value

@@ -21,11 +21,11 @@ export function useAccount() {
     )
   }
 
-  async function getAllRoleOptions(affiliateId: string | undefined = undefined) {
+  async function getAllRoleOptions(affiliateId: string | undefined = undefined, choosable = false) {
     const params = { params: { affiliate_id: affiliateId } }
     const result = await axios.get('/api/staff_account/role', params)
     const roles = result.data.all_roles.filter(
-      (role: IAccountRole) => !S1_RESERVED_ROLES.includes(role.system_role)
+      (role: IAccountRole) => !choosable || !S1_RESERVED_ROLES.includes(role.system_role)
     )
     choices.value = roles.map((role: IAccountRole) => {
       const label = role.display_role

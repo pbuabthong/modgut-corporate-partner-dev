@@ -1,4 +1,5 @@
 import { reactive, watch } from 'vue'
+import { useRoute } from 'vue-router'
 import { IAccountProfileForm } from '@/types/form'
 import { useAffiliate } from '@/composables/affiliate'
 
@@ -7,6 +8,7 @@ import { useAccount } from '@/composables/account'
 export function useProfileForm() {
   const { hasAffiliate, ACCOUNT_ROLE_CHOICES, getAllRoleOptions } = useAccount()
   const { AFFILIATE_OPTIONS, getAffiliates, setAffiliateOptions } = useAffiliate()
+  const route = useRoute()
 
   const fields = reactive<IAccountProfileForm>({
     first_name: {
@@ -65,7 +67,8 @@ export function useProfileForm() {
   })
 
   async function init() {
-    await getAllRoleOptions()
+    const choosableRoles = ['editAccount', 'editProfile'].includes(route.name as string)
+    await getAllRoleOptions(undefined, choosableRoles)
     const result = await getAffiliates()
     setAffiliateOptions(result, 'id', true)
     fields.affiliate.options = AFFILIATE_OPTIONS.value
