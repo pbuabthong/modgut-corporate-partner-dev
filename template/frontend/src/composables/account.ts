@@ -4,7 +4,7 @@ import axios from 'axios'
 import { IChoice } from '@/types'
 import { IAccount, IAccountDT, IAccountRole, IMaximumAccounts } from '@/types/data'
 import { getFullname } from '@/utils/profile'
-import { ACCOUNT_ROLE_ADMINS } from '@/defaults/account'
+import { HIGH_LEVEL_ROLES, S1_RESERVED_ROLES } from '@/defaults/account'
 
 export function useAccount() {
   const hasAffiliate = ref(false)
@@ -17,14 +17,17 @@ export function useAccount() {
   function filterRoleChoices() {
     if (!hasAffiliate.value) return (ACCOUNT_ROLE_CHOICES.value = choices.value)
     ACCOUNT_ROLE_CHOICES.value = choices.value.filter(
-      (role) => !ACCOUNT_ROLE_ADMINS.includes(role.system_role)
+      (role) => !HIGH_LEVEL_ROLES.includes(role.system_role)
     )
   }
 
   async function getAllRoleOptions(affiliateId: string | undefined = undefined) {
     const params = { params: { affiliate_id: affiliateId } }
     const result = await axios.get('/api/staff_account/role', params)
-    choices.value = result.data.all_roles.map((role: IAccountRole) => {
+    const roles = result.data.all_roles.filter(
+      (role: IAccountRole) => !S1_RESERVED_ROLES.includes(role.system_role)
+    )
+    choices.value = roles.map((role: IAccountRole) => {
       const label = role.display_role
         ? `${role.display_role} - ${role.system_role}`
         : role.system_role

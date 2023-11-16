@@ -3,8 +3,8 @@ import { IAccount, IAccountProfile, IMaximumAccounts } from '@/types/data'
 import { MOBILE_REGEX } from '@/assets/default'
 import {
   MAXIMUM_ACCOUNTS_INIT_STATE,
-  ACCOUNT_ROLE_AFFILIATES,
-  ACCOUNT_ROLE_ADMINS,
+  AFFILIATE_ROLES,
+  HIGH_LEVEL_ROLES,
 } from '@/defaults/account'
 import { ALLOW_EMPTY } from '@/utils/validator'
 
@@ -54,11 +54,11 @@ export const accountSchema = Joi.object({
     .conditional('affiliate', {
       is: Joi.string().required(),
       then: Joi.string()
-        .valid(...ACCOUNT_ROLE_AFFILIATES)
+        .valid(...AFFILIATE_ROLES)
         .required()
         .messages({ 'any.only': 'validation.invalid.roleAffiliates' }),
       otherwise: Joi.string()
-        .valid(...ACCOUNT_ROLE_ADMINS)
+        .valid(...HIGH_LEVEL_ROLES)
         .required()
         .messages({ 'any.only': 'validation.invalid.roleAdmins' }),
     })
