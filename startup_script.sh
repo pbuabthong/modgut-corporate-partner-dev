@@ -1,6 +1,7 @@
 #!/bin/bash              
 WEBHOOK_URL="http://34.142.241.45:8080/api/webhook/webhook_callback"
 VM_NAME=$(curl -H "Metadata-Flavor: Google" http://metadata.google.internal/computeMetadata/v1/instance/name)
+ls -la
 echo "$VM_NAME"
 JJSON_DATA='{"vm_name":"'"$VM_NAME"'"}'
 echo "$JSON_DATA"
