@@ -1,13 +1,11 @@
 from django.contrib.auth import get_user_model
 from affiliate.models import affiliate
 
-from account.utils import ADMIN_UNIT_ROLES, AFFILIATE_ROLES, get_role_maximum_accounts
+from account.utils import HIGH_LEVEL_ROLES, PARTNER_ROLES, get_role_maximum_accounts
 
 import re
 
 User = get_user_model()
-
-VALID_ROLE = ADMIN_UNIT_ROLES + AFFILIATE_ROLES
 
 def validate_name(name, name_type):
     type_of_name = {'first_name': 'ชื่อจริง', 'middle_name': 'ชื่อกลาง', 'last_name': 'นามสกุล'}[name_type]
@@ -28,7 +26,7 @@ def validate_contact(email, account_mobile):
         raise ValueError('กรุณากรอกเบอร์มือถือให้ถูกต้อง')
 
 def validate_role(role):
-    if role['system_role'] not in VALID_ROLE:
+    if role['system_role'] not in PARTNER_ROLES:
         raise ValueError('ไม่มีบทบาท {} ในระบบ'.format(role))
 
 def validate_affiliate(affiliate_id):
@@ -53,7 +51,7 @@ def validate_maximum_accounts(number_of_new_accounts, system_role, partner_obj, 
     Validate limit number of account on each role
     """
     # Get current number of accounts
-    if system_role in ADMIN_UNIT_ROLES:
+    if system_role in HIGH_LEVEL_ROLES:
         current_number_of_accounts = User.objects.filter(role__name=system_role, partner=partner_obj).count()
     else:
         current_number_of_accounts = User.objects.filter(role__name=system_role, partner=partner_obj, affiliate=affiliate_obj).count()

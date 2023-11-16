@@ -5,10 +5,14 @@ import six
 
 User = get_user_model()
 
-ADMIN_UNIT_ROLES = ['Super Super Admin', 'Super Admin', 'Admin']
+MODGUT_ROLES = ['Super Super Admin']
+S1_RESERVED_ROLES = MODGUT_ROLES + ['Super Admin']
+ADMIN_UNIT_ROLES = ['Admin']
 AFFILIATE_ROLES = ['Site Admin', 'Doctor', 'Nurse']
 
-SYSTEM_ROLES_PRIORITY = ADMIN_UNIT_ROLES + AFFILIATE_ROLES
+HIGH_LEVEL_ROLES = S1_RESERVED_ROLES + ADMIN_UNIT_ROLES
+PARTNER_ROLES = ADMIN_UNIT_ROLES + AFFILIATE_ROLES
+SYSTEM_ROLES_PRIORITY = S1_RESERVED_ROLES + ADMIN_UNIT_ROLES + AFFILIATE_ROLES
 
 class TokenGenerator(PasswordResetTokenGenerator):
     def _make_hash_value(self, user, timestamp):

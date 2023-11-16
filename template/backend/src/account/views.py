@@ -14,7 +14,7 @@ from rest_framework.views import APIView
 from app_utils.id import generate_id
 from app_utils.query_request import filter_by_parts, get_query_limit
 from app_utils.error import CustomError
-from .utils import SYSTEM_ROLES_PRIORITY, generate_username, get_role_maximum_accounts
+from .utils import ADMIN_UNIT_ROLES, S1_RESERVED_ROLES, SYSTEM_ROLES_PRIORITY, generate_username, get_role_maximum_accounts
 
 from account.validations.account import validate_account_info
 
@@ -253,7 +253,7 @@ class StaffRole(APIView):
     def get(self, request):
         try:
             partner_obj = partner.objects.get(id=int(settings.PARTNER_ID))
-            system_role_objs = Group.objects.all()
+            system_role_objs = Group.objects.all().exclude(name__in=S1_RESERVED_ROLES)
             
             # Create list of roles
             roles = []
@@ -296,8 +296,8 @@ class StaffMaximumAccount(APIView):
             else:
                 affiliate_obj = request.user.affiliate
             # Create dict for role's maximum accounts
-            exclude_roles = ['Super Super Admin', 'Super Admin']
-            exclude_roles += ['Admin'] if affiliate_id else []
+            exclude_roles = S1_RESERVED_ROLES
+            exclude_roles += ADMIN_UNIT_ROLES if affiliate_id else []
             system_role_objs = Group.objects.all().exclude(name__in=exclude_roles)
             role_limits = {}
             for each_sys_role in system_role_objs:
