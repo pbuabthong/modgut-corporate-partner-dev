@@ -289,14 +289,16 @@ class StaffMaximumAccount(APIView):
         """
         try:
             # Get specific partner and affiliate
+            affiliate_id = request.query_params.get('affiliate_id', None)
             partner_obj = partner.objects.get(id=int(settings.PARTNER_ID))
             if request.user.belong_admin_unit:
-                affiliate_id = request.query_params.get('affiliate_id', None)
                 affiliate_obj = affiliate.objects.get(id=affiliate_id) if affiliate_id else None
             else:
                 affiliate_obj = request.user.affiliate
             # Create dict for role's maximum accounts
-            system_role_objs = Group.objects.all().exclude(name__in=['Super Super Admin', 'Super Admin'])
+            exclude_roles = ['Super Super Admin', 'Super Admin']
+            exclude_roles += ['Admin'] if affiliate_id else []
+            system_role_objs = Group.objects.all().exclude(name__in=exclude_roles)
             role_limits = {}
             for each_sys_role in system_role_objs:
                 role_limits[each_sys_role.name] = get_role_maximum_accounts(each_sys_role.name, partner_obj, affiliate_obj)
