@@ -54,7 +54,7 @@ export const tableHeaders = {
 export const tableData = [
   {
     label: 'ชื่อของบทบาท',
-    superAdmin: ['Super Admin'],
+    superAdmin: [{addAble:false}, 'Super Admin'],
     admin: ['Admin'],
     siteAdmin: ['Site Admin'],
     doctor: ['Doctor'],

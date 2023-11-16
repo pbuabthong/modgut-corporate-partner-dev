@@ -11,8 +11,9 @@
         :class="{
           'hover:tw-bg-slate-200 active:tw-scale-95': interactable,
           'tw-cursor-default': !interactable,
+          'tw-hidden': typeof text !== 'string'
         }"
-        :style="tagMaxWidthStyle"
+        :style="tagMaxWidthStyle"        
         class="tw-relative tw-px-4 tw-py-1 tw-rounded-full tw-duration-150 tw-bg-tri-100 tw-flex tw-gap-2 tw-items-center tw-flex-nowrap"
       >
         <span class="tw-truncate tw-flex-grow">{{ text }}</span>
