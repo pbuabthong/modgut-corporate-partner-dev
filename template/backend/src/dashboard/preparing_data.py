@@ -44,7 +44,7 @@ def mockup_dashboard_data(user_data, filter_affiliate, current_time, current_mon
         previous_cus    = int(customer_df.loc[customer_df.date < current_month.to_datetime64()].iloc[:, 1:].sum().sum())
 
         # GET PREVIOUS 3 MONTHS
-        previous = 3
+        previous = 6
         if (current_time.month - previous) <= 0:
             start_query_date    = pd.to_datetime(datetime(current_time.year - 1, current_time.month - previous + 12, 1), utc=True).to_datetime64()
             end_query_date      = pd.to_datetime(datetime(current_time.year, current_time.month, 1), utc=True).to_datetime64()
@@ -53,14 +53,14 @@ def mockup_dashboard_data(user_data, filter_affiliate, current_time, current_mon
             start_query_date    = pd.to_datetime(datetime(current_time.year, current_time.month - previous, 1), utc=True).to_datetime64()
             end_query_date      = pd.to_datetime(datetime(current_time.year, current_time.month, 1), utc=True).to_datetime64()
         
-        previous_3_month                   = customer_df.copy().loc[(customer_df.date >= start_query_date) & (customer_df.date < end_query_date)]
-        previous_3_month['month']          = previous_3_month.date.dt.month
-        previous_3_month['year']           = previous_3_month.date.dt.year
-        previous_3_month['month-year']     = previous_3_month.date.dt.strftime('%b-%Y')
-        previous_3_month                   = previous_3_month.drop(columns=['date', 'month', 'year']).groupby('month-year').sum().reset_index()
-        previous_3_month['count_customer'] = previous_3_month.iloc[:, 1:].sum(axis=1)
-        previous_3_month                   = previous_3_month[['month-year', 'count_customer']].to_dict(orient='list')
-        return all_cus, previous_cus, previous_3_month
+        previous_6_month                   = customer_df.copy().loc[(customer_df.date >= start_query_date) & (customer_df.date < end_query_date)]
+        previous_6_month['month']          = previous_6_month.date.dt.month
+        previous_6_month['year']           = previous_6_month.date.dt.year
+        previous_6_month['month-year']     = previous_6_month.date.dt.strftime('%b-%Y')
+        previous_6_month                   = previous_6_month.drop(columns=['date', 'month', 'year']).groupby('month-year').sum().reset_index()
+        previous_6_month['count_customer'] = previous_6_month.iloc[:, 1:].sum(axis=1)
+        previous_6_month                   = previous_6_month[['month-year', 'count_customer']].to_dict(orient='list')
+        return all_cus, previous_cus, previous_6_month
 
     # PREPARE LAB-TEST DATA
     def prepare_lab_test(lab_test_df, customer_df):
@@ -184,7 +184,7 @@ def mockup_dashboard_data(user_data, filter_affiliate, current_time, current_mon
     #  PREPARING
     customer, lab_test, consent, time_series                                                        = load_data()
     customer, lab_test, consent, time_series, time_series_all_test_packs, treemap, affiliate_list   = query_data(customer, lab_test, consent, time_series)
-    customer_all_cus, customer_previous_cus, customer_previous_3_month                              = prepare_customer(customer_df=customer)
+    customer_all_cus, customer_previous_cus, customer_previous_6_month                              = prepare_customer(customer_df=customer)
     consent_all_consent, consent_previous_month_consent                                             = prepare_consent_data(consent_df=consent)
 
     funnel_data, sunbursh_data, all_lab_test, previous_lab_test                                     = prepare_lab_test(lab_test_df=lab_test, customer_df=customer)
@@ -194,7 +194,7 @@ def mockup_dashboard_data(user_data, filter_affiliate, current_time, current_mon
         affiliate_id                = user_data['affiliate_id'],
         affiliate_list              = affiliate_list,
         current_month               = f"{current_month.month_name()} {current_month.year}",
-        customer                    = dict(previous_3_months_customer=customer_previous_3_month, previous_month=customer_previous_cus, all=customer_all_cus),
+        customer                    = dict(previous_6_months_customer=customer_previous_6_month, previous_month=customer_previous_cus, all=customer_all_cus),
         consent                     = dict(previous_month=consent_previous_month_consent, all=consent_all_consent),
         lab_test                    = dict(previous_month=previous_lab_test, all=all_lab_test),
         order_status                = funnel_data,
