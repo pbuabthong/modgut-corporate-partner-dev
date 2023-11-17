@@ -383,5 +383,12 @@
     "all": "ทั้งหมด",
     "onlyInUnitEntity":"เฉพาะในหน่วยงาน",
     "onlyUnderResponsibility":"เฉพาะในความดูแล"
+  },
+
+  "webSetting": {
+    "webSetting": "ตั้งค่าเว็บไซต์",
+    "logoAndInfo": "โลโก้ และข้อมูลเว็บไซต์",
+    "logo": "โลโก้ (ตราสัญลักษณ์)",
+    "hasLogo": "มีโลโก้"
   }
 }

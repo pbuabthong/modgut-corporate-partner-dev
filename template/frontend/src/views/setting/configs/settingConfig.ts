@@ -4,7 +4,7 @@ export const tabConfig = {
       icon: 'fa-solid fa-users',
     },
     website: {
-      label: 'website.websiteSetting',
+      label: 'webSetting.webSetting',
       icon: 'fa-solid fa-globe',
     },
   }

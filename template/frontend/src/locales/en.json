@@ -383,5 +383,9 @@
     "all": "All",
     "onlyInUnitEntity":"Only in unit entity",
     "onlyUnderResponsibility":"Only Under Responsibility"
+  },
+
+  "webSetting": {
+    "webSetting": "Website Setting"
   }
 }
