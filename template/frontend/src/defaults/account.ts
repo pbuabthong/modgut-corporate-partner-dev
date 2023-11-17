@@ -1,7 +1,8 @@
 import { IMaximumAccounts } from '@/types/data'
 
-export const S1_RESERVED_ROLES = ['Super Super Admin', 'Super Admin']
-export const HIGH_LEVEL_ROLES = [...S1_RESERVED_ROLES, 'Admin']
+export const MODGUT_ROLES = ['Super Super Admin']
+export const S1_RESERVED_ROLES = [...MODGUT_ROLES, 'Super Admin']
+export const PARTNER_ROLES = [...S1_RESERVED_ROLES, 'Admin']
 export const AFFILIATE_ROLES = ['Site Admin', 'Doctor', 'Nurse']
 
 export const MAXIMUM_ACCOUNTS_INIT_STATE: IMaximumAccounts = {

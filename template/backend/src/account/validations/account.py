@@ -1,7 +1,7 @@
 from django.contrib.auth import get_user_model
 from affiliate.models import affiliate
 
-from account.utils import HIGH_LEVEL_ROLES, PARTNER_ROLES, get_role_maximum_accounts
+from account.utils import PARTNER_ROLES, PARTNER_ROLES, get_role_maximum_accounts
 
 import re
 
@@ -51,7 +51,7 @@ def validate_maximum_accounts(number_of_new_accounts, system_role, partner_obj, 
     Validate limit number of account on each role
     """
     # Get current number of accounts
-    if system_role in HIGH_LEVEL_ROLES:
+    if system_role in PARTNER_ROLES:
         current_number_of_accounts = User.objects.filter(role__name=system_role, partner=partner_obj).count()
     else:
         current_number_of_accounts = User.objects.filter(role__name=system_role, partner=partner_obj, affiliate=affiliate_obj).count()

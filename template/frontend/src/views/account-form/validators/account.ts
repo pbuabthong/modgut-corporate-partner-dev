@@ -1,7 +1,7 @@
 import Joi from 'joi'
 import { IAccount, IAccountProfile, IMaximumAccounts } from '@/types/data'
 import { MOBILE_REGEX } from '@/assets/default'
-import { MAXIMUM_ACCOUNTS_INIT_STATE, AFFILIATE_ROLES, HIGH_LEVEL_ROLES } from '@/defaults/account'
+import { MAXIMUM_ACCOUNTS_INIT_STATE, AFFILIATE_ROLES, PARTNER_ROLES } from '@/defaults/account'
 import { ALLOW_EMPTY } from '@/utils/validator'
 
 // Maximum accounts vary by number of added account's roles
@@ -56,7 +56,7 @@ export const accountSchema = Joi.object({
         .required()
         .messages({ 'any.only': 'validation.invalid.roleAffiliates' }),
       otherwise: Joi.string()
-        .valid(...HIGH_LEVEL_ROLES)
+        .valid(...PARTNER_ROLES)
         .required()
         .messages({ 'any.only': 'validation.invalid.roleAdmins' }),
     })

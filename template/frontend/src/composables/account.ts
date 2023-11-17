@@ -4,7 +4,7 @@ import axios from 'axios'
 import { IChoice } from '@/types'
 import { IAccount, IAccountDT, IAccountRole, IMaximumAccounts } from '@/types/data'
 import { getFullname } from '@/utils/profile'
-import { HIGH_LEVEL_ROLES, S1_RESERVED_ROLES } from '@/defaults/account'
+import { AFFILIATE_ROLES, PARTNER_ROLES, S1_RESERVED_ROLES } from '@/defaults/account'
 import { createRoleChoices } from '@/utils/form'
 
 export function useAccount() {
@@ -16,10 +16,10 @@ export function useAccount() {
   watch(hasAffiliate, () => filterRoleChoices())
 
   function filterRoleChoices() {
-    if (!hasAffiliate.value) return (ACCOUNT_ROLE_CHOICES.value = choices.value)
-    ACCOUNT_ROLE_CHOICES.value = choices.value.filter(
-      (role) => !HIGH_LEVEL_ROLES.includes(role.system_role)
-    )
+    ACCOUNT_ROLE_CHOICES.value = choices.value.filter((role: IChoice) => {
+      if (hasAffiliate.value) return AFFILIATE_ROLES.includes(role.system_role)
+      return PARTNER_ROLES.includes(role.system_role)
+    })
   }
 
   async function getAllRoleOptions(affiliateId: string | undefined = undefined, choosable = false) {
@@ -30,6 +30,7 @@ export function useAccount() {
     )
     choices.value = createRoleChoices(roles)
     ACCOUNT_ROLE_CHOICES.value = choices.value
+    filterRoleChoices()
   }
 
   async function getRoleMaximumAccounts(affiliateId: string | undefined = undefined) {

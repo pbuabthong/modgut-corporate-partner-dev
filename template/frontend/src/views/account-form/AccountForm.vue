@@ -28,7 +28,7 @@
           <span v-if="additional" class="tw-text-slate-500 tw-ml-1">(+{{ additional }})</span>
         </InlineDisplay>
         <DataTable
-          :data="accounts"
+          :data="accountsByType"
           :frozenData="newAccountsDT"
           :headers="headers.addTable"
           size="sm"
@@ -174,23 +174,33 @@ const sectionOptions = [
 import { getInvalidKeys, setFormValidationStates } from '@/utils/form'
 
 import { useAccountForm } from './composables/form'
-const { fields, hasAffiliate } = useAccountForm()
+const { fields, hasAffiliate } = useAccountForm(route.query.section as 'affiliate' | 'partner')
 
 // Data of the form
 const data = reactive<IAccount>({ ...ACCOUNT_FORM_INIT_STATE })
 
 // Check if field is displayed
 function checkDisplayField(dataKey: string) {
+  // If section is partner then hide affiliate field
   if (route.query.section === 'partner' && dataKey === 'affiliate') return false
   return true
 }
 
 // Check if field is disabled
 function checkDisableField(dataKey: string) {
-  // If user is a Site Admin then disable affiliate field
-  if (accountAuthStore.system_role == 'Site Admin') return dataKey === 'affiliate'
-  // Disable affiliate field if affiliate is specified in query params
-  if (route.name === 'addAccount' && route.query.affiliate) return dataKey === 'affiliate'
+  switch (dataKey) {
+    case 'affiliate':
+      // If user is a Site Admin then disable affiliate field
+      const isSiteAdmin = accountAuthStore.system_role == 'Site Admin'
+      // Disable affiliate field if affiliate is specified in query params
+      const isAddToSpecificAffiliate = route.name === 'addAccount' && route.query.affiliate
+      return isSiteAdmin || isAddToSpecificAffiliate
+    case 'role':
+      // If section is affiliate then disable role field on empty affiliate
+      return route.query.section === 'affiliate' && !hasAffiliate.value
+    default:
+      return false
+  }
 }
 
 // Update `hasAffiliate` when `data.affiliate` is changed, for dynamic role choices
@@ -203,7 +213,7 @@ watch(
 
 // Affiliate --------------------------------------------------------------
 
-import { MAXIMUM_ACCOUNTS_INIT_STATE } from '@/defaults/account'
+import { PARTNER_ROLES, MAXIMUM_ACCOUNTS_INIT_STATE } from '@/defaults/account'
 
 import { useAffiliate } from '@/composables/affiliate'
 const { getAffiliateInfo, getAffiliates, setAffiliateOptions } = useAffiliate()
@@ -247,6 +257,14 @@ const accounts = ref<IAccountDT[]>([])
 const newAccounts = ref<IAccount[]>([])
 const amount = computed(() => accounts.value.length)
 const additional = computed(() => newAccounts.value.length)
+
+const accountsByType = computed<IAccountDT[]>(() => {
+  if (route.query.section === 'partner')
+    return accounts.value.filter((account) => PARTNER_ROLES.includes(account.role.system_role))
+  if (route.query.section === 'affiliate')
+    return accounts.value.filter((account) => !PARTNER_ROLES.includes(account.role.system_role))
+  return accounts.value
+})
 
 async function initAccounts() {
   const affiliateId = route.query.affiliate as string
