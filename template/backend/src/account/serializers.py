@@ -21,9 +21,14 @@ class AccountSerializer(serializers.ModelSerializer):
         return {'display_role': '', 'system_role': account.role.name}
     
     def get_affiliate(self, obj):
+        if not obj.affiliate:
+           return None
+        location = obj.affiliate.location
         affiliate = {
+          'id': obj.affiliate.id,
           'name': obj.affiliate.name,
-          'location': obj.affiliate.location,
+          'location': location,
+          'display': f"{obj.affiliate.name} {f'({location})' if location else ''}".rstrip()
         }
         return affiliate
     

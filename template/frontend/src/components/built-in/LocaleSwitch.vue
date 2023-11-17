@@ -21,9 +21,13 @@ defineProps({
   dark: { type: Boolean, default: false },
 })
 
-import i18n from '@/i18n'
 import { useI18n } from 'vue-i18n'
 const { t, locale } = useI18n()
+
+import { useDirty } from '@/composables/dirty'
+const { isCurrentRouteDirty, askConfirmation } = useDirty()
+
+import i18n from '@/i18n'
 
 const currentLocale = computed(() => (locale.value === 'th' ? 'ไทย' : 'ENG'))
 const oppositeLocale = computed(() => (locale.value === 'th' ? 'ENG' : 'ไทย'))
@@ -33,9 +37,12 @@ const SUPPORTED_LOCALES = ['en', 'th']
 function changeLocale() {
   let toLocale = locale.value === 'en' ? 'th' : 'en'
   if (!SUPPORTED_LOCALES.includes(locale.value)) toLocale = 'en'
-  localStorage.setItem('locale', toLocale)
-  locale.value = toLocale
-  // Update global i18n locale
-  i18n.global.locale.value = toLocale
+  // Check dirty before changing locale
+  if (!isCurrentRouteDirty.value || (isCurrentRouteDirty.value && askConfirmation())) {
+    localStorage.setItem('locale', toLocale)
+    locale.value = toLocale
+    // Update global i18n locale
+    i18n.global.locale.value = toLocale
+  }
 }
 </script>

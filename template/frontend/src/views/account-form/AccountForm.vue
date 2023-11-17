@@ -126,7 +126,7 @@ import Dialog from '@/components/Dialog.vue'
 import RichCell from '@/components/RichCell.vue'
 
 import { IAffiliate, IAccount, IAccountDT } from '@/types/data'
-import { ACCOUNT_FORM_INITIATE_STATE } from '@/assets/default'
+import { ACCOUNT_FORM_INIT_STATE } from '@/assets/default'
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
@@ -150,10 +150,10 @@ const successful = ref(false)
 import { areObjectsEqual } from '@/utils/form'
 
 import { useAccountForm } from './composables/form'
-const { fields } = useAccountForm()
+const { fields, hasAffiliate } = useAccountForm()
 
 // Data of the form
-const data = reactive<IAccount>({ ...ACCOUNT_FORM_INITIATE_STATE })
+const data = reactive<IAccount>({ ...ACCOUNT_FORM_INIT_STATE })
 
 // TODO: Computed dataBeforeChange to format names to fullname
 const EXCEPT_FIELDS = ['id', 'middle_name', 'email', 'account_mobile', 'inter_call_code']
@@ -164,10 +164,16 @@ const isIncompleteForm = computed(() =>
     if (key == 'role')
       return areObjectsEqual(
         Object.assign({}, val),
-        ACCOUNT_FORM_INITIATE_STATE[key as keyof IAccount]
+        ACCOUNT_FORM_INIT_STATE[key as keyof IAccount]
       )
-    return ACCOUNT_FORM_INITIATE_STATE[key as keyof IAccount] === val
+    return ACCOUNT_FORM_INIT_STATE[key as keyof IAccount] === val
   })
+)
+
+// Update `hasAffiliate` when `data.affiliate` is changed, for dynamic role choices
+watch(
+  () => data.affiliate,
+  () => (hasAffiliate.value = !!data.affiliate)
 )
 
 // ------------------------------------------------------------------------
@@ -184,13 +190,18 @@ async function initCurrentAffiliate() {
   const affiliateId = route.query.affiliate as string
   if (!affiliateId) return undefined
   const result = await getAffiliateInfo(affiliateId)
-  currentAffiliate.value = `${result.name} ${result.location ? `(${result.location})`: ''}`
+  currentAffiliate.value = `${result.name} ${result.location ? `(${result.location})` : ''}`
+  // lock value to specific affiliate
+  data.affiliate = affiliates.value.find((affiliate) => affiliate.id === affiliateId)
 }
 
 async function initAffiliates() {
   try {
     affiliates.value = await getAffiliates()
     setAffiliateOptions(affiliates.value)
+    // affiliates length will be 1 if user is a specific staff of affiliate or
+    // there is only one affiliate in system so auto pick is not that bad
+    if (affiliates.value.length == 1) data.affiliate = affiliates.value[0]
   } catch (error) {
     // TODO: Handle error
     console.error(error)
@@ -277,7 +288,7 @@ function checkDisableField(dataKey: string) {
 
 // Reset data of the form to initial state
 function resetFormData() {
-  Object.entries(ACCOUNT_FORM_INITIATE_STATE).forEach(([key, val]) => {
+  Object.entries(ACCOUNT_FORM_INIT_STATE).forEach(([key, val]) => {
     data[key as keyof IAccount] = val as never
   })
 }

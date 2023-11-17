@@ -26,6 +26,7 @@ export interface IAffiliate {
 export interface IAffiliateIdentifier {
   id: string
   name: string
+  display: string
 }
 
 // Test Kit -----------------------------------------
@@ -249,9 +250,9 @@ export interface IQuestionnaire {
 
 export interface IQuestionnaireAnswer {
   id: number
-  finish_p1: boolean
-  finish_p2: boolean
-  finish_p3: boolean
+  finish_p1: string | null
+  finish_p2: string | null
+  finish_p3: string | null
   [key: string]: string | string[] | null | undefined
 }
 

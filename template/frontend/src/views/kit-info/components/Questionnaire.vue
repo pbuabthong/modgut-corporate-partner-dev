@@ -108,6 +108,19 @@
         <div>{{ t('instruction.confirmSubmitQuestionnaire[1]') }}</div>
       </div>
     </Dialog>
+    <Dialog
+      v-model:visible="success"
+      type="success"
+      @close="handleLeaveFromModal"
+      :noLabel="t('common.leavePage')"
+      yesLabel="null"
+    >
+      <div class="tw-text-center">
+        <div class="tw-text-lg tw-font-medium tw-mb-3">
+          {{ t('success.successSubmitQuestionnaire') }}
+        </div>
+      </div>
+    </Dialog>
   </div>
 </template>
 <script lang="ts" setup>
@@ -152,6 +165,7 @@ const {
 const { isLoading, loadError, setLoading } = useLoading()
 
 const confirming = ref<boolean>(false)
+const success = ref<boolean>(false)
 const editable = ref<boolean>(true)
 
 const incompletePage = computed(() => {
@@ -193,6 +207,12 @@ async function handleFinishQuestionnaire() {
   if (!completed.value) await submit()
   clearDirty()
   router.push({ query: { ...route.query, page: 1 } })
+
+  success.value = true
+}
+
+function handleLeaveFromModal() {
+  router.push({ name: 'dashboard' })
 }
 
 function handleJumpToPage(index: number) {
@@ -214,11 +234,6 @@ async function initAnswers() {
   }
 }
 initAnswers()
-
-if (!route.query.page) {
-  route.meta.bypass = true
-  router.replace({ query: { ...route.query, page: incompletePage.value } })
-}
 
 // ---------------------------------------------
 

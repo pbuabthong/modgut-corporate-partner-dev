@@ -1,7 +1,7 @@
 import {
-  PROFILE_TITLE_OPTIONS,
-  PROFILE_RELIGION_OPTIONS,
-  INTER_CALL_CODE_OPTIONS,
+  PROFILE_TITLE_CHOICES,
+  PROFILE_RELIGION_CHOICES,
+  INTER_CALL_CODE_CHOICES,
 } from '@/assets/default'
 import { ICustomerForm } from '@/types/form'
 
@@ -46,7 +46,7 @@ export const config = {
     dataKey: 'title',
     label: 'title.nameTitle',
     type: 'dropdown',
-    options: PROFILE_TITLE_OPTIONS,
+    options: PROFILE_TITLE_CHOICES,
     isI18n: true,
     required: true,
     span: 'sm:tw-col-span-2 tw-col-span-12',
@@ -104,7 +104,7 @@ export const config = {
     dataKey: 'religion',
     label: 'title.religion',
     type: 'dropdown',
-    options: PROFILE_RELIGION_OPTIONS,
+    options: PROFILE_RELIGION_CHOICES,
     isI18n: true,
     required: false,
     span: 'sm:tw-col-span-3 tw-col-span-12',
@@ -128,15 +128,15 @@ export const config = {
     label: 'title.bmi',
     type: 'text',
     span: 'sm:tw-col-span-4 tw-col-span-12',
+    required: true,
     disabled: true,
   },
   inter_call_code: {
     dataKey: 'inter_call_code',
     label: 'title.callCode',
     type: 'dropdown',
-    options: INTER_CALL_CODE_OPTIONS,
+    options: INTER_CALL_CODE_CHOICES,
     showFilter: true,
-    required: false,
     span: 'sm:tw-col-span-3 tw-col-span-12',
   },
   mobile: {

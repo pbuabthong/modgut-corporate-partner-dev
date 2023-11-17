@@ -2,11 +2,7 @@
 import Joi from 'joi'
 import { IAccountProfile } from '@/types/data'
 // import nation from '@/assets/json/nation-wo-th.json'
-import {
-  // TITLE_GENDER_MAP,
-  // PROFILE_RELIGION_OPTIONS,
-  MOBILE_REGEX,
-} from '@/assets/default'
+import { MOBILE_REGEX } from '@/assets/default'
 
 // Validation schema (except: age_at_reg, bmi, gender)
 export const accountSchema = Joi.object({
@@ -18,7 +14,9 @@ export const accountSchema = Joi.object({
     'string.max': 'validation.format.thaiMobile',
     'string.pattern.base': 'validation.format.thaiMobile',
   }),
-  email: Joi.string().allow('').allow(null)
+  email: Joi.string()
+    .allow('')
+    .allow(null)
     .email({ tlds: { allow: false } })
     .messages({
       'string.base': 'ไม่มีช่องทางการติดต่อด้วยอีเมล',

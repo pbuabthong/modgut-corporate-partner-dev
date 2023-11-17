@@ -57,9 +57,11 @@
     "password": "Password",
     "preferLanguage": "Language using in the report",
     "notifyLanguage": "Language using in the notification and email",
+    "partnerCustomer": "Already a Partner's Customer",
 
     "kit": "Test Kit",
     "kits": "Test Kits",
+    "allKits": "All Test Kits",
     "kitsRegistered": "Registered Test Kits",
     "kitRegisteredInfo": "Registered Test Kit Information",
     "kitRegister": "Register Test Kit",
@@ -232,7 +234,8 @@
     "addAffiliate": "Add new affiliate success {number} affiliate(s).",
     "kitRegistration": "Successfully registered sample collection kit",
     "customerAndKitRegistration": "Successfully registered customer and sample collection kit",
-    "completedQuestionnaire": "Completed questionnaire"
+    "completedQuestionnaire": "Completed questionnaire",
+    "successSubmitQuestionnaire": "The questionnaire was saved."
   },
   "action": {
     "addAccount": "Add new account",

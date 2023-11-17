@@ -4,13 +4,13 @@
       <template #headerRight>
         <slot name="headerRight">
           <Button
-          @click="router.push({ query: { section: 'consent' } })"
-          :label="t('title.consent')"
-          icon="fa-solid fa-file-pdf"
-          buttonType="rightSlash"
-          rounded
-          class="c-btn-pri"
-        />
+            @click="router.push({ query: { section: 'consent' } })"
+            :label="t('title.consent')"
+            icon="fa-solid fa-file-pdf"
+            buttonType="rightSlash"
+            rounded
+            class="c-btn-pri"
+          />
         </slot>
       </template>
       <div class="tw-grid tw-grid-cols-12 tw-gap-3">
@@ -47,7 +47,7 @@
               v-model="formData.nationality"
               id="nationality-other"
               type="dropdown"
-              :options="PROFILE_NATIONALITY_OTHER_OPTIONS"
+              :options="PROFILE_NATIONALITY_OTHER_CHOICES"
               showFilter
               v-model:invalid="validationState.nationality.state"
               v-model:errorMessage="validationState.nationality.message"
@@ -126,16 +126,18 @@
 </template>
 <script lang="ts" setup>
 import { PropType, reactive, ref, watch } from 'vue'
+import { ValidationError } from 'joi'
 
 import RadioButton from 'primevue/radiobutton'
 import Container from '@/components/Container.vue'
 import CustomerExisting from './CustomerExisting.vue'
 
 import { ICustomerProfile, NameTitle } from '@/types/data'
-import { ValidationError } from 'joi'
 
-import { useRouter } from 'vue-router'
-const router = useRouter()
+import {
+  CUSTOMER_PROFILE_FORM_INIT_STATE,
+  PROFILE_NATIONALITY_OTHER_CHOICES,
+} from '@/assets/default'
 
 const props = defineProps({
   data: { type: Object as PropType<ICustomerProfile>, required: true },
@@ -148,14 +150,15 @@ const emit = defineEmits(['update:data', 'checkExisting'])
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
 
-import {
-  CUSTOMER_PROFILE_FORM_INITIATE_STATE,
-  PROFILE_NATIONALITY_OTHER_OPTIONS,
-} from '@/assets/default'
-const formData = reactive<ICustomerProfile>({ ...CUSTOMER_PROFILE_FORM_INITIATE_STATE })
+import { useRouter } from 'vue-router'
+const router = useRouter()
 
 // Set initial data & update on props change
-Object.assign(formData, props.data)
+const formData = reactive<ICustomerProfile>(
+  JSON.parse(JSON.stringify(CUSTOMER_PROFILE_FORM_INIT_STATE))
+)
+
+watch(props.data, () => Object.assign(formData, props.data))
 watch(formData, () => emit('update:data', formData))
 
 // Form Config
@@ -219,7 +222,7 @@ watch(
 import { IFormValidationState } from '@/types/form'
 import { getInvalidKeys, setFormValidationStates } from '@/utils/form'
 
-const dataKeys = Object.keys(CUSTOMER_PROFILE_FORM_INITIATE_STATE)
+const dataKeys = Object.keys(CUSTOMER_PROFILE_FORM_INIT_STATE)
 const validationState = reactive<IFormValidationState>(setFormValidationStates(dataKeys))
 
 watch(

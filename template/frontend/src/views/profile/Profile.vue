@@ -108,37 +108,23 @@ const isEditing = computed(() => EDITING_ROUTES.includes(route.name as string))
 
 // Form ----------------------------------------------------------
 
-import { IAccount, IAccountProfile, IAffiliate } from '@/types/data'
-import { ACCOUNT_PROFILE_INITIATE_STATE, INITIAL_DISPLAY_STATE } from '@/assets/default'
+import { IAccount, IAccountProfile } from '@/types/data'
+import { ACCOUNT_PROFILE_INIT_STATE, INITIAL_DISPLAY_STATE } from '@/assets/default'
 
 import { useProfileForm } from './composables/form'
-const { fields } = useProfileForm()
+const { fields, hasAffiliate } = useProfileForm()
 
-const data = reactive<IAccountProfile>({ ...ACCOUNT_PROFILE_INITIATE_STATE })
+const data = reactive<IAccountProfile>({ ...ACCOUNT_PROFILE_INIT_STATE })
+
+// Update `hasAffiliate` when `data.affiliate` is changed, for dynamic role choices
+watch(
+  () => data.affiliate,
+  () => (hasAffiliate.value = !!data.affiliate)
+)
 
 // Successful Modal
 const successful = ref(false)
 const successMessage = ref<string>('')
-
-// ---------------------------------------------------------------
-
-// Affiliates ----------------------------------------------------
-
-import { useAffiliate } from '@/composables/affiliate'
-const { getAffiliates, setAffiliateOptions } = useAffiliate()
-
-const affiliates = ref<IAffiliate[]>([])
-
-async function initAffiliateList() {
-  try {
-    affiliates.value = await getAffiliates()
-    setAffiliateOptions(affiliates.value, 'name')
-  } catch (error) {
-    // TODO: Handle error
-    console.error(error)
-  }
-}
-initAffiliateList()
 
 // ---------------------------------------------------------------
 
@@ -164,11 +150,9 @@ async function getSpecificStaff() {
       email: resultData.email,
       inter_call_code: resultData.inter_call_code,
       account_mobile: resultData.account_mobile,
-      affiliate: resultData.affiliate?.name,
-      location: resultData.affiliate?.location,
+      affiliate: resultData.affiliate?.id,
       role: resultData.role,
     } as IAccountProfile)
-    console.log(data)
   } catch (error) {
     // TODO: Handle error
     console.error(error)
@@ -216,8 +200,7 @@ async function saveSpecificStaff(staff_id: string) {
       first_name: data.first_name,
       last_name: data.last_name,
       middle_name: data.middle_name,
-      affiliate: data.affiliate,
-      location: data.location,
+      affiliate_id: data.affiliate,
       role: data.role,
       email: data.email,
       inter_call_code: data.inter_call_code,
@@ -243,7 +226,7 @@ async function saveSpecificStaff(staff_id: string) {
 import { getInvalidKeys, setFormValidationStates } from '@/utils/form'
 import { IFormValidationState } from '@/types/form'
 
-const dataKeys = Object.keys(ACCOUNT_PROFILE_INITIATE_STATE)
+const dataKeys = Object.keys(ACCOUNT_PROFILE_INIT_STATE)
 const validationState = reactive<IFormValidationState>(setFormValidationStates(dataKeys))
 
 watch(validationError, (ve: ValidationError | undefined) => {

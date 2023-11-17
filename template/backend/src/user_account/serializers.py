@@ -10,6 +10,7 @@ from user_profile.serializers import CustomUserSerializer
 from affiliate.serializers import AffiliateSerializer
 
 from app_utils.censor import censor_string
+from app_utils.formatter import format_fullname
 
 class UserAccountSerializer(serializers.ModelSerializer):
     affiliate = serializers.SerializerMethodField()
@@ -74,15 +75,13 @@ class UserInfoSerializer(UserAccountSerializer):
 class ExistingUserSerializer(serializers.ModelSerializer):
     fullname = serializers.SerializerMethodField()
     identification_card_number = serializers.SerializerMethodField()
+    is_partner_customer = serializers.SerializerMethodField()
     class Meta:
         model = customer
-        fields = ['id', 'fullname', 'identification_card_number']
+        fields = ['id', 'fullname', 'identification_card_number', 'is_partner_customer']
 
     def get_fullname(self, obj):
-        if obj.middle_name:
-            return f'{obj.first_name} {obj.middle_name} {obj.last_name}'
-        else:
-            return f'{obj.first_name} {obj.last_name}'
+        return format_fullname(obj.first_name, obj.middle_name, obj.last_name)
 
     def get_identification_card_number(self, obj):
         """
@@ -95,3 +94,17 @@ class ExistingUserSerializer(serializers.ModelSerializer):
         if not custom_user_obj.identification_card_number:
             return None
         return censor_string(custom_user_obj.identification_card_number, shown_count=4, shown_tail=True)
+    
+    def get_is_partner_customer(self, obj):
+        """
+        Return flag if user is already be a partner customer
+        """
+        request = self.context.get('request', None)
+        if not request:
+            return False
+        if request.user.belong_admin_unit:
+            affiliate_customer_objs = affiliate_customer.objects.filter(customer_id=obj.id, affiliate__partner=request.user.partner)
+        else:
+            affiliate_customer_objs = affiliate_customer.objects.filter(customer_id=obj.id, affiliate=request.user.affiliate)
+        return len(affiliate_customer_objs) > 0
+

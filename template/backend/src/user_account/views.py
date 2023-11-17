@@ -2,6 +2,7 @@ from django.db.models import Q
 from django.http import JsonResponse
 from django.utils.decorators import method_decorator
 from django.views.decorators.csrf import csrf_protect
+from django.contrib.auth.decorators import permission_required
 from django.utils.timezone import make_aware
 
 from rest_framework import status
@@ -59,6 +60,7 @@ class ExistingUser(APIView):
     permission_classes = [IsAuthenticated]
 
     @method_decorator(csrf_protect)
+    @method_decorator(permission_required('authentication.create_customer', raise_exception=True))
     def post(self, request):
         """
         Get any users those match identification_card_number or first_name and last_name
@@ -74,7 +76,7 @@ class ExistingUser(APIView):
             # Matched by identification_card_number
             (~Q(custom_user__identification_card_number='') & Q(custom_user__identification_card_number=identification_card_number))
         ) & Q(parent_id=None)).distinct()
-        related_customers = ExistingUserSerializer(related_customers, many=True)
+        related_customers = ExistingUserSerializer(related_customers, many=True, context={'request': request})
         return JsonResponse(related_customers.data, safe=False)
     
 class User(APIView):
@@ -103,6 +105,7 @@ class User(APIView):
             }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
         
     @method_decorator(csrf_protect)
+    @method_decorator(permission_required('authentication.create_customer', raise_exception=True))
     def post(self, request):
         """
         Create new customer
@@ -135,8 +138,12 @@ class User(APIView):
         other_abnormalities = request.data.get('other_abnormalities')
 
         # Format / Calculate data
-        username = hn
-        dob = pytz.utc.localize(datetime.strptime(dob, '%Y-%m-%dT%H:%M:%S.%fZ')).date()
+        username = f'{request.user.partner.domain_slug}_{hn}'
+        # Try to convert full datetime string to date, otherwise convert date string to date
+        try:
+            dob = pytz.utc.localize(datetime.strptime(dob, '%Y-%m-%dT%H:%M:%S.%fZ')).date()
+        except:
+            dob = pytz.utc.localize(datetime.strptime(dob, '%Y-%m-%d')).date()
 
         try:
             # Validate incoming data
@@ -219,6 +226,7 @@ class User(APIView):
             }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
         
     @method_decorator(csrf_protect)
+    @method_decorator(permission_required('authentication.edit_customer', raise_exception=True))
     def put(self, request):
         """
         Update customer information

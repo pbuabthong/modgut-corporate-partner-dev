@@ -20,10 +20,18 @@
           </RichCell>
         </template>
         <template #col(affiliate)="slotProps">
-          <RichCell>
+          <RichCell v-if="slotProps.datatable.data.affiliate">
             <template #title>{{ slotProps.datatable.data.affiliate }}</template>
             <template #subtitle>{{ slotProps.datatable.data.location }}</template>
           </RichCell>
+          <span v-else>-</span>
+        </template>
+        <template #col(contact)="slotProps">
+          <RichCell v-if="slotProps.datatable.data.email || slotProps.datatable.data.account_mobile">
+            <template #title>{{ slotProps.datatable.data.email }}</template>
+            <template #subtitle>{{ slotProps.datatable.data.account_mobile }}</template>
+          </RichCell>
+          <span v-else>-</span>
         </template>
         <template #action="slotProps">
           <div class="tw-flex tw-justify-end tw-gap-2">

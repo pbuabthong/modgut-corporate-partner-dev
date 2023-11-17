@@ -45,7 +45,7 @@
               query: { section: 'kits' },
             })
           "
-          :label="t('title.kits')"
+          :label="t('title.allKits')"
           icon="fa-solid fa-vial"
           buttonType="rightSlash"
           rounded

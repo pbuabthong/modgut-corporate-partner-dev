@@ -116,9 +116,9 @@ const printed = ref(false)
 const enableGoingNext = computed(() => route.name === 'consentPrint' && !printed.value)
 
 // TODO: Retreive from API
-import { CONSENT_INFO_INITIATE_STATE } from '@/assets/default'
+import { CONSENT_INFO_INIT_STATE } from '@/assets/default'
 const consentFile = ref()
-const info = reactive<IConsentInfo>(CONSENT_INFO_INITIATE_STATE)
+const info = reactive<IConsentInfo>(CONSENT_INFO_INIT_STATE)
 if (route.name === 'consentPreview') {
   consentFile.value = '/consent/adult_th.pdf'
   // TODO: Retrieve consent info

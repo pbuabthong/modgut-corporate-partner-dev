@@ -22,12 +22,12 @@ import { PropType } from 'vue'
 import dayjs from 'dayjs'
 
 import { ESTIMATED_STATUSES } from '@/assets/default'
-import { TEST_KIT_DT_INITIATE_STATE } from '@/assets/default'
+import { TEST_KIT_DT_INIT_STATE } from '@/assets/default'
 
 import { ITestKitDT } from '@/types/data'
 
 defineProps({
-  data: { type: Object as PropType<ITestKitDT>, default: TEST_KIT_DT_INITIATE_STATE },
+  data: { type: Object as PropType<ITestKitDT>, default: TEST_KIT_DT_INIT_STATE },
 })
 
 import { useI18n } from 'vue-i18n'

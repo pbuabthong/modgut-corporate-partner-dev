@@ -1,5 +1,6 @@
 import { ref, computed } from 'vue'
 import axios from 'axios'
+
 import questionnaire from '@/assets/json/questionnaire.json' assert { type: 'json' }
 import { IQuestion, IQuestionnaire, IQuestionnaireAnswer } from '@/types/data'
 
@@ -24,16 +25,19 @@ export function useQuestionnaire() {
     return object
   }
 
+  function mapAnswerToQuestion(answers: IQuestionnaireAnswer) {
+    Object.entries(listOfQuestions.value).forEach(([key, q]) => {
+      const answer = answers[key]
+      const isArrayType = ['tags', 'checkbox'].includes(q.type)
+      q.answer = isArrayType && answer ? (answer as string).split('|') : answer
+    })
+  }
+
   async function getQuestionnaireAnswers(hash_code: string) {
     const params = { params: { hash_code } }
     const result = await axios.get('/api/questionnaire/answer', params)
     id.value = result.data.id
-    // Map answers to questions
-    Object.entries(listOfQuestions.value).forEach(([key, q]) => {
-      const answer = result.data[key]
-      const isArrayType = ['tags', 'checkbox'].includes(q.type)
-      q.answer = isArrayType && answer ? (answer as string).split('|') : answer
-    })
+    mapAnswerToQuestion(result.data)
     // Map finish state
     Object.entries(finishState.value).forEach(([key, _]) => {
       finishState.value[key as keyof typeof finishState.value] = result.data[key]

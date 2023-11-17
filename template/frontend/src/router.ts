@@ -23,7 +23,7 @@ const router = createRouter({
           path: 'affiliates',
           name: 'affiliates',
           component: () => import('./views/affiliates/Affiliates.vue'),
-          meta: { title: 'Affiliates', permissions: ['authentication.view_affiliate'] },
+          meta: { title: 'Affiliates', permissions: ['authentication.custom_view_affiliate'] },
         },
         {
           path: 'affiliate/add',
