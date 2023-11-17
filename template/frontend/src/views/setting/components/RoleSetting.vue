@@ -17,7 +17,7 @@
             <i class="fa-solid fa-circle-xmark tw-text-xl tw-text-slate-400"></i>
           </div>
           <div v-else-if="typeof slotProps.data === 'object'">
-            <DisplayRoleTag :displayRoleList="slotProps.data" />
+            <DisplayRoleTag :displayRoleList="slotProps.data" :addAble="slotProps.data[0].addAble"/>
           </div>
           <div v-else>{{ slotProps.data }}</div>
         </template>
