@@ -248,7 +248,10 @@
     "viewTestKit": "View test kit detail",
     "submitQuestionnaire": "Submit questionnaire",
     "doQuestionnaire": "Do questionnaire",
-    "addDisplayRole": "Add display role"
+    "addDisplayRole": "Add display role",
+    "editDisplayRole": "Edit display role",
+    "edit": "Edit",
+    "delete": "Delete"
   },
   "instruction": {
     "reportDateDiff": "Report will be sent in {diff} day(s)",
@@ -299,7 +302,8 @@
     "enterPassword": "Enter Password",
     "dashboard30DaysDiff": "Compare with the data from 30 days ago.",
     "isLoading": "The system is loading data. Please wait.",
-    "giveKitToCustomer": "Able to give sample collection kit to customer"
+    "giveKitToCustomer": "Able to give sample collection kit to customer",
+    "confirmDeleteDisplayRole": ["Confirm deleting this display role?", "The deleted data cannot be recovered."]
   },
   "common": {
     "removeAll": "Remove All",
@@ -358,5 +362,30 @@
       "section_2": "What are your habits of resting and exercising?",
       "section_3": "How is your overall health?"
     }
+  },
+  "permission": {
+    "permission": "Permission",
+    "roleSetting": "Role Setting",
+    "p1": "Display Role",
+    "p2": "View Report",
+    "p3": "View Test Kit List",
+    "p4": "View Test Kit Status",
+    "p5": "Approve Report",
+    "p6": "View Customer Information",
+    "p7": "Edit Customer Information ",
+    "p8": "View Affiliate Unit Entity",
+    "p9": "View and Edit Affiliate Unit Entity Information",
+    "p10": "View List and Information of Account User",
+    "p11": "Create and Edit Information of Account User",
+    "p12": "Register Sample Collection Kits",
+    "p13": "Setting Up Website and Display Role",
+
+    "all": "All",
+    "onlyInUnitEntity":"Only in unit entity",
+    "onlyUnderResponsibility":"Only Under Responsibility"
+  },
+
+  "webSetting": {
+    "webSetting": "Website Setting"
   }
 }
