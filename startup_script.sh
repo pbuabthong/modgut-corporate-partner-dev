@@ -5,6 +5,7 @@ ls -la
 echo "$VM_NAME"
 JSON_DATA='"vm_name": "'"$VM_NAME"'"'
 echo "$JSON_DATA"
+# TODO: replace antza-555 with formal one
 if curl -X POST -H "Content-Type: application/json" -H "X-Webhook-Api-Key: antza-555" --data "{$JSON_DATA}" "$WEBHOOK_URL"; then
     echo "Webhook message sent successfully."
 else
