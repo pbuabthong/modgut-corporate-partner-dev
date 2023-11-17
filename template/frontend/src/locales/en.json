@@ -57,6 +57,7 @@
     "password": "Password",
     "preferLanguage": "Language using in the report",
     "notifyLanguage": "Language using in the notification and email",
+    "partnerCustomer": "Already a Partner's Customer",
 
     "kit": "Test Kit",
     "kits": "Test Kits",

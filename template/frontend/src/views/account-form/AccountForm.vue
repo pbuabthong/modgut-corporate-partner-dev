@@ -126,7 +126,7 @@ import Dialog from '@/components/Dialog.vue'
 import RichCell from '@/components/RichCell.vue'
 
 import { IAffiliate, IAccount, IAccountDT } from '@/types/data'
-import { ACCOUNT_FORM_INITIATE_STATE } from '@/assets/default'
+import { ACCOUNT_FORM_INIT_STATE } from '@/assets/default'
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
@@ -153,7 +153,7 @@ import { useAccountForm } from './composables/form'
 const { fields, hasAffiliate } = useAccountForm()
 
 // Data of the form
-const data = reactive<IAccount>({ ...ACCOUNT_FORM_INITIATE_STATE })
+const data = reactive<IAccount>({ ...ACCOUNT_FORM_INIT_STATE })
 
 // TODO: Computed dataBeforeChange to format names to fullname
 const EXCEPT_FIELDS = ['id', 'middle_name', 'email', 'account_mobile', 'inter_call_code']
@@ -164,9 +164,9 @@ const isIncompleteForm = computed(() =>
     if (key == 'role')
       return areObjectsEqual(
         Object.assign({}, val),
-        ACCOUNT_FORM_INITIATE_STATE[key as keyof IAccount]
+        ACCOUNT_FORM_INIT_STATE[key as keyof IAccount]
       )
-    return ACCOUNT_FORM_INITIATE_STATE[key as keyof IAccount] === val
+    return ACCOUNT_FORM_INIT_STATE[key as keyof IAccount] === val
   })
 )
 
@@ -288,7 +288,7 @@ function checkDisableField(dataKey: string) {
 
 // Reset data of the form to initial state
 function resetFormData() {
-  Object.entries(ACCOUNT_FORM_INITIATE_STATE).forEach(([key, val]) => {
+  Object.entries(ACCOUNT_FORM_INIT_STATE).forEach(([key, val]) => {
     data[key as keyof IAccount] = val as never
   })
 }

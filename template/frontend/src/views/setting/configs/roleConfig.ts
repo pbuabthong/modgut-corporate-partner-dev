@@ -55,7 +55,7 @@ export const tableData = [
   {
     //ชื่อของบทบาท
     label: 'permission.p1',
-    superAdmin: ['Super Admin'],
+    superAdmin: [{addAble:false}, 'Super Admin'],
     admin: ['Admin'],
     siteAdmin: ['Site Admin'],
     doctor: ['Doctor'],

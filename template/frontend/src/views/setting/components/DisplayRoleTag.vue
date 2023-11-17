@@ -13,6 +13,7 @@
   </div>
   <div class="tw-flex">
     <button
+      v-if="addAble"
       @click="openAddModal"
       v-tooltip="t('action.addDisplayRole')"
       class="c-btn-pen-light tw-cursor-pointer tw-flex tw-items-center tw-justify-center tw-text-sm tw-py-1 tw-px-6 tw-rounded-full"
@@ -65,6 +66,7 @@ import InputBox from '@/components/InputBox.vue'
 
 const props = defineProps({
   displayRoleList: { type: Object, required: true },
+  addAble: {type: Boolean, default: true}
 })
 
 import { useI18n } from 'vue-i18n'

@@ -45,7 +45,7 @@ import Button from '@/components/Button.vue'
 import CustomerDetail from '@/views/customer-info/components/CustomerDetail.vue'
 import HealthDetail from '@/views/customer-info/components/HealthDetail.vue'
 
-import { CUSTOMER_PROFILE_FORM_INITIATE_STATE, INITIAL_DISPLAY_STATE } from '@/assets/default'
+import { CUSTOMER_PROFILE_FORM_INIT_STATE, INITIAL_DISPLAY_STATE } from '@/assets/default'
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
@@ -57,7 +57,7 @@ const router = useRouter()
 
 import { ICustomerProfile } from '@/types/data'
 const customer = reactive<ICustomerProfile>(
-  JSON.parse(JSON.stringify(CUSTOMER_PROFILE_FORM_INITIATE_STATE))
+  JSON.parse(JSON.stringify(CUSTOMER_PROFILE_FORM_INIT_STATE))
 )
 
 // Handle customer information update

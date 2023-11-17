@@ -211,7 +211,7 @@ async function handleFinishQuestionnaire() {
   success.value = true
 }
 
-function handleLeaveFromModal(){
+function handleLeaveFromModal() {
   router.push({ name: 'dashboard' })
 }
 
@@ -234,11 +234,6 @@ async function initAnswers() {
   }
 }
 initAnswers()
-
-if (!route.query.page) {
-  route.meta.bypass = true
-  router.replace({ query: { ...route.query, page: incompletePage.value } })
-}
 
 // ---------------------------------------------
 

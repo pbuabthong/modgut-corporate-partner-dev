@@ -164,7 +164,7 @@
 import { computed, reactive, ref, watch } from 'vue'
 import axios, { AxiosError } from 'axios'
 import type { IAffiliate } from '@/types/data'
-import { AFFILIATE_FORM_INITIATE_STATE, AFFILIATE_STATUSES } from '@/assets/default'
+import { AFFILIATE_FORM_INIT_STATE, AFFILIATE_STATUSES } from '@/assets/default'
 
 import Container from '@/components/Container.vue'
 import InlineDisplay from '@/components/InlineDisplay.vue'
@@ -244,18 +244,18 @@ const confirming = ref(false)
 const successMessage = ref<string>('')
 
 // Data of the form
-const data = reactive<IAffiliate>({ ...AFFILIATE_FORM_INITIATE_STATE })
+const data = reactive<IAffiliate>({ ...AFFILIATE_FORM_INIT_STATE })
 const EXCEPT_FIELDS = ['id', 'location', 'is_active']
 const isIncompleteForm = computed(() =>
   Object.entries(data).some(([key, val]) => {
     if (EXCEPT_FIELDS.includes(key)) return false
-    return AFFILIATE_FORM_INITIATE_STATE[key as keyof IAffiliate] === val
+    return AFFILIATE_FORM_INIT_STATE[key as keyof IAffiliate] === val
   })
 )
 
 // Reset data of the form to initial state
 function resetFormData() {
-  Object.entries(AFFILIATE_FORM_INITIATE_STATE).forEach(([key, val]) => {
+  Object.entries(AFFILIATE_FORM_INIT_STATE).forEach(([key, val]) => {
     data[key as keyof IAffiliate] = val as never
   })
 }
@@ -327,7 +327,7 @@ import { INITIAL_DISPLAY_STATE } from '@/assets/default'
 const { isLoading: isSaveLoading, setLoading: setSaveLoading } = useLoading()
 setSaveLoading(false)
 
-const dataKeys = Object.keys(AFFILIATE_FORM_INITIATE_STATE)
+const dataKeys = Object.keys(AFFILIATE_FORM_INIT_STATE)
 const validationState = reactive<IFormValidationState>(setFormValidationStates(dataKeys))
 const validationError = ref() // TODO: Assign type 'ValidationError' and fix type error on watching
 const displayMessage = reactive({ ...INITIAL_DISPLAY_STATE })

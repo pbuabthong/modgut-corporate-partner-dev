@@ -295,8 +295,8 @@ watch(
 
 import { IFormValidationState } from '@/types/form'
 import { getInvalidKeys, setFormValidationStates } from '@/utils/form'
-import { CUSTOMER_PROFILE_FORM_INITIATE_STATE } from '@/assets/default'
-const dataKeys = Object.keys(CUSTOMER_PROFILE_FORM_INITIATE_STATE)
+import { CUSTOMER_PROFILE_FORM_INIT_STATE } from '@/assets/default'
+const dataKeys = Object.keys(CUSTOMER_PROFILE_FORM_INIT_STATE)
 const validationState = reactive<IFormValidationState>(setFormValidationStates(dataKeys))
 watch(
   () => props.validationError,

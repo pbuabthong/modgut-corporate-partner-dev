@@ -50,7 +50,7 @@ export const AFFILIATE_TYPE_CHOICES: IChoice[] = [
 
 export const AFFILIATE_STATUSES: AffiliateStatus[] = ['inactive', 'active']
 
-export const AFFILIATE_FORM_INITIATE_STATE: IAffiliate = {
+export const AFFILIATE_FORM_INIT_STATE: IAffiliate = {
   id: null,
   name: '',
   location: '',
@@ -66,7 +66,7 @@ export const ENGLISH_NAME_REGEX = /^[a-zA-Z\s]+$/
 
 import UNDERLYING_DISEASES_LIST from '@/assets/json/underlying-diseases.json'
 import ABNORMALITIES_LIST from '@/assets/json/abnormalities.json'
-export const CUSTOMER_PROFILE_FORM_INITIATE_STATE: ICustomerProfile = {
+export const CUSTOMER_PROFILE_FORM_INIT_STATE: ICustomerProfile = {
   id: undefined,
   hn: '',
   nationality: 'Thai',
@@ -96,7 +96,7 @@ export const CUSTOMER_PROFILE_FORM_INITIATE_STATE: ICustomerProfile = {
   have_other_abnomalities: false,
 }
 
-export const CUSTOMER_IDENTIFIER_INITIATE_STATE: ICustomerIdentifier = {
+export const CUSTOMER_IDENTIFIER_INIT_STATE: ICustomerIdentifier = {
   hn: '',
   fullname: '',
 }
@@ -143,9 +143,9 @@ export const INTER_CALL_CODE_CHOICES: IChoice[] = INTER_CALL_CODE_LIST.map((code
 
 export const ACCOUNT_ROLE_ADMINS = ['Super Super Admin', 'Super Admin', 'Admin']
 
-export const ACCOUNT_ROLE_INITIATE_STATE = { system_role: '', display_role: '' }
+export const ACCOUNT_ROLE_INIT_STATE = { system_role: '', display_role: '' }
 
-export const ACCOUNT_FORM_INITIATE_STATE: IAccount = {
+export const ACCOUNT_FORM_INIT_STATE: IAccount = {
   id: null,
   first_name: '',
   middle_name: '',
@@ -154,10 +154,10 @@ export const ACCOUNT_FORM_INITIATE_STATE: IAccount = {
   inter_call_code: '',
   account_mobile: '',
   affiliate: undefined,
-  role: ACCOUNT_ROLE_INITIATE_STATE,
+  role: ACCOUNT_ROLE_INIT_STATE,
 }
 
-export const ACCOUNT_PROFILE_INITIATE_STATE: IAccountProfile = {
+export const ACCOUNT_PROFILE_INIT_STATE: IAccountProfile = {
   id: '',
   first_name: '',
   middle_name: '',
@@ -167,10 +167,10 @@ export const ACCOUNT_PROFILE_INITIATE_STATE: IAccountProfile = {
   account_mobile: '',
   affiliate: null,
   location: null,
-  role: ACCOUNT_ROLE_INITIATE_STATE,
+  role: ACCOUNT_ROLE_INIT_STATE,
 }
 
-export const ACCOUNT_AUTH_STORE_INITIATE_STATE: IAccountAuthStore = {
+export const ACCOUNT_AUTH_STORE_INIT_STATE: IAccountAuthStore = {
   id: null,
   username: '',
   first_name: '',
@@ -185,19 +185,19 @@ export const ACCOUNT_AUTH_STORE_INITIATE_STATE: IAccountAuthStore = {
 
 // CONSENT INFO -------------------------------------------------------------
 
-export const CONSENT_INFO_INITIATE_STATE: IConsentInfo = {
+export const CONSENT_INFO_INIT_STATE: IConsentInfo = {
   amount: 0,
   type: 'email',
   consent_date: '',
   consent_destination: '',
-  requester: ACCOUNT_PROFILE_INITIATE_STATE,
+  requester: ACCOUNT_PROFILE_INIT_STATE,
 }
 
 // KITS --------------------------------------------------------------------
 
 export const ESTIMATED_STATUSES = ['In Process of Analysis']
 
-export const TEST_KIT_INFO_INITIATE_STATE: ITestKitInfo = {
+export const TEST_KIT_INFO_INIT_STATE: ITestKitInfo = {
   hash_code: '',
   package: '',
   doctor_partner: '',
@@ -210,13 +210,13 @@ export const TEST_KIT_INFO_INITIATE_STATE: ITestKitInfo = {
   consent_requester: '',
 }
 
-export const TEST_KIT_REGISTRATION_INITIATE_STATE: ITestKitRegistration = {
+export const TEST_KIT_REGISTRATION_INIT_STATE: ITestKitRegistration = {
   hash_code: '',
   lab_number: '',
   doctor_partner_id: null,
 }
 
-export const TEST_KIT_DT_INITIATE_STATE: ITestKitDT = {
+export const TEST_KIT_DT_INIT_STATE: ITestKitDT = {
   lab_number: '',
   hash_code: '',
   hn: '',
@@ -228,7 +228,7 @@ export const TEST_KIT_DT_INITIATE_STATE: ITestKitDT = {
   register_date: '',
 }
 
-export const TEST_ORDER_INFO_INITIATE_STATE: ITestOrderInfo = {
+export const TEST_ORDER_INFO_INIT_STATE: ITestOrderInfo = {
   order_id: '',
   lab_number: '',
   received_date: '',
