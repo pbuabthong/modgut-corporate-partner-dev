@@ -11,7 +11,10 @@
       :rows="10"
       :paginator="paginator"
       scrollable
-      :class="{ 'sm:p-datatable-sm sm:tw-text-sm p-datatable-lg tw-text-lg': size === 'sm' }"
+      :class="{
+        'sm:p-datatable-sm sm:tw-text-sm p-datatable-lg tw-text-lg': size === 'sm',
+        'p-datatable-center': center,
+      }"
     >
       <template #empty>
         <div class="tw-text-center tw-p-3 tw-text-slate-500">
@@ -79,6 +82,7 @@ const props = defineProps({
   emptyText: { type: String, default: '' },
   // Loading State
   isLoading: { type: Boolean, default: false },
+  center: { type: Boolean, default: false },
 })
 defineEmits(['update:selected'])
 

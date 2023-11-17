@@ -1,10 +1,10 @@
 export const tableTitles = {
   mainPartner: {
-    title: 'พาร์ทเนอร์หลัก',
+    title: 'title.partner',
     icon: 'fa-solid fa-users',
   },
   affiliate: {
-    title: 'หน่วยงานย่อย',
+    title: 'title.affiliate',
     icon: 'fa-solid fa-users',
   },
 }
@@ -12,7 +12,7 @@ export const tableTitles = {
 export const tableHeaders = {
   mainPartner: {
     label: {
-      titleKey: 'title.permission',
+      titleKey: 'permission.permission',
       sortable: false,
       scale: 2,
     },
@@ -29,7 +29,7 @@ export const tableHeaders = {
   },
   affiliate: {
     label: {
-      titleKey: 'title.permission',
+      titleKey: 'permission.permission',
       sortable: false,
       scale: 2,
     },
@@ -53,7 +53,8 @@ export const tableHeaders = {
 
 export const tableData = [
   {
-    label: 'ชื่อของบทบาท',
+    //ชื่อของบทบาท
+    label: 'permission.p1',
     superAdmin: ['Super Admin'],
     admin: ['Admin'],
     siteAdmin: ['Site Admin'],
@@ -61,23 +62,26 @@ export const tableData = [
     medicalSupport: ['Medical Support'],
   },
   {
-    label: 'การมองเห็นผลการตรวจ',
-    superAdmin: 'ทั้งหมด',
-    admin: 'ทั้งหมด',
-    siteAdmin: 'เฉพาะในหน่วยงาน',
-    doctor: 'เฉพาะในความดูแล',
-    medicalSupport: 'เฉพาะในหน่วยงาน',
+    //การมองเห็นผลการตรวจ
+    label: 'permission.p2',
+    superAdmin: 'permission.all',
+    admin: 'permission.all',
+    siteAdmin: 'permission.onlyInUnitEntity',
+    doctor: 'permission.onlyUnderResponsibility',
+    medicalSupport: 'permission.onlyInUnitEntity',
   },
   {
-    label: 'การมองเห็นรายการชุดตรวจ',
-    superAdmin: 'ทั้งหมด',
-    admin: 'ทั้งหมด',
-    siteAdmin: 'เฉพาะในหน่วยงาน',
-    doctor: 'เฉพาะในความดูแล',
-    medicalSupport: 'เฉพาะในหน่วยงาน',
+    //การมองเห็นรายการชุดตรวจ
+    label: 'permission.p3',
+    superAdmin: 'permission.all',
+    admin: 'permission.all',
+    siteAdmin: 'permission.onlyInUnitEntity',
+    doctor: 'permission.onlyUnderResponsibility',
+    medicalSupport: 'permission.onlyInUnitEntity',
   },
   {
-    label: 'การมองเห็นแถบสถานะชุดตรวจ',
+    //การมองเห็นแถบสถานะชุดตรวจ
+    label: 'permission.p4',
     superAdmin: true,
     admin: true,
     siteAdmin: false,
@@ -85,7 +89,8 @@ export const tableData = [
     medicalSupport: false,
   },
   {
-    label: 'การอนุมัติรายงาน',
+    //การอนุมัติรายงาน
+    label: 'permission.p5',
     superAdmin: true,
     admin: true,
     siteAdmin: false,
@@ -93,15 +98,17 @@ export const tableData = [
     medicalSupport: false,
   },
   {
-    label: 'การมองเห็นข้อมูลและรายการลูกค้า',
-    superAdmin: 'ทั้งหมด',
-    admin: 'ทั้งหมด',
-    siteAdmin: 'เฉพาะในหน่วยงาน',
-    doctor: 'เฉพาะในความดูแล',
-    medicalSupport: 'เฉพาะในหน่วยงาน',
+    //การมองเห็นข้อมูลและรายการลูกค้า
+    label: 'permission.p6',
+    superAdmin: 'permission.all',
+    admin: 'permission.all',
+    siteAdmin: 'permission.onlyInUnitEntity',
+    doctor: 'permission.onlyUnderResponsibility',
+    medicalSupport: 'permission.onlyInUnitEntity',
   },
   {
-    label: 'การแก้ไขข้อมูลลูกค้า',
+    //การแก้ไขข้อมูลลูกค้า
+    label: 'permission.p7',
     superAdmin: true,
     admin: true,
     siteAdmin: true,
@@ -109,7 +116,8 @@ export const tableData = [
     medicalSupport: true,
   },
   {
-    label: 'การมองเห็นหน่วยงานในเครือ',
+    //การมองเห็นหน่วยงานในเครือ
+    label: 'permission.p8',
     superAdmin: true,
     admin: true,
     siteAdmin: false,
@@ -117,7 +125,8 @@ export const tableData = [
     medicalSupport: false,
   },
   {
-    label: 'การสร้างและแก้ไขข้อมูลหน่วยงานในเครือ',
+    //การสร้างและแก้ไขข้อมูลหน่วยงานในเครือ
+    label: 'permission.p9',
     superAdmin: true,
     admin: false,
     siteAdmin: false,
@@ -125,15 +134,17 @@ export const tableData = [
     medicalSupport: false,
   },
   {
-    label: 'การมองเห็นรายการและข้อมูลบัญชีผู้ใช้',
-    superAdmin: 'ทั้งหมด',
-    admin: 'ทั้งหมด',
-    siteAdmin: 'เฉพาะในหน่วยงาน',
+    //การมองเห็นรายการและข้อมูลบัญชีผู้ใช้
+    label: 'permission.p10',
+    superAdmin: 'permission.all',
+    admin: 'permission.all',
+    siteAdmin: 'permission.onlyInUnitEntity',
     doctor: false,
     medicalSupport: false,
   },
   {
-    label: 'การสร้างและแก้ไขข้อมูลบัญชีผู้ใช้',
+    //การสร้างและแก้ไขข้อมูลบัญชีผู้ใช้
+    label: 'permission.p11',
     superAdmin: true,
     admin: false,
     siteAdmin: true,
@@ -141,7 +152,8 @@ export const tableData = [
     medicalSupport: false,
   },
   {
-    label: 'การลงเบียนชุดตรวจ',
+    //การลงเบียนชุดตรวจ
+    label: 'permission.p12',
     superAdmin: false,
     admin: false,
     siteAdmin: true,
@@ -149,7 +161,8 @@ export const tableData = [
     medicalSupport: true,
   },
   {
-    label: 'การตั้งค่าเว็บไซต์และบทบาท',
+    //การตั้งค่าเว็บไซต์และบทบาท
+    label: 'permission.p13',
     superAdmin: true,
     admin: false,
     siteAdmin: false,

@@ -1,5 +1,5 @@
 <template>
-  <Container bordered v-for="(title, keyTitle) in titles" :title="title.title" :icon="title.icon">
+  <Container bordered v-for="(title, keyTitle) in titles" :title="t(title.title)" :icon="title.icon">
     <div v-for="(col, keyCol) in headers">
       <DataTable
         v-if="keyCol == keyTitle"
@@ -8,7 +8,8 @@
         :paginator="false"
         noorder
         simpleSlot
-      >
+        center
+      > 
         <template v-slot="slotProps">
           <div v-if="slotProps.data === true">
             <i class="fa-solid fa-circle-check tw-text-xl tw-text-emerald-500"></i>
@@ -19,7 +20,7 @@
           <div v-else-if="typeof slotProps.data === 'object'">
             <DisplayRoleTag :displayRoleList="slotProps.data" />
           </div>
-          <div v-else>{{ slotProps.data }}</div>
+          <div v-else>{{ t(slotProps.data) }}</div>
         </template>
       </DataTable>
     </div>
@@ -33,6 +34,9 @@ import DataTable from '@/components/DataTable.vue'
 import DisplayRoleTag from './DisplayRoleTag.vue'
 
 import { tableTitles, tableHeaders, tableData } from '../configs/roleConfig.ts'
+
+import { useI18n } from 'vue-i18n'
+const { t } = useI18n()
 
 const titles = ref(tableTitles)
 const headers = ref(tableHeaders)
