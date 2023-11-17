@@ -141,11 +141,12 @@ definitions:
 pipelines:
   pull-requests:
     '**':
-      - step: *check-ts-build
-        condition:
-          changesets:
-            includePaths:
-              - "template/frontend/**" 
+      - step:
+          <<: *check-ts-build
+          condition:
+            changesets:
+              includePaths:
+                - "template/frontend/**" 
   branches:
     develop:
       - step:
@@ -183,7 +184,8 @@ pipelines:
             - ".git/**"
             - ".gitignore"
             - "template/frontend/**"
-      - step: *pushback
+      - step:
+          <<: *pushback
       - step:
           <<: *rsync-update-and-ssh-run
           deployment: Test
