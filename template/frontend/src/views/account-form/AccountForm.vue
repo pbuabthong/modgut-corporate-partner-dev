@@ -2,7 +2,7 @@
   <div>
     <Container :title="t('action.addAccount')" icon="fa-solid fa-user" type="2Columns">
       <template #headerRight>
-        <SelectButton v-model="section" :options="sectionOptions" />
+        <SelectButton v-if="!route.query.affiliate" v-model="section" :options="sectionOptions" />
       </template>
       <template #top>
         <Message
@@ -62,7 +62,7 @@
           <div class="tw-font-medium tw-mb-1">
             {{ t('common.ps') }}: {{ t(`instruction.maximumAccounts.${route.query.section}`) }}
           </div>
-          <div v-if="route.query.section === 'partner'" class="tw-grid tw-grid-cols-2 tw-gap-1">
+          <div class="tw-grid tw-grid-cols-2 tw-gap-1">
             <div v-for="(max, role) in maximumAccounts">
               {{ role }}: {{ availableAccounts[role] }}/{{ max }} {{ t('unit.account') }}
             </div>
@@ -174,7 +174,7 @@ const sectionOptions = [
 import { getInvalidKeys, setFormValidationStates } from '@/utils/form'
 
 import { useAccountForm } from './composables/form'
-const { fields, hasAffiliate } = useAccountForm(route.query.section as 'affiliate' | 'partner')
+const { fields, hasAffiliate } = useAccountForm()
 
 // Data of the form
 const data = reactive<IAccount>({ ...ACCOUNT_FORM_INIT_STATE })
@@ -213,7 +213,7 @@ watch(
 
 // Affiliate --------------------------------------------------------------
 
-import { PARTNER_ROLES, MAXIMUM_ACCOUNTS_INIT_STATE } from '@/defaults/account'
+import { PARTNER_ROLES } from '@/defaults/account'
 
 import { useAffiliate } from '@/composables/affiliate'
 const { getAffiliateInfo, getAffiliates, setAffiliateOptions } = useAffiliate()
@@ -252,7 +252,7 @@ import headers from './configs/headers.json'
 import { useAccount } from '@/composables/account'
 const { getAccountList, insertAccountDT, getRoleMaximumAccounts } = useAccount()
 
-const maximumAccounts = ref<IMaximumAccounts>({ ...MAXIMUM_ACCOUNTS_INIT_STATE })
+const maximumAccounts = ref<IMaximumAccounts>({})
 const accounts = ref<IAccountDT[]>([])
 const newAccounts = ref<IAccount[]>([])
 const amount = computed(() => accounts.value.length)
@@ -270,8 +270,9 @@ async function initAccounts() {
   const affiliateId = route.query.affiliate as string
   const result = await getAccountList(50, affiliateId)
   accounts.value = insertAccountDT(result)
-  // Get maximum account of each role
-  maximumAccounts.value = await getRoleMaximumAccounts(affiliateId)
+  // Get maximum account of each role for `partner` section or affiliate specified in query params
+  if (route.query.section !== 'partner' && !affiliateId) return
+  maximumAccounts.value = await getRoleMaximumAccounts()
 }
 
 // Remove new account from the table (unsave)
@@ -279,6 +280,14 @@ function removeNewAccount(id: string) {
   const index = newAccounts.value.findIndex((account) => account.id === id)
   newAccounts.value.splice(index, 1)
 }
+
+watch(
+  () => data.affiliate,
+  async (affiliate) => {
+    if (!affiliate?.id) return
+    maximumAccounts.value = await getRoleMaximumAccounts(affiliate.id)
+  }
+)
 
 // ------------------------------------------------------------------------
 
@@ -402,9 +411,11 @@ watch(data, () => setDirty())
 
 watch(
   () => route.query.section,
-  () => {
+  async (section) => {
     Object.assign(data, { ...ACCOUNT_FORM_INIT_STATE })
     newAccounts.value = []
+    if (section === 'partner') maximumAccounts.value = await getRoleMaximumAccounts()
+    else maximumAccounts.value = {}
   }
 )
 

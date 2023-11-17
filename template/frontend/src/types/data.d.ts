@@ -126,11 +126,11 @@ export interface IAccountRole {
 }
 
 export interface IMaximumAccounts {
-  'Super Admin': number
-  'Admin': number
-  'Site Admin': number
-  'Doctor': number
-  'Nurse': number
+  'Super Admin'?: number
+  'Admin'?: number
+  'Site Admin'?: number
+  'Doctor'?: number
+  'Nurse'?: number
 }
 
 export interface IAccountDT {

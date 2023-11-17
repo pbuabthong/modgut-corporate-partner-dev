@@ -37,11 +37,11 @@ def get_role_maximum_accounts(system_role, partner_obj, affiliate_obj=None):
     elif system_role == 'Admin':
         maximum = partner_obj.max_admin
     elif system_role == 'Site Admin':
-        maximum = affiliate_obj.max_site_admin if affiliate_obj else partner_obj.max_site_admin
+        maximum = affiliate_obj.max_site_admin if affiliate_obj else 0
     elif system_role == 'Doctor':
-        maximum = affiliate_obj.max_doctor if affiliate_obj else partner_obj.max_doctor
+        maximum = affiliate_obj.max_doctor if affiliate_obj else 0
     elif system_role == 'Nurse':
-        maximum = affiliate_obj.max_nurse if affiliate_obj else partner_obj.max_nurse
+        maximum = affiliate_obj.max_nurse if affiliate_obj else 0
     else:
         maximum = -1
 
