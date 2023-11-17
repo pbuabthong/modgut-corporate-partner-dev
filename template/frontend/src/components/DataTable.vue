@@ -12,8 +12,7 @@
       :paginator="paginator"
       scrollable
       :class="{
-        'sm:p-datatable-sm sm:tw-text-sm p-datatable-lg tw-text-lg': size === 'sm',
-        'p-datatable-center': center,
+        'sm:p-datatable-sm sm:tw-text-sm p-datatable-lg tw-text-lg': size === 'sm'
       }"
     >
       <template #empty>
