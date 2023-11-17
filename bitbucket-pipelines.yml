@@ -142,8 +142,10 @@ pipelines:
   pull-requests:
     '**':
       - step: *check-ts-build
-        changes:
-          - "template/frontend/**" 
+        condition:
+          changesets:
+            includePaths:
+              - "template/frontend/**" 
   branches:
     develop:
       - step:
