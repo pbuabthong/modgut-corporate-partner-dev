@@ -30,7 +30,11 @@
     @confirm="addDisplayRole"
     @close="displayRole = ''"
   >
-    <InputBox id="add-display-role-input" :label="t('permission.p1')" v-model="displayRole"></InputBox>
+    <InputBox
+      id="add-display-role-input"
+      :label="t('permission.p1')"
+      v-model="displayRole"
+    ></InputBox>
   </Dialog>
   <Dialog
     v-model:visible="edit"
@@ -41,7 +45,11 @@
     @confirm="editDisplayRole"
     @close="displayRole = ''"
   >
-    <InputBox id="edit-display-role-input" :label="t('permission.p1')" v-model="displayRole"></InputBox>
+    <InputBox
+      id="edit-display-role-input"
+      :label="t('permission.p1')"
+      v-model="displayRole"
+    ></InputBox>
   </Dialog>
   <Dialog
     v-model:visible="remove"
@@ -66,7 +74,7 @@ import InputBox from '@/components/InputBox.vue'
 
 const props = defineProps({
   displayRoleList: { type: Object, required: true },
-  addAble: {type: Boolean, default: true}
+  addAble: { type: Boolean, default: true },
 })
 
 import { useI18n } from 'vue-i18n'
