@@ -302,7 +302,10 @@
     "dashboard30DaysDiff": "Compare with the data from 30 days ago.",
     "isLoading": "The system is loading data. Please wait.",
     "giveKitToCustomer": "Able to give sample collection kit to customer",
-    "maximumAccounts": "The number of accounts that can be created for each role"
+    "maximumAccounts": {
+      "partner": "The number of accounts that can be created for each role",
+      "affiliate": "Please choose a affiliate to display the number of accounts that can be created for each role."
+    }
   },
   "common": {
     "removeAll": "Remove All",

@@ -1,6 +1,9 @@
 <template>
   <div>
     <Container :title="t('action.addAccount')" icon="fa-solid fa-user" type="2Columns">
+      <template #headerRight>
+        <SelectButton v-model="section" :options="sectionOptions" />
+      </template>
       <template #top>
         <Message
           v-if="displayMessage.isShown"
@@ -57,9 +60,9 @@
         </DataTable>
         <div class="tw-mt-6 tw-text-slate-500">
           <div class="tw-font-medium tw-mb-1">
-            {{t('common.ps')}}: {{ t('instruction.maximumAccounts') }}
+            {{ t('common.ps') }}: {{ t(`instruction.maximumAccounts.${route.query.section}`) }}
           </div>
-          <div class="tw-grid tw-grid-cols-2 tw-gap-1">
+          <div v-if="route.query.section === 'partner'" class="tw-grid tw-grid-cols-2 tw-gap-1">
             <div v-for="(max, role) in maximumAccounts">
               {{ role }}: {{ availableAccounts[role] }}/{{ max }} {{ t('unit.account') }}
             </div>
@@ -69,21 +72,23 @@
       <template #right>
         <div class="sm:tw-w-5/6 tw-w-11/12 tw-mx-auto">
           <div class="tw-grid tw-grid-cols-6 tw-gap-3">
-            <InputBox
-              v-for="(field, key) in fields"
-              v-model="data[field.dataKey]"
-              :id="key"
-              :label="t(field.label)"
-              :type="field.type"
-              :options="field.options"
-              :showFilter="field.showFilter"
-              :required="field.required"
-              :disabled="isLoading || checkDisableField(field.dataKey)"
-              v-model:invalid="validationState[field.dataKey].state"
-              v-model:errorMessage="validationState[field.dataKey].message"
-              :class="field.span"
-              class="tw-w-full"
-            />
+            <template v-for="(field, key) in fields">
+              <InputBox
+                v-if="checkDisplayField(field.dataKey)"
+                v-model="data[field.dataKey]"
+                :id="key"
+                :label="t(field.label)"
+                :type="field.type"
+                :options="field.options"
+                :showFilter="field.showFilter"
+                :required="field.required"
+                :disabled="isLoading || checkDisableField(field.dataKey)"
+                v-model:invalid="validationState[field.dataKey].state"
+                v-model:errorMessage="validationState[field.dataKey].message"
+                :class="field.span"
+                class="tw-w-full"
+              />
+            </template>
           </div>
           <div v-if="route.name === 'addAccount'" class="tw-mt-6 tw-pt-6 tw-border-t">
             <Button
@@ -137,6 +142,7 @@ import DataTable from '@/components/DataTable.vue'
 import RichCell from '@/components/RichCell.vue'
 import Dialog from '@/components/Dialog.vue'
 import Message from 'primevue/message'
+import SelectButton from '@/components/SelectButton.vue'
 
 import { IAffiliate, IAccount, IAccountDT, IMaximumAccounts } from '@/types/data'
 import { ACCOUNT_FORM_INIT_STATE, INITIAL_DISPLAY_STATE } from '@/assets/default'
@@ -151,6 +157,18 @@ const route = useRoute()
 import { useLoading } from '@/composables/loading'
 const { isLoading, setLoading } = useLoading()
 
+// Page -------------------------------------------------------------------
+
+import { useSection } from '@/composables/section'
+const { section } = useSection('affiliate')
+
+const sectionOptions = [
+  { title: 'title.affiliate', value: 'affiliate' },
+  { title: 'title.partner', value: 'partner' },
+]
+
+// ------------------------------------------------------------------------
+
 // Form config ------------------------------------------------------------
 
 import { getInvalidKeys, setFormValidationStates } from '@/utils/form'
@@ -160,6 +178,12 @@ const { fields, hasAffiliate } = useAccountForm()
 
 // Data of the form
 const data = reactive<IAccount>({ ...ACCOUNT_FORM_INIT_STATE })
+
+// Check if field is displayed
+function checkDisplayField(dataKey: string) {
+  if (route.query.section === 'partner' && dataKey === 'affiliate') return false
+  return true
+}
 
 // Check if field is disabled
 function checkDisableField(dataKey: string) {
@@ -357,6 +381,14 @@ import { useDirty } from '@/composables/dirty'
 const { setDirty, clearDirty } = useDirty()
 
 watch(data, () => setDirty())
+
+watch(
+  () => route.query.section,
+  () => {
+    Object.assign(data, { ...ACCOUNT_FORM_INIT_STATE })
+    newAccounts.value = []
+  }
+)
 
 // Handle leave on successful
 function handleSuccessfulLeave() {

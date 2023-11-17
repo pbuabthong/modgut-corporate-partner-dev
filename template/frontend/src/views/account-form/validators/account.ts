@@ -1,11 +1,7 @@
 import Joi from 'joi'
 import { IAccount, IAccountProfile, IMaximumAccounts } from '@/types/data'
 import { MOBILE_REGEX } from '@/assets/default'
-import {
-  MAXIMUM_ACCOUNTS_INIT_STATE,
-  AFFILIATE_ROLES,
-  HIGH_LEVEL_ROLES,
-} from '@/defaults/account'
+import { MAXIMUM_ACCOUNTS_INIT_STATE, AFFILIATE_ROLES, HIGH_LEVEL_ROLES } from '@/defaults/account'
 import { ALLOW_EMPTY } from '@/utils/validator'
 
 // Maximum accounts vary by number of added account's roles
@@ -17,7 +13,9 @@ export function setMaximumAccounts(setter: any) {
 
 export const accountSchema = Joi.object({
   first_name: Joi.string().required(),
-  middle_name: Joi.string().allow('').optional(),
+  middle_name: Joi.string()
+    .allow(...ALLOW_EMPTY)
+    .optional(),
   last_name: Joi.string().required(),
   email: Joi.string()
     .email({ tlds: { allow: false } })
