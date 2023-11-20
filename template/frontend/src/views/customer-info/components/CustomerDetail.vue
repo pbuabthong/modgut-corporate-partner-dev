@@ -268,6 +268,7 @@ async function handleSelectedExisting(id: number) {
 
 // Get help text
 function getHelpText(key: keyof ICustomerProfile) {
+  if (key == "mobile") return t('instruction.mobileWithoutZero')
   if (!NAME_KEYS.includes(key)) return
   if (formData.nationality === 'Thai') return t('instruction.thaiName')
   return t('instruction.englishName')

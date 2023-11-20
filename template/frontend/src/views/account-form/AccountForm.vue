@@ -58,6 +58,7 @@
               :options="field.options"
               :showFilter="field.showFilter"
               :required="field.required"
+              :helpText="field.helpText"
               :disabled="isLoading || checkDisableField(field.dataKey)"
               :class="field.span"
               class="tw-w-full"
