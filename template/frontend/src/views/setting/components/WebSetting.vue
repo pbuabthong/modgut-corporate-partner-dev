@@ -16,6 +16,9 @@
             @onPressEnter=""
             :required="input.required"
           />
+          <div v-if="input.helpText" class="tw-text-slate-500 tw-text-xs tw-mt-3 tw-italic">
+            * {{ t(input.helpText) }}
+          </div>
         </div>
       </div>
     </template>
@@ -25,7 +28,7 @@
         <div class="sm:tw-pl-5 tw-pb-5">
           <li class="tw-mt-8 tw-mb-2">
             <label>{{ t(question.label) }}</label>
-            <div v-if="typeof question.subLabel === 'string'" class=" tw-text-slate-500 tw-mb-3">
+            <div v-if="typeof question.subLabel === 'string'" class="tw-text-slate-500 tw-mb-3">
               <label>{{ t(question.subLabel) }}</label>
             </div>
           </li>
