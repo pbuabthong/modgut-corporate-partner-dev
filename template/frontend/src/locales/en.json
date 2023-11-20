@@ -11,8 +11,8 @@
     "filterByAffiliate": "Filter by Affiliate",
     "viewOverview": "View Overview",
 
-    "partner": "Partner",
-    "partnerName": "Partner Name",
+    "partner": "Main Partner",
+    "partnerName": "Main Partner Name",
     "affiliate": "Affiliate",
     "affiliates": "Affiliates",
     "affiliateName": "Affiliate Name",
@@ -96,9 +96,9 @@
     "consentNumber": "Number of Consents",
     "notConsented": "Not Consented",
     "consentClientApp": "Client Application",
-    "consentPartnerSMS": "SMS on Partner System",
-    "consentPartnerEmail": "E-mail on Partner System",
-    "consentPartnerPaper": "Paper-based on Partner System",
+    "consentPartnerSMS": "SMS on Main Partner System",
+    "consentPartnerEmail": "E-mail on Main Partner System",
+    "consentPartnerPaper": "Paper-based on Main Partner System",
     "consentCantReceive": "Cannot receive document",
     "consentChangeToEmail": "Change to email",
     "consentChangeToMobile": "Change to mobile",
@@ -121,12 +121,12 @@
 
     "dataBeforeChange": "Data Before Change",
 
-    "logo": "Partner Logo",
+    "logo": "Main Partner Logo",
     "slug": "Keyword (SLUG)"
   },
   "id": {
     "account": "Account ID",
-    "partner": "Partner ID",
+    "partner": "Main Partner ID",
     "affiliate": "Affiliate ID",
     "customer": "Customer ID",
     "kit": "Test Kit Code"
@@ -136,7 +136,7 @@
     "kitRegister": "Registration Date",
     "received": "Received Date",
     "genReport": "Generate Report Date",
-    "sendReport2Partner": "Send Report to Partner Date"
+    "sendReport2Partner": "Send Report to Main Partner Date"
   },
   "status": {
     "kitRegister": "Registered Kit",
@@ -189,7 +189,7 @@
     "createAffliate": "Cannot create new affiliate(s).",
     "editAffliate": "Cannot edit affiliate.",
 
-    "getPartner": "Cannot get information of partner.",
+    "getPartner": "Cannot get information of main partner.",
 
     "hnIsAlreadyUsed": "This HN is already used.",
     "invalidHnFormat": "Invalid HN format.",
@@ -402,7 +402,7 @@
     "webSetting": "Website Setting",
     "logoAndInfo": "Logo & Website Information",
     "logo": ["Logo", "No Logo"],
-    "partnerCustomer": "A. Setting about Customers of Partner",
+    "partnerCustomer": "A. Setting about Customers of Main Partner",
     "notification": "B. Notification",
     "lifestyleQuestionnaire": "C. Lifestyle Questionnaire",
 
@@ -411,7 +411,7 @@
     "aQ1_2": "Notifications about marketing and  recommended products.",
 
     "bQ1": "The language used for sending email notifications (sent to main partners and unit entities).",
-    "bQ2": ["Receiving email notifications from other systems of Modgut, excluding the partner system.", "ex: Received to lab, Successful report."],
+    "bQ2": ["Receiving email notifications from other systems of Modgut, excluding the main partner system.", "ex: Received to lab, Successful report."],
     "bQ3": ["Receiving notifications from the main partner to the unit entities.", "ex:  When sent reports to doctors or nurses."],
     "bQ4": ["Receiving notifications from the unit entities to the main partner.", "ex:  When register sample collection kits."],
 
