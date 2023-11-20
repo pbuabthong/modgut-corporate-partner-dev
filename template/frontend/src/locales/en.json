@@ -251,11 +251,14 @@
     "addDisplayRole": "Add display role",
     "editDisplayRole": "Edit display role",
     "edit": "Edit",
-    "delete": "Delete"
+    "delete": "Delete",
+    "action": "Action"
   },
   "instruction": {
     "reportDateDiff": "Report will be sent in {diff} day(s)",
     "chooseRegisterType": "Please choose the type of registration.",
+    "chooseRegisterAccount": "Please choose the account to register test kit.",
+    "chooseAccountToRegis": "Select this account to register",
     "affiliateEmailForContact": "This email will be used to receive contact from ModGut. Ex: notification email, service contact, etc.",
     "unsaveChange": "You have unsaved changes.",
     "willNotSaveChange": "If you leave this page, your changes will not be saved.",

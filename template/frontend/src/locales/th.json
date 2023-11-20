@@ -250,11 +250,14 @@
     "addDisplayRole": "เพิ่มชื่อของบทบาท",
     "editDisplayRole": "แก้ไขชื่อของบทบาท",
     "edit": "แก้ไข",
-    "delete": "ลบ"
+    "delete": "ลบ",
+    "action": "Action"
   },
   "instruction": {
     "reportDateDiff": "รายงานจะออกภายใน {diff} วัน",
     "chooseRegisterType": "กรุณาเลือกประเภทการลงทะเบียน",
+    "chooseRegisterAccount": "กรุณาเลือกบัญชีที่ต้องการลงทะเบียนชุดเก็บตัวอย่าง",
+    "chooseAccountToRegis": "เลือกบัญชีนี้เพื่อลงทะเบียน",
     "affiliateEmailForContact": "อีเมลนี้จะถูกใช้เป็นช่องทางการติดต่อจากมดกัต เช่น การส่งแจ้งเดือน การติดต่อจากเจ้าหน้าที่ ฯลฯ",
     "unsaveChange": "คุณยังไม่ได้บันทึกการเปลี่ยนแปลง",
     "willNotSaveChange": "หากคุณออกจากหน้านี้ การเปลี่ยนแปลงจะไม่ถูกบันทึก",

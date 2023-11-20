@@ -37,7 +37,7 @@
           <slot v-else :name="`col(${key})`" :datatable="slotProps">{{ slotProps.data[key] }}</slot>
         </template>
       </Column>
-      <Column field="id" alignFrozen="right" frozen>
+      <Column field="id" alignFrozen="right" frozen v-if="frozenColumn">
         <template #body="slotProps">
           <slot name="action" :datatable="slotProps"></slot>
         </template>
@@ -68,6 +68,7 @@ const props = defineProps({
   data: { type: Array as PropType<{ [key: string]: any }[]>, required: true },
   frozenData: { type: Array as PropType<{ [key: string]: any }[]> },
   // {a: {}, b: {}, c: {}, ...}
+  frozenColumn: { type: Boolean, default: true },
   headers: { type: Object as PropType<IHeaders>, required: true },
   // Selecting
   selected: { type: Object as PropType<any | null>, default: null },
