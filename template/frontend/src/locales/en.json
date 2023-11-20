@@ -173,7 +173,7 @@
 
     "invalidTubeId": "Invalid Tube ID format.",
     "getTubePackageType": "Cannot get list of tube package type.",
-    "getQuestionnaire": "ไม่สามารถดึงข้อมูลแบบสอบถามได้",
+    "getQuestionnaire": "Cannot get questionnaire information.",
 
     "invalidStaffProfile": "There is some invalid data in staff profile. Please check again.",
     "getStaffInfo": "Cannot get information of staff.",
