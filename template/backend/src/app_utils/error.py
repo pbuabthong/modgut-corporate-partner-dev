@@ -1,6 +1,19 @@
 class CustomError(Exception):
     pass
 
+class CustomErrorAsDict(Exception):
+    def __init__(self, error_dict):
+        self.error_dict = error_dict
+        super().__init__(str(error_dict))
+
+    def __getattr__(self, name):
+        if name in self.error_dict:
+            return self.error_dict[name]
+        else:
+            # If the requested attribute is not in the error_dict, raise AttributeError
+            raise AttributeError(f"'CustomException' object has no attribute '{name}'")
+
+
 class SmsError(Exception):
     pass
 

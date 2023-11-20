@@ -177,6 +177,7 @@
     "invalidStaffProfile": "There is some invalid data in staff profile. Please check again.",
     "getStaffInfo": "Cannot get information of staff.",
     "getStaffList": "Cannot get list of staff.",
+    "existingAccounts": "Cannot create new account(s). There are existing email(s) in the system.",
 
     "invalidAffiliate": "There is some invalid data in affiliate information. Please check again.",
     "getAffiliate": "Cannot get information of affiliate.",

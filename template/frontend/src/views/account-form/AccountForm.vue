@@ -348,11 +348,10 @@ async function saveNewStaff() {
       email: account.email,
       inter_call_code: account.inter_call_code,
       account_mobile: account.account_mobile,
-      affiliate: account.affiliate?.name || null,
       role: account.role,
     }))
     if (newAccountsList.length > 0) {
-      const body = { new_staffs: newAccountsList }
+      const body = { new_staffs: newAccountsList, affiliate_id: data.affiliate?.id }
       const result = await axios.post('/api/staff_account/info', body, getCSRFConfig())
       successful.value = true
       successMessage.value = t('success.addStaffAccount', { number: result.data.new_staff_length })
@@ -362,9 +361,11 @@ async function saveNewStaff() {
     if (error instanceof AxiosError) {
       const e = getResponseErrorMessage(error)
       displayMessage.message = e.isI18n ? t(e.message) : e.message
+      if (e.info) displayMessage.message += ` (${e.info})`
     } else {
       console.error(error)
     }
+    displayMessage.isShown = true
   } finally {
     setSaveLoading(false)
   }

@@ -13,7 +13,7 @@ from rest_framework.views import APIView
 
 from app_utils.id import generate_id
 from app_utils.query_request import filter_by_parts, get_query_limit
-from app_utils.error import CustomError
+from app_utils.error import CustomError, CustomErrorAsDict
 from .utils import AFFILIATE_ROLES, MODGUT_ROLES, ADMIN_UNIT_ROLES, S1_RESERVED_ROLES, SYSTEM_ROLES_PRIORITY, generate_username, get_role_maximum_accounts
 
 from account.validations.account import validate_account_info
@@ -61,14 +61,13 @@ class AccountInfo(APIView):
         """
         try:
             new_staffs = request.data.get('new_staffs')
-            affiliate_id = request.data.get('affiliate_id')
+            affiliate_id = request.data.get('affiliate_id', None)
             
             # Validate maximum number of accounts
             new_staff_role_counts = {}
             system_roles = map(lambda s: s['role']['system_role'], new_staffs)
             for role in system_roles:
                 new_staff_role_counts[role] = new_staff_role_counts.get(role, 0) + 1
-
             reached_maximum_accounts = False
             affiliate_obj = affiliate.objects.get(id=affiliate_id) or request.user.affiliate
             for role, count in new_staff_role_counts.items():
@@ -76,12 +75,23 @@ class AccountInfo(APIView):
                     reached_maximum_accounts = True
                     break
             if reached_maximum_accounts:
-                raise CustomError('Reached maximum number of accounts for some roles.')
+                raise CustomErrorAsDict({
+                    'error': 'Reached maximum number of accounts for some roles.',
+                    'error_i18n': 'error.reachMaximum'
+                })
+
+            # Validate existing accounts by email
+            existing_emails = User.objects.filter(email__in=list(map(lambda s: s['email'], new_staffs)))
+            if len(existing_emails):
+                raise CustomErrorAsDict({
+                    'error': 'Some staffs already have existing accounts.',
+                    'error_i18n': 'error.existingAccounts',
+                    'info': ', '.join(list(map(lambda e: e.email, existing_emails)))
+                })
 
             for staff in new_staffs:
                 # Related model objects
                 partner_obj = partner.objects.get(id=settings.PARTNER_ID)
-                affiliate_obj = affiliate.objects.get(name=staff['affiliate']) if staff['affiliate'] else None
                 system_role_obj = Group.objects.get(name=staff['role']['system_role'])
                 display_role_objs = display_role.objects.filter(partner=partner_obj, role=system_role_obj, name=staff['role']['display_role'])
                 display_role_obj = display_role_objs[0] if len(display_role_objs) else None
@@ -112,12 +122,13 @@ class AccountInfo(APIView):
         except PermissionError as e:
             logging.error(f'Permission Denied: {str(e)}')
             return JsonResponse({'message': str(e)}, status=status.HTTP_403_FORBIDDEN)
-        
-        except CustomError as e:
-            logging.error(f'Cannot create new staff: {str(e)}')
+
+        except CustomErrorAsDict as e:
+            logging.error(f'Cannot create new staff: {e.error}')
             return JsonResponse({
-                'error': str(e),
-                'error_i18n': 'error.reachMaximum'
+                'error': e.error,
+                'error_i18n': e.error_i18n,
+                'info': str(e.info)
             }, status=status.HTTP_400_BAD_REQUEST)
         
         except Exception as e:
