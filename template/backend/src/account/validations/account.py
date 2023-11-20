@@ -1,7 +1,7 @@
 from django.contrib.auth import get_user_model
 from affiliate.models import affiliate
 
-from account.utils import PARTNER_ROLES, PARTNER_ROLES, get_role_maximum_accounts
+from account.utils import PARTNER_ROLES, get_role_maximum_accounts
 
 import re
 
