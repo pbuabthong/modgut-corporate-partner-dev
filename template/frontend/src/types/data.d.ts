@@ -125,6 +125,14 @@ export interface IAccountRole {
   display_role: string | null
 }
 
+export interface IMaximumAccounts {
+  'Super Admin'?: number
+  'Admin'?: number
+  'Site Admin'?: number
+  'Doctor'?: number
+  'Nurse'?: number
+}
+
 export interface IAccountDT {
   id: string
   fullname: string
@@ -141,7 +149,7 @@ export interface IAccountProfile {
   first_name: string
   middle_name: string
   last_name: string
-  email: string | undefined
+  email: string
   inter_call_code: string | undefined
   account_mobile: string | undefined
   affiliate: string | null | undefined

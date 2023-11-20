@@ -1,5 +1,5 @@
 <template>
-  <Container bordered v-for="item in config" :title="item.title" :type="item.containerType">
+  <Container bordered v-for="item in config" :title="t(item.title)" :type="item.containerType">
     <template v-if="item.logoUpload === true" #left>
       <LogoUpload class="tw-z-10" />
       <MainPartnerNameCard class="sm:tw-mt-5 tw-mt-20 tw-mb-10 tw-z-0" />
@@ -10,33 +10,39 @@
           <InputBox
             :id="input.id"
             :type="input.type"
-            :label="input.label"
+            :label="t(input.label)"
             class="tw-mb-3"
             :modelValue="input.id"
             @onPressEnter=""
             :required="input.required"
           />
+          <div v-if="input.helpText" class="tw-text-slate-500 tw-text-xs tw-mt-3 tw-italic">
+            * {{ t(input.helpText) }}
+          </div>
         </div>
       </div>
     </template>
 
-    <ui class="tw-list-decimal">
+    <ul class="tw-list-decimal sm:tw-ml-5">
       <template v-for="question in item.questions">
         <div class="sm:tw-pl-5 tw-pb-5">
           <li class="tw-mt-8 tw-mb-2">
-            <label>{{ question.label }}</label>
+            <label>{{ t(question.label) }}</label>
+            <div v-if="typeof question.subLabel === 'string'" class="tw-text-slate-500 tw-mb-3">
+              <label>{{ t(question.subLabel) }}</label>
+            </div>
           </li>
           <div
             v-for="choice of question.choices"
             class="tw-items-center tw-ml-5 tw-mr-10 tw-gap-5 tw-flex tw-mb-2"
           >
             <RadioButton :name="choice" :value="choice" />
-            <label :for="choice" class="tw-mb-0 sm:tw-ml-2">{{ choice }}</label>
+            <label :for="choice" class="tw-mb-0 sm:tw-ml-2">{{ t(choice) }}</label>
           </div>
-          <ui class="tw-list-decimal">
+          <ul class="tw-list-decimal">
             <div v-for="subQuestion in question.subQuestions" class="tw-mt-5 tw-ml-5">
               <li class="tw-mb-2">
-                <label>{{ subQuestion.label }}</label>
+                <label>{{ t(subQuestion.label) }}</label>
               </li>
               <div
                 v-for="choice of subQuestion.choices"
@@ -44,14 +50,14 @@
               >
                 <RadioButton :name="choice" :value="choice" />
                 <label :for="choice" class="tw-mb-0 sm:tw-ml-2 tw-flex tw-flex-row">{{
-                  choice
+                  t(choice)
                 }}</label>
               </div>
             </div>
-          </ui>
+          </ul>
         </div>
       </template>
-    </ui>
+    </ul>
   </Container>
 </template>
 
@@ -63,6 +69,9 @@ import LogoUpload from '@/components/LogoUpload.vue'
 import InputBox from '@/components/InputBox.vue'
 import MainPartnerNameCard from '@/components/MainPartnerNameCard.vue'
 import RadioButton from 'primevue/radiobutton'
+
+import { useI18n } from 'vue-i18n'
+const { t } = useI18n()
 
 import { webConfig } from '../configs/webConfig.ts'
 const config = ref(webConfig)

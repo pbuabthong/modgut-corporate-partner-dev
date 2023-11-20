@@ -29,7 +29,7 @@
   </div>
 </template>
 <script lang="ts" setup>
-import { ref, watch } from 'vue'
+import { ref } from 'vue'
 import { mask } from '@/utils/mask'
 
 import RegisteredKits from './components/RegisteredKits.vue'
@@ -47,9 +47,8 @@ import {
   MASK_HN,
 } from '@/assets/default'
 
-import { useRoute, useRouter } from 'vue-router'
+import { useRoute } from 'vue-router'
 const route = useRoute()
-const router = useRouter()
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
@@ -70,18 +69,12 @@ initCustomerInfo()
 
 // ----------------------------------------------------------------
 
+import { useSection } from '@/composables/section'
+const { section } = useSection('info')
+
 // Section selector
 const sectionOptions = [
   { title: 'title.customerInfo', value: 'info' },
   { title: 'title.kits', value: 'kits' },
 ]
-const section = ref((route.query.section as string) || '')
-// Watch change of the section from the selector and update the query
-watch(section, (val) => router.replace({ query: { section: val } }))
-watch(
-  () => route.query.section,
-  (val) => (section.value = val as string)
-)
-// Redirect to info section if no section is specified
-if (!route.query.section) router.replace({ query: { section: 'info' } })
 </script>

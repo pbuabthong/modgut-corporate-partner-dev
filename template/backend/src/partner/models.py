@@ -25,9 +25,8 @@ class partner(models.Model):
     # Config
     domain_slug = models.CharField(max_length=16)
     theme_config_key = models.IntegerField()
-    max_super_super_admin = models.IntegerField()
-    max_super_admin = models.IntegerField()
-    max_admin = models.IntegerField()
+    max_super_admin = models.IntegerField(default=1)
+    max_admin = models.IntegerField(default=3)
 
     allow_direct_contact = models.BooleanField()
     pref_lang = models.CharField(max_length=15, choices=LANGUAGE)

@@ -11,8 +11,8 @@
     "filterByAffiliate": "Filter by Affiliate",
     "viewOverview": "View Overview",
 
-    "partner": "Partner",
-    "partnerName": "Partner Name",
+    "partner": "Main Partner",
+    "partnerName": "Main Partner Name",
     "affiliate": "Affiliate",
     "affiliates": "Affiliates",
     "affiliateName": "Affiliate Name",
@@ -52,6 +52,7 @@
     "callCode": "International Call Code",
     "contactChannel": "Contact Channel",
     "email": "Email",
+    "unitEntitiesCentralEmail": "Unit Entities's Central Email",
     "mobile": "Phone Number",
     "primaryContactChannel": "Primary Contact Channel",
     "password": "Password",
@@ -95,9 +96,9 @@
     "consentNumber": "Number of Consents",
     "notConsented": "Not Consented",
     "consentClientApp": "Client Application",
-    "consentPartnerSMS": "SMS on Partner System",
-    "consentPartnerEmail": "E-mail on Partner System",
-    "consentPartnerPaper": "Paper-based on Partner System",
+    "consentPartnerSMS": "SMS on Main Partner System",
+    "consentPartnerEmail": "E-mail on Main Partner System",
+    "consentPartnerPaper": "Paper-based on Main Partner System",
     "consentCantReceive": "Cannot receive document",
     "consentChangeToEmail": "Change to email",
     "consentChangeToMobile": "Change to mobile",
@@ -118,11 +119,14 @@
     "existingCustomerFound": "Found Existing Customer",
     "existingCustomerNotUse": "Not Use Existing Data",
 
-    "dataBeforeChange": "Data Before Change"
+    "dataBeforeChange": "Data Before Change",
+
+    "logo": "Main Partner Logo",
+    "slug": "Keyword (SLUG)"
   },
   "id": {
     "account": "Account ID",
-    "partner": "Partner ID",
+    "partner": "Main Partner ID",
     "affiliate": "Affiliate ID",
     "customer": "Customer ID",
     "kit": "Test Kit Code"
@@ -132,7 +136,7 @@
     "kitRegister": "Registration Date",
     "received": "Received Date",
     "genReport": "Generate Report Date",
-    "sendReport2Partner": "Send Report to Partner Date"
+    "sendReport2Partner": "Send Report to Main Partner Date"
   },
   "status": {
     "kitRegister": "Registered Kit",
@@ -173,11 +177,12 @@
 
     "invalidTubeId": "Invalid Tube ID format.",
     "getTubePackageType": "Cannot get list of tube package type.",
-    "getQuestionnaire": "ไม่สามารถดึงข้อมูลแบบสอบถามได้",
+    "getQuestionnaire": "Cannot get questionnaire information.",
 
     "invalidStaffProfile": "There is some invalid data in staff profile. Please check again.",
     "getStaffInfo": "Cannot get information of staff.",
     "getStaffList": "Cannot get list of staff.",
+    "existingAccounts": "Cannot create new account(s). There are existing email(s) in the system.",
 
     "invalidAffiliate": "There is some invalid data in affiliate information. Please check again.",
     "getAffiliate": "Cannot get information of affiliate.",
@@ -185,7 +190,7 @@
     "createAffliate": "Cannot create new affiliate(s).",
     "editAffliate": "Cannot edit affiliate.",
 
-    "getPartner": "Cannot get information of partner.",
+    "getPartner": "Cannot get information of main partner.",
 
     "hnIsAlreadyUsed": "This HN is already used.",
     "invalidHnFormat": "Invalid HN format.",
@@ -201,7 +206,9 @@
       "mobile": "Invalid phone number.",
       "thaiCitizenId": "Invalid Thai citizen ID number.",
       "healthData": "Please choose at least one option.",
-      "age": "Age must be more than 18."
+      "age": "Age must be more than 18.",
+      "roleAdmins": "Must be the role of an Admin only",
+      "roleAffiliates": "Must be the roles of Site Admin, Doctor, or Nurse only"
     },
     "empty": {
       "any": "Please fill in this field.",
@@ -218,7 +225,8 @@
       "labNumber": "Must be numeric (0-9) and length 10 digits only"
     },
     "number": {
-      "positive": "Must be positive number only."
+      "positive": "Must be positive number only.",
+      "maximumAccounts": "Maximum account creation limit reached."
     },
     "required": "Please fill in this field."
   },
@@ -252,7 +260,13 @@
     "editDisplayRole": "Edit display role",
     "edit": "Edit",
     "delete": "Delete",
-    "action": "Action"
+    "action": "Action",
+    "receiveNoti": "Receive notifications",
+    "notReceiveNoti": "Not receive notifications",
+    "enableQtn": "Enable questionnaire function",
+    "disableQtn": "Disable questionnaire function",
+    "mandatoryQtn": "Mandatory questionnaire and email notifications to main partner.",
+    "optionalQtn": "Optional questionnaire and email notifications to main partner."
   },
   "instruction": {
     "reportDateDiff": "Report will be sent in {diff} day(s)",
@@ -307,7 +321,11 @@
     "isLoading": "The system is loading data. Please wait.",
     "giveKitToCustomer": "Able to give sample collection kit to customer",
     "confirmDeleteDisplayRole": ["Confirm deleting this display role?", "The deleted data cannot be recovered."],
-    "mobileWithoutZero": "Don't include the leading 0. (For example, 912345678)"
+    "mobileWithoutZero": "Don't include the leading 0. (For example, 912345678)",
+    "maximumAccounts": {
+      "partner": "The number of accounts that can be created for each role",
+      "affiliate": "Please choose a affiliate to display the number of accounts that can be created for each role."
+    }
   },
   "common": {
     "removeAll": "Remove All",
@@ -341,9 +359,14 @@
     "ordering": "Order",
     "setting": "Setting",
     "close": "Close",
-    "ps": "PS.",
+    "ps": "Note",
     "clearAll": "Clear All",
-    "clearFilter": "Clear Filter"
+    "clearFilter": "Clear Filter",
+    "allow": "Allow",
+    "notAllow": "Not Allow"
+  },
+  "unit": {
+    "account": "account(s)"
   },
   "navbar": {
     "localeTooltip": "Click to change language",
@@ -390,6 +413,23 @@
   },
 
   "webSetting": {
-    "webSetting": "Website Setting"
+    "webSetting": "Website Setting",
+    "logoAndInfo": "Logo & Website Information",
+    "logo": ["Logo", "No Logo"],
+    "partnerCustomer": "A. Setting about Customers of Main Partner",
+    "notification": "B. Notification",
+    "lifestyleQuestionnaire": "C. Lifestyle Questionnaire",
+
+    "aQ1": "Allow Modgut to send notifications to customers.",
+    "aQ1_1": "Notifications about received to lab and successful reports.",
+    "aQ1_2": "Notifications about marketing and  recommended products.",
+
+    "bQ1": "The language used for sending email notifications (sent to main partners and unit entities).",
+    "bQ2": ["Receiving email notifications from other systems of Modgut, excluding the main partner system.", "ex: Received to lab, Successful report."],
+    "bQ3": ["Receiving notifications from the main partner to the unit entities.", "ex:  When sent reports to doctors or nurses."],
+    "bQ4": ["Receiving notifications from the unit entities to the main partner.", "ex:  When register sample collection kits."],
+
+    "cQ1": "Do you want to enable or disable the customer's lifestyle questionnaire function?",
+    "cQ2": "If answering question 1 (is enable), is it mandatory or optional to respond to the lifestyle questionnaire?"
   }
 }

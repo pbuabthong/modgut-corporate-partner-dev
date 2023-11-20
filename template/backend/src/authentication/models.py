@@ -16,13 +16,14 @@ class CustomPermission(Permission):
             ("view_web_config", "View web configuration"),
             ("edit_web_config", "Edit web configuration"),
             # Test Kit
+            ("view_test_kit", "View test kit"),
             ("create_test_kit", "Create test kit"),
             # Affiliate
             ("custom_view_affiliate", "Custom View affiliate"),
             ("create_affiliate", "Create affiliate"),
             ("edit_affiliate", "Edit affiliate"),
             # Customer
-            ("view_customer", "View customer"),
+            ("custom_view_customer", "View customer"),
             ("create_customer", "Create customer"),
             ("edit_customer", "Edit customer"),
             # TODO: Report

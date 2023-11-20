@@ -141,8 +141,6 @@ export const INTER_CALL_CODE_CHOICES: IChoice[] = INTER_CALL_CODE_LIST.map((code
 
 // ACCOUNT ------------------------------------------------------------------
 
-export const ACCOUNT_ROLE_ADMINS = ['Super Super Admin', 'Super Admin', 'Admin']
-
 export const ACCOUNT_ROLE_INIT_STATE = { system_role: '', display_role: '' }
 
 export const ACCOUNT_FORM_INIT_STATE: IAccount = {

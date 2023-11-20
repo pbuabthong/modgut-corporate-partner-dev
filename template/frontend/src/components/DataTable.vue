@@ -10,6 +10,8 @@
       :dataKey="dataKey"
       :rows="10"
       :paginator="paginator"
+      :sortField="sortField || Object.keys(headers)[0]"
+      :sortOrder="-1"
       scrollable
       :class="{
         'sm:p-datatable-sm sm:tw-text-sm p-datatable-lg tw-text-lg': size === 'sm',
@@ -80,6 +82,7 @@ const props = defineProps({
   noorder: { type: Boolean, default: false },
   simpleSlot: { type: Boolean, default: false },
   emptyText: { type: String, default: '' },
+  sortField: { type: String },
   // Loading State
   isLoading: { type: Boolean, default: false },
 })

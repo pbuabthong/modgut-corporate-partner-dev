@@ -7,6 +7,7 @@ export function useDirty() {
   const route = useRoute()
 
   const isDirty = ref(false)
+  const cancelKey = ref(0)
 
   const isCurrentRouteDirty = computed(() => route.meta.dirty)
 
@@ -28,6 +29,7 @@ export function useDirty() {
       clearDirty()
       return next()
     }
+    cancelKey.value++
     return next(false)
   }
   onBeforeRouteLeave((_, __, next) => checkDirty(next))
@@ -53,5 +55,5 @@ export function useDirty() {
     window.onbeforeunload = null
   }
 
-  return { isDirty, setDirty, clearDirty, isCurrentRouteDirty, askConfirmation }
+  return { isDirty, setDirty, clearDirty, isCurrentRouteDirty, askConfirmation, cancelKey }
 }
