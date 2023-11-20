@@ -1,0 +1,2 @@
+import{_ as t}from"./_plugin-vue_export-helper-c27b6911.js";import{q as o,o as s,c,b as n,s as r}from"./index-81cdf8fe.js";const w={},a={class:"tw-min-w-screen tw-min-h-screen tw-bg-pri-900 tw-flex tw-justify-center tw-items-center tw-relative tw-overflow-x-hidden"},i={class:"tw-mx-auto app-login-box tw-w-full md:tw-w-2/3 lg:tw-w-1/3 tw-p-6"};function _(l,m){const e=o("RouterView");return s(),c("div",a,[n("div",i,[r(e)])])}const p=t(w,[["render",_]]);export{p as default};
+//# sourceMappingURL=Auth-7165bf11.js.map
