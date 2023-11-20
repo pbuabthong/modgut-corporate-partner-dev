@@ -304,7 +304,7 @@
     "isLoading": "The system is loading data. Please wait.",
     "giveKitToCustomer": "Able to give sample collection kit to customer",
     "confirmDeleteDisplayRole": ["Confirm deleting this display role?", "The deleted data cannot be recovered."],
-    "mobileWithoutZero": "Don't include the leading 0."
+    "mobileWithoutZero": "Don't include the leading 0. (For example, 912345678)"
   },
   "common": {
     "removeAll": "Remove All",
