@@ -32,7 +32,7 @@ export function useAccountForm() {
     email: {
       dataKey: 'email',
       label: 'title.email',
-      required: false,
+      required: true,
       span: 'sm:tw-col-span-6 tw-col-span-12',
     },
     inter_call_code: {
@@ -51,15 +51,6 @@ export function useAccountForm() {
       span: 'sm:tw-col-span-3 tw-col-span-12',
       helpText: t('instruction.mobileWithoutZero'),
     },
-    affiliate: {
-      dataKey: 'affiliate',
-      label: 'title.affiliate',
-      type: 'dropdown',
-      options: AFFILIATE_OPTIONS.value,
-      showFilter: true,
-      required: true,
-      span: 'sm:tw-col-span-6 tw-col-span-12',
-    },
     role: {
       dataKey: 'role',
       label: 'title.role',
@@ -71,14 +62,13 @@ export function useAccountForm() {
   })
 
   async function init() {
-    await getAllRoleOptions()
+    await getAllRoleOptions(undefined, true)
     const result = await getAffiliates()
     setAffiliateOptions(result)
-    fields.affiliate.options = AFFILIATE_OPTIONS.value
   }
   init()
 
   watch(ACCOUNT_ROLE_CHOICES, () => (fields.role.options = ACCOUNT_ROLE_CHOICES.value))
 
-  return { fields, hasAffiliate }
+  return { fields, hasAffiliate, AFFILIATE_OPTIONS }
 }

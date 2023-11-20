@@ -42,13 +42,13 @@ const router = createRouter({
           path: 'kits',
           name: 'kits',
           component: () => import('./views/kits/Kits.vue'),
-          meta: { title: 'Kits' },
+          meta: { title: 'Kits', permissions: ['authentication.view_test_kit'] },
         },
         {
           path: 'kit/info/:code',
           name: 'kitInfo',
           component: () => import('./views/kit-info/KitInfo.vue'),
-          meta: { title: 'Kit Information' },
+          meta: { title: 'Kit Information', permissions: ['authentication.view_test_kit'] },
         },
         // Account Routes
         {
@@ -84,13 +84,13 @@ const router = createRouter({
           path: 'customers',
           name: 'customers',
           component: () => import('./views/customers/Customers.vue'),
-          meta: { title: 'Customers' },
+          meta: { title: 'Customers', permissions: ['authentication.custom_view_customer'] },
         },
         {
           path: 'customer/info/:id',
           name: 'customerInfo',
           component: () => import('./views/customer-info/CustomerInfo.vue'),
-          meta: { title: 'Customer Info' },
+          meta: { title: 'Customer Info', permissions: ['authentication.custom_view_customer'] },
         },
         // User Profile Routes
         {

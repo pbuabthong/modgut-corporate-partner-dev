@@ -33,7 +33,9 @@
         ></i>
       </div>
       <div :class="{ 'tw-my-8': !header }">
-        <slot></slot>
+        <slot>
+          <div :class="{ 'tw-text-center': centered }">{{ message }}</div>
+        </slot>
       </div>
       <slot name="action">
         <div class="tw-flex tw-items-center tw-justify-center tw-gap-2 tw-mt-6">
@@ -46,7 +48,7 @@
             class="c-btn-slate"
           />
           <Button
-            v-if="yesLabel != 'null'"
+            v-if="!onlyClose"
             @click="handleConfirm"
             :label="t(yesLabel)"
             icon="fa-solid fa-caret-right"
@@ -79,7 +81,9 @@ const props = defineProps({
   disabled: { type: Boolean, default: false },
   header: { type: String, default: '' },
   icon: { type: String },
-  modelValue: { type: String, default: '' },
+  centered: { type: Boolean, default: false },
+  message: { type: String, default: '' },
+  onlyClose: { type: Boolean, default: false },
 })
 
 const emit = defineEmits(['update:visible', 'confirm', 'close'])

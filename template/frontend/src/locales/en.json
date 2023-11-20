@@ -178,6 +178,7 @@
     "invalidStaffProfile": "There is some invalid data in staff profile. Please check again.",
     "getStaffInfo": "Cannot get information of staff.",
     "getStaffList": "Cannot get list of staff.",
+    "existingAccounts": "Cannot create new account(s). There are existing email(s) in the system.",
 
     "invalidAffiliate": "There is some invalid data in affiliate information. Please check again.",
     "getAffiliate": "Cannot get information of affiliate.",
@@ -201,7 +202,9 @@
       "mobile": "Invalid phone number.",
       "thaiCitizenId": "Invalid Thai citizen ID number.",
       "healthData": "Please choose at least one option.",
-      "age": "Age must be more than 18."
+      "age": "Age must be more than 18.",
+      "roleAdmins": "Must be the role of an Admin only",
+      "roleAffiliates": "Must be the roles of Site Admin, Doctor, or Nurse only"
     },
     "empty": {
       "any": "Please fill in this field.",
@@ -218,7 +221,8 @@
       "labNumber": "Must be numeric (0-9) and length 10 digits only"
     },
     "number": {
-      "positive": "Must be positive number only."
+      "positive": "Must be positive number only.",
+      "maximumAccounts": "Maximum account creation limit reached."
     },
     "required": "Please fill in this field."
   },
@@ -304,7 +308,11 @@
     "isLoading": "The system is loading data. Please wait.",
     "giveKitToCustomer": "Able to give sample collection kit to customer",
     "confirmDeleteDisplayRole": ["Confirm deleting this display role?", "The deleted data cannot be recovered."],
-    "mobileWithoutZero": "Don't include the leading 0. (For example, 912345678)"
+    "mobileWithoutZero": "Don't include the leading 0. (For example, 912345678)",
+    "maximumAccounts": {
+      "partner": "The number of accounts that can be created for each role",
+      "affiliate": "Please choose a affiliate to display the number of accounts that can be created for each role."
+    }
   },
   "common": {
     "removeAll": "Remove All",
@@ -338,9 +346,12 @@
     "ordering": "Order",
     "setting": "Setting",
     "close": "Close",
-    "ps": "PS.",
+    "ps": "Note",
     "clearAll": "Clear All",
     "clearFilter": "Clear Filter"
+  },
+  "unit": {
+    "account": "account(s)"
   },
   "navbar": {
     "localeTooltip": "Click to change language",

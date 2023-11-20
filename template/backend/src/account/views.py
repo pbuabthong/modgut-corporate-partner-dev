@@ -5,7 +5,7 @@ from django.views.decorators.csrf import csrf_protect
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Group
 from django.contrib.auth.decorators import permission_required
-from account.validations.account import validate_account_info
+from account.validations.account import validate_account_info, validate_maximum_accounts
 
 from rest_framework import status
 from rest_framework.permissions import IsAuthenticated
@@ -13,7 +13,8 @@ from rest_framework.views import APIView
 
 from app_utils.id import generate_id
 from app_utils.query_request import filter_by_parts, get_query_limit
-from .utils import SYSTEM_ROLES_PRIORITY, generate_username
+from app_utils.error import CustomError, CustomErrorAsDict
+from .utils import AFFILIATE_ROLES, MODGUT_ROLES, ADMIN_UNIT_ROLES, S1_RESERVED_ROLES, SYSTEM_ROLES_PRIORITY, generate_username, get_role_maximum_accounts
 
 from account.validations.account import validate_account_info
 
@@ -30,6 +31,7 @@ logging = logging.getLogger(__name__)
 
 class AccountInfo(APIView):
     permission_classes = [IsAuthenticated]
+    
     @method_decorator(csrf_protect)
     @method_decorator(permission_required('authentication.view_staff_account', raise_exception=True))
     def get(self, request):
@@ -59,18 +61,46 @@ class AccountInfo(APIView):
         """
         try:
             new_staffs = request.data.get('new_staffs')
+            affiliate_id = request.data.get('affiliate_id', None)
+            
+            # Validate maximum number of accounts
+            new_staff_role_counts = {}
+            system_roles = map(lambda s: s['role']['system_role'], new_staffs)
+            for role in system_roles:
+                new_staff_role_counts[role] = new_staff_role_counts.get(role, 0) + 1
+            reached_maximum_accounts = False
+            affiliate_obj = affiliate.objects.get(id=affiliate_id) or request.user.affiliate
+            for role, count in new_staff_role_counts.items():
+                if not validate_maximum_accounts(count, role, request.user.partner, affiliate_obj):
+                    reached_maximum_accounts = True
+                    break
+            if reached_maximum_accounts:
+                raise CustomErrorAsDict({
+                    'error': 'Reached maximum number of accounts for some roles.',
+                    'error_i18n': 'error.reachMaximum'
+                })
+
+            # Validate existing accounts by email
+            existing_emails = User.objects.filter(email__in=list(map(lambda s: s['email'], new_staffs)))
+            if len(existing_emails):
+                raise CustomErrorAsDict({
+                    'error': 'Some staffs already have existing accounts.',
+                    'error_i18n': 'error.existingAccounts',
+                    'info': ', '.join(list(map(lambda e: e.email, existing_emails)))
+                })
 
             for staff in new_staffs:
                 # Related model objects
                 partner_obj = partner.objects.get(id=settings.PARTNER_ID)
-                affiliate_obj = affiliate.objects.get(name=staff['affiliate'])
                 system_role_obj = Group.objects.get(name=staff['role']['system_role'])
                 display_role_objs = display_role.objects.filter(partner=partner_obj, role=system_role_obj, name=staff['role']['display_role'])
                 display_role_obj = display_role_objs[0] if len(display_role_objs) else None
+                
                 # Generated & Formatted data
                 username = generate_username(staff['id'], staff['first_name'], staff['last_name'])
                 account_mobile = staff['account_mobile'] or None
                 email = staff['email'] or None
+
                 User.objects.create(
                     id=generate_id(f'{partner_obj.domain_slug.upper()}_U', User),
                     first_name=staff['first_name'],
@@ -92,9 +122,17 @@ class AccountInfo(APIView):
         except PermissionError as e:
             logging.error(f'Permission Denied: {str(e)}')
             return JsonResponse({'message': str(e)}, status=status.HTTP_403_FORBIDDEN)
+
+        except CustomErrorAsDict as e:
+            logging.error(f'Cannot create new staff: {e.error}')
+            return JsonResponse({
+                'error': e.error,
+                'error_i18n': e.error_i18n,
+                'info': str(e.info)
+            }, status=status.HTTP_400_BAD_REQUEST)
         
         except Exception as e:
-            logging.error(e)
+            logging.error(f'Error occured on create new staff accounts: {e}')
             return JsonResponse({
                 'error': 'Error occured while getting account info of staff',
                 'error_i18n': 'error.getStaffInfo'
@@ -212,8 +250,11 @@ class StaffList(APIView):
             affiliate_obj = affiliate.objects.get(id=affiliate_id) if affiliate_id else None
             role_id = request.query_params.get('role_id', None)
             role_str = Group.objects.get(id=role_id).name if role_id else None
-            staffs = list(filter(lambda staff: staff['affiliate']['name'] == affiliate_obj.name, staffs)) if affiliate_obj else staffs
+            staffs = list(filter(lambda staff: staff['affiliate']['name'] == affiliate_obj.name if staff['affiliate'] else False, staffs)) if affiliate_obj else staffs
             staffs = list(filter(lambda staff: staff['role']['system_role'] == role_str, staffs)) if role_str else staffs
+            
+            # Sort staffs by system_role priority
+            staffs = sorted(staffs, key=lambda staff: SYSTEM_ROLES_PRIORITY.index(staff['role']['system_role']))
             return JsonResponse(staffs, safe=False)
         except Exception as e:
             logging.error(e)
@@ -255,3 +296,36 @@ class StaffRole(APIView):
                 'error_i18n': 'error.getRoleList'
             }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
     
+class StaffMaximumAccount(APIView):
+    permission_classes = [IsAuthenticated]
+
+    @method_decorator(csrf_protect)
+    def get(self, request):
+        """
+        Get maximum number of staffs for each role
+        """
+        try:
+            # Get specific partner and affiliate
+            affiliate_id = request.query_params.get('affiliate_id', None)
+            partner_obj = partner.objects.get(id=int(settings.PARTNER_ID))
+            if request.user.belong_admin_unit:
+                affiliate_obj = affiliate.objects.get(id=affiliate_id) if affiliate_id else None
+            else:
+                affiliate_obj = request.user.affiliate
+            # Create dict for role's maximum accounts
+            exclude_roles = S1_RESERVED_ROLES.copy()
+            exclude_roles += ADMIN_UNIT_ROLES if affiliate_id else AFFILIATE_ROLES
+            system_role_objs = Group.objects.all().exclude(name__in=exclude_roles)
+            role_limits = {}
+            for each_sys_role in system_role_objs:
+                role_limits[each_sys_role.name] = get_role_maximum_accounts(each_sys_role.name, partner_obj, affiliate_obj)
+            # Sort roles by system_role priority
+            role_limits = dict(sorted(role_limits.items(), key=lambda role: -SYSTEM_ROLES_PRIORITY.index(role[0])))
+            return JsonResponse(role_limits, status=status.HTTP_200_OK)
+        
+        except Exception as e:
+            logging.error(e)
+            return JsonResponse({
+                'error': 'Error occured while getting role  maximum accounts',
+                'error_i18n': 'error.getRoleMaximumAccounts'
+            }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)

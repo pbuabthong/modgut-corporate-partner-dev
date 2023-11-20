@@ -2,9 +2,10 @@ import { ref, watch } from 'vue'
 import axios from 'axios'
 
 import { IChoice } from '@/types'
-import { IAccount, IAccountDT, IAccountRole } from '@/types/data'
+import { IAccount, IAccountDT, IAccountRole, IMaximumAccounts } from '@/types/data'
 import { getFullname } from '@/utils/profile'
-import { ACCOUNT_ROLE_ADMINS } from '@/assets/default'
+import { AFFILIATE_ROLES, PARTNER_ROLES, S1_RESERVED_ROLES } from '@/defaults/account'
+import { createRoleChoices } from '@/utils/form'
 
 export function useAccount() {
   const hasAffiliate = ref(false)
@@ -15,22 +16,27 @@ export function useAccount() {
   watch(hasAffiliate, () => filterRoleChoices())
 
   function filterRoleChoices() {
-    if (!hasAffiliate.value) ACCOUNT_ROLE_CHOICES.value = choices.value
-    ACCOUNT_ROLE_CHOICES.value = choices.value.filter(
-      (role) => !ACCOUNT_ROLE_ADMINS.includes(role.system_role)
-    )
+    ACCOUNT_ROLE_CHOICES.value = choices.value.filter((role: IChoice) => {
+      if (hasAffiliate.value) return AFFILIATE_ROLES.includes(role.system_role)
+      return PARTNER_ROLES.includes(role.system_role)
+    })
   }
 
-  async function getAllRoleOptions(affiliateId: number | undefined = undefined) {
+  async function getAllRoleOptions(affiliateId: string | undefined = undefined, choosable = false) {
     const params = { params: { affiliate_id: affiliateId } }
     const result = await axios.get('/api/staff_account/role', params)
-    choices.value = result.data.all_roles.map((role: IAccountRole) => {
-      const label = role.display_role
-        ? `${role.display_role} - ${role.system_role}`
-        : role.system_role
-      return { label, value: role, system_role: role.system_role }
-    })
+    const roles = result.data.all_roles.filter(
+      (role: IAccountRole) => !choosable || !S1_RESERVED_ROLES.includes(role.system_role)
+    )
+    choices.value = createRoleChoices(roles)
     ACCOUNT_ROLE_CHOICES.value = choices.value
+    filterRoleChoices()
+  }
+
+  async function getRoleMaximumAccounts(affiliateId: string | undefined = undefined) {
+    const params = { params: { affiliate_id: affiliateId } }
+    const result = await axios.get('/api/staff_account/max', params)
+    return result.data as IMaximumAccounts
   }
 
   async function getAccountList(
@@ -58,5 +64,12 @@ export function useAccount() {
     return accountDT as IAccountDT[]
   }
 
-  return { hasAffiliate, ACCOUNT_ROLE_CHOICES, getAllRoleOptions, getAccountList, insertAccountDT }
+  return {
+    hasAffiliate,
+    ACCOUNT_ROLE_CHOICES,
+    getAllRoleOptions,
+    getRoleMaximumAccounts,
+    getAccountList,
+    insertAccountDT,
+  }
 }

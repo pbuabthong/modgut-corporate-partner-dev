@@ -3,11 +3,13 @@ import { AxiosError } from 'axios'
 interface IResponseError {
   error: string
   error_i18n: string
+  info: string
 }
 
 export function getResponseErrorMessage(error: AxiosError) {
   const data = error.response?.data as IResponseError
-  const result = { isI18n: false, message: '' }
+  const result = { isI18n: false, message: '', info: '' }
+  // Format error message
   if (data.error_i18n) {
     result.isI18n = true
     result.message = data.error_i18n
@@ -16,5 +18,7 @@ export function getResponseErrorMessage(error: AxiosError) {
   } else {
     result.message = error.message
   }
+  // Format error info
+  if (data.info) result.info = data.info
   return result
 }

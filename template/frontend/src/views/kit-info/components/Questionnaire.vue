@@ -113,7 +113,7 @@
       type="success"
       @close="handleLeaveFromModal"
       :noLabel="t('common.leavePage')"
-      yesLabel="null"
+      onlyClose
     >
       <div class="tw-text-center">
         <div class="tw-text-lg tw-font-medium tw-mb-3">

@@ -36,6 +36,7 @@
     </div>
     <hr v-if="bordered" class="tw-mb-6" />
     <div v-if="type === '2Columns'">
+      <slot name="top"></slot>
       <div class="tw-grid tw-grid-cols-12">
         <div
           class="sm:tw-col-span-6 tw-col-span-12 sm:tw-mb-0 tw-mb-12 sm:tw-border-r sm:tw-pl-6 sm:tw-pr-12"
