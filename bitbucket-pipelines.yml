@@ -111,11 +111,10 @@ definitions:
               --network-tier="premium" \
               --tags="http-server,https-server,test-web,test-8100,web" \
               --metadata "startup-script=$(cat ./startup_script.sh)"
-          - gcloud compute instance-groups managed set-instance-template "partner-group" --template="$NEW_TEMPLATE_NAME" --project=$GCLOUD_PROJECT --zone=$GCLOUD_SRC_DISK_ZONE
+          - gcloud compute instance-groups managed set-instance-template $GCLOUD_INSTANCE_GROUP --template="$NEW_TEMPLATE_NAME" --project=$GCLOUD_PROJECT --zone=$GCLOUD_SRC_DISK_ZONE
 
     - step: &rsync-update-and-ssh-run
         name: Update files and run deploy commands
-        deployment: Test
         script:
           - rsync -ru --chmod=ugo=rwX --delete-after --exclude=.env --exclude=**/__pycache__/ $SOURCE_PATHS $REMOTE_USER@$REMOTE_IP:$REMOTE_PATH
           - ssh -A $REMOTE_USER@$REMOTE_IP "cd $REMOTE_PATH && $DEPLOY_COMMAND"
@@ -191,6 +190,8 @@ pipelines:
           deployment: Test
       - step:
           <<: *clone-vm-and-update-template
+          deployment: Test
     manual-update-template:
       - step:
           <<: *clone-vm-and-update-template
+          deployment: Test
