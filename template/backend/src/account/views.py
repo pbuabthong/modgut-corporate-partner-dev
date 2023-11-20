@@ -241,6 +241,9 @@ class StaffList(APIView):
             role_str = Group.objects.get(id=role_id).name if role_id else None
             staffs = list(filter(lambda staff: staff['affiliate']['name'] == affiliate_obj.name if staff['affiliate'] else False, staffs)) if affiliate_obj else staffs
             staffs = list(filter(lambda staff: staff['role']['system_role'] == role_str, staffs)) if role_str else staffs
+            
+            # Sort staffs by system_role priority
+            staffs = sorted(staffs, key=lambda staff: SYSTEM_ROLES_PRIORITY.index(staff['role']['system_role']))
             return JsonResponse(staffs, safe=False)
         except Exception as e:
             logging.error(e)
