@@ -282,7 +282,7 @@
     "findExistingName": "Used for searching an existing customer from firstname and lastname",
     "chooseExistingCustomer": "Already have an account that matches information. Please select the account you want to import data.",
     "alreadyHaveActiveConsent": "Consent has already been given.",
-    "noActiveConsent": "Customer's active consent not found in the system. Please let the customer give consent.",
+    "noActiveConsent": "Customer's active consent was not found in the system. Please ask your customer to provide consent.",
     "confirmKitRegistration": [
       "You are registering sample collection kit number",
       "which test package is",
