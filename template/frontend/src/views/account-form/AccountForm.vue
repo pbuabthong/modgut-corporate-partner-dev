@@ -2,7 +2,9 @@
   <div>
     <Container :title="t('action.addAccount')" icon="fa-solid fa-user" type="2Columns">
       <template #headerRight>
-        <SelectButton v-if="!route.query.affiliate" v-model="section" :options="sectionOptions" />
+        <div v-if="!route.query.affiliate" class="tw-flex tw-items-center tw-gap-6">
+          <SelectButton v-model="section" :options="sectionOptions" />
+        </div>
       </template>
       <template #top>
         <Message
@@ -64,40 +66,56 @@
           </div>
           <div class="tw-grid tw-grid-cols-2 tw-gap-1">
             <div v-for="(max, role) in maximumAccounts">
-              {{ role }}: {{ availableAccounts[role] }}/{{ max }} {{ t('unit.account') }}
+              {{ role }}: {{ (max || 0) - (availableAccounts[role] || 0) }}/{{ max }}
+              {{ t('unit.account') }}
             </div>
           </div>
         </div>
       </template>
       <template #right>
         <div class="sm:tw-w-5/6 tw-w-11/12 tw-mx-auto">
-          <div class="tw-grid tw-grid-cols-6 tw-gap-3">
-            <template v-for="(field, key) in fields">
-              <InputBox
-                v-if="checkDisplayField(field.dataKey)"
-                v-model="data[field.dataKey]"
-                :id="key"
-                :label="t(field.label)"
-                :type="field.type"
-                :options="field.options"
-                :showFilter="field.showFilter"
-                :required="field.required"
-                :disabled="isLoading || checkDisableField(field.dataKey)"
-                v-model:invalid="validationState[field.dataKey].state"
-                v-model:errorMessage="validationState[field.dataKey].message"
-                :class="field.span"
-                class="tw-w-full"
+          <InputBox
+            v-if="route.query.section === 'affiliate'"
+            id="affiliate-dropdown"
+            v-model="data.affiliate"
+            :label="t('title.affiliate')"
+            type="dropdown"
+            :options="AFFILIATE_OPTIONS"
+            :disabled="isLoading || checkDisableField('affiliate')"
+            showFilter
+            class="tw-w-full tw-mb-6 tw-pb-6 tw-border-b"
+          />
+          <template
+            v-if="data.affiliate || route.query.affiliate || route.query.section === 'partner'"
+          >
+            <div class="tw-grid tw-grid-cols-6 tw-gap-3">
+              <template v-for="(field, key) in fields">
+                <InputBox
+                  v-if="checkDisplayField(field.dataKey)"
+                  v-model="data[field.dataKey]"
+                  :id="(key as string)"
+                  :label="t(field.label)"
+                  :type="field.type"
+                  :options="field.options"
+                  :showFilter="field.showFilter"
+                  :required="field.required"
+                  :disabled="isLoading || checkDisableField(field.dataKey)"
+                  v-model:invalid="validationState[field.dataKey].state"
+                  v-model:errorMessage="validationState[field.dataKey].message"
+                  :class="field.span"
+                  class="tw-w-full"
+                />
+              </template>
+            </div>
+            <div class="tw-mt-6 tw-pt-6 tw-border-t">
+              <Button
+                @click="addAccount"
+                :label="t('common.add')"
+                icon="fa-solid fa-plus"
+                class="c-btn-pri tw-p-1 tw-w-full"
               />
-            </template>
-          </div>
-          <div v-if="route.name === 'addAccount'" class="tw-mt-6 tw-pt-6 tw-border-t">
-            <Button
-              @click="addAccount"
-              :label="t('common.add')"
-              icon="fa-solid fa-plus"
-              class="c-btn-pri tw-p-1 tw-w-full"
-            />
-          </div>
+            </div>
+          </template>
         </div>
       </template>
       <template #bottom>
@@ -136,6 +154,7 @@
 import { computed, reactive, ref, watch } from 'vue'
 import axios, { AxiosError } from 'axios'
 
+import InputBox from '@/components/InputBox.vue'
 import Container from '@/components/Container.vue'
 import InlineDisplay from '@/components/InlineDisplay.vue'
 import DataTable from '@/components/DataTable.vue'
@@ -174,7 +193,7 @@ const sectionOptions = [
 import { getInvalidKeys, setFormValidationStates } from '@/utils/form'
 
 import { useAccountForm } from './composables/form'
-const { fields, hasAffiliate } = useAccountForm()
+const { fields, hasAffiliate, AFFILIATE_OPTIONS } = useAccountForm()
 
 // Data of the form
 const data = reactive<IAccount>({ ...ACCOUNT_FORM_INIT_STATE })
@@ -192,12 +211,11 @@ function checkDisableField(dataKey: string) {
     case 'affiliate':
       // If user is a Site Admin then disable affiliate field
       const isSiteAdmin = accountAuthStore.system_role == 'Site Admin'
-      // Disable affiliate field if affiliate is specified in query params
-      const isAddToSpecificAffiliate = route.name === 'addAccount' && route.query.affiliate
-      return isSiteAdmin || isAddToSpecificAffiliate
-    case 'role':
-      // If section is affiliate then disable role field on empty affiliate
-      return route.query.section === 'affiliate' && !hasAffiliate.value
+      // If affiliate is specified in query params
+      const isAddToSpecificAffiliate = route.name === 'addAccount' && !!route.query.affiliate
+      // If has added new account
+      const hasAddedNewAccount = newAccounts.value.length > 0
+      return isSiteAdmin || isAddToSpecificAffiliate || hasAddedNewAccount
     default:
       return false
   }
@@ -227,16 +245,18 @@ async function initCurrentAffiliate() {
   const result = await getAffiliateInfo(affiliateId)
   currentAffiliate.value = `${result.name} ${result.location ? `(${result.location})` : ''}`
   // lock value to specific affiliate
-  data.affiliate = affiliates.value.find((affiliate) => affiliate.id === affiliateId)
+  const affiliate = affiliates.value.find((affiliate) => affiliate.id === route.query.affiliate)
+  data.affiliate = AFFILIATE_OPTIONS.value.find(
+    (option) => option.value.id === affiliate?.id
+  )?.value
 }
 
 async function initAffiliates() {
   try {
     affiliates.value = await getAffiliates()
     setAffiliateOptions(affiliates.value)
-    // affiliates length will be 1 if user is a specific staff of affiliate or
-    // there is only one affiliate in system so auto pick is not that bad
-    if (affiliates.value.length == 1) data.affiliate = affiliates.value[0]
+    // Preselect affiliate if there is only one
+    if (affiliates.value.length === 1) data.affiliate = AFFILIATE_OPTIONS.value[0].value
   } catch (error) {
     // TODO: Handle error
     console.error(error)
@@ -255,14 +275,20 @@ const { getAccountList, insertAccountDT, getRoleMaximumAccounts } = useAccount()
 const maximumAccounts = ref<IMaximumAccounts>({})
 const accounts = ref<IAccountDT[]>([])
 const newAccounts = ref<IAccount[]>([])
-const amount = computed(() => accounts.value.length)
+const amount = computed(() => accountsByType.value.length)
 const additional = computed(() => newAccounts.value.length)
 
 const accountsByType = computed<IAccountDT[]>(() => {
+  // If section is partner then show only partner accounts
   if (route.query.section === 'partner')
     return accounts.value.filter((account) => PARTNER_ROLES.includes(account.role.system_role))
+  // If section is affiliate then show only affiliate accounts
   if (route.query.section === 'affiliate')
-    return accounts.value.filter((account) => !PARTNER_ROLES.includes(account.role.system_role))
+    return accounts.value.filter(
+      (account) =>
+        (!PARTNER_ROLES.includes(account.role.system_role) && !data.affiliate?.name) ||
+        (data.affiliate?.name && account.affiliate === data.affiliate?.name)
+    )
   return accounts.value
 })
 
@@ -358,7 +384,7 @@ const availableAccounts = computed(() => {
   const available = { ...maximumAccounts.value }
   Object.entries(available).forEach(([key, val]) => {
     const role = key as keyof IMaximumAccounts
-    const amount = [...accounts.value, ...newAccounts.value].filter(
+    const amount = [...accountsByType.value, ...newAccounts.value].filter(
       (account) => account.role.system_role === role
     ).length
     available[role] = val - amount
@@ -369,9 +395,9 @@ const availableAccounts = computed(() => {
 // Reset data of the form to initial state
 function resetFormData() {
   Object.entries(ACCOUNT_FORM_INIT_STATE).forEach(([key, val]) => {
+    if (key === 'affiliate') return
     data[key as keyof IAccount] = val as never
   })
-  hasAffiliate.value = false
 }
 
 // Add new affiliate to the table (unsave)
@@ -405,15 +431,20 @@ function addAccount() {
 // Handle unsave changes --------------------------------------------------
 
 import { useDirty } from '@/composables/dirty'
-const { setDirty, clearDirty } = useDirty()
+const { setDirty, clearDirty, cancelKey } = useDirty()
 
 watch(data, () => setDirty())
+
+// On cancel leave, reset section to initial state
+watch(cancelKey, () => (section.value = route.query.section as string))
 
 watch(
   () => route.query.section,
   async (section) => {
+    // Reset data of the form to initial state
     Object.assign(data, { ...ACCOUNT_FORM_INIT_STATE })
     newAccounts.value = []
+    Object.assign(validationState, setFormValidationStates(dataKeys))
     if (section === 'partner') maximumAccounts.value = await getRoleMaximumAccounts()
     else maximumAccounts.value = {}
   }

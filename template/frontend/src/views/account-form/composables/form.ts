@@ -48,15 +48,6 @@ export function useAccountForm() {
       required: false,
       span: 'sm:tw-col-span-3 tw-col-span-12',
     },
-    affiliate: {
-      dataKey: 'affiliate',
-      label: 'title.affiliate',
-      type: 'dropdown',
-      options: AFFILIATE_OPTIONS.value,
-      showFilter: true,
-      required: false,
-      span: 'sm:tw-col-span-6 tw-col-span-12',
-    },
     role: {
       dataKey: 'role',
       label: 'title.role',
@@ -71,11 +62,10 @@ export function useAccountForm() {
     await getAllRoleOptions(undefined, true)
     const result = await getAffiliates()
     setAffiliateOptions(result)
-    fields.affiliate.options = AFFILIATE_OPTIONS.value
   }
   init()
 
   watch(ACCOUNT_ROLE_CHOICES, () => (fields.role.options = ACCOUNT_ROLE_CHOICES.value))
 
-  return { fields, hasAffiliate }
+  return { fields, hasAffiliate, AFFILIATE_OPTIONS }
 }

@@ -69,7 +69,7 @@ export const accountSchema = Joi.object({
   .messages({ 'string.empty': 'validation.empty.any' })
 
 function validateRole(value: string, helpers: Joi.CustomHelpers) {
-  const available = maximumAccounts[value as keyof IMaximumAccounts] > 0
+  const available = maximumAccounts && maximumAccounts[value as keyof IMaximumAccounts]
   if (available) return true
   return helpers.error('custom.invalid.maximumAccounts')
 }

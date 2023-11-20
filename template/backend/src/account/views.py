@@ -61,15 +61,18 @@ class AccountInfo(APIView):
         """
         try:
             new_staffs = request.data.get('new_staffs')
+            affiliate_id = request.data.get('affiliate_id')
             
             # Validate maximum number of accounts
             new_staff_role_counts = {}
             system_roles = map(lambda s: s['role']['system_role'], new_staffs)
             for role in system_roles:
                 new_staff_role_counts[role] = new_staff_role_counts.get(role, 0) + 1
+
             reached_maximum_accounts = False
+            affiliate_obj = affiliate.objects.get(id=affiliate_id) or request.user.affiliate
             for role, count in new_staff_role_counts.items():
-                if not validate_maximum_accounts(count, role, request.user.partner, request.user.affiliate):
+                if not validate_maximum_accounts(count, role, request.user.partner, affiliate_obj):
                     reached_maximum_accounts = True
                     break
             if reached_maximum_accounts:

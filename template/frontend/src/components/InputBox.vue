@@ -1,5 +1,5 @@
 <template>
-  <div class="tw-mb-2">
+  <div>
     <template v-if="type === 'floatLabel'">
       <div class="tw-relative tw-h-12 tw-border tw-rounded-md tw-pt-5 tw-pb-2">
         <div
