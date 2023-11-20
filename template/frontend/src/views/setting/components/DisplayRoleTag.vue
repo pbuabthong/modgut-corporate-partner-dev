@@ -13,8 +13,9 @@
   </div>
   <div class="tw-flex">
     <button
+      v-if="addAble"
       @click="openAddModal"
-      v-tooltip="t('action.newDisplayRole')"
+      v-tooltip="t('action.addDisplayRole')"
       class="c-btn-pen-light tw-cursor-pointer tw-flex tw-items-center tw-justify-center tw-text-sm tw-py-1 tw-px-6 tw-rounded-full"
     >
       <i class="fa-solid fa-plus"></i>
@@ -22,25 +23,33 @@
   </div>
   <Dialog
     v-model:visible="saving"
-    noLabel="ยกเลิก"
-    yesLabel="บันทึก"
-    header="เพิ่มชื่อบทบาท"
+    :noLabel="t('common.cancel')"
+    :yesLabel="t('common.save')"
+    :header="t('action.addDisplayRole')"
     icon="fa-solid fa-circle-plus"
     @confirm="addDisplayRole"
     @close="displayRole = ''"
   >
-    <InputBox id="add-display-role-input" label="ชื่อบทบาท" v-model="displayRole"></InputBox>
+    <InputBox
+      id="add-display-role-input"
+      :label="t('permission.p1')"
+      v-model="displayRole"
+    ></InputBox>
   </Dialog>
   <Dialog
     v-model:visible="edit"
-    noLabel="ยกเลิก"
-    yesLabel="บันทึก"
-    header="แก้ไขชื่อบทบาท"
+    :noLabel="t('common.cancel')"
+    :yesLabel="t('common.save')"
+    :header="t('action.editDisplayRole')"
     icon="fa-solid fa-pen-to-square"
     @confirm="editDisplayRole"
     @close="displayRole = ''"
   >
-    <InputBox id="edit-display-role-input" label="ชื่อบทบาท" v-model="displayRole"></InputBox>
+    <InputBox
+      id="edit-display-role-input"
+      :label="t('permission.p1')"
+      v-model="displayRole"
+    ></InputBox>
   </Dialog>
   <Dialog
     v-model:visible="remove"
@@ -50,8 +59,8 @@
     @close="displayRole = ''"
   >
     <div class="tw-text-center">
-      <div class="tw-font-semibold tw-pb-2">ยืนยันการลบชื่อบทบาทนี้หรือไม่?</div>
-      <div>ข้อมูลที่ถูกลบจะไม่สามารถกู้กลับคืนมาได้</div>
+      <div class="tw-font-semibold tw-pb-2">{{ t('instruction.confirmDeleteDisplayRole[0]') }}</div>
+      <div>{{ t('instruction.confirmDeleteDisplayRole[1]') }}</div>
     </div>
   </Dialog>
 </template>
@@ -65,6 +74,7 @@ import InputBox from '@/components/InputBox.vue'
 
 const props = defineProps({
   displayRoleList: { type: Object, required: true },
+  addAble: { type: Boolean, default: true },
 })
 
 import { useI18n } from 'vue-i18n'
@@ -121,12 +131,12 @@ function removeDisplayRole() {
 
 const tagMenus = [
   {
-    label: 'Edit',
+    label: t('action.edit'),
     icon: 'fa-solid fa-pen-to-square',
     emitKey: 'edit',
   },
   {
-    label: 'Delete',
+    label: t('action.delete'),
     icon: 'fa-solid fa-trash',
     emitKey: 'remove',
   },

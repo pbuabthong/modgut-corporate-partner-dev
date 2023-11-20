@@ -13,7 +13,9 @@
       :sortField="sortField || Object.keys(headers)[0]"
       :sortOrder="-1"
       scrollable
-      :class="{ 'sm:p-datatable-sm sm:tw-text-sm p-datatable-lg tw-text-lg': size === 'sm' }"
+      :class="{
+        'sm:p-datatable-sm sm:tw-text-sm p-datatable-lg tw-text-lg': size === 'sm',
+      }"
     >
       <template #empty>
         <div class="tw-text-center tw-p-3 tw-text-slate-500">

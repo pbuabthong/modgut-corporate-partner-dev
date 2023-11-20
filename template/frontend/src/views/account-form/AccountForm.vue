@@ -100,6 +100,7 @@
                   :options="field.options"
                   :showFilter="field.showFilter"
                   :required="field.required"
+                  :helpText="field.helpText"
                   :disabled="isLoading || checkDisableField(field.dataKey)"
                   v-model:invalid="validationState[field.dataKey].state"
                   v-model:errorMessage="validationState[field.dataKey].message"

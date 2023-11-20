@@ -1,10 +1,10 @@
 export const tabConfig = {
     role: {
-      label: 'การตั้งค่าบทบาท',
+      label: 'permission.roleSetting',
       icon: 'fa-solid fa-users',
     },
     website: {
-      label: 'การตั้งค่าเว็บไซต์',
+      label: 'webSetting.webSetting',
       icon: 'fa-solid fa-globe',
     },
   }

@@ -3,10 +3,12 @@ import { IAccountForm } from '@/types/form'
 import { useAccount } from '@/composables/account'
 import { useAffiliate } from '@/composables/affiliate'
 import { INTER_CALL_CODE_CHOICES } from '@/assets/default'
+import { useI18n } from 'vue-i18n'
 
 export function useAccountForm() {
   const { hasAffiliate, ACCOUNT_ROLE_CHOICES, getAllRoleOptions } = useAccount()
   const { AFFILIATE_OPTIONS, getAffiliates, setAffiliateOptions } = useAffiliate()
+  const { t } = useI18n()
 
   const fields = reactive<IAccountForm>({
     first_name: {
@@ -47,6 +49,7 @@ export function useAccountForm() {
       label: 'title.mobile',
       required: false,
       span: 'sm:tw-col-span-3 tw-col-span-12',
+      helpText: t('instruction.mobileWithoutZero'),
     },
     role: {
       dataKey: 'role',

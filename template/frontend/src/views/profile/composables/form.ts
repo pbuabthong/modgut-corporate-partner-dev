@@ -1,4 +1,5 @@
 import { reactive, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { IAccountProfileForm } from '@/types/form'
 import { useAffiliate } from '@/composables/affiliate'
 
@@ -9,6 +10,7 @@ import { IAccountRole } from '@/types/data'
 import { createRoleChoice } from '@/utils/form'
 
 export function useProfileForm() {
+  const { t } = useI18n()
   const { hasAffiliate, ACCOUNT_ROLE_CHOICES, getAllRoleOptions } = useAccount()
   const { AFFILIATE_OPTIONS, getAffiliates, setAffiliateOptions } = useAffiliate()
 
@@ -70,6 +72,7 @@ export function useProfileForm() {
       label: 'title.mobile',
       required: false,
       span: 'sm:tw-col-span-4 tw-col-span-12',
+      helpText: t('instruction.mobileWithoutZero'),
     },
   })
 
