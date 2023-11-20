@@ -7,7 +7,7 @@
             id = "partnerName"
             :modelValue="partnerName"
             type="text"
-            label="ชื่อพาร์ทเนอร์หลัก"
+            :label="t('title.partnerName')"
             class="tw-text-white"/>
         </template>
     </Card>
@@ -18,6 +18,9 @@
 import Card from 'primevue/card';
 import InputBox from '@/components/InputBox.vue'
 import { ref } from 'vue'
+
+import { useI18n } from 'vue-i18n'
+const { t } = useI18n()
 
 const partnerName = ref("")
 </script>

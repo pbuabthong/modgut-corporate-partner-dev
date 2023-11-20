@@ -7,12 +7,12 @@
       class="tw-grid tw-grid-cols-12 tw-gap-3 tw-items-center tw-justify-center tw-w-full"
       :class="{ 'sm:tw-pb-2 tw-pb-20': !logoStatus }"
     >
-      <div class="tw-text-xl tw-mb-5 lg:tw-col-span-7 tw-col-span-12">โลโก้ (ตราสัญลักษณ์)</div>
+      <div class="tw-text-xl tw-mb-5 lg:tw-col-span-7 tw-col-span-12">{{ t('title.logo') }}</div>
       <SwitchToggler
         v-model="logoStatus"
         @click="onlogoStatusChange()"
-        onLabel="มี Logo"
-        offLabel="ไม่มี Logo"
+        :onLabel="t('webSetting.logo[0]')"
+        :offLabel="t('webSetting.logo[1]')"
         class="tw-justify-self-end lg:tw-col-span-5 tw-col-span-12 tw-mb-3"
       >
       </SwitchToggler>
@@ -51,6 +51,8 @@
 import SwitchToggler from '@/components/SwitchToggler.vue'
 import Button from '@/components/Button.vue'
 import { nextTick, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
+const { t } = useI18n()
 
 const logoStatus = ref(true)
 const file = ref<File | undefined>()
