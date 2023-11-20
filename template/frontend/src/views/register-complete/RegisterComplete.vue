@@ -8,7 +8,7 @@
         <div class="tw-text-2xl tw-font-medium tw-mb-3">
           {{ t('success.customerAndKitRegistration') }}
         </div>
-        <div class="tw-text-lg tw-mb-12">{{ t('instruction.giveKitToCustomer') }}</div>
+        <div class="tw-text-lg tw-mb-12 tw-text-emerald-500 tw-font-bold">{{ t('instruction.giveKitToCustomer') }}</div>
         <div class="tw-flex tw-items-center tw-justify-center tw-gap-3">
           <Button
             @click="router.push({ name: 'kits' })"
