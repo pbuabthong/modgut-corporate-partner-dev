@@ -447,6 +447,9 @@ watch(
     Object.assign(data, { ...ACCOUNT_FORM_INIT_STATE })
     newAccounts.value = []
     Object.assign(validationState, setFormValidationStates(dataKeys))
+    // Reset display message
+    Object.assign(displayMessage, { ...INITIAL_DISPLAY_STATE })
+    // Reset maximum accounts
     if (section === 'partner') maximumAccounts.value = await getRoleMaximumAccounts()
     else maximumAccounts.value = {}
   }
