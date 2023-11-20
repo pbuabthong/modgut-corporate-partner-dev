@@ -52,6 +52,7 @@
     "callCode": "International Call Code",
     "contactChannel": "Contact Channel",
     "email": "Email",
+    "unitEntitiesCentralEmail": "Unit Entities's Central Email",
     "mobile": "Phone Number",
     "primaryContactChannel": "Primary Contact Channel",
     "password": "Password",
@@ -118,7 +119,10 @@
     "existingCustomerFound": "Found Existing Customer",
     "existingCustomerNotUse": "Not Use Existing Data",
 
-    "dataBeforeChange": "Data Before Change"
+    "dataBeforeChange": "Data Before Change",
+
+    "logo": "Partner Logo",
+    "slug": "Keyword (SLUG)"
   },
   "id": {
     "account": "Account ID",
@@ -251,7 +255,13 @@
     "addDisplayRole": "Add display role",
     "editDisplayRole": "Edit display role",
     "edit": "Edit",
-    "delete": "Delete"
+    "delete": "Delete",
+    "receiveNoti": "Receive notifications",
+    "notReceiveNoti": "Not receive notifications",
+    "enableQtn": "Enable questionnaire function",
+    "disableQtn": "Disable questionnaire function",
+    "mandatoryQtn": "Mandatory questionnaire and email notifications to main partner.",
+    "optionalQtn": "Optional questionnaire and email notifications to main partner."
   },
   "instruction": {
     "reportDateDiff": "Report will be sent in {diff} day(s)",
@@ -339,7 +349,9 @@
     "close": "Close",
     "ps": "PS.",
     "clearAll": "Clear All",
-    "clearFilter": "Clear Filter"
+    "clearFilter": "Clear Filter",
+    "allow": "Allow",
+    "notAllow": "Not Allow"
   },
   "navbar": {
     "localeTooltip": "Click to change language",
@@ -386,6 +398,23 @@
   },
 
   "webSetting": {
-    "webSetting": "Website Setting"
+    "webSetting": "Website Setting",
+    "logoAndInfo": "Logo & Website Information",
+    "logo": ["Logo", "No Logo"],
+    "partnerCustomer": "A. Setting about Customers of Partner",
+    "notification": "B. Notification",
+    "lifestyleQuestionnaire": "C. Lifestyle Questionnaire",
+
+    "aQ1": "Allow Modgut to send notifications to customers.",
+    "aQ1_1": "Notifications about received to lab and successful reports.",
+    "aQ1_2": "Notifications about marketing and  recommended products.",
+
+    "bQ1": "The language used for sending email notifications (sent to main partners and unit entities).",
+    "bQ2": ["Receiving email notifications from other systems of Modgut, excluding the partner system.", "ex: Received to lab, Successful report."],
+    "bQ3": ["Receiving notifications from the main partner to the unit entities.", "ex:  When sent reports to doctors or nurses."],
+    "bQ4": ["Receiving notifications from the unit entities to the main partner.", "ex:  When register sample collection kits."],
+
+    "cQ1": "Do you want to enable or disable the customer's lifestyle questionnaire function?",
+    "cQ2": "If answering question 1 (is enable), is it mandatory or optional to respond to the lifestyle questionnaire?"
   }
 }

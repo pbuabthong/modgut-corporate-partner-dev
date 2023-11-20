@@ -11,73 +11,76 @@ interface IWebConfig {
 const infoConfig = {
   domain_slug: {
     dataKey: 'domain_slug',
-    label: 'คำสำคัญ (สำหรับใส่ใน web url)',
+    label: 'title.slug',
     type: 'text',
     span: 'tw-col-span-12',
     required: true,
   },
   id: {
     dataKey: 'id',
-    label: 'รหัสพาร์ทเนอร์หลัก',
+    label: 'id.partner',
     type: 'text',
     span: 'tw-col-span-12',
     required: true,
   },
   type: {
     dataKey: 'type',
-    label: 'ประเภท',
+    label: 'title.type',
     type: 'dropdown',
     span: 'tw-col-span-12',
     required: true,
   },
   primary_email: {
     dataKey: 'primary_email',
-    label: 'อีเมล',
+    label: 'title.email',
     type: 'text',
     span: 'tw-col-span-12',
     required: true,
   },
   inter_call_code: {
     dataKey: 'inter_call_code',
-    label: 'รหัสโทรศัพท์',
+    label: 'title.callCode',
     type: 'text',
-    span: 'sm:tw-col-span-4 tw-col-span-12',
+    span: 'sm:tw-col-span-5 tw-col-span-12',
   },
   primary_mobile: {
     dataKey: 'primary_mobile',
-    label: 'เบอร์โทรศัพท์',
+    label: 'title.mobile',
     type: 'text',
-    span: 'sm:tw-col-span-8 tw-col-span-12',
+    span: 'sm:tw-col-span-7 tw-col-span-12',
   },
 } as IPartnerForm
 
 export const webConfig = {
   logoAndInfo: {
-    title: 'โลโก้ และข้อมูลเบื้องต้น',
+    title: 'webSetting.logoAndInfo',
     logoUpload: true,
     containerType: '2Columns',
     inputBox: infoConfig,
   },
   mainPartnerToCustomerSetting:{
-        title: "A. การตั้งค่าเกี่ยวกับลูกค้าของพาร์ทเนอร์หลัก",
+        title: "webSetting.partnerCustomer",
         logoUpload: false,
         containerType: "",
         questions: {
           title:{
             id: "",
-            label: "การอนุญาตให้ระบบมดกัต ส่งแจ้งตือน (Notifications) ไปยังลูกค้าโรงพยาบาล",
+            //การอนุญาตให้ระบบมดกัต ส่งแจ้งตือน (Notifications) ไปยังลูกค้าโรงพยาบาล
+            label: "webSetting.aQ1",
             size: "",
             subQuestions:{
               IS_ORDER_NOTI_FROM_MODGUT_TO_PARTNER_CUSTOMER_ALLOWED: {
                 id: "",
-                label: "1 Notifications เกี่ยวกับการรับตัวอย่างเข้าแล็บ และการออกรายงานผลตรวจ",
-                choices: ["อนุญาต", "ไม่อนุญาต"],
+                //1 Notifications เกี่ยวกับการรับตัวอย่างเข้าแล็บ และการออกรายงานผลตรวจ
+                label: "webSetting.aQ1_1",
+                choices: ["common.allow", "common.notAllow"],
                 size: "",
               },
               IS_MARKET_NOTI_FROM_MODGUT_TO_PARTNER_CUSTOMER_ALLOWED: {
                 id: "",
-                label: "2 Notifications เกี่ยวกับข้อมูลการตลาด และแนะนำผลิตภัณฑ์ของมดกัต",
-                choices: ["อนุญาต", "ไม่อนุญาต"],
+                //2 Notifications เกี่ยวกับข้อมูลการตลาด และแนะนำผลิตภัณฑ์ของมดกัต
+                label: "webSetting.aQ1_2",
+                choices: ["common.allow", "common.notAllow"],
                 size: "",
               },
             }
@@ -85,61 +88,64 @@ export const webConfig = {
         }
       },
       notification:{
-        title: "B. การแจ้งเตือน",
+        title: "webSetting.notification",
         logoUpload: false,
         containerType: "",
         questions: {
           EMAIL_NOTIFICATION_LANGUAGE: {
             id: "",
-            label: "ภาษาที่ใช้ในการส่งแจ้งเตือนทางอีเมล (ส่งให้กับพาร์ทเนอร์หลัก)",
-            choices: ["ไทย (Default)", "อังกฤษ"],
+            //ภาษาที่ใช้ในการส่งแจ้งเตือนทางอีเมล (ส่งให้กับพาร์ทเนอร์หลัก)
+            label: "webSetting.bQ1",
+            choices: ["common.thai", "common.english"],
             size: "",
           },
           NOTI_RECIPIENT_ORG: {
             id: "",
-            label: "การรับแจ้งเตือนของมดกัต",
-            subLabel: "เช่น เรื่องเกี่ยวกับการรับตัวอย่างเข้าแล็บ หรือการออกรายงานผลตรวจ ",
-            choices: ["พาร์ทเนอร์หลัก", "หน่วยงานย่อย"],
+            //การรับแจ้งเตือนของมดกัต
+            label: "webSetting.bQ2[0]",
+            subLabel: "webSetting.bQ2[1]",
+            choices: ["title.partner", "title.affiliate"],
             size: "",
           },
           NOTI_RECIPIENT_AFF: {
             id: "",
-            label: "การรับการแจ้งเตือนจาก พาร์ทเนอร์หลัก ไปยัง หน่วยงานย่อย",
-            subLabel: "เช่น  เมื่อออกรายงานให้แพทย์และพยาบาล",
-            choices: ["อีเมลกลางของหหน่วยงานย่อย"],
+            //การรับการแจ้งเตือนจาก พาร์ทเนอร์หลัก ไปยัง หน่วยงานย่อย
+            label: "webSetting.bQ3[0]",
+            subLabel: "webSetting.bQ3[1]",
+            //อีเมลกลางของหหน่วยงานย่อย
+            choices: ["title.unitEntitiesCentralEmail"],
             size: "",
           },
           IS_NOTI_FROM_AFFILIATE_TO_PARTNER_REQUIRED: {
             id: "",
-            label: "การรับการแจ้งเตือนจาก หน่วยงานย่อย ไปยัง พาร์ทเนอร์หลัก",
-            subLabel: "เช่น  เมื่อมีการลงทะเบียนหลอดกับลูกค้า",
-            choices: ["รับอีเมลแจ้งเตือน", "ไม่รับอีเมลแจ้งเตือน"],
+            //การรับการแจ้งเตือนจาก หน่วยงานย่อย ไปยัง พาร์ทเนอร์หลัก
+            label: "webSetting.bQ4[0]",
+            subLabel: "webSetting.bQ4[1]",
+            //[รับอีเมลแจ้งเตือน, ไม่รับอีเมลแจ้งเตือน]
+            choices: ["action.receiveNoti", "action.notReceiveNoti"],
             size: "",
           },
         }
       },
       lifestyleQuestionnaire:{
-        title: "C. แบบสอบถาม Lifestyle",
+        title: "webSetting.lifestyleQuestionnaire",
         logoUpload: false,
         containerType: "",
         questions: {
           title:{
             id: "",
-            label: "ต้องการ เปิดหรือปิด ฟังก์ชันการทำแบบสอบถามไลฟ์สไตล์ของลูกค้า ? ",
+            //ต้องการ เปิดหรือปิด ฟังก์ชันการทำแบบสอบถามไลฟ์สไตล์ของลูกค้า ? 
+            label: "webSetting.cQ1",
+            //["เปิดฟังก์ชันแบบสอบถาม (Default)", "ปิดฟังก์ชันแบบสอบถาม"]
+            choices: ["action.enableQtn", "action.disableQtn"],
             size: "",
-            subQuestions:{
-              IS_LIFESTYLE_QUESTIONNAIRE_REQUIRED: {
-                id: "",
-                label: "1 Notifications เกี่ยวกับการรับตัวอย่างเข้าแล็บ และการออกรายงานผลตรวจ",
-                choices: ["เปิดฟังก์ชันแบบสอบถาม (Default)", "ปิดฟังก์ชันแบบสอบถาม"],
-                size: "",
-              },
-            },
           },
           IS_LIFESTYLE_QUESTIONNAIRE_MANDATORY: {
             id: "",
-            label: "หากตอบข้อ 1 (เปิด) จะบังคับหรือไม่บังคับให้ตอบแบบสอบถามไลฟ์สไตล์ ?",
-            choices: ["บังคับให้ทำแบบสอบถาม และมีการส่งอีเมลแจ้งเตือนแก่พาร์ทเนอร์หลัก", "ไม่บังคับให้ทำแบบสอบถาม และไม่มีการส่งอีเมลแจ้งเตือน (Default)"],
+            //หากตอบข้อ 1 (เปิด) จะบังคับหรือไม่บังคับให้ตอบแบบสอบถามไลฟ์สไตล์ ?
+            label: "webSetting.cQ2",
+            //["บังคับให้ทำแบบสอบถาม และมีการส่งอีเมลแจ้งเตือนแก่พาร์ทเนอร์หลัก", "ไม่บังคับให้ทำแบบสอบถาม และไม่มีการส่งอีเมลแจ้งเตือน (Default)"]
+            choices: ["action.mandatoryQtn", "action.optionalQtn"],
             size: "",
           },
         }
