@@ -24,6 +24,7 @@
             :showFilter="field.showFilter"
             :required="field.required"
             :label="t(field.label)"
+            :helpText="field.helpText"
             v-model="data[field.dataKey]"
             :disabled="!isEditing"
             v-model:invalid="validationState[field.dataKey].state"
