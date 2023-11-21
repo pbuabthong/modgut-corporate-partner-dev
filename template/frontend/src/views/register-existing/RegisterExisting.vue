@@ -1,4 +1,7 @@
 <template>
+  <div class="sm:tw-text-2xl tw-text-xl tw-font-medium tw-pt-5 tw-mb-6">
+    {{ t('instruction.chooseRegisterAccount') }}
+  </div>
   <div>
     <FilterPanel @search="handleSearch" :isLoading="isLoading" class="tw-mb-3" />
     <DataTable
@@ -9,6 +12,7 @@
       dataKey="hn"
       selectable
       :isLoading="isLoading"
+      :action-header="t('action.action')"
     >
       <template #col(hn)="slotProps">
         {{ mask(slotProps.datatable.data.hn, MASK_HN) }}
@@ -55,14 +59,14 @@
         </RichCell>
       </template>
       <template #action="slotProps">
-        <div class="tw-text-right">
-          <span
+        <div class="tw-text-left">
+          <div
             v-if="checkSelected(slotProps.datatable.data.id)"
-            class="tw-mr-3 tw-text-slate-500 tw-text-xs"
+            class="tw-text-slate-500 tw-text-xs tw-mb-1"
           >
             <i class="fa-solid fa-check tw-mr-1"></i>
             <span>{{ t('common.selected') }}</span>
-          </span>
+          </div>
           <button
             @click="toggleSelect(slotProps.datatable.data.id)"
             :class="{
@@ -70,6 +74,11 @@
               'c-btn-slate': checkSelected(slotProps.datatable.data.id),
             }"
             class="tw-px-4 tw-py-2 tw-rounded-lg tw-text-xs"
+            v-tooltip="
+              !checkSelected(slotProps.datatable.data.id)
+                ? t('instruction.chooseAccountToRegis')
+                : ''
+            "
           >
             {{
               checkSelected(slotProps.datatable.data.id) ? t('common.cancel') : t('common.select')
