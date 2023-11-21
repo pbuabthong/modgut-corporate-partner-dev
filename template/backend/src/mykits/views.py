@@ -12,6 +12,7 @@ from qr_code.models import qr_table, MINOR_PACKAGES
 from mykits.models import lab_test
 from user_profile.models import custom_user
 from questionnaire.models import questionnaire_v2
+from user_account.models import customer
 
 from mykits.serializers import TestKitRelatedInfoSerializer, TestKitSerializer
 
@@ -63,6 +64,34 @@ class KitPackage(APIView):
 
 class KitRegistration(APIView):
     permission_classes = [IsAuthenticated]
+
+    @method_decorator(csrf_protect)
+    def get(self, request):
+        """
+        Get registered test kit from D3:lab_test to check if there is a kit that already registered and in status UNDERGOING_STATUS
+        """
+        UNDERGOING_STATUS = ['PREP', 'SAMP', 'DLVR', 'Received to Lab', 'In Process of Analysis']
+        try:
+            # Get registered test kit from D3:lab_test
+            user_id = request.GET.get('user_id', None)
+            custom_user_id = customer.objects.filter(id=user_id).values_list('id', flat=True).first()
+            print(custom_user_id)
+            some_lab_test_in_undergoing_status = lab_test.objects.filter(custom_user=custom_user_id, status__in=UNDERGOING_STATUS).exists()
+            return JsonResponse({
+                'allow_to_register_test_kit': not some_lab_test_in_undergoing_status,
+            })
+        except Http404:
+            logging.error(f'cannot find custom_user_id: {custom_user_id}')
+            return JsonResponse({
+                'error': 'Cannot find custom_user_id',
+                'error_i18n': 'error.cannotFindCustomUserId'
+            }, status=status.HTTP_404_NOT_FOUND)
+        except Exception as e:
+            logging.error(f'Error occured while getting registered test kit: {str(e)}')
+            return JsonResponse({
+                'error': 'Error occured while getting registered test kit',
+                'error_i18n': 'error.getRegisteredTestKit'
+            }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
 
     @method_decorator(csrf_protect)
     @method_decorator(permission_required('authentication.create_test_kit', raise_exception=True))

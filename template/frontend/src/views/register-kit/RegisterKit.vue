@@ -70,7 +70,7 @@
         class="c-btn-slate"
       />
       <Button
-        @click="confirm"
+        @click="allow2RegisterTestKit"
         buttonType="rightSlash"
         :label="t('common.submit')"
         icon="fa-solid fa-caret-right"
@@ -96,7 +96,7 @@
     >
       <div class="tw-text-center">
         <div class="tw-mb-6">
-          {{t('instruction.noActiveConsent')}}
+          {{ t('instruction.noActiveConsent') }}
         </div>
       </div>
       <template #action>
@@ -105,6 +105,39 @@
           <Button
             @click="go2DoConsent"
             :label="t('title.consentGive')"
+            icon="fa-solid fa-xmark"
+            rounded
+            buttonType="leftSlash"
+            class="c-btn-slate"
+          />
+        </div>
+      </template>
+    </Dialog>
+
+    <Dialog
+      v-model:visible="confirming2register"
+      type="warning"
+      noLabel="common.cancel"
+      yesLabel="common.save"
+      :disabled="!confirmSent2register"
+      @confirm=""
+    >
+      <div class="tw-text-center">
+        <div class="tw-mb-6">
+          {{ t('instruction.undergoingTestKit.title') }}
+        </div>
+        <hr />
+        <div class="tw-mt-6 tw-text-sm">
+          {{ t('instruction.undergoingTestKit.subtitle') }}
+        </div>
+        <div class="tw-text-sm tw-text-blue-500">customerservice@modgut.com</div>
+      </div>
+      <template #action>
+        <div class="tw-flex tw-items-center tw-justify-center tw-gap-2 tw-mt-6">
+          <!-- close dialog -->
+          <Button
+            @click="confirming2register = false"
+            :label="t('common.close')"
             icon="fa-solid fa-xmark"
             rounded
             buttonType="leftSlash"
@@ -213,6 +246,24 @@ async function getKitPackage(hash_code: string) {
 
 // –-------------------------------------------------------------
 
+// Check exist lab test ----------------------------------------
+async function allow2RegisterTestKit() {
+  try {
+    const params = { user_id: route.query.cid }
+    const result = await axios.get('/api/kit/register', { params })
+    if (!result.data.allow_to_register_test_kit) {
+      confirming2register.value = true
+    } else {
+      confirm()
+    }
+  } catch (error) {
+    console.log(error)
+    console.log(`Error getting allowance of register new test kit.`)
+  }
+}
+
+// –-------------------------------------------------------------
+
 // Test kit registration ----------------------------------------
 
 import { ValidationError } from 'joi'
@@ -255,12 +306,14 @@ function submit() {
   router.push({ name: 'registerKitConfirmProfile' })
 }
 const confirming = ref(false)
+const confirming2register = ref(false)
 const confirmSent = ref(false)
+const confirmSent2register = ref(false)
 async function getActiveConsent() {
   try {
     const params = { user_id: route.query.cid }
     const result = await axios.get('/api/consent/is_active', { params })
-    if(!result.data.is_active) confirming.value = true
+    if (!result.data.is_active) confirming.value = true
   } catch (error) {
     console.log(error)
     console.log(`Error getting active consent.`)
@@ -268,7 +321,7 @@ async function getActiveConsent() {
 }
 getActiveConsent()
 
-function go2DoConsent(){
+function go2DoConsent() {
   router.push({ name: 'consentTypes' })
 }
 // –-------------------------------------------------------------
