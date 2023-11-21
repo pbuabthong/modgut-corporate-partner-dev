@@ -184,8 +184,8 @@ import { useSection } from '@/composables/section'
 const { section } = useSection('affiliate')
 
 const sectionOptions = [
-  { title: 'title.affiliate', value: 'affiliate' },
   { title: 'title.partner', value: 'partner' },
+  { title: 'title.affiliate', value: 'affiliate' },
 ]
 
 // ------------------------------------------------------------------------
