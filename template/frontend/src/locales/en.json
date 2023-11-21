@@ -327,7 +327,7 @@
       "affiliate": "Please choose a affiliate to display the number of accounts that can be created for each role."
     },
     "undergoingTestKit": {
-      "title": "Customer's new sample collection kit cannot be registered now. Please  wait until the previous customer's test is complete.",
+      "title": "A new sample collection kit cannot be registered with the account of this customer because this customer still has a test order being tested.",
       "subtitle": "For any inquiry, please contact customer service."
     }
   },
