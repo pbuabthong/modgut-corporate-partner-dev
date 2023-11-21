@@ -295,6 +295,63 @@ class StaffRole(APIView):
                 'error': 'Error occured while getting list of roles',
                 'error_i18n': 'error.getRoleList'
             }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+        
+    @method_decorator(csrf_protect)
+    def post(self, request):
+        """
+        Add new display role to system role
+        """
+        try:
+            # Get data
+            system_role_name = request.data.get('system_role')
+            display_role_name = request.data.get('display_role')
+            system_role_obj = Group.objects.get(name=system_role_name)
+
+            # Validate data
+            if not system_role_obj or not display_role_name or not system_role_obj:
+                raise CustomErrorAsDict({
+                    'error': 'Invalid data',
+                    'error_i18n': 'error.invalidData'
+                })
+
+            # Check existing display role
+            display_role_objs = display_role.objects.filter(name=display_role_name, partner=request.user.partner, role=system_role_obj)
+            if len(display_role_objs):
+                raise CustomErrorAsDict({
+                    'error': 'Display role already exists',
+                    'error_i18n': 'error.displayRoleExist'
+                })
+
+            # Create new display role
+            display_role_obj = display_role.objects.create(
+                name=display_role_name,
+                partner=request.user.partner,
+                role=system_role_obj
+            )
+
+            return JsonResponse({'display_role': display_role_obj.name}, status=status.HTTP_200_OK)
+        
+        except Group.DoesNotExist:
+            logging.error(f'System role {system_role_name} does not exist')
+            return JsonResponse({
+                'error': f'System role {system_role_name} does not exist',
+                'error_i18n': 'error.systemRoleNotExist',
+                'info': system_role_name
+            }, status=status.HTTP_400_BAD_REQUEST)
+        
+        except CustomErrorAsDict as e:
+            logging.error(f'Cannot add new display role: {e.error}')
+            return JsonResponse({
+                'error': e.error,
+                'error_i18n': e.error_i18n,
+            }, status=status.HTTP_400_BAD_REQUEST)
+
+        except Exception as e:
+            logging.error(f'Error occured while adding new display role: {e}')
+            return JsonResponse({
+                'error': f'Error occured while adding new display role',
+                'error_i18n': 'error.addDisplayRole'
+            }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
     
 class StaffMaximumAccount(APIView):
     permission_classes = [IsAuthenticated]

@@ -22,10 +22,13 @@
     </button>
   </div>
   <Dialog
-    v-model:visible="saving"
+    ref="addDialog"
+    v-model:visible="adding"
     :noLabel="t('common.cancel')"
     :yesLabel="t('common.save')"
     :header="t('action.addDisplayRole')"
+    :closeOnConfirm="false"
+    :disabled="isLoading"
     icon="fa-solid fa-circle-plus"
     @confirm="addDisplayRole"
     @close="displayRole = ''"
@@ -34,10 +37,16 @@
       id="add-display-role-input"
       :label="t('permission.p1')"
       v-model="displayRole"
+      v-model:invalid="validationState.state"
+      v-model:errorMessage="validationState.message"
     ></InputBox>
+    <Message v-if="displayMessage.isShown" :severity="displayMessage.severity" :closable="false">
+      {{ displayMessage.message }}
+    </Message>
   </Dialog>
   <Dialog
-    v-model:visible="edit"
+    ref="editDialog"
+    v-model:visible="editing"
     :noLabel="t('common.cancel')"
     :yesLabel="t('common.save')"
     :header="t('action.editDisplayRole')"
@@ -52,7 +61,8 @@
     ></InputBox>
   </Dialog>
   <Dialog
-    v-model:visible="remove"
+    ref="removeDialog"
+    v-model:visible="removing"
     type="warning"
     icon="fa-solid fa-pen-to-square"
     @confirm="removeDisplayRole"
@@ -66,36 +76,39 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { reactive, ref } from 'vue'
 
 import Tags from '@/components/Tags.vue'
 import Dialog from '@/components/Dialog.vue'
 import InputBox from '@/components/InputBox.vue'
+import Message from 'primevue/message'
 
 const props = defineProps({
   displayRoleList: { type: Object, required: true },
+  systemRoleName: { type: String, required: true },
   addAble: { type: Boolean, default: true },
 })
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
 
-const saving = ref(false)
-const edit = ref(false)
-const remove = ref(false)
+const adding = ref(false)
+const editing = ref(false)
+const removing = ref(false)
+
 const tagIndex = ref()
 
 function handleClickMenu(key: string) {
   switch (key) {
     case 'edit':
-      return (edit.value = !edit.value)
+      return (editing.value = !editing.value)
     case 'remove':
-      return (remove.value = !remove.value)
+      return (removing.value = !removing.value)
   }
 }
 
 function openAddModal() {
-  saving.value = !saving.value
+  adding.value = !adding.value
 }
 
 function selectTag(text: string, index: number) {
@@ -103,18 +116,67 @@ function selectTag(text: string, index: number) {
   displayRole.value = text
 }
 
-// Display Role Data ------------------------------------
+// Loading State ---------------------------------------
+
+import { useLoading } from '@/composables/loading'
+const { isLoading, setLoading } = useLoading(false)
+
+// ------------------------------------------------------
+
+// Dialog ------------------------------------
+
+import axios, { AxiosError } from 'axios'
+import { ValidationError } from 'joi'
+import { getCSRFConfig } from '@/utils/auth'
+import { getResponseErrorMessage } from '@/utils/error'
+import { validateRoleName } from '../validators/role'
+import { IValidationState } from '@/types/form'
+import { VALIDATION_STATE_INIT_STATE } from '@/defaults/form'
+
+import { useDisplayMessage } from '@/composables/displayMessage'
+const { displayMessage } = useDisplayMessage()
 
 const displayRole = ref('')
 const displayRoles = ref<string[]>([])
 
-for (let index in props.displayRoleList) {
-  displayRoles.value.push(props.displayRoleList[index])
-}
+const addDialog = ref()
+const editDialog = ref()
+const removeDialog = ref()
 
-function addDisplayRole() {
-  displayRoles.value.push(displayRole.value)
-  displayRole.value = ''
+const validationState = reactive<IValidationState>({ ...VALIDATION_STATE_INIT_STATE })
+
+async function addDisplayRole() {
+  try {
+    displayMessage.value.isShown = false
+    setLoading(true)
+    // Validate role name
+    const validation = validateRoleName(displayRole.value)
+    if (validation.error) throw validation.error
+    // Send request
+    const body = {
+      display_role: displayRole.value,
+      system_role: props.systemRoleName,
+    }
+    await axios.post('/api/staff_account/role', body, getCSRFConfig())
+    // On success, add new role to `displayRoles` and close dialog
+    displayRoles.value.push(displayRole.value)
+    displayRole.value = ''
+    addDialog.value?.handleClose()
+  } catch (error) {
+    if (error instanceof ValidationError) {
+      validationState.state = true
+      validationState.message = error.message
+    } else if (error instanceof AxiosError) {
+      const e = getResponseErrorMessage(error)
+      displayMessage.value.message = e.isI18n ? t(e.message) : e.message
+      displayMessage.value.isShown = true
+    } else {
+      // TODO: handle error
+      console.error(error)
+    }
+  } finally {
+    setLoading(false)
+  }
 }
 
 function editDisplayRole() {
@@ -124,6 +186,9 @@ function editDisplayRole() {
 function removeDisplayRole() {
   displayRoles.value.splice(tagIndex.value, 1)
 }
+
+// Init `displayRoles` value with system role name at first
+displayRoles.value.push(props.displayRoleList.title)
 
 // ------------------------------------------------------
 

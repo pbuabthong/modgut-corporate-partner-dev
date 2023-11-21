@@ -14,6 +14,7 @@
         noorder
         simpleSlot
         center
+        :sortable="false"
       >
         <template v-slot="slotProps">
           <div v-if="slotProps.data === true">
@@ -25,7 +26,8 @@
           <div v-else-if="typeof slotProps.data === 'object'">
             <DisplayRoleTag
               :displayRoleList="slotProps.data"
-              :addAble="slotProps.data[0].addAble"
+              :systemRoleName="slotProps.data.title"
+              :addAble="slotProps.data.addAble"
             />
           </div>
           <div v-else>{{ t(slotProps.data) }}</div>
