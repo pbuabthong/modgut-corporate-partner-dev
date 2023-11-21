@@ -12,7 +12,7 @@
       dataKey="hn"
       selectable
       :isLoading="isLoading"
-      :frozenColumn="false"
+      :action-header="t('action.action')"
     >
       <template #col(hn)="slotProps">
         {{ mask(slotProps.datatable.data.hn, MASK_HN) }}
@@ -58,7 +58,7 @@
           <template #subtitle>{{ slotProps.datatable.data.location }}</template>
         </RichCell>
       </template>
-      <template #col(action)="slotProps">
+      <template #action="slotProps">
         <div class="tw-text-left">
           <div
             v-if="checkSelected(slotProps.datatable.data.id)"

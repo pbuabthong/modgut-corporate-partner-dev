@@ -16,6 +16,7 @@
       :class="{
         'sm:p-datatable-sm sm:tw-text-sm p-datatable-lg tw-text-lg': size === 'sm',
       }"
+      :key="selected"
     >
       <template #empty>
         <div class="tw-text-center tw-p-3 tw-text-slate-500">
@@ -39,7 +40,7 @@
           <slot v-else :name="`col(${key})`" :datatable="slotProps">{{ slotProps.data[key] }}</slot>
         </template>
       </Column>
-      <Column field="id" alignFrozen="right" frozen v-if="frozenColumn">
+      <Column :header="actionHeader" field="id" alignFrozen="right" frozen>
         <template #body="slotProps">
           <slot name="action" :datatable="slotProps"></slot>
         </template>
@@ -70,7 +71,6 @@ const props = defineProps({
   data: { type: Array as PropType<{ [key: string]: any }[]>, required: true },
   frozenData: { type: Array as PropType<{ [key: string]: any }[]> },
   // {a: {}, b: {}, c: {}, ...}
-  frozenColumn: { type: Boolean, default: true },
   headers: { type: Object as PropType<IHeaders>, required: true },
   // Selecting
   selected: { type: Object as PropType<any | null>, default: null },
@@ -85,6 +85,7 @@ const props = defineProps({
   sortField: { type: String },
   // Loading State
   isLoading: { type: Boolean, default: false },
+  actionHeader: {type: String, default: ""}
 })
 defineEmits(['update:selected'])
 

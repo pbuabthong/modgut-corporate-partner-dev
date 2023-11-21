@@ -23,10 +23,5 @@
     "titleKey": "title.consentStatus",
     "sortable": true,
     "scale": 2
-  },
-  "action": {
-    "titleKey": "action.action",
-    "sortable": false,
-    "scale": 1
   }
 }
