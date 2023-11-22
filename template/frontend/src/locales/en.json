@@ -325,6 +325,10 @@
     "maximumAccounts": {
       "partner": "The number of accounts that can be created for each role",
       "affiliate": "Please choose a affiliate to display the number of accounts that can be created for each role."
+    },
+    "undergoingTestKit": {
+      "title": "A new sample collection kit cannot be registered with the account of this customer because this customer still has a test order being tested.",
+      "subtitle": "For any inquiry, please contact customer service."
     }
   },
   "common": {
