@@ -32,6 +32,17 @@
           />
         </div>
       </div>
+      <div
+        v-if="rolePermissions.length"
+        class="tw-my-5 tw-bg-slate-50 tw-rounded-lg tw-align-middle tw-py-4 tw-px-8"
+      >
+        <div v-for="(permission, index) in rolePermissions">
+          <li class="tw-text-slate-500" :class="{ 'tw-pt-1': index }">
+            {{ t(permission.label) }}
+            <b v-if="typeof permission.permission == 'string'">{{ t(permission.permission) }}</b>
+          </li>
+        </div>
+      </div>
       <div v-if="isEditing" class="tw-flex tw-items-center tw-justify-end tw-gap-3 tw-mt-7">
         <Button
           @click="handleGoingBack"
@@ -109,7 +120,7 @@ const isEditing = computed(() => EDITING_ROUTES.includes(route.name as string))
 
 // Form ----------------------------------------------------------
 
-import { IAccount, IAccountProfile } from '@/types/data'
+import { IAccount, IAccountProfile, IMaximumAccounts, IRolePermission } from '@/types/data'
 import { ACCOUNT_PROFILE_INIT_STATE, INITIAL_DISPLAY_STATE } from '@/assets/default'
 
 import { useProfileForm } from './composables/form'
@@ -165,6 +176,27 @@ getSpecificStaff()
 
 // ---------------------------------------------------------------
 
+// Maximum Accounts -----------------------------------------------------
+
+import { useAccount } from '@/composables/account'
+const { getRoleMaximumAccounts } = useAccount()
+const maximumAccounts = ref<IMaximumAccounts>({})
+
+async function init() {
+  maximumAccounts.value = await getRoleMaximumAccounts()
+}
+init()
+
+watch(
+  () => data.affiliate,
+  async (affiliate) => {
+    if (!affiliate) return
+    maximumAccounts.value = await getRoleMaximumAccounts(affiliate)
+  }
+)
+
+// ---------------------------------------------------------------
+
 // Save changes -----------------------------------------------------
 
 import { ValidationError } from 'joi'
@@ -180,7 +212,7 @@ const displayMessage = reactive({ ...INITIAL_DISPLAY_STATE })
 function submit() {
   validationError.value = undefined
   try {
-    const validation = validateAccountProfile(data)
+    const validation = validateAccountProfile(data, maximumAccounts.value)
     if (validation.error) throw validation.error
     displayMessage.isShown = false
     saveSpecificStaff(staffId.value)
@@ -191,6 +223,8 @@ function submit() {
       scrollToTop()
       displayMessage.message = t('error.invalidStaffProfile')
     } else {
+      //TODO: better handle
+      console.error(error)
     }
     displayMessage.isShown = true
   }
@@ -279,4 +313,22 @@ function handleGoToEdit() {
 }
 
 // ---------------------------------------------------------------
+
+// Get Role Permissios -------------------------------------------------------------
+import { tableData } from '@/views/setting/configs/roleConfig'
+const rolePermissions = ref<IRolePermission[]>([])
+const allPermissions = JSON.parse(JSON.stringify(tableData))
+allPermissions.shift()
+
+watch(
+  () => data.role,
+  () => {
+    rolePermissions.value = allPermissions
+      .map((permission: { [key: string]: any }) => {
+        return { label: permission.label, permission: permission[data.role.system_role] }
+      })
+      .filter((permission: IRolePermission) => permission.permission)
+  }
+)
+// ------------------------------------------------------------------------
 </script>
