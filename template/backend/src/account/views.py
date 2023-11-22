@@ -387,6 +387,46 @@ class StaffDisplayRole(APIView):
                 'error': f'Error occured while adding new display role',
                 'error_i18n': 'error.addDisplayRole'
             }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+        
+    @method_decorator(csrf_protect)
+    def delete(self, request):
+        """
+        Delete display role
+        """
+        try:
+            # Get data
+            system_role_name = request.data.get('system_role')
+            display_role_name = request.data.get('display_role')
+            system_role_obj = Group.objects.get(name=system_role_name)
+
+            # Delete display role
+            display_role_obj = display_role.objects.get(name=display_role_name, role=system_role_obj, partner=request.user.partner)
+            display_role_obj.delete()
+            
+            return JsonResponse({'message': 'OK'}, status=status.HTTP_200_OK)
+
+        except Group.DoesNotExist:
+            logging.error(f'System role {system_role_name} does not exist')
+            return JsonResponse({
+                'error': f'System role {system_role_name} does not exist',
+                'error_i18n': 'error.systemRoleNotExist',
+                'info': system_role_name
+            }, status=status.HTTP_400_BAD_REQUEST)
+        
+        except display_role.DoesNotExist:
+            logging.error(f'Display role {display_role_name} does not exist')
+            return JsonResponse({
+                'error': f'Display role {display_role_name} does not exist',
+                'error_i18n': 'error.displayRoleNotExist',
+                'info': display_role_name
+            }, status=status.HTTP_400_BAD_REQUEST)
+        
+        except Exception as e:
+            logging.error(f'Error occured while deleting display role: {e}')
+            return JsonResponse({
+                'error': f'Error occured while deleting display role',
+                'error_i18n': 'error.deleteDisplayRole'
+            }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
     
 class StaffMaximumAccount(APIView):
     permission_classes = [IsAuthenticated]

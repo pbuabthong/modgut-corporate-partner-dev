@@ -20,6 +20,7 @@
       <i class="fa-solid fa-plus"></i>
     </button>
   </div>
+  <!-- Create Dialog -->
   <Dialog
     ref="addDialog"
     v-model:visible="adding"
@@ -43,6 +44,7 @@
       {{ displayMessage.message }}
     </Message>
   </Dialog>
+  <!-- Edit Dialog -->
   <Dialog
     ref="editDialog"
     v-model:visible="editing"
@@ -59,6 +61,7 @@
       v-model="displayRole"
     ></InputBox>
   </Dialog>
+  <!-- Delete Dialog -->
   <Dialog
     ref="removeDialog"
     v-model:visible="removing"
@@ -182,8 +185,21 @@ function editDisplayRole() {
   displayRoles.value[tagIndex.value] = displayRole.value
 }
 
-function removeDisplayRole() {
-  displayRoles.value.splice(tagIndex.value, 1)
+async function removeDisplayRole() {
+  try {
+    // Send request
+    await axios.delete(`/api/staff_account/role/display`, {
+      data: {
+        display_role: displayRole.value,
+        system_role: props.systemRoleName,
+      },
+      ...getCSRFConfig(),
+    })
+    displayRoles.value.splice(tagIndex.value, 1)
+  } catch (error) {
+    // TODO: handle error
+    console.error(error)
+  }
 }
 
 // Init `displayRoles` value with system role name at first
