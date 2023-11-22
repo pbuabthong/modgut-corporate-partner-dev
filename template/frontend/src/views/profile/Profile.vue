@@ -34,6 +34,14 @@
       </div>
       <div v-if="isEditing" class="tw-flex tw-items-center tw-justify-end tw-gap-3 tw-mt-7">
         <Button
+          @click="deActiveAccount"
+          label="Deactive"
+          icon="fa-solid fa-xmark"
+          buttonType="rightSlash"
+          rounded
+          class="c-btn-slate tw-bg-red-300"
+        />
+        <Button
           @click="handleGoingBack"
           :label="t('common.cancel')"
           icon="fa-solid fa-xmark"
@@ -278,5 +286,20 @@ function handleGoToEdit() {
   }
 }
 
+// ---------------------------------------------------------------
+
+// Deactive Account ------------------------------------------------
+async function deActiveAccount() {
+  try {
+    const body = {
+      staff_id: staffId.value,
+    }
+    await axios.delete(`/api/staff_account/info`, { data: body, ...getCSRFConfig() })  
+    console.log('deactive')
+  } catch (error) {
+    //TODO: Handle error
+    console.error(error)
+  }
+}
 // ---------------------------------------------------------------
 </script>

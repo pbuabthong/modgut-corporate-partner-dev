@@ -204,6 +204,24 @@ class AccountInfo(APIView):
         except Exception as e:
             logging.error(f'Cannot update account info: {str(e)}')
             return JsonResponse({'message': 'ไม่สามารถแก้ไขข้อมูลได้ กรุณาติดต่อผู้ดูแลระบบ'}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+    
+    def delete(self, request):
+        """
+        Delete staff account
+        """
+        try:
+            staff_id = request.data.get('staff_id')
+            staff_obj = User.objects.get(id=staff_id)
+            # staff_obj.delete()
+            return JsonResponse({'message': 'ลบข้อมูลเรียบร้อยแล้ว'}, status=status.HTTP_200_OK)
+        
+        except PermissionError as e:
+            logging.error(f'Permission Denied: {str(e)}')
+            return JsonResponse({'message': str(e)}, status=status.HTTP_403_FORBIDDEN)
+        
+        except Exception as e:
+            logging.error(f'Cannot delete account: {str(e)}')
+            return JsonResponse({'message': 'ไม่สามารถลบข้อมูลได้ กรุณาติดต่อผู้ดูแลระบบ'}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
 
 class CurrentAccountInfo(APIView):
     permission_classes = [IsAuthenticated]

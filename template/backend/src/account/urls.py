@@ -7,5 +7,5 @@ urlpatterns = [
     path('info/current', CurrentAccountInfo.as_view()),
     path('list', StaffList.as_view()),
     path('role', StaffRole.as_view()),
-    path('max', StaffMaximumAccount.as_view())
+    path('max', StaffMaximumAccount.as_view()),
 ]
