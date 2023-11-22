@@ -27,9 +27,9 @@
     noLabel="common.cancel"
     yesLabel="common.save"
     :header="t('action.addDisplayRole')"
-    :closeOnConfirm="false"
     :disabled="isLoading"
     icon="fa-solid fa-circle-plus"
+    :closeOnConfirm="false"
     @confirm="addDisplayRole"
     @close="displayRole = ''"
   >
@@ -52,6 +52,7 @@
     yesLabel="common.save"
     :header="t('action.editDisplayRole')"
     icon="fa-solid fa-pen-to-square"
+    :closeOnConfirm="false"
     @confirm="editDisplayRole"
     @close="displayRole = ''"
   >
@@ -60,6 +61,9 @@
       :label="t('permission.p1')"
       v-model="displayRole"
     ></InputBox>
+    <Message v-if="displayMessage.isShown" :severity="displayMessage.severity" :closable="false">
+      {{ displayMessage.message }}
+    </Message>
   </Dialog>
   <!-- Delete Dialog -->
   <Dialog
@@ -94,38 +98,14 @@ const props = defineProps({
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
 
-const adding = ref(false)
-const editing = ref(false)
-const removing = ref(false)
-
-const tagIndex = ref()
-
-function handleClickMenu(key: string) {
-  switch (key) {
-    case 'edit':
-      return (editing.value = !editing.value)
-    case 'remove':
-      return (removing.value = !removing.value)
-  }
-}
-
-function openAddModal() {
-  adding.value = !adding.value
-}
-
-function selectTag(text: string, index: number) {
-  tagIndex.value = index
-  displayRole.value = text
-}
-
 // Loading State ---------------------------------------
 
 import { useLoading } from '@/composables/loading'
 const { isLoading, setLoading } = useLoading(false)
 
-// ------------------------------------------------------
+// -----------------------------------------------------
 
-// Dialog ------------------------------------
+// Dialog ----------------------------------------------
 
 import axios, { AxiosError } from 'axios'
 import { ValidationError } from 'joi'
@@ -138,7 +118,12 @@ import { VALIDATION_STATE_INIT_STATE } from '@/defaults/form'
 import { useDisplayMessage } from '@/composables/displayMessage'
 const { displayMessage } = useDisplayMessage()
 
+const adding = ref(false)
+const editing = ref(false)
+const removing = ref(false)
+
 const displayRole = ref('')
+const oldDisplayRole = ref('')
 const displayRoles = ref<string[]>([])
 
 const addDialog = ref()
@@ -181,8 +166,37 @@ async function addDisplayRole() {
   }
 }
 
-function editDisplayRole() {
-  displayRoles.value[tagIndex.value] = displayRole.value
+async function editDisplayRole() {
+  try {
+    // Validate role name
+    const validation = validateRoleName(displayRole.value)
+    if (validation.error) throw validation.error
+    // Send request
+    const body = {
+      new_display_role: displayRole.value,
+      display_role: oldDisplayRole.value,
+      system_role: props.systemRoleName,
+    }
+    await axios.put('/api/staff_account/role/display', body, getCSRFConfig())
+    // On success, update role name in `displayRoles` and close dialog
+    displayRoles.value[tagIndex.value] = displayRole.value
+    displayRole.value = ''
+    editDialog.value?.handleClose()
+  } catch (error) {
+    if (error instanceof ValidationError) {
+      validationState.state = true
+      validationState.message = error.message
+    } else if (error instanceof AxiosError) {
+      const e = getResponseErrorMessage(error)
+      displayMessage.value.message = e.isI18n ? t(e.message) : e.message
+      displayMessage.value.isShown = true
+    } else {
+      // TODO: handle error
+      console.error(error)
+    }
+  } finally {
+    setLoading(false)
+  }
 }
 
 async function removeDisplayRole() {
@@ -195,6 +209,7 @@ async function removeDisplayRole() {
       },
       ...getCSRFConfig(),
     })
+    // On success, remove role name in `displayRoles`
     displayRoles.value.splice(tagIndex.value, 1)
   } catch (error) {
     // TODO: handle error
@@ -213,6 +228,27 @@ const tagMenus = [
   { label: t('action.edit'), icon: 'fa-solid fa-pen-to-square', emitKey: 'edit' },
   { label: t('action.delete'), icon: 'fa-solid fa-trash', emitKey: 'remove', disabledIndexes: [0] },
 ]
+
+const tagIndex = ref()
+
+function handleClickMenu(key: string) {
+  switch (key) {
+    case 'edit':
+      oldDisplayRole.value = displayRole.value
+      return (editing.value = !editing.value)
+    case 'remove':
+      return (removing.value = !removing.value)
+  }
+}
+
+function openAddModal() {
+  adding.value = !adding.value
+}
+
+function selectTag(text: string, index: number) {
+  tagIndex.value = index
+  displayRole.value = text
+}
 
 // ------------------------------------------------------
 </script>

@@ -389,6 +389,70 @@ class StaffDisplayRole(APIView):
             }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
         
     @method_decorator(csrf_protect)
+    def put(self, request):
+        """
+        Update display role
+        """
+        try:
+            # Get data
+            system_role_name = request.data.get('system_role')
+            display_role_name = request.data.get('display_role')
+            new_display_role_name = request.data.get('new_display_role')
+
+            # Validate data
+            if not system_role_name or not display_role_name or not new_display_role_name:
+                raise CustomErrorAsDict({
+                    'error': 'Invalid data',
+                    'error_i18n': 'error.invalidData'
+                })
+            
+            # Check duplicate display role
+            system_role_obj = Group.objects.get(name=system_role_name)
+            display_role_objs = display_role.objects.filter(name=new_display_role_name, partner=request.user.partner, role=system_role_obj)
+            if len(display_role_objs):
+                raise CustomErrorAsDict({
+                    'error': 'Display role already exists',
+                    'error_i18n': 'error.displayRoleExist'
+                })
+            
+            # Update display role
+            display_role_obj = display_role.objects.get(name=display_role_name, partner=request.user.partner, role=system_role_obj)
+            display_role_obj.name = new_display_role_name
+            display_role_obj.save()
+
+            return JsonResponse({'message': 'OK'}, status=status.HTTP_200_OK)
+        
+        except Group.DoesNotExist:
+            logging.error(f'System role {system_role_name} does not exist')
+            return JsonResponse({
+                'error': f'System role {system_role_name} does not exist',
+                'error_i18n': 'error.systemRoleNotExist',
+                'info': system_role_name
+            }, status=status.HTTP_400_BAD_REQUEST)
+        
+        except display_role.DoesNotExist:
+            logging.error(f'Display role {display_role_name} does not exist')
+            return JsonResponse({
+                'error': f'Display role {display_role_name} does not exist',
+                'error_i18n': 'error.displayRoleNotExist',
+                'info': display_role_name
+            }, status=status.HTTP_400_BAD_REQUEST)
+        
+        except CustomErrorAsDict as e:
+            logging.error(f'Cannot update display role: {e.error}')
+            return JsonResponse({
+                'error': e.error,
+                'error_i18n': e.error_i18n,
+            }, status=status.HTTP_400_BAD_REQUEST)
+        
+        except Exception as e:
+            logging.error(f'Error occured while updating display role: {e}')
+            return JsonResponse({
+                'error': f'Error occured while updating display role',
+                'error_i18n': 'error.updateDisplayRole'
+            }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+        
+    @method_decorator(csrf_protect)
     def delete(self, request):
         """
         Delete display role
