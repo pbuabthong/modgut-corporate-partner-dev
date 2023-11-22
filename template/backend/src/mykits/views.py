@@ -75,7 +75,6 @@ class KitRegistration(APIView):
             # Get registered test kit from D3:lab_test
             user_id = request.GET.get('user_id', None)
             custom_user_id = customer.objects.filter(id=user_id).values_list('id', flat=True).first()
-            print(custom_user_id)
             some_lab_test_in_undergoing_status = lab_test.objects.filter(custom_user=custom_user_id, status__in=UNDERGOING_STATUS).exists()
             return JsonResponse({
                 'allow_to_register_test_kit': not some_lab_test_in_undergoing_status,
