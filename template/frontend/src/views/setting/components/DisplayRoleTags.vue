@@ -8,10 +8,9 @@
       overlayMenu
       @clickMenu="handleClickMenu"
       @interact="selectTag"
-      class="tw-mb-3"
     />
   </div>
-  <div class="tw-flex">
+  <div class="tw-flex tw-mt-3">
     <button
       v-if="addAble"
       @click="openAddModal"
@@ -24,8 +23,8 @@
   <Dialog
     ref="addDialog"
     v-model:visible="adding"
-    :noLabel="t('common.cancel')"
-    :yesLabel="t('common.save')"
+    noLabel="common.cancel"
+    yesLabel="common.save"
     :header="t('action.addDisplayRole')"
     :closeOnConfirm="false"
     :disabled="isLoading"
@@ -47,8 +46,8 @@
   <Dialog
     ref="editDialog"
     v-model:visible="editing"
-    :noLabel="t('common.cancel')"
-    :yesLabel="t('common.save')"
+    noLabel="common.cancel"
+    yesLabel="common.save"
     :header="t('action.editDisplayRole')"
     icon="fa-solid fa-pen-to-square"
     @confirm="editDisplayRole"
@@ -76,7 +75,7 @@
 </template>
 
 <script setup lang="ts">
-import { reactive, ref } from 'vue'
+import { PropType, reactive, ref } from 'vue'
 
 import Tags from '@/components/Tags.vue'
 import Dialog from '@/components/Dialog.vue'
@@ -84,7 +83,7 @@ import InputBox from '@/components/InputBox.vue'
 import Message from 'primevue/message'
 
 const props = defineProps({
-  displayRoleList: { type: Object, required: true },
+  displayRoleList: { type: Array as PropType<string[]>, required: true },
   systemRoleName: { type: String, required: true },
   addAble: { type: Boolean, default: true },
 })
@@ -157,7 +156,7 @@ async function addDisplayRole() {
       display_role: displayRole.value,
       system_role: props.systemRoleName,
     }
-    await axios.post('/api/staff_account/role', body, getCSRFConfig())
+    await axios.post('/api/staff_account/role/display', body, getCSRFConfig())
     // On success, add new role to `displayRoles` and close dialog
     displayRoles.value.push(displayRole.value)
     displayRole.value = ''
@@ -188,23 +187,15 @@ function removeDisplayRole() {
 }
 
 // Init `displayRoles` value with system role name at first
-displayRoles.value.push(props.displayRoleList.title)
+displayRoles.value = props.displayRoleList || []
 
 // ------------------------------------------------------
 
 // Tag Menus -------------------------------------------
 
 const tagMenus = [
-  {
-    label: t('action.edit'),
-    icon: 'fa-solid fa-pen-to-square',
-    emitKey: 'edit',
-  },
-  {
-    label: t('action.delete'),
-    icon: 'fa-solid fa-trash',
-    emitKey: 'remove',
-  },
+  { label: t('action.edit'), icon: 'fa-solid fa-pen-to-square', emitKey: 'edit' },
+  { label: t('action.delete'), icon: 'fa-solid fa-trash', emitKey: 'remove', disabledIndexes: [0] },
 ]
 
 // ------------------------------------------------------

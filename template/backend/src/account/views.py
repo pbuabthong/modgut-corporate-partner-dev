@@ -296,6 +296,41 @@ class StaffRole(APIView):
                 'error_i18n': 'error.getRoleList'
             }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
         
+class StaffDisplayRole(APIView):
+    permission_classes = [IsAuthenticated]
+
+    @method_decorator(csrf_protect)
+    def get(self, request):
+        """
+        Get all display roles of specific system role
+        """
+        try:
+            # Get data
+            system_role_objs = Group.objects.all().exclude(name__in=MODGUT_ROLES)
+
+            # Get all display roles
+            display_roles = dict()
+            for each_sys_role in system_role_objs:
+                display_role_objs = display_role.objects.filter(role=each_sys_role, partner=request.user.partner).order_by('id')
+                display_role_list = list(map(lambda d: d.name, display_role_objs))
+                display_roles[each_sys_role.name] = display_role_list
+            
+            return JsonResponse(display_roles, status=status.HTTP_200_OK)
+        
+        except CustomErrorAsDict as e:
+            logging.error(f'Cannot get display roles: {e.error}')
+            return JsonResponse({
+                'error': e.error,
+                'error_i18n': e.error_i18n,
+            }, status=status.HTTP_400_BAD)
+        
+        except Exception as e:
+            logging.error(f'Error occured while getting display roles: {e}')
+            return JsonResponse({
+                'error': f'Error occured while getting display roles',
+                'error_i18n': 'error.getDisplayRoles'
+            }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+
     @method_decorator(csrf_protect)
     def post(self, request):
         """
