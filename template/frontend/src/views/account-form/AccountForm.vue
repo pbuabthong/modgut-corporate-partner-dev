@@ -109,6 +109,21 @@
                 />
               </template>
             </div>
+
+            <div
+              v-if="rolePermissions.length"
+              class="tw-my-5 tw-bg-slate-50 tw-rounded-lg tw-align-middle tw-py-4 tw-px-8"
+            >
+              <div v-for="(permission, index) in rolePermissions">
+                <li class="tw-text-slate-500" :class="{ 'tw-pt-1': index }">
+                  {{ t(permission.label) }}
+                  <b v-if="typeof permission.permission == 'string'">{{
+                    t(permission.permission)
+                  }}</b>
+                </li>
+              </div>
+            </div>
+
             <div class="tw-mt-6 tw-pt-6 tw-border-t">
               <Button
                 @click="addAccount"
@@ -165,7 +180,7 @@ import Dialog from '@/components/Dialog.vue'
 import Message from 'primevue/message'
 import SelectButton from '@/components/SelectButton.vue'
 
-import { IAffiliate, IAccount, IAccountDT, IMaximumAccounts } from '@/types/data'
+import { IAffiliate, IAccount, IAccountDT, IMaximumAccounts, IRolePermission } from '@/types/data'
 import { ACCOUNT_FORM_INIT_STATE, INITIAL_DISPLAY_STATE } from '@/assets/default'
 
 import { useI18n } from 'vue-i18n'
@@ -444,6 +459,7 @@ watch(cancelKey, () => (section.value = route.query.section as string))
 watch(
   () => route.query.section,
   async (section) => {
+    rolePermissions.value = []
     // Reset data of the form to initial state
     Object.assign(data, { ...ACCOUNT_FORM_INIT_STATE })
     newAccounts.value = []
@@ -474,5 +490,23 @@ async function init() {
 }
 init()
 
+// ------------------------------------------------------------------------
+
+// Get Role Permissios -------------------------------------------------------------
+import { tableData } from '@/views/setting/configs/roleConfig'
+const rolePermissions = ref<IRolePermission[]>([])
+const allPermissions = JSON.parse(JSON.stringify(tableData))
+allPermissions.shift()
+
+watch(
+  () => data.role,
+  () => {
+    rolePermissions.value = allPermissions
+      .map((permission: { [key: string]: any }) => {
+        return { label: permission.label, permission: permission[data.role.system_role] }
+      })
+      .filter((permission: IRolePermission) => permission.permission)
+  }
+)
 // ------------------------------------------------------------------------
 </script>

@@ -47,7 +47,7 @@ export const accountSchema = Joi.object({
       }),
   }),
   affiliate: Joi.string().allow('').optional(),
-  location: Joi.string().allow('').optional(),
+  location: Joi.string().allow(...ALLOW_EMPTY).optional(),
   role: Joi.alternatives()
     .conditional('affiliate', {
       is: Joi.string().required(),
@@ -84,6 +84,12 @@ export function validateAccount(account: IAccount, availableAccounts: IMaximumAc
   return accountSchema.validate(dataForValidation, { abortEarly: false })
 }
 
-export function validateAccountProfile(account: IAccountProfile) {
-  return accountSchema.validate(account, { abortEarly: false })
+export function validateAccountProfile(account: IAccountProfile, availableAccounts: IMaximumAccounts) {
+  setMaximumAccounts(availableAccounts)
+  const dataForValidation = {
+    ...account,
+    role: account.role.system_role,
+    affiliate: account.affiliate,
+  }
+  return accountSchema.validate(dataForValidation, { abortEarly: false })
 }

@@ -35,23 +35,6 @@ export function useProfileForm() {
       required: true,
       span: 'sm:tw-col-span-4 tw-col-span-12',
     },
-    affiliate: {
-      dataKey: 'affiliate',
-      label: 'title.affiliate',
-      type: 'dropdown',
-      options: AFFILIATE_OPTIONS.value,
-      showFilter: true,
-      required: false,
-      span: 'sm:tw-col-span-8 tw-col-span-12',
-    },
-    role: {
-      dataKey: 'role',
-      label: 'title.role',
-      type: 'dropdown',
-      options: ACCOUNT_ROLE_CHOICES.value,
-      required: true,
-      span: 'sm:tw-col-span-4 tw-col-span-12',
-    },
     email: {
       dataKey: 'email',
       label: 'title.email',
@@ -73,6 +56,23 @@ export function useProfileForm() {
       required: false,
       span: 'sm:tw-col-span-4 tw-col-span-12',
       helpText: t('instruction.mobileWithoutZero'),
+    },
+    affiliate: {
+      dataKey: 'affiliate',
+      label: 'title.affiliate',
+      type: 'dropdown',
+      options: AFFILIATE_OPTIONS.value,
+      showFilter: true,
+      required: false,
+      span: 'sm:tw-col-span-8 tw-col-span-12',
+    },
+    role: {
+      dataKey: 'role',
+      label: 'title.role',
+      type: 'dropdown',
+      options: ACCOUNT_ROLE_CHOICES.value,
+      required: true,
+      span: 'sm:tw-col-span-4 tw-col-span-12',
     },
   })
 

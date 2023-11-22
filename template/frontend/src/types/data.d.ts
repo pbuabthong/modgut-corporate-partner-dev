@@ -108,6 +108,11 @@ export interface ITestOrderInfo {
 
 // Account ------------------------------------------
 
+export interface IRolePermission{
+  label: string
+  permission: string | boolean
+}
+
 export interface IAccount {
   id: string | null
   first_name: string
