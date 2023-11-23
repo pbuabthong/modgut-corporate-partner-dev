@@ -55,23 +55,23 @@ export const tableData = [
   {
     //ชื่อของบทบาท
     label: 'permission.p1',
-    superAdmin: {
+    'Super Admin': {
       title: 'Super Admin',
       addAble: false,
     },
-    admin: {
+    'Admin': {
       title: 'Admin',
       addAble: true,
     },
-    siteAdmin: {
+    'Site Admin': {
       title: 'Site Admin',
       addAble: true,
     },
-    doctor: {
+    'Doctor': {
       title: 'Doctor',
       addAble: true,
     },
-    medicalSupport: {
+    'Medical Support': {
       title: 'Medical Support',
       addAble: true,
     },

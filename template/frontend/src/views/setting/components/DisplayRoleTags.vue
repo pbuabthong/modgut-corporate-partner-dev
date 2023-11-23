@@ -268,12 +268,13 @@ function handleClickMenu(key: string) {
 }
 
 function openAddModal() {
+  displayRole.value = ''
   adding.value = !adding.value
 }
 
 function selectTag(text: string, index: number) {
-  tagIndex.value = index
   displayRole.value = text
+  tagIndex.value = index
 }
 
 // ------------------------------------------------------
