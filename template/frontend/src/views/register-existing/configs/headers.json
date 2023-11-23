@@ -22,6 +22,6 @@
   "status": {
     "titleKey": "title.consentStatus",
     "sortable": true,
-    "scale": 1
+    "scale": 2
   }
 }

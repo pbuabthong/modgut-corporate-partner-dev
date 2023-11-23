@@ -269,6 +269,7 @@
     "editDisplayRole": "Edit display role",
     "edit": "Edit",
     "delete": "Delete",
+    "action": "Action",
     "receiveNoti": "Receive notifications",
     "notReceiveNoti": "Not receive notifications",
     "enableQtn": "Enable questionnaire function",
@@ -279,6 +280,8 @@
   "instruction": {
     "reportDateDiff": "Report will be sent in {diff} day(s)",
     "chooseRegisterType": "Please choose the type of registration.",
+    "chooseRegisterAccount": "Please choose the account to register test kit.",
+    "chooseAccountToRegis": "Select this account to register",
     "affiliateEmailForContact": "This email will be used to receive contact from ModGut. Ex: notification email, service contact, etc.",
     "unsaveChange": "You have unsaved changes.",
     "willNotSaveChange": "If you leave this page, your changes will not be saved.",
@@ -334,6 +337,10 @@
     "maximumAccounts": {
       "partner": "The number of accounts that can be created for each role",
       "affiliate": "Please choose a affiliate to display the number of accounts that can be created for each role."
+    },
+    "undergoingTestKit": {
+      "title": "A new sample collection kit cannot be registered with the account of this customer because this customer still has a test order being tested.",
+      "subtitle": "For any inquiry, please contact customer service."
     },
     "cannotAddDisplayRole": "Unable to add new display role for this role"
   },
