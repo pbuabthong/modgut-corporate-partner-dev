@@ -14,6 +14,7 @@
         noorder
         simpleSlot
         center
+        :sortable="false"
       >
         <template v-slot="slotProps">
           <div v-if="slotProps.data === true">
@@ -22,10 +23,12 @@
           <div v-else-if="slotProps.data === false">
             <i class="fa-solid fa-circle-xmark tw-text-xl tw-text-slate-400"></i>
           </div>
-          <div v-else-if="typeof slotProps.data === 'object'">
-            <DisplayRoleTag
-              :displayRoleList="slotProps.data"
-              :addAble="slotProps.data[0].addAble"
+          <div v-else-if="typeof slotProps.data === 'object'" >
+            <DisplayRoleTags
+              :key="displayRoleKey"
+              :displayRoleList="displayRoleList[slotProps.data.title as keyof typeof displayRoleList] || []"
+              :systemRoleName="slotProps.data.title"
+              :addAble="slotProps.data.addAble"
             />
           </div>
           <div v-else>{{ t(slotProps.data) }}</div>
@@ -39,7 +42,7 @@ import { ref } from 'vue'
 
 import Container from '@/components/Container.vue'
 import DataTable from '@/components/DataTable.vue'
-import DisplayRoleTag from './DisplayRoleTag.vue'
+import DisplayRoleTags from './DisplayRoleTags.vue'
 
 import { tableTitles, tableHeaders, tableData } from '../configs/roleConfig.ts'
 
@@ -49,4 +52,25 @@ const { t } = useI18n()
 const titles = ref(tableTitles)
 const headers = ref(tableHeaders)
 const data = ref(tableData)
+
+// Get display role list -------------------------------------------------------
+
+import axios from 'axios'
+
+const displayRoleList = ref<{ [key: string]: string[] }>({})
+const displayRoleKey = ref(0)
+
+async function initDisplayRoleList() {
+  const result = await axios.get('/api/staff_account/role/display')
+  displayRoleList.value = result.data
+  // Append system role in front of display role list if no display role exists
+  Object.entries(displayRoleList.value).forEach(([key, value]) => {
+    if (!value.length) value.push(key)
+  })
+  displayRoleKey.value++
+}
+
+initDisplayRoleList()
+
+// -----------------------------------------------------------------------------
 </script>
