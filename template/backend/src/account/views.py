@@ -317,13 +317,6 @@ class StaffDisplayRole(APIView):
             
             return JsonResponse(display_roles, status=status.HTTP_200_OK)
         
-        except CustomErrorAsDict as e:
-            logging.error(f'Cannot get display roles: {e.error}')
-            return JsonResponse({
-                'error': e.error,
-                'error_i18n': e.error_i18n,
-            }, status=status.HTTP_400_BAD)
-        
         except Exception as e:
             logging.error(f'Error occured while getting display roles: {e}')
             return JsonResponse({
@@ -346,12 +339,12 @@ class StaffDisplayRole(APIView):
             if not system_role_obj or not display_role_name or not system_role_obj:
                 raise CustomErrorAsDict({
                     'error': 'Invalid data',
-                    'error_i18n': 'error.invalidData'
+                    'error_i18n': 'errror.invalidRoleData'
                 })
 
-            # Check existing display role
+            # Check same as system role, or existing display role
             display_role_objs = display_role.objects.filter(name=display_role_name, partner=request.user.partner, role=system_role_obj)
-            if len(display_role_objs):
+            if display_role_name == system_role_name or len(display_role_objs):
                 raise CustomErrorAsDict({
                     'error': 'Display role already exists',
                     'error_i18n': 'error.displayRoleExist'
@@ -403,7 +396,7 @@ class StaffDisplayRole(APIView):
             if not system_role_name or not display_role_name or not new_display_role_name:
                 raise CustomErrorAsDict({
                     'error': 'Invalid data',
-                    'error_i18n': 'error.invalidData'
+                    'error_i18n': 'errror.invalidRoleData'
                 })
             
             # Check duplicate display role
@@ -415,6 +408,21 @@ class StaffDisplayRole(APIView):
                     'error_i18n': 'error.displayRoleExist'
                 })
             
+            # If new display role is same as system role, ignore on empty or delete display role
+            if system_role_name == new_display_role_name:
+                return JsonResponse({'message': 'OK'}, status=status.HTTP_200_OK)
+            
+            # If there is no display role of this partner's system role, add new display role
+            display_role_objs = display_role.objects.filter(partner=request.user.partner, role=system_role_obj)
+            if not len(display_role_objs):
+                # Otherwise, add new display role
+                display_role_obj = display_role.objects.create(
+                    name=new_display_role_name,
+                    partner=request.user.partner,
+                    role=system_role_obj
+                )
+                return JsonResponse({'message': 'OK'}, status=status.HTTP_200_OK)
+
             # Update display role
             display_role_obj = display_role.objects.get(name=display_role_name, partner=request.user.partner, role=system_role_obj)
             display_role_obj.name = new_display_role_name

@@ -19,6 +19,9 @@
     >
       <i class="fa-solid fa-plus"></i>
     </button>
+    <div v-else class="tw-text-slate-500 tw-text-xs">
+      * {{ t('instruction.cannotAddDisplayRole') }}
+    </div>
   </div>
   <!-- Create Dialog -->
   <Dialog
@@ -31,7 +34,7 @@
     icon="fa-solid fa-circle-plus"
     :closeOnConfirm="false"
     @confirm="addDisplayRole"
-    @close="displayRole = ''"
+    @close="reset"
   >
     <InputBox
       id="add-display-role-input"
@@ -54,7 +57,7 @@
     icon="fa-solid fa-pen-to-square"
     :closeOnConfirm="false"
     @confirm="editDisplayRole"
-    @close="displayRole = ''"
+    @close="reset"
   >
     <InputBox
       id="edit-display-role-input"
@@ -72,15 +75,20 @@
     type="warning"
     icon="fa-solid fa-pen-to-square"
     @confirm="removeDisplayRole"
-    @close="displayRole = ''"
+    @close="reset"
   >
     <div class="tw-text-center">
-      <div class="tw-font-semibold tw-pb-2">{{ t('instruction.confirmDeleteDisplayRole[0]') }}</div>
+      <div class="tw-font-medium tw-pb-2">{{ t('instruction.confirmDeleteDisplayRole[0]') }}</div>
       <div>{{ t('instruction.confirmDeleteDisplayRole[1]') }}</div>
     </div>
   </Dialog>
+  <!-- Error Dialog -->
+  <Dialog v-model:visible="dialogMessage.isShown" type="error" no-label="common.close" onlyClose>
+    <div class="tw-text-center">
+      <div class="tw-font-medium">{{ dialogMessage.message }}</div>
+    </div>
+  </Dialog>
 </template>
-
 <script setup lang="ts">
 import { PropType, reactive, ref } from 'vue'
 
@@ -116,7 +124,9 @@ import { IValidationState } from '@/types/form'
 import { VALIDATION_STATE_INIT_STATE } from '@/defaults/form'
 
 import { useDisplayMessage } from '@/composables/displayMessage'
-const { displayMessage } = useDisplayMessage()
+const { displayMessage, resetDisplayMessage } = useDisplayMessage()
+const { displayMessage: dialogMessage, resetDisplayMessage: resetDialogMessage } =
+  useDisplayMessage()
 
 const adding = ref(false)
 const editing = ref(false)
@@ -212,9 +222,25 @@ async function removeDisplayRole() {
     // On success, remove role name in `displayRoles`
     displayRoles.value.splice(tagIndex.value, 1)
   } catch (error) {
-    // TODO: handle error
-    console.error(error)
+    if (error instanceof AxiosError) {
+      const e = getResponseErrorMessage(error)
+      dialogMessage.value.message = e.isI18n ? t(e.message) : e.message
+      dialogMessage.value.isShown = true
+    } else {
+      // TODO: handle error
+      console.error(error)
+    }
   }
+}
+
+// Reset everything when dialog is closed
+function reset() {
+  displayRole.value = ''
+  resetDisplayMessage()
+  resetDialogMessage()
+  // Reset validation state
+  validationState.state = false
+  validationState.message = ''
 }
 
 // Init `displayRoles` value with system role name at first
