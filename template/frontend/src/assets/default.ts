@@ -46,6 +46,14 @@ export const AFFILIATE_TYPE_CHOICES: IChoice[] = [
   { label: 'Wellness', value: 'Wellness' },
 ]
 
+export const PARTNER_TYPE_CHOICES: IChoice[] = [
+  { label: 'Group of Hospitals', value: 'Group of Hospitals' },
+  { label: 'Single Hospital', value: 'Single Hospital' },
+  { label: 'Group of Wellness Centers', value: 'Group of Wellness Centers' },
+  { label: 'Single Wellness Center', value: 'Single Wellness Center' },
+  { label: 'Single Clinic', value: 'Single Clinic' },
+]
+
 // AFFILIATE ----------------------------------------------------------------
 
 export const AFFILIATE_STATUSES: AffiliateStatus[] = ['inactive', 'active']

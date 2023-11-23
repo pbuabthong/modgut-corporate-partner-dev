@@ -8,17 +8,18 @@
       <div class="tw-grid tw-grid-cols-12 tw-gap-3 sm:tw-mt-auto tw-mt-10">
         <div v-for="input in item.inputBox" :class="input.span">
           <InputBox
-            :id="input.id"
-            :type="input.type"
-            :label="t(input.label)"
-            class="tw-mb-3"
             :modelValue="input.id"
-            @onPressEnter=""
+            :id="input.id"
+            :label="t(input.label)"
+            :type="input.type"
             :required="input.required"
+            :options="input.options"
+            :showFilter="input.showFilter"
+            :suffixAddon="input.suffixAddon"
+            :helpText="input.helpText && t(input.helpText)"
+            disabled
+            class="tw-mb-3"
           />
-          <div v-if="input.helpText" class="tw-text-slate-500 tw-text-xs tw-mt-3 tw-italic">
-            * {{ t(input.helpText) }}
-          </div>
         </div>
       </div>
     </template>

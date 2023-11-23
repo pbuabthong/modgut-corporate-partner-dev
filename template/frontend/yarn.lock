@@ -1621,10 +1621,10 @@ primeicons@^6.0.1:
   resolved "https://registry.yarnpkg.com/primeicons/-/primeicons-6.0.1.tgz#431fa7c79825934eefd62087d8e1faa6a9e376ad"
   integrity sha512-KDeO94CbWI4pKsPnYpA1FPjo79EsY9I+M8ywoPBSf9XMXoe/0crjbUK7jcQEDHuc0ZMRIZsxH3TYLv4TUtHmAA==
 
-primevue@^3.30.1:
-  version "3.31.0"
-  resolved "https://registry.yarnpkg.com/primevue/-/primevue-3.31.0.tgz#135b2a5c7ad7710c6d1ac6541857e3b4ec168943"
-  integrity sha512-4+NHYJ7enPDK/tcZAmVxWfSD3ciGK0NDtw68maFnBnWsXrWnQeiQfD6pOqyguesuIu4fOfO5JHZTGsqHuAL81A==
+primevue@^3.41.1:
+  version "3.41.1"
+  resolved "https://registry.yarnpkg.com/primevue/-/primevue-3.41.1.tgz#e32bc1ec5688e18020148956f9b7cb47583164c6"
+  integrity sha512-+RDGLsw7ktS2Jz/mptPwwbW/YI5E0u1tWYustlG745FFdX3o1/Dxs47hdnvo22wysPUQr1mdh/uznsKJZMV7fw==
 
 proto-list@~1.2.1:
   version "1.2.4"

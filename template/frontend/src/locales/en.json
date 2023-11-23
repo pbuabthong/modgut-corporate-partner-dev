@@ -342,7 +342,8 @@
       "title": "A new sample collection kit cannot be registered with the account of this customer because this customer still has a test order being tested.",
       "subtitle": "For any inquiry, please contact customer service."
     },
-    "cannotAddDisplayRole": "Unable to add new display role for this role"
+    "cannotAddDisplayRole": "Unable to add new display role for this role",
+    "slug": "Used for website URL. (Ex: https://[slug].modgut.com)"
   },
   "common": {
     "removeAll": "Remove All",
