@@ -69,7 +69,8 @@ class AccountInfo(APIView):
             for role in system_roles:
                 new_staff_role_counts[role] = new_staff_role_counts.get(role, 0) + 1
             reached_maximum_accounts = False
-            affiliate_obj = affiliate.objects.get(id=affiliate_id) or request.user.affiliate
+            affiliate_objs = affiliate.objects.filter(id=affiliate_id)
+            affiliate_obj = affiliate_objs[0] if len(affiliate_objs) else request.user.affiliate
             for role, count in new_staff_role_counts.items():
                 if not validate_maximum_accounts(count, role, request.user.partner, affiliate_obj):
                     reached_maximum_accounts = True
@@ -100,6 +101,7 @@ class AccountInfo(APIView):
                 username = generate_username(staff['id'], staff['first_name'], staff['last_name'])
                 account_mobile = staff['account_mobile'] or None
                 email = staff['email'] or None
+                is_active = staff['is_active']
 
                 User.objects.create(
                     id=generate_id(f'{partner_obj.domain_slug.upper()}_U', User),
@@ -112,7 +114,8 @@ class AccountInfo(APIView):
                     role=system_role_obj,
                     display_role=display_role_obj,
                     partner=partner_obj,
-                    username=username
+                    username=username,
+                    is_active=is_active
                 )
 
             return JsonResponse({
@@ -153,6 +156,7 @@ class AccountInfo(APIView):
         mobile = request.data.get('mobile')
         affiliate_id = request.data.get('affiliate_id')
         role = request.data.get('role')
+        is_active = request.data.get('is_active')
 
         try:
             # Validate data
@@ -164,6 +168,7 @@ class AccountInfo(APIView):
                 'mobile': mobile,
                 'affiliate_id': affiliate_id,
                 'role': role,
+                'is_active': is_active  
             }
             validate_account_info(update_col)
             account_user_obj = User.objects.get(id=staff_id)
@@ -180,7 +185,11 @@ class AccountInfo(APIView):
             account_user_obj.last_name = last_name
             account_user_obj.email = email
             account_user_obj.account_mobile = mobile
-            account_user_obj.affiliate = affiliate.objects.get(id=affiliate_id)
+            account_user_obj.is_active = is_active
+
+            affiliate_objs = affiliate.objects.filter(id=affiliate_id)
+            affiliate_obj = affiliate_objs[0] if len(affiliate_objs) else request.user.affiliate
+            account_user_obj.affiliate = affiliate_obj
             
             # Update display role on change system role or display role
             system_role_changed = old_group_obj != new_group_obj
@@ -204,24 +213,6 @@ class AccountInfo(APIView):
         except Exception as e:
             logging.error(f'Cannot update account info: {str(e)}')
             return JsonResponse({'message': 'ไม่สามารถแก้ไขข้อมูลได้ กรุณาติดต่อผู้ดูแลระบบ'}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
-    
-    def delete(self, request):
-        """
-        Delete staff account
-        """
-        try:
-            staff_id = request.data.get('staff_id')
-            staff_obj = User.objects.get(id=staff_id)
-            # staff_obj.delete()
-            return JsonResponse({'message': 'ลบข้อมูลเรียบร้อยแล้ว'}, status=status.HTTP_200_OK)
-        
-        except PermissionError as e:
-            logging.error(f'Permission Denied: {str(e)}')
-            return JsonResponse({'message': str(e)}, status=status.HTTP_403_FORBIDDEN)
-        
-        except Exception as e:
-            logging.error(f'Cannot delete account: {str(e)}')
-            return JsonResponse({'message': 'ไม่สามารถลบข้อมูลได้ กรุณาติดต่อผู้ดูแลระบบ'}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
 
 class CurrentAccountInfo(APIView):
     permission_classes = [IsAuthenticated]

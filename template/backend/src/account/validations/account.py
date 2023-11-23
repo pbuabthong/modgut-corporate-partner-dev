@@ -1,7 +1,7 @@
 from django.contrib.auth import get_user_model
 from affiliate.models import affiliate
 
-from account.utils import PARTNER_ROLES, get_role_maximum_accounts
+from account.utils import ADMIN_ROLES, PARTNER_ROLES, get_role_maximum_accounts
 
 import re
 
@@ -29,9 +29,9 @@ def validate_role(role):
     if role['system_role'] not in PARTNER_ROLES:
         raise ValueError('ไม่มีบทบาท {} ในระบบ'.format(role))
 
-def validate_affiliate(affiliate_id):
+def validate_affiliate(affiliate_id, system_role):
     affiliates = affiliate.objects.filter(id=affiliate_id)
-    if not len(affiliates):
+    if system_role not in ADMIN_ROLES and not len(affiliates) :
         raise ValueError('ไม่มีหน่วยงานย่อย "{}" ในระบบ'.format(affiliate))
 
 def validate_account_info(data):
@@ -42,7 +42,7 @@ def validate_account_info(data):
         # TODO: Uncomment if necessary else delete it
         # validate_contact(data['email'], data['mobile'])
         validate_role(data['role'])
-        validate_affiliate(data['affiliate_id'])
+        validate_affiliate(data['affiliate_id'], data['role']['system_role'])
     except ValueError as e:
         raise e
     

@@ -24,6 +24,11 @@
       "titleKey": "title.mobile",
       "sortable": false,
       "scale": 1.5
+    },
+    "is_active": {
+      "titleKey": "title.status",
+      "sortable": false,
+      "scale": 1
     }
   },
   "editDisplay": {

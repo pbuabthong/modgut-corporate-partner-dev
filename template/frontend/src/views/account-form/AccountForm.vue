@@ -51,6 +51,18 @@
               <template #subtitle>{{ slotProps.datatable.data.role.system_role }}</template>
             </RichCell>
           </template>
+          <template #col(is_active)="slotProps">
+            <div
+              :class="getStatusClasses(slotProps.datatable.data.is_active)?.color"
+              class="tw-flex tw-items-center tw-capitalize"
+            >
+              <i
+                :class="getStatusClasses(slotProps.datatable.data.is_active)?.icon"
+                class="fa-solid tw-mr-1"
+              ></i>
+              <span>{{ slotProps.datatable.data.is_active ? 'Active' : 'Inactive' }}</span>
+            </div>
+          </template>
           <template #action="slotProps">
             <button
               v-if="slotProps.datatable.frozenRow"
@@ -75,6 +87,15 @@
       </template>
       <template #right>
         <div class="sm:tw-w-5/6 tw-w-11/12 tw-mx-auto">
+          <div class="tw-flex tw-justify-end tw-pb-8">
+            <SwitchToggler
+              v-model="data.is_active"
+              :offLabel="ACCOUNT_STATUSES[0]"
+              :onLabel="ACCOUNT_STATUSES[1]"
+              class="sm:tw-order-first tw-order-last"
+            />
+          </div>
+
           <InputBox
             v-if="route.query.section === 'affiliate'"
             id="affiliate-dropdown"
@@ -179,9 +200,11 @@ import RichCell from '@/components/RichCell.vue'
 import Dialog from '@/components/Dialog.vue'
 import Message from 'primevue/message'
 import SelectButton from '@/components/SelectButton.vue'
+import SwitchToggler from '@/components/SwitchToggler.vue'
 
 import { IAffiliate, IAccount, IAccountDT, IMaximumAccounts, IRolePermission } from '@/types/data'
 import { ACCOUNT_FORM_INIT_STATE, INITIAL_DISPLAY_STATE } from '@/assets/default'
+import { ACCOUNT_STATUSES } from '@/defaults/account'
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
@@ -365,6 +388,7 @@ async function saveNewStaff() {
       inter_call_code: account.inter_call_code,
       account_mobile: account.account_mobile,
       role: account.role,
+      is_active: account.is_active,
     }))
     if (newAccountsList.length > 0) {
       const body = { new_staffs: newAccountsList, affiliate_id: data.affiliate?.id }
@@ -509,4 +533,11 @@ watch(
   }
 )
 // ------------------------------------------------------------------------
+
+// Column 'Status' -------------------------
+function getStatusClasses(isActive: boolean) {
+  if (isActive) return { color: 'tw-text-emerald-500', icon: 'fa-circle-check' }
+  return { color: 'tw-text-rose-500', icon: 'fa-circle-xmark' }
+}
+// -----------------------------------------
 </script>

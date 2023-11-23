@@ -2,15 +2,25 @@
   <div :key="route.fullPath">
     <Container :title="page.title" :icon="page.icon">
       <template #headerRight>
-        <Button
-          v-if="!isEditing"
-          @click="handleGoToEdit"
-          :label="t('action.editProfile')"
-          icon="fa-solid fa-pen-to-square"
-          buttonType="rightSlash"
-          rounded
-          class="c-btn-pri"
+        <div class="tw-flex sm:tw-flex-row tw-flex-col tw-gap-3 tw-items-end">
+          <SwitchToggler
+            :disable="!isEditing"
+            v-model="data.is_active"
+            :offLabel="ACCOUNT_STATUSES[0]"
+            :onLabel="ACCOUNT_STATUSES[1]"
+            class="sm:tw-order-first tw-order-last" 
         />
+
+          <Button
+            v-if="!isEditing"
+            @click="handleGoToEdit"
+            :label="t('action.editProfile')"
+            icon="fa-solid fa-pen-to-square"
+            buttonType="rightSlash"
+            rounded
+            class="c-btn-pri" />
+
+      </div>
       </template>
       <Message v-if="displayMessage.isShown" :severity="displayMessage.severity" :closable="false">
         {{ displayMessage.message }}
@@ -44,14 +54,6 @@
         </div>
       </div>
       <div v-if="isEditing" class="tw-flex tw-items-center tw-justify-end tw-gap-3 tw-mt-7">
-        <Button
-          @click="deActiveAccount"
-          label="Deactive"
-          icon="fa-solid fa-xmark"
-          buttonType="rightSlash"
-          rounded
-          class="c-btn-slate tw-bg-red-300"
-        />
         <Button
           @click="handleGoingBack"
           :label="t('common.cancel')"
@@ -96,6 +98,7 @@ import Button from '@/components/Button.vue'
 import Container from '@/components/Container.vue'
 import Message from 'primevue/message'
 import Dialog from '@/components/Dialog.vue'
+import SwitchToggler from '@/components/SwitchToggler.vue'
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
@@ -130,6 +133,7 @@ const isEditing = computed(() => EDITING_ROUTES.includes(route.name as string))
 
 import { IAccount, IAccountProfile, IMaximumAccounts, IRolePermission } from '@/types/data'
 import { ACCOUNT_PROFILE_INIT_STATE, INITIAL_DISPLAY_STATE } from '@/assets/default'
+import { ACCOUNT_STATUSES } from '@/defaults/account'
 
 import { useProfileForm } from './composables/form'
 const { fields, hasAffiliate, role } = useProfileForm()
@@ -172,6 +176,7 @@ async function getSpecificStaff() {
       account_mobile: resultData.account_mobile,
       affiliate: resultData.affiliate?.id,
       role: resultData.role,
+      is_active: resultData.is_active,
     } as IAccountProfile)
     // Set system role in `userProfileForm`
     role.value = resultData.role
@@ -250,6 +255,7 @@ async function saveSpecificStaff(staff_id: string) {
       email: data.email,
       inter_call_code: data.inter_call_code,
       account_mobile: data.account_mobile,
+      is_active: data.is_active,
     }
     await axios.put(`/api/staff_account/info`, body, getCSRFConfig())
     successful.value = true
@@ -320,21 +326,6 @@ function handleGoToEdit() {
   }
 }
 
-// ---------------------------------------------------------------
-
-// Deactive Account ------------------------------------------------
-async function deActiveAccount() {
-  try {
-    const body = {
-      staff_id: staffId.value,
-    }
-    await axios.delete(`/api/staff_account/info`, { data: body, ...getCSRFConfig() })  
-    console.log('deactive')
-  } catch (error) {
-    //TODO: Handle error
-    console.error(error)
-  }
-}
 // ---------------------------------------------------------------
 
 // Get Role Permissios -------------------------------------------------------------
