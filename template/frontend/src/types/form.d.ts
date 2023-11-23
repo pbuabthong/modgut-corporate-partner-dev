@@ -11,11 +11,13 @@ import {
   IQuestionnaire,
 } from './data'
 
+interface IValidationState {
+  state: boolean
+  message: string
+}
+
 interface IFormValidationState {
-  [key: string]: {
-    state: boolean
-    message: string
-  }
+  [key: string]: IValidationState
 }
 
 interface IFormConfig {
