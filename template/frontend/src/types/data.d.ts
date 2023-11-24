@@ -12,6 +12,19 @@ export interface ITitleGenderMap {
   // TODO: 'Master': Gender
 }
 
+// Partner ------------------------------------------
+
+export interface IPartner {
+  id: number | null
+  name: string
+  type: string
+  location: string
+  domain_slug: string
+  primary_email: string
+  inter_call_code: string
+  primary_mobile: string
+}
+
 // Affiliate ----------------------------------------
 
 export interface IAffiliate {
@@ -108,7 +121,7 @@ export interface ITestOrderInfo {
 
 // Account ------------------------------------------
 
-export interface IRolePermission{
+export interface IRolePermission {
   label: string
   permission: string | boolean
 }
@@ -277,16 +290,4 @@ export interface IQuestion {
   choices: ILocaleChoice[]
   description: ILocaleLabel | null | undefined
   descriptionType: Severity
-}
-
-
-export interface IPartner {
-  id: number
-  name: string
-  type: string
-  location: string
-  domain_slug: string
-  primary_email: string
-  inter_call_code: string
-  primary_mobile: string
 }

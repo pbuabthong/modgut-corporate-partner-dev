@@ -1,7 +1,7 @@
 from django.urls import path
 
-from partner.views import Partner
+from partner.views import PartnerInfo
 
 urlpatterns = [
-    path('name', Partner.as_view()),
+    path('info', PartnerInfo.as_view()),
 ]

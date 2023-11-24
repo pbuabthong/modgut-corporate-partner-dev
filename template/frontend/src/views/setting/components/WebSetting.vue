@@ -8,7 +8,7 @@
       <div class="tw-grid tw-grid-cols-12 tw-gap-3 sm:tw-mt-auto tw-mt-10">
         <div v-for="input in item.inputBox" :class="input.span">
           <InputBox
-            :modelValue="input.id"
+            :modelValue="partnerInfo[input.dataKey as keyof IPartner]"
             :id="input.id"
             :label="t(input.label)"
             :type="input.type"
@@ -23,7 +23,6 @@
         </div>
       </div>
     </template>
-
     <ul class="tw-list-decimal sm:tw-ml-5">
       <template v-for="question in item.questions">
         <div class="sm:tw-pl-5 tw-pb-5">
@@ -61,7 +60,6 @@
     </ul>
   </Container>
 </template>
-
 <script setup lang="ts">
 import { ref } from 'vue'
 
@@ -75,5 +73,13 @@ import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
 
 import { webConfig } from '../configs/webConfig.ts'
+import { IPartner } from '@/types/data'
 const config = ref(webConfig)
+
+// Partner Config Data -----------------------------------
+
+import { usePartner } from '@/composables/partner'
+const { partnerInfo } = usePartner()
+
+// -------------------------------------------------------
 </script>

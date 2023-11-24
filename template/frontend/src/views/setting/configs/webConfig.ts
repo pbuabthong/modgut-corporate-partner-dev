@@ -19,13 +19,6 @@ const infoConfig = {
     suffixAddon: '.modgut.com',
     helpText: 'instruction.slug',
   },
-  id: {
-    dataKey: 'id',
-    label: 'id.partner',
-    type: 'text',
-    span: 'tw-col-span-12',
-    required: true,
-  },
   type: {
     dataKey: 'type',
     label: 'title.type',

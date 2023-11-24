@@ -4,7 +4,7 @@ from django.db import models
 class partner(models.Model):
 
     TYPE_OF_PARTNERS = [
-        ('Group of Hospital', 'Group of Hospital'),
+        ('Group of Hospitals', 'Group of Hospitals'),
         ('Single Hospital', 'Single Hospital'),
         ('Group of Wellness Centers', 'Group of Wellness Centers'),
         ('Single Wellness Center', 'Single Wellness Center'),
@@ -19,6 +19,10 @@ class partner(models.Model):
     name = models.CharField(max_length=256)
     logo_image = models.CharField(max_length=64, null=True)
     type = models.CharField(max_length=30, choices=TYPE_OF_PARTNERS)
+    location = models.TextField(null=True)
+    primary_email = models.EmailField(null=True)
+    inter_call_code = models.CharField(max_length=30, null=True)
+    primary_mobile = models.CharField(max_length=15, null=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -35,4 +39,3 @@ class partner(models.Model):
     is_report_send_to_customer = models.BooleanField()
     required_modgut_doctor_approver = models.BooleanField()
     required_head_approver = models.BooleanField()
-    location = models.TextField(null=True)
