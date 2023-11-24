@@ -87,15 +87,6 @@
       </template>
       <template #right>
         <div class="sm:tw-w-5/6 tw-w-11/12 tw-mx-auto">
-          <div class="tw-flex tw-justify-end tw-pb-8">
-            <SwitchToggler
-              v-model="data.is_active"
-              :offLabel="ACCOUNT_STATUSES[0]"
-              :onLabel="ACCOUNT_STATUSES[1]"
-              class="sm:tw-order-first tw-order-last"
-            />
-          </div>
-
           <InputBox
             v-if="route.query.section === 'affiliate'"
             id="affiliate-dropdown"
@@ -110,6 +101,15 @@
           <template
             v-if="data.affiliate || route.query.affiliate || route.query.section === 'partner'"
           >
+            <div class="tw-w-full tw-flex tw-items-center tw-justify-end tw-gap-1 tw-mb-8">
+              <div class="tw-font-medium">{{ t('title.status') }} :</div>
+              <SwitchToggler
+                v-model="data.is_active"
+                :offLabel="ACCOUNT_STATUSES[0]"
+                :onLabel="ACCOUNT_STATUSES[1]"
+                class="tw-pl-2"
+              />
+            </div>
             <div class="tw-grid tw-grid-cols-6 tw-gap-3">
               <template v-for="(field, key) in fields">
                 <InputBox
