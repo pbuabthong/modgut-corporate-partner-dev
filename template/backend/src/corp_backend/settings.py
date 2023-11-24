@@ -70,6 +70,7 @@ INSTALLED_APPS = [
     'questionnaire',
     # Lab
     'test_order',
+    'app_utils'
 ]
 
 MIDDLEWARE = [
