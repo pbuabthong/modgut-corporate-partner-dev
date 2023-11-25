@@ -2,7 +2,7 @@
   "id": {
     "titleKey": "id.account",
     "sortable": true,
-    "scale": 1
+    "scale": 2
   },
   "fullname": {
     "titleKey": "title.fullname",
