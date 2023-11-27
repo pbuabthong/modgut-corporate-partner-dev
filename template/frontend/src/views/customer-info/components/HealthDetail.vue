@@ -77,6 +77,8 @@
               v-model:errorMessage="validationState.other_underlying_diseases.message"
               @onPressEnter="handleOtherInput"
               @onTagRemove="handleOtherRemove"
+              :disabled="!editable"
+              :helpText="editable?t('instruction.pressEnterAfterTypingUnderlyingDisease'):''"
             />
           </div>
         </template>
@@ -157,6 +159,8 @@
               v-model:errorMessage="validationState.other_abnormalities.message"
               @onPressEnter="handleOtherInput"
               @onTagRemove="handleOtherRemove"
+              :disabled="!editable"
+              :helpText="editable?t('instruction.pressEnterAfterTypingAbnormalities'):''"
             />
           </div>
         </template>
@@ -276,8 +280,8 @@ async function assignData() {
   otherList.underlyingDiseases = extractOtherHealthData(props.data.other_underlying_diseases)
   otherList.abnormalities = extractOtherHealthData(props.data.other_abnormalities)
   if (!props.editable) {
-    havingOther.underlyingDiseases = props.data.other_underlying_diseases !== ''
-    havingOther.abnormalities = props.data.other_abnormalities !== ''
+    havingOther.underlyingDiseases = props.data.other_underlying_diseases !== null
+    havingOther.abnormalities = props.data.other_abnormalities !== null
   }
   // Unblock formatter
   await nextTick()
