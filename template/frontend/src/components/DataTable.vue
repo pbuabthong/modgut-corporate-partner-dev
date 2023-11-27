@@ -33,7 +33,7 @@
         :header="getTitle(header)"
         :sortable="header.sortable"
         :style="{ minWidth: `${96 * header.scale}px` }"
-        :frozen="key === 'id'?true:false"
+        :frozen="key === 'id'"
       >
         <template #body="slotProps">
           <slot v-if="simpleSlot" :data="slotProps.data[key]">
