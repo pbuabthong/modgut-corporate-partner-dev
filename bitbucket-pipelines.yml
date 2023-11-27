@@ -150,6 +150,7 @@ pipelines:
     develop:
       - step:
           <<: *build-vue-app
+          deployment: Build Vue app
           artifacts:
             - ".git/**"
             - ".gitignore"
