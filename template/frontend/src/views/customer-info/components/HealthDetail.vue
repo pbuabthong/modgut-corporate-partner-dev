@@ -30,10 +30,12 @@
                 v-model="having.underlyingDiseases"
                 inputId="disease-notspecified"
                 name="disease"
-                :value="null"
+                value=""
                 :disabled="!editable"
               />
-              <label for="disease-notspecified" class="tw-mb-0 tw-ml-2">{{ t('common.notSpecified') }}</label>
+              <label for="disease-notspecified" class="tw-mb-0 tw-ml-2">{{
+                t('common.notSpecified')
+              }}</label>
             </div>
           </div>
           <div v-if="validationState.underlying_diseases.state" class="tw-text-rose-500 tw-mt-3">
@@ -108,10 +110,12 @@
                 v-model="having.abnormalities"
                 inputId="abnormal-notspecified"
                 name="abnormal"
-                :value="null"
+                value=""
                 :disabled="!editable"
               />
-              <label for="abnormal-notspecified" class="tw-mb-0 tw-ml-2">{{ t('common.notSpecified') }}</label>
+              <label for="abnormal-notspecified" class="tw-mb-0 tw-ml-2">{{
+                t('common.notSpecified')
+              }}</label>
             </div>
           </div>
           <div v-if="validationState.abnormalities.state" class="tw-text-rose-500 tw-mt-3">
@@ -186,16 +190,25 @@ const props = defineProps({
 const emit = defineEmits(['update:data', 'update:validationError'])
 
 // Health data
+
 import health from '../configs/health.json'
 import {
   extractOtherHealthData,
   formatHealthData,
+  formatNullHealthData,
+  formatEmptyHealthData,
   formatOtherHealthData,
   simplifyHealthData,
 } from '@/utils/profile'
+
+interface IHealthHaving {
+  underlyingDiseases: boolean | ''
+  abnormalities: boolean | ''
+}
+
 const haveUnderlying = computed(() => !!otherList.underlyingDiseases.length)
 const haveAbnormalities = computed(() => !!otherList.abnormalities.length)
-const having = reactive({ underlyingDiseases: true, abnormalities: true })
+const having = reactive<IHealthHaving>({ underlyingDiseases: true, abnormalities: true })
 const haveList = reactive<ICustomerHealth>({ underlyingDiseases: [], abnormalities: [] })
 const havingOther = reactive({ underlyingDiseases: false, abnormalities: false })
 const otherList = reactive<ICustomerHealth>({ underlyingDiseases: [], abnormalities: [] })
@@ -221,13 +234,13 @@ watch(
 // Watch for changes in health data and update profile
 watch([haveList, having, otherList, havingOther], () => {
   if (!completelyFilled.value) return
-  props.data.have_underlying_disease = having.underlyingDiseases
+  props.data.have_underlying_disease = formatEmptyHealthData(having.underlyingDiseases)
   props.data.underlying_diseases = formatHealthData(
     haveList.underlyingDiseases,
     'underlyingDiseases'
   )
   props.data.other_underlying_diseases = formatOtherHealthData(otherList.underlyingDiseases)
-  props.data.have_abnormality = having.abnormalities
+  props.data.have_abnormality = formatEmptyHealthData(having.abnormalities)
   props.data.abnormalities = formatHealthData(haveList.abnormalities, 'abnormalities')
   props.data.other_abnormalities = formatOtherHealthData(otherList.abnormalities)
   props.data.have_other_underlying_diseases = havingOther.underlyingDiseases
@@ -256,8 +269,8 @@ watch(
 async function assignData() {
   // Block formatter from running while assigning data
   completelyFilled.value = false
-  having.underlyingDiseases = props.data.have_underlying_disease
-  having.abnormalities = props.data.have_abnormality
+  having.underlyingDiseases = formatNullHealthData(props.data.have_underlying_disease)
+  having.abnormalities = formatNullHealthData(props.data.have_abnormality)
   haveList.underlyingDiseases = simplifyHealthData(props.data.underlying_diseases)
   haveList.abnormalities = simplifyHealthData(props.data.abnormalities)
   otherList.underlyingDiseases = extractOtherHealthData(props.data.other_underlying_diseases)

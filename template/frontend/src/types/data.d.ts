@@ -108,7 +108,7 @@ export interface ITestOrderInfo {
 
 // Account ------------------------------------------
 
-export interface IRolePermission{
+export interface IRolePermission {
   label: string
   permission: string | boolean
 }
@@ -225,8 +225,8 @@ export interface ICustomerProfile {
   bmi: number
   inter_call_code: string
   mobile: string
-  have_underlying_disease: boolean
-  have_abnormality: boolean
+  have_underlying_disease: boolean | null
+  have_abnormality: boolean | null
   underlying_diseases: { [key: string]: boolean }
   abnormalities: { [key: string]: boolean }
   other_underlying_diseases: string | null | undefined
@@ -278,7 +278,6 @@ export interface IQuestion {
   description: ILocaleLabel | null | undefined
   descriptionType: Severity
 }
-
 
 export interface IPartner {
   id: number
