@@ -19,13 +19,10 @@
     </div>
     <div
       v-else
-      :class="{
-        'tw-text-emerald-500 tw-bg-emerald-100': isOn,
-        ' tw-text-rose-500 tw-bg-rose-100': !isOn,
-      }"
+      :class="[{ 'tw-text-emerald-500 tw-bg-emerald-100': isOn }, !isOn && disabledOffColor]"
       class="tw-py-2 sm:tw-px-8 tw-px-5 tw-flex tw-justify-center tw-item-center tw-rounded-full tw-font-medium tw-text-xs tw-capitalize tw-shadow"
     >
-      <span> {{ t('title.status') }} : {{ currentLabel }}</span>
+      <span> {{ t(disabledLabel) }} : {{ currentLabel }}</span>
       <span :key="isOn.toString()"
         ><i
           class="fa-solid tw-pl-2"
@@ -50,6 +47,8 @@ const props = defineProps({
   onValue: { type: Boolean as PropType<boolean | string>, default: true },
   offValue: { type: Boolean as PropType<boolean | string>, default: false },
   disabled: { type: Boolean, default: false },
+  disabledLabel: { type: String, default: 'title.status' },
+  disabledOffColor: { type: String, default: 'tw-text-rose-500 tw-bg-rose-100' },
 })
 const emit = defineEmits(['update:modelValue'])
 
