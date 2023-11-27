@@ -41,7 +41,13 @@
 
 /* Select Button */
 .p-selectbutton > .p-button {
-  @apply tw-rounded-full tw-text-sm tw-px-4 tw-py-2;
+  @apply tw-text-sm tw-px-4 tw-py-2 tw-rounded-none;
+}
+.p-selectbutton > .p-button:nth-child(1) {
+  @apply tw-rounded-l-lg;
+}
+.p-selectbutton > .p-button:nth-last-child(1) {
+  @apply tw-rounded-r-lg;
 }
 .p-selectbutton > .p-button > .p-button-label {
   @apply tw-font-normal;
