@@ -195,3 +195,15 @@ pipelines:
       - step:
           <<: *clone-vm-and-update-template
           deployment: Test
+    build_vue_app:
+      - step:
+          <<: *build-vue-app
+          artifacts:
+            - ".git/**"
+            - ".gitignore"
+            - "template/frontend/**"
+      - step:
+          <<: *pushback
+      - step:
+          <<: *rsync-update-and-ssh-run
+          deployment: Test
