@@ -66,7 +66,7 @@
 }
 </style>
 <script lang="ts" setup>
-import { ref, computed, PropType } from 'vue'
+import { computed, PropType } from 'vue'
 
 import InputBox from '@/components/InputBox.vue'
 import SwitchToggler from '@/components/SwitchToggler.vue'
@@ -92,7 +92,7 @@ const { t } = useI18n()
 
 // Logo ------------------------------------------------------------
 
-const hasLogo = ref(true)
+const hasLogo = computed(() => !!file.value)
 
 const logoUrl = computed(() => {
   if (file.value) {
