@@ -25,6 +25,16 @@
               />
               <label for="disease-false" class="tw-mb-0 tw-ml-2">{{ t('common.notHave') }}</label>
             </div>
+            <div>
+              <RadioButton
+                v-model="having.underlyingDiseases"
+                inputId="disease-notspecified"
+                name="disease"
+                :value="null"
+                :disabled="!editable"
+              />
+              <label for="disease-notspecified" class="tw-mb-0 tw-ml-2">{{ t('common.notSpecified') }}</label>
+            </div>
           </div>
           <div v-if="validationState.underlying_diseases.state" class="tw-text-rose-500 tw-mt-3">
             <i class="fa-solid fa-circle-exclamation tw-mr-1"></i>
@@ -92,6 +102,16 @@
                 :disabled="!editable"
               />
               <label for="abnormal-false" class="tw-mb-0 tw-ml-2">{{ t('common.notHave') }}</label>
+            </div>
+            <div>
+              <RadioButton
+                v-model="having.abnormalities"
+                inputId="abnormal-notspecified"
+                name="abnormal"
+                :value="null"
+                :disabled="!editable"
+              />
+              <label for="abnormal-notspecified" class="tw-mb-0 tw-ml-2">{{ t('common.notSpecified') }}</label>
             </div>
           </div>
           <div v-if="validationState.abnormalities.state" class="tw-text-rose-500 tw-mt-3">
