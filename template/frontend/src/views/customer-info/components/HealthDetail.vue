@@ -67,6 +67,7 @@
               @onPressEnter="handleOtherInput"
               @onTagRemove="handleOtherRemove"
               :disabled="!editable"
+              :helpText="editable?t('instruction.pressEnterAfterTypingUnderlyingDisease'):''"
             />
           </div>
         </template>
@@ -137,6 +138,7 @@
               @onPressEnter="handleOtherInput"
               @onTagRemove="handleOtherRemove"
               :disabled="!editable"
+              :helpText="editable?t('instruction.pressEnterAfterTypingAbnormalities'):''"
             />
           </div>
         </template>
