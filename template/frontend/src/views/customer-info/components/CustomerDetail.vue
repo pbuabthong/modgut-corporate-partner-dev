@@ -10,7 +10,7 @@
             buttonType="rightSlash"
             rounded
             class="c-btn-pri"
-            :class="router.currentRoute.value.name == 'registerNew' ? 'd-none' : ''"
+            :class="route.name == 'registerNew' ? 'd-none' : ''"
           />
         </slot>
       </template>
@@ -154,8 +154,9 @@ const emit = defineEmits(['update:data', 'checkExisting'])
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
 
-import { useRouter } from 'vue-router'
+import { useRouter, useRoute } from 'vue-router'
 const router = useRouter()
+const route = useRoute()
 
 // Set initial data & update on props change
 const formData = computed({
