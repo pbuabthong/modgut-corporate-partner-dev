@@ -11,6 +11,8 @@ services:
       - ./frontend/dist/:/var/www/partner/
     environment:
       - TZ=Asia/Bangkok
+    env_file:
+      - ./frontend/.env
 
   partner_backend:
     container_name: partner_backend_container
