@@ -66,8 +66,8 @@ class custom_user(models.Model):
     pref_lang = models.CharField(max_length=15,null=True)
     notify_lang = models.CharField(max_length=15,null=True)
     # Health Information
-    have_underlying_disease = models.BooleanField(default=False)
-    have_abnormality = models.BooleanField(default=False)
+    have_underlying_disease = models.BooleanField(default=False, null=True)
+    have_abnormality = models.BooleanField(default=False, null=True)
     underlying_diseases = models.JSONField(default=get_default_underlying_diseases)
     other_underlying_diseases = models.TextField(default=None, null=True)
     abnormalities = models.JSONField(default=get_default_abnormalities)
