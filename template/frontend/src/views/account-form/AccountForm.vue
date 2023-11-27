@@ -51,6 +51,18 @@
               <template #subtitle>{{ slotProps.datatable.data.role.system_role }}</template>
             </RichCell>
           </template>
+          <template #col(is_active)="slotProps">
+            <div
+              :class="getStatusClasses(slotProps.datatable.data.is_active)?.color"
+              class="tw-flex tw-items-center tw-capitalize"
+            >
+              <i
+                :class="getStatusClasses(slotProps.datatable.data.is_active)?.icon"
+                class="fa-solid tw-mr-1"
+              ></i>
+              <span>{{ slotProps.datatable.data.is_active ? 'Active' : 'Inactive' }}</span>
+            </div>
+          </template>
           <template #action="slotProps">
             <button
               v-if="slotProps.datatable.frozenRow"
@@ -89,6 +101,15 @@
           <template
             v-if="data.affiliate || route.query.affiliate || route.query.section === 'partner'"
           >
+            <div class="tw-w-full tw-flex tw-items-center tw-justify-end tw-gap-1 tw-mb-8">
+              <div class="tw-font-medium">{{ t('title.status') }} :</div>
+              <SwitchToggler
+                v-model="data.is_active"
+                :offLabel="ACCOUNT_STATUSES[0]"
+                :onLabel="ACCOUNT_STATUSES[1]"
+                class="tw-pl-2"
+              />
+            </div>
             <div class="tw-grid tw-grid-cols-6 tw-gap-3">
               <template v-for="(field, key) in fields">
                 <InputBox
@@ -109,6 +130,21 @@
                 />
               </template>
             </div>
+
+            <div
+              v-if="rolePermissions.length"
+              class="tw-my-5 tw-bg-slate-50 tw-rounded-lg tw-align-middle tw-py-4 tw-px-8"
+            >
+              <div v-for="(permission, index) in rolePermissions">
+                <li class="tw-text-slate-500" :class="{ 'tw-pt-1': index }">
+                  {{ t(permission.label) }}
+                  <b v-if="typeof permission.permission == 'string'">{{
+                    t(permission.permission)
+                  }}</b>
+                </li>
+              </div>
+            </div>
+
             <div class="tw-mt-6 tw-pt-6 tw-border-t">
               <Button
                 @click="addAccount"
@@ -164,9 +200,11 @@ import RichCell from '@/components/RichCell.vue'
 import Dialog from '@/components/Dialog.vue'
 import Message from 'primevue/message'
 import SelectButton from '@/components/SelectButton.vue'
+import SwitchToggler from '@/components/SwitchToggler.vue'
 
-import { IAffiliate, IAccount, IAccountDT, IMaximumAccounts } from '@/types/data'
+import { IAffiliate, IAccount, IAccountDT, IMaximumAccounts, IRolePermission } from '@/types/data'
 import { ACCOUNT_FORM_INIT_STATE, INITIAL_DISPLAY_STATE } from '@/assets/default'
+import { ACCOUNT_STATUSES } from '@/defaults/account'
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
@@ -350,6 +388,7 @@ async function saveNewStaff() {
       inter_call_code: account.inter_call_code,
       account_mobile: account.account_mobile,
       role: account.role,
+      is_active: account.is_active,
     }))
     if (newAccountsList.length > 0) {
       const body = { new_staffs: newAccountsList, affiliate_id: data.affiliate?.id }
@@ -444,6 +483,7 @@ watch(cancelKey, () => (section.value = route.query.section as string))
 watch(
   () => route.query.section,
   async (section) => {
+    rolePermissions.value = []
     // Reset data of the form to initial state
     Object.assign(data, { ...ACCOUNT_FORM_INIT_STATE })
     newAccounts.value = []
@@ -475,4 +515,29 @@ async function init() {
 init()
 
 // ------------------------------------------------------------------------
+
+// Get Role Permissios -------------------------------------------------------------
+import { tableData } from '@/views/setting/configs/roleConfig'
+const rolePermissions = ref<IRolePermission[]>([])
+const allPermissions = JSON.parse(JSON.stringify(tableData))
+allPermissions.shift()
+
+watch(
+  () => data.role,
+  () => {
+    rolePermissions.value = allPermissions
+      .map((permission: { [key: string]: any }) => {
+        return { label: permission.label, permission: permission[data.role.system_role] }
+      })
+      .filter((permission: IRolePermission) => permission.permission)
+  }
+)
+// ------------------------------------------------------------------------
+
+// Column 'Status' -------------------------
+function getStatusClasses(isActive: boolean) {
+  if (isActive) return { color: 'tw-text-emerald-500', icon: 'fa-circle-check' }
+  return { color: 'tw-text-rose-500', icon: 'fa-circle-xmark' }
+}
+// -----------------------------------------
 </script>

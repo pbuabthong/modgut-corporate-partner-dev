@@ -69,7 +69,8 @@ class AccountInfo(APIView):
             for role in system_roles:
                 new_staff_role_counts[role] = new_staff_role_counts.get(role, 0) + 1
             reached_maximum_accounts = False
-            affiliate_obj = affiliate.objects.get(id=affiliate_id) or request.user.affiliate
+            affiliate_objs = affiliate.objects.filter(id=affiliate_id)
+            affiliate_obj = affiliate_objs[0] if len(affiliate_objs) else request.user.affiliate
             for role, count in new_staff_role_counts.items():
                 if not validate_maximum_accounts(count, role, request.user.partner, affiliate_obj):
                     reached_maximum_accounts = True
@@ -100,6 +101,7 @@ class AccountInfo(APIView):
                 username = generate_username(staff['id'], staff['first_name'], staff['last_name'])
                 account_mobile = staff['account_mobile'] or None
                 email = staff['email'] or None
+                is_active = staff['is_active']
 
                 User.objects.create(
                     id=generate_id(f'{partner_obj.domain_slug.upper()}_U', User),
@@ -112,7 +114,8 @@ class AccountInfo(APIView):
                     role=system_role_obj,
                     display_role=display_role_obj,
                     partner=partner_obj,
-                    username=username
+                    username=username,
+                    is_active=is_active
                 )
 
             return JsonResponse({
@@ -153,6 +156,7 @@ class AccountInfo(APIView):
         mobile = request.data.get('mobile')
         affiliate_id = request.data.get('affiliate_id')
         role = request.data.get('role')
+        is_active = request.data.get('is_active')
 
         try:
             # Validate data
@@ -164,6 +168,7 @@ class AccountInfo(APIView):
                 'mobile': mobile,
                 'affiliate_id': affiliate_id,
                 'role': role,
+                'is_active': is_active  
             }
             validate_account_info(update_col)
             account_user_obj = User.objects.get(id=staff_id)
@@ -180,7 +185,11 @@ class AccountInfo(APIView):
             account_user_obj.last_name = last_name
             account_user_obj.email = email
             account_user_obj.account_mobile = mobile
-            account_user_obj.affiliate = affiliate.objects.get(id=affiliate_id)
+            account_user_obj.is_active = is_active
+
+            affiliate_objs = affiliate.objects.filter(id=affiliate_id)
+            affiliate_obj = affiliate_objs[0] if len(affiliate_objs) else request.user.affiliate
+            account_user_obj.affiliate = affiliate_obj
             
             # Update display role on change system role or display role
             system_role_changed = old_group_obj != new_group_obj
@@ -294,6 +303,210 @@ class StaffRole(APIView):
             return JsonResponse({
                 'error': 'Error occured while getting list of roles',
                 'error_i18n': 'error.getRoleList'
+            }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+        
+class StaffDisplayRole(APIView):
+    permission_classes = [IsAuthenticated]
+
+    @method_decorator(csrf_protect)
+    def get(self, request):
+        """
+        Get all display roles of specific system role
+        """
+        try:
+            # Get data
+            system_role_objs = Group.objects.all().exclude(name__in=MODGUT_ROLES)
+
+            # Get all display roles
+            display_roles = dict()
+            for each_sys_role in system_role_objs:
+                display_role_objs = display_role.objects.filter(role=each_sys_role, partner=request.user.partner).order_by('id')
+                display_role_list = list(map(lambda d: d.name, display_role_objs))
+                display_roles[each_sys_role.name] = display_role_list
+            
+            return JsonResponse(display_roles, status=status.HTTP_200_OK)
+        
+        except Exception as e:
+            logging.error(f'Error occured while getting display roles: {e}')
+            return JsonResponse({
+                'error': f'Error occured while getting display roles',
+                'error_i18n': 'error.getDisplayRoles'
+            }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+
+    @method_decorator(csrf_protect)
+    def post(self, request):
+        """
+        Add new display role to system role
+        """
+        try:
+            # Get data
+            system_role_name = request.data.get('system_role')
+            display_role_name = request.data.get('display_role')
+            system_role_obj = Group.objects.get(name=system_role_name)
+
+            # Validate data
+            if not system_role_obj or not display_role_name or not system_role_obj:
+                raise CustomErrorAsDict({
+                    'error': 'Invalid data',
+                    'error_i18n': 'errror.invalidRoleData'
+                })
+
+            # Check same as system role, or existing display role
+            display_role_objs = display_role.objects.filter(name=display_role_name, partner=request.user.partner, role=system_role_obj)
+            if display_role_name == system_role_name or len(display_role_objs):
+                raise CustomErrorAsDict({
+                    'error': 'Display role already exists',
+                    'error_i18n': 'error.displayRoleExist'
+                })
+
+            # Create new display role
+            display_role_obj = display_role.objects.create(
+                name=display_role_name,
+                partner=request.user.partner,
+                role=system_role_obj
+            )
+
+            return JsonResponse({'display_role': display_role_obj.name}, status=status.HTTP_200_OK)
+        
+        except Group.DoesNotExist:
+            logging.error(f'System role {system_role_name} does not exist')
+            return JsonResponse({
+                'error': f'System role {system_role_name} does not exist',
+                'error_i18n': 'error.systemRoleNotExist',
+                'info': system_role_name
+            }, status=status.HTTP_400_BAD_REQUEST)
+        
+        except CustomErrorAsDict as e:
+            logging.error(f'Cannot add new display role: {e.error}')
+            return JsonResponse({
+                'error': e.error,
+                'error_i18n': e.error_i18n,
+            }, status=status.HTTP_400_BAD_REQUEST)
+
+        except Exception as e:
+            logging.error(f'Error occured while adding new display role: {e}')
+            return JsonResponse({
+                'error': f'Error occured while adding new display role',
+                'error_i18n': 'error.addDisplayRole'
+            }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+        
+    @method_decorator(csrf_protect)
+    def put(self, request):
+        """
+        Update display role
+        """
+        try:
+            # Get data
+            system_role_name = request.data.get('system_role')
+            display_role_name = request.data.get('display_role')
+            new_display_role_name = request.data.get('new_display_role')
+
+            # Validate data
+            if not system_role_name or not display_role_name or not new_display_role_name:
+                raise CustomErrorAsDict({
+                    'error': 'Invalid data',
+                    'error_i18n': 'errror.invalidRoleData'
+                })
+            
+            # Check duplicate display role
+            system_role_obj = Group.objects.get(name=system_role_name)
+            display_role_objs = display_role.objects.filter(name=new_display_role_name, partner=request.user.partner, role=system_role_obj)
+            if len(display_role_objs):
+                raise CustomErrorAsDict({
+                    'error': 'Display role already exists',
+                    'error_i18n': 'error.displayRoleExist'
+                })
+            
+            # If new display role is same as system role, ignore on empty or delete display role
+            if system_role_name == new_display_role_name:
+                return JsonResponse({'message': 'OK'}, status=status.HTTP_200_OK)
+            
+            # If there is no display role of this partner's system role, add new display role
+            display_role_objs = display_role.objects.filter(partner=request.user.partner, role=system_role_obj)
+            if not len(display_role_objs):
+                # Otherwise, add new display role
+                display_role_obj = display_role.objects.create(
+                    name=new_display_role_name,
+                    partner=request.user.partner,
+                    role=system_role_obj
+                )
+                return JsonResponse({'message': 'OK'}, status=status.HTTP_200_OK)
+
+            # Update display role
+            display_role_obj = display_role.objects.get(name=display_role_name, partner=request.user.partner, role=system_role_obj)
+            display_role_obj.name = new_display_role_name
+            display_role_obj.save()
+
+            return JsonResponse({'message': 'OK'}, status=status.HTTP_200_OK)
+        
+        except Group.DoesNotExist:
+            logging.error(f'System role {system_role_name} does not exist')
+            return JsonResponse({
+                'error': f'System role {system_role_name} does not exist',
+                'error_i18n': 'error.systemRoleNotExist',
+                'info': system_role_name
+            }, status=status.HTTP_400_BAD_REQUEST)
+        
+        except display_role.DoesNotExist:
+            logging.error(f'Display role {display_role_name} does not exist')
+            return JsonResponse({
+                'error': f'Display role {display_role_name} does not exist',
+                'error_i18n': 'error.displayRoleNotExist',
+                'info': display_role_name
+            }, status=status.HTTP_400_BAD_REQUEST)
+        
+        except CustomErrorAsDict as e:
+            logging.error(f'Cannot update display role: {e.error}')
+            return JsonResponse({
+                'error': e.error,
+                'error_i18n': e.error_i18n,
+            }, status=status.HTTP_400_BAD_REQUEST)
+        
+        except Exception as e:
+            logging.error(f'Error occured while updating display role: {e}')
+            return JsonResponse({
+                'error': f'Error occured while updating display role',
+                'error_i18n': 'error.updateDisplayRole'
+            }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+        
+    @method_decorator(csrf_protect)
+    def delete(self, request):
+        """
+        Delete display role
+        """
+        try:
+            # Get data
+            system_role_name = request.data.get('system_role')
+            display_role_name = request.data.get('display_role')
+            system_role_obj = Group.objects.get(name=system_role_name)
+
+            # Delete display role
+            display_role_obj = display_role.objects.get(name=display_role_name, role=system_role_obj, partner=request.user.partner)
+            display_role_obj.delete()
+            
+            return JsonResponse({'message': 'OK'}, status=status.HTTP_200_OK)
+
+        except Group.DoesNotExist:
+            logging.error(f'System role {system_role_name} does not exist')
+            return JsonResponse({
+                'error': f'System role {system_role_name} does not exist',
+                'error_i18n': 'error.systemRoleNotExist',
+                'info': system_role_name
+            }, status=status.HTTP_400_BAD_REQUEST)
+        
+        except display_role.DoesNotExist:
+            logging.error(f'Display role {display_role_name} does not exist')
+            return JsonResponse({
+                'error': f'Display role {display_role_name} does not exist',
+                'error_i18n': 'error.displayRoleNotExist',
+                'info': display_role_name
+            }, status=status.HTTP_400_BAD_REQUEST)
+        
+        except Exception as e:
+            logging.error(f'Error occured while deleting display role: {e}')
+            return JsonResponse({
+                'error': f'Error occured while deleting display role',
+                'error_i18n': 'error.deleteDisplayRole'
             }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
     
 class StaffMaximumAccount(APIView):

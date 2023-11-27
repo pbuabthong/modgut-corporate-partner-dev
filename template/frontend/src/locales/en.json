@@ -184,6 +184,15 @@
     "getStaffList": "Cannot get list of staff.",
     "existingAccounts": "Cannot create new account(s). There are existing email(s) in the system.",
 
+    "invalidRoleData": "There is some invalid data in role information. Please check again.",
+    "getDisplayRoles": "Unable to retrieve role names",
+    "displayRoleExist": "This role name already exists",
+    "displayRoleNotExist": "Role name not found in the system",
+    "systemRoleNotExist": "Role not found in the system",
+    "updateDisplayRole": "Unable to edit role name",
+    "deleteDisplayRole": "Unable to delete role name",
+    "addDisplayRole": "Unable to add role name",
+
     "invalidAffiliate": "There is some invalid data in affiliate information. Please check again.",
     "getAffiliate": "Cannot get information of affiliate.",
     "getAffiliateList": "Cannot get list of affiliate.",
@@ -320,12 +329,20 @@
     "dashboard30DaysDiff": "Compare with the data from 30 days ago.",
     "isLoading": "The system is loading data. Please wait.",
     "giveKitToCustomer": "Able to give sample collection kit to customer",
-    "confirmDeleteDisplayRole": ["Confirm deleting this display role?", "The deleted data cannot be recovered."],
+    "confirmDeleteDisplayRole": [
+      "Confirm deleting this display role?",
+      "The deleted data cannot be recovered."
+    ],
     "mobileWithoutZero": "Don't include the leading 0. (For example, 912345678)",
     "maximumAccounts": {
       "partner": "The number of accounts that can be created for each role",
       "affiliate": "Please choose a affiliate to display the number of accounts that can be created for each role."
-    }
+    },
+    "undergoingTestKit": {
+      "title": "A new sample collection kit cannot be registered with the account of this customer because this customer still has a test order being tested.",
+      "subtitle": "For any inquiry, please contact customer service."
+    },
+    "cannotAddDisplayRole": "Unable to add new display role for this role"
   },
   "common": {
     "removeAll": "Remove All",
@@ -408,8 +425,8 @@
     "p13": "Setting Up Website and Display Role",
 
     "all": "All",
-    "onlyInUnitEntity":"Only in unit entity",
-    "onlyUnderResponsibility":"Only Under Responsibility"
+    "onlyInUnitEntity": "Only in unit entity",
+    "onlyUnderResponsibility": "Only Under Responsibility"
   },
 
   "webSetting": {
@@ -425,9 +442,18 @@
     "aQ1_2": "Notifications about marketing and  recommended products.",
 
     "bQ1": "The language used for sending email notifications (sent to main partners and unit entities).",
-    "bQ2": ["Receiving email notifications from other systems of Modgut, excluding the main partner system.", "ex: Received to lab, Successful report."],
-    "bQ3": ["Receiving notifications from the main partner to the unit entities.", "ex:  When sent reports to doctors or nurses."],
-    "bQ4": ["Receiving notifications from the unit entities to the main partner.", "ex:  When register sample collection kits."],
+    "bQ2": [
+      "Receiving email notifications from other systems of Modgut, excluding the main partner system.",
+      "ex: Received to lab, Successful report."
+    ],
+    "bQ3": [
+      "Receiving notifications from the main partner to the unit entities.",
+      "ex:  When sent reports to doctors or nurses."
+    ],
+    "bQ4": [
+      "Receiving notifications from the unit entities to the main partner.",
+      "ex:  When register sample collection kits."
+    ],
 
     "cQ1": "Do you want to enable or disable the customer's lifestyle questionnaire function?",
     "cQ2": "If answering question 1 (is enable), is it mandatory or optional to respond to the lifestyle questionnaire?"

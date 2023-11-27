@@ -84,6 +84,7 @@ const props = defineProps({
   centered: { type: Boolean, default: false },
   message: { type: String, default: '' },
   onlyClose: { type: Boolean, default: false },
+  closeOnConfirm: { type: Boolean, default: true },
 })
 
 const emit = defineEmits(['update:visible', 'confirm', 'close'])
@@ -103,8 +104,9 @@ function handleClose() {
 }
 
 function handleConfirm() {
-  visible.value = false
   emit('confirm')
-  emit('close')
+  if (props.closeOnConfirm) handleClose()
 }
+
+defineExpose({ handleClose })
 </script>

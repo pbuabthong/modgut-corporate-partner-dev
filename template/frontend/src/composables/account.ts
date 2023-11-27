@@ -59,6 +59,7 @@ export function useAccount() {
         affiliate: account.affiliate?.name,
         location: account.affiliate?.location,
         role: account.role,
+        is_active: account.is_active,
       }
     })
     return accountDT as IAccountDT[]

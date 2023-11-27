@@ -1,9 +1,9 @@
 <template>
   <div>
     <BoxContainer>
-      <div class="tw-flex sm:tw-flex-row tw-flex-col tw-justify-between sm:tw-items-center sm:tw-mb-6 tw-mb-1">
-        <BothLogo isLoginPage class="sm:tw-mb-0 tw-mb-3 tw-flex tw-items-center tw-justify-center sm:tw-order-first tw-order-last"/>
-        <LocaleSwitch class="tw-flex tw-flex-row-reverse sm:tw-mt-5 tw-mb-3 tw-mt-0"/>
+      <div class="tw-flex xl:tw-flex-row tw-flex-col tw-justify-between xl:tw-items-center xl:tw-mb-6 tw-mb-1">
+        <BothLogo isLoginPage class="xl:tw-mb-0 tw-mb-3 tw-flex tw-items-center tw-justify-center xl:tw-order-first tw-order-last"/>
+        <LocaleSwitch class="tw-flex tw-flex-row-reverse xl:tw-mt-5 tw-mb-3 tw-mt-1"/>
       </div>
       <Message v-if="displayMessage.isShown" :severity="displayMessage.severity" :closable="false">
         {{ displayMessage.message }}

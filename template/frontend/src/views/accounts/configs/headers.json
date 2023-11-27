@@ -23,5 +23,10 @@
     "titleKey": "title.contactChannel",
     "sortable": true,
     "scale": 2
+  },
+  "is_active": {
+    "titleKey": "title.status",
+    "sortable": true,
+    "scale": 1
   }
 }

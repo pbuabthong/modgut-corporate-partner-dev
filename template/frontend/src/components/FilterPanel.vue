@@ -25,7 +25,7 @@
           size="large"
           icon="pi pi-search"
           :disabled="isLoading"
-          class="c-btn-pri c-btn-border-thick tw-w-full tw-mb-2"
+          class="c-btn-pri c-btn-border-thick tw-w-full"
         />
       </div>
     </div>

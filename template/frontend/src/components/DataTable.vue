@@ -10,20 +10,21 @@
       :dataKey="dataKey"
       :rows="10"
       :paginator="paginator"
-      :sortField="sortField || Object.keys(headers)[0]"
+      :sortField="sortable && (sortField || Object.keys(headers)[0]) || undefined"
       :sortOrder="-1"
       scrollable
       :class="{
         'sm:p-datatable-sm sm:tw-text-sm p-datatable-lg tw-text-lg': size === 'sm',
       }"
       :key="selected"
+      scrollHeight="550px"
     >
       <template #empty>
         <div class="tw-text-center tw-p-3 tw-text-slate-500">
           {{ emptyText || t('empty.default') }}
         </div>
       </template>
-      <Column v-if="!noorder" :header="t('common.ordering')">
+      <Column v-if="!noorder" :header="t('common.ordering')" frozen>
         <template #body="slotProps">{{ slotProps.index + 1 }}</template>
       </Column>
       <Column
@@ -32,6 +33,7 @@
         :header="getTitle(header)"
         :sortable="header.sortable"
         :style="{ minWidth: `${96 * header.scale}px` }"
+        :frozen="key === 'id'"
       >
         <template #body="slotProps">
           <slot v-if="simpleSlot" :data="slotProps.data[key]">
@@ -82,6 +84,7 @@ const props = defineProps({
   noorder: { type: Boolean, default: false },
   simpleSlot: { type: Boolean, default: false },
   emptyText: { type: String, default: '' },
+  sortable: { type: Boolean, default: true },
   sortField: { type: String },
   // Loading State
   isLoading: { type: Boolean, default: false },

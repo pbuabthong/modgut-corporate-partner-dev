@@ -2,15 +2,25 @@
   <div :key="route.fullPath">
     <Container :title="page.title" :icon="page.icon">
       <template #headerRight>
-        <Button
-          v-if="!isEditing"
-          @click="handleGoToEdit"
-          :label="t('action.editProfile')"
-          icon="fa-solid fa-pen-to-square"
-          buttonType="rightSlash"
-          rounded
-          class="c-btn-pri"
+        <div class="tw-flex sm:tw-flex-row tw-flex-col tw-gap-3 tw-items-end">
+          <SwitchToggler
+            :disable="!isEditing"
+            v-model="data.is_active"
+            :offLabel="ACCOUNT_STATUSES[0]"
+            :onLabel="ACCOUNT_STATUSES[1]"
+            class="sm:tw-order-first tw-order-last" 
         />
+
+          <Button
+            v-if="!isEditing"
+            @click="handleGoToEdit"
+            :label="t('action.editProfile')"
+            icon="fa-solid fa-pen-to-square"
+            buttonType="rightSlash"
+            rounded
+            class="c-btn-pri" />
+
+      </div>
       </template>
       <Message v-if="displayMessage.isShown" :severity="displayMessage.severity" :closable="false">
         {{ displayMessage.message }}
@@ -30,6 +40,17 @@
             v-model:invalid="validationState[field.dataKey].state"
             v-model:errorMessage="validationState[field.dataKey].message"
           />
+        </div>
+      </div>
+      <div
+        v-if="rolePermissions.length"
+        class="tw-my-5 tw-bg-slate-50 tw-rounded-lg tw-align-middle tw-py-4 tw-px-8"
+      >
+        <div v-for="(permission, index) in rolePermissions">
+          <li class="tw-text-slate-500" :class="{ 'tw-pt-1': index }">
+            {{ t(permission.label) }}
+            <b v-if="typeof permission.permission == 'string'">{{ t(permission.permission) }}</b>
+          </li>
         </div>
       </div>
       <div v-if="isEditing" class="tw-flex tw-items-center tw-justify-end tw-gap-3 tw-mt-7">
@@ -77,6 +98,7 @@ import Button from '@/components/Button.vue'
 import Container from '@/components/Container.vue'
 import Message from 'primevue/message'
 import Dialog from '@/components/Dialog.vue'
+import SwitchToggler from '@/components/SwitchToggler.vue'
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
@@ -109,8 +131,9 @@ const isEditing = computed(() => EDITING_ROUTES.includes(route.name as string))
 
 // Form ----------------------------------------------------------
 
-import { IAccount, IAccountProfile } from '@/types/data'
+import { IAccount, IAccountProfile, IMaximumAccounts, IRolePermission } from '@/types/data'
 import { ACCOUNT_PROFILE_INIT_STATE, INITIAL_DISPLAY_STATE } from '@/assets/default'
+import { ACCOUNT_STATUSES } from '@/defaults/account'
 
 import { useProfileForm } from './composables/form'
 const { fields, hasAffiliate, role } = useProfileForm()
@@ -153,6 +176,7 @@ async function getSpecificStaff() {
       account_mobile: resultData.account_mobile,
       affiliate: resultData.affiliate?.id,
       role: resultData.role,
+      is_active: resultData.is_active,
     } as IAccountProfile)
     // Set system role in `userProfileForm`
     role.value = resultData.role
@@ -162,6 +186,27 @@ async function getSpecificStaff() {
   }
 }
 getSpecificStaff()
+
+// ---------------------------------------------------------------
+
+// Maximum Accounts -----------------------------------------------------
+
+import { useAccount } from '@/composables/account'
+const { getRoleMaximumAccounts } = useAccount()
+const maximumAccounts = ref<IMaximumAccounts>({})
+
+async function init() {
+  maximumAccounts.value = await getRoleMaximumAccounts()
+}
+init()
+
+watch(
+  () => data.affiliate,
+  async (affiliate) => {
+    if (!affiliate) return
+    maximumAccounts.value = await getRoleMaximumAccounts(affiliate)
+  }
+)
 
 // ---------------------------------------------------------------
 
@@ -180,7 +225,7 @@ const displayMessage = reactive({ ...INITIAL_DISPLAY_STATE })
 function submit() {
   validationError.value = undefined
   try {
-    const validation = validateAccountProfile(data)
+    const validation = validateAccountProfile(data, maximumAccounts.value)
     if (validation.error) throw validation.error
     displayMessage.isShown = false
     saveSpecificStaff(staffId.value)
@@ -191,6 +236,8 @@ function submit() {
       scrollToTop()
       displayMessage.message = t('error.invalidStaffProfile')
     } else {
+      //TODO: better handle
+      console.error(error)
     }
     displayMessage.isShown = true
   }
@@ -208,6 +255,7 @@ async function saveSpecificStaff(staff_id: string) {
       email: data.email,
       inter_call_code: data.inter_call_code,
       account_mobile: data.account_mobile,
+      is_active: data.is_active,
     }
     await axios.put(`/api/staff_account/info`, body, getCSRFConfig())
     successful.value = true
@@ -279,4 +327,22 @@ function handleGoToEdit() {
 }
 
 // ---------------------------------------------------------------
+
+// Get Role Permissios -------------------------------------------------------------
+import { tableData } from '@/views/setting/configs/roleConfig'
+const rolePermissions = ref<IRolePermission[]>([])
+const allPermissions = JSON.parse(JSON.stringify(tableData))
+allPermissions.shift()
+
+watch(
+  () => data.role,
+  () => {
+    rolePermissions.value = allPermissions
+      .map((permission: { [key: string]: any }) => {
+        return { label: permission.label, permission: permission[data.role.system_role] }
+      })
+      .filter((permission: IRolePermission) => permission.permission)
+  }
+)
+// ------------------------------------------------------------------------
 </script>
