@@ -26,6 +26,18 @@
           </RichCell>
           <span v-else>-</span>
         </template>
+        <template #col(is_active)="slotProps">
+          <div
+            :class="getStatusClasses(slotProps.datatable.data.is_active)?.color"
+            class="tw-flex tw-items-center tw-capitalize"
+          >
+            <i
+              :class="getStatusClasses(slotProps.datatable.data.is_active)?.icon"
+              class="fa-solid tw-mr-1"
+            ></i>
+            <span>{{ slotProps.datatable.data.is_active ? 'Active' : 'Inactive' }}</span>
+          </div>
+        </template>
         <template #col(contact)="slotProps">
           <RichCell v-if="slotProps.datatable.data.email || slotProps.datatable.data.account_mobile">
             <template #title>{{ slotProps.datatable.data.email }}</template>
@@ -101,5 +113,12 @@ const handleSearch = ({ searches, limit }: IFilters) => {
   initAccountList(limit)
 }
 
+// -----------------------------------------
+
+// Column 'Status' -------------------------
+function getStatusClasses(isActive: boolean) {
+  if (isActive) return { color: 'tw-text-emerald-500', icon: 'fa-circle-check' }
+  return { color: 'tw-text-rose-500', icon: 'fa-circle-xmark' }
+}
 // -----------------------------------------
 </script>

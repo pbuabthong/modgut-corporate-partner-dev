@@ -3,6 +3,7 @@ import { IChoice, ILocaleChoice, ILocaleLabel, Severity } from '.'
 export type NameTitle = 'Mr.' | 'Mrs.' | 'Ms.' // TODO: | 'Miss' | 'Master'
 export type Gender = 'male' | 'female'
 export type AffiliateStatus = 'active' | 'inactive'
+export type AccountStatus = 'active' | 'inactive'
 
 export interface ITitleGenderMap {
   'Mr.': Gender
@@ -135,7 +136,8 @@ export interface IAccount {
   inter_call_code: string | undefined
   account_mobile: string | undefined
   affiliate: IAffiliate | null | undefined
-  role: IAccountRole
+  role: IAccountRole,
+  is_active: boolean
 }
 
 export interface IAccountRole {
@@ -160,6 +162,7 @@ export interface IAccountDT {
   affiliate: string | null | undefined
   location: string | null | undefined
   role: IAccountRole
+  is_active: boolean
 }
 
 export interface IAccountProfile {
@@ -173,6 +176,7 @@ export interface IAccountProfile {
   affiliate: string | null | undefined
   location: string | null | undefined
   role: IAccountRole
+  is_active: boolean
 }
 
 export interface IAccountAuthStore {
