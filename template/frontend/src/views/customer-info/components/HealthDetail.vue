@@ -66,6 +66,7 @@
               v-model:errorMessage="validationState.other_underlying_diseases.message"
               @onPressEnter="handleOtherInput"
               @onTagRemove="handleOtherRemove"
+              :disabled="!editable"
             />
           </div>
         </template>
@@ -135,6 +136,7 @@
               v-model:errorMessage="validationState.other_abnormalities.message"
               @onPressEnter="handleOtherInput"
               @onTagRemove="handleOtherRemove"
+              :disabled="!editable"
             />
           </div>
         </template>
