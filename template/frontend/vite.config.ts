@@ -43,6 +43,7 @@ export default ({ mode }) => {
     },
     build: {
       sourcemap: true,
+      emptyOutDir: true,
     },
   })
 }

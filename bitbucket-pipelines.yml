@@ -116,7 +116,7 @@ definitions:
     - step: &rsync-update-and-ssh-run
         name: Update files and run deploy commands
         script:
-          - rsync -ru --chmod=ugo=rwX --delete-after --exclude=.env --exclude=.env.production --exclude=**/__pycache__/ $SOURCE_PATHS $REMOTE_USER@$REMOTE_IP:$REMOTE_PATH
+          - rsync -ru --chmod=ugo=rwX --delete-after --exclude=.env --exclude=**/__pycache__/ $SOURCE_PATHS $REMOTE_USER@$REMOTE_IP:$REMOTE_PATH
           - ssh -A $REMOTE_USER@$REMOTE_IP "cd $REMOTE_PATH && $DEPLOY_COMMAND"
     
     - step: &bump-and-tag-app-ver
