@@ -10,6 +10,7 @@
             buttonType="rightSlash"
             rounded
             class="c-btn-pri"
+            :class="router.currentRoute.value.name == 'registerNew' ? 'd-none' : ''"
           />
         </slot>
       </template>
