@@ -150,7 +150,7 @@ def run_seed(options):
         exp_date=timezone.now() + relativedelta(years=1)
     )
 
-    for i in range(600, 1001): # count=300, 300-600, 600-1000
+    for i in range(count): # count=300, 300-600, 600-1000, 600-1001
         test_package = en_faker.random_element(['P1', 'P2', 'P3', 'P4'])
         qr_table_obj = qr_table.objects.create(
             id=en_faker.bothify(f'AGGEN{test_package}#########'),
