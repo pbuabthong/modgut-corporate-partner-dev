@@ -9,6 +9,7 @@ services:
     volumes:
       - ./nginx_conf.d/:/etc/nginx/conf.d/
       - ./frontend/dist/:/var/www/partner/
+      - ./frontend/.env:/.env
     environment:
       - TZ=Asia/Bangkok
     env_file:
