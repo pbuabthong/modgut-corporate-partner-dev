@@ -1,8 +1,7 @@
 <template>
   <Container bordered v-for="item in config" :title="t(item.title)" :type="item.containerType">
     <template v-if="item.logoUpload === true" #left>
-      <LogoUpload class="tw-z-10" />
-      <MainPartnerNameCard class="sm:tw-mt-5 tw-mt-20 tw-mb-10 tw-z-0" />
+      <PartnerNameCard :name="partnerInfo.name" :logo="logoFile" disabled />
     </template>
     <template #right>
       <div class="tw-grid tw-grid-cols-12 tw-gap-3 sm:tw-mt-auto tw-mt-10">
@@ -61,13 +60,14 @@
   </Container>
 </template>
 <script setup lang="ts">
-import { ref } from 'vue'
+import { onMounted, ref } from 'vue'
 
-import Container from '@/components/Container.vue'
-import LogoUpload from '@/components/LogoUpload.vue'
-import InputBox from '@/components/InputBox.vue'
-import MainPartnerNameCard from '@/components/MainPartnerNameCard.vue'
 import RadioButton from 'primevue/radiobutton'
+import Container from '@/components/Container.vue'
+import InputBox from '@/components/InputBox.vue'
+// import LogoUpload from './LogoUpload.vue'
+// import MainPartnerNameCard from './MainPartnerNameCard.vue'
+import PartnerNameCard from './PartnerNameCard.vue'
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
@@ -80,6 +80,17 @@ const config = ref(webConfig)
 
 import { usePartner } from '@/composables/partner'
 const { partnerInfo } = usePartner()
+
+// -------------------------------------------------------
+
+// Logo --------------------------------------------------
+
+const logoFile = ref<File>()
+
+onMounted(async () => {
+  const logo = await fetch('/images/logo-partner.webp')
+  logoFile.value = new File([await logo.blob()], 'logo-partner.webp')
+})
 
 // -------------------------------------------------------
 </script>
