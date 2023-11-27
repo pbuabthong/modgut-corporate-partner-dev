@@ -153,6 +153,7 @@ export const ACCOUNT_FORM_INIT_STATE: IAccount = {
   account_mobile: '',
   affiliate: undefined,
   role: ACCOUNT_ROLE_INIT_STATE,
+  is_active: true,
 }
 
 export const ACCOUNT_PROFILE_INIT_STATE: IAccountProfile = {
@@ -166,6 +167,7 @@ export const ACCOUNT_PROFILE_INIT_STATE: IAccountProfile = {
   affiliate: null,
   location: null,
   role: ACCOUNT_ROLE_INIT_STATE,
+  is_active: true,   
 }
 
 export const ACCOUNT_AUTH_STORE_INIT_STATE: IAccountAuthStore = {

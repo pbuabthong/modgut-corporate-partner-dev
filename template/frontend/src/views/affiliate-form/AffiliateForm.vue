@@ -134,11 +134,14 @@
         </div>
       </template>
       <template #headerRight>
-        <SwitchToggler
-          v-model="data.is_active"
-          :offLabel="AFFILIATE_STATUSES[0]"
-          :onLabel="AFFILIATE_STATUSES[1]"
-        />
+        <div class="tw-flex tw-items-center tw-justify-center tw-gap-3">
+          <div class="tw-font-medium">{{ t('title.status') }} :</div>
+          <SwitchToggler
+            v-model="data.is_active"
+            :offLabel="AFFILIATE_STATUSES[0]"
+            :onLabel="AFFILIATE_STATUSES[1]"
+          />
+        </div>
       </template>
     </Container>
     <Dialog v-model:visible="confirming" type="success">

@@ -12,3 +12,6 @@ export const MAXIMUM_ACCOUNTS_INIT_STATE: IMaximumAccounts = {
   'Doctor': 0,
   'Nurse': 0,
 }
+
+import { AccountStatus } from '@/types/data'
+export const ACCOUNT_STATUSES: AccountStatus[] = ['inactive', 'active']
