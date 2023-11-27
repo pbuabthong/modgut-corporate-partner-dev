@@ -4,7 +4,6 @@
       <template #left>
         <div class="tw-mb-6">
           <label class="tw-font-medium">{{ t('title.healthUnderlyingDiseases') }}</label>
-          <span class="tw-text-rose-500"> *</span>
           <div class="tw-flex tw-items-center tw-gap-6">
             <div>
               <RadioButton
@@ -73,7 +72,6 @@
       <template #right>
         <div class="tw-mb-6 sm:tw-mt-2 tw-mt-10">
           <label class="tw-font-medium">{{ t('title.healthAbnormalities') }}</label>
-          <span class="tw-text-rose-500"> *</span>
           <div class="tw-flex tw-items-center tw-gap-6">
             <div>
               <RadioButton
