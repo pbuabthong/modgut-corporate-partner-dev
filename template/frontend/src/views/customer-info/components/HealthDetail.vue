@@ -247,8 +247,8 @@ async function assignData() {
   otherList.underlyingDiseases = extractOtherHealthData(props.data.other_underlying_diseases)
   otherList.abnormalities = extractOtherHealthData(props.data.other_abnormalities)
   if (!props.editable) {
-    havingOther.underlyingDiseases = props.data.other_underlying_diseases !== ''
-    havingOther.abnormalities = props.data.other_abnormalities !== ''
+    havingOther.underlyingDiseases = props.data.other_underlying_diseases !== null
+    havingOther.abnormalities = props.data.other_abnormalities !== null
   }
   // Unblock formatter
   await nextTick()
