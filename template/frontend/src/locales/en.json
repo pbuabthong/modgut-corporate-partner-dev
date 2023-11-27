@@ -380,7 +380,8 @@
     "clearAll": "Clear All",
     "clearFilter": "Clear Filter",
     "allow": "Allow",
-    "notAllow": "Not Allow"
+    "notAllow": "Not Allow",
+    "notSpecified": "Not Specified"
   },
   "unit": {
     "account": "account(s)"

@@ -380,7 +380,8 @@
     "clearAll": "นำออกทั้งหมด",
     "clearFilter": "ล้างตัวกรอง",
     "allow": "อนุญาต",
-    "notAllow": "ไม่อนุญาต"
+    "notAllow": "ไม่อนุญาต",
+    "notSpecified": "ไม่ระบุ"
   },
   "unit": {
     "account": "บัญชี"
