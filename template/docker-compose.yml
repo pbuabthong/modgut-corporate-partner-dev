@@ -9,11 +9,11 @@ services:
     volumes:
       - ./nginx_conf.d/:/etc/nginx/conf.d/
       - ./frontend/dist/:/var/www/partner/
-      - ./frontend/.env:/.env
+      - ./frontend/.env.production:/.env.production
     environment:
       - TZ=Asia/Bangkok
     env_file:
-      - ./frontend/.env
+      - ./frontend/.env.production
 
   partner_backend:
     container_name: partner_backend_container
