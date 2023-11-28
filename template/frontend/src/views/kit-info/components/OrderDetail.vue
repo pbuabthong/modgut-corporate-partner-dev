@@ -30,6 +30,7 @@
             :modelValue="data[key as keyof ITestOrderInfo]"
             :type="field.type"
             :mask="field.mask"
+            readOnly
             disabled
             :class="field.span"
           />
