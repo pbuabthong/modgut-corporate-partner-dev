@@ -9,7 +9,7 @@ from django.conf import settings
 from partner.models import partner
 
 import logging
-
+logging = logging.getLogger(__name__)
 class Partner(APIView):
     permission_classes = [IsAuthenticated]
 

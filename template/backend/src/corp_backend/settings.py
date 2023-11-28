@@ -223,3 +223,44 @@ X_FRAME_OPTIONS = 'SAMEORIGIN'
 
 LIST_PROTECTED_PDF_PWD = env.list('LIST_PROTECTED_PDF_PWD')
 LIST_KEY = env.list('LIST_KEY')
+
+LOGGING = {
+    'version': 1,
+    'disable_existing_loggers': False,
+    'formatters': {
+        'verbose': {
+            'format': '{asctime} [{levelname}]\t{name}.{funcName} | {message}',
+            'datefmt': '%d/%m/%Y %H:%M:%S',
+            'style': '{',
+            'encoding': 'utf-8',
+        },
+        'simple': {
+            'format': '[{levelname}]\t{message}',
+            'style': '{',
+            'encoding': 'utf-8',
+        },
+    },
+    'handlers': {
+        'console': {
+            'level': 'INFO',
+            'class': 'logging.StreamHandler',
+            'formatter': 'simple',
+        },
+        'file': {
+            'level': 'INFO',
+            'class': 'logging.handlers.TimedRotatingFileHandler',
+            'filename': os.path.join(BASE_DIR, 'logs/app.log'),
+            'formatter': 'verbose',
+            'when': 'midnight', # daily
+            'backupCount': 180, # 180 days backup
+            'encoding': 'utf-8',
+        },
+    },
+    'loggers': {
+        '': {
+            'handlers': ['console', 'file'],
+            'level': env('DJANGO_LOG_LEVEL'),
+            'propagate': True,
+        },
+    },
+}
