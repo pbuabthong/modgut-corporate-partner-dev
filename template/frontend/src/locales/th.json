@@ -344,7 +344,8 @@
     },
     "cannotAddDisplayRole": "ไม่สามารถเพิ่มชื่อให้บทบาทนี้",
     "pressEnterAfterTypingUnderlyingDisease" : "กรุณากด Enter หลังพิมพ์โรคประจำตัวชนิดต่างๆ",
-    "pressEnterAfterTypingAbnormalities" : "กรุณากด Enter หลังพิมพ์อาการผิดปกติชนิดต่างๆ"
+    "pressEnterAfterTypingAbnormalities" : "กรุณากด Enter หลังพิมพ์อาการผิดปกติชนิดต่างๆ",
+    "selectAffiliate": "กรุณาเลือกหน่วยงานย่อย"
   },
   "common": {
     "removeAll": "นำออกทั้งหมด",
