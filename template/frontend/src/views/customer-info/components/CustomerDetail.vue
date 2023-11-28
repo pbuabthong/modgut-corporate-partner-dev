@@ -101,6 +101,7 @@
             :lqPresent="field.lqPresent"
             :mask="field.mask"
             :required="field.required"
+            :readOnly="!editable"
             :disabled="getDisabledConstraints(field.disabled, field.dataKey)"
             :helpText="getHelpText(field.dataKey)"
             :badge="field.badge"
