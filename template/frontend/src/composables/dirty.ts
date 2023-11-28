@@ -22,7 +22,6 @@ export function useDirty() {
   // * If the user cancels, stay on the page
   function checkDirty(next: NavigationGuardNext) {
     if (!isDirty.value || route.meta.bypass) {
-      route.meta.bypass = undefined
       return next()
     }
     if (window.confirm(t('instruction.willNotSaveChange'))) {
@@ -32,6 +31,7 @@ export function useDirty() {
     cancelKey.value++
     return next(false)
   }
+
   onBeforeRouteLeave((_, __, next) => checkDirty(next))
   onBeforeRouteUpdate((_, __, next) => checkDirty(next))
 

@@ -343,7 +343,9 @@
       "subtitle": "หากมีข้อสงสัยกรุณาติดต่อเจ้าหน้าที่"
     },
     "cannotAddDisplayRole": "ไม่สามารถเพิ่มชื่อให้บทบาทนี้",
-    "slug": "ใช้กำหนด Website URL (ตัวอย่าง: https://[slug].modgut.com)"
+    "slug": "ใช้กำหนด Website URL (ตัวอย่าง: https://[slug].modgut.com)",
+    "pressEnterAfterTypingUnderlyingDisease" : "กรุณากด Enter หลังพิมพ์โรคประจำตัวชนิดต่างๆ",
+    "pressEnterAfterTypingAbnormalities" : "กรุณากด Enter หลังพิมพ์อาการผิดปกติชนิดต่างๆ"
   },
   "common": {
     "removeAll": "นำออกทั้งหมด",
@@ -381,7 +383,8 @@
     "clearAll": "นำออกทั้งหมด",
     "clearFilter": "ล้างตัวกรอง",
     "allow": "อนุญาต",
-    "notAllow": "ไม่อนุญาต"
+    "notAllow": "ไม่อนุญาต",
+    "notSpecified": "ไม่ระบุ"
   },
   "unit": {
     "account": "บัญชี"

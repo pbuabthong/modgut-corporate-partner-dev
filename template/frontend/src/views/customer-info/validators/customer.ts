@@ -2,6 +2,7 @@ import Joi from 'joi'
 import { ICustomerProfile } from '@/types/data'
 import { checkValidThaiCitizenId, getAge } from '@/utils/profile'
 import nation from '@/assets/json/nation-wo-th.json'
+
 import {
   TITLE_GENDER_MAP,
   PROFILE_RELIGION_CHOICES,
@@ -109,12 +110,16 @@ export const customerSchema = Joi.object({
   have_other_underlying_diseases: Joi.boolean(),
   other_underlying_diseases: Joi.alternatives().conditional('have_other_underlying_diseases', {
     is: true,
-    then: Joi.string().required(),
+    then: Joi.string().required().messages({
+      'string.base': 'validation.empty.any',
+    }),
     otherwise: Joi.string().allow(null),
   }),
   other_abnormalities: Joi.alternatives().conditional('have_other_abnomalities', {
     is: true,
-    then: Joi.string().required(),
+    then: Joi.string().required().messages({
+      'string.base': 'validation.empty.any',
+    }),
     otherwise: Joi.string().allow(null),
   }),
 })

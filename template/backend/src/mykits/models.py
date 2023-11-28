@@ -113,6 +113,19 @@ class lab_test(models.Model):
     mobile = models.CharField(max_length=15)
     identification_card_number = models.CharField(max_length=20)
     pref_lang = models.CharField(max_length=15,null=True)
+
+    address = models.CharField(max_length=255, null=True)
+    sub_district = models.CharField(max_length=50,null=True)
+    district = models.CharField(max_length=50,null=True)
+    province = models.CharField(max_length=50,null=True)
+    country = models.CharField(max_length=50,null=True)
+    zip_code = models.CharField(max_length=15,null=True)
+    city = models.CharField(max_length=30,null=True)
+    county = models.CharField(max_length=30,null=True)
+    loc_state = models.CharField(max_length=30,null=True)
+    questionnaire_v1_id = models.IntegerField(null=True)
+    recent_residential_country = models.CharField(max_length=50, null=True)
+
     # Health Data
     have_underlying_disease = models.BooleanField(default=False)
     have_abnormality = models.BooleanField(default=False)

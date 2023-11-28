@@ -10,6 +10,7 @@
             buttonType="rightSlash"
             rounded
             class="c-btn-pri"
+            :class="route.name == 'registerNew' ? 'd-none' : ''"
           />
         </slot>
       </template>
@@ -125,7 +126,7 @@
   </div>
 </template>
 <script lang="ts" setup>
-import { PropType, reactive, ref, watch } from 'vue'
+import { PropType, computed, reactive, ref, watch } from 'vue'
 import { ValidationError } from 'joi'
 
 import RadioButton from 'primevue/radiobutton'
@@ -140,7 +141,10 @@ import {
 } from '@/assets/default'
 
 const props = defineProps({
-  data: { type: Object as PropType<ICustomerProfile>, required: true },
+  data: {
+    type: Object as PropType<ICustomerProfile>,
+    default: JSON.parse(JSON.stringify(CUSTOMER_PROFILE_FORM_INIT_STATE)),
+  },
   validationError: { type: Object as PropType<ValidationError> },
   editable: { type: Boolean, default: false },
   isConfirm: { type: Boolean, default: false },
@@ -150,16 +154,19 @@ const emit = defineEmits(['update:data', 'checkExisting'])
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
 
-import { useRouter } from 'vue-router'
+import { useRouter, useRoute } from 'vue-router'
 const router = useRouter()
+const route = useRoute()
 
 // Set initial data & update on props change
-const formData = reactive<ICustomerProfile>(
-  JSON.parse(JSON.stringify(CUSTOMER_PROFILE_FORM_INIT_STATE))
-)
-
-watch(props.data, () => Object.assign(formData, props.data))
-watch(formData, () => emit('update:data', formData))
+const formData = computed({
+  get() {
+    return props.data || JSON.parse(JSON.stringify(CUSTOMER_PROFILE_FORM_INIT_STATE))
+  },
+  set(value) {
+    emit('update:data', value)
+  },
+})
 
 // Form Config
 import { config } from '../configs/customerConfig'
@@ -190,28 +197,28 @@ import { getAge, getBMI, getGender } from '@/utils/profile'
 
 // [BMI] from weight and height
 watch(
-  () => [formData.weight, formData.height],
+  () => [formData.value.weight, formData.value.height],
   () => {
-    if (!formData.weight || !formData.height) return
-    formData.bmi = getBMI(formData.weight, formData.height)
+    if (!formData.value.weight || !formData.value.height) return
+    formData.value.bmi = getBMI(formData.value.weight, formData.value.height)
   }
 )
 
 // [Gender] from title
 watch(
-  () => formData.title,
+  () => formData.value.title,
   () => {
-    if (!formData.title) return
-    formData.gender = getGender(formData.title as NameTitle)
+    if (!formData.value.title) return
+    formData.value.gender = getGender(formData.value.title as NameTitle)
   }
 )
 
 // [Age] from birthdate
 watch(
-  () => formData.dob,
+  () => formData.value.dob,
   () => {
-    if (!formData.dob) return 0
-    formData.age_at_reg = getAge(formData.dob)
+    if (!formData.value.dob) return 0
+    formData.value.age_at_reg = getAge(formData.value.dob)
   }
 )
 
@@ -240,7 +247,7 @@ watch(
 
 // Reset validation on change
 watch(
-  () => formData.nationality,
+  () => formData.value.nationality,
   () => {
     NAME_KEYS.forEach((key) => {
       validationState[key].state = false
@@ -268,9 +275,9 @@ async function handleSelectedExisting(id: number) {
 
 // Get help text
 function getHelpText(key: keyof ICustomerProfile) {
-  if (key == "mobile") return t('instruction.mobileWithoutZero')
+  if (key == 'mobile') return t('instruction.mobileWithoutZero')
   if (!NAME_KEYS.includes(key)) return
-  if (formData.nationality === 'Thai') return t('instruction.thaiName')
+  if (formData.value.nationality === 'Thai') return t('instruction.thaiName')
   return t('instruction.englishName')
 }
 </script>

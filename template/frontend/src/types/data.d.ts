@@ -242,8 +242,8 @@ export interface ICustomerProfile {
   bmi: number
   inter_call_code: string
   mobile: string
-  have_underlying_disease: boolean
-  have_abnormality: boolean
+  have_underlying_disease: boolean | null
+  have_abnormality: boolean | null
   underlying_diseases: { [key: string]: boolean }
   abnormalities: { [key: string]: boolean }
   other_underlying_diseases: string | null | undefined
@@ -294,4 +294,15 @@ export interface IQuestion {
   choices: ILocaleChoice[]
   description: ILocaleLabel | null | undefined
   descriptionType: Severity
+}
+
+export interface IPartner {
+  id: number
+  name: string
+  type: string
+  location: string
+  domain_slug: string
+  primary_email: string
+  inter_call_code: string
+  primary_mobile: string
 }

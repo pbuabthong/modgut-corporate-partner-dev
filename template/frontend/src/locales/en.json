@@ -343,7 +343,9 @@
       "subtitle": "For any inquiry, please contact customer service."
     },
     "cannotAddDisplayRole": "Unable to add new display role for this role",
-    "slug": "Used for website URL. (Ex: https://[slug].modgut.com)"
+    "slug": "Used for website URL. (Ex: https://[slug].modgut.com)",
+    "pressEnterAfterTypingUnderlyingDisease" : "Please press Enter after typing various underlying disease.",
+    "pressEnterAfterTypingAbnormalities" : "Please press Enter after typing various abnormalities."
   },
   "common": {
     "removeAll": "Remove All",
@@ -381,7 +383,8 @@
     "clearAll": "Clear All",
     "clearFilter": "Clear Filter",
     "allow": "Allow",
-    "notAllow": "Not Allow"
+    "notAllow": "Not Allow",
+    "notSpecified": "Not Specified"
   },
   "unit": {
     "account": "account(s)"

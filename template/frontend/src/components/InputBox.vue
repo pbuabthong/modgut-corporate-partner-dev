@@ -72,7 +72,7 @@
         >
           <template #tail>
             <div class="tw-flex tw-items-center tw-flex-grow">
-              <span v-if="tags.length" :class="{ 'tw-ml-1 tw-mr-3': tags.length }">
+              <span v-if="tags.length && !disabled" :class="{ 'tw-ml-1 tw-mr-3': tags.length }">
                 <i class="fa-solid fa-plus tw-text-slate-500"></i>
               </span>
               <input

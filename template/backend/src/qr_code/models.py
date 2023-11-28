@@ -40,5 +40,7 @@ class qr_table(models.Model):
     status = models.CharField(max_length=3, choices=STATUS_LIST, null=True, default='NEW')
     test_package = models.CharField(max_length=3,  choices=PACKAGE_CHOICES,  null=True)
     last_sample_collect_allow_date = models.DateField(null=True)
+    key = models.CharField(max_length=1)
+    url = models.URLField()
     created_at = models.DateTimeField(auto_now_add=True, null=True)
     updated_at = models.DateTimeField(auto_now=True, null=True)
