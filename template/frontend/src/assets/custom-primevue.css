@@ -65,6 +65,16 @@
   @apply tw-w-full;
 }
 
+.p-read-only > .p-disabled,
+.p-read-only > input:disabled,
+.p-read-only > span > input:disabled {
+  @apply tw-opacity-100 tw-border-gray-200;
+}
+
+.p-read-only > .p-dropdown.p-disabled > .p-dropdown-trigger {
+  @apply tw-hidden;
+}
+
 /* Tab */
 
 .p-tabview-nav {
@@ -80,13 +90,6 @@
   padding: 0.5rem 1rem !important;
   border-color: transparent !important;
 }
-
-.p-read-only > .p-disabled,
-.p-read-only > input:disabled,
-.p-read-only > span > input:disabled {
-  @apply tw-opacity-100 tw-border-gray-200;
-}
-
 /* Progress Spinner */
 
 .p-progress-spinner-circle {
