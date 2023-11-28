@@ -12,7 +12,7 @@ from questionnaire.serializers import QuestionnaireV2Serailizer
 
 from datetime import datetime
 import logging
-
+logging = logging.getLogger(__name__)
 class Questionnaire(APIView):
     permission_classes = [IsAuthenticated]
 
