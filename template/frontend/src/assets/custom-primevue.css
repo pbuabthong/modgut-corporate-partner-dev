@@ -75,6 +75,10 @@
   @apply tw-hidden;
 }
 
+.p-read-only > .p-calendar > .p-datepicker-trigger {
+  @apply tw-opacity-100;
+}
+
 /* Tab */
 
 .p-tabview-nav {
