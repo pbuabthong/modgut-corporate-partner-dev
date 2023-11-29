@@ -344,7 +344,8 @@
     },
     "cannotAddDisplayRole": "Unable to add new display role for this role",
     "pressEnterAfterTypingUnderlyingDisease" : "Please press Enter after typing various underlying disease.",
-    "pressEnterAfterTypingAbnormalities" : "Please press Enter after typing various abnormalities."
+    "pressEnterAfterTypingAbnormalities" : "Please press Enter after typing various abnormalities.",
+    "selectAffiliate": "Please select affiliate"
   },
   "common": {
     "removeAll": "Remove All",
