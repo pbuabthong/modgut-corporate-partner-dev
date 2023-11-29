@@ -13,6 +13,7 @@ interface IWebConfigQuestion {
   subLabel?: string
   choices?: { label: string; value: any }[]
   subQuestions?: { [key: string]: IWebConfigQuestion }
+  mailChoices?: { [key: string]: { label: string; value: any } }
 }
 
 export const partnerInfoFormConfig = {
@@ -105,6 +106,10 @@ const notification = {
         { label: 'title.partner', value: 'main_partner' },
         { label: 'title.affiliate', value: 'affiliate' },
       ],
+      mailChoices: {
+        partnerEmail: { label: 'title.partnerEmail', value: true },
+        otherEmail_B2_1_1: { label: 'title.otherEmail', value: false },
+      },
     },
     noti_from_partner_to_affiliate_required: {
       //การรับการแจ้งเตือนจาก พาร์ทเนอร์หลัก ไปยัง หน่วยงานย่อย
@@ -122,6 +127,10 @@ const notification = {
         { label: 'action.receiveNoti', value: true },
         { label: 'action.notReceiveNoti', value: false },
       ],
+      mailChoices: {
+        partnerEmail: { label: 'title.partnerEmail', value: true },
+        otherEmail_B4_2: { label: 'title.otherEmail', value: false },
+      },
     },
   },
 } as IWebConfigQuestionGroup

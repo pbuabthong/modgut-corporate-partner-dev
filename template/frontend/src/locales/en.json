@@ -122,7 +122,9 @@
     "dataBeforeChange": "Data Before Change",
 
     "logo": "Main Partner Logo",
-    "slug": "Keyword (SLUG)"
+    "slug": "Keyword (SLUG)",
+    "partnerEmail": "Main Partner Email",
+    "otherEmail": "Other Email"
   },
   "id": {
     "account": "Account ID",

@@ -52,7 +52,7 @@
     "callCode": "รหัสโทรศัพท์ระหว่างประเทศ",
     "contactChannel": "ช่องทางการติดต่อ",
     "email": "อีเมล",
-    "unitEntitiesCentralEmail": "อีเมลกลางของหหน่วยงานย่อย",
+    "unitEntitiesCentralEmail": "อีเมลกลางของหน่วยงานย่อย",
     "mobile": "เบอร์โทรศัพท์",
     "primaryContactChannel": "ช่องทางการติดต่อหลัก",
     "password": "รหัสผ่าน",
@@ -122,7 +122,9 @@
     "dataBeforeChange": "ข้อมูลก่อนเปลี่ยน",
 
     "logo": "โลโก้ (ตราสัญลักษณ์)",
-    "slug": "คำสำคัญ (สำหรับใส่ใน web url)"
+    "slug": "คำสำคัญ (สำหรับใส่ใน web url)",
+    "partnerEmail": "อีเมลพาร์ทเนอร์หลัก",
+    "otherEmail": "อีเมลอื่น ๆ"
   },
   "id": {
     "account": "รหัสผู้ใช้",

@@ -1,15 +1,19 @@
 <template>
   <PartnerInfo :partnerInfo="partnerInfo" :logoFile="logoFile" />
   <Container v-for="configGroup in config" :title="t(configGroup.title)" bordered>
-    <ul class="tw-list-decimal sm:tw-ml-6">
-      <div v-for="(question, qKey) in configGroup.questions" class="sm:tw-ml-6 tw-mb-6">
+    <ul class="tw-list-decimal tw-ml-3 sm:tw-ml-6">
+      <div
+        v-for="(question, qKey, qindex) in configGroup.questions"
+        :class="{ 'tw-mt-12': qindex }"
+        class="sm:tw-ml-6"
+      >
         <li class="tw-mb-3">
           <label>{{ t(question.label) }}</label>
           <div v-if="question.subLabel" class="tw-text-slate-500">{{ t(question.subLabel) }}</div>
         </li>
         <div
           v-for="choice of question.choices"
-          class="tw-items-center tw-ml-5 tw-mr-10 tw-gap-5 tw-flex tw-mb-2"
+          class="tw-items-center tw-ml-6 tw-mr-10 tw-gap-4 tw-flex tw-mb-2"
         >
           <RadioButton
             v-model="partnerInfo[qKey as keyof IPartner]"
@@ -17,16 +21,20 @@
             :value="choice.value"
             disabled
           />
-          <label :for="choice.label" class="tw-mb-0 sm:tw-ml-2">{{ t(choice.label) }}</label>
+          <label :for="choice.label" class="tw-mb-0">{{ t(choice.label) }}</label>
         </div>
-        <ul class="tw-list-decimal">
-          <div v-for="(subQuestion, sqKey) in question.subQuestions" class="tw-mt-5 tw-ml-5">
+        <ul v-if="question.subQuestions" class="tw-list-decimal">
+          <div
+            v-for="(subQuestion, sqKey) in question.subQuestions"
+            :class="{ 'tw-mt-6': sqKey }"
+            class="tw-ml-6"
+          >
             <li class="tw-mb-2">
               <label>{{ t(subQuestion.label) }}</label>
             </li>
             <div
               v-for="choice of (subQuestion.choices as IChoice[])"
-              class="tw-flex tw-items-center tw-gap-5 sm:tw-ml-5 tw-mb-2"
+              class="tw-flex tw-items-center tw-gap-4 sm:tw-ml-6 tw-mb-2"
             >
               <RadioButton
                 v-model="partnerInfo[sqKey as keyof IPartner]"
@@ -34,22 +42,56 @@
                 :value="choice.value"
                 disabled
               />
-              <label :for="choice.label" class="tw-mb-0 sm:tw-ml-2 tw-flex tw-flex-row">
+              <label :for="choice.label" class="tw-mb-0 tw-flex tw-flex-row">
                 {{ t(choice.label) }}
               </label>
             </div>
           </div>
         </ul>
+        <div
+          v-if="question.mailChoices && partnerInfo[qKey as keyof IPartner]"
+          class="tw-mt-6 tw-ml-16"
+        >
+          <div class="tw-flex tw-flex-wrap tw-gap-6">
+            <div
+              v-for="(mailChoice, mkey) of question.mailChoices"
+              class="tw-flex tw-items-start tw-gap-4"
+            >
+              <RadioButton
+                :modelValue="checkMatchPartnerEmail(mkey as string)"
+                :name="mailChoice.label"
+                :value="mailChoice.value"
+                disabled
+              />
+              <div>
+                <label :for="mailChoice.label" class="tw-mb-0 tw-flex tw-flex-row">
+                  {{ t(mailChoice.label) }}
+                </label>
+                <InputBox
+                  :id="`${qKey}-${mkey}`"
+                  :modelValue="mailInputBoxDisplay[mkey as keyof typeof mail]"
+                  readOnly
+                  disabled
+                  class="tw-w-full tw-max-w-[24rem] sm:tw-min-w-[24rem]"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     </ul>
   </Container>
 </template>
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 
 import RadioButton from 'primevue/radiobutton'
 import Container from '@/components/Container.vue'
 import PartnerInfo from './PartnerInfo.vue'
+
+import { IChoice } from '@/types'
+import { IPartner } from '@/types/data'
+import InputBox from '@/components/InputBox.vue'
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
@@ -59,8 +101,6 @@ import { webConfigFormConfig as config } from '../configs/webConfig.ts'
 // Partner Config Data -----------------------------------
 
 import { usePartner } from '@/composables/partner'
-import { IChoice } from '@/types'
-import { IPartner } from '@/types/data'
 const { partnerInfo } = usePartner()
 
 // -------------------------------------------------------
@@ -73,6 +113,33 @@ onMounted(async () => {
   const logo = await fetch('/images/logo-partner.webp')
   logoFile.value = new File([await logo.blob()], 'logo-partner.webp')
 })
+
+// -------------------------------------------------------
+
+// Mail --------------------------------------------------
+
+// List of email
+const mail = computed(() => {
+  const partnerEmail = partnerInfo.value.primary_email
+  const otherEmail_B2_1_1 = partnerInfo.value.B2_1_1_noti_from_modgut_to_partner_email
+  const otherEmail_B4_2 = partnerInfo.value.B4_2_noti_from_affiliate_to_partner_email
+  return { partnerEmail, otherEmail_B2_1_1, otherEmail_B4_2 }
+})
+
+// Displaying email in input box under radio button
+const mailInputBoxDisplay = computed(() => {
+  const partnerEmail = partnerInfo.value.primary_email
+  const otherEmail_B2_1_1 =
+    mail.value.otherEmail_B2_1_1 === partnerEmail ? '' : mail.value.otherEmail_B2_1_1
+  const otherEmail_B4_2 =
+    mail.value.otherEmail_B4_2 === partnerEmail ? '' : mail.value.otherEmail_B4_2
+  return { partnerEmail, otherEmail_B2_1_1, otherEmail_B4_2 }
+})
+
+// Check if mail is same as partner email
+function checkMatchPartnerEmail(key: string) {
+  return mail.value[key as keyof typeof mail.value] === partnerInfo.value.primary_email
+}
 
 // -------------------------------------------------------
 </script>
