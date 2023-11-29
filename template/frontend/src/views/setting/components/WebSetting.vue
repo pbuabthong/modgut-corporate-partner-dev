@@ -23,7 +23,7 @@
           />
           <div>
             <label :for="choice.label" class="tw-mb-0">{{ t(choice.label) }}</label>
-            <div v-if="qKey === 'B3_1_noti_from_partner_to_affiliate_required'" class="tw-mt-1">
+            <div v-if="checkDisplayAffiliatesButton(qKey as string, choice.value)" class="tw-mt-1">
               <Button
                 @click="router.push({ name: 'affiliates' })"
                 :label="t('action.viewAffiliates')"
@@ -59,7 +59,7 @@
           </div>
         </ul>
         <div
-          v-if="question.mailChoices && partnerInfo[qKey as keyof IPartner]"
+          v-if="question.mailChoices && checkEmailChoiceDisplay(qKey as string)"
           class="tw-mt-6 tw-ml-16"
         >
           <div class="tw-flex tw-flex-wrap tw-gap-6">
@@ -153,6 +153,28 @@ const mailInputBoxDisplay = computed(() => {
 // Check if mail is same as partner email
 function checkMatchPartnerEmail(key: string) {
   return mail.value[key as keyof typeof mail.value] === partnerInfo.value.primary_email
+}
+
+// Check if email choice should be displayed
+function checkEmailChoiceDisplay(key: string) {
+  switch (key) {
+    case 'B2_1_noti_recipient_org':
+      return partnerInfo.value.B2_1_noti_recipient_org === 'main_partner'
+    default:
+      return partnerInfo.value[key as keyof IPartner]
+  }
+}
+
+// Check if display affiliates button should be displayed
+function checkDisplayAffiliatesButton(key: string, choiceValue: any) {
+  switch (key) {
+    case 'B2_1_noti_recipient_org':
+      return choiceValue === 'affiliate' && partnerInfo.value.B2_1_noti_recipient_org === 'affiliate'
+    case 'B3_1_noti_from_partner_to_affiliate_required':
+      return true
+    default:
+      return false
+  }
 }
 
 // -------------------------------------------------------
