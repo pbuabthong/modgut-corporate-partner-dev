@@ -1,5 +1,5 @@
 <template>
-  <div :class="{'p-read-only': readOnly}">
+  <div :class="{ 'p-read-only': readOnly }">
     <template v-if="type === 'floatLabel'">
       <div class="tw-relative tw-h-12 tw-border tw-rounded-md tw-pt-5 tw-pb-2">
         <div
@@ -144,69 +144,73 @@
           {{ badge }}
         </div>
       </label>
-      <InputNumber
-        v-if="type === 'number'"
-        :id="id"
-        type="number"
-        v-model="data"
-        :disabled="disabled"
-        :class="{ 'p-invalid': invalid }"
-        class="p-w-full"
-      />
-      <Calendar
-        v-else-if="type === 'date'"
-        :id="id"
-        :modelValue="formatDate(data)"
-        @update:modelValue="(val:any) => (data = val)"
-        :dateFormat="DEFAULT_DATE_PRIMEVUE_FORMAT"
-        :maxDate="lqPresent ? new Date() : undefined"
-        showIcon
-        :disabled="disabled"
-        :class="{ 'p-invalid': invalid }"
-        class="tw-w-full"
-      />
-      <InputMask
-        v-else-if="type === 'mask'"
-        :id="id"
-        v-model="data"
-        :mask="mask"
-        :placeholder="placeholder"
-        :disabled="disabled"
-        unmask
-        :class="{ 'p-invalid': invalid }"
-        class="tw-w-full"
-      />
-      <div v-else-if="type === 'password'" class="p-inputgroup tw-flex-1">
-        <InputText
+      <InputGroup>
+        <InputGroupAddon v-if="prefixAddon" class="tw-px-6">{{ prefixAddon }}</InputGroupAddon>
+        <InputNumber
+          v-if="type === 'number'"
+          :id="id"
+          type="number"
+          v-model="data"
+          :disabled="disabled"
+          :class="{ 'p-invalid': invalid }"
+          class="p-w-full"
+        />
+        <Calendar
+          v-else-if="type === 'date'"
+          :id="id"
+          :modelValue="formatDate(data)"
+          @update:modelValue="(val:any) => (data = val)"
+          :dateFormat="DEFAULT_DATE_PRIMEVUE_FORMAT"
+          :maxDate="lqPresent ? new Date() : undefined"
+          showIcon
+          :disabled="disabled"
+          :class="{ 'p-invalid': invalid }"
+          class="tw-w-full"
+        />
+        <InputMask
+          v-else-if="type === 'mask'"
           :id="id"
           v-model="data"
-          :type="showPassword ? 'text' : 'password'"
+          :mask="mask"
+          :placeholder="placeholder"
+          :disabled="disabled"
+          unmask
+          :class="{ 'p-invalid': invalid }"
+          class="tw-w-full"
+        />
+        <div v-else-if="type === 'password'" class="p-inputgroup tw-flex-1">
+          <InputText
+            :id="id"
+            v-model="data"
+            :type="showPassword ? 'text' : 'password'"
+            :placeholder="placeholder"
+            :disabled="disabled"
+            @keypress.enter="(e) => emit('onPressEnter', e)"
+            :class="{ 'p-invalid': invalid }"
+            class="tw-w-full"
+          />
+          <span @click="showPassword = !showPassword" class="p-inputgroup-addon tw-cursor-pointer">
+            <span v-show="showPassword">
+              <i class="fa-solid fa-eye-slash"></i>
+            </span>
+            <span v-show="!showPassword">
+              <i class="fa-solid fa-eye"></i>
+            </span>
+          </span>
+        </div>
+        <InputText
+          v-else
+          :id="id"
+          type="text"
+          v-model="data"
           :placeholder="placeholder"
           :disabled="disabled"
           @keypress.enter="(e) => emit('onPressEnter', e)"
           :class="{ 'p-invalid': invalid }"
           class="tw-w-full"
         />
-        <span @click="showPassword = !showPassword" class="p-inputgroup-addon tw-cursor-pointer">
-          <span v-show="showPassword">
-            <i class="fa-solid fa-eye-slash"></i>
-          </span>
-          <span v-show="!showPassword">
-            <i class="fa-solid fa-eye"></i>
-          </span>
-        </span>
-      </div>
-      <InputText
-        v-else
-        :id="id"
-        type="text"
-        v-model="data"
-        :placeholder="placeholder"
-        :disabled="disabled"
-        @keypress.enter="(e) => emit('onPressEnter', e)"
-        :class="{ 'p-invalid': invalid }"
-        class="tw-w-full"
-      />
+        <InputGroupAddon v-if="suffixAddon" class="tw-px-6">{{ suffixAddon }}</InputGroupAddon>
+      </InputGroup>
     </template>
     <div v-if="helpText" class="tw-text-slate-500 tw-text-xs tw-mt-3 tw-italic">
       * {{ helpText }}
@@ -218,9 +222,11 @@
   </div>
 </template>
 <script lang="ts" setup>
-import { PropType, onMounted, ref, watch } from 'vue'
+import { PropType, computed, onMounted, ref } from 'vue'
 import { formatDate } from '@/utils/date'
 
+import InputGroup from 'primevue/inputgroup'
+import InputGroupAddon from 'primevue/inputgroupaddon'
 import InputText from 'primevue/inputtext'
 import InputNumber from 'primevue/inputnumber'
 import InputMask from 'primevue/inputmask'
@@ -254,6 +260,9 @@ const props = defineProps({
   errorMessage: { type: String, default: '' },
   badge: { type: String, default: undefined },
   badgeTooltip: { type: String, default: '' },
+  // Addon
+  prefixAddon: { type: String, default: undefined },
+  suffixAddon: { type: String, default: undefined },
   // Dropdown
   showFilter: { type: Boolean, default: false },
   // Dropdown & Radio & Checkbox
@@ -279,22 +288,16 @@ const emit = defineEmits([
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
 
-// TODO: Use `computed` to sync prop `modelValue` instead
-const data = ref(null as any)
-
-// Initial data with modelValue or default
-data.value = props.modelValue === undefined ? props.default : props.modelValue
-
-// Watch data change
-watch(
-  () => props.modelValue,
-  (val) => (data.value = val)
-)
-watch(data, (val) => {
-  emit('update:modelValue', val)
-  if (!props.invalid) return
-  emit('update:invalid', false)
-  emit('update:errorMessage', '')
+const data = computed({
+  get() {
+    return props.modelValue === undefined ? props.default : props.modelValue
+  },
+  set(val: any) {
+    emit('update:modelValue', val)
+    if (!props.invalid) return
+    emit('update:invalid', false)
+    emit('update:errorMessage', '')
+  },
 })
 
 // Listen to 'ENTER' keypress and emit to parent
