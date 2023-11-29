@@ -345,7 +345,8 @@
     "cannotAddDisplayRole": "{role} มีได้เพียงชื่อบทบาทเดียวเท่านั้น",
     "slug": "ใช้กำหนด Website URL (ตัวอย่าง: https://[slug].modgut.com)",
     "pressEnterAfterTypingUnderlyingDisease" : "กรุณากด Enter หลังพิมพ์โรคประจำตัวชนิดต่างๆ",
-    "pressEnterAfterTypingAbnormalities" : "กรุณากด Enter หลังพิมพ์อาการผิดปกติชนิดต่างๆ"
+    "pressEnterAfterTypingAbnormalities" : "กรุณากด Enter หลังพิมพ์อาการผิดปกติชนิดต่างๆ",
+    "selectAffiliate": "กรุณาเลือกหน่วยงานย่อย"
   },
   "common": {
     "removeAll": "นำออกทั้งหมด",

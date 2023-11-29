@@ -1,5 +1,5 @@
 <template>
-  <div>
+  <div :class="{'p-read-only': readOnly}">
     <template v-if="type === 'floatLabel'">
       <div class="tw-relative tw-h-12 tw-border tw-rounded-md tw-pt-5 tw-pb-2">
         <div
@@ -253,6 +253,7 @@ const props = defineProps({
   placeholder: { type: String, default: undefined },
   helpText: { type: String, default: undefined },
   required: { type: Boolean, default: false },
+  readOnly: { type: Boolean, default: false },
   disabled: { type: Boolean, default: false },
   isI18n: { type: Boolean, default: false },
   invalid: { type: Boolean, default: false },

@@ -19,6 +19,7 @@ from partner.models import partner
 from affiliate.models import affiliate
 
 import logging
+logging = logging.getLogger(__name__)
 
 class AffiliateList(APIView):
     permission_classes = [IsAuthenticated]

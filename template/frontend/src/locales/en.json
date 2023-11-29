@@ -345,7 +345,8 @@
     "cannotAddDisplayRole": "{role} can have only one display role.",
     "slug": "Used for website URL. (Ex: https://[slug].modgut.com)",
     "pressEnterAfterTypingUnderlyingDisease" : "Please press Enter after typing various underlying disease.",
-    "pressEnterAfterTypingAbnormalities" : "Please press Enter after typing various abnormalities."
+    "pressEnterAfterTypingAbnormalities" : "Please press Enter after typing various abnormalities.",
+    "selectAffiliate": "Please select affiliate"
   },
   "common": {
     "removeAll": "Remove All",

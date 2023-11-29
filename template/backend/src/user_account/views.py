@@ -24,7 +24,7 @@ from datetime import datetime
 
 import pytz
 import logging
-
+logging = logging.getLogger(__name__)
 class UserList(APIView):
     permission_classes = [IsAuthenticated]
 

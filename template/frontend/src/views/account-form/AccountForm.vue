@@ -97,6 +97,7 @@
             :disabled="isLoading || checkDisableField('affiliate')"
             showFilter
             class="tw-w-full tw-mb-6 tw-pb-6 tw-border-b"
+            v-tooltip.top="!data.affiliate?t('instruction.selectAffiliate'):''"
           />
           <template
             v-if="data.affiliate || route.query.affiliate || route.query.section === 'partner'"
@@ -540,4 +541,5 @@ function getStatusClasses(isActive: boolean) {
   return { color: 'tw-text-rose-500', icon: 'fa-circle-xmark' }
 }
 // -----------------------------------------
+
 </script>

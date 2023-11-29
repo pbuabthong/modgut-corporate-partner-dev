@@ -20,6 +20,8 @@ class CustomUserSerializer(serializers.ModelSerializer):
             'inter_call_code',
             'mobile',
             'nationality',
+            'pref_lang',
+            'notify_lang',
             # Health Information
             'have_underlying_disease',
             'have_abnormality',

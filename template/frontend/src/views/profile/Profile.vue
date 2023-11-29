@@ -36,6 +36,7 @@
             :label="t(field.label)"
             :helpText="field.helpText"
             v-model="data[field.dataKey]"
+            :readOnly="!isEditing"
             :disabled="field.disabled || !isEditing"
             v-model:invalid="validationState[field.dataKey].state"
             v-model:errorMessage="validationState[field.dataKey].message"

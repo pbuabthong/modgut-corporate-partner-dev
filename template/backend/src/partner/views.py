@@ -12,6 +12,7 @@ from partner.models import partner
 from .serializers import PartnerSerializer
 
 import logging
+logging = logging.getLogger(__name__)
 
 class PartnerInfo(APIView):
     permission_classes = [IsAuthenticated]
