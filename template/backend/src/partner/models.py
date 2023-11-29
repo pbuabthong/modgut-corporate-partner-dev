@@ -16,6 +16,11 @@ class partner(models.Model):
         ('english', 'English'),
     ]
 
+    HIERARCHY = [
+        ('main_partner', 'Main Partner'),
+        ('affiliate', 'Affiliate'),
+    ]
+
     name = models.CharField(max_length=256)
     logo_image = models.CharField(max_length=64, null=True)
     type = models.CharField(max_length=30, choices=TYPE_OF_PARTNERS)
@@ -32,10 +37,12 @@ class partner(models.Model):
     max_super_admin = models.IntegerField(default=1)
     max_admin = models.IntegerField(default=3)
 
-    allow_direct_contact = models.BooleanField()
-    pref_lang = models.CharField(max_length=15, choices=LANGUAGE)
-    notify_lang = models.CharField(max_length=15, choices=LANGUAGE)
-    is_lifestyle_questionnaire_required = models.BooleanField()
-    is_report_send_to_customer = models.BooleanField()
-    required_modgut_doctor_approver = models.BooleanField()
-    required_head_approver = models.BooleanField()
+    A1_1_is_order_noti_from_modgut_to_partner_customer_allowed = models.BooleanField(default=False)
+    A2_2_is_market_noti_from_modgut_to_partner_customer_allowed = models.BooleanField(default=False)
+    B1_email_notification_language = models.CharField(max_length=30, choices=LANGUAGE, default='thai')
+    B2_1_noti_recipient_org = models.CharField(max_length=30, choices=HIERARCHY, default='main_partner')
+    B2_1_1_noti_from_modgut_to_partner_email = models.CharField(max_length=256, null=True)
+    B4_1_noti_from_affiliate_to_partner_required = models.BooleanField(default=False)
+    B4_2_noti_from_affiliate_to_partner_email = models.CharField(max_length=256, null=True)
+    C1_is_lifestyle_questionnaire_required = models.BooleanField(default=False)
+    C2_is_lifestyle_questionnaire_mandatory = models.BooleanField(default=False)
