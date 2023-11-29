@@ -13,7 +13,7 @@ export const PARTNER_INFO_INIT_STATE: IPartner = {
   A1_1_is_order_noti_from_modgut_to_partner_customer_allowed: false,
   A2_2_is_market_noti_from_modgut_to_partner_customer_allowed: false,
   B1_email_notification_language: 'thai',
-  B2_1_noti_recipient_org: false,
+  B2_1_noti_recipient_org: 'main_partner',
   B2_1_1_noti_from_modgut_to_partner_email: null,
   B3_1_noti_from_partner_to_affiliate_required: true,
   B4_1_noti_from_affiliate_to_partner_required: false,
