@@ -21,7 +21,17 @@
             :value="choice.value"
             disabled
           />
-          <label :for="choice.label" class="tw-mb-0">{{ t(choice.label) }}</label>
+          <div>
+            <label :for="choice.label" class="tw-mb-0">{{ t(choice.label) }}</label>
+            <div v-if="qKey === 'B3_1_noti_from_partner_to_affiliate_required'" class="tw-mt-1">
+              <Button
+                @click="router.push({ name: 'affiliates' })"
+                :label="t('action.viewAffiliates')"
+                icon="fa-solid fa-chevron-right"
+                class="c-btn-pri tw-p-1"
+              ></Button>
+            </div>
+          </div>
         </div>
         <ul v-if="question.subQuestions" class="tw-list-decimal">
           <div
@@ -55,7 +65,7 @@
           <div class="tw-flex tw-flex-wrap tw-gap-6">
             <div
               v-for="(mailChoice, mkey) of question.mailChoices"
-              class="tw-flex tw-items-start tw-gap-4"
+              class="tw-flex tw-items-center tw-gap-4"
             >
               <RadioButton
                 :modelValue="checkMatchPartnerEmail(mkey as string)"
@@ -88,6 +98,7 @@ import { computed, onMounted, ref } from 'vue'
 import RadioButton from 'primevue/radiobutton'
 import Container from '@/components/Container.vue'
 import PartnerInfo from './PartnerInfo.vue'
+import Button from '@/components/Button.vue'
 
 import { IChoice } from '@/types'
 import { IPartner } from '@/types/data'
@@ -95,6 +106,9 @@ import InputBox from '@/components/InputBox.vue'
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
+
+import { useRouter } from 'vue-router'
+const router = useRouter()
 
 import { webConfigFormConfig as config } from '../configs/webConfig.ts'
 

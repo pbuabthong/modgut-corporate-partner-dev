@@ -111,7 +111,7 @@ const notification = {
         otherEmail_B2_1_1: { label: 'title.otherEmail', value: false },
       },
     },
-    noti_from_partner_to_affiliate_required: {
+    B3_1_noti_from_partner_to_affiliate_required: {
       //การรับการแจ้งเตือนจาก พาร์ทเนอร์หลัก ไปยัง หน่วยงานย่อย
       label: 'webSetting.bQ3[0]',
       subLabel: 'webSetting.bQ3[1]',
@@ -124,8 +124,8 @@ const notification = {
       subLabel: 'webSetting.bQ4[1]',
       //[รับอีเมลแจ้งเตือน, ไม่รับอีเมลแจ้งเตือน]
       choices: [
-        { label: 'action.receiveNoti', value: true },
-        { label: 'action.notReceiveNoti', value: false },
+        { label: 'action.receiveNotification', value: true },
+        { label: 'action.notReceiveNotification', value: false },
       ],
       mailChoices: {
         partnerEmail: { label: 'title.partnerEmail', value: true },

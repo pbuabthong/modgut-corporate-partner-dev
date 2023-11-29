@@ -260,24 +260,31 @@
     "addAccount": "Add new account",
     "addAffiliate": "Add new affiliate",
     "addCustomer": "Add new customer",
+
     "editAccount": "Edit account",
     "editProfile": "Edit profile",
     "editAffiliate": "Edit affiliate",
+
     "viewReport": "View report",
     "viewTestKit": "View test kit detail",
+    "viewAffiliates": "View affiliates",
+
     "submitQuestionnaire": "Submit questionnaire",
     "doQuestionnaire": "Do questionnaire",
-    "addDisplayRole": "Add display role",
-    "editDisplayRole": "Edit display role",
-    "edit": "Edit",
-    "delete": "Delete",
-    "action": "Action",
-    "receiveNoti": "Receive notifications",
-    "notReceiveNoti": "Not receive notifications",
     "enableQtn": "Enable questionnaire function",
     "disableQtn": "Disable questionnaire function",
     "mandatoryQtn": "Mandatory questionnaire and email notifications to main partner.",
-    "optionalQtn": "Optional questionnaire and email notifications to main partner."
+    "optionalQtn": "Optional questionnaire and email notifications to main partner.",
+
+    "addDisplayRole": "Add display role",
+    "editDisplayRole": "Edit display role",
+
+    "edit": "Edit",
+    "delete": "Delete",
+    "action": "Action",
+
+    "receiveNotification": "Receive notifications",
+    "notReceiveNotification": "Not receive notifications"
   },
   "instruction": {
     "reportDateDiff": "Report will be sent in {diff} day(s)",

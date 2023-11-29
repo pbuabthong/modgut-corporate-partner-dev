@@ -259,24 +259,30 @@
     "addAccount": "เพิ่มบัญชีผู้ใช้ใหม่",
     "addAffiliate": "เพิ่มหน่วยงานใหม่",
     "addCustomer": "เพิ่มลูกค้าใหม่",
+    "addDisplayRole": "เพิ่มชื่อของบทบาท",
+
     "editAccount": "แก้ไขบัญชีผู้ใช้",
     "editProfile": "แก้ไขโปรไฟล์",
     "editAffiliate": "แก้ไขหน่วยงาน",
+    "editDisplayRole": "แก้ไขชื่อของบทบาท",
+
     "viewReport": "ดูรายงานผลตรวจ",
     "viewTestKit": "ดูรายละเอียดชุดเก็บตัวอย่าง",
+    "viewAffiliates": "ดูรายการหน่วยงานย่อย",
+
     "doQuestionnaire": "ทำแบบสอบถาม",
     "submitQuestionnaire": "ส่งแบบสอบถาม",
-    "addDisplayRole": "เพิ่มชื่อของบทบาท",
-    "editDisplayRole": "แก้ไขชื่อของบทบาท",
-    "edit": "แก้ไข",
-    "delete": "ลบ",
-    "action": "Action",
-    "receiveNoti": "รับอีเมลแจ้งเตือน",
-    "notReceiveNoti": "ไม่รับอีเมลแจ้งเตือน",
     "enableQtn": "เปิดฟังก์ชันแบบสอบถาม",
     "disableQtn": "ปิดฟังก์ชันแบบสอบถาม",
     "mandatoryQtn": "บังคับให้ทำแบบสอบถาม และมีการส่งอีเมลแจ้งเตือนแก่พาร์ทเนอร์หลัก",
-    "optionalQtn": " ไม่บังคับให้ทำแบบสอบถาม และไม่มีการส่งอีเมลแจ้งเตือน"
+    "optionalQtn": " ไม่บังคับให้ทำแบบสอบถาม และไม่มีการส่งอีเมลแจ้งเตือน",
+
+    "edit": "แก้ไข",
+    "delete": "ลบ",
+    "action": "Action",
+
+    "receiveNotification": "รับอีเมลแจ้งเตือน",
+    "notReceiveNotification": "ไม่รับอีเมลแจ้งเตือน"
   },
   "instruction": {
     "reportDateDiff": "รายงานจะออกภายใน {diff} วัน",
