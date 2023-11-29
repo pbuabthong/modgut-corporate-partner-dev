@@ -31,6 +31,7 @@ export const partnerInfoFormConfig = {
     type: 'dropdown',
     options: PARTNER_TYPE_CHOICES,
     span: 'tw-col-span-12',
+    isI18n: true,
     required: true,
   },
   primary_email: {

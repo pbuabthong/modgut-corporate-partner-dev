@@ -344,8 +344,8 @@
     },
     "cannotAddDisplayRole": "{role} มีได้เพียงชื่อบทบาทเดียวเท่านั้น",
     "slug": "ใช้กำหนด Website URL (ตัวอย่าง: https://[slug].modgut.com)",
-    "pressEnterAfterTypingUnderlyingDisease" : "กรุณากด Enter หลังพิมพ์โรคประจำตัวชนิดต่างๆ",
-    "pressEnterAfterTypingAbnormalities" : "กรุณากด Enter หลังพิมพ์อาการผิดปกติชนิดต่างๆ",
+    "pressEnterAfterTypingUnderlyingDisease": "กรุณากด Enter หลังพิมพ์โรคประจำตัวชนิดต่างๆ",
+    "pressEnterAfterTypingAbnormalities": "กรุณากด Enter หลังพิมพ์อาการผิดปกติชนิดต่างๆ",
     "selectAffiliate": "กรุณาเลือกหน่วยงานย่อย"
   },
   "common": {
@@ -412,6 +412,13 @@
       "section_3": "สุขภาพโดยรวมของท่านเป็นอย่างไร"
     }
   },
+  "partnerType": {
+    "Group of Hospitals": "เครือโรงพยาบาล",
+    "Single Hospital": "โรงพยาบาลเดี่ยว",
+    "Group of Wellness Centers": "เครือศูนย์สุขภาพ",
+    "Single Wellness Center": "ศูนย์สุขภาพเดี่ยว",
+    "Single Clinic": "คลินิกเดี่ยว"
+  },
   "permission": {
     "permission": "สิทธิการเข้าถึง",
     "roleSetting": "ตั้งค่าบทบาท",
@@ -433,7 +440,6 @@
     "onlyInUnitEntity": "เฉพาะในหน่วยงาน",
     "onlyUnderResponsibility": "เฉพาะในความดูแล"
   },
-
   "webSetting": {
     "webSetting": "ตั้งค่าเว็บไซต์",
     "logoAndInfo": "โลโก้ และข้อมูลเว็บไซต์",

@@ -47,11 +47,11 @@ export const AFFILIATE_TYPE_CHOICES: IChoice[] = [
 ]
 
 export const PARTNER_TYPE_CHOICES: IChoice[] = [
-  { label: 'Group of Hospitals', value: 'Group of Hospitals' },
-  { label: 'Single Hospital', value: 'Single Hospital' },
-  { label: 'Group of Wellness Centers', value: 'Group of Wellness Centers' },
-  { label: 'Single Wellness Center', value: 'Single Wellness Center' },
-  { label: 'Single Clinic', value: 'Single Clinic' },
+  { label: 'partnerType.Group of Hospitals', value: 'Group of Hospitals' },
+  { label: 'partnerType.Single Hospital', value: 'Single Hospital' },
+  { label: 'partnerType.Group of Wellness Centers', value: 'Group of Wellness Centers' },
+  { label: 'partnerType.Single Wellness Center', value: 'Single Wellness Center' },
+  { label: 'partnerType.Single Clinic', value: 'Single Clinic' },
 ]
 
 // AFFILIATE ----------------------------------------------------------------

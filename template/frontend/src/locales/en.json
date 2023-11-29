@@ -344,8 +344,8 @@
     },
     "cannotAddDisplayRole": "{role} can have only one display role.",
     "slug": "Used for website URL. (Ex: https://[slug].modgut.com)",
-    "pressEnterAfterTypingUnderlyingDisease" : "Please press Enter after typing various underlying disease.",
-    "pressEnterAfterTypingAbnormalities" : "Please press Enter after typing various abnormalities.",
+    "pressEnterAfterTypingUnderlyingDisease": "Please press Enter after typing various underlying disease.",
+    "pressEnterAfterTypingAbnormalities": "Please press Enter after typing various abnormalities.",
     "selectAffiliate": "Please select affiliate"
   },
   "common": {
@@ -412,6 +412,13 @@
       "section_3": "How is your overall health?"
     }
   },
+  "partnerType": {
+    "Group of Hospitals": "Group of Hospitals",
+    "Single Hospital": "Single Hospital",
+    "Group of Wellness Centers": "Group of Wellness Centers",
+    "Single Wellness Center": "Single Wellness Center",
+    "Single Clinic": "Single Clinic"
+  },
   "permission": {
     "permission": "Permission",
     "roleSetting": "Role Setting",
@@ -433,7 +440,6 @@
     "onlyInUnitEntity": "Only in unit entity",
     "onlyUnderResponsibility": "Only Under Responsibility"
   },
-
   "webSetting": {
     "webSetting": "Website Setting",
     "logoAndInfo": "Logo & Website Information",

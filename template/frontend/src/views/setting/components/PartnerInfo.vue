@@ -16,6 +16,7 @@
             :showFilter="input.showFilter"
             :suffixAddon="input.suffixAddon"
             :helpText="input.helpText && t(input.helpText)"
+            :isI18n="input.isI18n"
             readOnly
             disabled
             class="tw-mb-3"
@@ -33,10 +34,15 @@ import InputBox from '@/components/InputBox.vue'
 import PartnerNameCard from './PartnerNameCard.vue'
 
 import { IPartner } from '@/types/data'
+import { PARTNER_INFO_INIT_STATE } from '@/defaults/partner'
 import { partnerInfoFormConfig } from '../configs/webConfig'
 
 defineProps({
-  partnerInfo: { type: Object as PropType<IPartner>, required: true },
+  partnerInfo: {
+    type: Object as PropType<IPartner>,
+    required: true,
+    default: { ...PARTNER_INFO_INIT_STATE },
+  },
   logoFile: { type: File as PropType<File | undefined> },
 })
 

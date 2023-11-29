@@ -1,5 +1,5 @@
 <template>
-  <div :class="{'p-read-only': readOnly}">
+  <div :class="{ 'p-read-only': readOnly }">
     <template v-if="type === 'floatLabel'">
       <div class="tw-relative tw-h-12 tw-border tw-rounded-md tw-pt-5 tw-pb-2">
         <div
@@ -222,7 +222,7 @@
   </div>
 </template>
 <script lang="ts" setup>
-import { PropType, onMounted, ref, watch } from 'vue'
+import { PropType, computed, onMounted, ref } from 'vue'
 import { formatDate } from '@/utils/date'
 
 import InputGroup from 'primevue/inputgroup'
@@ -288,22 +288,16 @@ const emit = defineEmits([
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
 
-// TODO: Use `computed` to sync prop `modelValue` instead
-const data = ref(null as any)
-
-// Initial data with modelValue or default
-data.value = props.modelValue === undefined ? props.default : props.modelValue
-
-// Watch data change
-watch(
-  () => props.modelValue,
-  (val) => (data.value = val)
-)
-watch(data, (val) => {
-  emit('update:modelValue', val)
-  if (!props.invalid) return
-  emit('update:invalid', false)
-  emit('update:errorMessage', '')
+const data = computed({
+  get() {
+    return props.modelValue === undefined ? props.default : props.modelValue
+  },
+  set(val: any) {
+    emit('update:modelValue', val)
+    if (!props.invalid) return
+    emit('update:invalid', false)
+    emit('update:errorMessage', '')
+  },
 })
 
 // Listen to 'ENTER' keypress and emit to parent

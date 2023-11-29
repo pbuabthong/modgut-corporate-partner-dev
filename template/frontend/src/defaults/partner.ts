@@ -9,4 +9,14 @@ export const PARTNER_INFO_INIT_STATE: IPartner = {
   primary_email: '',
   inter_call_code: '',
   primary_mobile: '',
+  // Web Configuration
+  A1_1_is_order_noti_from_modgut_to_partner_customer_allowed: false,
+  A2_2_is_market_noti_from_modgut_to_partner_customer_allowed: false,
+  B1_email_notification_language: 'thai',
+  B2_1_noti_recipient_org: false,
+  B2_1_1_noti_from_modgut_to_partner_email: null,
+  B4_1_noti_from_affiliate_to_partner_required: false,
+  B4_2_noti_from_affiliate_to_partner_email: null,
+  C1_is_lifestyle_questionnaire_required: false,
+  C2_is_lifestyle_questionnaire_mandatory: false,
 }
