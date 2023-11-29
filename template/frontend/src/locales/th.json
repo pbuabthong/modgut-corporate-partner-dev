@@ -342,7 +342,7 @@
       "title": "คุณยังไม่สามารถลงทะเบียนชุดเก็บตัวอย่างใหม่ให้กับลูกค้าเพิ่มเติมได้ เนื่องจากลูกค้ายังมีชุดเก็บตัวอย่างที่อยู่ในขั้นตอนการตรวจ",
       "subtitle": "หากมีข้อสงสัยกรุณาติดต่อเจ้าหน้าที่"
     },
-    "cannotAddDisplayRole": "ไม่สามารถเพิ่มชื่อให้บทบาทนี้",
+    "cannotAddDisplayRole": "{role} มีได้เพียงชื่อบทบาทเดียวเท่านั้น",
     "slug": "ใช้กำหนด Website URL (ตัวอย่าง: https://[slug].modgut.com)",
     "pressEnterAfterTypingUnderlyingDisease" : "กรุณากด Enter หลังพิมพ์โรคประจำตัวชนิดต่างๆ",
     "pressEnterAfterTypingAbnormalities" : "กรุณากด Enter หลังพิมพ์อาการผิดปกติชนิดต่างๆ"
