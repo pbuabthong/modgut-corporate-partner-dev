@@ -16,6 +16,7 @@
             :showFilter="input.showFilter"
             :suffixAddon="input.suffixAddon"
             :helpText="input.helpText && t(input.helpText)"
+            readOnly
             disabled
             class="tw-mb-3"
           />
