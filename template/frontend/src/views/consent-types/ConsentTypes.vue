@@ -20,16 +20,6 @@
         </JumboButton>
       </div>
     </div>
-    <div class="tw-flex tw-justify-between tw-items-center">
-      <Button
-        @click="router.push({ name: 'registerNew' })"
-        buttonType="leftSlash"
-        :label="t('common.previous')"
-        icon="fa-solid fa-caret-left"
-        rounded
-        class="c-btn-slate"
-      />
-    </div>
   </div>
 </template>
 <script lang="ts" setup>
