@@ -1,5 +1,5 @@
 <template>
-  <Container :title="t('webSetting.logoAndInfo')" type="2Columns">
+  <Container :title="t('webSetting.logoAndInfo')" type="2Columns" bordered>
     <template #left>
       <PartnerNameCard :name="partnerInfo.name" :logo="logoFile" disabled />
     </template>

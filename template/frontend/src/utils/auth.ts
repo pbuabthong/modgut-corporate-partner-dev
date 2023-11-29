@@ -12,7 +12,6 @@ export function getCSRFConfig() {
     xsrfHeaderName: 'X-CSRFToken',
     withCredentials: true,
   }
-  console.log(config) // TODO: Remove this line
   return config
 }
 
