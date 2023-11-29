@@ -76,7 +76,7 @@ import SwitchToggler from '@/components/SwitchToggler.vue'
 
 const props = defineProps({
   name: { type: String, required: true },
-  logo: { type: File as PropType<File | undefined>, required: true },
+  logo: { type: File as PropType<File | undefined> },
   disabled: { type: Boolean, default: false },
 })
 const emit = defineEmits(['update:logo'])

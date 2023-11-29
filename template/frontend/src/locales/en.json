@@ -440,7 +440,7 @@
     "logo": ["Logo", "No Logo"],
     "partnerCustomer": "A. Setting about Customers of Main Partner",
     "notification": "B. Notification",
-    "lifestyleQuestionnaire": "C. Lifestyle Questionnaire",
+    "questionnaire": "C. Lifestyle Questionnaire",
 
     "aQ1": "Allow Modgut to send notifications to customers.",
     "aQ1_1": "Notifications about received to lab and successful reports.",
