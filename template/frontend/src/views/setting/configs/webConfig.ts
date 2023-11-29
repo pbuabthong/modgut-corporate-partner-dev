@@ -1,7 +1,5 @@
-// TODO: Better organize this interface
 import { INTER_CALL_CODE_CHOICES, PARTNER_TYPE_CHOICES } from '@/assets/default'
 import { IPartnerForm } from '@/types/form'
-import { I } from 'vitest/dist/types-3c7dbfa5.js'
 
 interface IWebConfigQuestionGroup {
   title: string
