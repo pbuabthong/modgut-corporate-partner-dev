@@ -23,7 +23,7 @@
           <InputGroup class="tw-mb-3 tw-mt-5 tw-text-sm tw-font-normal">
             <InputText :placeholder="t('common.otp')" v-model="identifier" id="identifier" />
             <ButtonVue
-              class="tw-text-sm tw-gap-2"
+              class="tw-text-sm tw-gap-2 tw-w-5/12 tw-justify-center tw-items-center"
               :class="{
                 'tw-bg-stone-500': cooldown_counting,
                 'tw-bg-teal-600': !cooldown_counting,
@@ -41,13 +41,13 @@
       <hr class="tw-my-6" />
       <div class="tw-flex">
         <a
-          class="text-left tw-flex tw-justify-center tw-items-center tw-gap-2 tw-font-medium tw-text-teal-900"
+          class="text-left tw-flex tw-items-center tw-gap-2 tw-font-medium tw-text-teal-900 tw-w-2/4"
           href="/login"
         >
           <i class="fa-solid fa-arrow-left"></i>
           {{ t('action.backToLogin') }}
         </a>
-        <div class="text-right tw-flex-auto">
+        <div class="text-right tw-flex-auto tw-w-2/4">
           <Button
             :label="t('common.confirm')"
             icon="fa-solid fa-caret-right"
