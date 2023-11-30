@@ -37,6 +37,9 @@ interface IFormConfig {
   lqPresent?: boolean
   // Mask
   mask?: string
+  // Addon
+  prefixAddon?: string
+  suffixAddon?: string
 }
 
 export interface IAffiliateForm {

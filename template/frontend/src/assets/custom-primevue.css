@@ -73,7 +73,10 @@
 
 .p-read-only > .p-disabled,
 .p-read-only > input:disabled,
-.p-read-only > span > input:disabled {
+.p-read-only > span > input:disabled,
+.p-read-only > .p-inputgroup > .p-inputtext:disabled,
+.p-read-only > .p-inputgroup > .p-inputnumber > .p-inputtext:disabled,
+.p-read-only > .p-inputgroup > .p-calendar > .p-inputtext:disabled {
   @apply tw-opacity-100 tw-border-gray-200;
 }
 
@@ -81,7 +84,7 @@
   @apply tw-hidden;
 }
 
-.p-read-only > .p-calendar > .p-datepicker-trigger {
+.p-read-only > .p-inputgroup > .p-calendar > .p-datepicker-trigger {
   @apply tw-opacity-100;
 }
 

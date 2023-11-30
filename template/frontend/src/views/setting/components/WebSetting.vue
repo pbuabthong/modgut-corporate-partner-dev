@@ -1,78 +1,181 @@
 <template>
-  <Container bordered v-for="item in config" :title="t(item.title)" :type="item.containerType">
-    <template v-if="item.logoUpload === true" #left>
-      <LogoUpload class="tw-z-10" />
-      <MainPartnerNameCard class="sm:tw-mt-5 tw-mt-20 tw-mb-10 tw-z-0" />
-    </template>
-    <template #right>
-      <div class="tw-grid tw-grid-cols-12 tw-gap-3 sm:tw-mt-auto tw-mt-10">
-        <div v-for="input in item.inputBox" :class="input.span">
-          <InputBox
-            :id="input.id"
-            :type="input.type"
-            :label="t(input.label)"
-            class="tw-mb-3"
-            :modelValue="input.id"
-            @onPressEnter=""
-            :required="input.required"
+  <PartnerInfo :partnerInfo="partnerInfo" :logoFile="logoFile" />
+  <Container v-for="configGroup in config" :title="t(configGroup.title)" bordered>
+    <ul class="tw-list-decimal tw-ml-3 sm:tw-ml-6">
+      <div
+        v-for="(question, qKey, qindex) in configGroup.questions"
+        :class="{ 'tw-mt-12': qindex }"
+        class="sm:tw-ml-6"
+      >
+        <li class="tw-mb-3">
+          <label>{{ t(question.label) }}</label>
+          <div v-if="question.subLabel" class="tw-text-slate-500">{{ t(question.subLabel) }}</div>
+        </li>
+        <div
+          v-for="choice of question.choices"
+          class="tw-items-center tw-ml-6 tw-mr-10 tw-gap-4 tw-flex tw-mb-2"
+        >
+          <RadioButton
+            v-model="partnerInfo[qKey as keyof IPartner]"
+            :name="choice.label"
+            :value="choice.value"
+            disabled
           />
-          <div v-if="input.helpText" class="tw-text-slate-500 tw-text-xs tw-mt-3 tw-italic">
-            * {{ t(input.helpText) }}
+          <div>
+            <label :for="choice.label" class="tw-mb-0">{{ t(choice.label) }}</label>
+            <div v-if="checkDisplayAffiliatesButton(qKey as string, choice.value)" class="tw-mt-1">
+              <Button
+                @click="router.push({ name: 'affiliates' })"
+                :label="t('action.viewAffiliates')"
+                icon="fa-solid fa-chevron-right"
+                class="c-btn-pri tw-p-1"
+              ></Button>
+            </div>
+          </div>
+        </div>
+        <ul v-if="question.subQuestions" class="tw-list-decimal">
+          <div
+            v-for="(subQuestion, sqKey) in question.subQuestions"
+            :class="{ 'tw-mt-6': sqKey }"
+            class="tw-ml-6"
+          >
+            <li class="tw-mb-2">
+              <label>{{ t(subQuestion.label) }}</label>
+            </li>
+            <div
+              v-for="choice of (subQuestion.choices as IChoice[])"
+              class="tw-flex tw-items-center tw-gap-4 sm:tw-ml-6 tw-mb-2"
+            >
+              <RadioButton
+                v-model="partnerInfo[sqKey as keyof IPartner]"
+                :name="choice.label"
+                :value="choice.value"
+                disabled
+              />
+              <label :for="choice.label" class="tw-mb-0 tw-flex tw-flex-row">
+                {{ t(choice.label) }}
+              </label>
+            </div>
+          </div>
+        </ul>
+        <div
+          v-if="question.mailChoices && checkEmailChoiceDisplay(qKey as string)"
+          class="tw-mt-6 tw-ml-16"
+        >
+          <div class="tw-flex tw-flex-wrap tw-gap-6">
+            <div
+              v-for="(mailChoice, mkey) of question.mailChoices"
+              class="tw-flex tw-items-center tw-gap-4"
+            >
+              <RadioButton
+                :modelValue="checkMatchPartnerEmail(mkey as string)"
+                :name="mailChoice.label"
+                :value="mailChoice.value"
+                disabled
+              />
+              <div>
+                <label :for="mailChoice.label" class="tw-mb-0 tw-flex tw-flex-row">
+                  {{ t(mailChoice.label) }}
+                </label>
+                <InputBox
+                  :id="`${qKey}-${mkey}`"
+                  :modelValue="mailInputBoxDisplay[mkey as keyof typeof mail]"
+                  readOnly
+                  disabled
+                  class="tw-w-full tw-max-w-[24rem] sm:tw-min-w-[24rem]"
+                />
+              </div>
+            </div>
           </div>
         </div>
       </div>
-    </template>
-
-    <ul class="tw-list-decimal sm:tw-ml-5">
-      <template v-for="question in item.questions">
-        <div class="sm:tw-pl-5 tw-pb-5">
-          <li class="tw-mt-8 tw-mb-2">
-            <label>{{ t(question.label) }}</label>
-            <div v-if="typeof question.subLabel === 'string'" class="tw-text-slate-500 tw-mb-3">
-              <label>{{ t(question.subLabel) }}</label>
-            </div>
-          </li>
-          <div
-            v-for="choice of question.choices"
-            class="tw-items-center tw-ml-5 tw-mr-10 tw-gap-5 tw-flex tw-mb-2"
-          >
-            <RadioButton :name="choice" :value="choice" />
-            <label :for="choice" class="tw-mb-0 sm:tw-ml-2">{{ t(choice) }}</label>
-          </div>
-          <ul class="tw-list-decimal">
-            <div v-for="subQuestion in question.subQuestions" class="tw-mt-5 tw-ml-5">
-              <li class="tw-mb-2">
-                <label>{{ t(subQuestion.label) }}</label>
-              </li>
-              <div
-                v-for="choice of subQuestion.choices"
-                class="tw-flex tw-items-center tw-gap-5 sm:tw-ml-5 tw-mb-2"
-              >
-                <RadioButton :name="choice" :value="choice" />
-                <label :for="choice" class="tw-mb-0 sm:tw-ml-2 tw-flex tw-flex-row">{{
-                  t(choice)
-                }}</label>
-              </div>
-            </div>
-          </ul>
-        </div>
-      </template>
     </ul>
   </Container>
 </template>
-
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 
-import Container from '@/components/Container.vue'
-import LogoUpload from '@/components/LogoUpload.vue'
-import InputBox from '@/components/InputBox.vue'
-import MainPartnerNameCard from '@/components/MainPartnerNameCard.vue'
 import RadioButton from 'primevue/radiobutton'
+import Container from '@/components/Container.vue'
+import PartnerInfo from './PartnerInfo.vue'
+import Button from '@/components/Button.vue'
+
+import { IChoice } from '@/types'
+import { IPartner } from '@/types/data'
+import InputBox from '@/components/InputBox.vue'
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
 
-import { webConfig } from '../configs/webConfig.ts'
-const config = ref(webConfig)
+import { useRouter } from 'vue-router'
+const router = useRouter()
+
+import { webConfigFormConfig as config } from '../configs/webConfig.ts'
+
+// Partner Config Data -----------------------------------
+
+import { usePartner } from '@/composables/partner'
+const { partnerInfo } = usePartner()
+
+// -------------------------------------------------------
+
+// Logo --------------------------------------------------
+
+const logoFile = ref<File>()
+
+onMounted(async () => {
+  const logo = await fetch('/images/logo-partner.webp')
+  logoFile.value = new File([await logo.blob()], 'logo-partner.webp')
+})
+
+// -------------------------------------------------------
+
+// Mail --------------------------------------------------
+
+// List of email
+const mail = computed(() => {
+  const partnerEmail = partnerInfo.value.primary_email
+  const otherEmail_B2_1_1 = partnerInfo.value.B2_1_1_noti_from_modgut_to_partner_email
+  const otherEmail_B4_2 = partnerInfo.value.B4_2_noti_from_affiliate_to_partner_email
+  return { partnerEmail, otherEmail_B2_1_1, otherEmail_B4_2 }
+})
+
+// Displaying email in input box under radio button
+const mailInputBoxDisplay = computed(() => {
+  const partnerEmail = partnerInfo.value.primary_email
+  const otherEmail_B2_1_1 =
+    mail.value.otherEmail_B2_1_1 === partnerEmail ? '' : mail.value.otherEmail_B2_1_1
+  const otherEmail_B4_2 =
+    mail.value.otherEmail_B4_2 === partnerEmail ? '' : mail.value.otherEmail_B4_2
+  return { partnerEmail, otherEmail_B2_1_1, otherEmail_B4_2 }
+})
+
+// Check if mail is same as partner email
+function checkMatchPartnerEmail(key: string) {
+  return mail.value[key as keyof typeof mail.value] === partnerInfo.value.primary_email
+}
+
+// Check if email choice should be displayed
+function checkEmailChoiceDisplay(key: string) {
+  switch (key) {
+    case 'B2_1_noti_recipient_org':
+      return partnerInfo.value.B2_1_noti_recipient_org === 'main_partner'
+    default:
+      return partnerInfo.value[key as keyof IPartner]
+  }
+}
+
+// Check if display affiliates button should be displayed
+function checkDisplayAffiliatesButton(key: string, choiceValue: any) {
+  switch (key) {
+    case 'B2_1_noti_recipient_org':
+      return choiceValue === 'affiliate' && partnerInfo.value.B2_1_noti_recipient_org === 'affiliate'
+    case 'B3_1_noti_from_partner_to_affiliate_required':
+      return true
+    default:
+      return false
+  }
+}
+
+// -------------------------------------------------------
 </script>

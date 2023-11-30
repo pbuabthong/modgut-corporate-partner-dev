@@ -13,6 +13,30 @@ export interface ITitleGenderMap {
   // TODO: 'Master': Gender
 }
 
+// Partner ------------------------------------------
+
+export interface IPartner {
+  id: number | null
+  name: string
+  type: string
+  location: string
+  domain_slug: string
+  primary_email: string
+  inter_call_code: string
+  primary_mobile: string
+  // Configuration
+  A1_1_is_order_noti_from_modgut_to_partner_customer_allowed: boolean
+  A2_2_is_market_noti_from_modgut_to_partner_customer_allowed: boolean
+  B1_email_notification_language: string
+  B2_1_noti_recipient_org: string
+  B2_1_1_noti_from_modgut_to_partner_email: string | null
+  B3_1_noti_from_partner_to_affiliate_required: boolean
+  B4_1_noti_from_affiliate_to_partner_required: boolean
+  B4_2_noti_from_affiliate_to_partner_email: string | null
+  C1_is_lifestyle_questionnaire_required: boolean
+  C2_is_lifestyle_questionnaire_mandatory: boolean
+}
+
 // Affiliate ----------------------------------------
 
 export interface IAffiliate {
@@ -123,7 +147,7 @@ export interface IAccount {
   inter_call_code: string | undefined
   account_mobile: string | undefined
   affiliate: IAffiliate | null | undefined
-  role: IAccountRole,
+  role: IAccountRole
   is_active: boolean
 }
 
@@ -281,15 +305,4 @@ export interface IQuestion {
   choices: ILocaleChoice[]
   description: ILocaleLabel | null | undefined
   descriptionType: Severity
-}
-
-export interface IPartner {
-  id: number
-  name: string
-  type: string
-  location: string
-  domain_slug: string
-  primary_email: string
-  inter_call_code: string
-  primary_mobile: string
 }

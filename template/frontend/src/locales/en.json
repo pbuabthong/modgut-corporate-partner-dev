@@ -122,7 +122,9 @@
     "dataBeforeChange": "Data Before Change",
 
     "logo": "Main Partner Logo",
-    "slug": "Keyword (SLUG)"
+    "slug": "Keyword (SLUG)",
+    "partnerEmail": "Main Partner Email",
+    "otherEmail": "Other Email"
   },
   "id": {
     "account": "Account ID",
@@ -258,24 +260,30 @@
     "addAccount": "Add new account",
     "addAffiliate": "Add new affiliate",
     "addCustomer": "Add new customer",
+
     "editAccount": "Edit account",
     "editProfile": "Edit profile",
     "editAffiliate": "Edit affiliate",
+
     "viewReport": "View report",
     "viewTestKit": "View test kit detail",
+    "viewAffiliates": "View affiliates",
+
     "submitQuestionnaire": "Submit questionnaire",
     "doQuestionnaire": "Do questionnaire",
-    "addDisplayRole": "Add display role",
-    "editDisplayRole": "Edit display role",
-    "edit": "Edit",
-    "delete": "Delete",
-    "action": "Action",
-    "receiveNoti": "Receive notifications",
-    "notReceiveNoti": "Not receive notifications",
     "enableQtn": "Enable questionnaire function",
     "disableQtn": "Disable questionnaire function",
     "mandatoryQtn": "Mandatory questionnaire and email notifications to main partner.",
     "optionalQtn": "Optional questionnaire and email notifications to main partner.",
+
+    "addDisplayRole": "Add display role",
+    "editDisplayRole": "Edit display role",
+
+    "edit": "Edit",
+    "delete": "Delete",
+    "action": "Action",
+    "receiveNotification": "Receive notifications",
+    "notReceiveNotification": "Not receive notifications",
     "backToLogin": "Go back to the login page.",
     "receiveOTP": "Receive OTP",
     "resendOtp": "Resend OTP",
@@ -347,9 +355,10 @@
       "title": "A new sample collection kit cannot be registered with the account of this customer because this customer still has a test order being tested.",
       "subtitle": "For any inquiry, please contact customer service."
     },
-    "cannotAddDisplayRole": "Unable to add new display role for this role",
-    "pressEnterAfterTypingUnderlyingDisease" : "Please press Enter after typing various underlying disease.",
-    "pressEnterAfterTypingAbnormalities" : "Please press Enter after typing various abnormalities.",
+    "cannotAddDisplayRole": "{role} can have only one display role.",
+    "slug": "Used for website URL. (Ex: https://[slug].modgut.com)",
+    "pressEnterAfterTypingUnderlyingDisease": "Please press Enter after typing various underlying disease.",
+    "pressEnterAfterTypingAbnormalities": "Please press Enter after typing various abnormalities.",
     "selectAffiliate": "Please select affiliate.",
     "sendOtpTo": "We will send the OTP code to your email or phone number.",
     "youWillReceiveOtp":"You will receive the OTP code via email or SMS."
@@ -420,6 +429,13 @@
       "section_3": "How is your overall health?"
     }
   },
+  "partnerType": {
+    "Group of Hospitals": "Group of Hospitals",
+    "Single Hospital": "Single Hospital",
+    "Group of Wellness Centers": "Group of Wellness Centers",
+    "Single Wellness Center": "Single Wellness Center",
+    "Single Clinic": "Single Clinic"
+  },
   "permission": {
     "permission": "Permission",
     "roleSetting": "Role Setting",
@@ -441,14 +457,13 @@
     "onlyInUnitEntity": "Only in unit entity",
     "onlyUnderResponsibility": "Only Under Responsibility"
   },
-
   "webSetting": {
     "webSetting": "Website Setting",
     "logoAndInfo": "Logo & Website Information",
     "logo": ["Logo", "No Logo"],
     "partnerCustomer": "A. Setting about Customers of Main Partner",
     "notification": "B. Notification",
-    "lifestyleQuestionnaire": "C. Lifestyle Questionnaire",
+    "questionnaire": "C. Lifestyle Questionnaire",
 
     "aQ1": "Allow Modgut to send notifications to customers.",
     "aQ1_1": "Notifications about received to lab and successful reports.",

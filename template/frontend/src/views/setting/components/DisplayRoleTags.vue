@@ -20,7 +20,7 @@
       <i class="fa-solid fa-plus"></i>
     </button>
     <div v-else class="tw-text-slate-500 tw-text-xs">
-      * {{ t('instruction.cannotAddDisplayRole') }}
+      * {{ t('instruction.cannotAddDisplayRole', {role: systemRoleName}) }}
     </div>
   </div>
   <!-- Create Dialog -->
