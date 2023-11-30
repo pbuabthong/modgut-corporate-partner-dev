@@ -287,7 +287,7 @@
     "backToLogin": "Go back to the login page.",
     "receiveOTP": "Receive OTP",
     "resendOtp": "Resend OTP",
-    "LogInWithTemporaryPass": "Log in with a temporary password"
+    "logInWithOTP": "Log in with OTP"
   },
   "instruction": {
     "reportDateDiff": "Report will be sent in {diff} day(s)",

@@ -38,7 +38,7 @@
           href="/login/otp"
         >
           <i class="fa-solid fa-envelope"></i>
-          {{ t('action.LogInWithTemporaryPass') }}
+          {{ t('action.logInWithOTP') }}
         </a>
         <div class="text-right tw-flex-auto">
           <Button
