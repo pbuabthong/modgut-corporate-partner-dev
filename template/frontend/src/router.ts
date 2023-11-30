@@ -253,16 +253,17 @@ router.beforeEach(async (to, _, next) => {
   i18n.global.locale.value = locale as 'en' | 'th'
 
   // For Page that not need to authenticate.
-  const noNeed2AuthenNameList = ['viewCustomerConsent', 'customerGiveConsent', 'loginOTP']
+  const noNeed2AuthenNameList = ['viewCustomerConsent', 'customerGiveConsent']
   if (noNeed2AuthenNameList.includes(to.name as string)) return next()
 
   // Check authentication
   const accountInfo = await getAccountInfo()
   if (accountInfo) Object.assign(accountAuthStore, accountInfo)
   const destination = to.path === '/home' ? undefined : to.fullPath
-  if (!accountInfo && to.name !== 'login')
+  if (!accountInfo && !['login', 'loginOTP'].includes(to.name as string))
     return next({ name: 'login', query: { next: destination } })
-  if (accountInfo && to.name === 'login') return next({ name: 'dashboard' })
+  if (accountInfo && ['login', 'loginOTP'].includes(to.name as string)) return next({ name: 'dashboard' })
+
 
   // Check if the user has the required permission
   const requiredPermissions = (to.meta.permissions as string[]) || []
