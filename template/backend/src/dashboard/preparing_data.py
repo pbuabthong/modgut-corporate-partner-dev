@@ -61,6 +61,7 @@ def count_customer(current_time, list_customer_id):
     return result_previous_6_month_cus, previous_month_cus, all_cus
 
 
+
 def count_consent(current_time, list_customer_id):
     
     # count all consent in affiliate
@@ -72,11 +73,9 @@ def count_consent(current_time, list_customer_id):
     return previous_month_consent, all_consent
 
 
-def count_test_package(current_time, affiliate_list):
 
-    # look up affiliate id from affiliate name
-    list_affiliate_id = list(affiliate.objects.filter(name__in=affiliate_list).values_list('id', flat=True))
-    
+def counr_register_lab_test(current_time, list_affiliate_id):
+
     # count all lab_test in affiliate
     all_lab_test = lab_test.objects.filter(affiliate_id__in=list_affiliate_id).count()
 
@@ -85,6 +84,53 @@ def count_test_package(current_time, affiliate_list):
 
     return previous_month_lab_test, all_lab_test
 
+
+
+def count_test_package(list_affiliate_id):
+
+    # count test packegs
+    all_test_packs = lab_test.objects.filter(affiliate_id__in=list_affiliate_id).values('affiliate_id', 'test_package').annotate(count=Count('test_package'))
+
+    # convert the result to a DataFrame
+    all_test_packs_df = pd.DataFrame.from_records(all_test_packs)
+
+    # summary test packages
+    summary_test_packs = all_test_packs_df.groupby(by=['test_package'])['count'].sum().reset_index()
+
+    # create suammry dataframe for Treemap
+    summary_df = pd.DataFrame(
+        dict(
+            test_package    = ['total' for _ in range(summary_test_packs.shape[0] )] + [''],                # parent
+            affiliate_id    = summary_test_packs.test_package.tolist() + ['total'],                         # labels
+            count           = summary_test_packs['count'].tolist() + [summary_test_packs['count'].sum()]    # values
+        )
+    )
+
+    # concat dataframe & transform to dictionary
+    count_packages = pd.concat([all_test_packs_df, summary_df]).to_dict('list')
+
+    return count_packages
+
+
+
+def timeseries_data(list_affiliate_id):
+    
+    # query time series lab_test
+    lab_test_ts = lab_test.objects.filter(affiliate_id__in=list_affiliate_id).values('register_date', 'affiliate_id', 'test_package').annotate(count=Count('test_package')).order_by('register_date')
+
+    # Convert the queryset to a Pandas DataFrame
+    lab_test_ts = pd.DataFrame.from_records(lab_test_ts)
+
+    # calculate for all packages
+    if len(list_affiliate_id) > 1:
+        lab_test_ts = lab_test_ts.groupby(by=['register_date', 'affiliate_id'])['count'].sum().reset_index()
+
+    print(lab_test_ts)
+
+    print(f">>>>> time series lab_test affiliate_id: {lab_test_ts.affiliate_id.unique().tolist()}")
+
+    return lab_test_ts.to_dict('list')
+    
 # """Mockup dashboard data"""
 # def mockup_dashboard_data(user_data, filter_affiliate, current_time, current_month):
 #     # LOAD DATA (data_keys = ['customer', 'lab_test', 'consent', 'time_series'])

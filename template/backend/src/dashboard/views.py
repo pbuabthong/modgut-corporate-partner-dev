@@ -39,23 +39,25 @@ class Dashboard_data(APIView):
             if request.user.belong_admin_unit:
                 # If filter_aff is not provided, query all affiliate names
                 if filter_aff is None:
-                    affiliate_list = list(affiliate.objects.filter(partner=request.user.partner_id).values_list('name', flat=True))
+                    list_affiliate_name = list(affiliate.objects.filter(partner=request.user.partner_id).values_list('name', flat=True))
                 else:
                     # If filter_aff is provided, filter the affiliates based on the name
-                    affiliate_list = [affiliate.objects.filter(name=filter_aff, partner=request.user.partner_id).values()[0]['name']]
+                    list_affiliate_name = list(affiliate.objects.filter(name=filter_aff, partner=request.user.partner_id).values_list('name', flat=True))
             else:
                 # If the user does not belong to an admin unit, use the user's affiliate name
-                affiliate_list = [request.user.affiliate.name]
-            print(affiliate_list)
+                list_affiliate_name = [request.user.affiliate.name]
+            print(list_affiliate_name)
 
             # get current month
             current_time = pd.Timestamp.now(tz='Asia/Bangkok')
             current_month = pd.to_datetime(f"{current_time.year}-{current_time.month}-01", utc=True)
 
             # get custom user id from affiliate_customer
-            list_customer_id = list(affiliate_customer.objects.filter(affiliate__name__in=affiliate_list).values_list('customer_id', flat=True))
+            list_customer_id = list(affiliate_customer.objects.filter(affiliate__name__in=list_affiliate_name).values_list('customer_id', flat=True))
             print(f"number of list_customer_id: {len(list_customer_id)}")
             
+            # get affiliate id list
+            list_affiliate_id = list(affiliate.objects.filter(name__in=list_affiliate_name).values_list('id', flat=True))
 
             # count customer
             previous_6_month_customer, previous_month_customer, all_customer = count_customer(current_month, list_customer_id)
@@ -63,9 +65,17 @@ class Dashboard_data(APIView):
             # count consent
             previous_month_consent, all_consent = count_consent(current_month, list_customer_id)
 
-            # count test_package
-            previous_month_lab_test, all_lab_test = count_test_package(current_month, affiliate_list)
+            # count register lab_test
+            previous_month_lab_test, all_lab_test = counr_register_lab_test(current_month, list_affiliate_id)
 
+            # count tube status (now have only one stastus: wait until vahe more than one)
+
+
+            # count test_package
+            test_package = count_test_package(list_affiliate_id)
+
+            # time series data
+            ts_data = timeseries_data(list_affiliate_id)
 
             # # # query lab_test where affiliate_id is not null (lab_test.objects.exclude(affiliate_id__isnull=True))
             # # df_lab_test = pd.DataFrame(
@@ -80,23 +90,6 @@ class Dashboard_data(APIView):
             # # )
             # # count_status, count_success, previous_month_lab_test, all_lab_test = count_lab_test(current_month, df_lab_test)
 
-            # # # count consents
-            # # df_active_consent = pd.DataFrame(
-            # #     list(
-            # #         consent.objects
-            # #         .filter(
-            # #             status='active',
-            # #             # user__parent__id=user_data['affiliate_id'], 
-            # #             # user__parent__partner__id=user_data['partner_id']
-            # #         )
-            # #         .values()
-            # #     )
-            # # )
-            # # previous_month_consent, all_consent = count_consent(current_month, df_active_consent)
-
-            # # # mockup count test_package
-            # # test_package, affiliate_list = mockup_treemap_data()
-
             # # # mockup time series data
             # # filter_package = {"test_package": []}
             # # ts_data = mockup_time_series_data(user_data, filter_package)
@@ -104,23 +97,16 @@ class Dashboard_data(APIView):
             # return data
             data = dict(
                 affiliate_id                = request.user.affiliate_id,
-                affiliate_list              = affiliate_list,
+                affiliate_list              = list_affiliate_name,
                 current_month               = f"{current_month.month_name()} {current_month.year}",
                 customer                    = dict(previous_6_month_customer=previous_6_month_customer, previous_month=previous_month_customer, all=all_customer),
                 consent                     = dict(previous_month=previous_month_consent, all=all_consent),
                 lab_test                    = dict(previous_month=previous_month_lab_test, all=all_lab_test),
                 # order_status                = count_status,
                 # success_status              = count_success,
-                # test_packages               = test_package,
-                # time_series                 = ts_data
+                test_packages               = test_package,
+                time_series                 = ts_data
             )
-
-            # data = mockup_dashboard_data(user_data, filter_affiliate, current_time, current_month)
-
-            # # # save json file (D:\TBI\working-space\modgut_corporate_partner\template\frontend\src\mocks\dashboard.json)
-            # # print("save mockup dashboard data")
-            # # with open("../../frontend/src/mocks/dashboard.json", "w") as outfile: 
-            # #     json.dump(data, outfile, indent=4)
 
             # test render
             return JsonResponse(data, safe=False, json_dumps_params={'ensure_ascii': False})
