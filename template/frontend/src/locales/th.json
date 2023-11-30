@@ -274,7 +274,11 @@
     "enableQtn": "เปิดฟังก์ชันแบบสอบถาม",
     "disableQtn": "ปิดฟังก์ชันแบบสอบถาม",
     "mandatoryQtn": "บังคับให้ทำแบบสอบถาม และมีการส่งอีเมลแจ้งเตือนแก่พาร์ทเนอร์หลัก",
-    "optionalQtn": " ไม่บังคับให้ทำแบบสอบถาม และไม่มีการส่งอีเมลแจ้งเตือน"
+    "optionalQtn": " ไม่บังคับให้ทำแบบสอบถาม และไม่มีการส่งอีเมลแจ้งเตือน",
+    "backToLogin": "กลับไปยังหน้าเข้าสู่ระบบ",
+    "receiveOTP": "รับรหัส OTP",
+    "resendOtp": "ส่งรหัสอีกครั้ง",
+    "LogInWithTemporaryPass": "เข้าสู่ระบบด้วยรหัสผ่านชั่วคราว"
   },
   "instruction": {
     "reportDateDiff": "รายงานจะออกภายใน {diff} วัน",
@@ -326,6 +330,7 @@
     ],
     "enterLoginUser": "กรอกชื่อบัญชี / อีเมล / เบอร์โทรศัพท์",
     "enterPassword": "กรอกรหัสผ่าน",
+    "enterOTPUser": "กรอกอีเมล / เบอร์โทรศัพท์",
     "dashboard30DaysDiff": "เปรียบเทียบกับข้อมูลเมื่อ 30 วันที่ผ่านมา",
     "isLoading": "ระบบกำลังนำเข้าข้อมูล กรุณารอสักครู่",
     "giveKitToCustomer": "สามารถนำชุดตรวจให้ลูกค้าไปเก็บตัวอย่างได้",
@@ -345,7 +350,9 @@
     "cannotAddDisplayRole": "ไม่สามารถเพิ่มชื่อให้บทบาทนี้",
     "pressEnterAfterTypingUnderlyingDisease" : "กรุณากด Enter หลังพิมพ์โรคประจำตัวชนิดต่างๆ",
     "pressEnterAfterTypingAbnormalities" : "กรุณากด Enter หลังพิมพ์อาการผิดปกติชนิดต่างๆ",
-    "selectAffiliate": "กรุณาเลือกหน่วยงานย่อย"
+    "selectAffiliate": "กรุณาเลือกหน่วยงานย่อย",
+    "sendOtpTo": "เราจะส่งรหัส OTP ไปยังอีเมล หรือ เบอร์โทรศัพท์มือถือของท่าน",
+    "youWillReceiveOtp":"คุณจะได้รับรหัส OTP ผ่านทางอีเมลหรือ SMS"
   },
   "common": {
     "removeAll": "นำออกทั้งหมด",
@@ -384,7 +391,9 @@
     "clearFilter": "ล้างตัวกรอง",
     "allow": "อนุญาต",
     "notAllow": "ไม่อนุญาต",
-    "notSpecified": "ไม่ระบุ"
+    "notSpecified": "ไม่ระบุ",
+    "verification": "การยืนยัน",
+    "otp": "รหัส OTP"
   },
   "unit": {
     "account": "บัญชี"

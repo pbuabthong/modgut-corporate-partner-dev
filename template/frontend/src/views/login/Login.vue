@@ -1,14 +1,19 @@
 <template>
   <div>
     <BoxContainer>
-      <div class="tw-flex xl:tw-flex-row tw-flex-col tw-justify-between xl:tw-items-center xl:tw-mb-6 tw-mb-1">
-        <BothLogo isLoginPage class="xl:tw-mb-0 tw-mb-3 tw-flex tw-items-center tw-justify-center xl:tw-order-first tw-order-last"/>
-        <LocaleSwitch class="tw-flex tw-flex-row-reverse xl:tw-mt-5 tw-mb-3 tw-mt-1"/>
+      <div
+        class="tw-flex xl:tw-flex-row tw-flex-col tw-justify-between xl:tw-items-center xl:tw-mb-8 tw-mb-2"
+      >
+        <BothLogo
+          isLoginPage
+          class="xl:tw-mb-0 tw-mb-3 tw-flex tw-items-center tw-justify-center xl:tw-order-first tw-order-last"
+        />
+        <LocaleSwitch class="tw-flex tw-flex-row-reverse xl:tw-mt-5 tw-mb-3 tw-mt-1" />
       </div>
       <Message v-if="displayMessage.isShown" :severity="displayMessage.severity" :closable="false">
         {{ displayMessage.message }}
       </Message>
-      <div>
+      <div class="tw-mb-10">
         <InputBox
           id="identifier"
           :label="t('title.user')"
@@ -27,14 +32,23 @@
         />
       </div>
       <hr class="tw-my-6" />
-      <div class="text-right">
-        <Button
-          @click="login"
-          :label="t('title.login')"
-          icon="fa-solid fa-right-to-bracket"
-          size="large"
-          class="c-btn-pri"
-        />
+      <div class="tw-flex">
+        <a
+          class="text-left tw-flex tw-justify-center tw-items-center tw-gap-2 tw-font-medium tw-text-teal-900"
+          href="/login/otp"
+        >
+          <i class="fa-solid fa-envelope"></i>
+          {{ t('action.LogInWithTemporaryPass') }}
+        </a>
+        <div class="text-right tw-flex-auto">
+          <Button
+            @click="login"
+            :label="t('title.login')"
+            icon="fa-solid fa-right-to-bracket"
+            size="large"
+            class="c-btn-pri"
+          />
+        </div>
       </div>
     </BoxContainer>
   </div>

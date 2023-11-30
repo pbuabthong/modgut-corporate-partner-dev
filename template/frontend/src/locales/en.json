@@ -275,7 +275,11 @@
     "enableQtn": "Enable questionnaire function",
     "disableQtn": "Disable questionnaire function",
     "mandatoryQtn": "Mandatory questionnaire and email notifications to main partner.",
-    "optionalQtn": "Optional questionnaire and email notifications to main partner."
+    "optionalQtn": "Optional questionnaire and email notifications to main partner.",
+    "backToLogin": "Go back to the login page.",
+    "receiveOTP": "Receive OTP",
+    "resendOtp": "Resend OTP",
+    "LogInWithTemporaryPass": "Log in with a temporary password"
   },
   "instruction": {
     "reportDateDiff": "Report will be sent in {diff} day(s)",
@@ -326,6 +330,7 @@
     ],
     "enterLoginUser": "Enter Username / Email / Phone Number",
     "enterPassword": "Enter Password",
+    "enterOTPUser": "Enter Email / Phone Number",
     "dashboard30DaysDiff": "Compare with the data from 30 days ago.",
     "isLoading": "The system is loading data. Please wait.",
     "giveKitToCustomer": "Able to give sample collection kit to customer",
@@ -345,7 +350,9 @@
     "cannotAddDisplayRole": "Unable to add new display role for this role",
     "pressEnterAfterTypingUnderlyingDisease" : "Please press Enter after typing various underlying disease.",
     "pressEnterAfterTypingAbnormalities" : "Please press Enter after typing various abnormalities.",
-    "selectAffiliate": "Please select affiliate"
+    "selectAffiliate": "Please select affiliate.",
+    "sendOtpTo": "We will send the OTP code to your email or phone number.",
+    "youWillReceiveOtp":"You will receive the OTP code via email or SMS."
   },
   "common": {
     "removeAll": "Remove All",
@@ -384,7 +391,9 @@
     "clearFilter": "Clear Filter",
     "allow": "Allow",
     "notAllow": "Not Allow",
-    "notSpecified": "Not Specified"
+    "notSpecified": "Not Specified",
+    "verification" : "Verification",
+    "otp": "OTP Code"
   },
   "unit": {
     "account": "account(s)"

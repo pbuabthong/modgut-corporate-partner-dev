@@ -128,6 +128,12 @@ const router = createRouter({
           component: () => import('./views/login/Login.vue'),
           meta: { title: 'Login' },
         },
+        {
+          path: 'login/otp',
+          name: 'loginOTP',
+          component: () => import('./views/login_otp/LoginOTP.vue'),
+          meta: { title: 'LoginOTP' },
+        },
       ],
     },
     // Kit Registration Routes
@@ -247,7 +253,7 @@ router.beforeEach(async (to, _, next) => {
   i18n.global.locale.value = locale as 'en' | 'th'
 
   // For Page that not need to authenticate.
-  const noNeed2AuthenNameList = ['viewCustomerConsent', 'customerGiveConsent']
+  const noNeed2AuthenNameList = ['viewCustomerConsent', 'customerGiveConsent', 'loginOTP']
   if (noNeed2AuthenNameList.includes(to.name as string)) return next()
 
   // Check authentication
