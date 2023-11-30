@@ -277,12 +277,18 @@
     "mandatoryQtn": "บังคับให้ทำแบบสอบถาม และมีการส่งอีเมลแจ้งเตือนแก่พาร์ทเนอร์หลัก",
     "optionalQtn": " ไม่บังคับให้ทำแบบสอบถาม และไม่มีการส่งอีเมลแจ้งเตือน",
 
+    "backToLogin": "กลับไปยังหน้าเข้าสู่ระบบ",
+    "receiveOTP": "รับรหัส OTP",
+    "resendOtp": "ส่งรหัสอีกครั้ง",
+    "logInWithOTP": "เข้าสู่ระบบด้วยรหัส OTP",
+
     "edit": "แก้ไข",
     "delete": "ลบ",
     "action": "Action",
 
     "receiveNotification": "รับอีเมลแจ้งเตือน",
     "notReceiveNotification": "ไม่รับอีเมลแจ้งเตือน"
+
   },
   "instruction": {
     "reportDateDiff": "รายงานจะออกภายใน {diff} วัน",
@@ -334,6 +340,7 @@
     ],
     "enterLoginUser": "กรอกชื่อบัญชี / อีเมล / เบอร์โทรศัพท์",
     "enterPassword": "กรอกรหัสผ่าน",
+    "enterOTPUser": "กรอกอีเมล / เบอร์โทรศัพท์",
     "dashboard30DaysDiff": "เปรียบเทียบกับข้อมูลเมื่อ 30 วันที่ผ่านมา",
     "isLoading": "ระบบกำลังนำเข้าข้อมูล กรุณารอสักครู่",
     "giveKitToCustomer": "สามารถนำชุดตรวจให้ลูกค้าไปเก็บตัวอย่างได้",
@@ -350,11 +357,15 @@
       "title": "คุณยังไม่สามารถลงทะเบียนชุดเก็บตัวอย่างใหม่ให้กับลูกค้าเพิ่มเติมได้ เนื่องจากลูกค้ายังมีชุดเก็บตัวอย่างที่อยู่ในขั้นตอนการตรวจ",
       "subtitle": "หากมีข้อสงสัยกรุณาติดต่อเจ้าหน้าที่"
     },
+
     "cannotAddDisplayRole": "{role} มีได้เพียงชื่อบทบาทเดียวเท่านั้น",
     "slug": "ใช้กำหนด Website URL (ตัวอย่าง: https://[slug].modgut.com)",
     "pressEnterAfterTypingUnderlyingDisease": "กรุณากด Enter หลังพิมพ์โรคประจำตัวชนิดต่างๆ",
     "pressEnterAfterTypingAbnormalities": "กรุณากด Enter หลังพิมพ์อาการผิดปกติชนิดต่างๆ",
-    "selectAffiliate": "กรุณาเลือกหน่วยงานย่อย"
+    "selectAffiliate": "กรุณาเลือกหน่วยงานย่อย",
+
+    "sendOtpTo": "เราจะส่งรหัส OTP ไปยังอีเมล หรือ เบอร์โทรศัพท์มือถือของท่าน",
+    "youWillReceiveOtp":"คุณจะได้รับรหัส OTP ผ่านทางอีเมลหรือ SMS"
   },
   "common": {
     "removeAll": "นำออกทั้งหมด",
@@ -393,7 +404,9 @@
     "clearFilter": "ล้างตัวกรอง",
     "allow": "อนุญาต",
     "notAllow": "ไม่อนุญาต",
-    "notSpecified": "ไม่ระบุ"
+    "notSpecified": "ไม่ระบุ",
+    "verification": "การยืนยัน",
+    "otp": "รหัส OTP"
   },
   "unit": {
     "account": "บัญชี"

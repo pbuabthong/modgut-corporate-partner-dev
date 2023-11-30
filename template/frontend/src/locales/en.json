@@ -282,9 +282,12 @@
     "edit": "Edit",
     "delete": "Delete",
     "action": "Action",
-
     "receiveNotification": "Receive notifications",
-    "notReceiveNotification": "Not receive notifications"
+    "notReceiveNotification": "Not receive notifications",
+    "backToLogin": "Go back to the login page.",
+    "receiveOTP": "Receive OTP",
+    "resendOtp": "Resend OTP",
+    "logInWithOTP": "Log in with OTP"
   },
   "instruction": {
     "reportDateDiff": "Report will be sent in {diff} day(s)",
@@ -335,6 +338,7 @@
     ],
     "enterLoginUser": "Enter Username / Email / Phone Number",
     "enterPassword": "Enter Password",
+    "enterOTPUser": "Enter Email / Phone Number",
     "dashboard30DaysDiff": "Compare with the data from 30 days ago.",
     "isLoading": "The system is loading data. Please wait.",
     "giveKitToCustomer": "Able to give sample collection kit to customer",
@@ -355,7 +359,9 @@
     "slug": "Used for website URL. (Ex: https://[slug].modgut.com)",
     "pressEnterAfterTypingUnderlyingDisease": "Please press Enter after typing various underlying disease.",
     "pressEnterAfterTypingAbnormalities": "Please press Enter after typing various abnormalities.",
-    "selectAffiliate": "Please select affiliate"
+    "selectAffiliate": "Please select affiliate.",
+    "sendOtpTo": "We will send the OTP code to your email or phone number.",
+    "youWillReceiveOtp":"You will receive the OTP code via email or SMS."
   },
   "common": {
     "removeAll": "Remove All",
@@ -394,7 +400,9 @@
     "clearFilter": "Clear Filter",
     "allow": "Allow",
     "notAllow": "Not Allow",
-    "notSpecified": "Not Specified"
+    "notSpecified": "Not Specified",
+    "verification" : "Verification",
+    "otp": "OTP Code"
   },
   "unit": {
     "account": "account(s)"

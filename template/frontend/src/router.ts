@@ -128,6 +128,12 @@ const router = createRouter({
           component: () => import('./views/login/Login.vue'),
           meta: { title: 'Login' },
         },
+        {
+          path: 'login/otp',
+          name: 'loginOTP',
+          component: () => import('./views/login_otp/LoginOTP.vue'),
+          meta: { title: 'LoginOTP' },
+        },
       ],
     },
     // Kit Registration Routes
@@ -254,9 +260,10 @@ router.beforeEach(async (to, _, next) => {
   const accountInfo = await getAccountInfo()
   if (accountInfo) Object.assign(accountAuthStore, accountInfo)
   const destination = to.path === '/home' ? undefined : to.fullPath
-  if (!accountInfo && to.name !== 'login')
+  if (!accountInfo && !['login', 'loginOTP'].includes(to.name as string))
     return next({ name: 'login', query: { next: destination } })
-  if (accountInfo && to.name === 'login') return next({ name: 'dashboard' })
+  if (accountInfo && ['login', 'loginOTP'].includes(to.name as string)) return next({ name: 'dashboard' })
+
 
   // Check if the user has the required permission
   const requiredPermissions = (to.meta.permissions as string[]) || []
