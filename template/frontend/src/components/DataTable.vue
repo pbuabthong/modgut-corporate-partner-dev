@@ -4,20 +4,20 @@
     <DataTable
       v-else
       ref="datatable"
+      :key="selected"
       :value="filteredData"
       :frozenValue="frozenData"
       :selection="selected"
       :dataKey="dataKey"
       :rows="10"
       :paginator="paginator"
-      :sortField="sortable && (sortField || Object.keys(headers)[0]) || undefined"
+      :sortField="(sortable && (sortField || Object.keys(headers)[0])) || undefined"
       :sortOrder="-1"
+      :scrollHeight="fullscreen ? filledHeight : 'auto'"
       scrollable
       :class="{
         'sm:p-datatable-sm sm:tw-text-sm p-datatable-lg tw-text-lg': size === 'sm',
       }"
-      :key="selected"
-      scrollHeight="550px"
     >
       <template #empty>
         <div class="tw-text-center tw-p-3 tw-text-slate-500">
@@ -51,7 +51,7 @@
   </div>
 </template>
 <script lang="ts" setup>
-import { PropType, computed } from 'vue'
+import { PropType, computed, ref } from 'vue'
 
 import DataTable from 'primevue/datatable'
 import Column from 'primevue/column'
@@ -83,12 +83,13 @@ const props = defineProps({
   paginator: { type: Boolean, default: true },
   noorder: { type: Boolean, default: false },
   simpleSlot: { type: Boolean, default: false },
+  fullscreen: { type: Boolean, default: false },
   emptyText: { type: String, default: '' },
   sortable: { type: Boolean, default: true },
   sortField: { type: String },
   // Loading State
   isLoading: { type: Boolean, default: false },
-  actionHeader: {type: String, default: ""}
+  actionHeader: { type: String, default: '' },
 })
 defineEmits(['update:selected'])
 
@@ -112,4 +113,19 @@ const filteredData = computed(() => {
     )
   )
 })
+
+// Height ----------------------------------
+
+const datatable = ref()
+
+const filledHeight = computed(() => {
+  const dtElement = datatable.value
+  if (!dtElement) return '100%'
+  const dtVPosition = dtElement.$el.getBoundingClientRect().top
+  const dtPaginatorHeight = dtElement.$el.querySelector('.p-paginator')?.clientHeight || 0
+  const padding = 54 // TODO: Better way to get padding
+  return `${window.innerHeight - dtVPosition - dtPaginatorHeight - padding}px`
+})
+
+// -----------------------------------------
 </script>
