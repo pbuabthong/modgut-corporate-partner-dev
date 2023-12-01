@@ -29,11 +29,11 @@
           </Message>
           <InputBox
             id="destination"
-            class="tw-mb-3 tw-mt-5"
+            :placeholder="t('instruction.enterOTPUser')"
             v-model="dest"
             v-model:invalid="validationState.state"
             v-model:errorMessage="validationState.message"
-            :placeholder="t('instruction.enterOTPUser')"
+            class="tw-mb-3 tw-mt-5"
           />
         </div>
       </div>
@@ -52,6 +52,7 @@
             icon="fa-solid fa-paper-plane"
             size="large"
             class="c-btn-pri"
+            :disabled="disabled"
             @click="sendOTP"
           />
         </div>
@@ -74,6 +75,7 @@ import { INITIAL_DISPLAY_STATE } from '@/assets/default'
 
 const props = defineProps({
   destination: { type: String, required: true },
+  disabled: { type: Boolean, default: false },
   displayMessage: {
     type: Object as PropType<IDisplayMessage>,
     default: { ...INITIAL_DISPLAY_STATE },

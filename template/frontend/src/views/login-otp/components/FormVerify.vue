@@ -40,7 +40,7 @@
               <template #suffixButton>
                 <Button
                   @click="emit('resend', destination)"
-                  :disabled="isCounting || isLoading"
+                  :disabled="isCounting || isLoading || disabled"
                   :class="{
                     'c-btn-slate': isCounting,
                     'c-btn-pri active:tw-scale-100': !isCounting,
@@ -97,6 +97,7 @@ const props = defineProps({
   destination: { type: String, default: '' },
   refCode: { type: String, default: '' },
   isCounting: { type: Boolean, default: false },
+  disabled: { type: Boolean, default: false },
   displayMessage: {
     type: Object as PropType<IDisplayMessage>,
     default: { ...INITIAL_DISPLAY_STATE },
@@ -177,6 +178,7 @@ async function verifyOTP() {
       emit('update:displayMessage', props.displayMessage)
     }
   } finally {
+    otpToken.value = ''
     setLoading(false)
   }
 }

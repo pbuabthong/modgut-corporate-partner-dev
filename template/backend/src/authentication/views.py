@@ -103,7 +103,10 @@ class LoginRequestOtp(APIView):
             otp.save()
 
             logging.info(f'otp {channel} login request success, ref={otp.ref_code}')
-            return JsonResponse({ 'ref_code': otp.ref_code }, status=status.HTTP_200_OK)
+            return JsonResponse({
+                'ref_code': otp.ref_code,
+                'otp_token': otp.otp_token # TODO: Remove this when sender is ready
+            }, status=status.HTTP_200_OK)
 
         except (CustomError, Http404, RequestOnCooldownError, TooManyRequestError) as error:
             logging.info(f'otp mobile login request failed: {str(error)}')
