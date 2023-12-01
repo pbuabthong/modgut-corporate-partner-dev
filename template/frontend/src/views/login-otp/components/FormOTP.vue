@@ -20,10 +20,17 @@
           <span class="tw-flex tw-flex-col tw-justify-center tw-items-center tw-text-center">
             {{ t('instruction.sendOtpTo') }}
           </span>
+          <Message
+            v-if="displayMessage.isShown"
+            :severity="displayMessage.severity"
+            :closable="false"
+          >
+            {{ displayMessage.message }}
+          </Message>
           <InputBox
-            id="identifier"
+            id="destination"
             class="tw-mb-3 tw-mt-5"
-            v-model="identifier"
+            v-model="dest"
             v-model:invalid="validationState.state"
             v-model:errorMessage="validationState.message"
             :placeholder="t('instruction.enterOTPUser')"
@@ -53,15 +60,26 @@
   </div>
 </template>
 <script lang="ts" setup>
-import { ref } from 'vue'
+import { computed, ref, PropType } from 'vue'
 
 import BoxContainer from '@/components/BoxContainer.vue'
 import InputBox from '@/components/InputBox.vue'
 import Button from '@/components/Button.vue'
 import BothLogo from '@/components/built-in/BothLogo.vue'
 import LocaleSwitch from '@/components/built-in/LocaleSwitch.vue'
+import Message from 'primevue/message'
 
-const emit = defineEmits(['sendOTP'])
+import { IDisplayMessage } from '@/types'
+import { INITIAL_DISPLAY_STATE } from '@/assets/default'
+
+const props = defineProps({
+  destination: { type: String, required: true },
+  displayMessage: {
+    type: Object as PropType<IDisplayMessage>,
+    default: { ...INITIAL_DISPLAY_STATE },
+  },
+})
+const emit = defineEmits(['update:destination', 'send'])
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
@@ -74,17 +92,25 @@ const router = useRouter()
 import { ValidationError } from 'joi'
 import { IValidationState } from '@/types/form'
 import { VALIDATION_STATE_INIT_STATE } from '@/defaults/form'
-import { validateIdentifier } from '../validators/identifier'
+import { validateDestination } from '../validators/destination'
 
-const identifier = ref('')
 const validationState = ref<IValidationState>({ ...VALIDATION_STATE_INIT_STATE })
 
-function sendOTP() {
+const dest = computed({
+  get() {
+    return props.destination
+  },
+  set(val: string) {
+    emit('update:destination', val)
+  },
+})
+
+async function sendOTP() {
   try {
-    // Validate identifier
-    const validation = validateIdentifier(identifier.value)
+    // Validate destination
+    const validation = validateDestination(dest.value)
     if (validation.error) throw validation.error
-    emit('sendOTP')
+    emit('send', dest.value)
   } catch (error) {
     if (error instanceof ValidationError) {
       validationState.value.state = true

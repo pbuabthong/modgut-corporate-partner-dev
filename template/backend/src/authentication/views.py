@@ -3,16 +3,17 @@ from django.shortcuts import get_object_or_404, redirect
 from django.utils.decorators import method_decorator
 from django.views.decorators.csrf import csrf_protect
 from django.middleware.csrf import get_token
+from django.contrib.auth import get_user_model, login, logout, authenticate
 
 from rest_framework import status
 from rest_framework.views import APIView
-from app_utils.helpers import get_visitor_ip_address
 
-from django.contrib.auth import get_user_model, login, logout, authenticate
+from app_utils.helpers import get_visitor_ip_address
+from app_utils.error import CustomError
+from otp.utils import is_otp_on_cooldown, is_otp_too_many
 
 from account.models import login_tx
-
-from app_utils.error import CustomError
+from otp.models import OtpToken
 
 import logging, re
 
@@ -28,16 +29,127 @@ class TooManyRequestError(Exception): pass
 class WrongCredential(Exception): pass
 
 class CSRFToken(APIView):
-
+    """Get CSRF token"""
     def get(self, request):
         return JsonResponse({ 'token': get_token(request) })
+    
+class LoginWithOtp(APIView):
+
+    @method_decorator(csrf_protect)
+    def post(self, request):
+
+        try:
+            destination = request.data.get('destination')
+            otp = request.data.get('otp_token')
+            ref_code = request.data.get('ref_code')
+
+            if '@' in destination:
+                account_user_obj = get_object_or_404(User, email=destination)
+                # account_user_obj.is_email_verified = True 
+                channel = 'email'
+            else:
+                account_user_obj = get_object_or_404(User, account_mobile=destination)
+                # account_user_obj.is_account_mobile_verified = True
+                channel = 'mobile'
+
+            otp_token_obj = OtpToken.objects.filter(channel=channel, dest=destination, type=f'login-{channel}', ref_code=ref_code).last()
+            if otp_token_obj and otp_token_obj.verify_otp_token(otp):
+                login(request, account_user_obj, backend='django.contrib.auth.backends.ModelBackend')
+                ip = get_visitor_ip_address(request)
+                login_tx(account=account_user_obj, ip=ip).save()
+                otp_token_obj.invalidate()
+                account_user_obj.save()
+                return JsonResponse({
+                    'message': 'OK'
+                }, status=status.HTTP_200_OK)
+            else:
+                return JsonResponse({
+                    'error': 'Invalid or expired OTP code',
+                    'error_i18n': 'invalidOtpCode'
+                }, status=status.HTTP_400_BAD_REQUEST)
+            
+        except Exception as error:
+            logging.error(error)
+            return JsonResponse({
+                'error': 'An error occurred. Please try again later.',
+                'error_i18n': 'error500'
+            }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+
+class LoginRequestOtp(APIView):
+
+    @method_decorator(csrf_protect)
+    def post(self, request):
+
+        destination = request.data.get("destination")
+
+        try:
+            if '@' in destination:
+                type_login = 'login-email'
+                channel = 'email'
+                account_user_obj = get_object_or_404(User, email=destination)
+            else:
+                type_login = 'login-mobile'
+                channel = 'mobile'
+                account_user_obj = get_object_or_404(User, account_mobile=destination)
+
+            if is_otp_too_many(request):
+                raise TooManyRequestError("Too many request")
+
+            if is_otp_on_cooldown(type_login, request):
+                raise RequestOnCooldownError("Requesting too fast")
+
+            otp = OtpToken(channel=channel, dest=destination, type=type_login, requestor_ip=get_visitor_ip_address(request))
+            otp.send_otp(2, [destination, account_user_obj, otp])
+            otp.save()
+
+            logging.info(f'otp {channel} login request success, ref={otp.ref_code}')
+            return JsonResponse({ 'ref_code': otp.ref_code }, status=status.HTTP_200_OK)
+
+        except (CustomError, Http404, RequestOnCooldownError, TooManyRequestError) as error:
+            logging.info(f'otp mobile login request failed: {str(error)}')
+            should_disable_form = False
+
+            if type(error) == Http404:
+                response_status = status.HTTP_404_NOT_FOUND
+                error = 'This email or phone number is not registered in the system'
+                error_i18n = 'emailOrPhoneNotFound'
+
+            elif type(error) == RequestOnCooldownError:
+                response_status = status.HTTP_429_TOO_MANY_REQUESTS
+                error = 'The OTP has been sent. Please try again in 30 seconds.'
+                error_i18n = 'otpOnCooldown'
+
+            elif type(error) == TooManyRequestError:
+                response_status = status.HTTP_429_TOO_MANY_REQUESTS
+                error = 'You have attempted to send SMS requests more than the limit of 10 times per day. Please try again tomorrow. If you believe this is a system error, please contact customer service.'
+                error_i18n = 'tooManyRequest'
+                should_disable_form = True
+
+            else:
+                response_status = status.HTTP_400_BAD_REQUEST
+                error = str(error)
+
+            return JsonResponse({
+                'error': error,
+                'error_i18n': error_i18n,
+                'disable_form': should_disable_form,
+            }, status=response_status)
+
+        except Exception as error:
+            logging.exception(error)
+            return JsonResponse({
+                'error': 'เกิดข้อผิดพลาด กรุณาลองใหม่ในภายหลัง',
+                'error_i18n': 'error500'
+            }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
 
 class LoginWithUsername(APIView):
 
     @method_decorator(csrf_protect)
     def post(self, request):
+
         identifier = request.data.get('identifier')
         password = request.data.get('password')
+        
         try:
             if not identifier or not password:
                 raise CustomError('Invalid authentication data')

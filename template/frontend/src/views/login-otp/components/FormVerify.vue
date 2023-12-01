@@ -31,7 +31,7 @@
             <InputBox
               id="otp-code"
               type="mask"
-              v-model="otpCode"
+              v-model="otpToken"
               :placeholder="t('common.otp')"
               mask="999999"
               v-model:invalid="validationState.state"
@@ -39,7 +39,7 @@
             >
               <template #suffixButton>
                 <Button
-                  @click="emit('sendOTP')"
+                  @click="emit('resend', destination)"
                   :disabled="isCounting || isLoading"
                   :class="{
                     'c-btn-slate': isCounting,
@@ -80,7 +80,7 @@
   </div>
 </template>
 <script lang="ts" setup>
-import { ref, watch } from 'vue'
+import { PropType, ref, watch } from 'vue'
 
 import Button from 'primevue/button'
 import Message from 'primevue/message'
@@ -90,21 +90,30 @@ import BothLogo from '@/components/built-in/BothLogo.vue'
 import LocaleSwitch from '@/components/built-in/LocaleSwitch.vue'
 import CButton from '@/components/Button.vue'
 
+import { IDisplayMessage } from '@/types'
+import { INITIAL_DISPLAY_STATE } from '@/assets/default'
+
 const props = defineProps({
+  destination: { type: String, default: '' },
   refCode: { type: String, default: '' },
   isCounting: { type: Boolean, default: false },
+  displayMessage: {
+    type: Object as PropType<IDisplayMessage>,
+    default: { ...INITIAL_DISPLAY_STATE },
+  },
 })
-const emit = defineEmits(['sendOTP'])
+const emit = defineEmits(['resend', 'update:displayMessage'])
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
 
-import { useRouter } from 'vue-router'
+import { useRouter, useRoute } from 'vue-router'
 const router = useRouter()
+const route = useRoute()
 
-const otpCode = ref('')
+const otpToken = ref('')
 const cooldownTime = ref(30)
-const isCounting = ref(false)
+const isCounting = ref(true)
 
 // Trigger countdown when isCounting changed
 watch(
@@ -124,6 +133,9 @@ const countCooldown = () => {
   }, 1000)
 }
 
+// Trigger once when component mounted
+countCooldown()
+
 // Submit OTP Request ----------------------------------------------------------
 
 import axios, { AxiosError } from 'axios'
@@ -131,33 +143,38 @@ import { getCSRFConfig } from '@/utils/auth'
 import { ValidationError } from 'joi'
 import { VALIDATION_STATE_INIT_STATE } from '@/defaults/form'
 import { IValidationState } from '@/types/form'
-import { validateOTPCode } from '../validators/otp'
-import { INITIAL_DISPLAY_STATE } from '@/assets/default'
+import { validateOTPToken } from '../validators/otp'
 import { getResponseErrorMessage } from '@/utils/error'
 
 import { useLoading } from '@/composables/loading'
 const { isLoading, setLoading } = useLoading(false)
 
 const validationState = ref<IValidationState>({ ...VALIDATION_STATE_INIT_STATE })
-const displayMessage = ref({ ...INITIAL_DISPLAY_STATE })
 
 async function verifyOTP() {
   try {
     setLoading(true)
     // Validate OTP code
-    const validation = validateOTPCode(otpCode.value)
+    const validation = validateOTPToken(otpToken.value)
     if (validation.error) throw validation.error
     // Verify OTP code
-    const body = { otpCode: otpCode.value, refCode: props.refCode }
-    await axios.put('/api/auth/login/otp', body, getCSRFConfig())
-    router.push({ name: 'dashboard' })
+    const body = {
+      otp_token: otpToken.value,
+      ref_code: props.refCode,
+      destination: props.destination,
+    }
+    route.meta.bypass = true
+    await axios.post('/api/auth/login/otp', body, getCSRFConfig())
+    await router.push({ name: 'dashboard' })
   } catch (error) {
     if (error instanceof ValidationError) {
       validationState.value.state = true
       validationState.value.message = error.message
     } else if (error instanceof AxiosError) {
       const e = getResponseErrorMessage(error)
-      displayMessage.value.message = e.isI18n ? t(e.message) : e.message
+      props.displayMessage.message = e.isI18n ? t(e.message) : e.message
+      props.displayMessage.isShown = true
+      emit('update:displayMessage', props.displayMessage)
     }
   } finally {
     setLoading(false)

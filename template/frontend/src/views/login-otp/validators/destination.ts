@@ -18,7 +18,7 @@ const mobile = Joi.string()
     'string.empty': 'validation.empty.any',
   })
 
-export function validateIdentifier(identifier: string) {
-  if (identifier.includes('@')) return email.validate(identifier)
-  return mobile.validate(identifier)
+export function validateDestination(destination: string) {
+  if (destination.includes('@')) return email.validate(destination)
+  return mobile.validate(destination)
 }

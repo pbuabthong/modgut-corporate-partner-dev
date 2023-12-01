@@ -9,6 +9,6 @@ const otp = Joi.string()
     'string.empty': 'validation.empty.any',
   })
 
-export function validateOTPCode(otpCode: string) {
+export function validateOTPToken(otpCode: string) {
   return otp.validate(otpCode)
 }

@@ -49,7 +49,7 @@ class AffiliateList(APIView):
             logging.error(e)
             return JsonResponse({
                 'error': 'Error occured while getting list of affiliates',
-                'error_i18n': 'error.getAffiliateList'
+                'error_i18n': 'getAffiliateList'
             }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
 
 class Affiliate(APIView):
@@ -70,7 +70,7 @@ class Affiliate(APIView):
             logging.error(e)
             return JsonResponse({
                 'error': 'Error occured while getting affiliate',
-                'error_i18n': 'error.getAffiliate'
+                'error_i18n': 'getAffiliate'
             }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
     
     @method_decorator(csrf_protect)
@@ -111,7 +111,7 @@ class Affiliate(APIView):
             logging.error(e)
             return JsonResponse({
                 'error': 'Error occured while creating new affliate(s)',
-                'error_i18n': 'error.createAffliate'
+                'error_i18n': 'createAffliate'
             }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
 
     @method_decorator(csrf_protect)
@@ -151,12 +151,12 @@ class Affiliate(APIView):
             logging.error('Affiliate not found')
             return JsonResponse({
                 'error': 'Affiliate not found',
-                'error_i18n': 'error.affliateNotFound'
+                'error_i18n': 'affliateNotFound'
             }, status=status.HTTP_404_NOT_FOUND)
         
         except Exception as e:
             logging.error(f'Cannot update account info: {str(e)}')
             return JsonResponse({
                 'error': 'Error occured while editing affliate.',
-                'error_i18n': 'error.editAffliate'
+                'error_i18n': 'editAffliate'
             }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
