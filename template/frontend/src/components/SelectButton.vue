@@ -1,6 +1,6 @@
 <template>
   <div>
-    <SelectButton v-model="selected" :options="options" optionLabel="title" optionValue="value" unselectable>
+    <SelectButton v-model="selected" :options="options" optionLabel="title" optionValue="value" :unselectable="false">
       <template #option="slotProps">
         {{ t(slotProps.option.title) }}
       </template>

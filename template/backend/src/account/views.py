@@ -98,7 +98,7 @@ class AccountInfo(APIView):
                 display_role_obj = display_role_objs[0] if len(display_role_objs) else None
                 
                 # Generated & Formatted data
-                username = generate_username(staff['id'], staff['first_name'], staff['last_name'])
+                username = generate_username(staff['first_name'], staff['last_name'])
                 account_mobile = staff['account_mobile'] or None
                 email = staff['email'] or None
                 is_active = staff['is_active']

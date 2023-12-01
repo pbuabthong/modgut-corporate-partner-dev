@@ -2,7 +2,13 @@
   <div>
     <Container :title="t('title.kits')" icon="fa-solid fa-vial">
       <FilterPanel @search="handleSearch" :isLoading="isLoading" class="tw-mb-3" />
-      <DataTable :data="kits" :headers="headers" :filters="filters" :isLoading="isLoading">
+      <DataTable
+        :data="kits"
+        :headers="headers"
+        :filters="filters"
+        :isLoading="isLoading"
+        fullscreen
+      >
         <template #col(lab_number)="slotProps">
           <RichCell>
             <template #title>

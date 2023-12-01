@@ -12,7 +12,13 @@
         />
       </template>
       <FilterPanel @search="handleSearch" :isLoading="isLoading" class="tw-mb-3" />
-      <DataTable :data="accounts" :headers="headers" :filters="filters" :isLoading="isLoading">
+      <DataTable
+        :data="accounts"
+        :headers="headers"
+        :filters="filters"
+        :isLoading="isLoading"
+        fullscreen
+      >
         <template #col(role)="slotProps">
           <RichCell>
             <template #title>{{ slotProps.datatable.data.role.display_role }}</template>
@@ -39,7 +45,9 @@
           </div>
         </template>
         <template #col(contact)="slotProps">
-          <RichCell v-if="slotProps.datatable.data.email || slotProps.datatable.data.account_mobile">
+          <RichCell
+            v-if="slotProps.datatable.data.email || slotProps.datatable.data.account_mobile"
+          >
             <template #title>{{ slotProps.datatable.data.email }}</template>
             <template #subtitle>{{ slotProps.datatable.data.account_mobile }}</template>
           </RichCell>

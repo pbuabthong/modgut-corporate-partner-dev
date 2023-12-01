@@ -13,6 +13,7 @@
       selectable
       :isLoading="isLoading"
       :action-header="t('action.action')"
+      fullscreen
     >
       <template #col(hn)="slotProps">
         {{ mask(slotProps.datatable.data.hn, MASK_HN) }}

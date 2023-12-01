@@ -20,13 +20,13 @@ class TokenGenerator(PasswordResetTokenGenerator):
 
 generate_token = TokenGenerator()
 
-def generate_username(id, first_name, last_name):
+def generate_username(first_name, last_name):
     """
     Generate username from id, first_name and last_name
     """
     username = f"{first_name}_{last_name[0]}"
-    user = User.objects.filter(username=username)
-    return f"{username}_{id}" if user else username
+    users = User.objects.filter(username__contains=username)
+    return f"{username}_{str(len(users)).zfill(3)}" if users else username
 
 def get_role_maximum_accounts(system_role, partner_obj, affiliate_obj=None):
     """
