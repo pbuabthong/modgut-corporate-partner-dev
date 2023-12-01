@@ -143,7 +143,7 @@ def count_tube_status(list_affiliate_id):
         # map group
         filter_df['task_group'] = filter_df.short.map(success_n_closed)
         
-        return filter_df.drop(columns=['short']).rename(columns={'full':'status'}).to_dict(orient='list')
+        return filter_df.drop(columns=['short']).rename(columns={'full':'status'}).to_dict(orient='list'), filter_df['count'].sum()
 
     # look up lab_test.id from list_affiliate_id
     list_lab_test_id = list(lab_test.objects.filter(affiliate_id__in=list_affiliate_id).values_list('id', flat=True))
@@ -164,7 +164,11 @@ def count_tube_status(list_affiliate_id):
     df_status.drop(columns=['status_order'], inplace = True)
 
     # prepare sunbrust
-    sunburst_data = prepare_sunburst_data(df_status)
+    sunburst_data, count_success_closed = prepare_sunburst_data(df_status)
+
+    # create success and closed group
+    df_status.loc[len(df_status.index)] = ['Successful_or_Closed', count_success_closed, 'Successful_or_Closed']
+    df_status = df_status[~df_status.short.isin(list(success_n_closed.keys()))]
 
     # format result
     df_status       = df_status.to_dict(orient='list')
