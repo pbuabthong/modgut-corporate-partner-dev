@@ -10,9 +10,6 @@ import logging, json, os
 import pandas as pd
 
 # import model
-from user_account.models import customer
-from mykits.models import lab_test
-from consents.models import consent
 from affiliate.models import affiliate, affiliate_customer
 
 # import utility function
@@ -48,6 +45,8 @@ class Dashboard_data(APIView):
                 list_affiliate_name = [request.user.affiliate.name]
             print(list_affiliate_name)
 
+
+
             # get current month
             current_time = pd.Timestamp.now(tz='Asia/Bangkok')
             current_month = pd.to_datetime(f"{current_time.year}-{current_time.month}-01", utc=True)
@@ -59,6 +58,8 @@ class Dashboard_data(APIView):
             # get affiliate id list
             list_affiliate_id = list(affiliate.objects.filter(name__in=list_affiliate_name).values_list('id', flat=True))
 
+
+
             # count customer
             previous_6_month_customer, previous_month_customer, all_customer = count_customer(current_month, list_customer_id)
 
@@ -66,10 +67,10 @@ class Dashboard_data(APIView):
             previous_month_consent, all_consent = count_consent(current_month, list_customer_id)
 
             # count register lab_test
-            previous_month_lab_test, all_lab_test = counr_register_lab_test(current_month, list_affiliate_id)
+            previous_month_lab_test, all_lab_test = count_register_lab_test(current_month, list_affiliate_id)
 
-            # count tube status (now have only one stastus: wait until vahe more than one)
-
+            # count tube status (now have only one stastus: use test_order.modgut_status in db5)
+            count_status, success_n_closed_group = count_tube_status(list_affiliate_id)
 
             # count test_package
             test_package = count_test_package(list_affiliate_id)
@@ -77,22 +78,7 @@ class Dashboard_data(APIView):
             # time series data
             ts_data = timeseries_data(list_affiliate_id)
 
-            # # # query lab_test where affiliate_id is not null (lab_test.objects.exclude(affiliate_id__isnull=True))
-            # # df_lab_test = pd.DataFrame(
-            # #     list(
-            # #         lab_test.objects
-            # #         .filter(
-            # #             # affiliate_id__id=user_data['affiliate_id'],
-            # #             # affiliate_id__partner__id=user_data['partner_id']
-            # #         )
-            # #         .values()
-            # #     )
-            # # )
-            # # count_status, count_success, previous_month_lab_test, all_lab_test = count_lab_test(current_month, df_lab_test)
 
-            # # # mockup time series data
-            # # filter_package = {"test_package": []}
-            # # ts_data = mockup_time_series_data(user_data, filter_package)
 
             # return data
             data = dict(
@@ -102,13 +88,12 @@ class Dashboard_data(APIView):
                 customer                    = dict(previous_6_month_customer=previous_6_month_customer, previous_month=previous_month_customer, all=all_customer),
                 consent                     = dict(previous_month=previous_month_consent, all=all_consent),
                 lab_test                    = dict(previous_month=previous_month_lab_test, all=all_lab_test),
-                # order_status                = count_status,
-                # success_status              = count_success,
+                order_status                = count_status,
+                success_status              = success_n_closed_group,
                 test_packages               = test_package,
                 time_series                 = ts_data
             )
 
-            # test render
             return JsonResponse(data, safe=False, json_dumps_params={'ensure_ascii': False})
         
         except Exception as e:
@@ -117,5 +102,3 @@ class Dashboard_data(APIView):
                 'error': 'Error occured while getting list of customers',
                 'error_i18n': 'error.getCustomerList'
             }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
-            
-# api/dashboard/{user_id}
