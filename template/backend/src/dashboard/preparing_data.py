@@ -127,7 +127,6 @@ def timeseries_data(list_affiliate_id):
     name_mapper = {item['id']: item['name'] for item in affiliate.objects.filter(id__in=list_affiliate_id).values('id', 'name')}
     lab_test_ts['affiliate_id'] = lab_test_ts.affiliate_id.map(name_mapper)
     lab_test_ts.rename(columns = {'affiliate_id':'affiliate_name'}, inplace = True)
-    print(lab_test_ts.head())
 
     return lab_test_ts.to_dict('list')
 
