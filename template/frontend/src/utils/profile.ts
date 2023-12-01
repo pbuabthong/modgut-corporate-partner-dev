@@ -61,6 +61,18 @@ export function getAge(dob: string) {
   return dayjs().diff(dayjs(dob), 'year')
 }
 
+// Format health data from null to empty string to prevent radio button uncheck
+export function formatNullHealthData(health: boolean | null) {
+  if (health === null) return ''
+  return health
+}
+
+// Format health data from empty string to null
+export function formatEmptyHealthData(health: boolean | '') {
+  if (health === '') return null
+  return health
+}
+
 // Simplify health data from {key: boolean} to [key]
 export function simplifyHealthData(health: { [key: string]: boolean }) {
   return Object.entries(health)

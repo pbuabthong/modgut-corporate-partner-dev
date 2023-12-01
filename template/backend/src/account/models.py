@@ -10,6 +10,7 @@ class display_role(models.Model):
     name = models.CharField(max_length=64)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
+    deletable = models.BooleanField(default=False)
 
 # User >>> Staff
 class User(AbstractUser):

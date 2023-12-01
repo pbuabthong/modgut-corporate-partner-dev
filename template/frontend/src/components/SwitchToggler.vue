@@ -1,7 +1,7 @@
 <template>
   <div>
     <div
-      v-if="!disable"
+      v-if="!disabled"
       @click="toggle"
       class="tw-relative tw-min-w-[6rem] tw-flex tw-items-center tw-justify-evenly tw-rounded-full tw-bg-slate-300 tw-text-white tw-font-medium tw-cursor-pointer tw-p-3 tw-text-xs"
     >
@@ -19,13 +19,10 @@
     </div>
     <div
       v-else
-      :class="{
-        'tw-text-emerald-500 tw-bg-emerald-100': isOn,
-        ' tw-text-rose-500 tw-bg-rose-100': !isOn,
-      }"
+      :class="[{ 'tw-text-emerald-500 tw-bg-emerald-100': isOn }, !isOn && disabledOffColor]"
       class="tw-py-2 sm:tw-px-8 tw-px-5 tw-flex tw-justify-center tw-item-center tw-rounded-full tw-font-medium tw-text-xs tw-capitalize tw-shadow"
     >
-      <span> {{ t('title.status') }} : {{ currentLabel }}</span>
+      <span> {{ t(disabledLabel) }} : {{ currentLabel }}</span>
       <span :key="isOn.toString()"
         ><i
           class="fa-solid tw-pl-2"
@@ -49,7 +46,9 @@ const props = defineProps({
   offLabel: { type: String, default: 'OFF' },
   onValue: { type: Boolean as PropType<boolean | string>, default: true },
   offValue: { type: Boolean as PropType<boolean | string>, default: false },
-  disable: { type: Boolean, default: false },
+  disabled: { type: Boolean, default: false },
+  disabledLabel: { type: String, default: 'title.status' },
+  disabledOffColor: { type: String, default: 'tw-text-rose-500 tw-bg-rose-100' },
 })
 const emit = defineEmits(['update:modelValue'])
 
@@ -57,7 +56,7 @@ const isOn = computed(() => props.modelValue === props.onValue)
 const currentLabel = computed(() => (isOn.value ? props.onLabel : props.offLabel))
 
 function toggle() {
-  if (!props.disable) {
+  if (!props.disabled) {
     if (props.modelValue === props.onValue) emit('update:modelValue', props.offValue)
     else emit('update:modelValue', props.onValue)
   }

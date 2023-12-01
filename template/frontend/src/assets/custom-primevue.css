@@ -4,12 +4,13 @@
 }
 
 /* Force smaller font-size */
-.p-tooltip, .p-inline-message-text {
+.p-tooltip,
+.p-inline-message-text {
   font-size: 14px !important;
 }
 
 .p-inline-message-text {
-  @apply tw-font-medium
+  @apply tw-font-medium;
 }
 
 /* Custom Classes for PrimeVue Component */
@@ -41,7 +42,13 @@
 
 /* Select Button */
 .p-selectbutton > .p-button {
-  @apply tw-rounded-full tw-text-sm tw-px-4 tw-py-2;
+  @apply tw-text-sm tw-px-4 tw-py-2 tw-rounded-none;
+}
+.p-selectbutton > .p-button:nth-child(1) {
+  @apply tw-rounded-l-full;
+}
+.p-selectbutton > .p-button:nth-last-child(1) {
+  @apply tw-rounded-r-full;
 }
 .p-selectbutton > .p-button > .p-button-label {
   @apply tw-font-normal;
@@ -64,6 +71,23 @@
   @apply tw-w-full;
 }
 
+.p-read-only > .p-disabled,
+.p-read-only > input:disabled,
+.p-read-only > span > input:disabled,
+.p-read-only > .p-inputgroup > .p-inputtext:disabled,
+.p-read-only > .p-inputgroup > .p-inputnumber > .p-inputtext:disabled,
+.p-read-only > .p-inputgroup > .p-calendar > .p-inputtext:disabled {
+  @apply tw-opacity-100 tw-border-gray-200;
+}
+
+.p-read-only > .p-dropdown.p-disabled > .p-dropdown-trigger {
+  @apply tw-hidden;
+}
+
+.p-read-only > .p-inputgroup > .p-calendar > .p-datepicker-trigger {
+  @apply tw-opacity-100;
+}
+
 /* Tab */
 
 .p-tabview-nav {
@@ -79,7 +103,6 @@
   padding: 0.5rem 1rem !important;
   border-color: transparent !important;
 }
-
 /* Progress Spinner */
 
 .p-progress-spinner-circle {
@@ -103,3 +126,12 @@
   border-radius: 0.5rem !important;
 }
 
+/* Calendar */
+
+.p-calendar > .p-inputtext {
+  border-radius: 6px 0px 0px 6px !important;
+}
+
+.p-calendar > .p-button {
+  border-radius: 0px 6px 6px 0px !important;
+}

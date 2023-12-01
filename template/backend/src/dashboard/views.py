@@ -15,6 +15,7 @@ from affiliate.models import affiliate, affiliate_customer
 # import utility function
 from dashboard.preparing_data import *
 
+logging = logging.getLogger(__name__)
 # Create your views here.
 class Dashboard_data(APIView):
 

@@ -12,7 +12,13 @@
         />
       </template>
       <FilterPanel @search="handleSearch" :isLoading="isLoading" class="tw-mb-3" />
-      <DataTable :data="affiliates" :headers="headers" :filters="filters" :isLoading="isLoading">
+      <DataTable
+        :data="affiliates"
+        :headers="headers"
+        :filters="filters"
+        :isLoading="isLoading"
+        fullscreen
+      >
         <template #col(name)="slotProps">
           <RichCell>
             <template #title>{{ slotProps.datatable.data.name }}</template>

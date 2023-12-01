@@ -21,6 +21,7 @@ from rest_framework.permissions import IsAuthenticated
 
 from datetime import date
 import logging
+logging = logging.getLogger(__name__)
 
 class KitPackage(APIView):
     permission_classes = [IsAuthenticated]

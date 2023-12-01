@@ -2,21 +2,27 @@
   <div>
     <Container :title="t('title.customers')" icon="fa-solid fa-users">
       <FilterPanel @search="handleSearch" :isLoading="isLoading" class="tw-mb-3" />
-      <DataTable :data="customers" :headers="headers" :filters="filters" :isLoading="isLoading">
+      <DataTable
+        :data="customers"
+        :headers="headers"
+        :filters="filters"
+        :isLoading="isLoading"
+        fullscreen
+      >
         <template #col(hn)="slotProps">
           {{ mask(slotProps.datatable.data.hn, MASK_HN) }}
         </template>
         <template #col(status)="slotProps">
           <div class="tw-grid tw-grid-cols-12 tw-gap-4">
             <div class="tw-col-span-2 tw-flex tw-items-center tw-justify-center tw-align-middle">
-              <i 
-              class="tw-text-lg"
-              :class="{
-                  'fa-solid fa-circle-check' : slotProps.datatable.data.status !== 'Not Consented',
-                  'fa-solid fa-circle-xmark' : slotProps.datatable.data.status === 'Not Consented',
+              <i
+                class="tw-text-lg"
+                :class="{
+                  'fa-solid fa-circle-check': slotProps.datatable.data.status !== 'Not Consented',
+                  'fa-solid fa-circle-xmark': slotProps.datatable.data.status === 'Not Consented',
                   'tw-text-green-500': slotProps.datatable.data.status !== 'Not Consented',
                   'tw-text-red-500': slotProps.datatable.data.status === 'Not Consented',
-              }"
+                }"
               ></i>
             </div>
             <div class="tw-col-span-10">
@@ -53,17 +59,19 @@
             </button>
             <button
               v-if="slotProps.datatable.data.status === 'Not Consented'"
-              @click="
-                router.push({ name: 'consentTypes'})
-              "
+              @click="router.push({ name: 'consentTypes' })"
               class="c-btn-slate-light c-btn-square tw-rounded-lg tw-shadow"
             >
               <i class="fa-solid fa-file-pdf"></i>
             </button>
             <button
-            v-else
+              v-else
               @click="
-                router.push({ name: 'customerInfo', params: { id: slotProps.datatable.data.id}, query: { section: 'kits' }})
+                router.push({
+                  name: 'customerInfo',
+                  params: { id: slotProps.datatable.data.id },
+                  query: { section: 'kits' },
+                })
               "
               class="c-btn-slate-light c-btn-square tw-rounded-lg tw-shadow"
             >

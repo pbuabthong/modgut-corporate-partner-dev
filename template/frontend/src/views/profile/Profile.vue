@@ -4,12 +4,12 @@
       <template #headerRight>
         <div class="tw-flex sm:tw-flex-row tw-flex-col tw-gap-3 tw-items-end">
           <SwitchToggler
-            :disable="!isEditing"
             v-model="data.is_active"
             :offLabel="ACCOUNT_STATUSES[0]"
             :onLabel="ACCOUNT_STATUSES[1]"
-            class="sm:tw-order-first tw-order-last" 
-        />
+            :disabled="!isEditing"
+            class="sm:tw-order-first tw-order-last"
+          />
 
           <Button
             v-if="!isEditing"
@@ -18,9 +18,9 @@
             icon="fa-solid fa-pen-to-square"
             buttonType="rightSlash"
             rounded
-            class="c-btn-pri" />
-
-      </div>
+            class="c-btn-pri"
+          />
+        </div>
       </template>
       <Message v-if="displayMessage.isShown" :severity="displayMessage.severity" :closable="false">
         {{ displayMessage.message }}
@@ -36,6 +36,7 @@
             :label="t(field.label)"
             :helpText="field.helpText"
             v-model="data[field.dataKey]"
+            :readOnly="!isEditing"
             :disabled="field.disabled || !isEditing"
             v-model:invalid="validationState[field.dataKey].state"
             v-model:errorMessage="validationState[field.dataKey].message"
