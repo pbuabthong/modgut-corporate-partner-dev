@@ -128,7 +128,10 @@ def timeseries_data(list_affiliate_id):
     lab_test_ts['affiliate_id'] = lab_test_ts.affiliate_id.map(name_mapper)
     lab_test_ts.rename(columns = {'affiliate_id':'affiliate_name'}, inplace = True)
 
-    return lab_test_ts.to_dict('list')
+    # choices for filter
+    filter_choices = list(lab_test_ts.test_package.unique()) if "test_package" in lab_test_ts.columns else list(lab_test_ts.affiliate_name.unique())
+
+    return lab_test_ts.to_dict('list'), filter_choices
 
 
 

@@ -77,7 +77,7 @@ class Dashboard_data(APIView):
             test_package = count_test_package(list_affiliate_id)
 
             # time series data
-            ts_data = timeseries_data(list_affiliate_id)
+            ts_data, filter_choices = timeseries_data(list_affiliate_id)
 
 
 
@@ -92,7 +92,7 @@ class Dashboard_data(APIView):
                 order_status                = count_status,
                 success_status              = success_n_closed_group,
                 test_packages               = test_package,
-                time_series                 = ts_data
+                time_series                 = dict(data=ts_data, filter_choices=filter_choices)
             )
 
             return JsonResponse(data, safe=False, json_dumps_params={'ensure_ascii': False})
