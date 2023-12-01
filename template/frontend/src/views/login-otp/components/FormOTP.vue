@@ -17,33 +17,35 @@
         </div>
         <span class="tw-text-xl tw-font-bold tw-text-teal-900">{{ t('common.verification') }}</span>
         <div class="tw-w-full">
-          <span class="tw-flex tw-flex-col tw-justify-center tw-items-center tw-text-center"
-            >{{ t("instruction.sendOtpTo") }}</span
-          >
+          <span class="tw-flex tw-flex-col tw-justify-center tw-items-center tw-text-center">
+            {{ t('instruction.sendOtpTo') }}
+          </span>
           <InputBox
             id="identifier"
             class="tw-mb-3 tw-mt-5"
             v-model="identifier"
+            v-model:invalid="validationState.state"
+            v-model:errorMessage="validationState.message"
             :placeholder="t('instruction.enterOTPUser')"
           />
         </div>
       </div>
       <hr class="tw-my-6" />
       <div class="tw-flex">
-        <a
-          class="text-left tw-flex tw-justify-center tw-items-center tw-gap-2 tw-font-medium tw-text-teal-900"
-          href="/login"
+        <span
+          class="text-left tw-flex tw-justify-center tw-items-center tw-gap-2 tw-font-medium c-btn-pri-text"
+          @click="router.push({ name: 'login' })"
         >
           <i class="fa-solid fa-arrow-left"></i>
           {{ t('action.backToLogin') }}
-        </a>
+        </span>
         <div class="text-right tw-flex-auto">
           <Button
             :label="t('action.receiveOTP')"
             icon="fa-solid fa-paper-plane"
             size="large"
             class="c-btn-pri"
-            @click="emit('sendOtp')"
+            @click="sendOTP"
           />
         </div>
       </div>
@@ -51,17 +53,45 @@
   </div>
 </template>
 <script lang="ts" setup>
+import { ref } from 'vue'
+
 import BoxContainer from '@/components/BoxContainer.vue'
 import InputBox from '@/components/InputBox.vue'
 import Button from '@/components/Button.vue'
 import BothLogo from '@/components/built-in/BothLogo.vue'
 import LocaleSwitch from '@/components/built-in/LocaleSwitch.vue'
 
+const emit = defineEmits(['sendOTP'])
+
 import { useI18n } from 'vue-i18n'
-import { ref } from 'vue'
 const { t } = useI18n()
-const emit = defineEmits(['sendOtp'])
+
+import { useRouter } from 'vue-router'
+const router = useRouter()
+
+// Submit OTP Request ----------------------------------------------------------
+
+import { ValidationError } from 'joi'
+import { IValidationState } from '@/types/form'
+import { VALIDATION_STATE_INIT_STATE } from '@/defaults/form'
+import { validateIdentifier } from '../validators/identifier'
 
 const identifier = ref('')
+const validationState = ref<IValidationState>({ ...VALIDATION_STATE_INIT_STATE })
 
+function sendOTP() {
+  try {
+    // Validate identifier
+    const validation = validateIdentifier(identifier.value)
+    if (validation.error) throw validation.error
+    emit('sendOTP')
+  } catch (error) {
+    if (error instanceof ValidationError) {
+      validationState.value.state = true
+      validationState.value.message = error.message
+    }
+  }
+}
+
+// -----------------------------------------------------------------------------
 </script>

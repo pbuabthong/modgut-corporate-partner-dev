@@ -165,7 +165,7 @@
           showIcon
           :disabled="disabled"
           :class="{ 'p-invalid': invalid }"
-          class="tw-w-full"
+          class="tw-flex-1"
         />
         <InputMask
           v-else-if="type === 'mask'"
@@ -176,7 +176,7 @@
           :disabled="disabled"
           unmask
           :class="{ 'p-invalid': invalid }"
-          class="tw-w-full"
+          class="tw-flex-1"
         />
         <div v-else-if="type === 'password'" class="p-inputgroup tw-flex-1">
           <InputText
@@ -187,7 +187,7 @@
             :disabled="disabled"
             @keypress.enter="(e) => emit('onPressEnter', e)"
             :class="{ 'p-invalid': invalid }"
-            class="tw-w-full"
+            class="tw-flex-1"
           />
           <span @click="showPassword = !showPassword" class="p-inputgroup-addon tw-cursor-pointer">
             <span v-show="showPassword">
@@ -204,12 +204,14 @@
           type="text"
           v-model="data"
           :placeholder="placeholder"
+          :maxlength="maxLength"
           :disabled="disabled"
           @keypress.enter="(e) => emit('onPressEnter', e)"
           :class="{ 'p-invalid': invalid }"
-          class="tw-w-full"
+          class="tw-flex-1"
         />
         <InputGroupAddon v-if="suffixAddon" class="tw-px-6">{{ suffixAddon }}</InputGroupAddon>
+        <slot name="suffixButton"></slot>
       </InputGroup>
     </template>
     <div v-if="helpText" class="tw-text-slate-500 tw-text-xs tw-mt-3 tw-italic">
@@ -256,6 +258,7 @@ const props = defineProps({
   readOnly: { type: Boolean, default: false },
   disabled: { type: Boolean, default: false },
   isI18n: { type: Boolean, default: false },
+  maxLength: { type: Number, default: undefined },
   invalid: { type: Boolean, default: false },
   errorMessage: { type: String, default: '' },
   badge: { type: String, default: undefined },
