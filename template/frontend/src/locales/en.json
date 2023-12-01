@@ -170,6 +170,10 @@
     "cannotSendEmail": "Cannot send email to this email address. Please try again.",
 
     "wrongCredential": "Invalid username or password.",
+    "invalidOtpToken": "Invalid OTP code.",
+    "emailOrMobileNotFound": "This email or mobile number is not registered in the system.",
+    "otpOnCooldown": "The OTP has been sent. Please try again in 30 seconds.",
+    "tooManyRequest": "You have exceeded the daily SMS request limit. Please try again tomorrow.",
 
     "invalidCustomerProfile": "There is some invalid data in customer profile. Please check again.",
     "getCustomerList": "Cannot get list of customers.",
@@ -361,7 +365,7 @@
     "pressEnterAfterTypingAbnormalities": "Please press Enter after typing various abnormalities.",
     "selectAffiliate": "Please select affiliate.",
     "sendOtpTo": "We will send the OTP code to your email or phone number.",
-    "youWillReceiveOtp":"You will receive the OTP code via email or SMS."
+    "youWillReceiveOtp": "You will receive the OTP code via email or SMS."
   },
   "common": {
     "removeAll": "Remove All",
@@ -401,7 +405,7 @@
     "allow": "Allow",
     "notAllow": "Not Allow",
     "notSpecified": "Not Specified",
-    "verification" : "Verification",
+    "verification": "Verification",
     "otp": "OTP Code"
   },
   "unit": {

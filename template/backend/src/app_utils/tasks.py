@@ -4,7 +4,7 @@ import environ
 from pathlib import Path
 
 # Set the default Django settings module for the 'celery' program.
-os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'modgut_customer.settings')
+os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'corp_backend.settings')
 environ.Env.read_env(os.path.join(Path(__file__).resolve().parent.parent,'.env'))
 
 from django.conf import settings

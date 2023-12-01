@@ -12,9 +12,9 @@ const mobile = Joi.string()
   .max(10)
   .pattern(/^[0-9]\d*$/)
   .messages({
-    'string.min': 'validation.format.thaiMobile',
-    'string.max': 'validation.format.thaiMobile',
-    'string.pattern.base': 'validation.format.thaiMobile',
+    'string.min': 'validation.format.thaiMobileOrEmail',
+    'string.max': 'validation.format.thaiMobileOrEmail',
+    'string.pattern.base': 'validation.format.thaiMobileOrEmail',
     'string.empty': 'validation.empty.any',
   })
 

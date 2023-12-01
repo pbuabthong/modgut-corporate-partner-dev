@@ -64,8 +64,8 @@ class LoginWithOtp(APIView):
                 }, status=status.HTTP_200_OK)
             else:
                 return JsonResponse({
-                    'error': 'Invalid or expired OTP code',
-                    'error_i18n': 'invalidOtpCode'
+                    'error': 'Invalid or expired OTP token. Please try again.',
+                    'error_i18n': 'invalidOtpToken'
                 }, status=status.HTTP_400_BAD_REQUEST)
             
         except Exception as error:
@@ -111,8 +111,8 @@ class LoginRequestOtp(APIView):
 
             if type(error) == Http404:
                 response_status = status.HTTP_404_NOT_FOUND
-                error = 'This email or phone number is not registered in the system'
-                error_i18n = 'emailOrPhoneNotFound'
+                error = 'This email or mobile number is not registered in the system'
+                error_i18n = 'emailOrMobileNotFound'
 
             elif type(error) == RequestOnCooldownError:
                 response_status = status.HTTP_429_TOO_MANY_REQUESTS
