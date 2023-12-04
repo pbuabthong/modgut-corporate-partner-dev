@@ -46,6 +46,7 @@ class ConsentRequest(APIView):
         # Create token for nurse
         # token = generate_token_from_uid(request.user.id)
         token = generate_token_from_uid(1) # TODO: Remove this line
+        logging.info(f'Nurse {request.user} is requesting consent.')
         return JsonResponse({'token': token})
     
 class ConsentResponse(APIView):
@@ -89,12 +90,13 @@ class Consent(APIView):
     def post(self, request):
         try:
             # staff_id -> nurse id
-            staff_id = int(request.data.get('staff_id'))
+            staff_id = request.data.get('staff_id')
             customer_id = int(request.data.get('customer_id'))
             consent_type = request.data.get('consent_type')
             consent_destination = request.data.get('consent_destination')
             customer_obj = customer.objects.get(id=customer_id)
             custom_user_obj = custom_user.objects.get(user_id=customer_obj)
+            logging.info(f'Customer (id:{customer_id}) was giving consent.')
         except Exception as error:
             logging.error(f'Error at giving adult pdf consent : {error}')
             raise error
@@ -155,6 +157,7 @@ class Consent(APIView):
             consent_obj[0].status = 'archived'
             consent_obj[0].withdrawn_at = datetime.now()
             consent_obj[0].save()
+            logging.info(f'Customer (id: {customer_id}) consent are withdrawn by {request.user}.')
             return JsonResponse({'msg': 'Withdraw consent success.'})
         return JsonResponse({'msg': 'Withdraw consent failed.'})
 
@@ -204,6 +207,7 @@ class ActiveConsent(APIView):
         try:
             user_id = int(request.query_params.get('user_id'))
             consent_obj = consent.objects.filter(user_id=user_id, status = 'active').order_by('-created_at')
+            logging.info(f'Customer (id:{user_id}) was viewing active consent.')
             return JsonResponse({
                     'is_active': len(consent_obj) > 0,
                     })
@@ -222,6 +226,7 @@ class ConsentURL(APIView):
             staff_id = request.query_params.get('staff_id')
             [uid, contact_val, cs_type, sid] = decrypt_customer_info(request, uidb64, token, contact, consent_type, staff_id)
             customer_obj = customer.objects.get(id=uid)
+            logging.info(f'Customer ({customer_obj.first_name} {customer_obj.last_name}) was going to give consent.')
             customer_obj = UserInfoSerializer(customer_obj)
             return JsonResponse({
                     'uid': uid,
@@ -255,6 +260,7 @@ class ConsentURL(APIView):
             consent_type = request.query_params.get('consent_type')
             customer_obj = customer.objects.get(id=customer_id)
             url = generate_url_consent_slug(request, customer_obj, contact, consent_type, staff_id)
+            logging.info(f'System was generating cosent url slug ({url}) to Customer (id:{customer_id}).')
             return JsonResponse({
                     'url': url,
                     })
