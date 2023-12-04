@@ -52,7 +52,7 @@ class KitPackage(APIView):
             logging.info(f"user '{request.user}' searched for invalid tube id: '{id}'")
             return JsonResponse({
                 'error': 'Invalid tube id',
-                'error_i18n': 'error.invalidTubeId'
+                'error_i18n': 'invalidTubeId'
             }, status=status.HTTP_400_BAD_REQUEST)
         
         # Except when other error occurs
@@ -60,7 +60,7 @@ class KitPackage(APIView):
             logging.error(f"user '{request.user}' failed to get tube '{id}' dietary package type: {str(exception)}")
             return JsonResponse({
                 'error': 'Error occured while getting tube dietary package type',
-                'error_i18n': 'error.getTubePackageType'
+                'error_i18n': 'getTubePackageType'
             }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
 
 class KitRegistration(APIView):
@@ -84,13 +84,13 @@ class KitRegistration(APIView):
             logging.error(f'cannot find custom_user_id: {custom_user_id}')
             return JsonResponse({
                 'error': 'Cannot find custom_user_id',
-                'error_i18n': 'error.cannotFindCustomUserId'
+                'error_i18n': 'cannotFindCustomUserId'
             }, status=status.HTTP_404_NOT_FOUND)
         except Exception as e:
             logging.error(f'Error occured while getting registered test kit: {str(e)}')
             return JsonResponse({
                 'error': 'Error occured while getting registered test kit',
-                'error_i18n': 'error.getRegisteredTestKit'
+                'error_i18n': 'getRegisteredTestKit'
             }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
 
     @method_decorator(csrf_protect)
@@ -201,7 +201,7 @@ class RegisteredKitList(APIView):
             logging.error(f'Error occured while getting registered kits: {str(e)}')
             return JsonResponse({
                 'error': 'Error occured while getting registered kits',
-                'error_i18n': 'error.getRegisteredKits'
+                'error_i18n': 'getRegisteredKits'
             }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
 
 class KitInfo(APIView):
@@ -230,12 +230,12 @@ class KitInfo(APIView):
             logging.error(f'Invalid hash code: {hash_code}')
             return JsonResponse({
                 'error': 'Invalid hash code',
-                'error_i18n': 'error.invalidHashCode'
+                'error_i18n': 'invalidHashCode'
             }, status=status.HTTP_404_NOT_FOUND)
         
         except Exception as e:
             logging.error(f'Error occured while getting test kit information: {str(e)}')
             return JsonResponse({
                 'error': 'Error occured while getting test kit information',
-                'error_i18n': 'error.getTestKitInfo'
+                'error_i18n': 'getTestKitInfo'
             }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)

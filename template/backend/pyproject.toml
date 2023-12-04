@@ -26,6 +26,8 @@ gunicorn = "^21.2.0"
 numpy = "1.24.3"
 pandas = "2.0.1"
 faker = "^20.1.0"
+celery = "^5.3.6"
+requests = "^2.31.0"
 
 [build-system]
 requires = ["poetry-core"]

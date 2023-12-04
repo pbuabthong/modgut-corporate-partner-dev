@@ -1,4 +1,4 @@
-import { IChoice } from '@/types'
+import { IChoice, IDisplayMessage } from '@/types'
 import {
   AffiliateStatus,
   IAccount,
@@ -17,7 +17,11 @@ import {
 
 // DISPLAY MESSAGE ----------------------------------------------------------
 
-export const INITIAL_DISPLAY_STATE = { severity: 'error', message: '', isShown: false }
+export const INITIAL_DISPLAY_STATE: IDisplayMessage = {
+  severity: 'error',
+  message: '',
+  isShown: false,
+}
 
 // MASK ---------------------------------------------------------------------
 
@@ -175,7 +179,7 @@ export const ACCOUNT_PROFILE_INIT_STATE: IAccountProfile = {
   affiliate: null,
   location: null,
   role: ACCOUNT_ROLE_INIT_STATE,
-  is_active: true,   
+  is_active: true,
 }
 
 export const ACCOUNT_AUTH_STORE_INIT_STATE: IAccountAuthStore = {

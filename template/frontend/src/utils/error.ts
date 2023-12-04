@@ -12,7 +12,7 @@ export function getResponseErrorMessage(error: AxiosError) {
   // Format error message
   if (data.error_i18n) {
     result.isI18n = true
-    result.message = data.error_i18n
+    result.message = `error.${data.error_i18n}`
   } else if (data.error) {
     result.message = data.error
   } else {

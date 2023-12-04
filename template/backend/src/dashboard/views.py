@@ -101,5 +101,7 @@ class Dashboard_data(APIView):
             logging.error(e)
             return JsonResponse({
                 'error': 'Error occured while getting list of customers',
-                'error_i18n': 'error.getCustomerList'
+                'error_i18n': 'getCustomerList'
             }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+            
+# api/dashboard/{user_id}

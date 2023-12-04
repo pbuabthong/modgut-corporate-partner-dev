@@ -57,3 +57,9 @@ export interface IMainNavigation {
   submenus?: IMainNavigation[]
   permissions: string[]
 }
+
+export interface IDisplayMessage {
+  severity: Severity
+  message: string
+  isShown: boolean
+}

@@ -131,7 +131,7 @@ const router = createRouter({
         {
           path: 'login/otp',
           name: 'loginOTP',
-          component: () => import('./views/login_otp/LoginOTP.vue'),
+          component: () => import('./views/login-otp/LoginOTP.vue'),
           meta: { title: 'LoginOTP' },
         },
       ],

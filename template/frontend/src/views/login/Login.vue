@@ -33,19 +33,21 @@
       </div>
       <hr class="tw-my-6" />
       <div class="tw-flex">
-        <a
-          class="text-left tw-flex tw-justify-center tw-items-center tw-gap-2 tw-font-medium tw-text-teal-900"
-          href="/login/otp"
+        <span
+          class="text-left tw-flex tw-justify-center tw-items-center tw-gap-2 tw-font-medium c-btn-pri-text"
+          @click="router.push({ name: 'loginOTP' })"
         >
           <i class="fa-solid fa-envelope"></i>
           {{ t('action.logInWithOTP') }}
-        </a>
+        </span>
         <div class="text-right tw-flex-auto">
           <Button
             @click="login"
             :label="t('title.login')"
             icon="fa-solid fa-right-to-bracket"
             size="large"
+            :isLoading="isLoading"
+            :disabled="isLoading"
             class="c-btn-pri"
           />
         </div>
@@ -60,6 +62,7 @@ import InputBox from '@/components/InputBox.vue'
 import Button from '@/components/Button.vue'
 import BothLogo from '@/components/built-in/BothLogo.vue'
 import Message from 'primevue/message'
+import LocaleSwitch from '@/components/built-in/LocaleSwitch.vue'
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
@@ -70,16 +73,20 @@ const route = useRoute()
 
 // Login ----------------------------
 
+import axios, { AxiosError } from 'axios'
+import { getCSRFConfig } from '@/utils/auth'
+import { getResponseErrorMessage } from '@/utils/error'
+
+import { useLoading } from '@/composables/loading'
+const { isLoading, setLoading } = useLoading(false)
+
 const identifier = ref('')
 const password = ref('')
 
 const displayMessage = reactive({ isShown: false, severity: 'error', message: '' })
 
-import axios, { AxiosError } from 'axios'
-import { getCSRFConfig } from '@/utils/auth'
-import { getResponseErrorMessage } from '@/utils/error'
-import LocaleSwitch from '@/components/built-in/LocaleSwitch.vue'
 async function login() {
+  setLoading(true)
   // Auto focus on first invalid input
   if (!identifier.value) return (document.getElementById('identifier') as HTMLInputElement).focus()
   if (!password.value) return (document.getElementById('password') as HTMLInputElement).focus()
@@ -96,6 +103,8 @@ async function login() {
       const e = getResponseErrorMessage(error)
       displayMessage.message = e.isI18n ? t(e.message) : e.message
     }
+  } finally {
+    setLoading(false)
   }
 }
 

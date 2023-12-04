@@ -24,7 +24,7 @@ class DB3Router:
             return db == 'db_3'
         return None
 class DB4Router:
-    route_app_labels = {'qr_code', 'qr_table', 'research_proj', 'notifications', 'otp'}
+    route_app_labels = {'qr_code', 'qr_table'}
 
     def db_for_read(self, model, **hints):
         if model._meta.app_label in self.route_app_labels:
@@ -68,7 +68,7 @@ class DB5Router:
         return None
 
 class DB7Router:
-    route_app_labels = {'authentication', 'partner', 'account',  'affiliate',  'admin', 'auth',  'contenttypes', 'sessions'}
+    route_app_labels = {'authentication', 'partner', 'account',  'affiliate',  'admin', 'auth',  'contenttypes', 'sessions', 'otp'}
 
     def db_for_read(self, model, **hints):
         if model._meta.app_label in self.route_app_labels:
