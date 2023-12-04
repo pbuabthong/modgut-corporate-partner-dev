@@ -365,7 +365,9 @@
     "pressEnterAfterTypingAbnormalities": "Please press Enter after typing various abnormalities.",
     "selectAffiliate": "Please select affiliate.",
     "sendOtpTo": "We will send the OTP code to your email or phone number.",
-    "youWillReceiveOtp": "You will receive the OTP code via email or SMS."
+    "youWillReceiveOtp": "You will receive the OTP code via email or SMS.",
+    "existingLabNumber": "This Lab Number already exists in the system",
+    "RegisterKitWithExistedLabNumber": "Do you confirm to register the sample collection kit with this Lab Number?"
   },
   "common": {
     "removeAll": "Remove All",
