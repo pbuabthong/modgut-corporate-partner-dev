@@ -48,6 +48,7 @@ class UserList(APIView):
             customers = filter_by_parts(customers.data, request, fields)
             # Get query limit
             customers = get_query_limit(customers, request)
+            logging.info(f"user '{request.user}' was searching customer list and return {len(customers)} rows.")
             return JsonResponse(customers, safe=False)
         except Exception as e:
             logging.error(e)
@@ -77,6 +78,7 @@ class ExistingUser(APIView):
             (~Q(custom_user__identification_card_number='') & Q(custom_user__identification_card_number=identification_card_number))
         ) & Q(parent_id=None)).distinct()
         related_customers = ExistingUserSerializer(related_customers, many=True, context={'request': request})
+        logging.info(f"user '{request.user}' was searching existing users those match identification_card_number or first_name and last_name.")
         return JsonResponse(related_customers.data, safe=False)
     
 class User(APIView):
@@ -96,6 +98,7 @@ class User(APIView):
         try:
             customer_obj = customer.objects.get(id=id)
             customer_obj = UserInfoSerializer(customer_obj)
+            logging.info(f"user '{request.user}' was searching customer(id: {id}) information.")
             return JsonResponse(customer_obj.data, safe=False)
         except Exception as e:
             logging.error(e)
@@ -209,6 +212,7 @@ class User(APIView):
             # Return new customer information
             customer_obj = customer.objects.get(id=customer_account_user.id)
             customer_obj = UserInfoSerializer(customer_obj)
+            logging.info(f"user '{request.user}' was creating new customer (id: {customer_account_user.id}).")
             return JsonResponse(customer_obj.data, safe=False)
         
         except ValidationError as e:
@@ -243,6 +247,7 @@ class User(APIView):
         try:
             validate_customer_data(data=request.data, affiliate_id=request.user.affiliate_id)
             update_customer_data(id=id, data=request.data)
+            logging.info(f"user '{request.user}' was updating customer(id: {id}) information.")
         
         except ValidationError as e:
             logging.error(e)
