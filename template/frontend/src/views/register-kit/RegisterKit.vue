@@ -268,7 +268,6 @@ async function checkRegisterAllowance() {
   try {
     const params = { user_id: route.query.cid, hash_code: formData.hash_code }
     const result = await axios.get('/api/kit/register', { params })
-    console.log(result.data)
     if (result.data.has_undergoing) undergoingKitWarningDialog.value.visible = true
     else if (result.data.existing_lab_number) existingLabNumberConfirmDialog.value.visible = true
     else confirm()
