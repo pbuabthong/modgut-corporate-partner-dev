@@ -190,6 +190,7 @@ class ConsentInfo(APIView):
                     os.rename(consent_file, renamed_consent_file)
                     encrypt_pdf(renamed_consent_file, owner_pwd, protected_file)
                     os.remove(renamed_consent_file)
+                logging.info(f'Customer (id:{user_id}) was viewing consent info.')
                 return JsonResponse({
                     'amount': len(consent_obj),
                     'file_path': os.path.join(filter_consent_obj[0].hash_path, filter_consent_obj[0].real_path),
@@ -207,7 +208,7 @@ class ActiveConsent(APIView):
         try:
             user_id = int(request.query_params.get('user_id'))
             consent_obj = consent.objects.filter(user_id=user_id, status = 'active').order_by('-created_at')
-            logging.info(f'Customer (id:{user_id}) was viewing active consent.')
+            logging.info(f'System was checking for active consent of customer (id: {user_id}).')
             return JsonResponse({
                     'is_active': len(consent_obj) > 0,
                     })
