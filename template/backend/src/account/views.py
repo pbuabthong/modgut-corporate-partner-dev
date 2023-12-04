@@ -266,7 +266,7 @@ class StaffList(APIView):
             
             # Sort staffs by system_role priority
             staffs = sorted(staffs, key=lambda staff: SYSTEM_ROLES_PRIORITY.index(staff['role']['system_role']))
-            logging.info(f"user '{request.user}' was searching staff lists and return {len(staffs)} rows.")
+            logging.info(f"user '{request.user}' was searching staff list and return {len(staffs)} rows.")
             return JsonResponse(staffs, safe=False)
         except Exception as e:
             logging.error(e)
