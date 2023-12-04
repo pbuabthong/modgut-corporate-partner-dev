@@ -157,11 +157,13 @@ class KitRegistration(APIView):
             questionnaire_v2=questionnaire_obj,
             register_date=date.today(),
         )
-        
+        logging.info(f'user {request.user} was creating new test kit (hash_code: {qrcode_obj.hash_code}) for customer (id: {data["id"]}).')
         # Update status in qr_table
         qrcode_obj.status = 'REG'
-
+        logging.info(f'user {request.user} was updating qr code status (hash_code: {qrcode_obj.hash_code}) to "REG".')
         # Save objects
+        logging.info(f'user {request.user} was creating new questionnaire (id: {running_id}) for customer (id: {data["id"]}).')
+        
         questionnaire_obj.save(using='db_3')
         lab_test_obj.save()
         qrcode_obj.save()
@@ -194,7 +196,7 @@ class RegisteredKitList(APIView):
             customer_id = request.GET.get('customer_id', None)
             if customer_id:
                 lab_test_objs = lab_test_objs.filter(custom_user__user_id=customer_id)
-            
+            logging.info(f'user {request.user} was searching registered kits of customer and return {len(lab_test_objs)} rows.')
             return JsonResponse(TestKitSerializer(lab_test_objs, many=True).data, safe=False)
         
         except Exception as e:
@@ -224,6 +226,7 @@ class KitInfo(APIView):
                 lab_test_obj = get_object_or_404(lab_test, hash_code=hash_code, partner_id=partner_id)
             else:
                 lab_test_obj = get_object_or_404(lab_test, hash_code=hash_code, partner_id=partner_id, affiliate_id=affiiate_id)
+            logging.info(f'user {request.user} was getting test kit information (hash_code: {hash_code}).')
             return JsonResponse(TestKitRelatedInfoSerializer(lab_test_obj).data)
         
         except Http404:
