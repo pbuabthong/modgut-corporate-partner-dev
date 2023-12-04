@@ -42,6 +42,7 @@ class AccountInfo(APIView):
             staff_id = request.query_params.get('staff_id')
             staff_obj = User.objects.get(id=staff_id)
             staff_info = AccountSerializer(staff_obj).data
+            logging.info(f"user '{request.user}' was searching for info of staff `{staff_info['first_name']} {staff_info['last_name']}`.")
             return JsonResponse(staff_info, status=status.HTTP_200_OK)
         except PermissionError as e:
             logging.error(f'Permission Denied: {str(e)}')
@@ -117,7 +118,7 @@ class AccountInfo(APIView):
                     username=username,
                     is_active=is_active
                 )
-
+            logging.info(f"user '{request.user}' was creating {len(new_staffs)} new staff(s).")
             return JsonResponse({
                 'new_staff_length': len(new_staffs)
             })
@@ -200,6 +201,7 @@ class AccountInfo(APIView):
                 display_role_objs = display_role.objects.filter(partner=partner_obj, role=new_group_obj, name=role['display_role'])
                 account_user_obj.display_role = display_role_objs[0] if len(display_role_objs) else None
             account_user_obj.save()
+            logging.info(f"user '{request.user}' was editing staff ('id: {staff_id}') info .")
             return JsonResponse({'message': 'แก้ไขข้อมูลเรียบร้อยแล้ว'}, status=status.HTTP_200_OK)
         
         except PermissionError as e:
@@ -264,6 +266,7 @@ class StaffList(APIView):
             
             # Sort staffs by system_role priority
             staffs = sorted(staffs, key=lambda staff: SYSTEM_ROLES_PRIORITY.index(staff['role']['system_role']))
+            logging.info(f"user '{request.user}' was searching staff lists and return {len(staffs)} rows.")
             return JsonResponse(staffs, safe=False)
         except Exception as e:
             logging.error(e)
@@ -365,7 +368,7 @@ class StaffDisplayRole(APIView):
                 partner=request.user.partner,
                 role=system_role_obj
             )
-
+            logging.info(f"user '{request.user}' was creating new a display role `{display_role_name}` for system role `{system_role_name}`.")
             return JsonResponse({'display_role': display_role_obj.name}, status=status.HTTP_200_OK)
         
         except Group.DoesNotExist:
@@ -419,6 +422,7 @@ class StaffDisplayRole(APIView):
             
             # If new display role is same as system role, ignore on empty or delete display role
             if system_role_name == new_display_role_name:
+                logging.info(f"user '{request.user}' was editing a display role `{display_role_name}` to `{new_display_role_name}` (same as system role).")
                 return JsonResponse({'message': 'OK'}, status=status.HTTP_200_OK)
             
             # If there is no display role of this partner's system role, add new display role
@@ -430,13 +434,14 @@ class StaffDisplayRole(APIView):
                     partner=request.user.partner,
                     role=system_role_obj
                 )
+                logging.info(f"user '{request.user}' was creating a new display role `{new_display_role_name}` for system role `{system_role_name}``.")
                 return JsonResponse({'message': 'OK'}, status=status.HTTP_200_OK)
 
             # Update display role
             display_role_obj = display_role.objects.get(name=display_role_name, partner=request.user.partner, role=system_role_obj)
             display_role_obj.name = new_display_role_name
             display_role_obj.save()
-
+            logging.info(f"user '{request.user}' was editing a display role `{display_role_name}` to `{new_display_role_name}`.")
             return JsonResponse({'message': 'OK'}, status=status.HTTP_200_OK)
         
         except Group.DoesNotExist:
@@ -483,7 +488,7 @@ class StaffDisplayRole(APIView):
             # Delete display role
             display_role_obj = display_role.objects.get(name=display_role_name, role=system_role_obj, partner=request.user.partner)
             display_role_obj.delete()
-            
+            logging.info(f"user '{request.user}' was deleting a display role `{display_role_name}` from system role `{system_role_name}`.")
             return JsonResponse({'message': 'OK'}, status=status.HTTP_200_OK)
 
         except Group.DoesNotExist:

@@ -52,10 +52,9 @@ def validate_maximum_accounts(number_of_new_accounts, system_role, partner_obj, 
     """
     # Get current number of accounts
     if system_role in PARTNER_ROLES:
-        current_number_of_accounts = User.objects.filter(role__name=system_role, partner=partner_obj).count()
-    else:
         current_number_of_accounts = User.objects.filter(role__name=system_role, partner=partner_obj, affiliate=affiliate_obj).count()
-
+    else:
+        current_number_of_accounts = User.objects.filter(role__name=system_role, partner=partner_obj).count()
     # Get maximum number of accounts
     maximum = get_role_maximum_accounts(system_role, partner_obj, affiliate_obj)
     return True if maximum == -1 else current_number_of_accounts + number_of_new_accounts <= maximum
