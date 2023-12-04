@@ -96,7 +96,6 @@ class Consent(APIView):
             consent_destination = request.data.get('consent_destination')
             customer_obj = customer.objects.get(id=customer_id)
             custom_user_obj = custom_user.objects.get(user_id=customer_obj)
-            logging.info(f'Customer (id:{customer_id}) was giving consent.')
         except Exception as error:
             logging.error(f'Error at giving adult pdf consent : {error}')
             raise error
@@ -144,6 +143,7 @@ class Consent(APIView):
             consent_obj.consent_destination = consent_destination
             consent_obj.requester = staff_id
             consent_obj.save()
+            logging.info(f'Customer (id:{customer_id}) was giving consent.')
         except Exception as error:
             logging.error(f'Error at saving consent data to DB: {error}')
             raise error
