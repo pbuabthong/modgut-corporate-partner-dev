@@ -70,7 +70,7 @@
         class="c-btn-slate"
       />
       <Button
-        @click="allow2RegisterTestKit"
+        @click="checkRegisterAllowance"
         buttonType="rightSlash"
         :label="t('common.submit')"
         icon="fa-solid fa-caret-right"
@@ -85,71 +85,19 @@
       :customer="customer"
       @confirm="submit"
     />
-    <!-- Dialog for doing consent if customer do not have active consent -->
-    <Dialog
-      v-model:visible="confirming"
-      type="warning"
-      noLabel="common.cancel"
-      yesLabel="common.save"
-      :disabled="!confirmSent"
-      @confirm=""
-    >
-      <div class="tw-text-center">
-        <div class="tw-mb-6">
-          {{ t('instruction.noActiveConsent') }}
-        </div>
-      </div>
-      <template #action>
-        <div class="tw-flex tw-items-center tw-justify-center tw-gap-2 tw-mt-6">
-          <!-- go2DoConsent -->
-          <Button
-            @click="go2DoConsent"
-            :label="t('title.consentGive')"
-            icon="fa-solid fa-xmark"
-            rounded
-            buttonType="leftSlash"
-            class="c-btn-slate"
-          />
-        </div>
-      </template>
-    </Dialog>
-
-    <Dialog
-      v-model:visible="confirming2register"
-      type="warning"
-      noLabel="common.cancel"
-      yesLabel="common.save"
-      :disabled="!confirmSent2register"
-      @confirm=""
-    >
-      <div class="tw-text-center">
-        <div class="tw-mb-6">
-          {{ t('instruction.undergoingTestKit.title') }}
-        </div>
-        <hr />
-        <div class="tw-mt-6 tw-text-sm">
-          {{ t('instruction.undergoingTestKit.subtitle') }}
-        </div>
-        <div class="tw-text-sm tw-text-blue-500">customerservice@modgut.com</div>
-      </div>
-      <template #action>
-        <div class="tw-flex tw-items-center tw-justify-center tw-gap-2 tw-mt-6">
-          <!-- close dialog -->
-          <Button
-            @click="confirming2register = false"
-            :label="t('common.close')"
-            icon="fa-solid fa-xmark"
-            rounded
-            buttonType="leftSlash"
-            class="c-btn-slate"
-          />
-        </div>
-      </template>
-    </Dialog>
+    <!-- No Active Consent Warning Modal -->
+    <ConsentWarningDialog
+      ref="consentWarningDialog"
+      @giveConsent="router.push({ name: 'consentTypes' })"
+    />
+    <!-- Undergoing Test Kit Warning Modal -->
+    <UndergoingKitWarningDialog ref="undergoingKitWarningDialog" />
+    <!-- Confirm register with existing lab number -->
+    <ExistingLabNumberConfirmDialog ref="existingLabNumberConfirmDialog" @confirm="confirm" />
   </div>
 </template>
 <script lang="ts" setup>
-import { reactive, ref, watch } from 'vue'
+import { reactive, ref, watch, onMounted } from 'vue'
 import { IChoice } from '@/types'
 
 import { IAccount, ITestKitPackage } from '@/types/data'
@@ -157,7 +105,10 @@ import { IAccount, ITestKitPackage } from '@/types/data'
 import Header from '@/components/Header.vue'
 import InputBox from '@/components/InputBox.vue'
 import ConfirmDialog from './components/ConfirmDialog.vue'
-import Dialog from '@/components/Dialog.vue'
+import ConsentWarningDialog from './components/ConsentWarningDialog.vue'
+import UndergoingKitWarningDialog from './components/UndergoingKitWarningDialog.vue'
+import ExistingLabNumberConfirmDialog from './components/ExistingLabNumberConfirmDialog.vue'
+
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
 
@@ -246,24 +197,6 @@ async function getKitPackage(hash_code: string) {
 
 // –-------------------------------------------------------------
 
-// Check exist lab test ----------------------------------------
-async function allow2RegisterTestKit() {
-  try {
-    const params = { user_id: route.query.cid }
-    const result = await axios.get('/api/kit/register', { params })
-    if (!result.data.allow_to_register_test_kit) {
-      confirming2register.value = true
-    } else {
-      confirm()
-    }
-  } catch (error) {
-    console.log(error)
-    console.log(`Error getting allowance of register new test kit.`)
-  }
-}
-
-// –-------------------------------------------------------------
-
 // Test kit registration ----------------------------------------
 
 import { ValidationError } from 'joi'
@@ -305,24 +238,44 @@ function submit() {
   Object.assign(testKitRegistrationStore.registration, formData)
   router.push({ name: 'registerKitConfirmProfile' })
 }
-const confirming = ref(false)
-const confirming2register = ref(false)
-const confirmSent = ref(false)
-const confirmSent2register = ref(false)
+
+// --------------------------------------------------------------
+
+// Consent Warning ---------------------------------------------
+
+const consentWarningDialog = ref()
+
 async function getActiveConsent() {
   try {
     const params = { user_id: route.query.cid }
     const result = await axios.get('/api/consent/is_active', { params })
-    if (!result.data.is_active) confirming.value = true
+    consentWarningDialog.value.visible = !result.data.is_active
   } catch (error) {
-    console.log(error)
-    console.log(`Error getting active consent.`)
+    console.error(`Error getting active consent: ${error}`)
   }
 }
-getActiveConsent()
 
-function go2DoConsent() {
-  router.push({ name: 'consentTypes' })
+onMounted(() => getActiveConsent())
+
+// –-------------------------------------------------------------
+
+// Check exist lab test ----------------------------------------
+
+const undergoingKitWarningDialog = ref()
+const existingLabNumberConfirmDialog = ref()
+
+async function checkRegisterAllowance() {
+  try {
+    const params = { user_id: route.query.cid, hash_code: formData.hash_code }
+    const result = await axios.get('/api/kit/register', { params })
+    console.log(result.data)
+    if (result.data.has_undergoing) undergoingKitWarningDialog.value.visible = true
+    else if (result.data.existing_lab_number) existingLabNumberConfirmDialog.value.visible = true
+    else confirm()
+  } catch (error) {
+    console.error(`Error getting allowance of register new test kit: ${error}`)
+  }
 }
+
 // –-------------------------------------------------------------
 </script>
