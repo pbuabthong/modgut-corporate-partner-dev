@@ -43,6 +43,7 @@ class AffiliateList(APIView):
             fields = ['name', 'location']
             affiliates = filter_by_parts(affiliates.data, request, fields)
             affiliates = list(filter(lambda aff: aff['id'] == int(affiliate_id), affiliates)) if affiliate_id else affiliates
+            logging.info(f"user '{request.user}' was searching affiliate list and return {len(affiliates)} rows.")
             return JsonResponse(affiliates, safe=False)
         
         except Exception as e:
@@ -102,7 +103,7 @@ class Affiliate(APIView):
                     is_active=afl['is_active'],
                     partner=partner_obj
                 )
-
+            logging.info(f"user '{request.user}' was creating {len(new_affiliates)} new affiliate(s).")
             return JsonResponse({
                 'new_aff_length': len(new_affiliates)
             })
@@ -140,7 +141,7 @@ class Affiliate(APIView):
             affiliate_obj.primary_email = data['primary_email']
             affiliate_obj.is_active = data['is_active']
             affiliate_obj.save()
-
+            logging.info(f"user '{request.user}' was editing affiliate (id: {data['id']}) info .")
             return JsonResponse({'message': 'แก้ไขข้อมูลเรียบร้อยแล้ว'}, status=status.HTTP_200_OK)
         
         except ValueError as e:
