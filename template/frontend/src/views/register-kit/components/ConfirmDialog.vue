@@ -32,13 +32,11 @@
 </template>
 <script lang="ts" setup>
 import { PropType, ref } from 'vue'
+
 import Dialog from '@/components/Dialog.vue'
 
 import { getFullname } from '@/utils/profile'
-
-import { useI18n } from 'vue-i18n'
 import { ICustomerProfile, ITestKitPackage, ITestKitRegistration } from '@/types/data'
-const { t } = useI18n()
 
 defineProps({
   registration: { type: Object as PropType<ITestKitRegistration>, required: true },
@@ -46,6 +44,9 @@ defineProps({
   customer: { type: Object as PropType<ICustomerProfile>, required: true },
 })
 const emit = defineEmits(['confirm'])
+
+import { useI18n } from 'vue-i18n'
+const { t } = useI18n()
 
 const visible = ref(false)
 

@@ -44,23 +44,23 @@ class KitPackage(APIView):
                 'package_account_type': package_account_type
             }
 
-            logging.info(f"user '{request.user}' was getting tube '{id}' package type")
+            logging.info(f"user '{request.user}' was getting tube '{package_id}' package type")
             return JsonResponse(result)
         
         # Except when hash_code is not found
         except Http404:
-            logging.info(f"user '{request.user}' searched for invalid tube id: '{id}'")
+            logging.info(f"user '{request.user}' searched for invalid tube id: '{package_id}'")
             return JsonResponse({
                 'error': 'Invalid tube id',
-                'error_i18n': 'error.invalidTubeId'
+                'error_i18n': 'invalidTubeId'
             }, status=status.HTTP_400_BAD_REQUEST)
         
         # Except when other error occurs
         except Exception as exception:
-            logging.error(f"user '{request.user}' failed to get tube '{id}' dietary package type: {str(exception)}")
+            logging.error(f"user '{request.user}' failed to get tube '{package_id}' dietary package type: {str(exception)}")
             return JsonResponse({
                 'error': 'Error occured while getting tube dietary package type',
-                'error_i18n': 'error.getTubePackageType'
+                'error_i18n': 'getTubePackageType'
             }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
 
 class KitRegistration(APIView):
@@ -69,28 +69,39 @@ class KitRegistration(APIView):
     @method_decorator(csrf_protect)
     def get(self, request):
         """
-        Get registered test kit from D3:lab_test to check if there is a kit that already registered and in status UNDERGOING_STATUS
+            Get registered test kit from D3:lab_test to check if:
+            - There is a kit that already registered and in status UNDERGOING_STATUS
+            - There is a kit with same lab number, same affiliate id
         """
         UNDERGOING_STATUS = ['PREP', 'SAMP', 'DLVR', 'Received to Lab', 'In Process of Analysis']
         try:
             # Get registered test kit from D3:lab_test
             user_id = request.GET.get('user_id', None)
-            custom_user_id = customer.objects.filter(id=user_id).values_list('id', flat=True).first()
-            some_lab_test_in_undergoing_status = lab_test.objects.filter(custom_user=custom_user_id, status__in=UNDERGOING_STATUS).exists()
+            custom_user_obj = get_object_or_404(custom_user, user_id=user_id)
+            some_lab_test_in_undergoing_status = lab_test.objects.filter(custom_user=custom_user_obj.id, status__in=UNDERGOING_STATUS).exists()
+
+            # Check if there is a kit with same lab number, same affiliate id
+            hash_code = request.GET.get('hash_code', None)
+            print(request.user.affiliate_id)
+            existing_lab_number = lab_test.objects.filter(hash_code=hash_code, affiliate_id=request.user.affiliate_id).exists()
+
             return JsonResponse({
-                'allow_to_register_test_kit': not some_lab_test_in_undergoing_status,
-            })
+                'has_undergoing': some_lab_test_in_undergoing_status,
+                'existing_lab_number': existing_lab_number
+            }, status=status.HTTP_200_OK)
+        
         except Http404:
-            logging.error(f'cannot find custom_user_id: {custom_user_id}')
+            logging.error(f'cannot find customer with id: {custom_user_obj.id}')
             return JsonResponse({
-                'error': 'Cannot find custom_user_id',
-                'error_i18n': 'error.cannotFindCustomUserId'
+                'error': 'Cannot find customer with provided id',
+                'error_i18n': 'customerNotFound'
             }, status=status.HTTP_404_NOT_FOUND)
+        
         except Exception as e:
             logging.error(f'Error occured while getting registered test kit: {str(e)}')
             return JsonResponse({
                 'error': 'Error occured while getting registered test kit',
-                'error_i18n': 'error.getRegisteredTestKit'
+                'error_i18n': 'getRegisteredTestKit'
             }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
 
     @method_decorator(csrf_protect)
@@ -203,7 +214,7 @@ class RegisteredKitList(APIView):
             logging.error(f'Error occured while getting registered kits: {str(e)}')
             return JsonResponse({
                 'error': 'Error occured while getting registered kits',
-                'error_i18n': 'error.getRegisteredKits'
+                'error_i18n': 'getRegisteredKits'
             }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
 
 class KitInfo(APIView):
@@ -233,12 +244,12 @@ class KitInfo(APIView):
             logging.error(f'Invalid hash code: {hash_code}')
             return JsonResponse({
                 'error': 'Invalid hash code',
-                'error_i18n': 'error.invalidHashCode'
+                'error_i18n': 'invalidHashCode'
             }, status=status.HTTP_404_NOT_FOUND)
         
         except Exception as e:
             logging.error(f'Error occured while getting test kit information: {str(e)}')
             return JsonResponse({
                 'error': 'Error occured while getting test kit information',
-                'error_i18n': 'error.getTestKitInfo'
+                'error_i18n': 'getTestKitInfo'
             }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)

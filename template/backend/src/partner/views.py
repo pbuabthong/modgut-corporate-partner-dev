@@ -30,12 +30,12 @@ class PartnerInfo(APIView):
             logging.error(f'Partner id:{settings.PARTNER_ID} does not exist')
             return JsonResponse({
                 'error': 'Partner does not exist',
-                'error_i18n': 'error.partnerDoesNotExist'
+                'error_i18n': 'partnerDoesNotExist'
             }, status=status.HTTP_404_NOT_FOUND)
         
         except Exception as e:
             logging.error(f'Error while fetching partner information: {e}')
             return JsonResponse({
                 'error': 'Error while fetching partner information',
-                'error_i18n': 'error.partnerFetchError'
+                'error_i18n': 'partnerFetchError'
             }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)

@@ -54,7 +54,7 @@ class UserList(APIView):
             logging.error(e)
             return JsonResponse({
                 'error': 'Error occured while getting list of customers',
-                'error_i18n': 'error.getCustomerList'
+                'error_i18n': 'getCustomerList'
             }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
         
 class ExistingUser(APIView):
@@ -93,7 +93,7 @@ class User(APIView):
         if not id:
             return JsonResponse({
                 'error': 'Missing customer id',
-                'error_i18n': 'error.missingCustomerId'
+                'error_i18n': 'missingCustomerId'
             }, status=status.HTTP_400_BAD_REQUEST)
         try:
             customer_obj = customer.objects.get(id=id)
@@ -226,7 +226,7 @@ class User(APIView):
             logging.error(e)
             return JsonResponse({
                 'error': 'Error occured while creating new customer',
-                'error_i18n': 'error.createCustomer'
+                'error_i18n': 'createCustomer'
             }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
         
     @method_decorator(csrf_protect)
@@ -240,7 +240,7 @@ class User(APIView):
         if not id:
             return JsonResponse({
                 'error': 'Missing customer id',
-                'error_i18n': 'error.missingCustomerId'
+                'error_i18n': 'missingCustomerId'
             }, status=status.HTTP_400_BAD_REQUEST)
         
         # Validate and update customer data
@@ -260,5 +260,5 @@ class User(APIView):
             logging.error(e)
             return JsonResponse({
                 'error': 'Error occured while getting customer information',
-                'error_i18n': 'error.getCustomerInfo'
+                'error_i18n': 'getCustomerInfo'
             }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)

@@ -37,7 +37,7 @@ body {
 }
 
 .c-btn-pri-text {
-  @apply c-btn-text tw-text-pri-800 enabled:hover:tw-text-pri-900;
+  @apply c-btn-text tw-text-pri-800 hover:tw-text-pri-900;
 }
 
 /* Secondary */

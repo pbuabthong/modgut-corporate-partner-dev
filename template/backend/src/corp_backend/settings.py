@@ -37,6 +37,8 @@ CSRF_COOKIE_NAME = env('CSRF_COOKIE_NAME')
 SESSION_COOKIE_NAME = env('SESSION_COOKIE_NAME')
 INTERNAL_API_ALLOWED_IP = env.list('INTERNAL_API_ALLOWED_IP')
 
+PARTNER_S1_HOSTNAME = env('PARTNER_S1_HOSTNAME')
+
 # TODO: update permissions to more formal
 DEFAULT_GROUPS_AND_PERMISSIONS = {
     'Super Super Admin': ['view_staff_account', 'create_staff_account', 'edit_staff_account', 'custom_view_affiliate', 'create_affiliate', 'edit_affiliate', 'custom_view_customer', 'create_customer', 'edit_customer', 'view_test_kit', 'create_test_kit', 'view_web_config', 'edit_web_config'],
@@ -58,6 +60,7 @@ INSTALLED_APPS = [
     'rest_framework',
     # Corporate Partner
     'authentication',
+    'otp',
     'account',
     'partner',
     'affiliate',
@@ -223,6 +226,18 @@ X_FRAME_OPTIONS = 'SAMEORIGIN'
 
 LIST_PROTECTED_PDF_PWD = env.list('LIST_PROTECTED_PDF_PWD')
 LIST_KEY = env.list('LIST_KEY')
+
+# EMAIL
+EMAIL_TEMPLATE_FILE = None
+EMAIL_PARTNER_TEMPLATE_FILE = env('EMAIL_PARTNER_TEMPLATE_FILE')
+EMAIL_FROM_USER = env('EMAIL_FROM_USER')
+
+# SMS
+SMS_SENDER = env('SMS_SENDER')
+
+# SMS OTP
+OTP_SMS_SENDER = env('OTP_SMS_SENDER')
+OTP_SMS_TOKEN_VALIDITY = 300
 
 LOGGING = {
     'version': 1,

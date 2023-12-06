@@ -51,7 +51,7 @@ class AccountInfo(APIView):
             logging.error(e)
             return JsonResponse({
                 'error': 'Error occured while getting account info of staff',
-                'error_i18n': 'error.getStaffInfo'
+                'error_i18n': 'getStaffInfo'
             }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
     
     @method_decorator(csrf_protect)
@@ -79,7 +79,7 @@ class AccountInfo(APIView):
             if reached_maximum_accounts:
                 raise CustomErrorAsDict({
                     'error': 'Reached maximum number of accounts for some roles.',
-                    'error_i18n': 'error.reachMaximum'
+                    'error_i18n': 'reachMaximum'
                 })
 
             # Validate existing accounts by email
@@ -87,7 +87,7 @@ class AccountInfo(APIView):
             if len(existing_emails):
                 raise CustomErrorAsDict({
                     'error': 'Some staffs already have existing accounts.',
-                    'error_i18n': 'error.existingAccounts',
+                    'error_i18n': 'existingAccounts',
                     'info': ', '.join(list(map(lambda e: e.email, existing_emails)))
                 })
 
@@ -139,7 +139,7 @@ class AccountInfo(APIView):
             logging.error(f'Error occured on create new staff accounts: {e}')
             return JsonResponse({
                 'error': 'Error occured while getting account info of staff',
-                'error_i18n': 'error.getStaffInfo'
+                'error_i18n': 'getStaffInfo'
             }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
 
     @method_decorator(csrf_protect)
@@ -272,7 +272,7 @@ class StaffList(APIView):
             logging.error(e)
             return JsonResponse({
                 'error': 'Error occured while getting list of staffs',
-                'error_i18n': 'error.getStaffList'
+                'error_i18n': 'getStaffList'
             }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
 
 class StaffRole(APIView):
@@ -305,7 +305,7 @@ class StaffRole(APIView):
             logging.error(e)
             return JsonResponse({
                 'error': 'Error occured while getting list of roles',
-                'error_i18n': 'error.getRoleList'
+                'error_i18n': 'getRoleList'
             }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
         
 class StaffDisplayRole(APIView):
@@ -333,7 +333,7 @@ class StaffDisplayRole(APIView):
             logging.error(f'Error occured while getting display roles: {e}')
             return JsonResponse({
                 'error': f'Error occured while getting display roles',
-                'error_i18n': 'error.getDisplayRoles'
+                'error_i18n': 'getDisplayRoles'
             }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
 
     @method_decorator(csrf_protect)
@@ -359,7 +359,7 @@ class StaffDisplayRole(APIView):
             if display_role_name == system_role_name or len(display_role_objs):
                 raise CustomErrorAsDict({
                     'error': 'Display role already exists',
-                    'error_i18n': 'error.displayRoleExist'
+                    'error_i18n': 'displayRoleExist'
                 })
 
             # Create new display role
@@ -375,7 +375,7 @@ class StaffDisplayRole(APIView):
             logging.error(f'System role {system_role_name} does not exist')
             return JsonResponse({
                 'error': f'System role {system_role_name} does not exist',
-                'error_i18n': 'error.systemRoleNotExist',
+                'error_i18n': 'systemRoleNotExist',
                 'info': system_role_name
             }, status=status.HTTP_400_BAD_REQUEST)
         
@@ -390,7 +390,7 @@ class StaffDisplayRole(APIView):
             logging.error(f'Error occured while adding new display role: {e}')
             return JsonResponse({
                 'error': f'Error occured while adding new display role',
-                'error_i18n': 'error.addDisplayRole'
+                'error_i18n': 'addDisplayRole'
             }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
         
     @method_decorator(csrf_protect)
@@ -417,7 +417,7 @@ class StaffDisplayRole(APIView):
             if len(display_role_objs):
                 raise CustomErrorAsDict({
                     'error': 'Display role already exists',
-                    'error_i18n': 'error.displayRoleExist'
+                    'error_i18n': 'displayRoleExist'
                 })
             
             # If new display role is same as system role, ignore on empty or delete display role
@@ -448,7 +448,7 @@ class StaffDisplayRole(APIView):
             logging.error(f'System role {system_role_name} does not exist')
             return JsonResponse({
                 'error': f'System role {system_role_name} does not exist',
-                'error_i18n': 'error.systemRoleNotExist',
+                'error_i18n': 'systemRoleNotExist',
                 'info': system_role_name
             }, status=status.HTTP_400_BAD_REQUEST)
         
@@ -456,7 +456,7 @@ class StaffDisplayRole(APIView):
             logging.error(f'Display role {display_role_name} does not exist')
             return JsonResponse({
                 'error': f'Display role {display_role_name} does not exist',
-                'error_i18n': 'error.displayRoleNotExist',
+                'error_i18n': 'displayRoleNotExist',
                 'info': display_role_name
             }, status=status.HTTP_400_BAD_REQUEST)
         
@@ -471,7 +471,7 @@ class StaffDisplayRole(APIView):
             logging.error(f'Error occured while updating display role: {e}')
             return JsonResponse({
                 'error': f'Error occured while updating display role',
-                'error_i18n': 'error.updateDisplayRole'
+                'error_i18n': 'updateDisplayRole'
             }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
         
     @method_decorator(csrf_protect)
@@ -495,7 +495,7 @@ class StaffDisplayRole(APIView):
             logging.error(f'System role {system_role_name} does not exist')
             return JsonResponse({
                 'error': f'System role {system_role_name} does not exist',
-                'error_i18n': 'error.systemRoleNotExist',
+                'error_i18n': 'systemRoleNotExist',
                 'info': system_role_name
             }, status=status.HTTP_400_BAD_REQUEST)
         
@@ -503,7 +503,7 @@ class StaffDisplayRole(APIView):
             logging.error(f'Display role {display_role_name} does not exist')
             return JsonResponse({
                 'error': f'Display role {display_role_name} does not exist',
-                'error_i18n': 'error.displayRoleNotExist',
+                'error_i18n': 'displayRoleNotExist',
                 'info': display_role_name
             }, status=status.HTTP_400_BAD_REQUEST)
         
@@ -511,7 +511,7 @@ class StaffDisplayRole(APIView):
             logging.error(f'Error occured while deleting display role: {e}')
             return JsonResponse({
                 'error': f'Error occured while deleting display role',
-                'error_i18n': 'error.deleteDisplayRole'
+                'error_i18n': 'deleteDisplayRole'
             }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
     
 class StaffMaximumAccount(APIView):
@@ -545,5 +545,5 @@ class StaffMaximumAccount(APIView):
             logging.error(e)
             return JsonResponse({
                 'error': 'Error occured while getting role  maximum accounts',
-                'error_i18n': 'error.getRoleMaximumAccounts'
+                'error_i18n': 'getRoleMaximumAccounts'
             }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)

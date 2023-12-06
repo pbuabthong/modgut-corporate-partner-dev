@@ -3,14 +3,12 @@
   "title": {
     "login": "Login",
     "user": "User",
-
     "dashboard": "Dashboard",
     "mainDashboardTitle": "Service Overview",
     "kitRegisteredNumberTimeSeries": "Number of Registered Kits",
     "filterByPackage": "Filter by Test Package",
     "filterByAffiliate": "Filter by Affiliate",
     "viewOverview": "View Overview",
-
     "partner": "Main Partner",
     "partnerName": "Main Partner Name",
     "affiliate": "Affiliate",
@@ -19,10 +17,9 @@
     "affiliateNumber": "Number of Affiliates",
     "affiliateLocation": "Location",
     "affiliateAll": "All Affiliates",
-
     "customerInfo": "Customer Information",
     "customer": "Customer",
-    "customers": "Customers",
+    "customers": "List of Customers",
     "customersNumber": "Number of Customers",
     "customerNew": "New Customer",
     "customerExisting": "Existing Customer",
@@ -32,9 +29,9 @@
     "profile": "Profile",
     "myProfile": "My Profile",
     "hn": "HN",
-    "citizenId": "Citizen ID Number",
+    "citizenId": "Citizen ID",
     "nationality": "Nationality",
-    "nameTitle": "Name Title",
+    "nameTitle": "Title",
     "fullname": "Full Name",
     "first_name": "First Name",
     "middle_name": "Middle Name",
@@ -52,45 +49,41 @@
     "callCode": "International Call Code",
     "contactChannel": "Contact Channel",
     "email": "Email",
-    "unitEntitiesCentralEmail": "Unit Entities's Central Email",
-    "mobile": "Phone Number",
+    "unitEntitiesCentralEmail": "Affiliate's Central Email",
+    "mobile": "Mobile Number",
     "primaryContactChannel": "Primary Contact Channel",
     "password": "Password",
-    "preferLanguage": "Language using in the report",
-    "notifyLanguage": "Language using in the notification and email",
+    "preferLanguage": "Language for Test Report",
+    "notifyLanguage": "Language in Notification and Email",
     "partnerCustomer": "Already a Partner's Customer",
-
-    "kit": "Test Kit",
-    "kits": "Test Kits",
-    "allKits": "All Test Kits",
-    "kitsRegistered": "Registered Test Kits",
-    "kitRegisteredInfo": "Registered Test Kit Information",
-    "kitRegister": "Register Test Kit",
-    "kitInfo": "Registered Test Kit Information",
+    "kit": "Sample Collection Kit",
+    "kits": "List of Sample Colleciton Kits",
+    "allKits": "All Sample Collection Kits",
+    "kitsRegistered": "Registered Sample Collection Kits",
+    "kitRegisteredInfo": "Information of Registered Sample Collection Kit",
+    "kitRegister": "Register Sample Collection Kit",
+    "kitInfo": "Information of Registered Sample Collection Kit",
     "kitPackage": "Test Package",
-    "kitRegisteredNumber": "Number of Registered Kits",
-    "kitRegisterableAccountType": "Registerable Account Type",
+    "kitRegisteredNumber": "Number of Registered Sample Collection Kits",
+    "kitRegisterableAccountType": "Types of Registrable Accounts",
     "kitDoctorPartner": "Doctor",
     "kitCustomer": "Customer",
     "kitAccountType": {
       "my": "Adult",
       "family": "Minor"
     },
-
     "labNumber": "Lab Number",
     "questionnaire": "Questionnaire",
     "orderInfo": "Test Order Information",
     "orderId": "Order ID",
     "orderStatuses": "Order Statuses",
     "testReport": "Test Report",
-
     "accounts": "Accounts",
     "account": "User Account",
     "accountNumber": "Number of Accounts",
     "type": "Type",
     "role": "Role",
     "status": "Status",
-
     "consent": "Consent",
     "consented": "Consented",
     "consentNumber": "Number of Consents",
@@ -113,14 +106,11 @@
     "consentStatus": "Consent Status",
     "consentGive": "Give Consent",
     "sign": "Sign",
-
     "existingCustomerCheck": "Check Existing Data of Customer",
     "existingCustomerChecked": "Successfully Checked",
     "existingCustomerFound": "Found Existing Customer",
     "existingCustomerNotUse": "Not Use Existing Data",
-
     "dataBeforeChange": "Data Before Change",
-
     "logo": "Main Partner Logo",
     "slug": "Keyword (SLUG)",
     "partnerEmail": "Main Partner Email",
@@ -131,20 +121,20 @@
     "partner": "Main Partner ID",
     "affiliate": "Affiliate ID",
     "customer": "Customer ID",
-    "kit": "Test Kit Code"
+    "kit": "Sample Collection Kit Code"
   },
   "date": {
     "consent": "Consent Date",
     "kitRegister": "Registration Date",
     "received": "Received Date",
-    "genReport": "Generate Report Date",
-    "sendReport2Partner": "Send Report to Main Partner Date"
+    "genReport": "Report Issue Date",
+    "sendReport2Partner": "Date Sending Report to Partner's Docotr"
   },
   "status": {
     "kitRegister": "Registered Kit",
     "received": "Received to Lab",
-    "sendReport2Partner": "Sent Report",
-    "partnerReceivedReport": "Received Report"
+    "sendReport2Partner": "Sent Test Report to Partner",
+    "partnerReceivedReport": "Partner's Doctor Received Test Report"
   },
   "nameTitle": {
     "mr": "Mr.",
@@ -166,50 +156,44 @@
     "default": "No data available"
   },
   "error": {
-    "cannotSendMobile": "Cannot send SMS to this phone number. Please try again.",
-    "cannotSendEmail": "Cannot send email to this email address. Please try again.",
-
+    "cannotSendMobile": "Our system cannot send an SMS to the mobile number above. Please try again.",
+    "cannotSendEmail": "Our system cannot send email to the email address above. Please try again.",
     "wrongCredential": "Invalid username or password.",
-
+    "invalidOtpToken": "Invalid OTP code.",
+    "emailOrMobileNotFound": "This email or mobile number is not registered in the system.",
+    "otpOnCooldown": "The OTP has been sent. Please try again in 30 seconds.",
+    "tooManyRequest": "You have exceeded the daily SMS request limit. Please try again tomorrow.",
     "invalidCustomerProfile": "There is some invalid data in customer profile. Please check again.",
-    "getCustomerList": "Cannot get list of customers.",
-    "missingCustomerId": "Missing customer ID.",
-    "createCustomer": "Cannot create new customer.",
-    "getCustomerInfo": "Cannot get information of customer.",
-
+    "getCustomerList": "Our system cannot retrieve a list of customers.",
+    "missingCustomerId": "Our system cannot find a given customer ID.",
+    "createCustomer": "Our system cannot create a new customer.",
+    "getCustomerInfo": "Our system cannot retrieve the information of a given customer(s).",
     "invalidTubeId": "Invalid Tube ID format.",
-    "getTubePackageType": "Cannot get list of tube package type.",
-    "getQuestionnaire": "Cannot get questionnaire information.",
-
+    "getTubePackageType": "Our system cannot get a list of tube package types.",
+    "getQuestionnaire": "Our system cannot get questionnaire information.",
     "invalidStaffProfile": "There is some invalid data in staff profile. Please check again.",
-    "getStaffInfo": "Cannot get information of staff.",
-    "getStaffList": "Cannot get list of staff.",
-    "existingAccounts": "Cannot create new account(s). There are existing email(s) in the system.",
-
+    "getStaffInfo": "Our system cannot retrieve the information of staff.",
+    "getStaffList": "Our system cannot retrieve a list of staff.",
+    "existingAccounts": "Our system cannot create a new account(s). There is an existing email(s) in the system.",
     "invalidRoleData": "There is some invalid data in role information. Please check again.",
-    "getDisplayRoles": "Unable to retrieve role names",
+    "getDisplayRoles": "Our system cannot retrieve role names",
     "displayRoleExist": "This role name already exists",
-    "displayRoleNotExist": "Role name not found in the system",
-    "systemRoleNotExist": "Role not found in the system",
-    "updateDisplayRole": "Unable to edit role name",
-    "deleteDisplayRole": "Unable to delete role name",
-    "addDisplayRole": "Unable to add role name",
-
+    "displayRoleNotExist": "This display role name cannot be found in our system",
+    "systemRoleNotExist": "This system role cannot be found in our system",
+    "updateDisplayRole": "An error occurred. So, you are unable to edit this display role name. Please get in touch with Modgut's IT administrators for further information.",
+    "deleteDisplayRole": "An error occurred. So, you are unable to delete this display role name. Please get in touch with Modgut's IT administrators for further information.",
+    "addDisplayRole": "An error occurred. So, you are unable to add this display role. Please get in touch with Modgut's IT administrators for further information.",
     "invalidAffiliate": "There is some invalid data in affiliate information. Please check again.",
-    "getAffiliate": "Cannot get information of affiliate.",
-    "getAffiliateList": "Cannot get list of affiliate.",
-    "createAffliate": "Cannot create new affiliate(s).",
-    "editAffliate": "Cannot edit affiliate.",
-
-    "getPartner": "Cannot get information of main partner.",
-
+    "getAffiliate": "An error occurred. So, you are unable to retrieve an affiliate's information.",
+    "getAffiliateList": "An error occurred. So, you are unable to retrive a list of affiliates.",
+    "createAffliate": "An error occurred. So, you are unable to create a new affiliate(s).",
+    "editAffliate": "An error occurred. So, you are unable to edit this affiliate.",
+    "getPartner": "An error occurred. So, you are unable to retrieve a main partner's information.",
     "hnIsAlreadyUsed": "This HN is already used.",
     "invalidHnFormat": "Invalid HN format.",
-
     "error400": "Invalid input, please check again. (400) ({0})",
     "error500": "An unspecified error occurred. Please contact administrator. (500) ({0})",
-
-    "cannotLoadData": "Cannot load data. Please try again later or contact admin."
+    "cannotLoadData": "An error occurred. So, you are unable to load data. Please try again later or contact admin."
   },
   "validation": {
     "invalid": {
@@ -242,91 +226,89 @@
     "required": "Please fill in this field."
   },
   "success": {
-    "sentMobile": "SMS has been sent to this phone number.",
-    "sentEmail": "Email has been sent to this email address.",
-    "givenConsent": "Give consent successfully.",
-    "consentAcceptedByCustomer": "Customer has accepted consent.",
-    "consentNoResponseByCustomer": "Customer has not responded to consent in time.",
-    "addStaffAccount": "Add new staff account success {number} account(s).",
-    "editStaffAccount": "Edit staff account success.",
-    "editAffiliate": "Edit affiliate success.",
-    "addAffiliate": "Add new affiliate success {number} affiliate(s).",
-    "kitRegistration": "Successfully registered sample collection kit",
-    "customerAndKitRegistration": "Successfully registered customer and sample collection kit",
-    "completedQuestionnaire": "Completed questionnaire",
-    "successSubmitQuestionnaire": "The questionnaire was saved."
+    "sentMobile": "Our system has already sent an SMS to the mobile number above.",
+    "sentEmail": "Our system has already sent an email to this email address.",
+    "givenConsent": "Consent has been given successfully.",
+    "consentAcceptedByCustomer": "This customer has already given consent.",
+    "consentNoResponseByCustomer": "This customer has not given consent in a specified time.",
+    "addStaffAccount": "Add {number} new staff account(s) successfully.",
+    "editStaffAccount": "Edit a staff account successfully.",
+    "editAffiliate": "Edit an affiliate successfully.",
+    "addAffiliate": "Add a new affiliate successfully.",
+    "kitRegistration": "Registered a sample collection kit successfully.",
+    "customerAndKitRegistration": "Completed the process of recording customer information and registering a sample collection kit.",
+    "completedQuestionnaire": "Already finished all the questionnaires.",
+    "successSubmitQuestionnaire": "The answers to questionnaires have been saved successfully."
   },
   "action": {
     "addAccount": "Add new account",
     "addAffiliate": "Add new affiliate",
     "addCustomer": "Add new customer",
-
+    "addDisplayRole": "Add display role",
     "editAccount": "Edit account",
     "editProfile": "Edit profile",
     "editAffiliate": "Edit affiliate",
-
-    "viewReport": "View report",
-    "viewTestKit": "View test kit detail",
-    "viewAffiliates": "View affiliates",
-
-    "submitQuestionnaire": "Submit questionnaire",
-    "doQuestionnaire": "Do questionnaire",
+    "editDisplayRole": "Edit display role",
+    "viewReport": "View test report",
+    "viewTestKit": "View sample collection kit details",
+    "viewAffiliates": "View list of affiliates",
+    "submitQuestionnaire": "Submit questionnaire answers",
+    "doQuestionnaire": "Take questionnaire",
     "enableQtn": "Enable questionnaire function",
     "disableQtn": "Disable questionnaire function",
-    "mandatoryQtn": "Mandatory questionnaire and email notifications to main partner.",
-    "optionalQtn": "Optional questionnaire and email notifications to main partner.",
-
-    "addDisplayRole": "Add display role",
-    "editDisplayRole": "Edit display role",
-
+    "mandatoryQtn": "Make questionnaire mandatory. Email notifications will be sent to remind a main partner.",
+    "optionalQtn": "Make questionnaire optional. No email notifications will be sent to a main partner.",
     "edit": "Edit",
     "delete": "Delete",
     "action": "Action",
-    "receiveNotification": "Receive notifications",
-    "notReceiveNotification": "Not receive notifications",
+    "receiveNotification": "Receive email notification",
+    "notReceiveNotification": "Not receive email notification",
     "backToLogin": "Go back to the login page.",
     "receiveOTP": "Receive OTP",
     "resendOtp": "Resend OTP",
     "logInWithOTP": "Log in with OTP"
   },
   "instruction": {
-    "reportDateDiff": "Report will be sent in {diff} day(s)",
+    "reportDateDiff": "Report will be sent in {diff} day(s).",
     "chooseRegisterType": "Please choose the type of registration.",
     "chooseRegisterAccount": "Please choose the account to register test kit.",
-    "chooseAccountToRegis": "Select this account to register",
-    "affiliateEmailForContact": "This email will be used to receive contact from ModGut. Ex: notification email, service contact, etc.",
+    "chooseAccountToRegis": "Select this account to register.",
+    "affiliateEmailForContact": "This email will be used to receive contact from ModGut, such as notification email, service contact, etc.",
     "unsaveChange": "You have unsaved changes.",
     "willNotSaveChange": "If you leave this page, your changes will not be saved.",
-    "inputAbnormalities": "Please specify abnormalities",
-    "inputUnderlying": "Please specify underlying diseases",
-    "fillInCosentChannel": ["Please fill in", "of customer to send consent document."],
-    "onlyForConsentSending": "Used for sending documents this time only.",
+    "inputAbnormalities": "Please specify abnormalities.",
+    "inputUnderlying": "Please specify underlying diseases.",
+    "fillInCosentChannel": [
+      "Please fill in",
+      "of a customer to send a consent document."
+    ],
+    "onlyForConsentSending": "Used for sending the consent document this time only.",
     "paperConsent": "Use paper consent",
     "chooseconsentTypes": "Choose methods to send consent document",
-    "chooseConsentAlternativeMethods": "Choose alternative methods to send consent document",
+    "chooseConsentAlternativeMethods": "Choose alternative methods to send a consent document",
     "thaiName": "Name must be in Thai",
     "englishName": "Name must be in English",
     "confirmConsent": [
       "Name: ",
-      "would like to confirm that I have printed the consent letter. and has delivered",
+      "would like to confirm that I have printed the consent letter and has delivered",
       "had already signed the paper consent form.",
-      "Please bring the consent document to the customer and press the button to confirm."
+      "Please print out this consent document for a customer to sign and press the button to confirm after the customer signs it."
     ],
     "confirmConsentByCustomer": [
       "Name: ",
       "would like to confirm that I press the button to confirm."
     ],
-    "findExistingIDCard": "Used for searching an existing customer from ID card number",
-    "findExistingName": "Used for searching an existing customer from firstname and lastname",
-    "chooseExistingCustomer": "Already have an account that matches information. Please select the account you want to import data.",
+    "findExistingIDCard": "Used to search for an existing customer from an ID card number",
+    "findExistingName": "Used to search for an existing customer from first name and last name",
+    "chooseExistingCustomer": "Already have an account that matches the given information. Please select the account for which you want to import data.",
     "alreadyHaveActiveConsent": "Consent has already been given.",
-    "noActiveConsent": "Customer's active consent was not found in the system. Please ask your customer to provide consent.",
+    "noActiveConsent": "The customer's active consent was not found in the system. Please ask your customer to provide consent.",
     "confirmKitRegistration": [
       "You are registering sample collection kit number",
       "which test package is",
       "to the customer with",
       "Please confirm the correctness of the above information.",
-      "If you have confirmed this registration, you will not be able to go back and edit it."
+      "If you have confirmed this registration, you cannot go back and edit it any longer."
     ],
     "confirmCustomerProfileOnKitRegister": [
       "Confirm the correctness of the customer information?",
@@ -334,11 +316,10 @@
     ],
     "confirmSubmitQuestionnaire": [
       "You are submitting the questionnaire.",
-      "Please confirm the correctness of the questionnaire information. You will not be able to go back and edit it."
+      "Please confirm the correctness of the questionnaire information. You cannot go back and edit it any longer."
     ],
     "enterLoginUser": "Enter Username / Email / Phone Number",
     "enterPassword": "Enter Password",
-    "enterOTPUser": "Enter Email / Phone Number",
     "dashboard30DaysDiff": "Compare with the data from 30 days ago.",
     "isLoading": "The system is loading data. Please wait.",
     "giveKitToCustomer": "Able to give sample collection kit to customer",
@@ -349,7 +330,7 @@
     "mobileWithoutZero": "Don't include the leading 0. (For example, 912345678)",
     "maximumAccounts": {
       "partner": "The number of accounts that can be created for each role",
-      "affiliate": "Please choose a affiliate to display the number of accounts that can be created for each role."
+      "affiliate": "Please choose an affiliate to display the number of accounts that can be created for each role."
     },
     "undergoingTestKit": {
       "title": "A new sample collection kit cannot be registered with the account of this customer because this customer still has a test order being tested.",
@@ -359,9 +340,11 @@
     "slug": "Used for website URL. (Ex: https://[slug].modgut.com)",
     "pressEnterAfterTypingUnderlyingDisease": "Please press Enter after typing various underlying disease.",
     "pressEnterAfterTypingAbnormalities": "Please press Enter after typing various abnormalities.",
-    "selectAffiliate": "Please select affiliate.",
+    "selectAffiliate": "Please select affiliate",
     "sendOtpTo": "We will send the OTP code to your email or phone number.",
-    "youWillReceiveOtp":"You will receive the OTP code via email or SMS."
+    "youWillReceiveOtp": "You will receive the OTP code via email or SMS.",
+    "existingLabNumber": "This Lab Number already exists in the system",
+    "RegisterKitWithExistedLabNumber": "Do you confirm to register the sample collection kit with this Lab Number?"
   },
   "common": {
     "removeAll": "Remove All",
@@ -401,7 +384,7 @@
     "allow": "Allow",
     "notAllow": "Not Allow",
     "notSpecified": "Not Specified",
-    "verification" : "Verification",
+    "verification": "Verification",
     "otp": "OTP Code"
   },
   "unit": {
@@ -452,7 +435,6 @@
     "p11": "Create and Edit Information of Account User",
     "p12": "Register Sample Collection Kits",
     "p13": "Setting Up Website and Display Role",
-
     "all": "All",
     "onlyInUnitEntity": "Only in unit entity",
     "onlyUnderResponsibility": "Only Under Responsibility"
@@ -460,30 +442,30 @@
   "webSetting": {
     "webSetting": "Website Setting",
     "logoAndInfo": "Logo & Website Information",
-    "logo": ["Logo", "No Logo"],
+    "logo": [
+      "Logo",
+      "No Logo"
+    ],
     "partnerCustomer": "A. Setting about Customers of Main Partner",
     "notification": "B. Notification",
     "questionnaire": "C. Lifestyle Questionnaire",
-
     "aQ1": "Allow Modgut to send notifications to customers.",
     "aQ1_1": "Notifications about received to lab and successful reports.",
-    "aQ1_2": "Notifications about marketing and  recommended products.",
-
+    "aQ1_2": "Notifications about marketing and recommended products.",
     "bQ1": "The language used for sending email notifications (sent to main partners and unit entities).",
     "bQ2": [
-      "Receiving email notifications from other systems of Modgut, excluding the main partner system.",
-      "ex: Received to lab, Successful report."
+      "Receive email notifications from other systems of Modgut, excluding the main partner system.",
+      "e.g., Received to lab, Successful report."
     ],
     "bQ3": [
-      "Receiving notifications from the main partner to the unit entities.",
-      "ex:  When sent reports to doctors or nurses."
+      "Receive notifications from the main partner to the unit entities.",
+      "e.g.,  When sending reports to doctors or nurses."
     ],
     "bQ4": [
-      "Receiving notifications from the unit entities to the main partner.",
-      "ex:  When register sample collection kits."
+      "Receive notifications from the unit entities to the main partner.",
+      "e.g.,  When registering sample collection kits."
     ],
-
     "cQ1": "Do you want to enable or disable the customer's lifestyle questionnaire function?",
-    "cQ2": "If answering question 1 (is enable), is it mandatory or optional to respond to the lifestyle questionnaire?"
+    "cQ2": "If answering question 1 (is enabled), is it mandatory (with email remainder) or optional (without email remainder) to respond to the lifestyle questionnaire?"
   }
 }
