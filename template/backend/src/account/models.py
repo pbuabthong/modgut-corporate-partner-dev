@@ -30,12 +30,23 @@ class User(AbstractUser):
     account_mobile = models.CharField('account mobile', max_length=15, null=True, unique=True)
     partner =  models.ForeignKey(partner, on_delete=models.CASCADE)
     affiliate =  models.ForeignKey(affiliate, null=True, on_delete=models.CASCADE)
-    role =  models.ForeignKey(Group, on_delete=models.CASCADE, related_name='staff_roles_User')
-    display_role =  models.ForeignKey(display_role, null=True, on_delete=models.CASCADE)
     belong_admin_unit = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
     is_active = models.BooleanField(default=True)
+
+    def get_all_permissions(self):
+        """
+        Override Django's default permission system
+        """
+        perms = user_display_role.objects.filter(user=self).values_list('display_role__role__permissions__codename', flat=True)
+        return map(lambda p: f'authentication.{p}', list(set(perms)))
+
+class user_display_role(models.Model):
+    user = models.ForeignKey(User, on_delete=models.CASCADE)
+    display_role = models.ForeignKey(display_role, on_delete=models.CASCADE)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
 
 class UserManager(BaseUserManager):
     pass

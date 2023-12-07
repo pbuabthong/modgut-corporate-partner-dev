@@ -13,7 +13,7 @@ from rest_framework.views import APIView
 
 from app_utils.id import generate_id
 from app_utils.query_request import filter_by_parts, get_query_limit
-from app_utils.error import CustomError, CustomErrorAsDict
+from app_utils.error import CustomErrorAsDict
 from .utils import AFFILIATE_ROLES, MODGUT_ROLES, ADMIN_UNIT_ROLES, S1_RESERVED_ROLES, SYSTEM_ROLES_PRIORITY, generate_username, get_role_maximum_accounts
 
 from account.validations.account import validate_account_info
@@ -22,7 +22,7 @@ from account.serializers import AccountSerializer
 
 from django.contrib.auth.models import Group
 from affiliate.models import affiliate
-from account.models import display_role
+from account.models import display_role, user_display_role
 from partner.models import partner
 import logging
 
@@ -104,7 +104,8 @@ class AccountInfo(APIView):
                 email = staff['email'] or None
                 is_active = staff['is_active']
 
-                User.objects.create(
+                # Create new staff
+                new_user = User(
                     id=generate_id(f'{partner_obj.domain_slug.upper()}_U', User),
                     first_name=staff['first_name'],
                     middle_name=staff['middle_name'],
@@ -112,12 +113,21 @@ class AccountInfo(APIView):
                     email=email,
                     account_mobile=account_mobile,
                     affiliate=affiliate_obj,
-                    role=system_role_obj,
-                    display_role=display_role_obj,
                     partner=partner_obj,
                     username=username,
                     is_active=is_active
                 )
+
+                # Create new user_display_role relation
+                user_display_role(
+                    user=new_user,
+                    display_role=display_role_obj  
+                )
+
+                # Save all created objects
+                new_user.save()
+                user_display_role.save()
+
             logging.info(f"user '{request.user}' was creating {len(new_staffs)} new staff(s).")
             return JsonResponse({
                 'new_staff_length': len(new_staffs)
@@ -221,14 +231,20 @@ class CurrentAccountInfo(APIView):
 
     @method_decorator(csrf_protect)
     def get(self, request):
+        """
+        Get current account info
+        """
+        display_roles = user_display_role.objects.filter(user=request.user)
+        display_role_names = list(map(lambda d: d.display_role.name, display_roles))
+        system_role_names = list(map(lambda d: d.display_role.role.name, display_roles))
         return JsonResponse({
             'id': request.user.id,
             'username': request.user.username,
             'first_name': request.user.first_name,
             'middle_name': request.user.middle_name,
             'last_name': request.user.last_name,
-            'system_role': request.user.role.name,
-            'display_role': request.user.display_role.name if request.user.display_role else None,
+            'system_role': system_role_names,
+            'display_role': display_role_names,
             'partner_id': request.user.partner.id,
             'affiliate_id': request.user.affiliate.id if request.user.affiliate else None,
             'permissions': list(request.user.get_all_permissions())
