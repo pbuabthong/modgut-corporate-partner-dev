@@ -50,11 +50,54 @@
           <div class="header-btn-lg pl-3 ml-3">
             <div class="widget-content p-0">
               <div class="widget-content-wrapper">
-                <div class="widget-content-left pr-2 d-none d-lg-inline">
+                <div class="widget-content-left d-none d-lg-inline tw-pr-5">
                   <div class="widget-heading">
                     {{ getFullname(accountAuthStore) }}
                   </div>
-                  <div class="widget-subheading">{{ getRole(accountAuthStore) }}</div>
+                  <div
+                    class="widget-subheading tw-flex tw-justify-center tw-items-center tw-gap-2 tw-mb-1"
+                    @mouseover="toggle"
+                    @mouseleave="toggle"
+                    aria-haspopup="true"
+                    aria-controls="overlay_menu"
+                  >
+                    {{ getRole(accountAuthStore) }}
+                    <Badge :value="partnerRole_num + affRole_num" class="tw-bg-slate-500"></Badge>
+                  </div>
+                </div>
+                <div class="card flex justify-content-center">
+                  <Menu
+                    ref="menu"
+                    id="overlay_menu"
+                    :model="items"
+                    :popup="true"
+                    class="tw-w-1/6 tw-py-5"
+                  >
+                    <template #start>
+                      <div
+                        class="tw-font-bold tw-flex tw-justify-center tw-items-center tw-gap-2 tw-text-lg tw-text-pri-900"
+                      >
+                        <i class="fa-solid fa-circle-user"></i>
+                        {{ t('title.role') }}
+                      </div>
+                    </template>
+                    <template #submenuheader="{ item }">
+                      <span v-if="mockDisplayRoles.affiliate">{{ item.label }}</span>
+                    </template>
+                    <template #item="{ item }">
+                      <span v-for="roles in mockDisplayRoles">
+                        <span v-for="(role, key) in roles">
+                          <span
+                            v-if="key === item.label"
+                            class="tw-px-6 tw-mb-2 tw-flex tw-flex-col"
+                          >
+                            <div>{{ item.label }}</div>
+                            <div class="tw-font-bold tw-text-pri-800">{{ role }}</div>
+                          </span>
+                        </span>
+                      </span>
+                    </template>
+                  </Menu>
                 </div>
                 <user-dropdown />
               </div>
@@ -166,9 +209,10 @@
   </div>
 </template>
 <script setup lang="ts">
-import { watch, onMounted } from 'vue'
+import { watch, onMounted, ref } from 'vue'
 import { accountAuthStore } from '@/stores/auth'
 import { getFullname, getRole } from '@/utils/profile'
+import Badge from 'primevue/badge'
 
 import './js/demo'
 import './js/scrollbar'
@@ -225,5 +269,51 @@ function checkPermissions(routeName: string) {
   if (permissionList.length)
     return accountAuthStore.permissions.some((perm: string) => permissionList.includes(perm))
   return true
+}
+
+// Display Role Menu
+import Menu from 'primevue/menu'
+
+let mockDisplayRoles = ref({
+  mainPartner: { 'Super Admin': 'BML Manage', 'Admin': 'N-Health Staff' },
+  affiliate: { 'Site Admin': 'Hospital Staff' },
+})
+
+let partnerRole_num = ref(Object.keys(mockDisplayRoles.value.mainPartner).length)
+let affRole_num = ref(Object.keys(mockDisplayRoles.value.affiliate).length)
+
+const menu = ref()
+const items = ref([
+  {
+    label: t('title.partner'),
+    class: partnerRole_num.value === 0 ? 'tw-hidden' : 'tw-show;',
+    items: [
+      {
+        label: 'Super Admin',
+      },
+      {
+        label: 'Admin',
+      },
+    ],
+  },
+  {
+    label: t('title.affiliate'),
+    class: affRole_num.value === 0 ? 'tw-hidden' : 'tw-show;',
+    items: [
+      {
+        label: 'Site Admin',
+      },
+      {
+        label: 'Doctor',
+      },
+      {
+        label: 'Nurse',
+      },
+    ],
+  },
+])
+
+const toggle = (event: any) => {
+  menu.value.toggle(event)
 }
 </script>
