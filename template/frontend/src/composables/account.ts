@@ -58,7 +58,7 @@ export function useAccount() {
         account_mobile: account.account_mobile,
         affiliate: account.affiliate?.name,
         location: account.affiliate?.location,
-        role: account.role,
+        roles: account.roles,
         is_active: account.is_active,
       }
     })

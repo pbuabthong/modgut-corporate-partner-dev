@@ -40,7 +40,7 @@ class User(AbstractUser):
         Override Django's default permission system
         """
         perms = user_display_role.objects.filter(user=self).values_list('display_role__role__permissions__codename', flat=True)
-        return map(lambda p: f'authentication.{p}', list(set(perms)))
+        return perms
 
 class user_display_role(models.Model):
     user = models.ForeignKey(User, on_delete=models.CASCADE)

@@ -97,7 +97,7 @@
             :disabled="isLoading || checkDisableField('affiliate')"
             showFilter
             class="tw-w-full tw-mb-6 tw-pb-6 tw-border-b"
-            v-tooltip.top="!data.affiliate?t('instruction.selectAffiliate'):''"
+            v-tooltip.top="!data.affiliate ? t('instruction.selectAffiliate') : ''"
           />
           <template
             v-if="data.affiliate || route.query.affiliate || route.query.section === 'partner'"
@@ -251,7 +251,7 @@ function checkDisableField(dataKey: string) {
   switch (dataKey) {
     case 'affiliate':
       // If user is a Site Admin then disable affiliate field
-      const isSiteAdmin = accountAuthStore.system_role == 'Site Admin'
+      const isSiteAdmin = accountAuthStore.system_roles.includes('Site Admin')
       // If affiliate is specified in query params
       const isAddToSpecificAffiliate = route.name === 'addAccount' && !!route.query.affiliate
       // If has added new account
@@ -319,15 +319,16 @@ const newAccounts = ref<IAccount[]>([])
 const amount = computed(() => accountsByType.value.length)
 const additional = computed(() => newAccounts.value.length)
 
+// TODO: Remove this and change to 1 section
 const accountsByType = computed<IAccountDT[]>(() => {
   // If section is partner then show only partner accounts
   if (route.query.section === 'partner')
-    return accounts.value.filter((account) => PARTNER_ROLES.includes(account.role.system_role))
+    return accounts.value.filter((account) => PARTNER_ROLES.includes(account.roles.system_roles[0]))
   // If section is affiliate then show only affiliate accounts
   if (route.query.section === 'affiliate')
     return accounts.value.filter(
       (account) =>
-        (!PARTNER_ROLES.includes(account.role.system_role) && !data.affiliate?.name) ||
+        (!PARTNER_ROLES.includes(account.roles.system_roles[0]) && !data.affiliate?.name) ||
         (data.affiliate?.name && account.affiliate === data.affiliate?.name)
     )
   return accounts.value
@@ -388,7 +389,7 @@ async function saveNewStaff() {
       email: account.email,
       inter_call_code: account.inter_call_code,
       account_mobile: account.account_mobile,
-      role: account.role,
+      roles: account.roles,
       is_active: account.is_active,
     }))
     if (newAccountsList.length > 0) {
@@ -427,8 +428,8 @@ const availableAccounts = computed(() => {
   const available = { ...maximumAccounts.value }
   Object.entries(available).forEach(([key, val]) => {
     const role = key as keyof IMaximumAccounts
-    const amount = [...accountsByType.value, ...newAccounts.value].filter(
-      (account) => account.role.system_role === role
+    const amount = [...accountsByType.value, ...newAccounts.value].filter((account) =>
+      account.roles.system_roles.includes(role)
     ).length
     available[role] = val - amount
   })
@@ -524,11 +525,11 @@ const allPermissions = JSON.parse(JSON.stringify(tableData))
 allPermissions.shift()
 
 watch(
-  () => data.role,
+  () => data.roles,
   () => {
     rolePermissions.value = allPermissions
       .map((permission: { [key: string]: any }) => {
-        return { label: permission.label, permission: permission[data.role.system_role] }
+        return { label: permission.label, permission: permission[data.roles.system_roles[0]] } // TODO: Display all roles' permissions
       })
       .filter((permission: IRolePermission) => permission.permission)
   }
@@ -541,5 +542,4 @@ function getStatusClasses(isActive: boolean) {
   return { color: 'tw-text-rose-500', icon: 'fa-circle-xmark' }
 }
 // -----------------------------------------
-
 </script>

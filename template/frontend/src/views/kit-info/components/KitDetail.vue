@@ -1,6 +1,6 @@
 <template>
   <div>
-    <Container :title="t('title.kitInfo')" bordered>
+    <Container :title="t('title.kitRegisteredInfo')" bordered>
       <template #headerRight>
         <Button
           @click="router.push({ query: { section: 'consent' } })"

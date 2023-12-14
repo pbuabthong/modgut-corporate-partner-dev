@@ -1,24 +1,32 @@
-from rest_framework import serializers
-from django.contrib.auth import get_user_model
-from account.models import display_role
-from partner.models import partner
 from django.conf import settings
+from django.contrib.auth import get_user_model
+from rest_framework import serializers
+
+from account.models import user_display_role
+
+from .utils import SYSTEM_ROLES_PRIORITY
+
 User = get_user_model()
 
 class AccountSerializer(serializers.ModelSerializer):
-    role = serializers.SerializerMethodField()
+    roles = serializers.SerializerMethodField()
     affiliate = serializers.SerializerMethodField()
     contact_channel = serializers.SerializerMethodField()
 
     class Meta:
         model = User
-        fields = ['id', 'first_name', 'last_name', 'middle_name', 'role', 'affiliate', 'contact_channel', 'email', 'inter_call_code', 'account_mobile', 'is_active']
+        fields = ['id', 'first_name', 'last_name', 'middle_name', 'roles', 'affiliate', 'contact_channel', 'email', 'inter_call_code', 'account_mobile', 'is_active']
     
-    def get_role(self, obj):
-        account = User.objects.get(id=obj.id)
-        if account.display_role:
-            return {'display_role': account.display_role.name, 'system_role': account.role.name}
-        return {'display_role': '', 'system_role': account.role.name}
+    def get_roles(self, obj):
+        user_display_roles = user_display_role.objects.filter(user=obj)
+        # Format to list of (display_role, system_role)
+        user_display_roles = user_display_roles.values_list('display_role__name', 'display_role__role__name')
+        # Sort by system role priority
+        user_display_roles = sorted(user_display_roles, key=lambda x: SYSTEM_ROLES_PRIORITY.index(x[1]))
+        return {
+            'display_roles': list(map(lambda x: x[0], user_display_roles)),
+            'system_roles': list(map(lambda x: x[1], user_display_roles))
+        }
     
     def get_affiliate(self, obj):
         if not obj.affiliate:

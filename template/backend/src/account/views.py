@@ -33,7 +33,7 @@ class AccountInfo(APIView):
     permission_classes = [IsAuthenticated]
     
     @method_decorator(csrf_protect)
-    @method_decorator(permission_required('authentication.view_staff_account', raise_exception=True))
+    @method_decorator(permission_required('view_staff_account', raise_exception=True))
     def get(self, request):
         """
         Get account info of staff
@@ -55,7 +55,7 @@ class AccountInfo(APIView):
             }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
     
     @method_decorator(csrf_protect)
-    @method_decorator(permission_required('authentication.create_staff_account', raise_exception=True))
+    @method_decorator(permission_required('create_staff_account', raise_exception=True))
     def post(self, request):
         """
         Create new staff(s)
@@ -153,7 +153,7 @@ class AccountInfo(APIView):
             }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
 
     @method_decorator(csrf_protect)
-    @method_decorator(permission_required('authentication.edit_staff_account', raise_exception=True))
+    @method_decorator(permission_required('edit_staff_account', raise_exception=True))
     def put(self, request):
         """
         Update staff info
@@ -243,8 +243,8 @@ class CurrentAccountInfo(APIView):
             'first_name': request.user.first_name,
             'middle_name': request.user.middle_name,
             'last_name': request.user.last_name,
-            'system_role': system_role_names,
-            'display_role': display_role_names,
+            'system_roles': system_role_names,
+            'display_roles': display_role_names,
             'partner_id': request.user.partner.id,
             'affiliate_id': request.user.affiliate.id if request.user.affiliate else None,
             'permissions': list(request.user.get_all_permissions())
@@ -277,11 +277,13 @@ class StaffList(APIView):
             affiliate_obj = affiliate.objects.get(id=affiliate_id) if affiliate_id else None
             role_id = request.query_params.get('role_id', None)
             role_str = Group.objects.get(id=role_id).name if role_id else None
+            # Filter by affiliate
             staffs = list(filter(lambda staff: staff['affiliate']['name'] == affiliate_obj.name if staff['affiliate'] else False, staffs)) if affiliate_obj else staffs
-            staffs = list(filter(lambda staff: staff['role']['system_role'] == role_str, staffs)) if role_str else staffs
+            # Filter by role
+            staffs = list(filter(lambda staff: role_str in staff['roles']['system_roles'], staffs)) if role_str else staffs
             
-            # Sort staffs by system_role priority
-            staffs = sorted(staffs, key=lambda staff: SYSTEM_ROLES_PRIORITY.index(staff['role']['system_role']))
+            # Sort staffs by system_role priority using his/her first system_role
+            staffs = sorted(staffs, key=lambda staff: SYSTEM_ROLES_PRIORITY.index(staff['roles']['system_roles'][0]))
             logging.info(f"user '{request.user}' was searching staff list and return {len(staffs)} rows.")
             return JsonResponse(staffs, safe=False)
         except Exception as e:

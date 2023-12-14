@@ -51,8 +51,8 @@ export function useAccountForm() {
       span: 'lg:tw-col-span-3 sm:tw-col-span-6 tw-col-span-12',
       helpText: t('instruction.mobileWithoutZero'),
     },
-    role: {
-      dataKey: 'role',
+    roles: {
+      dataKey: 'roles',
       label: 'title.role',
       type: 'dropdown',
       options: ACCOUNT_ROLE_CHOICES.value,
@@ -68,7 +68,7 @@ export function useAccountForm() {
   }
   init()
 
-  watch(ACCOUNT_ROLE_CHOICES, () => (fields.role.options = ACCOUNT_ROLE_CHOICES.value))
+  watch(ACCOUNT_ROLE_CHOICES, () => (fields.roles.options = ACCOUNT_ROLE_CHOICES.value))
 
   return { fields, hasAffiliate, AFFILIATE_OPTIONS }
 }

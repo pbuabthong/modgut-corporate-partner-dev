@@ -105,7 +105,7 @@ class KitRegistration(APIView):
             }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
 
     @method_decorator(csrf_protect)
-    @method_decorator(permission_required('authentication.create_test_kit', raise_exception=True))
+    @method_decorator(permission_required('create_test_kit', raise_exception=True))
     def post(self, request):
         """
         Register new test kit into D3:lab_test

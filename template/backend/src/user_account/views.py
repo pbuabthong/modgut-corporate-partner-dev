@@ -61,7 +61,7 @@ class ExistingUser(APIView):
     permission_classes = [IsAuthenticated]
 
     @method_decorator(csrf_protect)
-    @method_decorator(permission_required('authentication.create_customer', raise_exception=True))
+    @method_decorator(permission_required('create_customer', raise_exception=True))
     def post(self, request):
         """
         Get any users those match identification_card_number or first_name and last_name
@@ -108,7 +108,7 @@ class User(APIView):
             }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
         
     @method_decorator(csrf_protect)
-    @method_decorator(permission_required('authentication.create_customer', raise_exception=True))
+    @method_decorator(permission_required('create_customer', raise_exception=True))
     def post(self, request):
         """
         Create new customer
@@ -230,7 +230,7 @@ class User(APIView):
             }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
         
     @method_decorator(csrf_protect)
-    @method_decorator(permission_required('authentication.edit_customer', raise_exception=True))
+    @method_decorator(permission_required('edit_customer', raise_exception=True))
     def put(self, request):
         """
         Update customer information

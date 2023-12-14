@@ -1,7 +1,7 @@
 import Joi from 'joi'
 import { IAccount, IAccountProfile, IMaximumAccounts } from '@/types/data'
 import { MOBILE_REGEX } from '@/assets/default'
-import { MAXIMUM_ACCOUNTS_INIT_STATE, AFFILIATE_ROLES, PARTNER_ROLES } from '@/defaults/account'
+import { MAXIMUM_ACCOUNTS_INIT_STATE } from '@/defaults/account'
 import { ALLOW_EMPTY } from '@/utils/validator'
 
 // Maximum accounts vary by number of added account's roles
@@ -47,48 +47,44 @@ export const accountSchema = Joi.object({
       }),
   }),
   affiliate: Joi.string().allow('').optional(),
-  location: Joi.string().allow(...ALLOW_EMPTY).optional(),
-  role: Joi.alternatives()
-    .conditional('affiliate', {
-      is: Joi.string().required(),
-      then: Joi.string()
-        .valid(...AFFILIATE_ROLES)
-        .required()
-        .messages({ 'any.only': 'validation.invalid.roleAffiliates' }),
-      otherwise: Joi.string()
-        .valid(...PARTNER_ROLES)
-        .required()
-        .messages({ 'any.only': 'validation.invalid.roleAdmins' }),
-    })
-    .custom(validateRole)
-    .messages({
-      'custom.invalid.maximumAccounts': 'validation.number.maximumAccounts',
-    }),
+  location: Joi.string()
+    .allow(...ALLOW_EMPTY)
+    .optional(),
+  roles: Joi.custom(validateRole).messages({
+    'custom.invalid.maximumAccounts': 'validation.number.maximumAccounts',
+  }),
 })
   .unknown(true)
   .messages({ 'string.empty': 'validation.empty.any' })
 
-function validateRole(value: string, helpers: Joi.CustomHelpers) {
-  const available = maximumAccounts && maximumAccounts[value as keyof IMaximumAccounts]
-  if (available) return true
-  return helpers.error('custom.invalid.maximumAccounts')
+function validateRole(value: string[], helpers: Joi.CustomHelpers) {
+  let available = true
+  value.forEach((role) => {
+    if (!available) return
+    if (maximumAccounts && maximumAccounts[role as keyof IMaximumAccounts]) available = true
+    else available = false
+  })
+  return available || helpers.error('custom.invalid.maximumAccounts')
 }
 
 export function validateAccount(account: IAccount, availableAccounts: IMaximumAccounts) {
   setMaximumAccounts(availableAccounts)
   const dataForValidation = {
     ...account,
-    role: account.role.system_role,
+    roles: account.roles.system_roles,
     affiliate: account.affiliate?.id,
   }
   return accountSchema.validate(dataForValidation, { abortEarly: false })
 }
 
-export function validateAccountProfile(account: IAccountProfile, availableAccounts: IMaximumAccounts) {
+export function validateAccountProfile(
+  account: IAccountProfile,
+  availableAccounts: IMaximumAccounts
+) {
   setMaximumAccounts(availableAccounts)
   const dataForValidation = {
     ...account,
-    role: account.role.system_role,
+    roles: account.roles.system_roles,
     affiliate: account.affiliate,
   }
   return accountSchema.validate(dataForValidation, { abortEarly: false })

@@ -5,16 +5,14 @@ import { useAffiliate } from '@/composables/affiliate'
 
 import { useAccount } from '@/composables/account'
 import { ACCOUNT_ROLE_INIT_STATE, INTER_CALL_CODE_CHOICES } from '@/assets/default'
-import { S1_RESERVED_ROLES } from '@/defaults/account'
-import { IAccountRole } from '@/types/data'
-import { createRoleChoice } from '@/utils/form'
+import { IAccountRoles } from '@/types/data'
 
 export function useProfileForm() {
   const { t } = useI18n()
   const { hasAffiliate, ACCOUNT_ROLE_CHOICES, getAllRoleOptions } = useAccount()
   const { AFFILIATE_OPTIONS, getAffiliates, setAffiliateOptions } = useAffiliate()
 
-  const role = ref<IAccountRole>({ ...ACCOUNT_ROLE_INIT_STATE })
+  const roles = ref<IAccountRoles>({ ...ACCOUNT_ROLE_INIT_STATE })
 
   const fields = reactive<IAccountProfileForm>({
     first_name: {
@@ -66,8 +64,8 @@ export function useProfileForm() {
       required: false,
       span: 'sm:tw-col-span-8 tw-col-span-12',
     },
-    role: {
-      dataKey: 'role',
+    roles: {
+      dataKey: 'roles',
       label: 'title.role',
       type: 'dropdown',
       options: ACCOUNT_ROLE_CHOICES.value,
@@ -84,13 +82,17 @@ export function useProfileForm() {
   }
   init()
 
-  watch(ACCOUNT_ROLE_CHOICES, () => (fields.role.options = ACCOUNT_ROLE_CHOICES.value))
-  watch(role, (r) => {
-    if (!S1_RESERVED_ROLES.includes(r.system_role)) return
-    fields.affiliate.disabled = true
-    fields.role.disabled = true
-    ACCOUNT_ROLE_CHOICES.value.push(createRoleChoice(r)) // add role to choices for display
-  })
+  // Watch change in role choices and update field
+  watch(ACCOUNT_ROLE_CHOICES, () => (fields.roles.options = ACCOUNT_ROLE_CHOICES.value))
 
-  return { fields, hasAffiliate, role }
+  // TODO: Check if this is still needed
+  // Disable affiliate and role fields if contains S1 reserved roles
+  // watch(roles, (roleType) => {
+  //   if (roleType.system_roles.some((role) => !S1_RESERVED_ROLES.includes(role))) return
+  //   fields.affiliate.disabled = true
+  //   fields.role.disabled = true
+  //   ACCOUNT_ROLE_CHOICES.value.push(createRoleChoice(r)) // add role to choices for display
+  // })
+
+  return { fields, hasAffiliate, roles }
 }

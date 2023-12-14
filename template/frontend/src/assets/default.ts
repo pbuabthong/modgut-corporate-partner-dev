@@ -13,6 +13,7 @@ import {
   ITestKitDT,
   ITestKitInfo,
   ITestOrderInfo,
+  IAccountRoles,
 } from '@/types/data'
 
 // DISPLAY MESSAGE ----------------------------------------------------------
@@ -153,7 +154,7 @@ export const INTER_CALL_CODE_CHOICES: IChoice[] = INTER_CALL_CODE_LIST.map((code
 
 // ACCOUNT ------------------------------------------------------------------
 
-export const ACCOUNT_ROLE_INIT_STATE = { system_role: '', display_role: '' }
+export const ACCOUNT_ROLE_INIT_STATE: IAccountRoles = { system_roles: [], display_roles: [] }
 
 export const ACCOUNT_FORM_INIT_STATE: IAccount = {
   id: null,
@@ -164,7 +165,7 @@ export const ACCOUNT_FORM_INIT_STATE: IAccount = {
   inter_call_code: '',
   account_mobile: '',
   affiliate: undefined,
-  role: ACCOUNT_ROLE_INIT_STATE,
+  roles: ACCOUNT_ROLE_INIT_STATE,
   is_active: true,
 }
 
@@ -178,7 +179,7 @@ export const ACCOUNT_PROFILE_INIT_STATE: IAccountProfile = {
   account_mobile: '',
   affiliate: null,
   location: null,
-  role: ACCOUNT_ROLE_INIT_STATE,
+  roles: ACCOUNT_ROLE_INIT_STATE,
   is_active: true,
 }
 
@@ -188,8 +189,8 @@ export const ACCOUNT_AUTH_STORE_INIT_STATE: IAccountAuthStore = {
   first_name: '',
   middle_name: '',
   last_name: '',
-  system_role: '',
-  display_role: '',
+  system_roles: [],
+  display_roles: [],
   partner_id: null,
   affiliate_id: null,
   permissions: [''],

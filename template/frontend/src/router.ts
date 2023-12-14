@@ -23,51 +23,51 @@ const router = createRouter({
           path: 'affiliates',
           name: 'affiliates',
           component: () => import('./views/affiliates/Affiliates.vue'),
-          meta: { title: 'Affiliates', permissions: ['authentication.custom_view_affiliate'] },
+          meta: { title: 'Affiliates', permissions: ['custom_view_affiliate'] },
         },
         {
           path: 'affiliate/add',
           name: 'addAffiliate',
           component: () => import('./views/affiliate-form/AffiliateForm.vue'),
-          meta: { title: 'Add new Affiliate', permissions: ['authentication.create_affiliate'] },
+          meta: { title: 'Add new Affiliate', permissions: ['create_affiliate'] },
         },
         {
           path: 'affiliate/edit/:id',
           name: 'editAffiliate',
           component: () => import('./views/affiliate-form/AffiliateForm.vue'),
-          meta: { title: 'Edit Affiliate', permissions: ['authentication.edit_affiliate'] },
+          meta: { title: 'Edit Affiliate', permissions: ['edit_affiliate'] },
         },
         // Kit Routes
         {
           path: 'kits',
           name: 'kits',
           component: () => import('./views/kits/Kits.vue'),
-          meta: { title: 'Kits', permissions: ['authentication.view_test_kit'] },
+          meta: { title: 'Kits', permissions: ['view_test_kit'] },
         },
         {
           path: 'kit/info/:code',
           name: 'kitInfo',
           component: () => import('./views/kit-info/KitInfo.vue'),
-          meta: { title: 'Kit Information', permissions: ['authentication.view_test_kit'] },
+          meta: { title: 'Kit Information', permissions: ['view_test_kit'] },
         },
         // Account Routes
         {
           path: 'accounts',
           name: 'accounts',
           component: () => import('./views/accounts/Accounts.vue'),
-          meta: { title: 'Accounts', permissions: ['authentication.view_staff_account'] },
+          meta: { title: 'Accounts', permissions: ['view_staff_account'] },
         },
         {
           path: 'account/add',
           name: 'addAccount',
           component: () => import('./views/account-form/AccountForm.vue'),
-          meta: { title: 'Add new Account', permissions: ['authentication.create_staff_account'] },
+          meta: { title: 'Add new Account', permissions: ['create_staff_account'] },
         },
         {
           path: 'account/info/:id',
           name: 'account',
           component: () => import('./views/profile/Profile.vue'),
-          meta: { title: 'View Account', permissions: ['authentication.view_staff_account'] },
+          meta: { title: 'View Account', permissions: ['view_staff_account'] },
         },
         {
           path: 'account/edit/:id',
@@ -75,7 +75,7 @@ const router = createRouter({
           component: () => import('./views/profile/Profile.vue'),
           meta: {
             title: 'Edit Account',
-            permissions: ['authentication.edit_staff_account'],
+            permissions: ['edit_staff_account'],
             isForm: true,
           },
         },
@@ -84,13 +84,13 @@ const router = createRouter({
           path: 'customers',
           name: 'customers',
           component: () => import('./views/customers/Customers.vue'),
-          meta: { title: 'Customers', permissions: ['authentication.custom_view_customer'] },
+          meta: { title: 'Customers', permissions: ['custom_view_customer'] },
         },
         {
           path: 'customer/info/:id',
           name: 'customerInfo',
           component: () => import('./views/customer-info/CustomerInfo.vue'),
-          meta: { title: 'Customer Info', permissions: ['authentication.custom_view_customer'] },
+          meta: { title: 'Customer Info', permissions: ['custom_view_customer'] },
         },
         // User Profile Routes
         {
@@ -112,7 +112,7 @@ const router = createRouter({
           component: () => import('./views/setting/Setting.vue'),
           meta: {
             title: 'Setting',
-            permissions: ['authentication.view_web_config', 'authentication.edit_web_config'],
+            permissions: ['view_web_config', 'edit_web_config'],
           },
         },
       ],
@@ -140,7 +140,7 @@ const router = createRouter({
     {
       path: '/register/',
       component: () => import('./templates/light/Light.vue'),
-      meta: { permissions: ['authentication.create_test_kit'] },
+      meta: { permissions: ['create_test_kit'] },
       children: [
         {
           path: '',
@@ -148,7 +148,7 @@ const router = createRouter({
           component: () => import('./views/register/Register.vue'),
           meta: {
             title: 'Choose Registration Type',
-            permissions: ['authentication.create_test_kit'], // Use by main navigation menu
+            permissions: ['create_test_kit'], // Use by main navigation menu
           },
         },
         {
@@ -263,7 +263,6 @@ router.beforeEach(async (to, _, next) => {
   if (!accountInfo && !['login', 'loginOTP'].includes(to.name as string))
     return next({ name: 'login', query: { next: destination } })
   if (accountInfo && ['login', 'loginOTP'].includes(to.name as string)) return next({ name: 'dashboard' })
-
 
   // Check if the user has the required permission
   const requiredPermissions = (to.meta.permissions as string[]) || []

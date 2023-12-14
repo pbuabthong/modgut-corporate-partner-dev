@@ -13,8 +13,8 @@ interface SeparatedName {
 }
 
 interface AccountWithRole {
-  system_role: string
-  display_role: string | null
+  system_roles: string[]
+  display_roles: string[]
   [key: string]: any
 }
 
@@ -27,8 +27,8 @@ export function getFullname(customer: SeparatedName) {
 }
 
 export function getRole(account: AccountWithRole) {
-  if (account.display_role) return account.display_role
-  return account.system_role
+  if (account.display_roles.length) return account.display_roles
+  return account.system_roles
 }
 
 export function getBMI(weight: number, height: number) {

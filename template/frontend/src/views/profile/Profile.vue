@@ -137,7 +137,7 @@ import { ACCOUNT_PROFILE_INIT_STATE, INITIAL_DISPLAY_STATE } from '@/assets/defa
 import { ACCOUNT_STATUSES } from '@/defaults/account'
 
 import { useProfileForm } from './composables/form'
-const { fields, hasAffiliate, role } = useProfileForm()
+const { fields, hasAffiliate, roles } = useProfileForm()
 
 const data = reactive<IAccountProfile>({ ...ACCOUNT_PROFILE_INIT_STATE })
 
@@ -176,11 +176,11 @@ async function getSpecificStaff() {
       inter_call_code: resultData.inter_call_code,
       account_mobile: resultData.account_mobile,
       affiliate: resultData.affiliate?.id,
-      role: resultData.role,
+      roles: resultData.roles,
       is_active: resultData.is_active,
     } as IAccountProfile)
     // Set system role in `userProfileForm`
-    role.value = resultData.role
+    roles.value = resultData.roles
   } catch (error) {
     // TODO: Handle error
     console.error(error)
@@ -252,7 +252,7 @@ async function saveSpecificStaff(staff_id: string) {
       last_name: data.last_name,
       middle_name: data.middle_name,
       affiliate_id: data.affiliate,
-      role: data.role,
+      roles: data.roles,
       email: data.email,
       inter_call_code: data.inter_call_code,
       account_mobile: data.account_mobile,
@@ -329,21 +329,25 @@ function handleGoToEdit() {
 
 // ---------------------------------------------------------------
 
-// Get Role Permissios -------------------------------------------------------------
+// Get Role Permissios -------------------------------------------
+
 import { tableData } from '@/views/setting/configs/roleConfig'
+
 const rolePermissions = ref<IRolePermission[]>([])
+
 const allPermissions = JSON.parse(JSON.stringify(tableData))
 allPermissions.shift()
 
 watch(
-  () => data.role,
+  () => data.roles,
   () => {
     rolePermissions.value = allPermissions
       .map((permission: { [key: string]: any }) => {
-        return { label: permission.label, permission: permission[data.role.system_role] }
+        return { label: permission.label, permission: permission[data.roles.system_roles[0]] } // TODO: Get all roles' permissions
       })
       .filter((permission: IRolePermission) => permission.permission)
   }
 )
-// ------------------------------------------------------------------------
+
+// ---------------------------------------------------------------
 </script>
