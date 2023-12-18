@@ -64,9 +64,10 @@ export function useAccountForm() {
       dataKey: 'roles',
       label: 'title.role',
       type: 'multiSelect',
-      options: ACCOUNT_ROLE_CHOICES.value,
+      groupOptions: ACCOUNT_ROLE_CHOICES.value,
       required: true,
       span: 'sm:tw-col-span-6 tw-col-span-12',
+      showFilter: true,
     },
   })
 
@@ -77,7 +78,7 @@ export function useAccountForm() {
   }
   init()
 
-  watch(ACCOUNT_ROLE_CHOICES, () => (fields.roles.options = ACCOUNT_ROLE_CHOICES.value))
+  watch(ACCOUNT_ROLE_CHOICES, () => (fields.roles.groupOptions = ACCOUNT_ROLE_CHOICES.value))
 
   return { fields, hasAffiliate, AFFILIATE_OPTIONS }
 }

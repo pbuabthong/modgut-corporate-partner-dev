@@ -61,12 +61,17 @@
       </label>
       <MultiSelect
         v-model="data"
-        :options="formatI18nOptions(options)"
+        :options="groupOptions"
         optionLabel="label"
         optionValue="value"
+        optionGroupLabel="groupLabel"
+        optionGroupChildren="items"
+        :showToggleAll="false"
         :placeholder="placeholder"
         :filter="showFilter"
         :disabled="disabled"
+        panelClass="c-multiselect-radio"
+        scrollHeight="50vh"
         :class="{ 'p-invalid': invalid }"
         class="tw-w-full"
       />
@@ -256,7 +261,7 @@ import Checkbox from 'primevue/checkbox'
 import Tags from './Tags.vue'
 import MultiSelect from 'primevue/multiselect'
 
-import { IChoice, InputBoxType } from '@/types'
+import { IChoice, IGroupChoice, InputBoxType } from '@/types'
 import { DEFAULT_DATE_PRIMEVUE_FORMAT, DEFAULT_LIMIT_CHOICES } from '@/assets/default'
 
 const TYPES = {
@@ -290,6 +295,10 @@ const props = defineProps({
   options: {
     type: Array as PropType<IChoice[] | undefined>,
     default: DEFAULT_LIMIT_CHOICES,
+  },
+  groupOptions: {
+    type: Array as PropType<IGroupChoice[] | undefined>,
+    default: undefined,
   },
   // Calendar
   lqPresent: { type: Boolean, default: false },

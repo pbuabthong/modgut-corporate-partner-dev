@@ -38,6 +38,11 @@ export interface ILocaleChoice extends IChoice {
   label: ILocaleLabel
 }
 
+export interface IGroupChoice {
+  groupLabel: string
+  items: IChoice[]
+}
+
 export interface ITimelineEvent {
   title: string
   subtitle: string

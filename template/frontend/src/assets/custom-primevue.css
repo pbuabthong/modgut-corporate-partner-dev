@@ -135,3 +135,9 @@
 .p-calendar > .p-button {
   border-radius: 0px 6px 6px 0px !important;
 }
+
+/* Multi Select */
+
+.c-multiselect-radio > .p-multiselect-items-wrapper > ul > li > .p-checkbox .p-checkbox-box {
+  @apply tw-rounded-full
+}

@@ -99,6 +99,7 @@
                 :label="t(field.label)"
                 :type="field.type"
                 :options="field.options"
+                :groupOptions="field.groupOptions"
                 :showFilter="field.showFilter"
                 :required="field.required"
                 :helpText="field.helpText"
@@ -201,6 +202,17 @@ const { fields, hasAffiliate, AFFILIATE_OPTIONS } = useAccountForm()
 
 // Data of the form
 const data = reactive<IAccount>({ ...ACCOUNT_FORM_INIT_STATE })
+
+// Watch role change, undo if try to add same system_role
+watch(
+  () => data.roles,
+  (newVal, oldVal) => {
+    const systemRoleList = newVal.map((role) => role.system_role)
+    const systemRoleSet = new Set(systemRoleList)
+    if (systemRoleList.length === systemRoleSet.size) return
+    data.roles = oldVal
+  }
+)
 
 // Check if field is disabled
 function checkDisableField(dataKey: string) {
@@ -461,7 +473,7 @@ watch(
   () => {
     rolePermissions.value = allPermissions
       .map((permission: { [key: string]: any }) => {
-        return { label: permission.label, permission: permission[data.roles[0].system_role] } // TODO: Display all roles' permissions
+        return { label: permission.label, permission: permission[data.roles[0]?.system_role] } // TODO: Display all roles' permissions
       })
       .filter((permission: IRolePermission) => permission.permission)
   }

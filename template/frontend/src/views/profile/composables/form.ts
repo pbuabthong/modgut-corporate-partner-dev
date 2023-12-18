@@ -67,8 +67,8 @@ export function useProfileForm() {
     roles: {
       dataKey: 'roles',
       label: 'title.role',
-      type: 'dropdown',
-      options: ACCOUNT_ROLE_CHOICES.value,
+      type: 'multiSelect',
+      groupOptions: ACCOUNT_ROLE_CHOICES.value,
       required: true,
       span: 'sm:tw-col-span-4 tw-col-span-12',
     },
@@ -83,7 +83,7 @@ export function useProfileForm() {
   init()
 
   // Watch change in role choices and update field
-  watch(ACCOUNT_ROLE_CHOICES, () => (fields.roles.options = ACCOUNT_ROLE_CHOICES.value))
+  watch(ACCOUNT_ROLE_CHOICES, () => (fields.roles.groupOptions = ACCOUNT_ROLE_CHOICES.value))
 
   // TODO: Check if this is still needed
   // Disable affiliate and role fields if contains S1 reserved roles

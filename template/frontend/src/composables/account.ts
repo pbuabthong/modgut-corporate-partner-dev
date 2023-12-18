@@ -1,7 +1,7 @@
 import { ref } from 'vue'
 import axios from 'axios'
 
-import { IChoice } from '@/types'
+import { IGroupChoice } from '@/types'
 import { IAccount, IAccountDT, IAccountRole, IMaximumAccounts } from '@/types/data'
 import { getFullname } from '@/utils/profile'
 import { S1_RESERVED_ROLES } from '@/defaults/account'
@@ -9,8 +9,8 @@ import { createRoleChoices } from '@/utils/form'
 
 export function useAccount() {
   const hasAffiliate = ref(false)
-  const choices = ref<IChoice[]>([]) // All role choices
-  const ACCOUNT_ROLE_CHOICES = ref<IChoice[]>([]) // Filtered role choices
+  const choices = ref<IGroupChoice[]>([]) // All role choices
+  const ACCOUNT_ROLE_CHOICES = ref<IGroupChoice[]>([]) // Filtered role choices
 
   async function getAllRoleOptions(affiliateId: string | undefined = undefined, choosable = false) {
     const params = { params: { affiliate_id: affiliateId } }
