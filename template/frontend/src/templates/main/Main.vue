@@ -54,7 +54,7 @@
                   <div class="widget-heading">
                     {{ getFullname(accountAuthStore) }}
                   </div>
-                  <div class="widget-subheading">{{ getRole(accountAuthStore) }}</div>
+                  <div class="widget-subheading">{{ getDisplayRoles(accountAuthStore) }}</div>
                 </div>
                 <user-dropdown />
               </div>
@@ -168,7 +168,7 @@
 <script setup lang="ts">
 import { watch, onMounted } from 'vue'
 import { accountAuthStore } from '@/stores/auth'
-import { getFullname, getRole } from '@/utils/profile'
+import { getFullname, getDisplayRoles } from '@/utils/profile'
 
 import './js/demo'
 import './js/scrollbar'

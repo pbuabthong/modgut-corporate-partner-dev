@@ -4,7 +4,7 @@ from rest_framework import serializers
 
 from account.models import user_display_role
 
-from .utils import SYSTEM_ROLES_PRIORITY
+from .utils import SYSTEM_ROLES_PRIORITY, format_roles_object
 
 User = get_user_model()
 
@@ -18,15 +18,13 @@ class AccountSerializer(serializers.ModelSerializer):
         fields = ['id', 'first_name', 'last_name', 'middle_name', 'roles', 'affiliate', 'contact_channel', 'email', 'inter_call_code', 'account_mobile', 'is_active']
     
     def get_roles(self, obj):
-        user_display_roles = user_display_role.objects.filter(user=obj)
+        roles = user_display_role.objects.filter(user=obj)
         # Format to list of (display_role, system_role)
-        user_display_roles = user_display_roles.values_list('display_role__name', 'display_role__role__name')
+        roles = roles.values_list('display_role__name', 'display_role__role__name')
+        roles = format_roles_object(roles)
         # Sort by system role priority
-        user_display_roles = sorted(user_display_roles, key=lambda x: SYSTEM_ROLES_PRIORITY.index(x[1]))
-        return {
-            'display_roles': list(map(lambda x: x[0], user_display_roles)),
-            'system_roles': list(map(lambda x: x[1], user_display_roles))
-        }
+        roles = sorted(roles, key=lambda x: SYSTEM_ROLES_PRIORITY.index(x['system_role']))
+        return roles
     
     def get_affiliate(self, obj):
         if not obj.affiliate:
@@ -45,3 +43,4 @@ class AccountSerializer(serializers.ModelSerializer):
           return 'email'
         if obj.account_mobile:
           return 'account_mobile'
+        

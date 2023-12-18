@@ -46,3 +46,16 @@ def get_role_maximum_accounts(system_role, partner_obj, affiliate_obj=None):
         maximum = -1
 
     return maximum
+
+def get_display_roles(account):
+    return list(map(lambda r: r['display_role'], account['roles']))
+
+def get_system_roles(account):
+    print(account['roles'])
+    return list(map(lambda r: r['system_role'], account['roles']))
+
+def format_roles_object(role_qs):
+    """
+    Format to list of object { 'display_role': r[0],'system_role': r[1] }
+    """
+    return list(map(lambda r: { 'display_role': r[0],'system_role': r[1] }, list(role_qs)))

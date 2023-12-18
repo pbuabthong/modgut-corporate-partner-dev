@@ -343,7 +343,7 @@ watch(
   () => {
     rolePermissions.value = allPermissions
       .map((permission: { [key: string]: any }) => {
-        return { label: permission.label, permission: permission[data.roles.system_roles[0]] } // TODO: Get all roles' permissions
+        return { label: permission.label, permission: permission[data.roles[0].system_role] } // TODO: Get all roles' permissions
       })
       .filter((permission: IRolePermission) => permission.permission)
   }

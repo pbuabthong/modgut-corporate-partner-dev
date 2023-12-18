@@ -11,6 +11,7 @@ export type InputBoxType =
   | 'floatLabelDropdown'
   | 'floatLabel'
   | 'password'
+  | 'multiSelect'
 
 export type CustomerSectionType = 'info' | 'kits'
 export type ConsentChannel = 'mobile' | 'email'

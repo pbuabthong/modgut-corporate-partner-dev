@@ -4,7 +4,6 @@ from django.utils.decorators import method_decorator
 from django.views.decorators.csrf import csrf_protect
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Group
-from django.contrib.auth.decorators import permission_required
 from account.validations.account import validate_account_info, validate_maximum_accounts
 
 from rest_framework import status
@@ -14,7 +13,9 @@ from rest_framework.views import APIView
 from app_utils.id import generate_id
 from app_utils.query_request import filter_by_parts, get_query_limit
 from app_utils.error import CustomErrorAsDict
-from .utils import AFFILIATE_ROLES, MODGUT_ROLES, ADMIN_UNIT_ROLES, S1_RESERVED_ROLES, SYSTEM_ROLES_PRIORITY, generate_username, get_role_maximum_accounts
+from .utils import AFFILIATE_ROLES, MODGUT_ROLES, ADMIN_UNIT_ROLES, S1_RESERVED_ROLES, SYSTEM_ROLES_PRIORITY, format_roles_object, generate_username, get_role_maximum_accounts, get_system_roles
+
+from authentication.decorators import permission_required
 
 from account.validations.account import validate_account_info
 
@@ -24,7 +25,9 @@ from django.contrib.auth.models import Group
 from affiliate.models import affiliate
 from account.models import display_role, user_display_role
 from partner.models import partner
+
 import logging
+import json
 
 User = get_user_model()
 logging = logging.getLogger(__name__)
@@ -33,7 +36,7 @@ class AccountInfo(APIView):
     permission_classes = [IsAuthenticated]
     
     @method_decorator(csrf_protect)
-    @method_decorator(permission_required('view_staff_account', raise_exception=True))
+    @method_decorator(permission_required('view_staff_account'))
     def get(self, request):
         """
         Get account info of staff
@@ -55,7 +58,7 @@ class AccountInfo(APIView):
             }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
     
     @method_decorator(csrf_protect)
-    @method_decorator(permission_required('create_staff_account', raise_exception=True))
+    @method_decorator(permission_required('create_staff_account'))
     def post(self, request):
         """
         Create new staff(s)
@@ -153,7 +156,7 @@ class AccountInfo(APIView):
             }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
 
     @method_decorator(csrf_protect)
-    @method_decorator(permission_required('edit_staff_account', raise_exception=True))
+    @method_decorator(permission_required('edit_staff_account'))
     def put(self, request):
         """
         Update staff info
@@ -234,17 +237,16 @@ class CurrentAccountInfo(APIView):
         """
         Get current account info
         """
-        display_roles = user_display_role.objects.filter(user=request.user)
-        display_role_names = list(map(lambda d: d.display_role.name, display_roles))
-        system_role_names = list(map(lambda d: d.display_role.role.name, display_roles))
+        # Get roles in form of {display_role: string, system_role: string}[]
+        roles = user_display_role.objects.filter(user=request.user).values_list('display_role__name', 'display_role__role__name')
+        roles = format_roles_object(roles)
         return JsonResponse({
             'id': request.user.id,
             'username': request.user.username,
             'first_name': request.user.first_name,
             'middle_name': request.user.middle_name,
             'last_name': request.user.last_name,
-            'system_roles': system_role_names,
-            'display_roles': display_role_names,
+            'roles': json.loads(json.dumps(roles)),
             'partner_id': request.user.partner.id,
             'affiliate_id': request.user.affiliate.id if request.user.affiliate else None,
             'permissions': list(request.user.get_all_permissions())
@@ -280,10 +282,10 @@ class StaffList(APIView):
             # Filter by affiliate
             staffs = list(filter(lambda staff: staff['affiliate']['name'] == affiliate_obj.name if staff['affiliate'] else False, staffs)) if affiliate_obj else staffs
             # Filter by role
-            staffs = list(filter(lambda staff: role_str in staff['roles']['system_roles'], staffs)) if role_str else staffs
+            staffs = list(filter(lambda staff: role_str in get_system_roles(staff), staffs)) if role_str else staffs
             
             # Sort staffs by system_role priority using his/her first system_role
-            staffs = sorted(staffs, key=lambda staff: SYSTEM_ROLES_PRIORITY.index(staff['roles']['system_roles'][0]))
+            staffs = sorted(staffs, key=lambda staff: SYSTEM_ROLES_PRIORITY.index(get_system_roles(staff)[0]))
             logging.info(f"user '{request.user}' was searching staff list and return {len(staffs)} rows.")
             return JsonResponse(staffs, safe=False)
         except Exception as e:

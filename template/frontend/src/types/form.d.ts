@@ -32,7 +32,7 @@ interface IFormConfig {
   badgeTooltip?: string
   // Dropdown
   options?: IChoice[]
-  showFilter?: boolean
+  showFilter?: boolean,
   // Date
   lqPresent?: boolean
   // Mask

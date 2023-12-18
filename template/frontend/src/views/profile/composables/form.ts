@@ -5,14 +5,14 @@ import { useAffiliate } from '@/composables/affiliate'
 
 import { useAccount } from '@/composables/account'
 import { ACCOUNT_ROLE_INIT_STATE, INTER_CALL_CODE_CHOICES } from '@/assets/default'
-import { IAccountRoles } from '@/types/data'
+import { IAccountRole } from '@/types/data'
 
 export function useProfileForm() {
   const { t } = useI18n()
   const { hasAffiliate, ACCOUNT_ROLE_CHOICES, getAllRoleOptions } = useAccount()
   const { AFFILIATE_OPTIONS, getAffiliates, setAffiliateOptions } = useAffiliate()
 
-  const roles = ref<IAccountRoles>({ ...ACCOUNT_ROLE_INIT_STATE })
+  const roles = ref<IAccountRole[]>([{ ...ACCOUNT_ROLE_INIT_STATE }])
 
   const fields = reactive<IAccountProfileForm>({
     first_name: {

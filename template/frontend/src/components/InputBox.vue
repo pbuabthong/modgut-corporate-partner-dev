@@ -54,6 +54,23 @@
         class="tw-w-full"
       />
     </template>
+    <template v-else-if="type === 'multiSelect'">
+      <label>
+        {{ label }}
+        <span v-if="required" class="tw-text-rose-500">*</span>
+      </label>
+      <MultiSelect
+        v-model="data"
+        :options="formatI18nOptions(options)"
+        optionLabel="label"
+        optionValue="value"
+        :placeholder="placeholder"
+        :filter="showFilter"
+        :disabled="disabled"
+        :class="{ 'p-invalid': invalid }"
+        class="tw-w-full"
+      />
+    </template>
     <template v-else-if="type === 'tags'">
       <label class="tw-font-medium tw-mb-3">
         {{ label }}
@@ -237,6 +254,7 @@ import Calendar from 'primevue/calendar'
 import Dropdown from 'primevue/dropdown'
 import Checkbox from 'primevue/checkbox'
 import Tags from './Tags.vue'
+import MultiSelect from 'primevue/multiselect'
 
 import { IChoice, InputBoxType } from '@/types'
 import { DEFAULT_DATE_PRIMEVUE_FORMAT, DEFAULT_LIMIT_CHOICES } from '@/assets/default'

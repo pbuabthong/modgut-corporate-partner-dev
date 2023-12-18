@@ -3,6 +3,7 @@ import { IAccount, IAccountProfile, IMaximumAccounts } from '@/types/data'
 import { MOBILE_REGEX } from '@/assets/default'
 import { MAXIMUM_ACCOUNTS_INIT_STATE } from '@/defaults/account'
 import { ALLOW_EMPTY } from '@/utils/validator'
+import { getSystemRoles } from '@/utils/profile'
 
 // Maximum accounts vary by number of added account's roles
 const maximumAccounts: IMaximumAccounts = { ...MAXIMUM_ACCOUNTS_INIT_STATE }
@@ -71,7 +72,7 @@ export function validateAccount(account: IAccount, availableAccounts: IMaximumAc
   setMaximumAccounts(availableAccounts)
   const dataForValidation = {
     ...account,
-    roles: account.roles.system_roles,
+    roles: getSystemRoles(account),
     affiliate: account.affiliate?.id,
   }
   return accountSchema.validate(dataForValidation, { abortEarly: false })
@@ -84,7 +85,7 @@ export function validateAccountProfile(
   setMaximumAccounts(availableAccounts)
   const dataForValidation = {
     ...account,
-    roles: account.roles.system_roles,
+    roles: getSystemRoles(account),
     affiliate: account.affiliate,
   }
   return accountSchema.validate(dataForValidation, { abortEarly: false })
