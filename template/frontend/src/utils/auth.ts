@@ -1,4 +1,3 @@
-import { IAccountAuthStore } from '@/types/data'
 import axios from 'axios'
 import Cookies from 'js-cookie'
 

@@ -198,7 +198,7 @@ const { isLoading, setLoading } = useLoading()
 import { getInvalidKeys, setFormValidationStates } from '@/utils/form'
 
 import { useAccountForm } from './composables/form'
-const { fields, hasAffiliate, AFFILIATE_OPTIONS } = useAccountForm()
+const { fields, AFFILIATE_OPTIONS } = useAccountForm()
 
 // Data of the form
 const data = reactive<IAccount>({ ...ACCOUNT_FORM_INIT_STATE })

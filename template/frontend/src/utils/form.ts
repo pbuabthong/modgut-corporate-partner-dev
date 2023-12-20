@@ -1,4 +1,4 @@
-import { AFFILIATE_ROLES, PARTNER_ROLES, ROLE_GROUP_TEMPLATE } from '@/defaults/account'
+import { ROLE_GROUP_TEMPLATE } from '@/defaults/account'
 import { IChoice, IGroupChoice } from '@/types'
 import { IAccountRole } from '@/types/data'
 import { ValidationError } from 'joi'
