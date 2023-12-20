@@ -1,7 +1,7 @@
 import Joi from 'joi'
 import { IAccount, IAccountProfile, IMaximumAccounts } from '@/types/data'
 import { MOBILE_REGEX } from '@/assets/default'
-import { MAXIMUM_ACCOUNTS_INIT_STATE } from '@/defaults/account'
+import { AFFILIATE_ROLES, MAXIMUM_ACCOUNTS_INIT_STATE } from '@/defaults/account'
 import { ALLOW_EMPTY } from '@/utils/validator'
 import { getSystemRoles } from '@/utils/profile'
 
@@ -47,7 +47,9 @@ export const accountSchema = Joi.object({
         'string.pattern.base': 'validation.format.otherMobile',
       }),
   }),
-  affiliate: Joi.string().allow('').optional(),
+  affiliate: Joi.custom(validateRequiredAffiliate).messages({
+    'custom.invalid.requiredAffiliate': 'validation.invalid.requiredAffiliate',
+  }),
   location: Joi.string()
     .allow(...ALLOW_EMPTY)
     .optional(),
@@ -58,7 +60,22 @@ export const accountSchema = Joi.object({
   .unknown(true)
   .messages({ 'string.empty': 'validation.empty.any' })
 
+const accountBatchSchema = Joi.object({
+  emails: Joi.array().unique().messages({
+    'array.unique': 'validation.invalid.uniqueEmail',
+  }),
+  account_mobile: Joi.array().unique().messages({
+    'array.unique': 'validation.invalid.uniqueMobile',
+  }),
+})
+
 function validateRole(value: string[], helpers: Joi.CustomHelpers) {
+  // If account has affiliate role and affiliate doesn't selected yet, skip maximum accounts validation
+  const data = helpers.state.ancestors[0]
+  const affiliate = data?.affiliate as string
+  const hasAffiliateRole = value.some((role) => AFFILIATE_ROLES.includes(role))
+  if (!affiliate && hasAffiliateRole) return true
+  // Check maximum accounts
   let available = true
   value.forEach((role) => {
     if (!available) return
@@ -68,12 +85,22 @@ function validateRole(value: string[], helpers: Joi.CustomHelpers) {
   return available || helpers.error('custom.invalid.maximumAccounts')
 }
 
+function validateRequiredAffiliate(value: string, helpers: Joi.CustomHelpers) {
+  const data = helpers.state.ancestors[0]
+  const roles = data?.roles as string[]
+  const hasAffiliateRole = roles.some((role) => AFFILIATE_ROLES.includes(role))
+  if (hasAffiliateRole && !value) return helpers.error('custom.invalid.requiredAffiliate')
+  return value
+}
+
+// --------------------------------------------------------------------------------------------
+
 export function validateAccount(account: IAccount, availableAccounts: IMaximumAccounts) {
   setMaximumAccounts(availableAccounts)
   const dataForValidation = {
     ...account,
+    affiliate: account.affiliate?.id || null,
     roles: getSystemRoles(account),
-    affiliate: account.affiliate?.id,
   }
   return accountSchema.validate(dataForValidation, { abortEarly: false })
 }
@@ -85,8 +112,16 @@ export function validateAccountProfile(
   setMaximumAccounts(availableAccounts)
   const dataForValidation = {
     ...account,
+    affiliate: account.affiliate || null,
     roles: getSystemRoles(account),
-    affiliate: account.affiliate,
   }
   return accountSchema.validate(dataForValidation, { abortEarly: false })
+}
+
+export function validateAccountBatch(accounts: IAccount[]) {
+  const identifiers = {
+    emails: accounts.map((account) => account.email).filter((email) => email),
+    account_mobile: accounts.map((account) => account.account_mobile).filter((mobile) => mobile),
+  }
+  return accountBatchSchema.validate(identifiers, { abortEarly: false })
 }

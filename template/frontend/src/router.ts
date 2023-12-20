@@ -112,7 +112,7 @@ const router = createRouter({
           component: () => import('./views/setting/Setting.vue'),
           meta: {
             title: 'Setting',
-            permissions: ['view_web_config', 'edit_web_config'],
+            permissions: ['view_web_config', 'edit_web_config', 'custom_view_display_role', 'edit_display_role'],
           },
         },
       ],
@@ -268,7 +268,7 @@ router.beforeEach(async (to, _, next) => {
   const requiredPermissions = (to.meta.permissions as string[]) || []
   const havePermission =
     !requiredPermissions.length ||
-    requiredPermissions.every((perm: string) => accountInfo.permissions.includes(perm))
+    requiredPermissions.some((perm: string) => accountInfo.permissions.includes(perm))
   // TODO: Go to 403 page
   havePermission ? next() : next('/home')
 })

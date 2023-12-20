@@ -61,7 +61,7 @@
       </label>
       <MultiSelect
         v-model="data"
-        :options="groupOptions"
+        :options="filteredGroupOptions"
         optionLabel="label"
         optionValue="value"
         optionGroupLabel="groupLabel"
@@ -328,6 +328,11 @@ const data = computed({
     emit('update:invalid', false)
     emit('update:errorMessage', '')
   },
+})
+
+// Filter group options
+const filteredGroupOptions = computed(() => {
+  return props.groupOptions?.filter((group) => group.items.length)
 })
 
 // Listen to 'ENTER' keypress and emit to parent

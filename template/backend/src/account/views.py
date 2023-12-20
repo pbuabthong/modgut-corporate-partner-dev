@@ -13,7 +13,7 @@ from rest_framework.views import APIView
 from app_utils.id import generate_id
 from app_utils.query_request import filter_by_parts, get_query_limit
 from app_utils.error import CustomErrorAsDict
-from .utils import AFFILIATE_ROLES, MODGUT_ROLES, ADMIN_UNIT_ROLES, S1_RESERVED_ROLES, SYSTEM_ROLES_PRIORITY, format_roles_object, generate_username, get_role_maximum_accounts, get_system_roles
+from .utils import ADMIN_ROLES, AFFILIATE_ROLES, MODGUT_ROLES, ADMIN_UNIT_ROLES, S1_RESERVED_ROLES, SYSTEM_ROLES_PRIORITY, format_roles_object, generate_username, get_display_roles, get_role_maximum_accounts, get_system_roles
 
 from authentication.decorators import permission_required
 
@@ -69,7 +69,9 @@ class AccountInfo(APIView):
             
             # Validate maximum number of accounts
             new_staff_role_counts = {}
-            system_roles = map(lambda s: s['role']['system_role'], new_staffs)
+            system_roles = []
+            for staff in new_staffs:
+                system_roles.extend(get_system_roles(staff))
             for role in system_roles:
                 new_staff_role_counts[role] = new_staff_role_counts.get(role, 0) + 1
             reached_maximum_accounts = False
@@ -97,9 +99,7 @@ class AccountInfo(APIView):
             for staff in new_staffs:
                 # Related model objects
                 partner_obj = partner.objects.get(id=settings.PARTNER_ID)
-                system_role_obj = Group.objects.get(name=staff['role']['system_role'])
-                display_role_objs = display_role.objects.filter(partner=partner_obj, role=system_role_obj, name=staff['role']['display_role'])
-                display_role_obj = display_role_objs[0] if len(display_role_objs) else None
+                display_role_objs = display_role.objects.filter(partner=partner_obj, name__in=get_display_roles(staff))
                 
                 # Generated & Formatted data
                 username = generate_username(staff['first_name'], staff['last_name'])
@@ -122,14 +122,19 @@ class AccountInfo(APIView):
                 )
 
                 # Create new user_display_role relation
-                user_display_role(
-                    user=new_user,
-                    display_role=display_role_obj  
-                )
+                user_display_role_objs = []
+                for display_role_obj in display_role_objs:
+                    user_display_role_objs.append(
+                        user_display_role(
+                            user=new_user,
+                            display_role=display_role_obj  
+                        )
+                    )
 
                 # Save all created objects
                 new_user.save()
-                user_display_role.save()
+                for user_display_role_obj in user_display_role_objs:
+                    user_display_role_obj.save()
 
             logging.info(f"user '{request.user}' was creating {len(new_staffs)} new staff(s).")
             return JsonResponse({
@@ -152,7 +157,8 @@ class AccountInfo(APIView):
             logging.error(f'Error occured on create new staff accounts: {e}')
             return JsonResponse({
                 'error': 'Error occured while getting account info of staff',
-                'error_i18n': 'getStaffInfo'
+                'error_i18n': 'getStaffInfo',
+                'info': str(e)
             }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
 
     @method_decorator(csrf_protect)
@@ -302,7 +308,12 @@ class StaffRole(APIView):
     def get(self, request):
         try:
             partner_obj = partner.objects.get(id=int(settings.PARTNER_ID))
-            system_role_objs = Group.objects.all()
+
+            # Get system roles
+            if request.user.belong_admin_unit:
+                system_role_objs = Group.objects.all()
+            else:
+                system_role_objs = Group.objects.all().exclude(name__in=ADMIN_ROLES)
             
             # Create list of roles
             roles = []
@@ -543,7 +554,7 @@ class StaffMaximumAccount(APIView):
         Get maximum number of staffs for each role
         """
         try:
-            # Get specific partner and affiliate
+            # Get specific partner and affiliate if requester is admin, otherwise get requester's affiliate
             affiliate_id = request.query_params.get('affiliate_id', None)
             partner_obj = partner.objects.get(id=int(settings.PARTNER_ID))
             if request.user.belong_admin_unit:
@@ -552,7 +563,8 @@ class StaffMaximumAccount(APIView):
                 affiliate_obj = request.user.affiliate
             # Create dict for role's maximum accounts
             exclude_roles = S1_RESERVED_ROLES.copy()
-            exclude_roles += ADMIN_UNIT_ROLES if affiliate_id else AFFILIATE_ROLES
+            exclude_roles += ADMIN_UNIT_ROLES if not request.user.belong_admin_unit else []
+            exclude_roles += AFFILIATE_ROLES if not affiliate_obj else []
             system_role_objs = Group.objects.all().exclude(name__in=exclude_roles)
             role_limits = {}
             for each_sys_role in system_role_objs:

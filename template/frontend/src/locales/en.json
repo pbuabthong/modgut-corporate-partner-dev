@@ -202,7 +202,10 @@
       "healthData": "Please choose at least one option.",
       "age": "Age must be more than 18.",
       "roleAdmins": "Must be the role of an Admin only",
-      "roleAffiliates": "Must be the roles of Site Admin, Doctor, or Nurse only"
+      "roleAffiliates": "Must be the roles of Site Admin, Doctor, or Nurse only",
+      "requiredAffiliate": "Please choose an affiliate due to the role of Site Admin, Doctor, or Nurse.",
+      "uniqueEmail": "Duplicate email found in the list of staffs to be added. Please check again.",
+      "uniqueMobile": "Duplicate phone number found in the list of staffs to be added. Please check again."
     },
     "empty": {
       "any": "Please fill in this field.",
@@ -277,10 +280,7 @@
     "willNotSaveChange": "If you leave this page, your changes will not be saved.",
     "inputAbnormalities": "Please specify abnormalities.",
     "inputUnderlying": "Please specify underlying diseases.",
-    "fillInCosentChannel": [
-      "Please fill in",
-      "of a customer to send a consent document."
-    ],
+    "fillInCosentChannel": ["Please fill in", "of a customer to send a consent document."],
     "onlyForConsentSending": "Used for sending the consent document this time only.",
     "paperConsent": "Use paper consent",
     "chooseconsentTypes": "Choose methods to send consent document",
@@ -327,10 +327,7 @@
       "The deleted data cannot be recovered."
     ],
     "mobileWithoutZero": "Don't include the leading 0. (For example, 912345678)",
-    "maximumAccounts": {
-      "partner": "The number of accounts that can be created for each role",
-      "affiliate": "Please choose an affiliate to display the number of accounts that can be created for each role."
-    },
+    "maximumAccounts": "The number of accounts that can be created for each role",
     "undergoingTestKit": {
       "title": "A new sample collection kit cannot be registered with the account of this customer because this customer still has a test order being tested.",
       "subtitle": "For any inquiry, please contact customer service."
@@ -441,10 +438,7 @@
   "webSetting": {
     "webSetting": "Website Setting",
     "logoAndInfo": "Logo & Website Information",
-    "logo": [
-      "Logo",
-      "No Logo"
-    ],
+    "logo": ["Logo", "No Logo"],
     "partnerCustomer": "A. Setting about Customers of Main Partner",
     "notification": "B. Notification",
     "questionnaire": "C. Lifestyle Questionnaire",

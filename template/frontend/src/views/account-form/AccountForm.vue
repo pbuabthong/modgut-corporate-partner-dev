@@ -70,7 +70,7 @@
         </DataTable>
         <div class="tw-mt-6 tw-text-slate-500">
           <div class="tw-font-medium tw-mb-1">
-            {{ t('common.ps') }}: {{ t(`instruction.maximumAccounts.${route.query.section}`) }}
+            {{ t('common.ps') }}: {{ t(`instruction.maximumAccounts`) }}
           </div>
           <div class="tw-grid tw-grid-cols-2 tw-gap-1">
             <div v-for="(max, role) in maximumAccounts">
@@ -300,8 +300,7 @@ async function initAccounts() {
   const affiliateId = route.query.affiliate as string
   const result = await getAccountList(50, affiliateId)
   accounts.value = insertAccountDT(result)
-  // Get maximum account of each role for `partner` section or affiliate specified in query params
-  if (route.query.section !== 'partner' && !affiliateId) return
+  // Get maximum account of each role for partner and affiliate (if specified)
   maximumAccounts.value = await getRoleMaximumAccounts()
 }
 
@@ -343,6 +342,10 @@ async function saveNewStaff() {
   displayMessage.isShown = false
   // Send save request
   try {
+    // Validation for new accounts
+    const validation = validateAccountBatch(newAccounts.value)
+    if (validation.error) throw validation.error
+    // Send request
     let newAccountsList = newAccounts.value.map((account) => ({
       id: account.id,
       first_name: account.first_name,
@@ -366,6 +369,9 @@ async function saveNewStaff() {
       const e = getResponseErrorMessage(error)
       displayMessage.message = e.isI18n ? t(e.message) : e.message
       if (e.info) displayMessage.message += ` (${e.info})`
+    } else if (error instanceof ValidationError) {
+      const e = error as ValidationError
+      displayMessage.message = t(e.message)
     } else {
       console.error(error)
     }
@@ -380,7 +386,7 @@ async function saveNewStaff() {
 // Add new account -------------------------------------------------------
 
 import { ValidationError } from 'joi'
-import { validateAccount } from './validators/account'
+import { validateAccount, validateAccountBatch } from './validators/account'
 import { IFormValidationState } from '@/types/form'
 import { getSystemRoles } from '@/utils/profile'
 

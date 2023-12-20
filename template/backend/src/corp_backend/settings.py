@@ -41,8 +41,8 @@ PARTNER_S1_HOSTNAME = env('PARTNER_S1_HOSTNAME')
 
 # TODO: update permissions to more formal
 DEFAULT_GROUPS_AND_PERMISSIONS = {
-    'Super Super Admin': ['view_staff_account', 'create_staff_account', 'edit_staff_account', 'custom_view_affiliate', 'create_affiliate', 'edit_affiliate', 'custom_view_customer', 'create_customer', 'edit_customer', 'view_test_kit', 'create_test_kit', 'view_web_config', 'edit_web_config'],
-    'Super Admin': ['view_staff_account', 'create_staff_account', 'edit_staff_account', 'custom_view_affiliate', 'create_affiliate', 'edit_affiliate'],
+    'Super Super Admin': ['view_staff_account', 'create_staff_account', 'edit_staff_account', 'custom_view_affiliate', 'create_affiliate', 'edit_affiliate', 'custom_view_customer', 'create_customer', 'edit_customer', 'view_test_kit', 'create_test_kit', 'view_web_config', 'edit_web_config', 'custom_view_display_role', 'edit_display_role'],
+    'Super Admin': ['view_staff_account', 'create_staff_account', 'edit_staff_account', 'custom_view_affiliate', 'create_affiliate', 'edit_affiliate', 'view_web_config', 'custom_view_display_role', 'edit_display_role'],
     'Admin': ['view_staff_account', 'custom_view_affiliate', 'custom_view_customer', 'create_customer', 'edit_customer'],
     'Site Admin': ['view_staff_account', 'create_staff_account', 'edit_staff_account', 'custom_view_affiliate', 'create_affiliate', 'edit_affiliate'],
     'Doctor': ['view_test_kit', 'create_test_kit', 'custom_view_customer'],

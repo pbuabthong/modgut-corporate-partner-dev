@@ -51,7 +51,6 @@ def get_display_roles(account):
     return list(map(lambda r: r['display_role'], account['roles']))
 
 def get_system_roles(account):
-    print(account['roles'])
     return list(map(lambda r: r['system_role'], account['roles']))
 
 def format_roles_object(role_qs):
