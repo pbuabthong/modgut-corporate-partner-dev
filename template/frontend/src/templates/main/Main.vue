@@ -218,6 +218,7 @@ import './js/scrollbar'
 import UserDropdown from './components/UserDropdown.vue'
 import LocaleSwitch from '@/components/built-in/LocaleSwitch.vue'
 import PartnerLogo from '@/components/built-in/PartnerLogo.vue'
+import Badge from 'primevue/badge'
 
 // Apply behavior of sidebar menus
 // @ts-ignore
@@ -228,6 +229,7 @@ import sidebar from './js/sidebar'
 import { registerPersistMetisMenu } from './modules/persistMenu'
 import { IMainNavigation } from '@/types'
 import sidebarMenus from './configs/sidebarMenus.json'
+
 onMounted(() => {
   app()
   sidebar()
