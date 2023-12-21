@@ -263,7 +263,7 @@ const displayMessage = reactive({ ...INITIAL_DISPLAY_STATE })
 function submit() {
   validationError.value = undefined
   try {
-    const validation = validateAccountProfile(data, maximumAccounts.value)
+    const validation = validateAccountProfile(data, initialAvailableAccounts.value)
     if (validation.error) throw validation.error
     displayMessage.isShown = false
     saveSpecificStaff(staffId.value)
