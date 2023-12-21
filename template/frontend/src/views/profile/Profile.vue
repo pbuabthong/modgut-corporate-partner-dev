@@ -148,6 +148,7 @@ import { useProfileForm } from './composables/form'
 const { fields, hasAffiliate, roles } = useProfileForm()
 
 const data = reactive<IAccountProfile>({ ...ACCOUNT_PROFILE_INIT_STATE })
+const dataBeforeChange = ref<IAccountProfile>({ ...ACCOUNT_PROFILE_INIT_STATE })
 
 // Update `hasAffiliate` when `data.affiliate` is changed, for dynamic role choices
 watch(
@@ -189,6 +190,8 @@ async function getSpecificStaff() {
     } as IAccountProfile)
     // Set system role in `userProfileForm`
     roles.value = resultData.roles
+    // Set data before change
+    dataBeforeChange.value = { ...data }
   } catch (error) {
     // TODO: Handle error
     console.error(error)
@@ -200,12 +203,18 @@ getSpecificStaff()
 
 // Maximum Accounts -----------------------------------------------------
 
+import { getSystemRoles } from '@/utils/profile'
+
 import { useAccount } from '@/composables/account'
 const { getRoleMaximumAccounts } = useAccount()
+
 const maximumAccounts = ref<IMaximumAccounts>({})
+const initialAvailableAccounts = ref<IMaximumAccounts>({})
 
 async function init() {
-  maximumAccounts.value = await getRoleMaximumAccounts()
+  const maximumAvailableAccounts = await getRoleMaximumAccounts(undefined, true)
+  maximumAccounts.value = maximumAvailableAccounts.role_limits
+  initialAvailableAccounts.value = maximumAvailableAccounts.role_availables
 }
 init()
 
@@ -213,12 +222,22 @@ watch(
   () => data.affiliate,
   async (affiliate) => {
     if (!affiliate) return
-    maximumAccounts.value = await getRoleMaximumAccounts(affiliate)
+    // Get maximum account of each role for affiliate
+    const maximumAvailableAccounts = await getRoleMaximumAccounts(affiliate, true)
+    maximumAccounts.value = maximumAvailableAccounts.role_limits
+    initialAvailableAccounts.value = maximumAvailableAccounts.role_availables
   }
 )
 
 const availableAccounts = computed(() => {
-  const available = { ...maximumAccounts.value }
+  const available = { ...initialAvailableAccounts.value }
+  // Remove current staff's role from available
+  const systemRolesBeforeChanged = getSystemRoles(dataBeforeChange.value)
+  systemRolesBeforeChanged.forEach((role) => {
+    const count = available[role as keyof IMaximumAccounts] || 0
+    if (data.affiliate !== dataBeforeChange.value.affiliate) return
+    available[role as keyof IMaximumAccounts] = count + 1
+  })
   const selectedSystemRoles = getSystemRoles(data)
   Object.entries(available).forEach(([role, max]) => {
     const count = selectedSystemRoles.filter((r) => r === role).length
@@ -350,7 +369,6 @@ function handleGoToEdit() {
 // Get Role Permissios -------------------------------------------
 
 import { tableData } from '@/views/setting/configs/roleConfig'
-import { getSystemRoles } from '@/utils/profile'
 
 const rolePermissions = ref<IRolePermission[]>([])
 

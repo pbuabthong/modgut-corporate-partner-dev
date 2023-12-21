@@ -22,10 +22,16 @@ export function useAccount() {
     ACCOUNT_ROLE_CHOICES.value = choices.value
   }
 
-  async function getRoleMaximumAccounts(affiliateId: string | undefined = undefined) {
-    const params = { params: { affiliate_id: affiliateId } }
+  async function getRoleMaximumAccounts(
+    affiliateId: string | undefined = undefined,
+    onlyAvailable = false
+  ) {
+    const params = { params: { affiliate_id: affiliateId, only_available: onlyAvailable } }
     const result = await axios.get('/api/staff_account/max', params)
-    return result.data as IMaximumAccounts
+    return {
+      role_limits: result.data.role_limits as IMaximumAccounts,
+      role_availables: result.data.role_availables as IMaximumAccounts,
+    }
   }
 
   async function getAccountList(

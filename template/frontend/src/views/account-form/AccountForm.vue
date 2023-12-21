@@ -295,7 +295,7 @@ async function initAccounts() {
   const result = await getAccountList(50, affiliateId)
   accounts.value = insertAccountDT(result)
   // Get maximum account of each role for partner and affiliate (if specified)
-  maximumAccounts.value = await getRoleMaximumAccounts()
+  maximumAccounts.value = (await getRoleMaximumAccounts()).role_limits
 }
 
 // Remove new account from the table (unsave)
@@ -312,7 +312,7 @@ watch(
     const result = await getAccountList(50, affiliate.id)
     accounts.value = insertAccountDT(result)
     // Get maximum account of each role for affiliate
-    maximumAccounts.value = await getRoleMaximumAccounts(affiliate.id)
+    maximumAccounts.value = (await getRoleMaximumAccounts(affiliate.id)).role_limits
   }
 )
 
