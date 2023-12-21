@@ -32,6 +32,8 @@ def validate_roles(roles):
             raise ValueError('ไม่มีบทบาท {} ในระบบ'.format(role))
 
 def validate_affiliate(affiliate_id):
+    if affiliate_id is None:
+        return
     affiliates = affiliate.objects.filter(id=affiliate_id)
     if not len(affiliates):
         raise ValueError('ไม่มีหน่วยงานย่อย "{}" ในระบบ'.format(affiliate))

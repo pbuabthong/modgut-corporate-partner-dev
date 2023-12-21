@@ -1,7 +1,7 @@
 import Joi from 'joi'
 import { IAccount, IAccountProfile, IMaximumAccounts } from '@/types/data'
 import { MOBILE_REGEX } from '@/assets/default'
-import { AFFILIATE_ROLES, MAXIMUM_ACCOUNTS_INIT_STATE } from '@/defaults/account'
+import { AFFILIATE_ROLES, MAXIMUM_ACCOUNTS_INIT_STATE, S1_RESERVED_ROLES } from '@/defaults/account'
 import { ALLOW_EMPTY } from '@/utils/validator'
 import { getSystemRoles } from '@/utils/profile'
 
@@ -78,7 +78,7 @@ function validateRole(value: string[], helpers: Joi.CustomHelpers) {
   // Check maximum accounts
   let available = true
   value.forEach((role) => {
-    if (!available) return
+    if (!available || S1_RESERVED_ROLES.includes(role)) return
     if (maximumAccounts && maximumAccounts[role as keyof IMaximumAccounts]) available = true
     else available = false
   })
@@ -109,7 +109,7 @@ export function validateAccountProfile(
   account: IAccountProfile,
   availableAccounts: IMaximumAccounts
 ) {
-  setMaximumAccounts(availableAccounts)
+  console.log(availableAccounts)
   const dataForValidation = {
     ...account,
     affiliate: account.affiliate || null,

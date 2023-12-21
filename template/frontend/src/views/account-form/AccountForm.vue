@@ -25,7 +25,7 @@
           <span v-if="additional" class="tw-text-slate-500 tw-ml-1">(+{{ additional }})</span>
         </InlineDisplay>
         <DataTable
-          :data="accountsByType"
+          :data="accounts"
           :frozenData="newAccountsDT"
           :headers="headers.addTable"
           size="sm"
@@ -228,8 +228,6 @@ function checkDisableField(dataKey: string) {
 
 // Affiliate --------------------------------------------------------------
 
-import { PARTNER_ROLES } from '@/defaults/account'
-
 import { useAffiliate } from '@/composables/affiliate'
 const { getAffiliateInfo, getAffiliates, setAffiliateOptions } = useAffiliate()
 
@@ -270,32 +268,20 @@ import { useAccount } from '@/composables/account'
 const { getAccountList, insertAccountDT, getRoleMaximumAccounts } = useAccount()
 
 const maximumAccounts = ref<IMaximumAccounts>({})
+const initialAvailableAccounts = ref<IMaximumAccounts>({})
 const accounts = ref<IAccountDT[]>([])
 const newAccounts = ref<IAccount[]>([])
-const amount = computed(() => accountsByType.value.length)
+const amount = computed(() => accounts.value.length)
 const additional = computed(() => newAccounts.value.length)
-
-// TODO: Remove this and change to 1 section
-const accountsByType = computed<IAccountDT[]>(() => {
-  // If section is partner then show only partner accounts
-  if (route.query.section === 'partner')
-    return accounts.value.filter((account) => PARTNER_ROLES.includes(account.roles[0].system_role))
-  // If section is affiliate then show only affiliate accounts
-  if (route.query.section === 'affiliate')
-    return accounts.value.filter(
-      (account) =>
-        (!PARTNER_ROLES.includes(account.roles[0].system_role) && !data.affiliate?.name) ||
-        (data.affiliate?.name && account.affiliate === data.affiliate?.name)
-    )
-  return accounts.value
-})
 
 async function initAccounts() {
   const affiliateId = route.query.affiliate as string
   const result = await getAccountList(50, affiliateId)
   accounts.value = insertAccountDT(result)
   // Get maximum account of each role for partner and affiliate (if specified)
-  maximumAccounts.value = (await getRoleMaximumAccounts()).role_limits
+  const maximumAvailableAccounts = await getRoleMaximumAccounts()
+  maximumAccounts.value = maximumAvailableAccounts.role_limits
+  initialAvailableAccounts.value = maximumAvailableAccounts.role_availables
 }
 
 // Remove new account from the table (unsave)
@@ -312,7 +298,10 @@ watch(
     const result = await getAccountList(50, affiliate.id)
     accounts.value = insertAccountDT(result)
     // Get maximum account of each role for affiliate
-    maximumAccounts.value = (await getRoleMaximumAccounts(affiliate.id)).role_limits
+    const maximumAvailableAccounts = await getRoleMaximumAccounts(affiliate.id)
+    console.log(maximumAvailableAccounts)
+    maximumAccounts.value = maximumAvailableAccounts.role_limits
+    initialAvailableAccounts.value = maximumAvailableAccounts.role_availables
   }
 )
 
@@ -392,10 +381,10 @@ const dataKeys = Object.keys(ACCOUNT_FORM_INIT_STATE)
 const validationState = reactive<IFormValidationState>(setFormValidationStates(dataKeys))
 
 const availableAccounts = computed(() => {
-  const available = { ...maximumAccounts.value }
+  const available = { ...initialAvailableAccounts.value }
   Object.entries(available).forEach(([key, val]) => {
     const role = key as keyof IMaximumAccounts
-    const amount = [...accountsByType.value, ...newAccounts.value].filter((account) =>
+    const amount = newAccounts.value.filter((account) =>
       getSystemRoles(account).includes(role)
     ).length
     available[role] = val - amount
