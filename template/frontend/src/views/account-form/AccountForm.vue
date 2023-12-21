@@ -308,6 +308,10 @@ watch(
   () => data.affiliate,
   async (affiliate) => {
     if (!affiliate?.id) return
+    // Filter accounts by affiliate
+    const result = await getAccountList(50, affiliate.id)
+    accounts.value = insertAccountDT(result)
+    // Get maximum account of each role for affiliate
     maximumAccounts.value = await getRoleMaximumAccounts(affiliate.id)
   }
 )
@@ -404,6 +408,10 @@ function resetFormData() {
   Object.entries(ACCOUNT_FORM_INIT_STATE).forEach(([key, val]) => {
     if (key === 'affiliate') return
     data[key as keyof IAccount] = val as never
+  })
+  Object.keys(validationState).forEach((key) => {
+    validationState[key as keyof IFormValidationState].state = false
+    validationState[key as keyof IFormValidationState].message = ''
   })
 }
 
