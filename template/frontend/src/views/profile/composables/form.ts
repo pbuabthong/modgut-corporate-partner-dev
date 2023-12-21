@@ -6,6 +6,9 @@ import { useAffiliate } from '@/composables/affiliate'
 import { useAccount } from '@/composables/account'
 import { ACCOUNT_ROLE_INIT_STATE, INTER_CALL_CODE_CHOICES } from '@/assets/default'
 import { IAccountRole } from '@/types/data'
+import { S1_RESERVED_ROLES } from '@/defaults/account'
+import { createRoleChoice } from '@/utils/form'
+import { IChoice } from '@/types'
 
 export function useProfileForm() {
   const { t } = useI18n()
@@ -82,17 +85,37 @@ export function useProfileForm() {
   }
   init()
 
-  // Watch change in role choices and update field
-  watch(ACCOUNT_ROLE_CHOICES, () => (fields.roles.groupOptions = ACCOUNT_ROLE_CHOICES.value))
-
-  // TODO: Check if this is still needed
   // Disable affiliate and role fields if contains S1 reserved roles
-  // watch(roles, (roleType) => {
-  //   if (roleType.system_roles.some((role) => !S1_RESERVED_ROLES.includes(role))) return
-  //   fields.affiliate.disabled = true
-  //   fields.role.disabled = true
-  //   ACCOUNT_ROLE_CHOICES.value.push(createRoleChoice(r)) // add role to choices for display
-  // })
+  watch(roles, (roleType) => {
+    const reservedRoles = roleType.filter((role) => S1_RESERVED_ROLES.includes(role.system_role))
+    if (reservedRoles.length === 0) return
+    // Disable affiliate and role fields
+    fields.affiliate.disabled = true
+    fields.roles.disabled = true
+    // Create reserved group and add to role choices
+    const reservedGroup = { groupLabel: 'Reserved', items: [] as IChoice[] }
+    reservedRoles.forEach((role) => {
+      const roleChoice = createRoleChoice(role)
+      reservedGroup.items.push(roleChoice)
+    })
+    ACCOUNT_ROLE_CHOICES.value.push(reservedGroup)
+  })
+
+  // Watch change in role choices and update field
+  watch(
+    () => ACCOUNT_ROLE_CHOICES.value,
+    (to, from) => {
+      fields.roles.groupOptions = ACCOUNT_ROLE_CHOICES.value
+      // If `from` has `Reserved` group but `to` does not, add it back
+      const fromHasReserved = from.some((group) => group.groupLabel === 'Reserved')
+      const toHasReserved = to.some((group) => group.groupLabel === 'Reserved')
+      if (fromHasReserved && !toHasReserved) {
+        const reservedGroup = from.find((group) => group.groupLabel === 'Reserved')
+        if (!reservedGroup) return
+        fields.roles.groupOptions.push(reservedGroup)
+      }
+    }
+  )
 
   return { fields, hasAffiliate, roles }
 }
