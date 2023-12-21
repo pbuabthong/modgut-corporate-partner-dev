@@ -55,14 +55,14 @@
                     {{ getFullname(accountAuthStore) }}
                   </div>
                   <div
-                    class="widget-subheading tw-flex tw-justify-center tw-items-center tw-gap-2 tw-mb-1"
+                    class="widget-subheading tw-flex tw-items-center tw-gap-2 tw-mb-1"
                     @mouseover="toggle"
                     @mouseleave="toggle"
                     aria-haspopup="true"
                     aria-controls="overlay_menu"
                   >
-                    {{ getDisplayRoles(accountAuthStore) }}
-                    <Badge :value="partnerRole_num + affRole_num" class="tw-bg-slate-500"></Badge>
+                    {{ getDisplayRoles(accountAuthStore)[0] }}
+                    <Badge :value="numberOfPartnerRole + numberOfAffiliateRole" class="tw-bg-slate-500"></Badge>
                   </div>
                 </div>
                 <div class="card flex justify-content-center">
@@ -278,14 +278,14 @@ let mockDisplayRoles = ref({
   affiliate: { 'Site Admin': 'Hospital Staff' },
 })
 
-let partnerRole_num = ref(Object.keys(mockDisplayRoles.value.mainPartner).length)
-let affRole_num = ref(Object.keys(mockDisplayRoles.value.affiliate).length)
+let numberOfPartnerRole = ref(Object.keys(mockDisplayRoles.value.mainPartner).length)
+let numberOfAffiliateRole = ref(Object.keys(mockDisplayRoles.value.affiliate).length)
 
 const menu = ref()
 const items = ref([
   {
     label: t('title.partner'),
-    class: partnerRole_num.value === 0 ? 'tw-hidden' : 'tw-show;',
+    class: numberOfPartnerRole.value === 0 ? 'tw-hidden' : 'tw-show;',
     items: [
       {
         label: 'Super Admin',
@@ -297,7 +297,7 @@ const items = ref([
   },
   {
     label: t('title.affiliate'),
-    class: affRole_num.value === 0 ? 'tw-hidden' : 'tw-show;',
+    class: numberOfAffiliateRole.value === 0 ? 'tw-hidden' : 'tw-show;',
     items: [
       {
         label: 'Site Admin',

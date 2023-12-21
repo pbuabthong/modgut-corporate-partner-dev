@@ -175,7 +175,7 @@ class AccountInfo(APIView):
         email = request.data.get('email')
         mobile = request.data.get('mobile')
         affiliate_id = request.data.get('affiliate_id')
-        role = request.data.get('role')
+        roles = request.data.get('roles')
         is_active = request.data.get('is_active')
 
         try:
@@ -187,19 +187,14 @@ class AccountInfo(APIView):
                 'email': email,
                 'mobile': mobile,
                 'affiliate_id': affiliate_id,
-                'role': role,
+                'roles': roles,
                 'is_active': is_active  
             }
             validate_account_info(update_col)
-            account_user_obj = User.objects.get(id=staff_id)
 
-            # User old data
             partner_obj = partner.objects.get(id=int(settings.PARTNER_ID))
-            old_group_obj = account_user_obj.role
-
-            new_group = role['system_role']
-            new_group_obj = Group.objects.get(name=new_group)
-
+            account_user_obj = User.objects.get(id=staff_id)
+                
             account_user_obj.first_name = first_name
             account_user_obj.middle_name = middle_name
             account_user_obj.last_name = last_name
@@ -210,17 +205,24 @@ class AccountInfo(APIView):
             affiliate_objs = affiliate.objects.filter(id=affiliate_id)
             affiliate_obj = affiliate_objs[0] if len(affiliate_objs) else request.user.affiliate
             account_user_obj.affiliate = affiliate_obj
+
+            # Manage display role
+            old_display_role_objs = user_display_role.objects.filter(user=account_user_obj)
+            new_display_role_objs = display_role.objects.filter(partner=partner_obj, name__in=get_display_roles(update_col))
+            print(old_display_role_objs, new_display_role_objs)
+            # Add new display role that not in old display role
+            exactly_new_display_role_objs = new_display_role_objs.exclude(id__in=old_display_role_objs.values_list('display_role', flat=True))
+            for new_obj in exactly_new_display_role_objs:
+                user_display_role.objects.create(user=account_user_obj, display_role=new_obj)
+            # Remove old display role that not in new display role
+            no_longer_display_role_objs = user_display_role.objects.filter(user=account_user_obj).exclude(display_role__in=new_display_role_objs)
+            for no_longer_obj in no_longer_display_role_objs:
+                no_longer_obj.delete()
             
             # Update display role on change system role or display role
-            system_role_changed = old_group_obj != new_group_obj
-            display_role_changed = account_user_obj.display_role and account_user_obj.display_role.name != role['display_role']
-            if system_role_changed:
-                account_user_obj.role = new_group_obj
-            if system_role_changed or (not system_role_changed and display_role_changed):
-                display_role_objs = display_role.objects.filter(partner=partner_obj, role=new_group_obj, name=role['display_role'])
-                account_user_obj.display_role = display_role_objs[0] if len(display_role_objs) else None
             account_user_obj.save()
-            logging.info(f"user '{request.user}' was editing staff ('id: {staff_id}') info .")
+
+            logging.info(f"user '{request.user}' was editing staff ('id: {staff_id}') info.")
             return JsonResponse({'message': 'แก้ไขข้อมูลเรียบร้อยแล้ว'}, status=status.HTTP_200_OK)
         
         except PermissionError as e:

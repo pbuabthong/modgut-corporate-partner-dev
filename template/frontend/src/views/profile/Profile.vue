@@ -31,6 +31,7 @@
             :id="(key as string)"
             :type="field.type"
             :options="field.options"
+            :groupOptions="field.groupOptions"
             :showFilter="field.showFilter"
             :required="field.required"
             :label="t(field.label)"
@@ -54,6 +55,11 @@
           </li>
         </div>
       </div>
+      <MaximumAccounts
+        v-if="isEditing"
+        :maximumAccounts="maximumAccounts"
+        :availableAccounts="availableAccounts"
+      />
       <div v-if="isEditing" class="tw-flex tw-items-center tw-justify-end tw-gap-3 tw-mt-7">
         <Button
           @click="handleGoingBack"
@@ -100,6 +106,9 @@ import Container from '@/components/Container.vue'
 import Message from 'primevue/message'
 import Dialog from '@/components/Dialog.vue'
 import SwitchToggler from '@/components/SwitchToggler.vue'
+import MaximumAccounts from '@/views/account-form/components/MaximumAccounts.vue'
+
+import { IAccount, IAccountProfile, IMaximumAccounts, IRolePermission } from '@/types/data'
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
@@ -132,7 +141,6 @@ const isEditing = computed(() => EDITING_ROUTES.includes(route.name as string))
 
 // Form ----------------------------------------------------------
 
-import { IAccount, IAccountProfile, IMaximumAccounts, IRolePermission } from '@/types/data'
 import { ACCOUNT_PROFILE_INIT_STATE, INITIAL_DISPLAY_STATE } from '@/assets/default'
 import { ACCOUNT_STATUSES } from '@/defaults/account'
 
@@ -208,6 +216,16 @@ watch(
     maximumAccounts.value = await getRoleMaximumAccounts(affiliate)
   }
 )
+
+const availableAccounts = computed(() => {
+  const available = { ...maximumAccounts.value }
+  const selectedSystemRoles = getSystemRoles(data)
+  Object.entries(available).forEach(([role, max]) => {
+    const count = selectedSystemRoles.filter((r) => r === role).length
+    available[role as keyof IMaximumAccounts] = max - count
+  })
+  return available
+})
 
 // ---------------------------------------------------------------
 
@@ -332,6 +350,7 @@ function handleGoToEdit() {
 // Get Role Permissios -------------------------------------------
 
 import { tableData } from '@/views/setting/configs/roleConfig'
+import { getSystemRoles } from '@/utils/profile'
 
 const rolePermissions = ref<IRolePermission[]>([])
 

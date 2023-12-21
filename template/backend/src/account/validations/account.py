@@ -2,7 +2,7 @@ from account.models import user_display_role
 from django.contrib.auth import get_user_model
 from affiliate.models import affiliate
 
-from account.utils import ADMIN_ROLES, PARTNER_ROLES, get_role_maximum_accounts, AFFILIATE_ROLES
+from account.utils import ADMIN_ROLES, PARTNER_ROLES, get_role_maximum_accounts, AFFILIATE_ROLES, get_system_roles
 
 import re
 
@@ -26,13 +26,14 @@ def validate_contact(email, account_mobile):
     if regex_thai_account_mobile.search(account_mobile) is None:
         raise ValueError('กรุณากรอกเบอร์มือถือให้ถูกต้อง')
 
-def validate_role(role):
-    if role['system_role'] not in PARTNER_ROLES:
-        raise ValueError('ไม่มีบทบาท {} ในระบบ'.format(role))
+def validate_roles(roles):
+    for role in roles:
+        if role['system_role'] not in ADMIN_ROLES + PARTNER_ROLES:
+            raise ValueError('ไม่มีบทบาท {} ในระบบ'.format(role))
 
-def validate_affiliate(affiliate_id, system_role):
+def validate_affiliate(affiliate_id):
     affiliates = affiliate.objects.filter(id=affiliate_id)
-    if system_role not in ADMIN_ROLES and not len(affiliates) :
+    if not len(affiliates):
         raise ValueError('ไม่มีหน่วยงานย่อย "{}" ในระบบ'.format(affiliate))
 
 def validate_account_info(data):
@@ -42,8 +43,8 @@ def validate_account_info(data):
         validate_name(data['last_name'], 'last_name')
         # TODO: Uncomment if necessary else delete it
         # validate_contact(data['email'], data['mobile'])
-        validate_role(data['role'])
-        validate_affiliate(data['affiliate_id'], data['role']['system_role'])
+        validate_roles(data['roles'])
+        validate_affiliate(data['affiliate_id'])
     except ValueError as e:
         raise e
     

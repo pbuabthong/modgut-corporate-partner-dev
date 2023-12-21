@@ -16,7 +16,7 @@
                   <div class="widget-heading">
                     {{ getFullname(accountAuthStore) }}
                   </div>
-                  <div class="widget-subheading">{{ getDisplayRoles(accountAuthStore) }}</div>
+                  <div class="widget-subheading">{{ getDisplayRoles(accountAuthStore)[0] }}</div>
                 </div>
                 <div class="widget-content-right">
                   <a href="/api/auth/logout">

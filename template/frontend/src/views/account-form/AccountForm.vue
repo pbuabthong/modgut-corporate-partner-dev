@@ -68,17 +68,10 @@
             </button>
           </template>
         </DataTable>
-        <div class="tw-mt-6 tw-text-slate-500">
-          <div class="tw-font-medium tw-mb-1">
-            {{ t('common.ps') }}: {{ t(`instruction.maximumAccounts`) }}
-          </div>
-          <div class="tw-grid tw-grid-cols-2 tw-gap-1">
-            <div v-for="(max, role) in maximumAccounts">
-              {{ role }}: {{ (max || 0) - (availableAccounts[role] || 0) }}/{{ max }}
-              {{ t('unit.account') }}
-            </div>
-          </div>
-        </div>
+        <MaximumAccounts
+          :maximumAccounts="maximumAccounts"
+          :availableAccounts="availableAccounts"
+        />
       </template>
       <template #right>
         <div class="sm:tw-w-5/6 tw-w-11/12 tw-mx-auto">
@@ -178,6 +171,7 @@ import RichCell from '@/components/RichCell.vue'
 import Dialog from '@/components/Dialog.vue'
 import SwitchToggler from '@/components/SwitchToggler.vue'
 import Message from 'primevue/message'
+import MaximumAccounts from './components/MaximumAccounts.vue'
 
 import { IAffiliate, IAccount, IAccountDT, IMaximumAccounts, IRolePermission } from '@/types/data'
 import { ACCOUNT_FORM_INIT_STATE, INITIAL_DISPLAY_STATE } from '@/assets/default'
