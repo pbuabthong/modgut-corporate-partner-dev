@@ -114,6 +114,7 @@ class AccountInfo(APIView):
                     middle_name=staff['middle_name'],
                     last_name=staff['last_name'],
                     email=email,
+                    inter_call_code=staff['inter_call_code'],
                     account_mobile=account_mobile,
                     affiliate=affiliate_obj,
                     partner=partner_obj,
@@ -173,6 +174,7 @@ class AccountInfo(APIView):
         middle_name = request.data.get('middle_name')
         last_name = request.data.get('last_name')
         email = request.data.get('email')
+        inter_call_code = request.data.get('inter_call_code')
         mobile = request.data.get('mobile')
         affiliate_id = request.data.get('affiliate_id')
         roles = request.data.get('roles')
@@ -199,6 +201,7 @@ class AccountInfo(APIView):
             account_user_obj.middle_name = middle_name
             account_user_obj.last_name = last_name
             account_user_obj.email = email
+            account_user_obj.inter_call_code = inter_call_code
             account_user_obj.account_mobile = mobile
             account_user_obj.is_active = is_active
 
