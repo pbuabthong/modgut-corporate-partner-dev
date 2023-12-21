@@ -55,47 +55,45 @@
                     {{ getFullname(accountAuthStore) }}
                   </div>
                   <div
-                    class="widget-subheading tw-flex tw-items-center tw-gap-2 tw-mb-1"
-                    @mouseover="toggle"
-                    @mouseleave="toggle"
+                    class="widget-subheading tw-flex tw-items-center tw-gap-1 tw-mb-1"
                     aria-haspopup="true"
                     aria-controls="overlay_menu"
                   >
                     {{ getDisplayRoles(accountAuthStore)[0] }}
-                    <Badge :value="numberOfPartnerRole + numberOfAffiliateRole" class="tw-bg-slate-500"></Badge>
+                    <template v-if="accountAuthStore.roles.length > 1">
+                      <Badge
+                        :value="`+${accountAuthStore.roles.length - 1}`"
+                        @click="toggleRoleList"
+                        class="tw-bg-slate-500 tw-cursor-pointer"
+                      />
+                    </template>
                   </div>
                 </div>
                 <div class="card flex justify-content-center">
                   <Menu
-                    ref="menu"
-                    id="overlay_menu"
-                    :model="items"
+                    ref="roleList"
+                    id="role-list"
+                    :model="roleListItems"
                     :popup="true"
-                    class="tw-w-1/6 tw-py-5"
+                    class="tw-mt-3 tw-px-1"
+                    :pt="{ 'submenu-header': 'tw-px-3 tw-py-0 tw-mt-3' }"
                   >
                     <template #start>
                       <div
-                        class="tw-font-bold tw-flex tw-justify-center tw-items-center tw-gap-2 tw-text-lg tw-text-pri-900"
+                        class="tw-font-bold tw-flex tw-justify-center tw-items-center tw-gap-2 tw-text-pri-900 tw-my-3 tw-pb-3 tw-border-b"
                       >
                         <i class="fa-solid fa-circle-user"></i>
                         {{ t('title.role') }}
                       </div>
                     </template>
                     <template #submenuheader="{ item }">
-                      <span v-if="mockDisplayRoles.affiliate">{{ item.label }}</span>
+                      <div>{{ item.label }}</div>
                     </template>
                     <template #item="{ item }">
-                      <span v-for="roles in mockDisplayRoles">
-                        <span v-for="(role, key) in roles">
-                          <span
-                            v-if="key === item.label"
-                            class="tw-px-6 tw-mb-2 tw-flex tw-flex-col"
-                          >
-                            <div>{{ item.label }}</div>
-                            <div class="tw-font-bold tw-text-pri-800">{{ role }}</div>
-                          </span>
-                        </span>
-                      </span>
+                      <div class="tw-px-3 tw-py-1 tw-my-1">
+                        <div>{{ item.system_role }}</div>
+                        <div class="tw-font-bold tw-text-pri-800">{{ item.display_role }}</div>
+                      </div>
                     </template>
                   </Menu>
                 </div>
@@ -209,9 +207,9 @@
   </div>
 </template>
 <script setup lang="ts">
-import { watch, onMounted, ref } from 'vue'
+import { watch, onMounted, ref, computed } from 'vue'
 import { accountAuthStore } from '@/stores/auth'
-import { getFullname, getDisplayRoles } from '@/utils/profile'
+import { getFullname, getDisplayRoles, getSystemRoles } from '@/utils/profile'
 
 import './js/demo'
 import './js/scrollbar'
@@ -219,6 +217,7 @@ import UserDropdown from './components/UserDropdown.vue'
 import LocaleSwitch from '@/components/built-in/LocaleSwitch.vue'
 import PartnerLogo from '@/components/built-in/PartnerLogo.vue'
 import Badge from 'primevue/badge'
+import Menu from 'primevue/menu'
 
 // Apply behavior of sidebar menus
 // @ts-ignore
@@ -272,49 +271,38 @@ function checkPermissions(routeName: string) {
   return true
 }
 
-// Display Role Menu
-import Menu from 'primevue/menu'
+// Display Role Menu ---------------------------------------------
 
-let mockDisplayRoles = ref({
-  mainPartner: { 'Super Admin': 'BML Manage', 'Admin': 'N-Health Staff' },
-  affiliate: { 'Site Admin': 'Hospital Staff' },
+import { AFFILIATE_ROLES, PARTNER_ROLES } from '@/defaults/account'
+
+// TODO: Remove
+const rolesByType = computed(() => {
+  const roles = accountAuthStore.roles
+  const partnerRoles = roles.filter((role) => PARTNER_ROLES.includes(role.system_role))
+  const affiliateRoles = roles.filter((role) => AFFILIATE_ROLES.includes(role.system_role))
+  return { partnerRoles, affiliateRoles }
 })
 
-let numberOfPartnerRole = ref(Object.keys(mockDisplayRoles.value.mainPartner).length)
-let numberOfAffiliateRole = ref(Object.keys(mockDisplayRoles.value.affiliate).length)
+const numberOfPartnerRole = computed(
+  () => getSystemRoles(accountAuthStore).filter((role) => PARTNER_ROLES.includes(role)).length
+)
+const numberOfAffiliateRole = computed(
+  () => getSystemRoles(accountAuthStore).filter((role) => AFFILIATE_ROLES.includes(role)).length
+)
 
-const menu = ref()
-const items = ref([
+const roleListItems = ref([
   {
     label: t('title.partner'),
     class: numberOfPartnerRole.value === 0 ? 'tw-hidden' : 'tw-show;',
-    items: [
-      {
-        label: 'Super Admin',
-      },
-      {
-        label: 'Admin',
-      },
-    ],
+    items: rolesByType.value.partnerRoles,
   },
   {
     label: t('title.affiliate'),
     class: numberOfAffiliateRole.value === 0 ? 'tw-hidden' : 'tw-show;',
-    items: [
-      {
-        label: 'Site Admin',
-      },
-      {
-        label: 'Doctor',
-      },
-      {
-        label: 'Nurse',
-      },
-    ],
+    items: rolesByType.value.affiliateRoles,
   },
 ])
 
-const toggle = (event: any) => {
-  menu.value.toggle(event)
-}
+const roleList = ref()
+const toggleRoleList = (event: any) => roleList.value.toggle(event)
 </script>
