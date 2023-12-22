@@ -1,3 +1,4 @@
+from authentication.utils import check_active_user
 from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect
 from django.utils.decorators import method_decorator
@@ -93,7 +94,7 @@ class LoginRequestOtp(APIView):
                 account_user_obj = get_object_or_404(User, account_mobile=destination)
 
             # Check if user is active
-            if not account_user_obj.is_active:
+            if not check_active_user(account_user_obj):
                 raise CustomErrorAsDict({
                     'error': 'User is not active',
                     'error_i18n': 'userNotActive'
@@ -177,7 +178,7 @@ class LoginWithUsername(APIView):
                 account_user_obj = get_object_or_404(User, username=identifier)
 
             # Check if user is active
-            if not account_user_obj.is_active:
+            if not check_active_user(account_user_obj):
                 raise CustomErrorAsDict({
                     'error': 'User is not active',
                     'error_i18n': 'userNotActive'

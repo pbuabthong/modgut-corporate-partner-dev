@@ -1,7 +1,18 @@
 from django.contrib.auth import get_user_model
 from sesame.utils import get_token
 
+User = get_user_model()
+
 def generate_token_from_uid(uid):
-    User = get_user_model()
     user = User.objects.get(id=uid)
     return get_token(user)
+
+def check_active_user(user):
+    # False, if user is not active
+    if not user.is_active:
+        return False
+    if user.affiliate:
+        # Depending on affiliate active status if user not belong to admin unit, otherwise True
+        return user.affiliate.is_active if not user.belong_admin_unit else True
+    # True, if user is active and not belong to any affiliate
+    return True
