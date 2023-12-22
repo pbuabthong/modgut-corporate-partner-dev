@@ -153,6 +153,7 @@
       type="success"
       :visible="successful"
       :message="successMessage"
+      noLabel="common.close"
       @close="handleSuccessfulLeave"
       centered
       onlyClose
