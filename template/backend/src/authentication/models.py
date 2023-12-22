@@ -15,6 +15,9 @@ class CustomPermission(Permission):
             # Web Config
             ("view_web_config", "View web configuration"),
             ("edit_web_config", "Edit web configuration"),
+            # Display Role
+            ("custom_view_display_role", "View display role"),
+            ("edit_display_role", "Edit display role"),
             # Test Kit
             ("view_test_kit", "View test kit"),
             ("create_test_kit", "Create test kit"),

@@ -1,11 +1,6 @@
 <template>
   <div>
     <Container :title="t('action.addAccount')" icon="fa-solid fa-user" type="2Columns">
-      <template #headerRight>
-        <div v-if="!route.query.affiliate" class="tw-flex tw-items-center tw-gap-6">
-          <SelectButton v-model="section" :options="sectionOptions" />
-        </div>
-      </template>
       <template #top>
         <Message
           v-if="displayMessage.isShown"
@@ -30,7 +25,7 @@
           <span v-if="additional" class="tw-text-slate-500 tw-ml-1">(+{{ additional }})</span>
         </InlineDisplay>
         <DataTable
-          :data="accountsByType"
+          :data="accounts"
           :frozenData="newAccountsDT"
           :headers="headers.addTable"
           size="sm"
@@ -47,8 +42,8 @@
           </template>
           <template #col(role)="slotProps">
             <RichCell>
-              <template #title>{{ slotProps.datatable.data.role.display_role }}</template>
-              <template #subtitle>{{ slotProps.datatable.data.role.system_role }}</template>
+              <template #title>{{ slotProps.datatable.data.roles[0].display_role }}</template>
+              <template #subtitle>{{ slotProps.datatable.data.roles[0].system_role }}</template>
             </RichCell>
           </template>
           <template #col(is_active)="slotProps">
@@ -64,97 +59,67 @@
             </div>
           </template>
           <template #action="slotProps">
-            <button
-              v-if="slotProps.datatable.frozenRow"
-              @click="removeNewAccount(slotProps.datatable.data.id)"
-              class="c-btn-rose c-btn-square tw-rounded-lg tw-shadow"
-            >
-              <i class="fa-regular fa-trash-alt"></i>
-            </button>
+            <div v-if="slotProps.datatable.frozenRow" class="tw-flex tw-items-center tw-gap-1">
+              <button
+                @click="editAccount(slotProps.datatable.data)"
+                class="c-btn-slate c-btn-square tw-rounded-lg tw-shadow"
+              >
+                <i class="fa-regular fa-edit"></i>
+              </button>
+              <button
+                @click="removeNewAccount(slotProps.datatable.data.id)"
+                class="c-btn-rose c-btn-square tw-rounded-lg tw-shadow"
+              >
+                <i class="fa-regular fa-trash-alt"></i>
+              </button>
+            </div>
           </template>
         </DataTable>
-        <div class="tw-mt-6 tw-text-slate-500">
-          <div class="tw-font-medium tw-mb-1">
-            {{ t('common.ps') }}: {{ t(`instruction.maximumAccounts.${route.query.section}`) }}
-          </div>
-          <div class="tw-grid tw-grid-cols-2 tw-gap-1">
-            <div v-for="(max, role) in maximumAccounts">
-              {{ role }}: {{ (max || 0) - (availableAccounts[role] || 0) }}/{{ max }}
-              {{ t('unit.account') }}
-            </div>
-          </div>
-        </div>
+        <MaximumAccounts
+          :maximumAccounts="maximumAccounts"
+          :availableAccounts="availableAccounts"
+        />
       </template>
       <template #right>
         <div class="sm:tw-w-5/6 tw-w-11/12 tw-mx-auto">
-          <InputBox
-            v-if="route.query.section === 'affiliate'"
-            id="affiliate-dropdown"
-            v-model="data.affiliate"
-            :label="t('title.affiliate')"
-            type="dropdown"
-            :options="AFFILIATE_OPTIONS"
-            :disabled="isLoading || checkDisableField('affiliate')"
-            showFilter
-            class="tw-w-full tw-mb-6 tw-pb-6 tw-border-b"
-            v-tooltip.top="!data.affiliate?t('instruction.selectAffiliate'):''"
-          />
-          <template
-            v-if="data.affiliate || route.query.affiliate || route.query.section === 'partner'"
-          >
-            <div class="tw-w-full tw-flex tw-items-center tw-justify-end tw-gap-1 tw-mb-8">
-              <div class="tw-font-medium">{{ t('title.status') }} :</div>
-              <SwitchToggler
-                v-model="data.is_active"
-                :offLabel="ACCOUNT_STATUSES[0]"
-                :onLabel="ACCOUNT_STATUSES[1]"
-                class="tw-pl-2"
+          <div class="tw-w-full tw-flex tw-items-center tw-justify-end tw-gap-1 tw-mb-8">
+            <div class="tw-font-medium">{{ t('title.status') }} :</div>
+            <SwitchToggler
+              v-model="data.is_active"
+              :offLabel="ACCOUNT_STATUSES[0]"
+              :onLabel="ACCOUNT_STATUSES[1]"
+              class="tw-pl-2"
+            />
+          </div>
+          <div class="tw-grid tw-grid-cols-6 tw-gap-3">
+            <template v-for="(field, key) in fields">
+              <InputBox
+                v-model="data[field.dataKey]"
+                :id="(key as string)"
+                :label="t(field.label)"
+                :type="field.type"
+                :options="field.options"
+                :groupOptions="field.groupOptions"
+                :showFilter="field.showFilter"
+                :required="field.required"
+                :helpText="field.helpText"
+                :disabled="isLoading || checkDisableField(field.dataKey)"
+                v-model:invalid="validationState[field.dataKey].state"
+                v-model:errorMessage="validationState[field.dataKey].message"
+                :class="field.span"
+                class="tw-w-full"
               />
-            </div>
-            <div class="tw-grid tw-grid-cols-6 tw-gap-3">
-              <template v-for="(field, key) in fields">
-                <InputBox
-                  v-if="checkDisplayField(field.dataKey)"
-                  v-model="data[field.dataKey]"
-                  :id="(key as string)"
-                  :label="t(field.label)"
-                  :type="field.type"
-                  :options="field.options"
-                  :showFilter="field.showFilter"
-                  :required="field.required"
-                  :helpText="field.helpText"
-                  :disabled="isLoading || checkDisableField(field.dataKey)"
-                  v-model:invalid="validationState[field.dataKey].state"
-                  v-model:errorMessage="validationState[field.dataKey].message"
-                  :class="field.span"
-                  class="tw-w-full"
-                />
-              </template>
-            </div>
-
-            <div
-              v-if="rolePermissions.length"
-              class="tw-my-5 tw-bg-slate-50 tw-rounded-lg tw-align-middle tw-py-4 tw-px-8"
-            >
-              <div v-for="(permission, index) in rolePermissions">
-                <li class="tw-text-slate-500" :class="{ 'tw-pt-1': index }">
-                  {{ t(permission.label) }}
-                  <b v-if="typeof permission.permission == 'string'">{{
-                    t(permission.permission)
-                  }}</b>
-                </li>
-              </div>
-            </div>
-
-            <div class="tw-mt-6 tw-pt-6 tw-border-t">
-              <Button
-                @click="addAccount"
-                :label="t('common.add')"
-                icon="fa-solid fa-plus"
-                class="c-btn-pri tw-p-1 tw-w-full"
-              />
-            </div>
-          </template>
+            </template>
+          </div>
+          <RolePermissions :roles="data.roles" />
+          <div class="tw-mt-6 tw-pt-6 tw-border-t">
+            <Button
+              @click="addAccount"
+              :label="t('common.add')"
+              icon="fa-solid fa-plus"
+              class="c-btn-pri tw-p-1 tw-w-full"
+            />
+          </div>
         </div>
       </template>
       <template #bottom>
@@ -179,6 +144,11 @@
         </div>
       </template>
     </Container>
+    <ConfirmEditDialog
+      ref="confirmEditDialog"
+      :account="accountToEdit"
+      @confirm="confirmEditAccount"
+    />
     <Dialog
       type="success"
       :visible="successful"
@@ -199,11 +169,13 @@ import InlineDisplay from '@/components/InlineDisplay.vue'
 import DataTable from '@/components/DataTable.vue'
 import RichCell from '@/components/RichCell.vue'
 import Dialog from '@/components/Dialog.vue'
-import Message from 'primevue/message'
-import SelectButton from '@/components/SelectButton.vue'
 import SwitchToggler from '@/components/SwitchToggler.vue'
+import Message from 'primevue/message'
+import MaximumAccounts from './components/MaximumAccounts.vue'
+import ConfirmEditDialog from './components/ConfirmEditDialog.vue'
+import RolePermissions from './components/RolePermissions.vue'
 
-import { IAffiliate, IAccount, IAccountDT, IMaximumAccounts, IRolePermission } from '@/types/data'
+import { IAffiliate, IAccount, IAccountDT, IMaximumAccounts } from '@/types/data'
 import { ACCOUNT_FORM_INIT_STATE, INITIAL_DISPLAY_STATE } from '@/assets/default'
 import { ACCOUNT_STATUSES } from '@/defaults/account'
 
@@ -217,41 +189,33 @@ const route = useRoute()
 import { useLoading } from '@/composables/loading'
 const { isLoading, setLoading } = useLoading()
 
-// Page -------------------------------------------------------------------
-
-import { useSection } from '@/composables/section'
-const { section } = useSection('affiliate')
-
-const sectionOptions = [
-  { title: 'title.partner', value: 'partner' },
-  { title: 'title.affiliate', value: 'affiliate' },
-]
-
-// ------------------------------------------------------------------------
-
 // Form config ------------------------------------------------------------
 
 import { getInvalidKeys, setFormValidationStates } from '@/utils/form'
 
 import { useAccountForm } from './composables/form'
-const { fields, hasAffiliate, AFFILIATE_OPTIONS } = useAccountForm()
+const { fields, AFFILIATE_OPTIONS } = useAccountForm()
 
 // Data of the form
 const data = reactive<IAccount>({ ...ACCOUNT_FORM_INIT_STATE })
 
-// Check if field is displayed
-function checkDisplayField(dataKey: string) {
-  // If section is partner then hide affiliate field
-  if (route.query.section === 'partner' && dataKey === 'affiliate') return false
-  return true
-}
+// Watch role change, undo if try to add same system_role
+watch(
+  () => data.roles,
+  (newVal, oldVal) => {
+    const systemRoleList = newVal.map((role) => role.system_role)
+    const systemRoleSet = new Set(systemRoleList)
+    if (systemRoleList.length === systemRoleSet.size) return
+    data.roles = oldVal
+  }
+)
 
 // Check if field is disabled
 function checkDisableField(dataKey: string) {
   switch (dataKey) {
     case 'affiliate':
       // If user is a Site Admin then disable affiliate field
-      const isSiteAdmin = accountAuthStore.system_role == 'Site Admin'
+      const isSiteAdmin = getSystemRoles(accountAuthStore).includes('Site Admin')
       // If affiliate is specified in query params
       const isAddToSpecificAffiliate = route.name === 'addAccount' && !!route.query.affiliate
       // If has added new account
@@ -262,17 +226,9 @@ function checkDisableField(dataKey: string) {
   }
 }
 
-// Update `hasAffiliate` when `data.affiliate` is changed, for dynamic role choices
-watch(
-  () => data.affiliate,
-  () => (hasAffiliate.value = !!data.affiliate)
-)
-
 // ------------------------------------------------------------------------
 
 // Affiliate --------------------------------------------------------------
-
-import { PARTNER_ROLES } from '@/defaults/account'
 
 import { useAffiliate } from '@/composables/affiliate'
 const { getAffiliateInfo, getAffiliates, setAffiliateOptions } = useAffiliate()
@@ -314,32 +270,20 @@ import { useAccount } from '@/composables/account'
 const { getAccountList, insertAccountDT, getRoleMaximumAccounts } = useAccount()
 
 const maximumAccounts = ref<IMaximumAccounts>({})
+const initialAvailableAccounts = ref<IMaximumAccounts>({})
 const accounts = ref<IAccountDT[]>([])
 const newAccounts = ref<IAccount[]>([])
-const amount = computed(() => accountsByType.value.length)
+const amount = computed(() => accounts.value.length)
 const additional = computed(() => newAccounts.value.length)
-
-const accountsByType = computed<IAccountDT[]>(() => {
-  // If section is partner then show only partner accounts
-  if (route.query.section === 'partner')
-    return accounts.value.filter((account) => PARTNER_ROLES.includes(account.role.system_role))
-  // If section is affiliate then show only affiliate accounts
-  if (route.query.section === 'affiliate')
-    return accounts.value.filter(
-      (account) =>
-        (!PARTNER_ROLES.includes(account.role.system_role) && !data.affiliate?.name) ||
-        (data.affiliate?.name && account.affiliate === data.affiliate?.name)
-    )
-  return accounts.value
-})
 
 async function initAccounts() {
   const affiliateId = route.query.affiliate as string
   const result = await getAccountList(50, affiliateId)
   accounts.value = insertAccountDT(result)
-  // Get maximum account of each role for `partner` section or affiliate specified in query params
-  if (route.query.section !== 'partner' && !affiliateId) return
-  maximumAccounts.value = await getRoleMaximumAccounts()
+  // Get maximum account of each role for partner and affiliate (if specified)
+  const maximumAvailableAccounts = await getRoleMaximumAccounts()
+  maximumAccounts.value = maximumAvailableAccounts.role_limits
+  initialAvailableAccounts.value = maximumAvailableAccounts.role_availables
 }
 
 // Remove new account from the table (unsave)
@@ -352,7 +296,14 @@ watch(
   () => data.affiliate,
   async (affiliate) => {
     if (!affiliate?.id) return
-    maximumAccounts.value = await getRoleMaximumAccounts(affiliate.id)
+    // Filter accounts by affiliate
+    const result = await getAccountList(50, affiliate.id)
+    accounts.value = insertAccountDT(result)
+    // Get maximum account of each role for affiliate
+    const maximumAvailableAccounts = await getRoleMaximumAccounts(affiliate.id)
+    console.log(maximumAvailableAccounts)
+    maximumAccounts.value = maximumAvailableAccounts.role_limits
+    initialAvailableAccounts.value = maximumAvailableAccounts.role_availables
   }
 )
 
@@ -380,6 +331,10 @@ async function saveNewStaff() {
   displayMessage.isShown = false
   // Send save request
   try {
+    // Validation for new accounts
+    const validation = validateAccountBatch(newAccounts.value)
+    if (validation.error) throw validation.error
+    // Send request
     let newAccountsList = newAccounts.value.map((account) => ({
       id: account.id,
       first_name: account.first_name,
@@ -388,7 +343,7 @@ async function saveNewStaff() {
       email: account.email,
       inter_call_code: account.inter_call_code,
       account_mobile: account.account_mobile,
-      role: account.role,
+      roles: account.roles,
       is_active: account.is_active,
     }))
     if (newAccountsList.length > 0) {
@@ -403,6 +358,9 @@ async function saveNewStaff() {
       const e = getResponseErrorMessage(error)
       displayMessage.message = e.isI18n ? t(e.message) : e.message
       if (e.info) displayMessage.message += ` (${e.info})`
+    } else if (error instanceof ValidationError) {
+      const e = error as ValidationError
+      displayMessage.message = t(e.message)
     } else {
       console.error(error)
     }
@@ -417,18 +375,19 @@ async function saveNewStaff() {
 // Add new account -------------------------------------------------------
 
 import { ValidationError } from 'joi'
-import { validateAccount } from './validators/account'
+import { validateAccount, validateAccountBatch } from './validators/account'
 import { IFormValidationState } from '@/types/form'
+import { getSystemRoles } from '@/utils/profile'
 
 const dataKeys = Object.keys(ACCOUNT_FORM_INIT_STATE)
 const validationState = reactive<IFormValidationState>(setFormValidationStates(dataKeys))
 
 const availableAccounts = computed(() => {
-  const available = { ...maximumAccounts.value }
+  const available = { ...initialAvailableAccounts.value }
   Object.entries(available).forEach(([key, val]) => {
     const role = key as keyof IMaximumAccounts
-    const amount = [...accountsByType.value, ...newAccounts.value].filter(
-      (account) => account.role.system_role === role
+    const amount = newAccounts.value.filter((account) =>
+      getSystemRoles(account).includes(role)
     ).length
     available[role] = val - amount
   })
@@ -440,6 +399,10 @@ function resetFormData() {
   Object.entries(ACCOUNT_FORM_INIT_STATE).forEach(([key, val]) => {
     if (key === 'affiliate') return
     data[key as keyof IAccount] = val as never
+  })
+  Object.keys(validationState).forEach((key) => {
+    validationState[key as keyof IFormValidationState].state = false
+    validationState[key as keyof IFormValidationState].message = ''
   })
 }
 
@@ -471,31 +434,37 @@ function addAccount() {
 
 // ------------------------------------------------------------------------
 
+// Edit account -----------------------------------------------------------
+
+const accountToEdit = ref<IAccountDT>()
+const confirmEditDialog = ref()
+
+function editAccount(account: IAccountDT) {
+  accountToEdit.value = account
+  confirmEditDialog.value.visible = true
+}
+
+function confirmEditAccount() {
+  const id = accountToEdit.value?.id
+  if (!id) return
+  // Apply specific account to the form
+  const account = newAccounts.value.find((account) => account.id === id)
+  if (!account) return
+  Object.entries(account).forEach(([key, val]) => {
+    data[key as keyof IAccount] = val as never
+  })
+  // Remove account from the table
+  removeNewAccount(id)
+}
+
+// ------------------------------------------------------------------------
+
 // Handle unsave changes --------------------------------------------------
 
 import { useDirty } from '@/composables/dirty'
-const { setDirty, clearDirty, cancelKey } = useDirty()
+const { setDirty, clearDirty } = useDirty()
 
 watch(data, () => setDirty())
-
-// On cancel leave, reset section to initial state
-watch(cancelKey, () => (section.value = route.query.section as string))
-
-watch(
-  () => route.query.section,
-  async (section) => {
-    rolePermissions.value = []
-    // Reset data of the form to initial state
-    Object.assign(data, { ...ACCOUNT_FORM_INIT_STATE })
-    newAccounts.value = []
-    Object.assign(validationState, setFormValidationStates(dataKeys))
-    // Reset display message
-    Object.assign(displayMessage, { ...INITIAL_DISPLAY_STATE })
-    // Reset maximum accounts
-    if (section === 'partner') maximumAccounts.value = await getRoleMaximumAccounts()
-    else maximumAccounts.value = {}
-  }
-)
 
 // Handle leave on successful
 function handleSuccessfulLeave() {
@@ -517,29 +486,12 @@ init()
 
 // ------------------------------------------------------------------------
 
-// Get Role Permissios -------------------------------------------------------------
-import { tableData } from '@/views/setting/configs/roleConfig'
-const rolePermissions = ref<IRolePermission[]>([])
-const allPermissions = JSON.parse(JSON.stringify(tableData))
-allPermissions.shift()
+// Column 'Status' --------------------------------------------------------
 
-watch(
-  () => data.role,
-  () => {
-    rolePermissions.value = allPermissions
-      .map((permission: { [key: string]: any }) => {
-        return { label: permission.label, permission: permission[data.role.system_role] }
-      })
-      .filter((permission: IRolePermission) => permission.permission)
-  }
-)
-// ------------------------------------------------------------------------
-
-// Column 'Status' -------------------------
 function getStatusClasses(isActive: boolean) {
   if (isActive) return { color: 'tw-text-emerald-500', icon: 'fa-circle-check' }
   return { color: 'tw-text-rose-500', icon: 'fa-circle-xmark' }
 }
-// -----------------------------------------
 
+// ------------------------------------------------------------------------
 </script>

@@ -54,6 +54,28 @@
         class="tw-w-full"
       />
     </template>
+    <template v-else-if="type === 'multiSelect'">
+      <label>
+        {{ label }}
+        <span v-if="required" class="tw-text-rose-500">*</span>
+      </label>
+      <MultiSelect
+        v-model="data"
+        :options="filteredGroupOptions"
+        optionLabel="label"
+        optionValue="value"
+        optionGroupLabel="groupLabel"
+        optionGroupChildren="items"
+        :showToggleAll="false"
+        :placeholder="placeholder"
+        :filter="showFilter"
+        :disabled="disabled"
+        panelClass="c-multiselect-radio"
+        scrollHeight="50vh"
+        :class="{ 'p-invalid': invalid }"
+        class="tw-w-full"
+      />
+    </template>
     <template v-else-if="type === 'tags'">
       <label class="tw-font-medium tw-mb-3">
         {{ label }}
@@ -237,8 +259,9 @@ import Calendar from 'primevue/calendar'
 import Dropdown from 'primevue/dropdown'
 import Checkbox from 'primevue/checkbox'
 import Tags from './Tags.vue'
+import MultiSelect from 'primevue/multiselect'
 
-import { IChoice, InputBoxType } from '@/types'
+import { IChoice, IGroupChoice, InputBoxType } from '@/types'
 import { DEFAULT_DATE_PRIMEVUE_FORMAT, DEFAULT_LIMIT_CHOICES } from '@/assets/default'
 
 const TYPES = {
@@ -273,6 +296,10 @@ const props = defineProps({
     type: Array as PropType<IChoice[] | undefined>,
     default: DEFAULT_LIMIT_CHOICES,
   },
+  groupOptions: {
+    type: Array as PropType<IGroupChoice[] | undefined>,
+    default: undefined,
+  },
   // Calendar
   lqPresent: { type: Boolean, default: false },
   // Mask
@@ -301,6 +328,11 @@ const data = computed({
     emit('update:invalid', false)
     emit('update:errorMessage', '')
   },
+})
+
+// Filter group options
+const filteredGroupOptions = computed(() => {
+  return props.groupOptions?.filter((group) => group.items.length)
 })
 
 // Listen to 'ENTER' keypress and emit to parent

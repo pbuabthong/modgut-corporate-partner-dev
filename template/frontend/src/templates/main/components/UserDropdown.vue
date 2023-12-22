@@ -16,7 +16,7 @@
                   <div class="widget-heading">
                     {{ getFullname(accountAuthStore) }}
                   </div>
-                  <div class="widget-subheading">{{ getRole(accountAuthStore) }}</div>
+                  <div class="widget-subheading">{{ getDisplayRoles(accountAuthStore)[0] }}</div>
                 </div>
                 <div class="widget-content-right">
                   <a href="/api/auth/logout">
@@ -50,8 +50,9 @@
 <script lang="ts" setup>
 import { reactive } from 'vue'
 import axios from 'axios'
+
 import { accountAuthStore, cleanAccountAuthStore } from '@/stores/auth'
-import { getFullname, getRole } from '@/utils/profile'
+import { getFullname, getDisplayRoles } from '@/utils/profile'
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()

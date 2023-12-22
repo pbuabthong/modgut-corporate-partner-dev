@@ -43,8 +43,8 @@ export const tableHeaders = {
       sortable: false,
       scale: 1,
     },
-    'Medical Support': {
-      titleKey: 'Medical Support',
+    'Nurse': {
+      titleKey: 'Nurse',
       sortable: false,
       scale: 1,
     },
@@ -71,8 +71,8 @@ export const tableData = [
       title: 'Doctor',
       addAble: true,
     },
-    'Medical Support': {
-      title: 'Medical Support',
+    'Nurse': {
+      title: 'Nurse',
       addAble: true,
     },
   },
@@ -83,7 +83,7 @@ export const tableData = [
     'Admin': 'permission.all',
     'Site Admin': 'permission.onlyInUnitEntity',
     'Doctor': 'permission.onlyUnderResponsibility',
-    'Medical Support': 'permission.onlyInUnitEntity',
+    'Nurse': 'permission.onlyInUnitEntity',
   },
   {
     //การมองเห็นรายการชุดตรวจ
@@ -92,7 +92,7 @@ export const tableData = [
     'Admin': 'permission.all',
     'Site Admin': 'permission.onlyInUnitEntity',
     'Doctor': 'permission.onlyUnderResponsibility',
-    'Medical Support': 'permission.onlyInUnitEntity',
+    'Nurse': 'permission.onlyInUnitEntity',
   },
   {
     //การมองเห็นแถบสถานะชุดตรวจ
@@ -101,7 +101,7 @@ export const tableData = [
     'Admin': true,
     'Site Admin': false,
     'Doctor': false,
-    'Medical Support': false,
+    'Nurse': false,
   },
   {
     //การอนุมัติรายงาน
@@ -110,7 +110,7 @@ export const tableData = [
     'Admin': true,
     'Site Admin': false,
     'Doctor': false,
-    'Medical Support': false,
+    'Nurse': false,
   },
   {
     //การมองเห็นข้อมูลและรายการลูกค้า
@@ -119,7 +119,7 @@ export const tableData = [
     'Admin': 'permission.all',
     'Site Admin': 'permission.onlyInUnitEntity',
     'Doctor': 'permission.onlyUnderResponsibility',
-    'Medical Support': 'permission.onlyInUnitEntity',
+    'Nurse': 'permission.onlyInUnitEntity',
   },
   {
     //การแก้ไขข้อมูลลูกค้า
@@ -128,7 +128,7 @@ export const tableData = [
     'Admin': true,
     'Site Admin': true,
     'Doctor': false,
-    'Medical Support': true,
+    'Nurse': true,
   },
   {
     //การมองเห็นหน่วยงานในเครือ
@@ -137,7 +137,7 @@ export const tableData = [
     'Admin': true,
     'Site Admin': false,
     'Doctor': false,
-    'Medical Support': false,
+    'Nurse': false,
   },
   {
     //การสร้างและแก้ไขข้อมูลหน่วยงานในเครือ
@@ -146,7 +146,7 @@ export const tableData = [
     'Admin': false,
     'Site Admin': false,
     'Doctor': false,
-    'Medical Support': false,
+    'Nurse': false,
   },
   {
     //การมองเห็นรายการและข้อมูลบัญชีผู้ใช้
@@ -155,7 +155,7 @@ export const tableData = [
     'Admin': 'permission.all',
     'Site Admin': 'permission.onlyInUnitEntity',
     'Doctor': false,
-    'Medical Support': false,
+    'Nurse': false,
   },
   {
     //การสร้างและแก้ไขข้อมูลบัญชีผู้ใช้
@@ -164,7 +164,7 @@ export const tableData = [
     'Admin': false,
     'Site Admin': true,
     'Doctor': false,
-    'Medical Support': false,
+    'Nurse': false,
   },
   {
     //การลงเบียนชุดตรวจ
@@ -173,7 +173,7 @@ export const tableData = [
     'Admin': false,
     'Site Admin': true,
     'Doctor': false,
-    'Medical Support': true,
+    'Nurse': true,
   },
   {
     //การตั้งค่าเว็บไซต์และบทบาท
@@ -182,6 +182,6 @@ export const tableData = [
     'Admin': false,
     'Site Admin': false,
     'Doctor': false,
-    'Medical Support': false,
+    'Nurse': false,
   },
 ]

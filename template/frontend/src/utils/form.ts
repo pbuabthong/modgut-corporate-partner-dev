@@ -1,4 +1,5 @@
-import { IChoice } from '@/types'
+import { ROLE_GROUP_TEMPLATE } from '@/defaults/account'
+import { IChoice, IGroupChoice } from '@/types'
 import { IAccountRole } from '@/types/data'
 import { ValidationError } from 'joi'
 
@@ -12,14 +13,17 @@ export function setFormValidationStates(keys: string[], state = false) {
 }
 
 export function createRoleChoice(role: IAccountRole): IChoice {
-  const label = role.display_role ? `${role.display_role} - ${role.system_role}` : role.system_role
-  return { label, value: role, system_role: role.system_role }
+  return { label: role.display_role, value: role, system_role: role.system_role }
 }
 
-export function createRoleChoices(roles: IAccountRole[]): IChoice[] {
-  return roles.map((role: IAccountRole) => {
-    return createRoleChoice(role)
+export function createRoleChoices(roles: IAccountRole[]): IGroupChoice[] {
+  const groups: IGroupChoice[] = JSON.parse(JSON.stringify(ROLE_GROUP_TEMPLATE))
+  roles.forEach((role: IAccountRole) => {
+    const choice = createRoleChoice(role)
+    const group = groups.find((g) => g.groupLabel === role.system_role)
+    if (group) group.items.push(choice)
   })
+  return groups
 }
 
 export function createChoices(choices: string[]): IChoice[] {

@@ -4,7 +4,6 @@ from django.utils.decorators import method_decorator
 from django.views.decorators.csrf import csrf_protect
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Group
-from django.contrib.auth.decorators import permission_required
 from account.validations.account import validate_account_info, validate_maximum_accounts
 
 from rest_framework import status
@@ -13,8 +12,10 @@ from rest_framework.views import APIView
 
 from app_utils.id import generate_id
 from app_utils.query_request import filter_by_parts, get_query_limit
-from app_utils.error import CustomError, CustomErrorAsDict
-from .utils import AFFILIATE_ROLES, MODGUT_ROLES, ADMIN_UNIT_ROLES, S1_RESERVED_ROLES, SYSTEM_ROLES_PRIORITY, generate_username, get_role_maximum_accounts
+from app_utils.error import CustomErrorAsDict
+from .utils import ADMIN_ROLES, AFFILIATE_ROLES, MODGUT_ROLES, ADMIN_UNIT_ROLES, S1_RESERVED_ROLES, SYSTEM_ROLES_PRIORITY, format_roles_object, generate_username, get_display_roles, get_role_maximum_accounts, get_system_roles
+
+from authentication.decorators import permission_required
 
 from account.validations.account import validate_account_info
 
@@ -22,9 +23,11 @@ from account.serializers import AccountSerializer
 
 from django.contrib.auth.models import Group
 from affiliate.models import affiliate
-from account.models import display_role
+from account.models import display_role, user_display_role
 from partner.models import partner
+
 import logging
+import json
 
 User = get_user_model()
 logging = logging.getLogger(__name__)
@@ -33,7 +36,7 @@ class AccountInfo(APIView):
     permission_classes = [IsAuthenticated]
     
     @method_decorator(csrf_protect)
-    @method_decorator(permission_required('authentication.view_staff_account', raise_exception=True))
+    @method_decorator(permission_required('view_staff_account'))
     def get(self, request):
         """
         Get account info of staff
@@ -55,7 +58,7 @@ class AccountInfo(APIView):
             }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
     
     @method_decorator(csrf_protect)
-    @method_decorator(permission_required('authentication.create_staff_account', raise_exception=True))
+    @method_decorator(permission_required('create_staff_account'))
     def post(self, request):
         """
         Create new staff(s)
@@ -66,7 +69,9 @@ class AccountInfo(APIView):
             
             # Validate maximum number of accounts
             new_staff_role_counts = {}
-            system_roles = map(lambda s: s['role']['system_role'], new_staffs)
+            system_roles = []
+            for staff in new_staffs:
+                system_roles.extend(get_system_roles(staff))
             for role in system_roles:
                 new_staff_role_counts[role] = new_staff_role_counts.get(role, 0) + 1
             reached_maximum_accounts = False
@@ -94,9 +99,7 @@ class AccountInfo(APIView):
             for staff in new_staffs:
                 # Related model objects
                 partner_obj = partner.objects.get(id=settings.PARTNER_ID)
-                system_role_obj = Group.objects.get(name=staff['role']['system_role'])
-                display_role_objs = display_role.objects.filter(partner=partner_obj, role=system_role_obj, name=staff['role']['display_role'])
-                display_role_obj = display_role_objs[0] if len(display_role_objs) else None
+                display_role_objs = display_role.objects.filter(partner=partner_obj, name__in=get_display_roles(staff))
                 
                 # Generated & Formatted data
                 username = generate_username(staff['first_name'], staff['last_name'])
@@ -104,20 +107,36 @@ class AccountInfo(APIView):
                 email = staff['email'] or None
                 is_active = staff['is_active']
 
-                User.objects.create(
+                # Create new staff
+                new_user = User(
                     id=generate_id(f'{partner_obj.domain_slug.upper()}_U', User),
                     first_name=staff['first_name'],
                     middle_name=staff['middle_name'],
                     last_name=staff['last_name'],
                     email=email,
+                    inter_call_code=staff['inter_call_code'],
                     account_mobile=account_mobile,
                     affiliate=affiliate_obj,
-                    role=system_role_obj,
-                    display_role=display_role_obj,
                     partner=partner_obj,
                     username=username,
                     is_active=is_active
                 )
+
+                # Create new user_display_role relation
+                user_display_role_objs = []
+                for display_role_obj in display_role_objs:
+                    user_display_role_objs.append(
+                        user_display_role(
+                            user=new_user,
+                            display_role=display_role_obj  
+                        )
+                    )
+
+                # Save all created objects
+                new_user.save()
+                for user_display_role_obj in user_display_role_objs:
+                    user_display_role_obj.save()
+
             logging.info(f"user '{request.user}' was creating {len(new_staffs)} new staff(s).")
             return JsonResponse({
                 'new_staff_length': len(new_staffs)
@@ -139,11 +158,12 @@ class AccountInfo(APIView):
             logging.error(f'Error occured on create new staff accounts: {e}')
             return JsonResponse({
                 'error': 'Error occured while getting account info of staff',
-                'error_i18n': 'getStaffInfo'
+                'error_i18n': 'getStaffInfo',
+                'info': str(e)
             }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
 
     @method_decorator(csrf_protect)
-    @method_decorator(permission_required('authentication.edit_staff_account', raise_exception=True))
+    @method_decorator(permission_required('edit_staff_account'))
     def put(self, request):
         """
         Update staff info
@@ -154,9 +174,10 @@ class AccountInfo(APIView):
         middle_name = request.data.get('middle_name')
         last_name = request.data.get('last_name')
         email = request.data.get('email')
+        inter_call_code = request.data.get('inter_call_code')
         mobile = request.data.get('mobile')
         affiliate_id = request.data.get('affiliate_id')
-        role = request.data.get('role')
+        roles = request.data.get('roles')
         is_active = request.data.get('is_active')
 
         try:
@@ -168,40 +189,43 @@ class AccountInfo(APIView):
                 'email': email,
                 'mobile': mobile,
                 'affiliate_id': affiliate_id,
-                'role': role,
+                'roles': roles,
                 'is_active': is_active  
             }
             validate_account_info(update_col)
-            account_user_obj = User.objects.get(id=staff_id)
 
-            # User old data
             partner_obj = partner.objects.get(id=int(settings.PARTNER_ID))
-            old_group_obj = account_user_obj.role
-
-            new_group = role['system_role']
-            new_group_obj = Group.objects.get(name=new_group)
-
+            account_user_obj = User.objects.get(id=staff_id)
+                
             account_user_obj.first_name = first_name
             account_user_obj.middle_name = middle_name
             account_user_obj.last_name = last_name
             account_user_obj.email = email
+            account_user_obj.inter_call_code = inter_call_code
             account_user_obj.account_mobile = mobile
             account_user_obj.is_active = is_active
 
             affiliate_objs = affiliate.objects.filter(id=affiliate_id)
             affiliate_obj = affiliate_objs[0] if len(affiliate_objs) else request.user.affiliate
             account_user_obj.affiliate = affiliate_obj
+
+            # Manage display role
+            old_display_role_objs = user_display_role.objects.filter(user=account_user_obj)
+            new_display_role_objs = display_role.objects.filter(partner=partner_obj, name__in=get_display_roles(update_col))
+            print(old_display_role_objs, new_display_role_objs)
+            # Add new display role that not in old display role
+            exactly_new_display_role_objs = new_display_role_objs.exclude(id__in=old_display_role_objs.values_list('display_role', flat=True))
+            for new_obj in exactly_new_display_role_objs:
+                user_display_role.objects.create(user=account_user_obj, display_role=new_obj)
+            # Remove old display role that not in new display role
+            no_longer_display_role_objs = user_display_role.objects.filter(user=account_user_obj).exclude(display_role__in=new_display_role_objs)
+            for no_longer_obj in no_longer_display_role_objs:
+                no_longer_obj.delete()
             
             # Update display role on change system role or display role
-            system_role_changed = old_group_obj != new_group_obj
-            display_role_changed = account_user_obj.display_role and account_user_obj.display_role.name != role['display_role']
-            if system_role_changed:
-                account_user_obj.role = new_group_obj
-            if system_role_changed or (not system_role_changed and display_role_changed):
-                display_role_objs = display_role.objects.filter(partner=partner_obj, role=new_group_obj, name=role['display_role'])
-                account_user_obj.display_role = display_role_objs[0] if len(display_role_objs) else None
             account_user_obj.save()
-            logging.info(f"user '{request.user}' was editing staff ('id: {staff_id}') info .")
+
+            logging.info(f"user '{request.user}' was editing staff ('id: {staff_id}') info.")
             return JsonResponse({'message': 'แก้ไขข้อมูลเรียบร้อยแล้ว'}, status=status.HTTP_200_OK)
         
         except PermissionError as e:
@@ -221,14 +245,19 @@ class CurrentAccountInfo(APIView):
 
     @method_decorator(csrf_protect)
     def get(self, request):
+        """
+        Get current account info
+        """
+        # Get roles in form of {display_role: string, system_role: string}[]
+        roles = user_display_role.objects.filter(user=request.user).values_list('display_role__name', 'display_role__role__name')
+        roles = format_roles_object(roles)
         return JsonResponse({
             'id': request.user.id,
             'username': request.user.username,
             'first_name': request.user.first_name,
             'middle_name': request.user.middle_name,
             'last_name': request.user.last_name,
-            'system_role': request.user.role.name,
-            'display_role': request.user.display_role.name if request.user.display_role else None,
+            'roles': json.loads(json.dumps(roles)),
             'partner_id': request.user.partner.id,
             'affiliate_id': request.user.affiliate.id if request.user.affiliate else None,
             'permissions': list(request.user.get_all_permissions())
@@ -261,11 +290,13 @@ class StaffList(APIView):
             affiliate_obj = affiliate.objects.get(id=affiliate_id) if affiliate_id else None
             role_id = request.query_params.get('role_id', None)
             role_str = Group.objects.get(id=role_id).name if role_id else None
+            # Filter by affiliate
             staffs = list(filter(lambda staff: staff['affiliate']['name'] == affiliate_obj.name if staff['affiliate'] else False, staffs)) if affiliate_obj else staffs
-            staffs = list(filter(lambda staff: staff['role']['system_role'] == role_str, staffs)) if role_str else staffs
+            # Filter by role
+            staffs = list(filter(lambda staff: role_str in get_system_roles(staff), staffs)) if role_str else staffs
             
-            # Sort staffs by system_role priority
-            staffs = sorted(staffs, key=lambda staff: SYSTEM_ROLES_PRIORITY.index(staff['role']['system_role']))
+            # Sort staffs by system_role priority using his/her first system_role
+            staffs = sorted(staffs, key=lambda staff: SYSTEM_ROLES_PRIORITY.index(get_system_roles(staff)[0]))
             logging.info(f"user '{request.user}' was searching staff list and return {len(staffs)} rows.")
             return JsonResponse(staffs, safe=False)
         except Exception as e:
@@ -282,7 +313,12 @@ class StaffRole(APIView):
     def get(self, request):
         try:
             partner_obj = partner.objects.get(id=int(settings.PARTNER_ID))
-            system_role_objs = Group.objects.all()
+
+            # Get system roles
+            if request.user.belong_admin_unit:
+                system_role_objs = Group.objects.all()
+            else:
+                system_role_objs = Group.objects.all().exclude(name__in=ADMIN_ROLES)
             
             # Create list of roles
             roles = []
@@ -523,7 +559,7 @@ class StaffMaximumAccount(APIView):
         Get maximum number of staffs for each role
         """
         try:
-            # Get specific partner and affiliate
+            # Get specific partner and affiliate if requester is admin, otherwise get requester's affiliate
             affiliate_id = request.query_params.get('affiliate_id', None)
             partner_obj = partner.objects.get(id=int(settings.PARTNER_ID))
             if request.user.belong_admin_unit:
@@ -532,14 +568,20 @@ class StaffMaximumAccount(APIView):
                 affiliate_obj = request.user.affiliate
             # Create dict for role's maximum accounts
             exclude_roles = S1_RESERVED_ROLES.copy()
-            exclude_roles += ADMIN_UNIT_ROLES if affiliate_id else AFFILIATE_ROLES
+            exclude_roles += ADMIN_UNIT_ROLES if not request.user.belong_admin_unit else []
+            exclude_roles += AFFILIATE_ROLES if not affiliate_obj else []
             system_role_objs = Group.objects.all().exclude(name__in=exclude_roles)
             role_limits = {}
+            role_availables = {}
             for each_sys_role in system_role_objs:
                 role_limits[each_sys_role.name] = get_role_maximum_accounts(each_sys_role.name, partner_obj, affiliate_obj)
+                role_availables[each_sys_role.name] = get_role_maximum_accounts(each_sys_role.name, partner_obj, affiliate_obj, True)
             # Sort roles by system_role priority
             role_limits = dict(sorted(role_limits.items(), key=lambda role: -SYSTEM_ROLES_PRIORITY.index(role[0])))
-            return JsonResponse(role_limits, status=status.HTTP_200_OK)
+            return JsonResponse({
+                'role_limits': role_limits,
+                'role_availables': role_availables
+            }, status=status.HTTP_200_OK)
         
         except Exception as e:
             logging.error(e)

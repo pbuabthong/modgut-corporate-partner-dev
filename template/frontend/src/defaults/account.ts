@@ -1,4 +1,5 @@
-import { IMaximumAccounts } from '@/types/data'
+import { IGroupChoice } from '@/types'
+import { IMaximumAccounts, AccountStatus } from '@/types/data'
 
 export const MODGUT_ROLES = ['Super Super Admin']
 export const S1_RESERVED_ROLES = [...MODGUT_ROLES, 'Super Admin']
@@ -13,5 +14,11 @@ export const MAXIMUM_ACCOUNTS_INIT_STATE: IMaximumAccounts = {
   'Nurse': 0,
 }
 
-import { AccountStatus } from '@/types/data'
 export const ACCOUNT_STATUSES: AccountStatus[] = ['inactive', 'active']
+
+export const ROLE_GROUP_TEMPLATE: IGroupChoice[] = [
+  { groupLabel: 'Admin', items: [] },
+  { groupLabel: 'Site Admin', items: [] },
+  { groupLabel: 'Doctor', items: [] },
+  { groupLabel: 'Nurse', items: [] },
+]

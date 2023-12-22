@@ -11,6 +11,7 @@ export type InputBoxType =
   | 'floatLabelDropdown'
   | 'floatLabel'
   | 'password'
+  | 'multiSelect'
 
 export type CustomerSectionType = 'info' | 'kits'
 export type ConsentChannel = 'mobile' | 'email'
@@ -35,6 +36,11 @@ export interface IChoice {
 
 export interface ILocaleChoice extends IChoice {
   label: ILocaleLabel
+}
+
+export interface IGroupChoice {
+  groupLabel: string
+  items: IChoice[]
 }
 
 export interface ITimelineEvent {

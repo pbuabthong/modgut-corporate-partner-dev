@@ -51,13 +51,23 @@ export function useAccountForm() {
       span: 'lg:tw-col-span-3 sm:tw-col-span-6 tw-col-span-12',
       helpText: t('instruction.mobileWithoutZero'),
     },
-    role: {
-      dataKey: 'role',
-      label: 'title.role',
+    affiliate: {
+      dataKey: 'affiliate',
+      label: 'title.affiliate',
       type: 'dropdown',
-      options: ACCOUNT_ROLE_CHOICES.value,
+      options: AFFILIATE_OPTIONS.value,
+      required: false,
+      span: 'sm:tw-col-span-6 tw-col-span-12',
+      showFilter: true,
+    },
+    roles: {
+      dataKey: 'roles',
+      label: 'title.role',
+      type: 'multiSelect',
+      groupOptions: ACCOUNT_ROLE_CHOICES.value,
       required: true,
       span: 'sm:tw-col-span-6 tw-col-span-12',
+      showFilter: true,
     },
   })
 
@@ -68,7 +78,7 @@ export function useAccountForm() {
   }
   init()
 
-  watch(ACCOUNT_ROLE_CHOICES, () => (fields.role.options = ACCOUNT_ROLE_CHOICES.value))
+  watch(ACCOUNT_ROLE_CHOICES, () => (fields.roles.groupOptions = ACCOUNT_ROLE_CHOICES.value))
 
   return { fields, hasAffiliate, AFFILIATE_OPTIONS }
 }

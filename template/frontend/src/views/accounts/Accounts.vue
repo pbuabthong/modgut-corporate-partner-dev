@@ -19,10 +19,10 @@
         :isLoading="isLoading"
         fullscreen
       >
-        <template #col(role)="slotProps">
+        <template #col(roles)="slotProps">
           <RichCell>
-            <template #title>{{ slotProps.datatable.data.role.display_role }}</template>
-            <template #subtitle>{{ slotProps.datatable.data.role.system_role }}</template>
+            <template #title>{{ slotProps.datatable.data.roles[0].display_role }}</template>
+            <template #subtitle>{{ slotProps.datatable.data.roles[0].system_role }}</template>
           </RichCell>
         </template>
         <template #col(affiliate)="slotProps">

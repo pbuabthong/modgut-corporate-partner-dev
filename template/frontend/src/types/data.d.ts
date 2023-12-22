@@ -147,13 +147,13 @@ export interface IAccount {
   inter_call_code: string | undefined
   account_mobile: string | undefined
   affiliate: IAffiliate | null | undefined
-  role: IAccountRole
+  roles: IAccountRole[]
   is_active: boolean
 }
 
 export interface IAccountRole {
   system_role: string
-  display_role: string | null
+  display_role: string
 }
 
 export interface IMaximumAccounts {
@@ -172,7 +172,7 @@ export interface IAccountDT {
   account_mobile: string | undefined
   affiliate: string | null | undefined
   location: string | null | undefined
-  role: IAccountRole
+  roles: IAccountRole[]
   is_active: boolean
 }
 
@@ -186,7 +186,7 @@ export interface IAccountProfile {
   account_mobile: string | undefined
   affiliate: string | null | undefined
   location: string | null | undefined
-  role: IAccountRole
+  roles: IAccountRole[]
   is_active: boolean
 }
 
@@ -196,8 +196,7 @@ export interface IAccountAuthStore {
   first_name: string
   middle_name: string
   last_name: string
-  system_role: string
-  display_role: string | null
+  roles: IAccountRole[]
   partner_id: number | null
   affiliate_id: string | null
   permissions: Array

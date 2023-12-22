@@ -20,7 +20,7 @@
       }"
     >
       <template #empty>
-        <div class="tw-text-center tw-p-3 tw-text-slate-500">
+        <div v-if="!frozenData?.length" class="tw-text-center tw-p-3 tw-text-slate-500">
           {{ emptyText || t('empty.default') }}
         </div>
       </template>

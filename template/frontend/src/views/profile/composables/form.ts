@@ -5,16 +5,17 @@ import { useAffiliate } from '@/composables/affiliate'
 
 import { useAccount } from '@/composables/account'
 import { ACCOUNT_ROLE_INIT_STATE, INTER_CALL_CODE_CHOICES } from '@/assets/default'
-import { S1_RESERVED_ROLES } from '@/defaults/account'
 import { IAccountRole } from '@/types/data'
+import { S1_RESERVED_ROLES } from '@/defaults/account'
 import { createRoleChoice } from '@/utils/form'
+import { IChoice } from '@/types'
 
 export function useProfileForm() {
   const { t } = useI18n()
   const { hasAffiliate, ACCOUNT_ROLE_CHOICES, getAllRoleOptions } = useAccount()
   const { AFFILIATE_OPTIONS, getAffiliates, setAffiliateOptions } = useAffiliate()
 
-  const role = ref<IAccountRole>({ ...ACCOUNT_ROLE_INIT_STATE })
+  const roles = ref<IAccountRole[]>([{ ...ACCOUNT_ROLE_INIT_STATE }])
 
   const fields = reactive<IAccountProfileForm>({
     first_name: {
@@ -66,11 +67,11 @@ export function useProfileForm() {
       required: false,
       span: 'sm:tw-col-span-8 tw-col-span-12',
     },
-    role: {
-      dataKey: 'role',
+    roles: {
+      dataKey: 'roles',
       label: 'title.role',
-      type: 'dropdown',
-      options: ACCOUNT_ROLE_CHOICES.value,
+      type: 'multiSelect',
+      groupOptions: ACCOUNT_ROLE_CHOICES.value,
       required: true,
       span: 'sm:tw-col-span-4 tw-col-span-12',
     },
@@ -84,13 +85,37 @@ export function useProfileForm() {
   }
   init()
 
-  watch(ACCOUNT_ROLE_CHOICES, () => (fields.role.options = ACCOUNT_ROLE_CHOICES.value))
-  watch(role, (r) => {
-    if (!S1_RESERVED_ROLES.includes(r.system_role)) return
+  // Disable affiliate and role fields if contains S1 reserved roles
+  watch(roles, (roleType) => {
+    const reservedRoles = roleType.filter((role) => S1_RESERVED_ROLES.includes(role.system_role))
+    if (reservedRoles.length === 0) return
+    // Disable affiliate and role fields
     fields.affiliate.disabled = true
-    fields.role.disabled = true
-    ACCOUNT_ROLE_CHOICES.value.push(createRoleChoice(r)) // add role to choices for display
+    fields.roles.disabled = true
+    // Create reserved group and add to role choices
+    const reservedGroup = { groupLabel: 'Reserved', items: [] as IChoice[] }
+    reservedRoles.forEach((role) => {
+      const roleChoice = createRoleChoice(role)
+      reservedGroup.items.push(roleChoice)
+    })
+    ACCOUNT_ROLE_CHOICES.value.push(reservedGroup)
   })
 
-  return { fields, hasAffiliate, role }
+  // Watch change in role choices and update field
+  watch(
+    () => ACCOUNT_ROLE_CHOICES.value,
+    (to, from) => {
+      fields.roles.groupOptions = ACCOUNT_ROLE_CHOICES.value
+      // If `from` has `Reserved` group but `to` does not, add it back
+      const fromHasReserved = from.some((group) => group.groupLabel === 'Reserved')
+      const toHasReserved = to.some((group) => group.groupLabel === 'Reserved')
+      if (fromHasReserved && !toHasReserved) {
+        const reservedGroup = from.find((group) => group.groupLabel === 'Reserved')
+        if (!reservedGroup) return
+        fields.roles.groupOptions.push(reservedGroup)
+      }
+    }
+  )
+
+  return { fields, hasAffiliate, roles }
 }

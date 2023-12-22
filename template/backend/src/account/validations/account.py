@@ -1,7 +1,8 @@
+from account.models import user_display_role
 from django.contrib.auth import get_user_model
 from affiliate.models import affiliate
 
-from account.utils import ADMIN_ROLES, PARTNER_ROLES, get_role_maximum_accounts, AFFILIATE_ROLES
+from account.utils import ADMIN_ROLES, PARTNER_ROLES, get_role_maximum_accounts, AFFILIATE_ROLES, get_system_roles
 
 import re
 
@@ -25,13 +26,16 @@ def validate_contact(email, account_mobile):
     if regex_thai_account_mobile.search(account_mobile) is None:
         raise ValueError('กรุณากรอกเบอร์มือถือให้ถูกต้อง')
 
-def validate_role(role):
-    if role['system_role'] not in PARTNER_ROLES:
-        raise ValueError('ไม่มีบทบาท {} ในระบบ'.format(role))
+def validate_roles(roles):
+    for role in roles:
+        if role['system_role'] not in ADMIN_ROLES + PARTNER_ROLES:
+            raise ValueError('ไม่มีบทบาท {} ในระบบ'.format(role))
 
-def validate_affiliate(affiliate_id, system_role):
+def validate_affiliate(affiliate_id):
+    if affiliate_id is None:
+        return
     affiliates = affiliate.objects.filter(id=affiliate_id)
-    if system_role not in ADMIN_ROLES and not len(affiliates) :
+    if not len(affiliates):
         raise ValueError('ไม่มีหน่วยงานย่อย "{}" ในระบบ'.format(affiliate))
 
 def validate_account_info(data):
@@ -41,8 +45,8 @@ def validate_account_info(data):
         validate_name(data['last_name'], 'last_name')
         # TODO: Uncomment if necessary else delete it
         # validate_contact(data['email'], data['mobile'])
-        validate_role(data['role'])
-        validate_affiliate(data['affiliate_id'], data['role']['system_role'])
+        validate_roles(data['roles'])
+        validate_affiliate(data['affiliate_id'])
     except ValueError as e:
         raise e
     
@@ -52,9 +56,11 @@ def validate_maximum_accounts(number_of_new_accounts, system_role, partner_obj, 
     """
     # Get current number of accounts
     if system_role in AFFILIATE_ROLES:
-        current_number_of_accounts = User.objects.filter(role__name=system_role, partner=partner_obj, affiliate=affiliate_obj).count()
+        # Count number of accounts that have the same role, partner, and affiliate
+        current_number_of_accounts = user_display_role.objects.filter(display_role__role__name=system_role, user__partner=partner_obj, user__affiliate=affiliate_obj).count()
     else:
-        current_number_of_accounts = User.objects.filter(role__name=system_role, partner=partner_obj).count()
+        # Count number of accounts that have the same role and partner
+        current_number_of_accounts = user_display_role.objects.filter(display_role__role__name=system_role, user__partner=partner_obj).count()
     # Get maximum number of accounts
     maximum = get_role_maximum_accounts(system_role, partner_obj, affiliate_obj)
     return True if maximum == -1 else current_number_of_accounts + number_of_new_accounts <= maximum

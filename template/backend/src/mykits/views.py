@@ -1,7 +1,7 @@
 from django.http import JsonResponse, Http404
 from django.shortcuts import get_object_or_404
 from django.utils.decorators import method_decorator
-from django.contrib.auth.decorators import permission_required
+from authentication.decorators import permission_required
 from django.views.decorators.csrf import csrf_protect
 
 from app_utils.changes import check_changes
@@ -105,7 +105,7 @@ class KitRegistration(APIView):
             }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
 
     @method_decorator(csrf_protect)
-    @method_decorator(permission_required('authentication.create_test_kit', raise_exception=True))
+    @method_decorator(permission_required('create_test_kit'))
     def post(self, request):
         """
         Register new test kit into D3:lab_test

@@ -31,6 +31,7 @@
             :id="(key as string)"
             :type="field.type"
             :options="field.options"
+            :groupOptions="field.groupOptions"
             :showFilter="field.showFilter"
             :required="field.required"
             :label="t(field.label)"
@@ -43,16 +44,13 @@
           />
         </div>
       </div>
-      <div
-        v-if="rolePermissions.length"
-        class="tw-my-5 tw-bg-slate-50 tw-rounded-lg tw-align-middle tw-py-4 tw-px-8"
-      >
-        <div v-for="(permission, index) in rolePermissions">
-          <li class="tw-text-slate-500" :class="{ 'tw-pt-1': index }">
-            {{ t(permission.label) }}
-            <b v-if="typeof permission.permission == 'string'">{{ t(permission.permission) }}</b>
-          </li>
-        </div>
+      <div class="tw-grid tw-grid-cols-2 tw-gap-6">
+        <MaximumAccounts
+          v-if="isEditing"
+          :maximumAccounts="maximumAccounts"
+          :availableAccounts="availableAccounts"
+        />
+        <RolePermissions :roles="data.roles" :class="{'tw-col-span-2': !isEditing}" />
       </div>
       <div v-if="isEditing" class="tw-flex tw-items-center tw-justify-end tw-gap-3 tw-mt-7">
         <Button
@@ -86,7 +84,8 @@
             rounded
             buttonType="rightSlash"
             class="c-btn-slate"
-          />
+          >
+          </Button>
         </div>
       </template>
     </Dialog>
@@ -100,6 +99,10 @@ import Container from '@/components/Container.vue'
 import Message from 'primevue/message'
 import Dialog from '@/components/Dialog.vue'
 import SwitchToggler from '@/components/SwitchToggler.vue'
+import MaximumAccounts from '@/views/account-form/components/MaximumAccounts.vue'
+import RolePermissions from '@/views/account-form/components/RolePermissions.vue'
+
+import { IAccount, IAccountProfile, IMaximumAccounts } from '@/types/data'
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
@@ -132,14 +135,14 @@ const isEditing = computed(() => EDITING_ROUTES.includes(route.name as string))
 
 // Form ----------------------------------------------------------
 
-import { IAccount, IAccountProfile, IMaximumAccounts, IRolePermission } from '@/types/data'
 import { ACCOUNT_PROFILE_INIT_STATE, INITIAL_DISPLAY_STATE } from '@/assets/default'
 import { ACCOUNT_STATUSES } from '@/defaults/account'
 
 import { useProfileForm } from './composables/form'
-const { fields, hasAffiliate, role } = useProfileForm()
+const { fields, hasAffiliate, roles } = useProfileForm()
 
 const data = reactive<IAccountProfile>({ ...ACCOUNT_PROFILE_INIT_STATE })
+const dataBeforeChange = ref<IAccountProfile>({ ...ACCOUNT_PROFILE_INIT_STATE })
 
 // Update `hasAffiliate` when `data.affiliate` is changed, for dynamic role choices
 watch(
@@ -176,11 +179,13 @@ async function getSpecificStaff() {
       inter_call_code: resultData.inter_call_code,
       account_mobile: resultData.account_mobile,
       affiliate: resultData.affiliate?.id,
-      role: resultData.role,
+      roles: resultData.roles,
       is_active: resultData.is_active,
     } as IAccountProfile)
     // Set system role in `userProfileForm`
-    role.value = resultData.role
+    roles.value = resultData.roles
+    // Set data before change
+    dataBeforeChange.value = { ...data }
   } catch (error) {
     // TODO: Handle error
     console.error(error)
@@ -192,12 +197,18 @@ getSpecificStaff()
 
 // Maximum Accounts -----------------------------------------------------
 
+import { getSystemRoles } from '@/utils/profile'
+
 import { useAccount } from '@/composables/account'
 const { getRoleMaximumAccounts } = useAccount()
+
 const maximumAccounts = ref<IMaximumAccounts>({})
+const initialAvailableAccounts = ref<IMaximumAccounts>({})
 
 async function init() {
-  maximumAccounts.value = await getRoleMaximumAccounts()
+  const maximumAvailableAccounts = await getRoleMaximumAccounts()
+  maximumAccounts.value = maximumAvailableAccounts.role_limits
+  initialAvailableAccounts.value = maximumAvailableAccounts.role_availables
 }
 init()
 
@@ -205,9 +216,29 @@ watch(
   () => data.affiliate,
   async (affiliate) => {
     if (!affiliate) return
-    maximumAccounts.value = await getRoleMaximumAccounts(affiliate)
+    // Get maximum account of each role for affiliate
+    const maximumAvailableAccounts = await getRoleMaximumAccounts(affiliate)
+    maximumAccounts.value = maximumAvailableAccounts.role_limits
+    initialAvailableAccounts.value = maximumAvailableAccounts.role_availables
   }
 )
+
+const availableAccounts = computed(() => {
+  const available = { ...initialAvailableAccounts.value }
+  // Remove current staff's role from available
+  const systemRolesBeforeChanged = getSystemRoles(dataBeforeChange.value)
+  systemRolesBeforeChanged.forEach((role) => {
+    const count = available[role as keyof IMaximumAccounts] || 0
+    if (data.affiliate !== dataBeforeChange.value.affiliate) return
+    available[role as keyof IMaximumAccounts] = count + 1
+  })
+  const selectedSystemRoles = getSystemRoles(data)
+  Object.entries(available).forEach(([role, max]) => {
+    const count = selectedSystemRoles.filter((r) => r === role).length
+    available[role as keyof IMaximumAccounts] = max - count
+  })
+  return available
+})
 
 // ---------------------------------------------------------------
 
@@ -226,7 +257,7 @@ const displayMessage = reactive({ ...INITIAL_DISPLAY_STATE })
 function submit() {
   validationError.value = undefined
   try {
-    const validation = validateAccountProfile(data, maximumAccounts.value)
+    const validation = validateAccountProfile(data, initialAvailableAccounts.value)
     if (validation.error) throw validation.error
     displayMessage.isShown = false
     saveSpecificStaff(staffId.value)
@@ -252,7 +283,7 @@ async function saveSpecificStaff(staff_id: string) {
       last_name: data.last_name,
       middle_name: data.middle_name,
       affiliate_id: data.affiliate,
-      role: data.role,
+      roles: data.roles,
       email: data.email,
       inter_call_code: data.inter_call_code,
       account_mobile: data.account_mobile,
@@ -328,22 +359,4 @@ function handleGoToEdit() {
 }
 
 // ---------------------------------------------------------------
-
-// Get Role Permissios -------------------------------------------------------------
-import { tableData } from '@/views/setting/configs/roleConfig'
-const rolePermissions = ref<IRolePermission[]>([])
-const allPermissions = JSON.parse(JSON.stringify(tableData))
-allPermissions.shift()
-
-watch(
-  () => data.role,
-  () => {
-    rolePermissions.value = allPermissions
-      .map((permission: { [key: string]: any }) => {
-        return { label: permission.label, permission: permission[data.role.system_role] }
-      })
-      .filter((permission: IRolePermission) => permission.permission)
-  }
-)
-// ------------------------------------------------------------------------
 </script>

@@ -1,6 +1,6 @@
 import dayjs from 'dayjs'
 import { TITLE_GENDER_MAP } from '@/assets/default'
-import { NameTitle } from '@/types/data'
+import { IAccountRole, NameTitle } from '@/types/data'
 
 import defaultAbnormalities from '@/assets/json/abnormalities.json'
 import defaultUnderlyingDiseases from '@/assets/json/underlying-diseases.json'
@@ -13,8 +13,7 @@ interface SeparatedName {
 }
 
 interface AccountWithRole {
-  system_role: string
-  display_role: string | null
+  roles: IAccountRole[]
   [key: string]: any
 }
 
@@ -26,9 +25,12 @@ export function getFullname(customer: SeparatedName) {
   return `${fn} ${mn} ${ln}`
 }
 
-export function getRole(account: AccountWithRole) {
-  if (account.display_role) return account.display_role
-  return account.system_role
+export function getDisplayRoles(account: AccountWithRole) {
+  return account.roles.map((role) => role.display_role)
+}
+
+export function getSystemRoles(account: AccountWithRole) {
+  return account.roles.map((role) => role.system_role)
 }
 
 export function getBMI(weight: number, height: number) {

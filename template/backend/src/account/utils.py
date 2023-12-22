@@ -1,6 +1,8 @@
 from django.contrib.auth.tokens import PasswordResetTokenGenerator
 from django.contrib.auth import get_user_model
 
+from account.models import user_display_role
+
 import six
 
 User = get_user_model()
@@ -28,9 +30,10 @@ def generate_username(first_name, last_name):
     users = User.objects.filter(username__contains=username)
     return f"{username}_{str(len(users)).zfill(3)}" if users else username
 
-def get_role_maximum_accounts(system_role, partner_obj, affiliate_obj=None):
+def get_role_maximum_accounts(system_role, partner_obj, affiliate_obj=None, only_available=False):
     """
-    Get maximum number of accounts for each role
+    Get maximum number of accounts for each role,
+    or get available number of accounts for each role if `only_available` is True
     """
     if system_role == 'Super Admin':
         maximum = partner_obj.max_super_admin
@@ -43,6 +46,26 @@ def get_role_maximum_accounts(system_role, partner_obj, affiliate_obj=None):
     elif system_role == 'Nurse':
         maximum = affiliate_obj.max_nurse if affiliate_obj else 0
     else:
-        maximum = -1
+        maximum = 0
+
+    if only_available:
+        if system_role in ADMIN_UNIT_ROLES:
+            current_number_of_accounts = user_display_role.objects.filter(display_role__role__name=system_role, user__partner=partner_obj).count()
+        else:
+            current_number_of_accounts = user_display_role.objects.filter(display_role__role__name=system_role, user__partner=partner_obj, user__affiliate=affiliate_obj).count()
+        maximum = maximum - current_number_of_accounts
+        maximum = maximum if maximum >= 0 else 0
 
     return maximum
+
+def get_display_roles(account):
+    return list(map(lambda r: r['display_role'], account['roles']))
+
+def get_system_roles(account):
+    return list(map(lambda r: r['system_role'], account['roles']))
+
+def format_roles_object(role_qs):
+    """
+    Format to list of object { 'display_role': r[0],'system_role': r[1] }
+    """
+    return list(map(lambda r: { 'display_role': r[0],'system_role': r[1] }, list(role_qs)))

@@ -9,7 +9,7 @@
     "sortable": true,
     "scale": 3
   },
-  "role": {
+  "roles": {
     "titleKey": "title.role",
     "sortable": true,
     "scale": 2

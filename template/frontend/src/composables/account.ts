@@ -1,26 +1,16 @@
-import { ref, watch } from 'vue'
+import { ref } from 'vue'
 import axios from 'axios'
 
-import { IChoice } from '@/types'
+import { IGroupChoice } from '@/types'
 import { IAccount, IAccountDT, IAccountRole, IMaximumAccounts } from '@/types/data'
 import { getFullname } from '@/utils/profile'
-import { AFFILIATE_ROLES, PARTNER_ROLES, S1_RESERVED_ROLES } from '@/defaults/account'
+import { S1_RESERVED_ROLES } from '@/defaults/account'
 import { createRoleChoices } from '@/utils/form'
 
 export function useAccount() {
   const hasAffiliate = ref(false)
-  const choices = ref<IChoice[]>([]) // All role choices
-  const ACCOUNT_ROLE_CHOICES = ref<IChoice[]>([]) // Filtered role choices
-
-  // Watch `hasAffiliate` to filter role choices
-  watch(hasAffiliate, () => filterRoleChoices())
-
-  function filterRoleChoices() {
-    ACCOUNT_ROLE_CHOICES.value = choices.value.filter((role: IChoice) => {
-      if (hasAffiliate.value) return AFFILIATE_ROLES.includes(role.system_role)
-      return PARTNER_ROLES.includes(role.system_role)
-    })
-  }
+  const choices = ref<IGroupChoice[]>([]) // All role choices
+  const ACCOUNT_ROLE_CHOICES = ref<IGroupChoice[]>([]) // Filtered role choices
 
   async function getAllRoleOptions(affiliateId: string | undefined = undefined, choosable = false) {
     const params = { params: { affiliate_id: affiliateId } }
@@ -30,13 +20,15 @@ export function useAccount() {
     )
     choices.value = createRoleChoices(roles)
     ACCOUNT_ROLE_CHOICES.value = choices.value
-    filterRoleChoices()
   }
 
   async function getRoleMaximumAccounts(affiliateId: string | undefined = undefined) {
     const params = { params: { affiliate_id: affiliateId } }
     const result = await axios.get('/api/staff_account/max', params)
-    return result.data as IMaximumAccounts
+    return {
+      role_limits: result.data.role_limits as IMaximumAccounts,
+      role_availables: result.data.role_availables as IMaximumAccounts,
+    }
   }
 
   async function getAccountList(
@@ -58,7 +50,7 @@ export function useAccount() {
         account_mobile: account.account_mobile,
         affiliate: account.affiliate?.name,
         location: account.affiliate?.location,
-        role: account.role,
+        roles: account.roles,
         is_active: account.is_active,
       }
     })
