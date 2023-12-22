@@ -1,2 +1,0 @@
-function r(e){return e.details?e.details.map(t=>{var a;return(a=t.context)==null?void 0:a.label}):[]}function l(e,t=!1){return e.reduce((a,s)=>({...a,[s]:{state:t,message:""}}),{})}function n(e){return{label:e.display_role?`${e.display_role} - ${e.system_role}`:e.system_role,value:e,system_role:e.system_role}}function i(e){return e.map(t=>n(t))}function o(e){return e.map(t=>({label:t,value:t}))}export{n as a,i as b,o as c,r as g,l as s};
-//# sourceMappingURL=form-9b0cda7d.js.map
