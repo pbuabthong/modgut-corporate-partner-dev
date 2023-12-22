@@ -9,7 +9,7 @@ from rest_framework import status
 from rest_framework.views import APIView
 
 from app_utils.helpers import get_visitor_ip_address
-from app_utils.error import CustomError
+from app_utils.error import CustomError, CustomErrorAsDict
 from otp.utils import is_otp_on_cooldown, is_otp_too_many
 
 from account.models import login_tx
@@ -92,6 +92,13 @@ class LoginRequestOtp(APIView):
                 channel = 'mobile'
                 account_user_obj = get_object_or_404(User, account_mobile=destination)
 
+            # Check if user is active
+            if not account_user_obj.is_active:
+                raise CustomErrorAsDict({
+                    'error': 'User is not active',
+                    'error_i18n': 'userNotActive'
+                })
+
             if is_otp_too_many(request):
                 raise TooManyRequestError("Too many request")
 
@@ -116,18 +123,15 @@ class LoginRequestOtp(APIView):
                 response_status = status.HTTP_404_NOT_FOUND
                 error = 'This email or mobile number is not registered in the system'
                 error_i18n = 'emailOrMobileNotFound'
-
             elif type(error) == RequestOnCooldownError:
                 response_status = status.HTTP_429_TOO_MANY_REQUESTS
                 error = 'The OTP has been sent. Please try again in 30 seconds.'
                 error_i18n = 'otpOnCooldown'
-
             elif type(error) == TooManyRequestError:
                 response_status = status.HTTP_429_TOO_MANY_REQUESTS
                 error = 'You have attempted to send SMS requests more than the limit of 10 times per day. Please try again tomorrow. If you believe this is a system error, please contact customer service.'
                 error_i18n = 'tooManyRequest'
                 should_disable_form = True
-
             else:
                 response_status = status.HTTP_400_BAD_REQUEST
                 error = str(error)
@@ -137,6 +141,13 @@ class LoginRequestOtp(APIView):
                 'error_i18n': error_i18n,
                 'disable_form': should_disable_form,
             }, status=response_status)
+        
+        except CustomErrorAsDict as error:
+            logging.info(f'otp mobile login request failed: {str(error)}')
+            return JsonResponse({
+                'error': error.error,
+                'error_i18n': error.error_i18n
+            }, status=status.HTTP_400_BAD_REQUEST)
 
         except Exception as error:
             logging.exception(error)
@@ -166,13 +177,21 @@ class LoginWithUsername(APIView):
                 account_user_obj = get_object_or_404(User, username=identifier)
 
             # Check if user is active
+            if not account_user_obj.is_active:
+                raise CustomErrorAsDict({
+                    'error': 'User is not active',
+                    'error_i18n': 'userNotActive'
+                })
+
             user = authenticate(request, username=account_user_obj.username, password=password)
             if not user:
                 raise WrongCredential('Wrong credential')
+            
             # Login and log login_tx
             login(request, user)
             ip = get_visitor_ip_address(request)
             login_tx(account=user, ip=ip).save()
+            
             logging.info(f'{identifier} login success.')
             return JsonResponse({
                 'message': 'OK'
@@ -198,6 +217,13 @@ class LoginWithUsername(APIView):
                 'error': response_message,
                 'error_i18n': response_message_i18n
             }, status=response_status)
+        
+        except CustomErrorAsDict as error:
+            logging.info(f'{identifier} login failed: {str(error)}')
+            return JsonResponse({
+                'error': error.error,
+                'error_i18n': error.error_i18n
+            }, status=status.HTTP_400_BAD_REQUEST)
 
         except Exception as error:
             logging.exception(error)
