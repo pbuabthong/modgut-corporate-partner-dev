@@ -340,7 +340,11 @@
     "sendOtpTo": "We will send the OTP code to your email or phone number.",
     "youWillReceiveOtp": "You will receive the OTP code via email or SMS.",
     "existingLabNumber": "This Lab Number already exists in the system",
-    "RegisterKitWithExistedLabNumber": "Do you confirm to register the sample collection kit with this Lab Number?"
+    "RegisterKitWithExistedLabNumber": "Do you confirm to register the sample collection kit with this Lab Number?",
+    "confirmEditAccount": [
+      "Confirm to edit this account?",
+      "After completing the editing, you need to press the 'Add' button to return the user account to the new user account list again."
+    ]
   },
   "common": {
     "removeAll": "Remove All",

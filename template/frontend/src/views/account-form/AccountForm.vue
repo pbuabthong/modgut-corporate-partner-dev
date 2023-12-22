@@ -59,13 +59,20 @@
             </div>
           </template>
           <template #action="slotProps">
-            <button
-              v-if="slotProps.datatable.frozenRow"
-              @click="removeNewAccount(slotProps.datatable.data.id)"
-              class="c-btn-rose c-btn-square tw-rounded-lg tw-shadow"
-            >
-              <i class="fa-regular fa-trash-alt"></i>
-            </button>
+            <div v-if="slotProps.datatable.frozenRow" class="tw-flex tw-items-center tw-gap-1">
+              <button
+                @click="editAccount(slotProps.datatable.data)"
+                class="c-btn-slate c-btn-square tw-rounded-lg tw-shadow"
+              >
+                <i class="fa-regular fa-edit"></i>
+              </button>
+              <button
+                @click="removeNewAccount(slotProps.datatable.data.id)"
+                class="c-btn-rose c-btn-square tw-rounded-lg tw-shadow"
+              >
+                <i class="fa-regular fa-trash-alt"></i>
+              </button>
+            </div>
           </template>
         </DataTable>
         <MaximumAccounts
@@ -149,6 +156,7 @@
         </div>
       </template>
     </Container>
+    <ConfirmEditDialog ref="confirmEditDialog" :account="accountToEdit" @confirm="confirmEditAccount" />
     <Dialog
       type="success"
       :visible="successful"
@@ -172,6 +180,7 @@ import Dialog from '@/components/Dialog.vue'
 import SwitchToggler from '@/components/SwitchToggler.vue'
 import Message from 'primevue/message'
 import MaximumAccounts from './components/MaximumAccounts.vue'
+import ConfirmEditDialog from './components/ConfirmEditDialog.vue'
 
 import { IAffiliate, IAccount, IAccountDT, IMaximumAccounts, IRolePermission } from '@/types/data'
 import { ACCOUNT_FORM_INIT_STATE, INITIAL_DISPLAY_STATE } from '@/assets/default'
@@ -432,6 +441,31 @@ function addAccount() {
 
 // ------------------------------------------------------------------------
 
+// Edit account -----------------------------------------------------------
+
+const accountToEdit = ref<IAccountDT>()
+const confirmEditDialog = ref()
+
+function editAccount(account: IAccountDT) {
+  accountToEdit.value = account
+  confirmEditDialog.value.visible = true
+}
+
+function confirmEditAccount() {
+  const id = accountToEdit.value?.id
+  if (!id) return
+  // Apply specific account to the form
+  const account = newAccounts.value.find((account) => account.id === id)
+  if (!account) return
+  Object.entries(account).forEach(([key, val]) => {
+    data[key as keyof IAccount] = val as never
+  })
+  // Remove account from the table
+  removeNewAccount(id)
+}
+
+// ------------------------------------------------------------------------
+
 // Handle unsave changes --------------------------------------------------
 
 import { useDirty } from '@/composables/dirty'
@@ -459,7 +493,7 @@ init()
 
 // ------------------------------------------------------------------------
 
-// Get Role Permissios -------------------------------------------------------------
+// Get Role Permissios ----------------------------------------------------
 import { tableData } from '@/views/setting/configs/roleConfig'
 const rolePermissions = ref<IRolePermission[]>([])
 const allPermissions = JSON.parse(JSON.stringify(tableData))
@@ -477,10 +511,12 @@ watch(
 )
 // ------------------------------------------------------------------------
 
-// Column 'Status' -------------------------
+// Column 'Status' --------------------------------------------------------
+
 function getStatusClasses(isActive: boolean) {
   if (isActive) return { color: 'tw-text-emerald-500', icon: 'fa-circle-check' }
   return { color: 'tw-text-rose-500', icon: 'fa-circle-xmark' }
 }
-// -----------------------------------------
+
+// ------------------------------------------------------------------------
 </script>

@@ -31,13 +31,13 @@
 .p-trigger-right > .p-dropdown-trigger {
   width: auto !important;
 }
-.p-datatable .p-datatable-tbody > tr {
-  position: relative;
-}
 
 /* Frozen DataTable */
 .p-datatable-frozen-tbody > tr > td {
   @apply tw-text-amber-400;
+}
+.p-datatable .p-datatable-tbody > tr {
+  position: relative;
 }
 
 /* Select Button */

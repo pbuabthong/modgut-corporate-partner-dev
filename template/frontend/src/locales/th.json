@@ -341,7 +341,11 @@
     "sendOtpTo": "เราจะส่งรหัส OTP ไปยังอีเมล หรือ เบอร์โทรศัพท์มือถือของท่าน",
     "youWillReceiveOtp": "คุณจะได้รับรหัส OTP ผ่านทางอีเมลหรือ SMS",
     "existingLabNumber": "Lab Number นี้มีอยู่ในระบบแล้ว",
-    "RegisterKitWithExistedLabNumber": "คุณยืนยันที่จะลงทะเบียนด้วย Lab Number นี้หรือไม่"
+    "RegisterKitWithExistedLabNumber": "คุณยืนยันที่จะลงทะเบียนด้วย Lab Number นี้หรือไม่",
+    "confirmEditAccount": [
+      "ยืนยันการแก้ไขข้อมูลบัญชีผู้ใช้นี้หรือไม่",
+      "เมื่อแก้ไขเสร็จสิ้น คุณจะต้องกดปุ่ม 'เพิ่ม' เพื่อนำบัญชีผู้ใช้กลับสู่รายการบัญชีผู้ใช้ใหม่อีกครั้ง"
+    ]
   },
   "common": {
     "removeAll": "นำออกทั้งหมด",
