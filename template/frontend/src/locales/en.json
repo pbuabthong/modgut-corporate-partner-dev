@@ -398,6 +398,10 @@
     "dropdown": {
       "profile": "My Profile",
       "logout": "Logout"
+    },
+    "menus": {
+      "kits": "Sample Collection Kits",
+      "kitRegister": "Register Kit"
     }
   },
   "qtn": {

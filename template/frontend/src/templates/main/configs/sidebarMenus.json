@@ -23,7 +23,7 @@
         "icon": "fa-solid fa-user-doctor"
       },
       {
-        "title": "title.kits",
+        "title": "navbar.menus.kits",
         "routeName": "kits",
         "icon": "fa-solid fa-vial"
       },
@@ -33,7 +33,7 @@
         "icon": "fa-solid fa-globe"
       },
       {
-        "title": "title.kitRegister",
+        "title": "navbar.menus.kitRegister",
         "routeName": "register",
         "icon": "fa-solid fa-qrcode"
       }
