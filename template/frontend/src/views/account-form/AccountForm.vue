@@ -111,19 +111,7 @@
               />
             </template>
           </div>
-          <div
-            v-if="rolePermissions.length"
-            class="tw-my-5 tw-bg-slate-50 tw-rounded-lg tw-align-middle tw-py-4 tw-px-8"
-          >
-            <div v-for="(permission, index) in rolePermissions">
-              <li class="tw-text-slate-500" :class="{ 'tw-pt-1': index }">
-                {{ t(permission.label) }}
-                <b v-if="typeof permission.permission == 'string'">{{
-                  t(permission.permission)
-                }}</b>
-              </li>
-            </div>
-          </div>
+          <RolePermissions :roles="data.roles" />
           <div class="tw-mt-6 tw-pt-6 tw-border-t">
             <Button
               @click="addAccount"
@@ -156,7 +144,11 @@
         </div>
       </template>
     </Container>
-    <ConfirmEditDialog ref="confirmEditDialog" :account="accountToEdit" @confirm="confirmEditAccount" />
+    <ConfirmEditDialog
+      ref="confirmEditDialog"
+      :account="accountToEdit"
+      @confirm="confirmEditAccount"
+    />
     <Dialog
       type="success"
       :visible="successful"
@@ -181,8 +173,9 @@ import SwitchToggler from '@/components/SwitchToggler.vue'
 import Message from 'primevue/message'
 import MaximumAccounts from './components/MaximumAccounts.vue'
 import ConfirmEditDialog from './components/ConfirmEditDialog.vue'
+import RolePermissions from './components/RolePermissions.vue'
 
-import { IAffiliate, IAccount, IAccountDT, IMaximumAccounts, IRolePermission } from '@/types/data'
+import { IAffiliate, IAccount, IAccountDT, IMaximumAccounts } from '@/types/data'
 import { ACCOUNT_FORM_INIT_STATE, INITIAL_DISPLAY_STATE } from '@/assets/default'
 import { ACCOUNT_STATUSES } from '@/defaults/account'
 
@@ -491,24 +484,6 @@ async function init() {
 }
 init()
 
-// ------------------------------------------------------------------------
-
-// Get Role Permissios ----------------------------------------------------
-import { tableData } from '@/views/setting/configs/roleConfig'
-const rolePermissions = ref<IRolePermission[]>([])
-const allPermissions = JSON.parse(JSON.stringify(tableData))
-allPermissions.shift()
-
-watch(
-  () => data.roles,
-  () => {
-    rolePermissions.value = allPermissions
-      .map((permission: { [key: string]: any }) => {
-        return { label: permission.label, permission: permission[data.roles[0]?.system_role] } // TODO: Display all roles' permissions
-      })
-      .filter((permission: IRolePermission) => permission.permission)
-  }
-)
 // ------------------------------------------------------------------------
 
 // Column 'Status' --------------------------------------------------------

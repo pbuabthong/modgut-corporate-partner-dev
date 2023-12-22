@@ -44,22 +44,14 @@
           />
         </div>
       </div>
-      <div
-        v-if="rolePermissions.length"
-        class="tw-my-5 tw-bg-slate-50 tw-rounded-lg tw-align-middle tw-py-4 tw-px-8"
-      >
-        <div v-for="(permission, index) in rolePermissions">
-          <li class="tw-text-slate-500" :class="{ 'tw-pt-1': index }">
-            {{ t(permission.label) }}
-            <b v-if="typeof permission.permission == 'string'">{{ t(permission.permission) }}</b>
-          </li>
-        </div>
+      <div class="tw-grid tw-grid-cols-2 tw-gap-6">
+        <MaximumAccounts
+          v-if="isEditing"
+          :maximumAccounts="maximumAccounts"
+          :availableAccounts="availableAccounts"
+        />
+        <RolePermissions :roles="data.roles" :class="{'tw-col-span-2': !isEditing}" />
       </div>
-      <MaximumAccounts
-        v-if="isEditing"
-        :maximumAccounts="maximumAccounts"
-        :availableAccounts="availableAccounts"
-      />
       <div v-if="isEditing" class="tw-flex tw-items-center tw-justify-end tw-gap-3 tw-mt-7">
         <Button
           @click="handleGoingBack"
@@ -108,8 +100,9 @@ import Message from 'primevue/message'
 import Dialog from '@/components/Dialog.vue'
 import SwitchToggler from '@/components/SwitchToggler.vue'
 import MaximumAccounts from '@/views/account-form/components/MaximumAccounts.vue'
+import RolePermissions from '@/views/account-form/components/RolePermissions.vue'
 
-import { IAccount, IAccountProfile, IMaximumAccounts, IRolePermission } from '@/types/data'
+import { IAccount, IAccountProfile, IMaximumAccounts } from '@/types/data'
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
@@ -364,28 +357,6 @@ function handleGoToEdit() {
       return router.push({ name: 'editAccount', params: { id: route.params.id } })
   }
 }
-
-// ---------------------------------------------------------------
-
-// Get Role Permissios -------------------------------------------
-
-import { tableData } from '@/views/setting/configs/roleConfig'
-
-const rolePermissions = ref<IRolePermission[]>([])
-
-const allPermissions = JSON.parse(JSON.stringify(tableData))
-allPermissions.shift()
-
-watch(
-  () => data.roles,
-  () => {
-    rolePermissions.value = allPermissions
-      .map((permission: { [key: string]: any }) => {
-        return { label: permission.label, permission: permission[data.roles[0]?.system_role] } // TODO: Get all roles' permissions
-      })
-      .filter((permission: IRolePermission) => permission.permission)
-  }
-)
 
 // ---------------------------------------------------------------
 </script>
