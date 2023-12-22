@@ -33,9 +33,9 @@
                 value=""
                 :disabled="!editable"
               />
-              <label for="disease-notspecified" class="tw-mb-0 tw-ml-2">{{
-                t('common.notSpecified')
-              }}</label>
+              <label for="disease-notspecified" class="tw-mb-0 tw-ml-2">
+                {{ t('common.notSpecified') }}
+              </label>
             </div>
           </div>
           <div v-if="validationState.underlying_diseases.state" class="tw-text-rose-500 tw-mt-3">
@@ -78,7 +78,7 @@
               @onPressEnter="handleOtherInput"
               @onTagRemove="handleOtherRemove"
               :disabled="!editable"
-              :helpText="editable?t('instruction.pressEnterAfterTypingUnderlyingDisease'):''"
+              :helpText="editable ? t('instruction.pressEnterAfterTypingUnderlyingDisease') : ''"
             />
           </div>
         </template>
@@ -160,7 +160,7 @@
               @onPressEnter="handleOtherInput"
               @onTagRemove="handleOtherRemove"
               :disabled="!editable"
-              :helpText="editable?t('instruction.pressEnterAfterTypingAbnormalities'):''"
+              :helpText="editable ? t('instruction.pressEnterAfterTypingAbnormalities') : ''"
             />
           </div>
         </template>
