@@ -160,6 +160,7 @@
     "wrongCredential": "Invalid username or password.",
     "invalidOtpToken": "Invalid OTP code.",
     "emailOrMobileNotFound": "This email or mobile number is not registered in the system.",
+    "userNotActive": "This user account is not active.",
     "otpOnCooldown": "The OTP has been sent. Please try again in 30 seconds.",
     "tooManyRequest": "You have exceeded the daily SMS request limit. Please try again tomorrow.",
     "invalidCustomerProfile": "There is some invalid data in customer profile. Please check again.",
@@ -190,9 +191,9 @@
     "getPartner": "An error occurred. So, you are unable to retrieve a main partner's information.",
     "hnIsAlreadyUsed": "This HN is already used.",
     "invalidHnFormat": "Invalid HN format.",
+    "cannotLoadData": "An error occurred. So, you are unable to load data. Please try again later or contact admin.",
     "error400": "Invalid input, please check again. (400) ({0})",
-    "error500": "An unspecified error occurred. Please contact administrator. (500) ({0})",
-    "cannotLoadData": "An error occurred. So, you are unable to load data. Please try again later or contact admin."
+    "error500": "An unspecified error occurred. Please contact administrator. (500) ({0})"
   },
   "validation": {
     "invalid": {
@@ -214,12 +215,13 @@
       "doctorPartnerId": "Please choose the doctor."
     },
     "format": {
-      "thaiMobile": "Must be numeric (0-9) and length 9-10 digits only",
-      "otherMobile": "Must be numeric (0-9) only",
-      "thaiCitizenId": "Must be numeric (0-9) and length 13 digits only",
-      "englishName": "Must be English characters (A-Z, a-z) only",
-      "thaiName": "Must be Thai characters only",
-      "labNumber": "Must be numeric (0-9) and length 10 digits only"
+      "thaiMobile": "Must be numeric (0-9) and length 9-10 digits only.",
+      "otherMobile": "Must be numeric (0-9) only.",
+      "thaiMobileOrEmail": "Must be numeric (0-9) or email address.",
+      "thaiCitizenId": "Must be numeric (0-9) and length 13 digits only.",
+      "englishName": "Must be English characters (A-Z, a-z) only.",
+      "thaiName": "Must be Thai characters only.",
+      "labNumber": "Must be numeric (0-9) and length 10 digits only."
     },
     "number": {
       "positive": "Must be positive number only.",
@@ -318,6 +320,7 @@
       "Please confirm the correctness of the questionnaire information. You cannot go back and edit it any longer."
     ],
     "enterLoginUser": "Enter Username / Email / Phone Number",
+    "enterOTPUser": "Enter Email / Phone Number",
     "enterPassword": "Enter Password",
     "dashboard30DaysDiff": "Compare with the data from 30 days ago.",
     "isLoading": "The system is loading data. Please wait.",
@@ -398,6 +401,10 @@
     "dropdown": {
       "profile": "My Profile",
       "logout": "Logout"
+    },
+    "menus": {
+      "kits": "Sample Collection Kits",
+      "kitRegister": "Register Kit"
     }
   },
   "qtn": {

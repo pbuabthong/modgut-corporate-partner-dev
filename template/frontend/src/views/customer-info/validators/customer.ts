@@ -63,13 +63,10 @@ export const customerSchema = Joi.object({
       'string.pattern.base': 'validation.format.englishName',
     }),
   }),
-  dob: Joi.date()
-    .required()
-    .custom(validateAge)
-    .messages({
-      'date.base': 'validation.empty.any',
-      'custom.invalid.age': 'validation.invalid.age',
-    }),
+  dob: Joi.date().required().custom(validateAge).messages({
+    'date.base': 'validation.empty.any',
+    'custom.invalid.age': 'validation.invalid.age',
+  }),
   religion: Joi.string().allow(...PROFILE_RELIGION_CHOICES.map((option) => option.value), ''),
   weight: Joi.number().positive().messages({ 'number.positive': 'validation.number.positive' }),
   height: Joi.number().positive().messages({ 'number.positive': 'validation.number.positive' }),
@@ -90,8 +87,12 @@ export const customerSchema = Joi.object({
       .messages({ 'string.pattern.base': 'validation.format.otherMobile' }),
   }),
   // Health Data
-  have_underlying_disease: Joi.boolean().required(),
-  have_abnormality: Joi.boolean().required(),
+  have_underlying_disease: Joi.boolean().required().valid(null).messages({
+    'boolean.base': 'validation.empty.any',
+  }),
+  have_abnormality: Joi.boolean().required().valid(null).messages({
+    'boolean.base': 'validation.empty.any',
+  }),
   underlying_diseases: Joi.alternatives().conditional('have_underlying_disease', {
     is: true,
     then: Joi.custom(validateHealthData).messages({
