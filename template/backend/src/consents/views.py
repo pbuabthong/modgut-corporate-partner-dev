@@ -2,33 +2,41 @@ from django.http import JsonResponse
 from django.shortcuts import get_object_or_404
 from django.utils.decorators import method_decorator
 from django.views.decorators.csrf import csrf_protect
+from django.http.response import FileResponse, HttpResponse
+from django.conf import settings
+from django.utils.http import urlsafe_base64_decode
+from django.utils.encoding import force_str
+from django.contrib.auth import get_user_model
+
+from django_redis import get_redis_connection
+
 from account.serializers import AccountSerializer
+from user_account.serializers import UserInfoSerializer
+
 from rest_framework.views import APIView
 from rest_framework import status
 from rest_framework.response import Response
+
 from app_utils.encode import hash_route_to_view_pdf_consent
+from app_utils.create_url_for_account import generate_url_consent_slug
 from app_utils.encrypt_pdf import encrypt_pdf
-from django.http.response import FileResponse, HttpResponse
+from consents.utils import consent as cs
+from authentication.utils import generate_token_from_uid
+from account.utils import generate_token
+
 from user_profile.models import custom_user
 from user_account.models import customer
-
-
-from django_redis import get_redis_connection
 from consents.models import consent
-from consents.utils import consent as cs
+from affiliate.models import affiliate_customer
+
 from datetime import date, datetime
 import json
-from django.conf import settings
-from authentication.utils import generate_token_from_uid
 import os, random, logging
-from app_utils.create_url_for_account import generate_url_consent_slug
-from django.utils.http import urlsafe_base64_decode
-from django.utils.encoding import force_str
-from account.utils import generate_token
-from user_account.serializers import UserInfoSerializer
-from django.contrib.auth import get_user_model
+
 User = get_user_model()
+
 logging = logging.getLogger(__name__)
+
 PROJECT_DIR = settings.BASE_DIR
 LIST_PROTECTED_PDF_PWD = settings.LIST_PROTECTED_PDF_PWD
 
@@ -39,15 +47,43 @@ class ConsentRequest(APIView):
         """
         Handle consent request from nurse and send a link to customer.
         """
-        # TODO: Check if customer has not already consented
-        # TODO: Send consent request to customer
-        destination = request.data.get('destination')
-        channel = request.data.get('channel')
-        # Create token for nurse
-        # token = generate_token_from_uid(request.user.id)
-        token = generate_token_from_uid(1) # TODO: Remove this line
-        logging.info(f'Nurse {request.user} is requesting consent.')
-        return JsonResponse({'token': token})
+        try:
+            # Check if customer exist
+            cid = request.data.get('cid')
+            affiliate_customer.objects.get(customer_id=cid, affiliate=request.user.affiliate)
+            customer_obj = customer.objects.get(pk=cid)
+
+            # Check if customer has active consent
+            has_active_consent = consent.objects.filter(user=customer_obj, status='active').exists()
+            if has_active_consent:
+                logging.info(f'Customer (id:{cid}) already has active consent.')
+                return JsonResponse({
+                    'error': 'Customer already has active consent.',
+                    'error_i18n': 'alreadyHasActiveConsent'
+                }, status=status.HTTP_400_BAD_REQUEST)
+
+            # TODO: Send consent request to customer
+            destination = request.data.get('destination')
+            channel = request.data.get('channel')
+
+            # Create token for nurse
+            token = generate_token_from_uid(request.user.id)
+            logging.info(f'Nurse {request.user} is requesting consent to customer (id:{cid}) on {channel} ({destination}).')
+            return JsonResponse({ 'token': token })
+        
+        except (customer.DoesNotExist, affiliate_customer.DoesNotExist):
+            logging.error(f'Customer (id:{cid}) does not exist.')
+            return JsonResponse({
+                'error': 'Customer does not exist.',
+                'error_i18n': 'customerDoesNotExist'
+            }, status=status.HTTP_404_NOT_FOUND)
+
+        except Exception as error:
+            logging.error(f'Error at consent request: {error}')
+            return JsonResponse({
+                'error': 'Internal server error.',
+                'error_i18n': 'error500'
+            }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
     
 class ConsentResponse(APIView):
 

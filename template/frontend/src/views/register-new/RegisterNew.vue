@@ -74,9 +74,9 @@ const { setDirty, clearDirty } = useDirty()
 
 watch(customer, () => setDirty())
 
-function handleSuccessfulLeave() {
+function handleSuccessfulLeave(cid: number) {
   clearDirty()
-  router.push({ name: 'consentTypes' })
+  router.push({ name: 'consentTypes', query: { cid } })
 }
 
 // ----------------------------------------------------------------------
@@ -102,8 +102,8 @@ async function submit() {
     if (validation.error) throw validation.error
     displayMessage.isShown = false
     // Request to create new customer
-    await axios.post('/api/customer_account/info', customer, getCSRFConfig())
-    handleSuccessfulLeave()
+    const result = await axios.post('/api/customer_account/info', customer, getCSRFConfig())
+    handleSuccessfulLeave(result.data.id)
   } catch (error) {
     displayMessage.severity = 'error'
     if (error instanceof ValidationError) {

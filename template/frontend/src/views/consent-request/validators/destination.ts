@@ -2,7 +2,19 @@ import Joi from 'joi'
 import { ConsentChannel } from '@/types'
 import { MOBILE_REGEX } from '@/assets/default'
 
-export function validateDestination(destination: string, channel: ConsentChannel) {
+export function validateDestination(
+  destination: string,
+  channel: ConsentChannel,
+  customerId: number
+) {
+  // Vadidate customer id
+  const customerIdValidator = Joi.number().required().messages({
+    'number.base': 'error.missingCustomerId',
+    'number.empty': 'error.missingCustomerId',
+  })
+  const validation = customerIdValidator.validate(customerId)
+  if (validation.error) return validation
+  // Validate destination
   switch (channel) {
     case 'mobile':
       return Joi.string()

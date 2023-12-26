@@ -68,10 +68,19 @@
           />
         </template>
       </div>
+      <!-- Instruction -->
+      <div class="tw-mt-12 tw-bg-slate-100 tw-p-6 tw-rounded-lg">
+        <div class="tw-font-medium tw-mb-3">{{ t('instruction.requestConsent[0]') }}</div>
+        <ol class="tw-list-decimal tw-pl-6">
+          <li v-for="index in 3" class="tw-py-1">
+            {{ t(`instruction.requestConsent[${index}]`) }}
+          </li>
+        </ol>
+      </div>
     </div>
     <div class="tw-flex tw-justify-between tw-items-center">
       <Button
-        @click="router.push({ name: 'consentTypes' })"
+        @click="router.push({ name: 'consentTypes', query: { cid: route.query.cid } })"
         buttonType="leftSlash"
         :label="t('common.previous')"
         icon="fa-solid fa-caret-left"
@@ -93,13 +102,16 @@
 </template>
 <script lang="ts" setup>
 import { computed, reactive, ref, watch } from 'vue'
+
 import Header from '@/components/Header.vue'
 import Button from '@/components/Button.vue'
 import InputBox from '@/components/InputBox.vue'
 import Message from 'primevue/message'
+import ReceivedDialog from './components/ReceivedDialog.vue'
 
 import { ConsentChannel, InputBoxType } from '@/types'
 import { IConsentNotify } from '@/types/data'
+
 import {
   EMAIL_PLACEHOLDER,
   MOBILE_MASK,
@@ -114,6 +126,8 @@ import { useRoute, useRouter } from 'vue-router'
 const route = useRoute()
 const router = useRouter()
 
+// Page detail ---------------------------------------------------------------
+
 // Detail on the page
 interface IDetail {
   icon: string
@@ -127,6 +141,7 @@ interface IDetail {
   mask?: string
   placeholder?: string
 }
+
 const detail = computed(() => {
   if (route.query.channel === 'mobile') {
     return {
@@ -154,10 +169,21 @@ const detail = computed(() => {
     cant: t('title.consentCantMobile'),
   } as IDetail
 })
+
 const otherVia = computed(() => {
   if (route.query.channel === 'mobile') return 'email'
   return 'mobile'
 })
+
+// ---------------------------------------------------------------------------
+
+// Send consent request ------------------------------------------------------
+
+import axios, { AxiosError } from 'axios'
+import { ValidationError } from 'joi'
+import { validateDestination } from './validators/destination'
+import { getCSRFConfig } from '@/utils/auth'
+import { getResponseErrorMessage } from '@/utils/error'
 
 // Send State
 const INITIAL_STATE = {
@@ -192,19 +218,19 @@ function changeChannel() {
 watch(destination, () => (state.invalid = false))
 
 // Send consent request
-import axios from 'axios'
-import { ValidationError } from 'joi'
-import { validateDestination } from './validators/destination'
-import { getCSRFConfig } from '@/utils/auth'
-import ReceivedDialog from './components/ReceivedDialog.vue'
 async function sendConsentRequest() {
   try {
+    const customerId = parseInt(route.query.cid as string)
     // Validation
-    const validation = validateDestination(destination.value, route.query.channel as ConsentChannel)
+    const validation = validateDestination(
+      destination.value,
+      route.query.channel as ConsentChannel,
+      customerId
+    )
     if (validation.error) throw validation.error
     // Send Request
     state.sent = true
-    const body = { destination: destination.value, channel: route.query.channel }
+    const body = { destination: destination.value, channel: route.query.channel, cid: customerId }
     const result = await axios.post('/api/consent/request', body, getCSRFConfig())
     // Update states
     state.sentCount++
@@ -220,6 +246,10 @@ async function sendConsentRequest() {
     if (error instanceof ValidationError) {
       state.invalid = true
       displayMessage.message = t(error.message)
+    } else if (error instanceof AxiosError) {
+      const e = getResponseErrorMessage(error)
+      state.failCount++
+      displayMessage.message = e.isI18n ? t(e.message) : e.message
     } else {
       state.failCount++
       displayMessage.message = detail.value.error
@@ -229,9 +259,12 @@ async function sendConsentRequest() {
   }
 }
 
+// ---------------------------------------------------------------------------
+
+// Web Socket ----------------------------------------------------------------
+
 // Create websocket connection to receive consent response
 function createWSConnection(token: string) {
-  console.log('ON CREATE:', token)
   const websocket = new WebSocket(import.meta.env.VITE_WEBSOCKET_URL)
   websocket.onopen = () => websocket.send(token)
   websocket.onmessage = handleWSMessage
@@ -245,4 +278,6 @@ function handleWSMessage(event: MessageEvent) {
   // TODO: Make use of data
   receivedNotify.value = true
 }
+
+// ---------------------------------------------------------------------------
 </script>

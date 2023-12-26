@@ -282,6 +282,11 @@ export interface IConsentNotify {
   token: string
 }
 
+export interface IConsentRequestChannelStore {
+  account_mobile: string
+  email: string
+}
+
 // Questionnaire ------------------------------------
 
 export interface IQuestionnaire {
