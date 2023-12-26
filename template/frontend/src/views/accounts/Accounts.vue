@@ -86,6 +86,20 @@ const router = useRouter()
 import { useLoading } from '@/composables/loading'
 const { isLoading, setLoading } = useLoading()
 
+// Filter ---------------------------------
+
+import { IFilters } from '@/types'
+import { DEFAULT_LIMIT_SELECTED } from '@/assets/default'
+
+const filters = ref<IFilters>({ searches: [], limit: DEFAULT_LIMIT_SELECTED })
+
+function handleSearch({ searches, limit }: IFilters) {
+  filters.value = { searches, limit }
+  initAccountList()
+}
+
+// ----------------------------------------
+
 // Accounts -------------------------------
 
 import { useAccount } from '@/composables/account'
@@ -95,9 +109,9 @@ import headers from './configs/headers.json'
 
 const accounts = ref<IAccountDT[]>([])
 
-async function initAccountList(limit: number = 50) {
+async function initAccountList() {
   try {
-    const result = await getAccountList(limit)
+    const result = await getAccountList(filters.value)
     accounts.value = insertAccountDT(result)
   } catch (error) {
     // TODO: handle error
@@ -107,19 +121,6 @@ async function initAccountList(limit: number = 50) {
   }
 }
 initAccountList()
-
-// -----------------------------------------
-
-// Filter ----------------------------------
-
-import { IFilters } from '@/types'
-
-const filters = ref({ searches: [], limit: 0 } as IFilters)
-
-const handleSearch = ({ searches, limit }: IFilters) => {
-  filters.value = { searches, limit }
-  initAccountList(limit)
-}
 
 // -----------------------------------------
 

@@ -1,7 +1,7 @@
 import { ref } from 'vue'
 import axios from 'axios'
 
-import { IGroupChoice } from '@/types'
+import { IFilters, IGroupChoice } from '@/types'
 import { IAccount, IAccountDT, IAccountRole, IMaximumAccounts } from '@/types/data'
 import { getFullname } from '@/utils/profile'
 import { S1_RESERVED_ROLES } from '@/defaults/account'
@@ -32,10 +32,12 @@ export function useAccount() {
   }
 
   async function getAccountList(
-    limit: number = 50,
+    filters: IFilters,
     affiliate_id: string | null | undefined = undefined
   ) {
-    const params = { params: { limit: limit, affiliate_id: affiliate_id } }
+    const params = {
+      params: { limit: filters.limit, texts: filters.searches, affiliate_id: affiliate_id },
+    }
     const result = await axios.get('/api/staff_account/list', params)
     return result.data as IAccount[]
   }

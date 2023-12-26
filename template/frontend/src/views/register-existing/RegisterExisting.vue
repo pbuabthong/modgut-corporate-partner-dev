@@ -119,6 +119,7 @@ import { ref, watch } from 'vue'
 
 import { ICustomerExistingDT } from '@/types/data'
 import { mask } from '@/utils/mask'
+import { DEFAULT_FILTERS, MASK_HN } from '@/assets/default'
 
 import FilterPanel from '@/components/FilterPanel.vue'
 import DataTable from '@/components/DataTable.vue'
@@ -133,6 +134,19 @@ const router = useRouter()
 import { useLoading } from '@/composables/loading'
 const { isLoading, setLoading } = useLoading()
 
+// Handle filters -----------------------------------------
+
+import { IFilters } from '@/types'
+
+const filters = ref<IFilters>({ ...DEFAULT_FILTERS })
+
+function handleSearch({ searches, limit }: IFilters) {
+  filters.value = { searches, limit }
+  getExistingCustomers()
+}
+
+// --------------------------------------------------------
+
 // Customers ------------------------------------------------
 
 import headers from './configs/headers.json'
@@ -141,9 +155,9 @@ import { formatExistingCustomerDT, getCustomers } from '@/modules/customer'
 const customers = ref<ICustomerExistingDT[]>([])
 const selected = ref<ICustomerExistingDT | undefined>(undefined)
 
-async function getExistingCustomers(limit: number) {
+async function getExistingCustomers() {
   try {
-    const result = await getCustomers(limit)
+    const result = await getCustomers(filters.value)
     customers.value = formatExistingCustomerDT(result)
   } catch (error) {
     // TODO: Handle error
@@ -152,7 +166,7 @@ async function getExistingCustomers(limit: number) {
     setLoading(false)
   }
 }
-getExistingCustomers(50)
+getExistingCustomers()
 
 // --------------------------------------------------------
 
@@ -184,16 +198,6 @@ function handleSuccessfulLeave() {
 }
 
 // --------------------------------------------------------
-
-// Handle filters -----------------------------------------
-import { IFilters } from '@/types'
-import { MASK_HN } from '@/assets/default'
-const filters = ref({ searches: [], limit: 0 } as IFilters)
-const handleSearch = ({ searches, limit }: IFilters) => {
-  filters.value = { searches, limit }
-  getExistingCustomers(limit)
-  // --------------------------------------------------------
-}
 
 // Consent --------------------------------------------------
 

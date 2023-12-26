@@ -41,15 +41,18 @@ class UserList(APIView):
                 affiliate_customer_ids = affiliate_customer.objects.filter(affiliate__partner=request.user.partner_id)
             else:
                 affiliate_customer_ids = affiliate_customer.objects.filter(affiliate=request.user.affiliate_id)
+
             affiliate_customer_ids = list(affiliate_customer_ids.values_list('customer_id', flat=True))
             customers = customer.objects.filter(id__in=affiliate_customer_ids)
-            customers = UserAccountSerializer(customers, many=True, context={'affiliate_id': request.user.affiliate_id})
-            fields = ['first_name', 'middle_name', 'last_name', 'affiliate']
-            customers = filter_by_parts(customers.data, request, fields)
-            # Get query limit
-            customers = get_query_limit(customers, request)
-            logging.info(f"user '{request.user}' was searching customer list and return {len(customers)} rows.")
-            return JsonResponse(customers, safe=False)
+            customers_data = UserAccountSerializer(customers, many=True, context={'affiliate_id': request.user.affiliate_id}).data
+
+            # Filter by search text and limit the query set
+            fields = ['hn', 'first_name', 'middle_name', 'last_name']
+            customers_data = filter_by_parts(customers_data, request, fields)
+            customers_data = get_query_limit(customers_data, request)
+
+            logging.info(f"user '{request.user}' was searching customer list and return {len(customers_data)} rows.")
+            return JsonResponse(customers_data, safe=False)
         except Exception as e:
             logging.error(e)
             return JsonResponse({

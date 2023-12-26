@@ -88,6 +88,17 @@ const { isLoading, setLoading } = useLoading()
 
 import headers from './configs/headers.json'
 
+// Handle filters --------------------------------------------
+
+const filters = ref<IFilters>({ searches: [], limit: 0 })
+
+function handleSearch({ searches, limit }: IFilters) {
+  filters.value = { searches, limit }
+  initTestKits()
+}
+
+// -----------------------------------------------------------
+
 // Get kits --------------------------------------------------
 
 import { getTestKits, insertTestKitDT } from '@/modules/kit'
@@ -102,8 +113,4 @@ async function initTestKits() {
 initTestKits()
 
 // -----------------------------------------------------------
-
-// Handle filters
-const filters = ref({ searches: [], limit: 0 } as IFilters)
-const handleSearch = ({ searches, limit }: IFilters) => (filters.value = { searches, limit })
 </script>

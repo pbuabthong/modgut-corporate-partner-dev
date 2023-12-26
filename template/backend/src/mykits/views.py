@@ -1,10 +1,11 @@
 from django.http import JsonResponse, Http404
 from django.shortcuts import get_object_or_404
 from django.utils.decorators import method_decorator
-from authentication.decorators import permission_required
 from django.views.decorators.csrf import csrf_protect
+from authentication.decorators import permission_required
 
 from app_utils.changes import check_changes
+from app_utils.query_request import filter_by_parts, get_query_limit
 
 from user_account.utils import update_customer_data
 
@@ -21,6 +22,7 @@ from rest_framework.views import APIView, status
 from rest_framework.permissions import IsAuthenticated
 
 from datetime import date
+
 import logging
 logging = logging.getLogger(__name__)
 
@@ -114,6 +116,7 @@ class KitRegistration(APIView):
 
         data = request.data
         affiliate_id = request.user.affiliate_id
+        partner_id = request.user.partner_id
 
         # Getting related objects
         custom_user_obj = get_object_or_404(custom_user, user_id=data['id'])
@@ -175,6 +178,7 @@ class KitRegistration(APIView):
             underlying_diseases=custom_user_obj.underlying_diseases,
             # Data of coporate
             affiliate_id=affiliate_id,
+            partner_id=partner_id,
             lab_number=data['lab_number'],
             doctor_partner_id=data['doctor_partner_id'],
             # Etc.
@@ -217,12 +221,21 @@ class RegisteredKitList(APIView):
             else:
                 lab_test_objs = lab_test.objects.filter(partner_id=partner_id, affiliate_id=affiliate_id)
 
-            # Filter by customer_id if provided
+            # Filter by `customer_id` if provided
             customer_id = request.GET.get('customer_id', None)
             if customer_id:
                 lab_test_objs = lab_test_objs.filter(custom_user__user_id=customer_id)
-            logging.info(f'user {request.user} was searching registered kits of customer and return {len(lab_test_objs)} rows.')
-            return JsonResponse(TestKitSerializer(lab_test_objs, many=True).data, safe=False)
+
+            # Serialize data
+            test_kits_data = TestKitSerializer(lab_test_objs, many=True).data
+
+            # Filter by search query and limit
+            fields = ['lab_number', 'status', 'hash_code', 'affiliate', 'customer']
+            test_kits_data = filter_by_parts(test_kits_data, request, fields)
+            test_kits_data = get_query_limit(test_kits_data, request)
+
+            logging.info(f'user {request.user} was searching registered kits of customer and return {len(test_kits_data)} rows.')
+            return JsonResponse(test_kits_data, safe=False)
         
         except Exception as e:
             logging.error(f'Error occured while getting registered kits: {str(e)}')

@@ -177,7 +177,7 @@ import ConfirmEditDialog from './components/ConfirmEditDialog.vue'
 import RolePermissions from './components/RolePermissions.vue'
 
 import { IAffiliate, IAccount, IAccountDT, IMaximumAccounts } from '@/types/data'
-import { ACCOUNT_FORM_INIT_STATE, INITIAL_DISPLAY_STATE } from '@/assets/default'
+import { ACCOUNT_FORM_INIT_STATE, DEFAULT_FILTERS, INITIAL_DISPLAY_STATE } from '@/assets/default'
 import { ACCOUNT_STATUSES } from '@/defaults/account'
 
 import { useI18n } from 'vue-i18n'
@@ -279,7 +279,7 @@ const additional = computed(() => newAccounts.value.length)
 
 async function initAccounts() {
   const affiliateId = route.query.affiliate as string
-  const result = await getAccountList(50, affiliateId)
+  const result = await getAccountList(DEFAULT_FILTERS, affiliateId)
   accounts.value = insertAccountDT(result)
   // Get maximum account of each role for partner and affiliate (if specified)
   const maximumAvailableAccounts = await getRoleMaximumAccounts()
@@ -298,7 +298,7 @@ watch(
   async (affiliate) => {
     if (!affiliate?.id) return
     // Filter accounts by affiliate
-    const result = await getAccountList(50, affiliate.id)
+    const result = await getAccountList(DEFAULT_FILTERS, affiliate.id)
     accounts.value = insertAccountDT(result)
     // Get maximum account of each role for affiliate
     const maximumAvailableAccounts = await getRoleMaximumAccounts(affiliate.id)
