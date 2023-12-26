@@ -13,6 +13,7 @@ from mykits.models import lab_test
 from user_profile.models import custom_user
 from questionnaire.models import questionnaire_v2
 from user_account.models import customer
+from consents.models import consent
 
 from mykits.serializers import TestKitRelatedInfoSerializer, TestKitSerializer
 
@@ -119,10 +120,23 @@ class KitRegistration(APIView):
         qrcode_obj = get_object_or_404(qr_table, hash_code=data['hash_code'])
         batch_obj = qrcode_obj.batch_id
 
-        # Update custom_user object if changes are found
+        # Get current active consent
+        current_active_consents = consent.objects.filter(user=data['id'], status='active')
+
+        # If changes are found, update customer data and unconsent, otherwise go to next step
         changed = check_changes(custom_user_obj.__dict__, data, deep=True, except_id=True)
         if changed:
             update_customer_data(id=data['id'], data=data, on_kit_registration=True)
+            # Unconsent the current active consent
+            if current_active_consents.exists():
+                current_active_consents.update(status='archived')
+
+        if not current_active_consents.exists():
+            logging.info(f'user {request.user} was trying to register new test kit (hash_code: {qrcode_obj.hash_code}) for customer (id: {data["id"]}) but no active consent due to changes in customer data or no consent found.')
+            return JsonResponse({
+                'message': 'No active consent found',
+            }, status=status.HTTP_203_NON_AUTHORITATIVE_INFORMATION)
+
         
         # Create new questionnaire object
         running_id = questionnaire_v2.objects.latest('id').id + 1 if questionnaire_v2.objects.exists() else 1

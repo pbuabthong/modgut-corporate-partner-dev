@@ -145,7 +145,7 @@ getDoctors()
 
 // Customer -----------------------------------------------------
 
-import { testKitRegistrationStore } from '@/stores/kit'
+import { testKitRegistrationStore, storePersist, restore } from '@/stores/kit'
 import { getCustomerInfo } from '@/modules/customer'
 const customer = ref(testKitRegistrationStore.customer)
 
@@ -236,8 +236,14 @@ function confirm() {
 function submit() {
   // Set test kit registration into a store
   Object.assign(testKitRegistrationStore.registration, formData)
+  storePersist()
   router.push({ name: 'registerKitConfirmProfile' })
 }
+
+// Initialize form data from persisted data
+restore()
+Object.assign(formData, { ...testKitRegistrationStore.registration })
+customer.value = testKitRegistrationStore.customer
 
 // --------------------------------------------------------------
 
