@@ -105,6 +105,20 @@ const router = useRouter()
 import { useLoading } from '@/composables/loading'
 const { isLoading, setLoading } = useLoading()
 
+// Filters --------------------------------------------------
+
+import { IFilters } from '@/types'
+import { DEFAULT_FILTERS } from '@/assets/default'
+
+const filters = ref<IFilters>({ ...DEFAULT_FILTERS })
+
+function handleSearch({ searches, limit }: IFilters) {
+  filters.value = { searches, limit }
+  initCustomers()
+}
+
+// ----------------------------------------------------------
+
 // Customers ------------------------------------------------
 
 import { formatCustomerDT, getCustomers } from '@/modules/customer'
@@ -113,7 +127,7 @@ const customers = ref<ICustomerDT[]>([])
 
 async function initCustomers() {
   try {
-    const result = await getCustomers()
+    const result = await getCustomers(filters.value)
     customers.value = formatCustomerDT(result)
   } catch (error) {
     // TODO: handle error
@@ -140,9 +154,4 @@ function formatConsentType(consentType: string) {
 }
 
 // ----------------------------------------------------------
-
-// Handle filters
-import { IFilters } from '@/types'
-const filters = ref({ searches: [], limit: 0 } as IFilters)
-const handleSearch = ({ searches, limit }: IFilters) => (filters.value = { searches, limit })
 </script>

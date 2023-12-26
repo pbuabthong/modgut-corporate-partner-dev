@@ -1,4 +1,4 @@
-import { IChoice, IDisplayMessage } from '@/types'
+import { IChoice, IDisplayMessage, IFilters } from '@/types'
 import {
   AffiliateStatus,
   IAccount,
@@ -37,6 +37,11 @@ export const DEFAULT_DATE_PRIMEVUE_FORMAT = 'dd/mm/yy'
 // LIMIT --------------------------------------------------------------------
 
 export const DEFAULT_LIMIT_SELECTED = 50
+
+export const DEFAULT_FILTERS: IFilters = {
+  limit: DEFAULT_LIMIT_SELECTED,
+  searches: [],
+}
 
 export const DEFAULT_LIMIT_CHOICES: IChoice[] = [
   { label: '50', value: 50 },

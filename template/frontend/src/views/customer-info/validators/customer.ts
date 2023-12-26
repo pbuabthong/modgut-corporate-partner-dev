@@ -87,10 +87,10 @@ export const customerSchema = Joi.object({
       .messages({ 'string.pattern.base': 'validation.format.otherMobile' }),
   }),
   // Health Data
-  have_underlying_disease: Joi.boolean().required().valid(null).messages({
+  have_underlying_disease: Joi.boolean().required().allow(null).messages({
     'boolean.base': 'validation.empty.any',
   }),
-  have_abnormality: Joi.boolean().required().valid(null).messages({
+  have_abnormality: Joi.boolean().required().allow(null).messages({
     'boolean.base': 'validation.empty.any',
   }),
   underlying_diseases: Joi.alternatives().conditional('have_underlying_disease', {

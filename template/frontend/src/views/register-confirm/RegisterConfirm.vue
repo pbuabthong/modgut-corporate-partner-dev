@@ -56,7 +56,7 @@ const router = useRouter()
 
 // Customer Data -------------------------------------------
 
-import { testKitRegistrationStore } from '@/stores/kit'
+import { clearPersist, testKitRegistrationStore, restore } from '@/stores/kit'
 const registration = reactive<ITestKitRegistration>({ ...testKitRegistrationStore.registration })
 const customer = reactive<ICustomerProfile>(
   JSON.parse(JSON.stringify(testKitRegistrationStore.customer))
@@ -67,6 +67,11 @@ const customer = reactive<ICustomerProfile>(
 function updateCustomerData(data: ICustomerProfile) {
   Object.assign(customer, data)
 }
+
+// Initialize form data from persisted data
+restore()
+Object.assign(registration, { ...testKitRegistrationStore.registration })
+Object.assign(customer, JSON.parse(JSON.stringify(testKitRegistrationStore.customer)))
 
 // ---------------------------------------------------------
 
@@ -97,14 +102,17 @@ async function submit() {
     const validation = validateCustomer(customer)
     if (validation.error) throw validation.error
     displayMessage.isShown = false
-    await axios.post('/api/kit/register', body, getCSRFConfig())
+    const result = await axios.post('/api/kit/register', body, getCSRFConfig())
+    // Handle status 203 (Changed, need re-consent), route to consent page, otherwise show complete dialog and clear persist test kit registration data
+    if (result.status === 203) return router.push({ name: 'consentTypes' })
     completeDialog.value.visible = true
+    clearPersist()
   } catch (error) {
     displayMessage.severity = 'error'
     if (error instanceof ValidationError) {
       validationError.value = error
       scrollToTop()
-      displayMessage.message = t('error.invalidCustomerProfile')
+      displayMessage.message = `${t('error.invalidCustomerProfile')} (${error.message})`
     } else if (error instanceof AxiosError) {
       const e = getResponseErrorMessage(error)
       displayMessage.message = e.isI18n ? t(e.message) : e.message

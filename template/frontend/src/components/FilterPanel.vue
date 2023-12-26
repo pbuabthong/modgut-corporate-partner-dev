@@ -63,19 +63,21 @@ watch(limit, () => emit('search', filters.value))
 
 // Add new search text to searches
 function addSearchText() {
-  emit('search', filters.value)
   if (!searchText.value) return
   if (!searches.value.includes(searchText.value)) searches.value.push(searchText.value)
   searchText.value = ''
+  emit('search', filters.value)
 }
 
 // Remove search text from searches
 function removeSearchText(_: string, index: number) {
   searches.value.splice(index, 1)
+  emit('search', filters.value)
 }
 
 // Remove all search text from searches
 function clearSearches() {
   searches.value.length = 0
+  emit('search', filters.value)
 }
 </script>

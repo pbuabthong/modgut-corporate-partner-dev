@@ -1,10 +1,11 @@
 from django.http import JsonResponse, Http404
 from django.shortcuts import get_object_or_404
 from django.utils.decorators import method_decorator
-from authentication.decorators import permission_required
 from django.views.decorators.csrf import csrf_protect
+from authentication.decorators import permission_required
 
 from app_utils.changes import check_changes
+from app_utils.query_request import filter_by_parts, get_query_limit
 
 from user_account.utils import update_customer_data
 
@@ -13,6 +14,7 @@ from mykits.models import lab_test
 from user_profile.models import custom_user
 from questionnaire.models import questionnaire_v2
 from user_account.models import customer
+from consents.models import consent
 
 from mykits.serializers import TestKitRelatedInfoSerializer, TestKitSerializer
 
@@ -20,6 +22,7 @@ from rest_framework.views import APIView, status
 from rest_framework.permissions import IsAuthenticated
 
 from datetime import date
+
 import logging
 logging = logging.getLogger(__name__)
 
@@ -113,16 +116,30 @@ class KitRegistration(APIView):
 
         data = request.data
         affiliate_id = request.user.affiliate_id
+        partner_id = request.user.partner_id
 
         # Getting related objects
         custom_user_obj = get_object_or_404(custom_user, user_id=data['id'])
         qrcode_obj = get_object_or_404(qr_table, hash_code=data['hash_code'])
         batch_obj = qrcode_obj.batch_id
 
-        # Update custom_user object if changes are found
+        # Get current active consent
+        current_active_consents = consent.objects.filter(user=data['id'], status='active')
+
+        # If changes are found, update customer data and unconsent, otherwise go to next step
         changed = check_changes(custom_user_obj.__dict__, data, deep=True, except_id=True)
         if changed:
             update_customer_data(id=data['id'], data=data, on_kit_registration=True)
+            # Unconsent the current active consent
+            if current_active_consents.exists():
+                current_active_consents.update(status='archived')
+
+        if not current_active_consents.exists():
+            logging.info(f'user {request.user} was trying to register new test kit (hash_code: {qrcode_obj.hash_code}) for customer (id: {data["id"]}) but no active consent due to changes in customer data or no consent found.')
+            return JsonResponse({
+                'message': 'No active consent found',
+            }, status=status.HTTP_203_NON_AUTHORITATIVE_INFORMATION)
+
         
         # Create new questionnaire object
         running_id = questionnaire_v2.objects.latest('id').id + 1 if questionnaire_v2.objects.exists() else 1
@@ -161,6 +178,7 @@ class KitRegistration(APIView):
             underlying_diseases=custom_user_obj.underlying_diseases,
             # Data of coporate
             affiliate_id=affiliate_id,
+            partner_id=partner_id,
             lab_number=data['lab_number'],
             doctor_partner_id=data['doctor_partner_id'],
             # Etc.
@@ -203,12 +221,21 @@ class RegisteredKitList(APIView):
             else:
                 lab_test_objs = lab_test.objects.filter(partner_id=partner_id, affiliate_id=affiliate_id)
 
-            # Filter by customer_id if provided
+            # Filter by `customer_id` if provided
             customer_id = request.GET.get('customer_id', None)
             if customer_id:
                 lab_test_objs = lab_test_objs.filter(custom_user__user_id=customer_id)
-            logging.info(f'user {request.user} was searching registered kits of customer and return {len(lab_test_objs)} rows.')
-            return JsonResponse(TestKitSerializer(lab_test_objs, many=True).data, safe=False)
+
+            # Serialize data
+            test_kits_data = TestKitSerializer(lab_test_objs, many=True).data
+
+            # Filter by search query and limit
+            fields = ['lab_number', 'status', 'hash_code', 'affiliate', 'customer']
+            test_kits_data = filter_by_parts(test_kits_data, request, fields)
+            test_kits_data = get_query_limit(test_kits_data, request)
+
+            logging.info(f'user {request.user} was searching registered kits of customer and return {len(test_kits_data)} rows.')
+            return JsonResponse(test_kits_data, safe=False)
         
         except Exception as e:
             logging.error(f'Error occured while getting registered kits: {str(e)}')

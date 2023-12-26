@@ -192,6 +192,8 @@
     "hnIsAlreadyUsed": "This HN is already used.",
     "invalidHnFormat": "Invalid HN format.",
     "cannotLoadData": "An error occurred. So, you are unable to load data. Please try again later or contact admin.",
+    "alreadyHasActiveConsent": "This customer has already given consent.",
+    "customerDoesNotExist": "This customer does not exist.",
     "error400": "Invalid input, please check again. (400) ({0})",
     "error500": "An unspecified error occurred. Please contact administrator. (500) ({0})"
   },
@@ -347,6 +349,12 @@
     "confirmEditAccount": [
       "Confirm to edit this account?",
       "After completing the editing, you need to press the 'Add' button to return the user account to the new user account list again."
+    ],
+    "requestConsent": [
+      "Consent Request Process",
+      "Enter customer's email/phone number and click 'Send'. The system will send an email/SMS to the customer.",
+      "The customer must click the link in the email/SMS and confirm their consent.",
+      "A notification will appear when the customer has successfully given consent."
     ]
   },
   "common": {

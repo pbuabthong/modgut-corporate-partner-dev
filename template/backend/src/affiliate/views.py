@@ -9,7 +9,7 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.views import APIView
 
 from app_utils.id import generate_id
-from app_utils.query_request import filter_by_parts
+from app_utils.query_request import filter_by_parts, get_query_limit
 
 from affiliate.serializers import AffiliateSerializer
 
@@ -37,14 +37,18 @@ class AffiliateList(APIView):
                 affiliates = affiliate.objects.all()
             else:
                 affiliates = [request.user.affiliate]
-            # Serialize and filter affiliates
-            affiliates = AffiliateSerializer(affiliates, many=True)
+
             affiliate_id = request.query_params.get('affiliate_id', None)
-            fields = ['name', 'location']
-            affiliates = filter_by_parts(affiliates.data, request, fields)
-            affiliates = list(filter(lambda aff: aff['id'] == int(affiliate_id), affiliates)) if affiliate_id else affiliates
-            logging.info(f"user '{request.user}' was searching affiliate list and return {len(affiliates)} rows.")
-            return JsonResponse(affiliates, safe=False)
+            affiliates_data = AffiliateSerializer(affiliates, many=True).data 
+            affiliates_data = list(filter(lambda a: a['id'] == int(affiliate_id), affiliates_data)) if affiliate_id else affiliates_data
+
+            # Filter by search query and limit
+            fields = ['id', 'name', 'location', 'primary_email']
+            affiliates_data = filter_by_parts(affiliates_data, request, fields)
+            affiliates_data = get_query_limit(affiliates_data, request)
+            
+            logging.info(f"user '{request.user}' was searching affiliate list and return {len(affiliates_data)} rows.")
+            return JsonResponse(affiliates_data, safe=False)
         
         except Exception as e:
             logging.error(e)

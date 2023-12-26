@@ -278,27 +278,31 @@ class StaffList(APIView):
                 staffs = User.objects.filter(affiliate=request.user.affiliate)
             
             # Serialize data
-            staffs = AccountSerializer(staffs, many=True)
-            
-            # Filter by search query
-            fields = ['affiliate']
-            staffs = filter_by_parts(staffs.data, request, fields)
-            staffs = get_query_limit(staffs, request)
+            staffs_data = AccountSerializer(staffs, many=True).data
 
             # Specific filter by query params: role_id, affiliate
             affiliate_id = request.query_params.get('affiliate_id', None)
             affiliate_obj = affiliate.objects.get(id=affiliate_id) if affiliate_id else None
             role_id = request.query_params.get('role_id', None)
             role_str = Group.objects.get(id=role_id).name if role_id else None
+
             # Filter by affiliate
-            staffs = list(filter(lambda staff: staff['affiliate']['name'] == affiliate_obj.name if staff['affiliate'] else False, staffs)) if affiliate_obj else staffs
+            staffs_data = list(filter(lambda staff: staff['affiliate']['name'] == affiliate_obj.name if staff['affiliate'] else False, staffs_data)) if affiliate_obj else staffs_data
+
             # Filter by role
-            staffs = list(filter(lambda staff: role_str in get_system_roles(staff), staffs)) if role_str else staffs
+            staffs_data = list(filter(lambda staff: role_str in get_system_roles(staff), staffs_data)) if role_str else staffs_data
             
             # Sort staffs by system_role priority using his/her first system_role
-            staffs = sorted(staffs, key=lambda staff: SYSTEM_ROLES_PRIORITY.index(get_system_roles(staff)[0]))
-            logging.info(f"user '{request.user}' was searching staff list and return {len(staffs)} rows.")
-            return JsonResponse(staffs, safe=False)
+            staffs_data = sorted(staffs_data, key=lambda staff: SYSTEM_ROLES_PRIORITY.index(get_system_roles(staff)[0]))
+
+            # Filter by search query and limit
+            fields = ['id', 'first_name', 'middle_name', 'last_name', 'roles', 'affiliate', 'email', 'inter_call_code', 'account_mobile']
+            staffs_data = filter_by_parts(staffs_data, request, fields)
+            staffs_data = get_query_limit(staffs_data, request)
+
+            logging.info(f"user '{request.user}' was searching staff list and return {len(staffs_data)} rows.")
+            return JsonResponse(staffs_data, safe=False)
+        
         except Exception as e:
             logging.error(e)
             return JsonResponse({

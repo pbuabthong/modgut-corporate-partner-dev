@@ -1,9 +1,10 @@
+import { IFilters } from '@/types'
 import { ICustomer, ICustomerDT, ICustomerExistingDT, ICustomerProfile } from '@/types/data'
 import { getFullname } from '@/utils/profile'
 import axios from 'axios'
 
-export async function getCustomers(limit: number = 50) {
-  const params = { params: { limit } }
+export async function getCustomers(filters: IFilters) {
+  const params = { params: { limit: filters.limit, texts: filters.searches } }
   const result = await axios.get('/api/customer_account/list', params)
   return result.data as ICustomer[]
 }
