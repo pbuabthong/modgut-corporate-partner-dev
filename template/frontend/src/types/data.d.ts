@@ -113,14 +113,14 @@ export interface ITestKitInfo {
   consent_date: string
   consent_destination: string
   consent_type: string
-  consent_requester: string
+  consent_requester: string | null
 }
 
 export interface ITestOrder {
   order_id: string
   received_date: string
   gen_report_date: string
-  show_report2research_date: string
+  show_report2business_date: string
 }
 
 export interface ITestOrderInfo {
@@ -128,7 +128,7 @@ export interface ITestOrderInfo {
   lab_number: string
   received_date: string
   gen_report_date: string
-  show_report2research_date: string
+  show_report2business_date: string
 }
 
 // Account ------------------------------------------
@@ -274,7 +274,7 @@ export interface IConsentInfo {
   type: string
   consent_date: string
   consent_destination: string
-  requester: IAccountProfile
+  requester: string | null
 }
 
 export interface IConsentNotify {

@@ -32,8 +32,8 @@
         <template #col(status)="slotProps">
           <StatusCell :data="slotProps.datatable.data" />
         </template>
-        <template #col(received_date)="slotProps">
-          {{ formatDate(slotProps.datatable.data.received_date) }}
+        <template #col(register_date)="slotProps">
+          {{ formatDate(slotProps.datatable.data.register_date) }}
         </template>
         <template #action="slotProps">
           <div class="tw-flex tw-justify-end tw-gap-2">
@@ -51,6 +51,7 @@
             </button>
             <button
               v-tooltip.bottom="t('action.viewReport')"
+              :disabled="!slotProps.datatable.data.show_report2business_date"
               class="c-btn-slate-light c-btn-square tw-rounded-lg tw-shadow"
             >
               <i class="fa-solid fa-file-waveform"></i>

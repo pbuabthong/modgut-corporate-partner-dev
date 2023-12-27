@@ -182,7 +182,7 @@ class KitRegistration(APIView):
             lab_number=data['lab_number'],
             doctor_partner_id=data['doctor_partner_id'],
             # Etc.
-            consent=None,
+            consent=current_active_consents.last(),
             questionnaire_v2=questionnaire_obj,
             register_date=date.today(),
         )

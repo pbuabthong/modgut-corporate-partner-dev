@@ -250,7 +250,7 @@ export const TEST_ORDER_INFO_INIT_STATE: ITestOrderInfo = {
   lab_number: '',
   received_date: '',
   gen_report_date: '',
-  show_report2research_date: '',
+  show_report2business_date: '',
 }
 
 // MOBILE -------------------------------------------------------------------

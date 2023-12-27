@@ -113,7 +113,8 @@
     "logo": "Main Partner Logo",
     "slug": "Keyword (SLUG)",
     "partnerEmail": "Main Partner Email",
-    "otherEmail": "Other Email"
+    "otherEmail": "Other Email",
+    "testReportApproval": "Test Report Approval"
   },
   "id": {
     "account": "Account ID",
@@ -127,7 +128,7 @@
     "kitRegister": "Registration Date",
     "received": "Received Date",
     "genReport": "Report Issue Date",
-    "sendReport2Partner": "Date Sending Report to Partner's Docotr"
+    "sendReport2Partner": "Date Sending Report to Partner's Doctor"
   },
   "status": {
     "kitRegister": "Registered Kit",
@@ -194,6 +195,7 @@
     "cannotLoadData": "An error occurred. So, you are unable to load data. Please try again later or contact admin.",
     "alreadyHasActiveConsent": "This customer has already given consent.",
     "customerDoesNotExist": "This customer does not exist.",
+    "cannotApproveTestReport": "Unable to approve the test report. Please contact Modgut's IT administrators for more information.",
     "error400": "Invalid input, please check again. (400) ({0})",
     "error500": "An unspecified error occurred. Please contact administrator. (500) ({0})"
   },
@@ -272,7 +274,9 @@
     "backToLogin": "Go back to the login page.",
     "receiveOTP": "Receive OTP",
     "resendOtp": "Resend OTP",
-    "logInWithOTP": "Log in with OTP"
+    "logInWithOTP": "Log in with OTP",
+    "returnTestReport": "Return Test Report",
+    "approveTestReport": "Approve Test Report"
   },
   "instruction": {
     "reportDateDiff": "Report will be sent in {diff} day(s).",
@@ -355,8 +359,9 @@
       "Enter customer's email/phone number and click 'Send'. The system will send an email/SMS to the customer.",
       "The customer must click the link in the email/SMS and confirm their consent.",
       "A notification will appear when the customer has successfully given consent."
-    ]
-  },
+    ],
+      "testReportApproval": "Please review the accuracy of the test report and approve to send the test report to the doctor."
+    },
   "common": {
     "removeAll": "Remove All",
     "search": "Search",
@@ -438,18 +443,18 @@
     "permission": "Permission",
     "roleSetting": "Role Setting",
     "p1": "Display Role",
-    "p2": "View Report",
-    "p3": "View Test Kit List",
-    "p4": "View Test Kit Status",
-    "p5": "Approve Report",
-    "p6": "View Customer Information",
-    "p7": "Edit Customer Information ",
-    "p8": "View Affiliate Unit Entity",
-    "p9": "View and Edit Affiliate Unit Entity Information",
-    "p10": "View List and Information of Account User",
-    "p11": "Create and Edit Information of Account User",
-    "p12": "Register Sample Collection Kits",
-    "p13": "Setting Up Website and Display Role",
+    "p2": "View Test Report",
+    "p3": "View Sample Collection Kit",
+    "p4": "View Status Bar of Test Order",
+    "p5": "Approve Test Report",
+    "p6": "View Customer",
+    "p7": "Edit Customer",
+    "p8": "View Affiliate Unit",
+    "p9": "Create and Edit Affiliate Unit",
+    "p10": "View User Account",
+    "p11": "Create and Edit User Account",
+    "p12": "Register Sample Collection Kit",
+    "p13": "Configure Website Settings of Partner",
     "all": "All",
     "onlyInUnitEntity": "Only in unit entity",
     "onlyUnderResponsibility": "Only Under Responsibility"

@@ -29,8 +29,8 @@ export const config = {
     label: 'date.genReport',
     span: 'sm:tw-col-span-4 tw-col-span-12',
   },
-  show_report2research_date: {
-    dataKey: 'show_report2research_date',
+  show_report2business_date: {
+    dataKey: 'show_report2business_date',
     type: 'date',
     label: 'date.sendReport2Partner',
     span: 'sm:tw-col-span-4 tw-col-span-12',
