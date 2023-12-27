@@ -20,7 +20,7 @@ class TestKitSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = lab_test
-        fields = ['lab_number', 'status', 'hash_code', 'register_date', 'affiliate', 'customer', 'test_package', 'consent', 'doctor_partner']
+        fields = ['lab_number', 'status', 'hash_code', 'affiliate', 'customer', 'test_package', 'doctor_partner', 'register_date', 'consent']
 
     def get_affiliate(self, obj):
         try:
@@ -38,7 +38,7 @@ class TestKitSerializer(serializers.ModelSerializer):
 
     def get_consent(self, obj):
         return ConsentSerializer(obj.consent).data
-
+ 
 class TestKitRelatedInfoSerializer(serializers.ModelSerializer):
     lab_test = serializers.SerializerMethodField()
     test_order = serializers.SerializerMethodField()

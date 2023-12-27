@@ -19,8 +19,8 @@
     "sortable": true,
     "scale": 1
   },
-  "received_date": {
-    "titleKey": "date.received",
+  "register_date": {
+    "titleKey": "date.kitRegister",
     "sortable": true,
     "scale": 0.75
   }

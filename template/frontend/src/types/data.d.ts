@@ -113,7 +113,7 @@ export interface ITestKitInfo {
   consent_date: string
   consent_destination: string
   consent_type: string
-  consent_requester: string
+  consent_requester: string | null
 }
 
 export interface ITestOrder {
@@ -274,7 +274,7 @@ export interface IConsentInfo {
   type: string
   consent_date: string
   consent_destination: string
-  requester: IAccountProfile
+  requester: string | null
 }
 
 export interface IConsentNotify {

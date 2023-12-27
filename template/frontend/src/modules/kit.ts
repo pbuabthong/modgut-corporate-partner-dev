@@ -50,7 +50,7 @@ export function formatTestKitInfo(kit: ITestKit) {
     consent_date: kit.consent.consent_date,
     consent_destination: kit.consent.consent_destination,
     consent_type: kit.consent.type,
-    consent_requester: kit.consent.requester && getFullname(kit.consent.requester),
+    consent_requester: kit.consent.requester,
   } as ITestKitInfo
 }
 
