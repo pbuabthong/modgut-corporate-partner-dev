@@ -88,8 +88,8 @@ import { orderProcesses } from '../configs/orderConfig'
 
 const timeline = computed(() => {
   let currentIndex
-  if (props.order.show_report2research_date) {
-    orderProcesses.value[2].subtitle = props.order.show_report2research_date
+  if (props.order.show_report2business_date) {
+    orderProcesses.value[2].subtitle = props.order.show_report2business_date
     currentIndex = 2
   } else if (props.order.received_date) {
     orderProcesses.value[1].subtitle = props.order.received_date

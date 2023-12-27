@@ -60,6 +60,6 @@ export function formatTestOrder(order: ITestOrder | null, kit: ITestKit) {
     lab_number: kit.lab_number,
     received_date: order?.received_date,
     gen_report_date: order?.gen_report_date,
-    show_report2research_date: order?.show_report2research_date,
+    show_report2business_date: order?.show_report2business_date,
   } as ITestOrderInfo
 }
