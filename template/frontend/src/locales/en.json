@@ -127,7 +127,7 @@
     "kitRegister": "Registration Date",
     "received": "Received Date",
     "genReport": "Report Issue Date",
-    "sendReport2Partner": "Date Sending Report to Partner's Docotr"
+    "sendReport2Partner": "Date Sending Report to Partner's Doctor"
   },
   "status": {
     "kitRegister": "Registered Kit",

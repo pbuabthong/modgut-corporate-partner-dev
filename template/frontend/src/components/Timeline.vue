@@ -10,7 +10,12 @@
             <i :class="slotProps.item.icon" class="sm:tw-text-2xl tw-text-xl"></i>
           </div>
           <div class="tw-absolute sm:tw-w-48 tw-w-20 sm:tw-top-20 tw-top-16 text-center">
-            <div class="sm:tw-text-base tw-text-xs">{{ t(slotProps.item.title) || '&nbsp;' }}</div>
+            <div
+              v-tooltip.bottom="{ value: t(slotProps.item.title) }"
+              class="sm:tw-text-sm tw-text-xs tw-line-clamp-1 tw-cursor-default"
+            >
+              {{ t(slotProps.item.title) || '&nbsp;' }}
+            </div>
             <div class="tw-text-slate-500 tw-text-xs">
               {{ slotProps.item.subtitle || '&nbsp;' }}
             </div>
