@@ -207,7 +207,7 @@ export const CONSENT_INFO_INIT_STATE: IConsentInfo = {
   type: 'email',
   consent_date: '',
   consent_destination: '',
-  requester: ACCOUNT_PROFILE_INIT_STATE,
+  requester: null,
 }
 
 // KITS --------------------------------------------------------------------
@@ -243,6 +243,7 @@ export const TEST_KIT_DT_INIT_STATE: ITestKitDT = {
   status: '',
   estimate_date: '',
   register_date: '',
+  
 }
 
 export const TEST_ORDER_INFO_INIT_STATE: ITestOrderInfo = {

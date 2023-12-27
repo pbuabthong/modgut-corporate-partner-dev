@@ -52,7 +52,7 @@
         />
         <InputBox
           id="consent-advisor"
-          :modelValue="getFullname(info.requester)"
+          :modelValue="info.requester"
           :label="t('title.consentRequester')"
           :disabled="true"
         />
@@ -100,8 +100,6 @@ import Checkbox from 'primevue/checkbox'
 import Dialog from '@/components/Dialog.vue'
 import Button from '@/components/Button.vue'
 import InputBox from '@/components/InputBox.vue'
-
-import { getFullname } from '@/utils/profile'
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()

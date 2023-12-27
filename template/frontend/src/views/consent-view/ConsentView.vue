@@ -23,7 +23,7 @@
         />
         <InputBox
           id="consent-advisor"
-          :modelValue="getFullname(consentInfo.requester)"
+          :modelValue="consentInfo.requester"
           :label="t('title.consentRequester')"
           :disabled="true"
         />
@@ -35,7 +35,6 @@
 import { ref } from 'vue'
 import axios from 'axios'
 
-import { getFullname } from '@/utils/profile'
 import { IConsentInfo } from '@/types/data'
 import { CONSENT_INFO_INIT_STATE } from '@/assets/default'
 
