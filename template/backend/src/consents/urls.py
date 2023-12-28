@@ -1,6 +1,6 @@
 from django.urls import path, re_path
 
-from consents.views import ConsentRequest, ConsentResponse, Consent, get_report_consent, ConsentInfo, ConsentURL, ActiveConsent
+from consents.views import ConsentRequest, ConsentResponse, Consent, get_report_consent, ConsentInfo, ActiveConsent
 
 urlpatterns = [
     path('request', ConsentRequest.as_view()),
@@ -8,6 +8,5 @@ urlpatterns = [
     path('consent', Consent.as_view()),
     path('is_active', ActiveConsent.as_view()),
     path('info', ConsentInfo.as_view()),
-    path('url', ConsentURL.as_view()),
     re_path(r'^files/(?P<report_hash>\w+)/(?P<report_name>\w+\/consent\/\w+\.pdf)$', get_report_consent, name="get_report_consent"),
 ]
