@@ -18,6 +18,7 @@ interface AccountWithRole {
 }
 
 export function getFullname(customer: SeparatedName) {
+  if (!customer) return ''
   const fn = customer.first_name
   const mn = customer.middle_name
   const ln = customer.last_name
