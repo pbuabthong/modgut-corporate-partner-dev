@@ -109,7 +109,7 @@ export function validateAccountProfile(
   account: IAccountProfile,
   availableAccounts: IMaximumAccounts
 ) {
-  console.log(availableAccounts)
+  setMaximumAccounts(availableAccounts)
   const dataForValidation = {
     ...account,
     affiliate: account.affiliate || null,
