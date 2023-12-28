@@ -102,9 +102,7 @@ async function submit() {
     const validation = validateCustomer(customer)
     if (validation.error) throw validation.error
     displayMessage.isShown = false
-    const result = await axios.post('/api/kit/register', body, getCSRFConfig())
-    // Handle status 203 (Changed, need re-consent), route to consent page, otherwise show complete dialog and clear persist test kit registration data
-    if (result.status === 203) return router.push({ name: 'consentTypes', query: { cid: customer.id } })
+    await axios.post('/api/kit/register', body, getCSRFConfig())
     completeDialog.value.visible = true
     clearPersist()
   } catch (error) {
@@ -115,9 +113,11 @@ async function submit() {
       displayMessage.message = `${t('error.invalidCustomerProfile')} (${error.message})`
     } else if (error instanceof AxiosError) {
       const e = getResponseErrorMessage(error)
+      // Handle no active consent, route to consent page
+      if (e.key === 'noActiveConsent') return router.push({ name: 'consentTypes', query: { cid: customer.id } })
       displayMessage.message = e.isI18n ? t(e.message) : e.message
     } else {
-      // TODO: Handle other errors
+      console.error(error)
     }
     displayMessage.isShown = true
   }

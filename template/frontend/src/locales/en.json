@@ -197,6 +197,7 @@
     "customerDoesNotExist": "This customer does not exist.",
     "cannotApproveTestReport": "Unable to approve the test report. Please contact Modgut's IT administrators for more information.",
     "getConsentInfo": "An error occurred. So, you are unable to retrieve consent information. Please try again later or contact admin.",
+    "hashCodeAlreadyRegistered": "This sample collection kit code has already been registered.",
     "error400": "Invalid input, please check again. (400) ({0})",
     "error500": "An unspecified error occurred. Please contact administrator. (500) ({0})"
   },

@@ -1,6 +1,9 @@
 <template>
   <div>
     <Header :title="t('title.kitRegister')" icon="fa-solid fa-vial" class="tw-mb-6" />
+    <Message v-if="displayMessage.isShown" :severity="displayMessage.severity" :closable="false">
+      {{ displayMessage.message }}
+    </Message>
     <div class="tw-grid tw-grid-cols-12 tw-gap-3">
       <InputBox
         id="hash_code"
@@ -98,10 +101,13 @@
 </template>
 <script lang="ts" setup>
 import { reactive, ref, watch, onMounted } from 'vue'
-import { IChoice } from '@/types'
+import axios, { AxiosError } from 'axios'
 
+import { IChoice, IDisplayMessage } from '@/types'
 import { IAccount, ITestKitPackage } from '@/types/data'
+import { INITIAL_DISPLAY_STATE } from '@/assets/default'
 
+import Message from 'primevue/message'
 import Header from '@/components/Header.vue'
 import InputBox from '@/components/InputBox.vue'
 import ConfirmDialog from './components/ConfirmDialog.vue'
@@ -116,11 +122,11 @@ import { useRouter, useRoute } from 'vue-router'
 const router = useRouter()
 const route = useRoute()
 
+const displayMessage = ref<IDisplayMessage>({ ...INITIAL_DISPLAY_STATE })
+
 import { TEST_KIT_REGISTRATION_INIT_STATE } from '@/assets/default'
 const formData = reactive({ ...TEST_KIT_REGISTRATION_INIT_STATE })
 const dataKeys = Object.keys(TEST_KIT_REGISTRATION_INIT_STATE)
-
-import axios from 'axios'
 
 // Doctors ------------------------------------------------------
 
@@ -203,6 +209,7 @@ import { ValidationError } from 'joi'
 import { scrollToTop } from '@/utils/screen'
 import { IFormValidationState } from '@/types/form'
 import { getInvalidKeys, setFormValidationStates } from '@/utils/form'
+import { getResponseErrorMessage } from '@/utils/error'
 
 const confirmDialog = ref()
 
@@ -233,11 +240,23 @@ function confirm() {
   }
 }
 
-function submit() {
+async function submit() {
   // Set test kit registration into a store
   Object.assign(testKitRegistrationStore.registration, formData)
   storePersist()
-  router.push({ name: 'registerKitConfirmProfile' })
+  // Check if `hash_code` is available to register
+  try {
+    const params = { params: { hash_code: formData.hash_code } }
+    await axios.get('/api/kit/registered', params)
+    router.push({ name: 'registerKitConfirmProfile' })
+  } catch (error) {
+    displayMessage.value.severity = 'error'
+    if (error instanceof AxiosError) {
+      const e = getResponseErrorMessage(error)
+      displayMessage.value.message = e.isI18n ? t(e.message) : e.message
+    }
+    displayMessage.value.isShown = true
+  }
 }
 
 // Initialize form data from persisted data

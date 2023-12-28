@@ -137,9 +137,17 @@ class KitRegistration(APIView):
         if not current_active_consents.exists():
             logging.info(f'user {request.user} was trying to register new test kit (hash_code: {qrcode_obj.hash_code}) for customer (id: {data["id"]}) but no active consent due to changes in customer data or no consent found.')
             return JsonResponse({
-                'message': 'No active consent found',
-            }, status=status.HTTP_203_NON_AUTHORITATIVE_INFORMATION)
+                'error': 'No active consent found',
+                'key': 'noActiveConsent'
+            }, status=status.HTTP_400_BAD_REQUEST)
 
+        # Check if hash_code is already registered
+        if lab_test.objects.filter(hash_code=qrcode_obj.hash_code).exists():
+            logging.info(f'user {request.user} was trying to register new test kit (hash_code: {qrcode_obj.hash_code}) for customer (id: {data["id"]}) but hash_code is already registered.')
+            return JsonResponse({
+                'error': 'Hash code is already registered',
+                'error_i18n': 'hashCodeAlreadyRegistered'
+            }, status=status.HTTP_400_BAD_REQUEST)
         
         # Create new questionnaire object
         running_id = questionnaire_v2.objects.latest('id').id + 1 if questionnaire_v2.objects.exists() else 1
@@ -201,7 +209,35 @@ class KitRegistration(APIView):
         return JsonResponse({
             'message': 'success'
         })
-    
+
+class RegisteredKit(APIView):
+
+    def get(self, request):
+        """
+        Check if a test kit is already registered
+        """
+        try:
+            # Get registered test kit from D3:lab_test
+            hash_code = request.GET.get('hash_code', None)
+            is_already_registered = lab_test.objects.filter(hash_code=hash_code).exists()
+            logging.info(f'user {request.user} was checking if test kit (hash_code: {hash_code}) is already registered.')
+            if not is_already_registered:
+                return JsonResponse({ 'message': 'OK' }, status=status.HTTP_200_OK)
+            else:
+                return JsonResponse({
+                    'error': 'This hash code is already registered',
+                    'error_i18n': 'hashCodeAlreadyRegistered',
+                    'key': 'hashCodeAlreadyRegistered'
+                }, status=status.HTTP_400_BAD_REQUEST)
+        
+        except Exception as error:
+            logging.error(f'Error occured while checking if test kit (hash_code: {hash_code}) is already registered: {str(error)}')
+            return JsonResponse({
+                'error': 'Error occured while checking if test kit is already registered',
+                'error_i18n': 'checkTestKitRegistered'
+            }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+
+
 class RegisteredKitList(APIView):
     permission_classes = [IsAuthenticated]
 
