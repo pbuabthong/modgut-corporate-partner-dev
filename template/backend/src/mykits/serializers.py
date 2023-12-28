@@ -24,18 +24,15 @@ class TestKitSerializer(serializers.ModelSerializer):
         fields = ['lab_number', 'status', 'hash_code', 'affiliate', 'customer', 'test_package', 'doctor_partner', 'register_date', 'consent', 'show_report2business_date']
 
     def get_affiliate(self, obj):
-        try:
-            affiliate_obj = affiliate.objects.get(id=obj.affiliate_id)
-            return AffiliateSerializer(affiliate_obj).data
-        except affiliate.DoesNotExist:
-            return None
+        affiliate_obj = affiliate.objects.filter(id=obj.affiliate_id).first()
+        return AffiliateSerializer(affiliate_obj).data if affiliate_obj else None
         
     def get_customer(self, obj):
         return UserInfoSerializer(obj.custom_user.user_id).data
     
     def get_doctor_partner(self, obj):
-        doctor_partner_obj = User.objects.get(id=obj.doctor_partner_id)
-        return AccountSerializer(doctor_partner_obj).data
+        doctor_partner_obj = User.objects.filter(id=obj.doctor_partner_id).first()
+        return AccountSerializer(doctor_partner_obj).data if doctor_partner_obj else None
 
     def get_consent(self, obj):
         return ConsentSerializer(obj.consent).data
@@ -57,11 +54,8 @@ class TestKitRelatedInfoSerializer(serializers.ModelSerializer):
         return TestKitSerializer(obj).data
     
     def get_test_order(self, obj):
-        try:
-            test_order_obj = test_order.objects.get(lab_test_id=obj.id)
-            return TestOrderSerializer(test_order_obj).data
-        except test_order.DoesNotExist:
-            return None
+        test_order_obj = test_order.objects.filter(lab_test_id=obj.id).first()
+        return TestOrderSerializer(test_order_obj).data if test_order_obj else None
     
     def get_customer(self, obj):
         return UserInfoSerializer(obj.custom_user.user_id).data
