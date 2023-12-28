@@ -150,6 +150,17 @@ watch(
   () => (hasAffiliate.value = !!data.affiliate)
 )
 
+// Watch role change, undo if try to add same system_role
+watch(
+  () => data.roles,
+  (newVal, oldVal) => {
+    const systemRoleList = newVal.map((role) => role.system_role)
+    const systemRoleSet = new Set(systemRoleList)
+    if (systemRoleList.length === systemRoleSet.size) return
+    data.roles = oldVal
+  }
+)
+
 // Successful Modal
 const successful = ref(false)
 const successMessage = ref<string>('')
