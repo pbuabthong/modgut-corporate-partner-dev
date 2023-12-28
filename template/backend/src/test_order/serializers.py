@@ -9,4 +9,4 @@ class TestOrderSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = test_order
-        fields = ['order_id', 'received_date', 'gen_report_date', 'show_report2business_date']
+        fields = ['order_id', 'received_date', 'gen_report_date', 'show_report2partner_date']

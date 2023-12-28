@@ -17,11 +17,11 @@ class TestKitSerializer(serializers.ModelSerializer):
     customer = serializers.SerializerMethodField()
     consent = serializers.SerializerMethodField()
     doctor_partner = serializers.SerializerMethodField()
-    show_report2business_date = serializers.SerializerMethodField()
+    show_report2partner_date = serializers.SerializerMethodField()
 
     class Meta:
         model = lab_test
-        fields = ['lab_number', 'status', 'hash_code', 'affiliate', 'customer', 'test_package', 'doctor_partner', 'register_date', 'consent', 'show_report2business_date']
+        fields = ['lab_number', 'status', 'hash_code', 'affiliate', 'customer', 'test_package', 'doctor_partner', 'register_date', 'consent', 'show_report2partner_date']
 
     def get_affiliate(self, obj):
         affiliate_obj = affiliate.objects.filter(id=obj.affiliate_id).first()
@@ -37,9 +37,9 @@ class TestKitSerializer(serializers.ModelSerializer):
     def get_consent(self, obj):
         return ConsentSerializer(obj.consent).data
     
-    def get_show_report2business_date(self, obj):
+    def get_show_report2partner_date(self, obj):
         test_order_obj = test_order.objects.filter(test_kit_code=obj.hash_code).first()
-        return test_order_obj.show_report2business_date if test_order_obj else None
+        return test_order_obj.show_report2partner_date if test_order_obj else None
  
 class TestKitRelatedInfoSerializer(serializers.ModelSerializer):
     lab_test = serializers.SerializerMethodField()

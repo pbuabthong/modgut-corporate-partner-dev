@@ -120,7 +120,7 @@ export interface ITestOrder {
   order_id: string
   received_date: string
   gen_report_date: string
-  show_report2business_date: string
+  show_report2partner_date: string
 }
 
 export interface ITestOrderInfo {
@@ -128,7 +128,7 @@ export interface ITestOrderInfo {
   lab_number: string
   received_date: string
   gen_report_date: string
-  show_report2business_date: string
+  show_report2partner_date: string
 }
 
 // Account ------------------------------------------

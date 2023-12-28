@@ -17,7 +17,7 @@
             icon="fa-solid fa-file-contract"
             buttonType="rightSlash"
             rounded
-            :disabled="!data.show_report2business_date"
+            :disabled="!data.show_report2partner_date"
             class="c-btn-pri"
           />
         </div>

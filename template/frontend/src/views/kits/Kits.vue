@@ -51,7 +51,7 @@
             </button>
             <button
               v-tooltip.bottom="t('action.viewReport')"
-              :disabled="!slotProps.datatable.data.show_report2business_date"
+              :disabled="!slotProps.datatable.data.show_report2partner_date"
               class="c-btn-slate-light c-btn-square tw-rounded-lg tw-shadow"
             >
               <i class="fa-solid fa-file-waveform"></i>
