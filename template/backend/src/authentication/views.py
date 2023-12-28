@@ -1,4 +1,5 @@
 from authentication.utils import check_active_user
+from django.conf import settings
 from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect
 from django.utils.decorators import method_decorator
@@ -87,11 +88,11 @@ class LoginRequestOtp(APIView):
             if '@' in destination:
                 type_login = 'login-email'
                 channel = 'email'
-                account_user_obj = get_object_or_404(User, email=destination)
+                account_user_obj = get_object_or_404(User, email=destination, partner=settings.PARTNER_ID)
             else:
                 type_login = 'login-mobile'
                 channel = 'mobile'
-                account_user_obj = get_object_or_404(User, account_mobile=destination)
+                account_user_obj = get_object_or_404(User, account_mobile=destination, partner=settings.PARTNER_ID)
 
             # Check if user is active
             if not check_active_user(account_user_obj):
@@ -171,11 +172,11 @@ class LoginWithUsername(APIView):
             # Get account_user object based on identifier(Username, Email, Mobile)
             reg_mobile = re.compile(r'(^(0{1})+([0-9]{9})$)')
             if '@' in identifier:
-                account_user_obj = get_object_or_404(User, email=identifier)
+                account_user_obj = get_object_or_404(User, email=identifier, partner=settings.PARTNER_ID)
             elif len(identifier) == 10 and reg_mobile.search(identifier) != None:
-                account_user_obj = get_object_or_404(User, account_mobile=identifier)
+                account_user_obj = get_object_or_404(User, account_mobile=identifier, partner=settings.PARTNER_ID)
             else:
-                account_user_obj = get_object_or_404(User, username=identifier)
+                account_user_obj = get_object_or_404(User, username=identifier, partner=settings.PARTNER_ID)
 
             # Check if user is active
             if not check_active_user(account_user_obj):
