@@ -1,2 +1,0 @@
-import{a as s,at as r,W as o}from"./index-4636b9c2.js";const e=s({registration:{...r},customer:{...o}});function a(){localStorage.setItem("testKitRegistrationStore",JSON.stringify(e))}function n(){localStorage.removeItem("testKitRegistrationStore")}function S(){const t=localStorage.getItem("testKitRegistrationStore");t&&Object.assign(e,JSON.parse(t))}export{n as c,S as r,a as s,e as t};
-//# sourceMappingURL=kit-e94ecf1d.js.map
