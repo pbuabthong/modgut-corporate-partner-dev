@@ -264,11 +264,23 @@ import { getResponseErrorMessage } from '@/utils/error'
 const validationError = ref<ValidationError>()
 const displayMessage = reactive({ ...INITIAL_DISPLAY_STATE })
 
+// Maximum Accounts without couting current staff's roles
+const maximumAccountsForValidation = computed(() => {
+  const maximum = { ...maximumAccounts.value }
+  const systemRolesBeforeChanged = getSystemRoles(dataBeforeChange.value)
+  systemRolesBeforeChanged.forEach((role) => {
+    const count = maximum[role as keyof IMaximumAccounts] || 0
+    maximum[role as keyof IMaximumAccounts] = count + 1
+  })
+  return maximum
+})
+
 // Submit & Validation
 function submit() {
   validationError.value = undefined
   try {
-    const validation = validateAccountProfile(data, initialAvailableAccounts.value)
+    // Validation
+    const validation = validateAccountProfile(data, maximumAccountsForValidation.value)
     if (validation.error) throw validation.error
     displayMessage.isShown = false
     saveSpecificStaff(staffId.value)
