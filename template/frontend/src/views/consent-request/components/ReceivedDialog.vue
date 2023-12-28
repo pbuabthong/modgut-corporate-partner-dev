@@ -6,7 +6,7 @@
     <template #action>
       <div class="tw-text-center">
         <Button
-          @click="router.push({ name: 'registerKit' })"
+          @click="router.push({ name: 'registerKit', query: { cid: route.query.cid } })"
           :label="t('common.next')"
           icon="fa-solid fa-caret-right"
           rounded
@@ -25,8 +25,9 @@ defineProps({
   receivedNotify: { type: Boolean, required: true, default: false },
 })
 
-import { useRouter } from 'vue-router'
+import { useRouter, useRoute } from 'vue-router'
 const router = useRouter()
+const route = useRoute()
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()

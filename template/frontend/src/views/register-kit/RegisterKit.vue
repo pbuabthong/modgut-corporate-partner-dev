@@ -88,7 +88,7 @@
     <!-- No Active Consent Warning Modal -->
     <ConsentWarningDialog
       ref="consentWarningDialog"
-      @giveConsent="router.push({ name: 'consentTypes' })"
+      @giveConsent="router.push({ name: 'consentTypes', query: { cid: route.query.cid } })"
     />
     <!-- Undergoing Test Kit Warning Modal -->
     <UndergoingKitWarningDialog ref="undergoingKitWarningDialog" />

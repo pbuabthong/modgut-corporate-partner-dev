@@ -110,7 +110,7 @@ import Message from 'primevue/message'
 import ReceivedDialog from './components/ReceivedDialog.vue'
 
 import { ConsentChannel, InputBoxType } from '@/types'
-import { IConsentNotify } from '@/types/data'
+// import { IConsentNotify } from '@/types/data'
 
 import {
   EMAIL_PLACEHOLDER,
@@ -240,6 +240,7 @@ async function sendConsentRequest() {
     // Create pipe to receive consent response
     const token = result.data.token
     createWSConnection(token)
+    window.open(`/consent/give/${result.data.url}`, '_blank') // TODO: Remove this bypass
   } catch (error) {
     displayMessage.severity = 'error'
     // Handle Error by type
@@ -252,6 +253,7 @@ async function sendConsentRequest() {
       displayMessage.message = e.isI18n ? t(e.message) : e.message
     } else {
       state.failCount++
+      console.error(error)
       displayMessage.message = detail.value.error
     }
   } finally {
@@ -272,9 +274,8 @@ function createWSConnection(token: string) {
 
 // Handle incoming consent status from websockets
 const receivedNotify = ref(false)
-function handleWSMessage(event: MessageEvent) {
-  const data: IConsentNotify = JSON.parse(event.data)
-  console.log('ON MESSAGE:', data)
+function handleWSMessage(/*event: MessageEvent*/) {
+  // const data: IConsentNotify = JSON.parse(event.data)
   // TODO: Make use of data
   receivedNotify.value = true
 }

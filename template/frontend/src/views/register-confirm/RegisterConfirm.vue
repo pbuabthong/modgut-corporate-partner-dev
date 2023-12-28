@@ -104,7 +104,7 @@ async function submit() {
     displayMessage.isShown = false
     const result = await axios.post('/api/kit/register', body, getCSRFConfig())
     // Handle status 203 (Changed, need re-consent), route to consent page, otherwise show complete dialog and clear persist test kit registration data
-    if (result.status === 203) return router.push({ name: 'consentTypes' })
+    if (result.status === 203) return router.push({ name: 'consentTypes', query: { cid: customer.id } })
     completeDialog.value.visible = true
     clearPersist()
   } catch (error) {
