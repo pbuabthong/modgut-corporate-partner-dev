@@ -76,7 +76,7 @@ import { ITestKitDT } from '@/types/data'
 
 import { mask } from '@/utils/mask'
 import { formatDate } from '@/utils/date'
-import { MASK_HN, MASK_LAB_NUMBER } from '@/assets/default'
+import { DEFAULT_LIMIT_SELECTED, MASK_HN, MASK_LAB_NUMBER } from '@/assets/default'
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
@@ -91,7 +91,7 @@ import headers from './configs/headers.json'
 
 // Handle filters --------------------------------------------
 
-const filters = ref<IFilters>({ searches: [], limit: 0 })
+const filters = ref<IFilters>({ searches: [], limit: DEFAULT_LIMIT_SELECTED })
 
 function handleSearch({ searches, limit }: IFilters) {
   filters.value = { searches, limit }
@@ -107,7 +107,7 @@ import { getTestKits, insertTestKitDT } from '@/modules/kit'
 const kits = ref<ITestKitDT[]>([])
 
 async function initTestKits() {
-  const result = await getTestKits()
+  const result = await getTestKits(filters.value)
   kits.value = insertTestKitDT(result)
   setLoading(false)
 }

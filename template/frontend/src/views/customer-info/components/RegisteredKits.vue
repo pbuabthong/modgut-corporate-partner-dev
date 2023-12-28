@@ -55,11 +55,12 @@ import { ref } from 'vue'
 import DataTable from '@/components/DataTable.vue'
 import FilterPanel from '@/components/FilterPanel.vue'
 import RichCell from '@/components/RichCell.vue'
+import StatusCell from '@/views/kits/components/StatusCell.vue'
 
 import { mask } from '@/utils/mask'
 import { formatDate } from '@/utils/date'
-import { MASK_LAB_NUMBER } from '@/assets/default'
-
+import { DEFAULT_LIMIT_SELECTED, MASK_LAB_NUMBER } from '@/assets/default'
+import { IFilters } from '@/types'
 import { ITestKitDT } from '@/types/data'
 
 import { useI18n } from 'vue-i18n'
@@ -73,22 +74,27 @@ import { registeredKits as headers } from '../configs/headers.json'
 import Container from '@/components/Container.vue'
 const kits = ref<ITestKitDT[]>([])
 
+// Handle filters --------------------------------------------
+
+const filters = ref<IFilters>({ searches: [], limit: DEFAULT_LIMIT_SELECTED })
+
+function handleSearch({ searches, limit }: IFilters) {
+  filters.value = { searches, limit }
+  getRegisteredTestKits()
+}
+
+// -----------------------------------------------------------
+
 // Kits --------------------------------------------------
 
 import { getTestKits, insertTestKitDT } from '@/modules/kit'
 
 async function getRegisteredTestKits() {
   const cid = parseInt(route.params.id as string)
-  const result = await getTestKits(cid)
+  const result = await getTestKits(filters.value, cid)
   kits.value = insertTestKitDT(result)
 }
 getRegisteredTestKits()
 
 // -------------------------------------------------------
-
-// Handle filters
-import { IFilters } from '@/types'
-import StatusCell from '@/views/kits/components/StatusCell.vue'
-const filters = ref({ searches: [], limit: 0 } as IFilters)
-const handleSearch = ({ searches, limit }: IFilters) => (filters.value = { searches, limit })
 </script>
