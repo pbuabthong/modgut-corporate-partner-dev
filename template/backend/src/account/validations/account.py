@@ -27,6 +27,8 @@ def validate_contact(email, account_mobile):
         raise ValueError('กรุณากรอกเบอร์มือถือให้ถูกต้อง')
 
 def validate_roles(roles):
+    if len(roles) == 0:
+        raise ValueError('กรุณาเลือกบทบาท')
     for role in roles:
         if role['system_role'] not in ADMIN_ROLES + PARTNER_ROLES:
             raise ValueError('ไม่มีบทบาท {} ในระบบ'.format(role))

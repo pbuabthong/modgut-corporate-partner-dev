@@ -319,7 +319,7 @@ async function saveSpecificStaff(staff_id: string) {
     displayMessage.severity = 'error'
     if (error instanceof AxiosError) {
       const e = getResponseErrorMessage(error)
-      displayMessage.message = e.isI18n ? t(e.message) : e.message
+      displayMessage.message = e.isI18n ? t(e.message, e.info) : e.message
     }
     displayMessage.isShown = true
   }

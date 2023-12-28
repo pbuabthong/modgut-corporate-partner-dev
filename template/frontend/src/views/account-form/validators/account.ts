@@ -55,6 +55,7 @@ export const accountSchema = Joi.object({
     .optional(),
   roles: Joi.custom(validateRole).messages({
     'custom.invalid.maximumAccounts': 'validation.number.maximumAccounts',
+    'custom.invalid.empty': 'validation.empty.any',
   }),
 })
   .unknown(true)
@@ -70,6 +71,8 @@ const accountBatchSchema = Joi.object({
 })
 
 function validateRole(value: string[], helpers: Joi.CustomHelpers) {
+  // Check no role selected
+  if (!value.length) return helpers.error('custom.invalid.empty')
   // If account has affiliate role and affiliate doesn't selected yet, skip maximum accounts validation
   const data = helpers.state.ancestors[0]
   const affiliate = data?.affiliate as string

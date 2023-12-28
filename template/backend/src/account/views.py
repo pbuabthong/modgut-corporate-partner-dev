@@ -76,7 +76,7 @@ class AccountInfo(APIView):
                 new_staff_role_counts[role] = new_staff_role_counts.get(role, 0) + 1
             reached_maximum_accounts = False
             affiliate_objs = affiliate.objects.filter(id=affiliate_id)
-            affiliate_obj = affiliate_objs[0] if len(affiliate_objs) else request.user.affiliate
+            affiliate_obj = affiliate_objs[0] if len(affiliate_objs) else None
             for role, count in new_staff_role_counts.items():
                 if not validate_maximum_accounts(count, role, request.user.partner, affiliate_obj):
                     reached_maximum_accounts = True
@@ -106,6 +106,7 @@ class AccountInfo(APIView):
                 account_mobile = staff['account_mobile'] or None
                 email = staff['email'] or None
                 is_active = staff['is_active']
+                belong_admin_unit = any(map(lambda r: r in ADMIN_UNIT_ROLES, get_system_roles(staff)))
 
                 # Create new staff
                 new_user = User(
@@ -119,7 +120,8 @@ class AccountInfo(APIView):
                     affiliate=affiliate_obj,
                     partner=partner_obj,
                     username=username,
-                    is_active=is_active
+                    is_active=is_active,
+                    belong_admin_unit=belong_admin_unit
                 )
 
                 # Create new user_display_role relation
@@ -212,21 +214,27 @@ class AccountInfo(APIView):
             # Manage display role
             old_display_role_objs = user_display_role.objects.filter(user=account_user_obj)
             new_display_role_objs = display_role.objects.filter(partner=partner_obj, name__in=get_display_roles(update_col))
-            print(old_display_role_objs, new_display_role_objs)
+
             # Add new display role that not in old display role
             exactly_new_display_role_objs = new_display_role_objs.exclude(id__in=old_display_role_objs.values_list('display_role', flat=True))
             for new_obj in exactly_new_display_role_objs:
                 user_display_role.objects.create(user=account_user_obj, display_role=new_obj)
+            
             # Remove old display role that not in new display role
             no_longer_display_role_objs = user_display_role.objects.filter(user=account_user_obj).exclude(display_role__in=new_display_role_objs)
             for no_longer_obj in no_longer_display_role_objs:
                 no_longer_obj.delete()
+
+            # Check belong admin unit
+            account_user_data = AccountSerializer(account_user_obj).data
+            belong_admin_unit = any(map(lambda r: r in ADMIN_UNIT_ROLES, get_system_roles(account_user_data)))
+            account_user_obj.belong_admin_unit = belong_admin_unit
             
             # Update display role on change system role or display role
             account_user_obj.save()
 
             logging.info(f"user '{request.user}' was editing staff ('id: {staff_id}') info.")
-            return JsonResponse({'message': 'แก้ไขข้อมูลเรียบร้อยแล้ว'}, status=status.HTTP_200_OK)
+            return JsonResponse({'message': 'OK'}, status=status.HTTP_200_OK)
         
         except PermissionError as e:
             logging.error(f'Permission Denied: {str(e)}')
@@ -238,7 +246,10 @@ class AccountInfo(APIView):
         
         except Exception as e:
             logging.error(f'Cannot update account info: {str(e)}')
-            return JsonResponse({'message': 'ไม่สามารถแก้ไขข้อมูลได้ กรุณาติดต่อผู้ดูแลระบบ'}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+            return JsonResponse({
+                'error': 'Error occured while updating account info',
+                'error_i18n': 'updateAccountInfo',
+            }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
 
 class CurrentAccountInfo(APIView):
     permission_classes = [IsAuthenticated]
