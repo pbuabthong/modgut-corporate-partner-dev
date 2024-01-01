@@ -59,7 +59,9 @@
             </button>
             <button
               v-if="slotProps.datatable.data.status === 'Not Consented'"
-              @click="router.push({ name: 'consentTypes' })"
+              @click="
+                router.push({ name: 'consentTypes', query: { cid: slotProps.datatable.data.id } })
+              "
               class="c-btn-slate-light c-btn-square tw-rounded-lg tw-shadow"
             >
               <i class="fa-solid fa-file-pdf"></i>

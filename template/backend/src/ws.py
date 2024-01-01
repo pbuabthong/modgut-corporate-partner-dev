@@ -16,6 +16,7 @@ django.setup()
 from sesame.utils import get_user
 
 env = environ.Env(DEBUG=(bool, False))
+WS_HOST = env('WS_HOST')
 WS_PORT = env('WS_PORT')
 REDIS_URL = env('REDIS_URL')
 
@@ -72,8 +73,8 @@ async def process_consent_responsed():
         print(f'Consent responsed to nurse with token {token}')
 
 async def main():
-    print(f'Starting Websocket Server at port {WS_PORT}')
-    async with websockets.serve(handler, '0.0.0.0', WS_PORT):
+    print(f'Starting Websocket Server at {WS_HOST}:{WS_PORT}')
+    async with websockets.serve(handler, WS_HOST, WS_PORT):
         await process_consent_responsed()  # run forever
 
 if __name__ == "__main__":
