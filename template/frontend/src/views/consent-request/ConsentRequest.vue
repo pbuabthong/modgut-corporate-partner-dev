@@ -58,7 +58,7 @@
             showTextOnSM
           />
           <Button
-            @click="router.push({ name: 'consentAlternative' })"
+            @click="router.push({ name: 'consentAlternative', query: { cid: route.query.cid } })"
             buttonType="rightSlash"
             :label="detail.cant"
             icon="fa-solid fa-circle-exclamation"
@@ -211,7 +211,7 @@ function changeChannel() {
   Object.assign(displayMessage, { ...INITIAL_DISPLAY_STATE })
   destination.value = ''
   // Change route
-  router.push({ name: 'consentRequest', query: { channel: otherVia.value } })
+  router.push({ name: 'consentRequest', query: { channel: otherVia.value, cid: route.query.cid } })
 }
 
 // Validation Display

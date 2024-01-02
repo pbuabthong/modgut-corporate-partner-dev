@@ -34,25 +34,25 @@
       <div class="tw-grid sm:tw-grid-cols-2 tw-grid-cols-1 tw-gap-6">
         <InputBox
           id="consent-number-given"
-          :modelValue="info.amount"
+          :modelValue="consentInfo.amount"
           :label="t('title.consentNumberGiven')"
           :disabled="true"
         />
         <InputBox
           id="consent-method"
-          :modelValue="info.consent_destination"
+          :modelValue="consentInfo.consent_destination"
           :label="t('title.consentType')"
           :disabled="true"
         />
         <InputBox
           id="consent-date"
-          :modelValue="info.consent_date"
+          :modelValue="consentInfo.consent_date"
           :label="t('date.consent')"
           :disabled="true"
         />
         <InputBox
           id="consent-advisor"
-          :modelValue="info.requester"
+          :modelValue="consentInfo.requester"
           :label="t('title.consentRequester')"
           :disabled="true"
         />
@@ -73,14 +73,15 @@
       noLabel="common.cancel"
       yesLabel="common.save"
       :disabled="!confirmSent"
-      @confirm="preview"
+      @confirm="createConsent"
     >
       <div class="tw-text-center">
         <div class="tw-mb-6">
           {{ t('instruction.confirmConsent[0]') }}
-          <span class="tw-font-medium">// TODO: Foo Bar</span><br />
+          <span class="tw-font-medium">{{ getFullname(accountAuthStore) }}</span
+          ><br />
           {{ t('instruction.confirmConsent[1]') }}<br />
-          <div class="tw-font-medium tw-text-lg tw-my-3">// TODO: John Smith</div>
+          <div class="tw-font-medium tw-text-lg tw-my-3">{{ getFullname(customer) }}</div>
           {{ t('instruction.confirmConsent[2]') }}
         </div>
         <div class="tw-text-slate-500">{{ t('instruction.confirmConsent[3]') }}</div>
@@ -93,13 +94,15 @@
   </div>
 </template>
 <script lang="ts" setup>
-import { computed, reactive, ref } from 'vue'
+import { computed, ref } from 'vue'
 
 import Message from 'primevue/message'
 import Checkbox from 'primevue/checkbox'
 import Dialog from '@/components/Dialog.vue'
 import Button from '@/components/Button.vue'
 import InputBox from '@/components/InputBox.vue'
+
+import { accountAuthStore } from '@/stores/auth'
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
@@ -108,15 +111,62 @@ import { useRouter, useRoute } from 'vue-router'
 const router = useRouter()
 const route = useRoute()
 
-// States
+// Customer -----------------------------------------
+
+import { getCustomerInfo } from '@/modules/customer'
+
+const customer = ref<ICustomerProfile>({ ...CUSTOMER_PROFILE_FORM_INIT_STATE })
+
+async function initCustomer() {
+  const cid = parseInt(route.query.cid as string)
+  customer.value = await getCustomerInfo(cid)
+}
+initCustomer()
+
+// --------------------------------------------------
+
+// Consent ------------------------------------------
+
+import axios from 'axios'
+import dayjs from 'dayjs'
+
+const consentInfo = ref<IConsentInfo>({ ...CONSENT_INFO_INIT_STATE })
+const successConsentFile = ref()
+
+async function getActiveConsent() {
+  try {
+    const params = { params: { user_id: route.query.cid } }
+    const result = await axios.get('/api/consent/info', params)
+    consentInfo.value = {
+      amount: result.data.amount,
+      consent_date: dayjs(result.data.consent_date).format('DD/MM/YYYY'),
+      consent_destination: result.data.destination,
+      type: result.data.type,
+      requester: result.data.requester,
+    }
+    // TODO: use env variable replace host:port
+    successConsentFile.value = `http://127.0.0.1:8080/api/consent/files/${result.data.file_path}`
+  } catch (error) {
+    console.log(error)
+    console.log(`Error getting active consent.`)
+  }
+}
+getActiveConsent()
+
+// --------------------------------------------------
+
+// Print consent ------------------------------------
+
+import { CONSENT_INFO_INIT_STATE, CUSTOMER_PROFILE_FORM_INIT_STATE } from '@/assets/default'
+
 const confirming = ref(false)
 const printed = ref(false)
+const confirmSent = ref(false)
 const enableGoingNext = computed(() => route.name === 'consentPrint' && !printed.value)
 
-// TODO: Retreive from API
-import { CONSENT_INFO_INIT_STATE } from '@/assets/default'
 const consentFile = ref()
-const info = reactive<IConsentInfo>(CONSENT_INFO_INIT_STATE)
+
+// TODO: Retreive from API
 if (route.name === 'consentPreview') {
   consentFile.value = '/consent/adult_th.pdf'
   // TODO: Retrieve consent info
@@ -124,32 +174,50 @@ if (route.name === 'consentPreview') {
   consentFile.value = '/consent/adult_th.pdf'
 }
 
-// Confirmation Modal
-const confirmSent = ref(false)
-
-// Print consent
 function print() {
   const iframeElement = document.getElementById('consent') as HTMLIFrameElement
   iframeElement.contentWindow?.print()
   printed.value = true
 }
 
-// On success consent
+// -------------------------------------------------
+
+// On success consent ------------------------------
+
 import { scrollToBottom } from '@/utils/screen'
-import { IConsentInfo } from '@/types/data'
+import { IConsentInfo, ICustomerProfile } from '@/types/data'
+import { getFullname } from '@/utils/profile'
+import { getCSRFConfig } from '@/utils/auth'
+
 const success = ref(false)
-function preview() {
-  router.push({ name: 'consentPreview' })
-  setTimeout(() => scrollToBottom(), 500)
+async function createConsent() {
+  try {
+    const body = {
+      customer_id: route.query.cid,
+      consent_type: 'partner_paper',
+      consent_destination: null,
+      staff_id: accountAuthStore.id,
+    }
+    await axios.post('/api/consent/response', body, getCSRFConfig())
+    // Preview
+    router.push({ name: 'consentPreview', query: { cid: route.query.cid } })
+    setTimeout(() => scrollToBottom(), 500)
+    getActiveConsent()
+  } catch (error) {
+    // TODO: Handle error
+    console.log(`Error creating consent.`)
+  }
 }
+
+// -------------------------------------------------
 
 // Handle going to previous page
 function handleBack() {
   switch (route.name) {
     case 'consentPrint':
-      return router.push({ name: 'consentAlternative' })
+      return router.push({ name: 'consentAlternative', query: { cid: route.query.cid } })
     case 'consentPreview':
-      return router.push({ name: 'consentPrint' })
+      return router.push({ name: 'consentPrint', query: { cid: route.query.cid } })
   }
 }
 
@@ -161,7 +229,7 @@ function handleNext() {
       success.value = true
       break
     case 'consentPreview':
-      router.push({ name: 'registerKit' })
+      router.push({ name: 'registerKit', query: { cid: route.query.cid } })
   }
 }
 </script>
