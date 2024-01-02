@@ -3,6 +3,16 @@ from functools import reduce
 from operator import or_
 
 """Get query limitation from request"""
+def get_limit(request):
+    DEFAULT_LIMIT = -1
+    try:
+        limit = request.query_params.get('limit', DEFAULT_LIMIT)
+        limit = int(limit)
+    except ValueError:
+        limit = DEFAULT_LIMIT
+    return limit
+
+"""Limit the size of serialized data by limitation from request"""
 def get_query_limit(serialized_data, request):
     DEFAULT_LIMIT = -1
     try:
@@ -41,4 +51,27 @@ def filter_by_parts(serialized_data, request, fields):
             serialized_data.remove(data)
     return serialized_data
 
-            
+"""Filter the query set with the filter"""
+def filter_by_parts_queryset(query_set, request, fields):
+    texts = request.query_params.getlist('texts[]', [])
+    if not len(texts):
+        return query_set
+    for field in fields:
+        result = query_set.objects.filter(**{field: texts})
+        # Assign the result to the query set if it is not empty
+        if len(result):
+            query_set = result
+    return query_set
+
+"""Filter single serialized query data with the filter"""
+def filter_by_parts_single(serialized_data, request, fields):
+    texts = request.query_params.getlist('texts[]', [])
+    if not len(texts):
+        return True
+    matches = []
+    field_data = '&'.join([str(serialized_data[field] or '') for field in fields])
+    for text in texts:
+        matches.append(text in field_data)
+    if sum(matches) < len(texts):
+        return False
+    return True
