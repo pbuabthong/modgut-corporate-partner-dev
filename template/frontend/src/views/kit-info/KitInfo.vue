@@ -14,7 +14,7 @@ import Tab from '@/components/Tab.vue'
 import Detail from './components/Detail.vue'
 import Questionnaire from './components/Questionnaire.vue'
 import Report from './components/Report.vue'
-import Consent from './components/Consent.vue'
+import ConsentInfo from '../customer-info/components/ConsentInfo.vue'
 
 import { useRoute, useRouter } from 'vue-router'
 const route = useRoute()
@@ -26,7 +26,7 @@ const tabComponents = {
   detail: Detail,
   questionnaire: Questionnaire,
   report: Report,
-  consent: Consent,
+  consent: ConsentInfo,
 }
 
 import { tabConfig } from './configs/kitConfig'
