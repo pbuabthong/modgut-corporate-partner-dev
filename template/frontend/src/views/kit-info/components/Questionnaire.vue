@@ -137,9 +137,14 @@ import Button from '@/components/Button.vue'
 import Dialog from '@/components/Dialog.vue'
 
 import { IQuestion, ICustomerProfile } from '@/types/data'
+import { CUSTOMER_PROFILE_FORM_INIT_STATE } from '@/assets/default'
 
 const props = defineProps({
-  customer: { type: Object as PropType<ICustomerProfile>, required: true },
+  customer: {
+    type: Object as PropType<ICustomerProfile>,
+    default: { ...CUSTOMER_PROFILE_FORM_INIT_STATE },
+    required: true,
+  },
   hashCode: { type: String, required: true },
 })
 
