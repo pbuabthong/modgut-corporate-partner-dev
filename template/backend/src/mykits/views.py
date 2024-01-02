@@ -28,6 +28,8 @@ from datetime import date
 import logging
 logging = logging.getLogger(__name__)
 
+import json
+
 class KitPackage(APIView):
     permission_classes = [IsAuthenticated]
 
@@ -277,7 +279,7 @@ class RegisteredKitList(APIView):
             affiliate_ids = list(lab_test_objs.values_list('affiliate_id', flat=True))
             customer_ids = list(lab_test_objs.values_list('custom_user__user_id_id', flat=True))
             affiliate_customer_objs = affiliate_customer.objects.filter(affiliate__in=affiliate_ids, customer_id__in=customer_ids)
-            affiliate_customers = {(obj.affiliate, obj.customer_id): obj for obj in affiliate_customer_objs}
+            affiliate_customers = {(obj.affiliate.id, obj.customer_id): obj for obj in affiliate_customer_objs}
 
             # Serialize data and filter serialized data by search query and limit
             data_fields = ['lab_number', 'status', 'hash_code', 'register_date', 'hn']

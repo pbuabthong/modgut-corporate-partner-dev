@@ -14,7 +14,8 @@ import { IFilters } from '@/types'
 export async function getTestKits(filters: IFilters, cid: number | undefined = undefined) {
   const params = { params: { limit: filters.limit, texts: filters.searches, customer_id: cid } }
   const result = await axios.get('/api/kit/registered/list', params)
-  return result.data as ITestKit[]
+  console.log(result.data)
+  return result.data as ITestKitDT[]
 }
 
 export async function getTestKit(hash_code: string) {
