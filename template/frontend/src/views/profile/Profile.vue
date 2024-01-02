@@ -50,7 +50,7 @@
           :maximumAccounts="maximumAccounts"
           :availableAccounts="availableAccounts"
         />
-        <RolePermissions :roles="data.roles" :class="{'tw-col-span-2': !isEditing}" />
+        <RolePermissions :roles="data.roles" :class="{ 'tw-col-span-2': !isEditing }" />
       </div>
       <div v-if="isEditing" class="tw-flex tw-items-center tw-justify-end tw-gap-3 tw-mt-7">
         <Button
@@ -319,7 +319,7 @@ async function saveSpecificStaff(staff_id: string) {
     displayMessage.severity = 'error'
     if (error instanceof AxiosError) {
       const e = getResponseErrorMessage(error)
-      displayMessage.message = e.isI18n ? t(e.message, e.info) : e.message
+      displayMessage.message = e.isI18n ? `${t(e.message)} ${e.info}` : e.message
     }
     displayMessage.isShown = true
   }
@@ -356,7 +356,8 @@ watch(data, () => isEditing.value && setDirty())
 
 function handleSuccessfulLeave() {
   clearDirty()
-  router.push({ name: 'account', params: { id: route.params.id } })
+  if (route.params.id) router.push({ name: 'account', params: { id: route.params.id } })
+  else router.push({ name: 'profile' })
 }
 
 // ---------------------------------------------------------------

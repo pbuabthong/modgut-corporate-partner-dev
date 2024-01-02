@@ -171,47 +171,71 @@ class AccountInfo(APIView):
         Update staff info
         """
         # Get data
-        staff_id = request.data.get('staff_id')
+        staff_id = request.data.get('staff_id', request.user.id)
         first_name = request.data.get('first_name')
         middle_name = request.data.get('middle_name')
         last_name = request.data.get('last_name')
         email = request.data.get('email')
         inter_call_code = request.data.get('inter_call_code')
-        mobile = request.data.get('mobile')
+        account_mobile = request.data.get('account_mobile')
         affiliate_id = request.data.get('affiliate_id')
         roles = request.data.get('roles')
         is_active = request.data.get('is_active')
 
         try:
+
             # Validate data
             update_col = {
                 'first_name': first_name,
                 'middle_name': middle_name,
                 'last_name': last_name,
                 'email': email,
-                'mobile': mobile,
+                'inter_call_code': inter_call_code,
+                'account_mobile': account_mobile,
                 'affiliate_id': affiliate_id,
                 'roles': roles,
                 'is_active': is_active  
             }
             validate_account_info(update_col)
 
-            partner_obj = partner.objects.get(id=int(settings.PARTNER_ID))
+            # Validate staff's account in a same affiliate or partner
             account_user_obj = User.objects.get(id=staff_id)
+            if (request.user.belong_admin_unit and account_user_obj.partner != request.user.partner) \
+            or account_user_obj.affiliate != request.user.affiliate:
+                raise PermissionError('Cannot edit staff account in a different partner or affiliate')
+
+            # Validate existing accounts by `email` and `account_mobile`
+            existing_emails = User.objects.filter(email=email).exclude(id=staff_id)
+            if len(existing_emails):
+                raise CustomErrorAsDict({
+                    'error': 'Email already exists',
+                    'error_i18n': 'emailExist',
+                    'info': email
+                })
+            existing_account_mobiles = User.objects.filter(account_mobile=account_mobile).exclude(id=staff_id)
+            if len(existing_account_mobiles):
+                raise CustomErrorAsDict({
+                    'error': 'Mobile number already exists',
+                    'error_i18n': 'mobileExist',
+                    'info': account_mobile
+                })
                 
+            # Update data
             account_user_obj.first_name = first_name
             account_user_obj.middle_name = middle_name
             account_user_obj.last_name = last_name
             account_user_obj.email = email
             account_user_obj.inter_call_code = inter_call_code
-            account_user_obj.account_mobile = mobile
+            account_user_obj.account_mobile = account_mobile
             account_user_obj.is_active = is_active
 
+            # Update affiliate
             affiliate_objs = affiliate.objects.filter(id=affiliate_id)
             affiliate_obj = affiliate_objs[0] if len(affiliate_objs) else request.user.affiliate
             account_user_obj.affiliate = affiliate_obj
 
             # Manage display role
+            partner_obj = partner.objects.get(id=int(settings.PARTNER_ID))
             old_display_role_objs = user_display_role.objects.filter(user=account_user_obj)
             new_display_role_objs = display_role.objects.filter(partner=partner_obj, name__in=get_display_roles(update_col))
 
@@ -227,10 +251,10 @@ class AccountInfo(APIView):
 
             # Check belong admin unit
             account_user_data = AccountSerializer(account_user_obj).data
-            belong_admin_unit = any(map(lambda r: r in ADMIN_UNIT_ROLES, get_system_roles(account_user_data)))
+            belong_admin_unit = any(map(lambda r: r in ADMIN_ROLES, get_system_roles(account_user_data)))
             account_user_obj.belong_admin_unit = belong_admin_unit
             
-            # Update display role on change system role or display role
+            # Save all changes
             account_user_obj.save()
 
             logging.info(f"user '{request.user}' was editing staff ('id: {staff_id}') info.")
@@ -238,17 +262,33 @@ class AccountInfo(APIView):
         
         except PermissionError as e:
             logging.error(f'Permission Denied: {str(e)}')
-            return JsonResponse({'message': str(e)}, status=status.HTTP_403_FORBIDDEN)
+            return JsonResponse({
+                'error': str(e),
+                'error_i18n': 'permissionDenied'
+            }, status=status.HTTP_403_FORBIDDEN)
         
         except ValueError as e:
             logging.error(f'Invalid account info to update: {str(e)}')
-            return JsonResponse({'message': str(e)}, status=status.HTTP_400_BAD_REQUEST)
+            return JsonResponse({
+                'error': str(e),
+                'error_i18n': 'invalidStaffProfile',
+                'info': str(e)
+            }, status=status.HTTP_400_BAD_REQUEST)
+
+        except CustomErrorAsDict as e:
+            logging.error(f'Cannot update account info: {e.error}')
+            return JsonResponse({
+                'error': e.error,
+                'error_i18n': e.error_i18n,
+                'info': str(e.info)
+            }, status=status.HTTP_400_BAD_REQUEST)
         
         except Exception as e:
             logging.error(f'Cannot update account info: {str(e)}')
             return JsonResponse({
                 'error': 'Error occured while updating account info',
-                'error_i18n': 'updateAccountInfo',
+                'error_i18n': 'updateStaffInfo',
+                'info': str(e)
             }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
 
 class CurrentAccountInfo(APIView):
