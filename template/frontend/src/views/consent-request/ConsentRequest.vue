@@ -215,7 +215,7 @@ function changeChannel() {
   Object.assign(displayMessage, { ...INITIAL_DISPLAY_STATE })
   destination.value = ''
   // Change route
-  router.push({ name: 'consentRequest', query: { channel: otherVia.value } })
+  router.push({ name: 'consentRequest', query: { channel: otherVia.value, cid: route.query.cid } })
 }
 
 // Validation Display

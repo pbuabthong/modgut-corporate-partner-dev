@@ -298,6 +298,7 @@ class ConsentInfo(APIView):
             custom_user_obj = custom_user.objects.get(user_id=customer_obj)
             staff_obj = User.objects.filter(id=filter_consent_obj[0].requester)
             staff_data = AccountSerializer(staff_obj[0]).data if len(staff_obj) else {'id':None, 'first_name':None, 'middle_name':None, 'last_name':None, 'role':None, 'affiliate' :None, 'location':None, 'email':None, 'mobile':None}
+            
             if len(filter_consent_obj):
                 is_consent_store_in_sys = os.path.exists(os.path.join(settings.BASE_DIR, 'protected/client/', filter_consent_obj[0].real_path))
                 if not is_consent_store_in_sys:
@@ -317,18 +318,20 @@ class ConsentInfo(APIView):
                     os.rename(consent_file, renamed_consent_file)
                     encrypt_pdf(renamed_consent_file, owner_pwd, protected_file)
                     os.remove(renamed_consent_file)
+                
                 logging.info(f'Customer (id:{user_id}) was viewing consent info.')
                 return JsonResponse({
                     'amount': len(consent_obj),
                     'file_path': os.path.join(filter_consent_obj[0].hash_path, filter_consent_obj[0].real_path),
                     'destination': filter_consent_obj[0].consent_destination if not filter_consent_obj[0].type == 'client_app' else 'client.modgut.com',
                     'type': filter_consent_obj[0].type,
-                    'requester': staff_data,
+                    'requester': format_fullname(staff_data['first_name'], staff_data['middle_name'], staff_data['last_name']),
                     'consent_date': filter_consent_obj[0].consent_date
-                    })
+                })
+            
         except Exception as error:
             logging.error(f'Error at get consent info: {error}')
-            return JsonResponse({'msg': 'Get consent failed.'})
+            return JsonResponse({'msg': 'Get consent failed.'}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
 
 class ActiveConsent(APIView):
     def get(self, request):

@@ -82,6 +82,7 @@
         :label="t('common.submit')"
         icon="fa-solid fa-caret-right"
         rounded
+        :disabled="!kit.package_name"
         class="c-btn-pri"
       />
     </div>
@@ -196,11 +197,19 @@ watch(
 async function getKitPackage(hash_code: string) {
   isChecking.value = true
   try {
+    displayMessage.value.isShown = false
     const params = { hash_code }
     const result = await axios.get('/api/kit/package', { params })
     kit.package_name = result.data.package_name
     kit.package_account_type = result.data.package_account_type
   } catch (error) {
+    console.error(error)
+    if (error instanceof AxiosError) {
+      const e = getResponseErrorMessage(error)
+      displayMessage.value.message = e.isI18n ? t(e.message) : e.message
+      displayMessage.value.isShown = true
+    }
+    // Disable submit button
   } finally {
     isChecking.value = false
   }

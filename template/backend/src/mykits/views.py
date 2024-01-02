@@ -42,6 +42,7 @@ class KitPackage(APIView):
             # Get package information from D4:qr_table
             hash_code = request.GET.get('hash_code', None)
             qr_table_obj = get_object_or_404(qr_table, hash_code=hash_code)
+            # TODO: Check for expired hash_code
             package_id = qr_table_obj.test_package
             package_name = qr_table_obj.get_test_package_display()
             package_account_type = 'family' if qr_table_obj.test_package in MINOR_PACKAGES else 'my'
@@ -56,10 +57,10 @@ class KitPackage(APIView):
         
         # Except when hash_code is not found
         except Http404:
-            logging.info(f"user '{request.user}' searched for invalid tube id: '{package_id}'")
+            logging.info(f"user '{request.user}' searched for invalid tube with hash_code: {hash_code}")
             return JsonResponse({
-                'error': 'Invalid tube id',
-                'error_i18n': 'invalidTubeId'
+                'error': 'Not found',
+                'error_i18n': 'notFoundTubeId',
             }, status=status.HTTP_400_BAD_REQUEST)
         
         # Except when other error occurs

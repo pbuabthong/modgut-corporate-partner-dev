@@ -52,6 +52,8 @@
               showFilter
               v-model:invalid="validationState.nationality.state"
               v-model:errorMessage="validationState.nationality.message"
+              :readOnly="!editable"
+              :disabled="getDisabledConstraints(field.disabled, field.dataKey)"
               class="tw-mt-3"
             />
           </div>
@@ -83,9 +85,9 @@
                   value="english"
                   :disabled="getDisabledConstraints(field.disabled, field.dataKey)"
                 />
-                <label :for="`${key}-english`" class="tw-mb-0 tw-ml-2">{{
-                  t('common.english')
-                }}</label>
+                <label :for="`${key}-english`" class="tw-mb-0 tw-ml-2">
+                  {{ t('common.english') }}
+                </label>
               </div>
             </div>
           </div>
@@ -93,8 +95,8 @@
             v-else
             v-model="formData[field.dataKey]"
             :id="key"
-            :label="t(field.label)"
-            :type="field.type"
+            :label="formatLabel(field)"
+            :type="formatType(field)"
             :options="field.options"
             :showFilter="field.showFilter"
             :isI18n="field.isI18n"
@@ -287,6 +289,29 @@ const hideConsentButton = computed(() => {
   const HIDDEN_ROUTE_NAMES = ['registerNew', 'registerKitConfirmProfile']
   if (HIDDEN_ROUTE_NAMES.includes(route.name as string)) return true
 })
+
+// -----------------------------------------------------------
+
+// Formatter -------------------------------------------------
+
+// TODO: better field type
+function formatLabel(field: any) {
+  if (field.dataKey === 'identification_card_number') {
+    return formData.value.nationality === 'Thai'
+      ? t('title.citizenId')
+      : t('title.passportNumber')
+  }
+  return t(field.label)
+}
+
+function formatType(field: any) {
+  if (field.dataKey === 'identification_card_number') {
+    return formData.value.nationality === 'Thai'
+      ? field.type
+      : 'text'
+  }
+  return field.type
+}
 
 // -----------------------------------------------------------
 </script>

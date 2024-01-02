@@ -231,6 +231,8 @@ async function initAnswers() {
       route.meta.bypass = true
       router.replace({ query: { ...route.query, page: incompletePage.value } })
     }
+    // Trigger auto-fill
+    fill_q3_3()
   } catch (error) {
     editable.value = false
     loadError.value = t('error.getQuestionnaire')
@@ -431,10 +433,11 @@ function showDescription(key: string) {
 // Auto-fill -----------------------------------
 
 // Auto-fill `q3_3` if customer gender is `male`
-watch(props.customer, (customer) => {
+function fill_q3_3() {
   const q3_3 = questionnaires.value[2].q3_3
-  if (customer.gender === 'male') q3_3.answer = 'ไม่ใช่'
-})
+  if (props.customer.gender === 'male') q3_3.answer = 'ไม่ใช่'
+}
+watch(props.customer, () => fill_q3_3())
 
 // Auto reset `q1_9` if `q1_8` not has `Other` as its answer
 // Auto reset `q1_10` if `q1_8` not has answer
