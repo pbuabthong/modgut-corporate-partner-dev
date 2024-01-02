@@ -1,3 +1,4 @@
+from affiliate.models import affiliate_customer
 from django.http import JsonResponse, Http404
 from django.shortcuts import get_object_or_404
 from django.utils.decorators import method_decorator
@@ -5,7 +6,8 @@ from django.views.decorators.csrf import csrf_protect
 from authentication.decorators import permission_required
 
 from app_utils.changes import check_changes
-from app_utils.query_request import filter_by_parts, get_query_limit
+from app_utils.query_request import filter_by_parts, filter_by_parts_single, get_limit, get_query_limit
+from test_order.models import test_order
 
 from user_account.utils import update_customer_data
 
@@ -16,7 +18,7 @@ from questionnaire.models import questionnaire_v2
 from user_account.models import customer
 from consents.models import consent
 
-from mykits.serializers import TestKitRelatedInfoSerializer, TestKitSerializer
+from mykits.serializers import TestKitRegisteredListSerializer, TestKitRelatedInfoSerializer, TestKitSerializer
 
 from rest_framework.views import APIView, status
 from rest_framework.permissions import IsAuthenticated
@@ -262,16 +264,42 @@ class RegisteredKitList(APIView):
             if customer_id:
                 lab_test_objs = lab_test_objs.filter(custom_user__user_id=customer_id)
 
+            #################################
             # Serialize data
-            test_kits_data = TestKitSerializer(lab_test_objs, many=True).data
+            #################################
 
-            # Filter by search query and limit
-            fields = ['lab_number', 'status', 'hash_code', 'affiliate', 'customer']
-            test_kits_data = filter_by_parts(test_kits_data, request, fields)
-            test_kits_data = get_query_limit(test_kits_data, request)
+            # Batch the test_order queries
+            hash_codes = list(lab_test_objs.values_list('hash_code', flat=True))
+            test_order_objs = test_order.objects.filter(test_kit_code__in=hash_codes)
+            test_orders = {obj.test_kit_code: obj for obj in test_order_objs}
 
-            logging.info(f'user {request.user} was searching registered kits of customer and return {len(test_kits_data)} rows.')
-            return JsonResponse(test_kits_data, safe=False)
+            # Batch the affiliate_customer queries
+            affiliate_ids = list(lab_test_objs.values_list('affiliate_id', flat=True))
+            customer_ids = list(lab_test_objs.values_list('custom_user__user_id_id', flat=True))
+            affiliate_customer_objs = affiliate_customer.objects.filter(affiliate__in=affiliate_ids, customer_id__in=customer_ids)
+            affiliate_customers = {(obj.affiliate, obj.customer_id): obj for obj in affiliate_customer_objs}
+
+            # Serialize data and filter serialized data by search query and limit
+            data_fields = ['lab_number', 'status', 'hash_code', 'register_date', 'hn']
+            limit = get_limit(request)
+            lab_test_serialized_data = []
+            for lab_test_obj in lab_test_objs:
+                data = TestKitRegisteredListSerializer(
+                    lab_test_obj,
+                    context={
+                        'test_orders': test_orders,
+                        'affiliate_customers': affiliate_customers
+                    }
+                ).data
+                # Filter by search query
+                if filter_by_parts_single(data, request, data_fields):
+                    lab_test_serialized_data.append(data)
+                # Check if the serialized data is already enough
+                if limit != -1 and len(lab_test_serialized_data) >= limit:
+                    break
+
+            logging.info(f'user {request.user} was searching registered kits of customer and return {len(lab_test_serialized_data)} rows.')
+            return JsonResponse(lab_test_serialized_data, safe=False)
         
         except Exception as e:
             logging.error(f'Error occured while getting registered kits: {str(e)}')

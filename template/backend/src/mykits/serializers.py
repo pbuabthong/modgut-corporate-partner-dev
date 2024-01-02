@@ -1,7 +1,7 @@
 from rest_framework import serializers
 
 from mykits.models import lab_test
-from affiliate.models import affiliate
+from affiliate.models import affiliate, affiliate_customer
 from test_order.models import test_order
 from account.models import User
 
@@ -40,7 +40,23 @@ class TestKitSerializer(serializers.ModelSerializer):
     def get_show_report2partner_date(self, obj):
         test_order_obj = test_order.objects.filter(test_kit_code=obj.hash_code).first()
         return test_order_obj.show_report2partner_date if test_order_obj else None
- 
+    
+class TestKitRegisteredListSerializer(serializers.ModelSerializer):
+    show_report2partner_date = serializers.SerializerMethodField()
+    hn = serializers.SerializerMethodField()
+    
+    class Meta:
+        model = lab_test
+        fields = ['lab_number', 'status', 'hash_code', 'register_date', 'show_report2partner_date', 'hn']
+
+    def get_show_report2partner_date(self, obj):
+        test_order_obj = self.context['test_orders'].get(obj.hash_code)
+        return test_order_obj.show_report2partner_date if test_order_obj else None
+    
+    def get_hn(self, obj):
+        affiliate_customer_obj = self.context['affiliate_customers'].get((obj.affiliate_id, obj.custom_user.user_id_id))
+        return affiliate_customer_obj if affiliate_customer_obj else None
+
 class TestKitRelatedInfoSerializer(serializers.ModelSerializer):
     lab_test = serializers.SerializerMethodField()
     test_order = serializers.SerializerMethodField()
