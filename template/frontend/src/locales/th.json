@@ -115,7 +115,8 @@
     "slug": "คำสำคัญ (สำหรับใส่ใน web url)",
     "partnerEmail": "อีเมลพาร์ทเนอร์หลัก",
     "otherEmail": "อีเมลอื่น ๆ",
-    "testReportApproval": "การอนุมัติรายงานผลการตรวจ"
+    "testReportApproval": "การอนุมัติรายงานผลการตรวจ",
+    "customerName": "ชื่อลูกค้า"
   },
   "id": {
     "account": "รหัสผู้ใช้",

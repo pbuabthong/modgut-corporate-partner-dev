@@ -1,6 +1,10 @@
 <template>
   <div>
-    <Header :title="t('title.kitRegister')" icon="fa-solid fa-vial" class="tw-mb-6" />
+    <Header :title="t('title.kitRegister')" icon="fa-solid fa-vial" class="tw-mb-6">
+      <template #right>
+        <CustomerInfoWithHN :is-break-line="true" />
+      </template>
+    </Header>
     <Message v-if="displayMessage.isShown" :severity="displayMessage.severity" :closable="false">
       {{ displayMessage.message }}
     </Message>
@@ -114,6 +118,7 @@ import ConfirmDialog from './components/ConfirmDialog.vue'
 import ConsentWarningDialog from './components/ConsentWarningDialog.vue'
 import UndergoingKitWarningDialog from './components/UndergoingKitWarningDialog.vue'
 import ExistingLabNumberConfirmDialog from './components/ExistingLabNumberConfirmDialog.vue'
+import CustomerInfoWithHN from '@/views/customer-info/components/CustomerInfoWithHN.vue'
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
