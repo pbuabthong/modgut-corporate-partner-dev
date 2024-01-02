@@ -114,7 +114,8 @@
     "slug": "Keyword (SLUG)",
     "partnerEmail": "Main Partner Email",
     "otherEmail": "Other Email",
-    "testReportApproval": "Test Report Approval"
+    "testReportApproval": "Test Report Approval",
+    "customerName": "Customer Name"
   },
   "id": {
     "account": "Account ID",

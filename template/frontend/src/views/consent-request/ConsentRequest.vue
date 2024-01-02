@@ -6,7 +6,11 @@
         <span class="tw-font-medium tw-underline tw-lowercase">{{ detail.channel }}</span>
         {{ t('instruction.fillInCosentChannel[1]') }}
       </template>
+      <template #right>
+        <CustomerInfoWithHN :is-break-line="true" />
+      </template>
     </Header>
+
     <div class="tw-my-12 sm:tw-w-1/3 tw-w-full tw-mx-auto">
       <InputBox
         id="destination"
@@ -125,7 +129,7 @@ const { t } = useI18n()
 import { useRoute, useRouter } from 'vue-router'
 const route = useRoute()
 const router = useRouter()
-
+import CustomerInfoWithHN from '@/views/customer-info/components/CustomerInfoWithHN.vue'
 // Page detail ---------------------------------------------------------------
 
 // Detail on the page
