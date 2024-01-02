@@ -202,6 +202,7 @@
     "getConsentInfo": "An error occurred. So, you are unable to retrieve consent information. Please try again later or contact admin.",
     "hashCodeAlreadyRegistered": "This sample collection kit code has already been registered.",
     "permissionDenied": "You do not have permission to do this action.",
+    "notFoundTubeId": "This Sample Collection Kit Code cannot be found in our system.",
     "error400": "Invalid input, please check again. (400)",
     "error500": "An unspecified error occurred. Please contact administrator. (500)"
   },
