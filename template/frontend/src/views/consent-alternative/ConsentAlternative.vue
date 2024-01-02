@@ -1,12 +1,16 @@
 <template>
-  <div>
+  <div class="tw-relative">
+    <div class="tw-absolute tw-right-0">
+      <CustomerInfoWithHN :is-break-line="true" />
+    </div>
     <div class="tw-my-12">
       <div class="sm:tw-text-2xl tw-text-xl tw-font-medium tw-text-center tw-my-12">
         {{ t('instruction.chooseConsentAlternativeMethods') }}
       </div>
+
       <div class="tw-flex tw-items-stretch tw-justify-center tw-gap-12">
         <JumboButton
-          @click="router.push({ name: 'consentPrint'})"
+          @click="router.push({ name: 'consentPrint' })"
           :label="t('title.consentPaper')"
           :sublabel="t('instruction.paperConsent')"
         >
@@ -30,7 +34,7 @@
 import JumboButton from '@/components/JumboButton.vue'
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
-
+import CustomerInfoWithHN from '@/views/customer-info/components/CustomerInfoWithHN.vue'
 import { useRouter } from 'vue-router'
 const router = useRouter()
 </script>
