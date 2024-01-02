@@ -3,10 +3,15 @@
     <div class="tw-absolute tw-right-0">
       <CustomerInfoWithHN :is-break-line="true" />
     </div>
+  <div class="tw-relative">
+    <div class="tw-absolute tw-right-0">
+      <CustomerInfoWithHN :is-break-line="true" />
+    </div>
     <div class="tw-my-12">
       <div class="sm:tw-text-2xl tw-text-xl tw-font-medium tw-text-center tw-my-12">
         {{ t('instruction.chooseConsentAlternativeMethods') }}
       </div>
+
 
       <div class="tw-flex tw-items-stretch tw-justify-center tw-gap-12">
         <JumboButton
