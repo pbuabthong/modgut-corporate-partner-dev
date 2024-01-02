@@ -22,9 +22,9 @@ def validate_contact(email, account_mobile, inter_call_code):
     email_pattern = re.compile(r'\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Z|a-z]{2,7}\b')
     regex_thai_account_mobile = re.compile(r"(^([0-9]{9})$)")
     # Validate email and account mobile format
-    if email_pattern.search(email) is None:
+    if email and email_pattern.search(email) is None:
         raise ValueError('Invalid email format')
-    if inter_call_code == 'Thailand +66' and regex_thai_account_mobile.search(account_mobile) is None:
+    if account_mobile and inter_call_code == 'Thailand +66' and regex_thai_account_mobile.search(account_mobile) is None:
         raise ValueError('Invalid Thai account mobile format')
 
 def validate_roles(roles):

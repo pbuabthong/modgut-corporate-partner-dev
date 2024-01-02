@@ -205,14 +205,14 @@ class AccountInfo(APIView):
                 raise PermissionError('Cannot edit staff account in a different partner or affiliate')
 
             # Validate existing accounts by `email` and `account_mobile`
-            existing_emails = User.objects.filter(email=email).exclude(id=staff_id)
+            existing_emails = User.objects.filter(email=email).exclude(id=staff_id).exclude(email=None)
             if len(existing_emails):
                 raise CustomErrorAsDict({
                     'error': 'Email already exists',
                     'error_i18n': 'emailExist',
                     'info': email
                 })
-            existing_account_mobiles = User.objects.filter(account_mobile=account_mobile).exclude(id=staff_id)
+            existing_account_mobiles = User.objects.filter(account_mobile=account_mobile).exclude(id=staff_id).exclude(account_mobile=None)
             if len(existing_account_mobiles):
                 raise CustomErrorAsDict({
                     'error': 'Mobile number already exists',
