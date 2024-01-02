@@ -167,7 +167,7 @@
         type: result.data.type,
         requester: result.data.requester,
       }
-      consentFile.value = `http://${import.meta.env.VITE_WEB_URL}/api/consent/files/${result.data.file_path}`
+      consentFile.value = `${import.meta.env.VITE_WEB_URL}/api/consent/files/${result.data.file_path}`
       }
     
   
