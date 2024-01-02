@@ -64,6 +64,7 @@ async function getActiveConsent() {
       type: result.data.type,
       requester: result.data.requester,
     }
+    console.log(import.meta.env.VITE_WEB_URL)
     consentFile.value = `http://${import.meta.env.VITE_WEB_URL}/api/consent/files/${result.data.file_path}`
   } catch (error) {
     console.log(error)
