@@ -14,7 +14,6 @@ import { IFilters } from '@/types'
 export async function getTestKits(filters: IFilters, cid: number | undefined = undefined) {
   const params = { params: { limit: filters.limit, texts: filters.searches, customer_id: cid } }
   const result = await axios.get('/api/kit/registered/list', params)
-  console.log(result.data)
   return result.data as ITestKitDT[]
 }
 
@@ -22,23 +21,6 @@ export async function getTestKit(hash_code: string) {
   const params = { params: { hash_code } }
   const result = await axios.get('/api/kit/info', params)
   return result.data as ITestKitRelatedInfo
-}
-
-export function insertTestKitDT(kits: ITestKit[]) {
-  const testKitDT = kits.map((kit) => {
-    return {
-      lab_number: kit.lab_number,
-      hash_code: kit.hash_code,
-      hn: kit.customer?.hn,
-      customer: getFullname(kit.customer),
-      affiliate: kit.affiliate?.name,
-      location: kit.affiliate?.location,
-      status: kit.status,
-      estimate_date: kit.estimate_date,
-      register_date: kit.register_date,
-    }
-  })
-  return testKitDT as ITestKitDT[]
 }
 
 export function formatTestKitInfo(kit: ITestKit) {
