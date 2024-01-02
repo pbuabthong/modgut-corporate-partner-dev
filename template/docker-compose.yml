@@ -37,6 +37,8 @@ services:
       /bin/sh -c "cd /app/backend/src; python3 ws.py;"
     expose: 
       - "8100"
+    ports:
+      - 8100:8100
     
     volumes:
       - ./backend/:/app/backend/
