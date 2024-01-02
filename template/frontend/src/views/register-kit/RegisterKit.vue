@@ -136,7 +136,7 @@ const doctors = ref<IChoice[]>([])
 
 // Get list of doctors
 async function getDoctors() {
-  const params = { role_id: 5 }
+  const params = { role_id: 5, affiliate_id: accountAuthStore.affiliate_id }
   try {
     const result = await axios.get('/api/staff_account/list', { params })
     doctors.value = result.data.map((doctor: IAccount) => ({
@@ -210,6 +210,7 @@ import { scrollToTop } from '@/utils/screen'
 import { IFormValidationState } from '@/types/form'
 import { getInvalidKeys, setFormValidationStates } from '@/utils/form'
 import { getResponseErrorMessage } from '@/utils/error'
+import { accountAuthStore } from '@/stores/auth'
 
 const confirmDialog = ref()
 
