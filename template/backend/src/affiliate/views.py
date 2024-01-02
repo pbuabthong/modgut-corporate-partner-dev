@@ -88,7 +88,7 @@ class Affiliate(APIView):
             new_affiliates = request.data.get('affiliates')
 
             # TODO: Getting affiliate config (max_site_admin, max_doctor, max_nurse)
-            max_site_admin = 5
+            max_site_admin = 1
             max_doctor = 5
             max_nurse = 10
 
