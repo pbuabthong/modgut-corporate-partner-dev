@@ -215,7 +215,7 @@
     
 })
   
-  const props = defineProps({
+  defineProps({
     customer_name: { type: String, default: '' },
   })
   </script>
