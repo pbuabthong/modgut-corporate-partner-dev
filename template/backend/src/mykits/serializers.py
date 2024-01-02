@@ -11,6 +11,8 @@ from affiliate.serializers import AffiliateSerializer
 from account.serializers import AccountSerializer
 from consents.serializers import ConsentSerializer
 
+from app_utils.formatter import format_fullname
+
 class TestKitSerializer(serializers.ModelSerializer):
     status = serializers.CharField(source='get_status_display')
     affiliate = serializers.SerializerMethodField()
@@ -44,10 +46,13 @@ class TestKitSerializer(serializers.ModelSerializer):
 class TestKitRegisteredListSerializer(serializers.ModelSerializer):
     show_report2partner_date = serializers.SerializerMethodField()
     hn = serializers.SerializerMethodField()
+    customer = serializers.SerializerMethodField()
+    affiliate = serializers.SerializerMethodField()
+    location = serializers.SerializerMethodField()
     
     class Meta:
         model = lab_test
-        fields = ['lab_number', 'status', 'hash_code', 'register_date', 'show_report2partner_date', 'hn']
+        fields = ['lab_number', 'status', 'hash_code', 'register_date', 'show_report2partner_date', 'hn', 'customer', 'affiliate', 'location']
 
     def get_show_report2partner_date(self, obj):
         test_order_obj = self.context['test_orders'].get(obj.hash_code)
@@ -55,7 +60,19 @@ class TestKitRegisteredListSerializer(serializers.ModelSerializer):
     
     def get_hn(self, obj):
         affiliate_customer_obj = self.context['affiliate_customers'].get((obj.affiliate_id, obj.custom_user.user_id_id))
-        return affiliate_customer_obj if affiliate_customer_obj else None
+        return affiliate_customer_obj.hn if affiliate_customer_obj else None
+    
+    def get_customer(self, obj):
+        return format_fullname(obj.first_name, obj.middle_name, obj.last_name)
+    
+    def get_affiliate(self, obj):
+        affiliate_customer_obj = self.context['affiliate_customers'].get((obj.affiliate_id, obj.custom_user.user_id_id))
+        return affiliate_customer_obj.affiliate.name if affiliate_customer_obj else None
+    
+    def get_location(self, obj):
+        affiliate_customer_obj = self.context['affiliate_customers'].get((obj.affiliate_id, obj.custom_user.user_id_id))
+        return affiliate_customer_obj.affiliate.location if affiliate_customer_obj else None
+
 
 class TestKitRelatedInfoSerializer(serializers.ModelSerializer):
     lab_test = serializers.SerializerMethodField()

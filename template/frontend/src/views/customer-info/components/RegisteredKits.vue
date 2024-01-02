@@ -87,12 +87,11 @@ function handleSearch({ searches, limit }: IFilters) {
 
 // Kits --------------------------------------------------
 
-import { getTestKits, insertTestKitDT } from '@/modules/kit'
+import { getTestKits } from '@/modules/kit'
 
 async function getRegisteredTestKits() {
   const cid = parseInt(route.params.id as string)
-  const result = await getTestKits(filters.value, cid)
-  kits.value = insertTestKitDT(result)
+  kits.value = await getTestKits(filters.value, cid)
 }
 getRegisteredTestKits()
 

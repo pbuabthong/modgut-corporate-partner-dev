@@ -20,7 +20,7 @@ export function getResponseErrorMessage(error: AxiosError) {
     result.message = error.message
   }
   // Format error info
-  if (data.info) result.info = data.info
+  if (data.info) result.info = `(${data.info})`
   // Format error key
   if (data.key) result.key = data.key
   return result

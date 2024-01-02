@@ -102,13 +102,12 @@ function handleSearch({ searches, limit }: IFilters) {
 
 // Get kits --------------------------------------------------
 
-import { getTestKits, insertTestKitDT } from '@/modules/kit'
+import { getTestKits } from '@/modules/kit'
 
 const kits = ref<ITestKitDT[]>([])
 
 async function initTestKits() {
-  const result = await getTestKits(filters.value)
-  kits.value = insertTestKitDT(result)
+  kits.value = await getTestKits(filters.value)
   setLoading(false)
 }
 initTestKits()

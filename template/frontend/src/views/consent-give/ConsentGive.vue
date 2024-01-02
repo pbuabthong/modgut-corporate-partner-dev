@@ -157,7 +157,7 @@ async function decryptURL() {
   } catch (error) {
     if (error instanceof AxiosError) {
       const e = getResponseErrorMessage(error)
-      displayMessage.value.message = e.isI18n ? t(e.message, [e.info]) : e.message
+      displayMessage.value.message = e.isI18n ? `${t(e.message)} ${e.info}` : e.message
     } else {
       displayMessage.value.message = t('error.getConsentInfo')
       console.error(error)

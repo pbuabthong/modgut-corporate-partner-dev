@@ -9,8 +9,8 @@
             icon="fa-solid fa-file-pdf"
             buttonType="rightSlash"
             rounded
+            :class="{ 'tw-hidden': hideConsentButton }"
             class="c-btn-pri"
-            :class="route.name == 'registerNew' ? 'd-none' : ''"
           />
         </slot>
       </template>
@@ -274,11 +274,19 @@ async function handleSelectedExisting(id: number) {
 
 // -----------------------------------------------------------
 
-// Get help text
+// Utility ---------------------------------------------------
+
 function getHelpText(key: keyof ICustomerProfile) {
   if (key == 'mobile') return t('instruction.mobileWithoutZero')
   if (!NAME_KEYS.includes(key)) return
   if (formData.value.nationality === 'Thai') return t('instruction.thaiName')
   return t('instruction.englishName')
 }
+
+const hideConsentButton = computed(() => {
+  const HIDDEN_ROUTE_NAMES = ['registerNew', 'registerKitConfirmProfile']
+  if (HIDDEN_ROUTE_NAMES.includes(route.name as string)) return true
+})
+
+// -----------------------------------------------------------
 </script>
