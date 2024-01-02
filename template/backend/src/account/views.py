@@ -201,7 +201,7 @@ class AccountInfo(APIView):
             # Validate staff's account in a same affiliate or partner
             account_user_obj = User.objects.get(id=staff_id)
             if (request.user.belong_admin_unit and account_user_obj.partner != request.user.partner) \
-            or account_user_obj.affiliate != request.user.affiliate:
+            or (not request.user.belong_admin_unit and account_user_obj.affiliate != request.user.affiliate):
                 raise PermissionError('Cannot edit staff account in a different partner or affiliate')
 
             # Validate existing accounts by `email` and `account_mobile`
