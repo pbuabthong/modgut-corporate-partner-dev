@@ -26,12 +26,15 @@
     <template v-else-if="section === 'kits'">
       <RegisteredKits />
     </template>
+    <template v-else-if="section === 'consent'">
+      <ConsentInfo />
+    </template>
   </div>
 </template>
 <script lang="ts" setup>
 import { ref } from 'vue'
 import { mask } from '@/utils/mask'
-
+import ConsentInfo from './components/ConsentInfo.vue'
 import RegisteredKits from './components/RegisteredKits.vue'
 import Container from '@/components/Container.vue'
 import CustomerDetail from './components/CustomerDetail.vue'

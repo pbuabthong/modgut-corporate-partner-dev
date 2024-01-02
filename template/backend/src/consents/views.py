@@ -29,6 +29,7 @@ from user_profile.models import custom_user
 from user_account.models import customer
 from consents.models import consent
 from affiliate.models import affiliate_customer
+from mykits.models import lab_test
 
 from datetime import date, datetime
 import json
@@ -291,7 +292,10 @@ class Consent(APIView):
 class ConsentInfo(APIView):
     def get(self, request):
         try:
-            user_id = int(request.query_params.get('user_id'))
+            user_id = request.query_params.get("user_id", None)
+            test_kit_code = request.query_params.get("test_kit_code", None)
+            if user_id is None:
+                user_id = lab_test.objects.get(hash_code=test_kit_code).custom_user.user_id.id
             consent_obj = consent.objects.filter(user_id=user_id).order_by('-created_at')
             filter_consent_obj = consent_obj.filter(status = 'active')
             customer_obj = customer.objects.get(id=user_id)
@@ -319,7 +323,7 @@ class ConsentInfo(APIView):
                     encrypt_pdf(renamed_consent_file, owner_pwd, protected_file)
                     os.remove(renamed_consent_file)
                 
-                logging.info(f'Customer (id:{user_id}) was viewing consent info.')
+                logging.info(f'Customer (id:{user_id}) was viewing consent info.' if not request.user else f'Nurse {request.user} was viewing consent info.')
                 return JsonResponse({
                     'amount': len(consent_obj),
                     'file_path': os.path.join(filter_consent_obj[0].hash_path, filter_consent_obj[0].real_path),
@@ -336,7 +340,11 @@ class ConsentInfo(APIView):
 class ActiveConsent(APIView):
     def get(self, request):
         try:
-            user_id = int(request.query_params.get('user_id'))
+            user_id = request.query_params.get('user_id', None)
+            test_kit_code = request.query_params.get("test_kit_code", None)
+            if user_id is None:
+                user_id = lab_test.objects.get(hash_code=test_kit_code).custom_user.user_id.id
+            
             consent_obj = consent.objects.filter(user_id=user_id, status = 'active').order_by('-created_at')
             logging.info(f'System was checking for active consent of customer (id: {user_id}).')
             return JsonResponse({
