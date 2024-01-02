@@ -136,7 +136,7 @@ const doctors = ref<IChoice[]>([])
 
 // Get list of doctors
 async function getDoctors() {
-  const params = { role_id: 4 }
+  const params = { role_id: 5 }
   try {
     const result = await axios.get('/api/staff_account/list', { params })
     doctors.value = result.data.map((doctor: IAccount) => ({
