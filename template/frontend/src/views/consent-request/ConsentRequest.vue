@@ -84,7 +84,7 @@
     </div>
     <div class="tw-flex tw-justify-between tw-items-center">
       <Button
-        @click="router.push({ name: 'consentTypes', query: { cid: route.query.cid } })"
+        @click="router.go(-1)"
         buttonType="leftSlash"
         :label="t('common.previous')"
         icon="fa-solid fa-caret-left"
@@ -92,12 +92,12 @@
         class="c-btn-slate"
       />
       <Button
-        @click="router.push({ name: 'registerKit' })"
+        @click="router.push({ name: 'registerKit', query: { cid: route.query.cid } })"
         buttonType="rightSlash"
-        :label="t('common.save')"
+        :label="t('common.next')"
         icon="fa-solid fa-caret-right"
         rounded
-        :disabled="!receivedNotify"
+        :class="{'tw-hidden': !state.sent || !state.success}"
         class="c-btn-pri"
       />
     </div>
@@ -112,6 +112,7 @@ import Button from '@/components/Button.vue'
 import InputBox from '@/components/InputBox.vue'
 import Message from 'primevue/message'
 import ReceivedDialog from './components/ReceivedDialog.vue'
+import CustomerInfoWithHN from '@/views/customer-info/components/CustomerInfoWithHN.vue'
 
 import { ConsentChannel, InputBoxType } from '@/types'
 // import { IConsentNotify } from '@/types/data'
@@ -129,7 +130,7 @@ const { t } = useI18n()
 import { useRoute, useRouter } from 'vue-router'
 const route = useRoute()
 const router = useRouter()
-import CustomerInfoWithHN from '@/views/customer-info/components/CustomerInfoWithHN.vue'
+
 // Page detail ---------------------------------------------------------------
 
 // Detail on the page
