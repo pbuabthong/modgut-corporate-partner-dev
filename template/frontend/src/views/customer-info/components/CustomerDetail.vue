@@ -37,7 +37,7 @@
                   v-model="formData[field.dataKey]"
                   inputId="nation-other"
                   name="nation"
-                  value=""
+                  :value="otherNationalityValue"
                   :disabled="getDisabledConstraints(field.disabled, field.dataKey)"
                 />
                 <label for="nation-other" class="tw-mb-0 tw-ml-2">{{ t('common.other') }}</label>
@@ -171,10 +171,17 @@ const formData = computed({
   },
 })
 
-// Form Config
+// Form Config ----------------------------------------------
+
 import { config } from '../configs/customerConfig'
+
 const form = ref(config)
 const NAME_KEYS = ['first_name', 'last_name', 'middle_name']
+
+const otherNationalityValue = computed(() => {
+  if (formData.value.nationality === 'Thai') return ''
+  return formData.value.nationality
+})
 
 // Get constraints to disable fields
 const EDITABLE_IN_CONFIRMS = [
@@ -189,10 +196,13 @@ const EDITABLE_IN_CONFIRMS = [
   'inter_call_code',
   'mobile',
 ]
+
 function getDisabledConstraints(disabled: boolean | undefined, dataKey: string) {
   const confirmConstraints = props.isConfirm && !EDITABLE_IN_CONFIRMS.includes(dataKey)
   return disabled || !props.editable || isExisting.value || confirmConstraints
 }
+
+// -----------------------------------------------------------
 
 // Auto calculation ------------------------------------------
 
