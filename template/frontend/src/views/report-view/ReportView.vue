@@ -7,8 +7,6 @@
 import { ref } from 'vue'
 import axios from 'axios'
 
-import { useI18n } from 'vue-i18n'
-
 import { useRoute } from 'vue-router'
 const route = useRoute()
 
