@@ -1,5 +1,5 @@
 class DB3Router:
-    route_app_labels = {'mykits', 'questionnaire', 'consents', 'user_account', 'user_profile', 'consents', 'stool_planner'}
+    route_app_labels = {'mykits', 'questionnaire', 'consents', 'user_account', 'user_profile', 'pdf_viewer', 'stool_planner'}
 
     def db_for_read(self, model, **hints):
         if model._meta.app_label in self.route_app_labels:
