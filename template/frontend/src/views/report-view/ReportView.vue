@@ -22,7 +22,7 @@ async function getReport() {
         test_kit_code: route.params.code,
       },
     }
-    const result = await axios.get(`/api/report/response`, params)
+    // const result = await axios.get(`/api/report/response`, params)
     reportFile.value = '/report/report.pdf'
     // reportFile.value = `http://${import.meta.env.VITE_WEB_URL}/api/report/files/${result.data.file_path}`
   } catch (error) {
