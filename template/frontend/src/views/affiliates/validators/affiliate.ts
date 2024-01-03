@@ -4,7 +4,7 @@ import { IAffiliate } from '@/types/data'
 // Validation schema
 export const affiliateSchema = Joi.object({
   name: Joi.string().required().max(150),
-  email: Joi.string().allow('').allow(null)
+  primary_email: Joi.string().allow('').allow(null)
     .email({ tlds: { allow: false } })
     .messages({
       'string.base': 'ไม่มีช่องทางการติดต่อด้วยอีเมล',
