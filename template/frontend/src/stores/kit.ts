@@ -19,6 +19,12 @@ export function clearPersist() {
   localStorage.removeItem('testKitRegistrationStore')
 }
 
+export function getPersist() {
+  const store = localStorage.getItem('testKitRegistrationStore')
+  if (!store) return
+  return JSON.parse(store)
+}
+
 export function restore() {
   const store = localStorage.getItem('testKitRegistrationStore')
   if (!store) return
