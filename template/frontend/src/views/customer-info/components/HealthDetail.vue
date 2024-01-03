@@ -269,6 +269,14 @@ watch(
   }
 )
 
+watch(
+  () => [otherList.underlyingDiseases, otherList.abnormalities],
+  (val) => {
+    if (val[0].length) havingOther.underlyingDiseases = true
+    if (val[1].length) havingOther.abnormalities = true
+  }
+)
+
 // Assign data from profile to health
 async function assignData() {
   // Block formatter from running while assigning data
