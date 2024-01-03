@@ -145,9 +145,6 @@
   
   const consentInfo = ref<IConsentInfo>({ ...CONSENT_INFO_INIT_STATE })
   const consentFile = ref()
-  const consentWarningDialog = ref({
-    visible: false
-  })
   const confirming = ref(false)
   const confirming_2 = ref(false)
   const confirmSent = ref(false)
@@ -180,8 +177,7 @@
   async function getActiveConsent() {
     try {
       const params = { user_id: route.params.id, test_kit_code: route.params.code }
-      const result = await axios.get('/api/consent/is_active', { params })
-      consentWarningDialog.value.visible = !result.data.is_active
+      await axios.get('/api/consent/is_active', { params })
     } catch (error) {
       console.error(`Error getting active consent: ${error}`)
     }

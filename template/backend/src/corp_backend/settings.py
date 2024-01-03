@@ -66,6 +66,7 @@ INSTALLED_APPS = [
     'mykits',
     'qr_code',
     'questionnaire',
+    'pdf_viewer',
     # Lab
     'test_order',
     'app_utils'
