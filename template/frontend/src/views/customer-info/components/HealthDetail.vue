@@ -238,6 +238,7 @@ watch(
 // Watch for changes in health data and update profile
 watch([haveList, having, otherList, havingOther], () => {
   if (!completelyFilled.value) return
+  checkReset() // Reset health data if `having` is false
   props.data.have_underlying_disease = formatEmptyHealthData(having.underlyingDiseases)
   props.data.underlying_diseases = formatHealthData(
     haveList.underlyingDiseases,
@@ -253,29 +254,25 @@ watch([haveList, having, otherList, havingOther], () => {
 })
 
 watch(
-  () => [having.underlyingDiseases, having.abnormalities],
-  (val) => {
-    completelyFilled.value = true
-    if (!val[0]) {
-      haveList.underlyingDiseases = []
-      otherList.underlyingDiseases = []
-      havingOther.underlyingDiseases = false
-    }
-    if (!val[1]) {
-      haveList.abnormalities = []
-      otherList.abnormalities = []
-      havingOther.abnormalities = false
-    }
-  }
-)
-
-watch(
   () => [otherList.underlyingDiseases, otherList.abnormalities],
   (val) => {
     if (val[0].length) havingOther.underlyingDiseases = true
     if (val[1].length) havingOther.abnormalities = true
   }
 )
+
+function checkReset() {
+  if (!having.underlyingDiseases) {
+    haveList.underlyingDiseases = []
+    otherList.underlyingDiseases = []
+    havingOther.underlyingDiseases = false
+  }
+  if (!having.abnormalities) {
+    haveList.abnormalities = []
+    otherList.abnormalities = []
+    havingOther.abnormalities = false
+  }
+}
 
 // Assign data from profile to health
 async function assignData() {

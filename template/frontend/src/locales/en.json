@@ -363,6 +363,10 @@
       "Confirm to edit this account?",
       "After completing the editing, you need to press the 'Add' button to return the user account to the new user account list again."
     ],
+    "confirmEditAffiliate": [
+      "Confirm to edit this affiliate?",
+      "After completing the editing, you need to press the 'Add' button to return the affiliate to the new affiliate list again."
+    ],
     "requestConsent": [
       "Consent Request Process",
       "Enter customer's email/phone number and click 'Send'. The system will send an email/SMS to the customer.",

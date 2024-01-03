@@ -1,6 +1,15 @@
 <template>
   <div>
     <Container :title="pageTitle" icon="fa-solid fa-building" type="2Columns" haveToggleHeader>
+      <template #top>
+        <Message
+          v-if="displayMessage.isShown"
+          :severity="displayMessage.severity"
+          :closable="false"
+        >
+          {{ displayMessage.message }}
+        </Message>
+      </template>
       <template #left>
         <template v-if="route.name === 'addAffiliate'">
           <InlineDisplay :title="t('title.affiliateNumber')" size="lg" class="tw-mb-6">
@@ -32,13 +41,20 @@
               </div>
             </template>
             <template #action="slotProps">
-              <button
-                v-if="slotProps.datatable.frozenRow"
-                @click="removeNewAffiliate(slotProps.datatable.data.id)"
-                class="c-btn-rose c-btn-square tw-rounded-lg tw-shadow"
-              >
-                <i class="fa-regular fa-trash-alt"></i>
-              </button>
+              <div v-if="slotProps.datatable.frozenRow" class="tw-flex tw-gap-2">
+                <button
+                  @click="editAddedAffiliate(slotProps.datatable.data)"
+                  class="c-btn-slate c-btn-square tw-rounded-lg tw-shadow"
+                >
+                  <i class="fa-regular fa-edit"></i>
+                </button>
+                <button
+                  @click="removeNewAffiliate(slotProps.datatable.data.id)"
+                  class="c-btn-rose c-btn-square tw-rounded-lg tw-shadow"
+                >
+                  <i class="fa-regular fa-trash-alt"></i>
+                </button>
+              </div>
             </template>
           </DataTable>
         </template>
@@ -68,13 +84,6 @@
         </template>
       </template>
       <template #right>
-        <Message
-          v-if="displayMessage.isShown"
-          :severity="displayMessage.severity"
-          :closable="false"
-        >
-          {{ displayMessage.message }}
-        </Message>
         <div class="sm:tw-w-2/3 tw-w-11/12 tw-mx-auto">
           <InputBox
             v-for="(field, key) in form"
@@ -144,6 +153,11 @@
         </div>
       </template>
     </Container>
+    <ConfirmEditDialog
+      ref="confirmEditDialog"
+      :affiliate="affiliateToEdit"
+      @confirm="confirmEditAffiliate"
+    />
     <Dialog v-model:visible="confirming" type="success">
       <div class="tw-text-center">
         <div>{{ successMessage }}</div>
@@ -175,6 +189,7 @@ import DataTable from '@/components/DataTable.vue'
 import TitleBox from '@/components/TitleBox.vue'
 import Dialog from '@/components/Dialog.vue'
 import Message from 'primevue/message'
+import ConfirmEditDialog from './components/ConfirmEditDialog.vue'
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
@@ -265,16 +280,54 @@ function resetFormData() {
 
 // Add new affiliate to the table (unsave)
 function addAffiliate() {
-  // Generate temporary id
-  data.id = `TEMP${-(newAffiliates.value.length + 1)}`
-  const dataInstance = JSON.parse(JSON.stringify(data)) as IAffiliate
-  newAffiliates.value.push(dataInstance)
-  resetFormData()
+  displayMessage.isShown = false
+  try {
+    // Generate temporary id
+    data.id = `TEMP${-(newAffiliates.value.length + 1)}`
+    // Validation
+    const validation = validateAffiliate(data)
+    if (validation.error) throw validation.error
+    const dataInstance = JSON.parse(JSON.stringify(data)) as IAffiliate
+    newAffiliates.value.push(dataInstance)
+    resetFormData()
+  } catch (error) {
+    console.error(error)
+    if (error instanceof ValidationError) {
+      validationError.value = error
+      displayMessage.message = t('error.invalidAffiliate')
+    }
+    displayMessage.isShown = true
+  }
 }
 
 // -----------------------------------------------------
 
-// Edting page ----------------------------------------
+// Edit added affiliate --------------------------------
+
+const affiliateToEdit = ref<IAffiliate>()
+const confirmEditDialog = ref()
+
+function editAddedAffiliate(affiliate: IAffiliate) {
+  affiliateToEdit.value = affiliate
+  confirmEditDialog.value.visible = true
+}
+
+function confirmEditAffiliate() {
+  const id = affiliateToEdit.value?.id
+  if (!id) return
+  // Apply specific account to the form
+  const affiliate = newAffiliates.value.find((affiliate) => affiliate.id === id)
+  if (!affiliate) return
+  Object.entries(affiliate).forEach(([key, val]) => {
+    data[key as keyof IAffiliate] = val as never
+  })
+  // Remove account from the table
+  removeNewAffiliate(id)
+}
+
+// -----------------------------------------------------
+
+// Edting page -----------------------------------------
 
 const dataBeforeChange = ref<IAffiliate>()
 const id = ref<string>()
@@ -300,7 +353,7 @@ if (route.name === 'editAffiliate') {
   getSpecificAffiliate(id.value)
 }
 
-// -----------------------------------------------------
+// ------------------------------------------------------
 
 // Handle unsave changes --------------------------------
 

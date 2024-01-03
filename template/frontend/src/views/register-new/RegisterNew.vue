@@ -106,6 +106,7 @@ async function submit() {
     handleSuccessfulLeave(result.data.id)
   } catch (error) {
     displayMessage.severity = 'error'
+    console.error(error)
     if (error instanceof ValidationError) {
       validationError.value = error
       scrollToTop()
@@ -115,7 +116,6 @@ async function submit() {
       displayMessage.message = e.isI18n ? t(e.message) : e.message
     } else {
       // TODO: Handle other errors
-      console.error(error)
     }
     displayMessage.isShown = true
   }
