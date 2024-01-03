@@ -15,15 +15,7 @@
     :validationError="validationError"
     editable
   />
-  <div class="tw-flex tw-justify-between tw-items-center">
-    <Button
-      @click="handlePrevious"
-      buttonType="leftSlash"
-      :label="t('common.previous')"
-      icon="fa-solid fa-caret-left"
-      rounded
-      class="c-btn-slate"
-    />
+  <div class="tw-flex tw-justify-end tw-items-center">
     <Button
       @click="handleConfirm"
       buttonType="rightSlash"
@@ -91,6 +83,11 @@ const displayMessage = reactive({ ...INITIAL_DISPLAY_STATE })
 const confirmDialog = ref()
 const completeDialog = ref()
 
+// function handlePrevious() {
+//   if (!customer.id) return router.push({ name: 'register' })
+//   router.push({ name: 'registerKit', query: { cid: customer.id } })
+// }
+
 function handleConfirm() {
   confirmDialog.value.visible = true
 }
@@ -125,8 +122,4 @@ async function submit() {
 
 // ---------------------------------------------------------
 
-function handlePrevious() {
-  if (!customer.id) return router.push({ name: 'register' })
-  router.push({ name: 'registerKit', query: { cid: customer.id } })
-}
 </script>

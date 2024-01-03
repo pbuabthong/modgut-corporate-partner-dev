@@ -3,8 +3,8 @@ import { ICustomer, ICustomerDT, ICustomerExistingDT, ICustomerProfile } from '@
 import { getFullname } from '@/utils/profile'
 import axios from 'axios'
 
-export async function getCustomers(filters: IFilters) {
-  const params = { params: { limit: filters.limit, texts: filters.searches } }
+export async function getCustomers(filters: IFilters, affiliateId: string | null | undefined = undefined) {
+  const params = { params: { limit: filters.limit, texts: filters.searches, affiliate_id: affiliateId } }
   const result = await axios.get('/api/customer_account/list', params)
   return result.data as ICustomer[]
 }

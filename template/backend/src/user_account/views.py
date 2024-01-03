@@ -42,6 +42,11 @@ class UserList(APIView):
             else:
                 affiliate_customer_ids = affiliate_customer.objects.filter(affiliate=request.user.affiliate_id)
 
+            # Filter by specific affiliate id
+            affiliate_id = request.GET.get('affiliate_id')
+            if affiliate_id:
+                affiliate_customer_ids = affiliate_customer_ids.filter(affiliate_id=affiliate_id)
+
             affiliate_customer_ids = list(affiliate_customer_ids.values_list('customer_id', flat=True))
             customers = customer.objects.filter(id__in=affiliate_customer_ids)
             customers_data = UserAccountSerializer(customers, many=True, context={'affiliate_id': request.user.affiliate_id}).data

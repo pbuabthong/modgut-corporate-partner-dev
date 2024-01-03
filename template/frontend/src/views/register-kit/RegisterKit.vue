@@ -157,7 +157,7 @@ getDoctors()
 
 // Customer -----------------------------------------------------
 
-import { testKitRegistrationStore, storePersist, restore } from '@/stores/kit'
+import { testKitRegistrationStore, storePersist, restore, getPersist } from '@/stores/kit'
 import { getCustomerInfo } from '@/modules/customer'
 const customer = ref(testKitRegistrationStore.customer)
 
@@ -274,10 +274,12 @@ async function submit() {
   }
 }
 
-// Initialize form data from persisted data
-restore()
-Object.assign(formData, { ...testKitRegistrationStore.registration })
-customer.value = testKitRegistrationStore.customer
+// Initialize form data from persisted data on same customer id
+if (parseInt(route.query.cid as string) === getPersist()) {
+  restore()
+  Object.assign(formData, { ...testKitRegistrationStore.registration })
+  customer.value = testKitRegistrationStore.customer
+}
 
 // --------------------------------------------------------------
 

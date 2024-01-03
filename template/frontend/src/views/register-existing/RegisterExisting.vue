@@ -90,7 +90,7 @@
     </DataTable>
     <div class="tw-flex tw-justify-between tw-items-center tw-mt-6">
       <Button
-        @click="router.push({ name: 'register' })"
+        @click="router.go(-1)"
         buttonType="leftSlash"
         :label="t('common.previous')"
         icon="fa-solid fa-caret-left"
@@ -98,8 +98,8 @@
         class="c-btn-slate"
       />
       <div class="tw-flex tw-items-center tw-gap-3">
-        <div v-if="selected" class="tw-text-xs tw-text-slate-500">
-          {{ t('common.selecting') }} {{ selected?.fullname }} (HN: {{ selected?.id }})
+        <div v-if="selected" class="tw-text-slate-500">
+          {{ t('common.selecting') }} {{ selected?.fullname }} (ID: {{ selected?.id }})
         </div>
         <Button
           @click="handleSuccessfulLeave"
@@ -151,13 +151,15 @@ function handleSearch({ searches, limit }: IFilters) {
 
 import headers from './configs/headers.json'
 import { formatExistingCustomerDT, getCustomers } from '@/modules/customer'
+import { accountAuthStore } from '@/stores/auth'
 
 const customers = ref<ICustomerExistingDT[]>([])
 const selected = ref<ICustomerExistingDT | undefined>(undefined)
 
 async function getExistingCustomers() {
   try {
-    const result = await getCustomers(filters.value)
+    
+    const result = await getCustomers(filters.value, accountAuthStore.affiliate_id)
     customers.value = formatExistingCustomerDT(result)
   } catch (error) {
     // TODO: Handle error
@@ -190,7 +192,7 @@ function toggleSelect(id: number) {
 import { useDirty } from '@/composables/dirty'
 const { setDirty, clearDirty } = useDirty()
 
-watch(customers, () => setDirty())
+watch(selected, () => setDirty())
 
 function handleSuccessfulLeave() {
   clearDirty()
