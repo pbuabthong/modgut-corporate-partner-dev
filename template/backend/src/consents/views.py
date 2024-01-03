@@ -296,6 +296,8 @@ class ConsentInfo(APIView):
             test_kit_code = request.query_params.get("test_kit_code", None)
             if user_id is None:
                 user_id = lab_test.objects.get(hash_code=test_kit_code).custom_user.user_id.id
+            else:
+                user_id = int(user_id)
             consent_obj = consent.objects.filter(user_id=user_id).order_by('-created_at')
             filter_consent_obj = consent_obj.filter(status = 'active')
             customer_obj = customer.objects.get(id=user_id)
