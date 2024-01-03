@@ -5,10 +5,10 @@
 </template>
 <script lang="ts" setup>
 import { ref } from 'vue'
-import axios from 'axios'
+// import axios from 'axios'
 
-import { useRoute } from 'vue-router'
-const route = useRoute()
+// import { useRoute } from 'vue-router'
+// const route = useRoute()
 
 const reportFile = ref()
 
