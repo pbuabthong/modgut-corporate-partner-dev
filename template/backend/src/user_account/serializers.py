@@ -123,9 +123,10 @@ class ExistingUserSerializer(serializers.ModelSerializer):
     fullname = serializers.SerializerMethodField()
     identification_card_number = serializers.SerializerMethodField()
     is_partner_customer = serializers.SerializerMethodField()
+    is_affiliate_customer = serializers.SerializerMethodField()
     class Meta:
         model = customer
-        fields = ['id', 'fullname', 'identification_card_number', 'is_partner_customer']
+        fields = ['id', 'fullname', 'identification_card_number', 'is_partner_customer', 'is_affiliate_customer']
 
     def get_fullname(self, obj):
         return format_fullname(obj.first_name, obj.middle_name, obj.last_name)
@@ -149,9 +150,15 @@ class ExistingUserSerializer(serializers.ModelSerializer):
         request = self.context.get('request', None)
         if not request:
             return False
-        if request.user.belong_admin_unit:
-            affiliate_customer_objs = affiliate_customer.objects.filter(customer_id=obj.id, affiliate__partner=request.user.partner)
-        else:
-            affiliate_customer_objs = affiliate_customer.objects.filter(customer_id=obj.id, affiliate=request.user.affiliate)
+        affiliate_customer_objs = affiliate_customer.objects.filter(customer_id=obj.id, affiliate__partner=request.user.partner)
         return len(affiliate_customer_objs) > 0
 
+    def get_is_affiliate_customer(self, obj):
+        """
+        Return flag if user is already be a affiliate customer
+        """
+        request = self.context.get('request', None)
+        if not request:
+            return False
+        affiliate_customer_objs = affiliate_customer.objects.filter(customer_id=obj.id, affiliate=request.user.affiliate)
+        return len(affiliate_customer_objs) > 0

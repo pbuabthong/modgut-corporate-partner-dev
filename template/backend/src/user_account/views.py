@@ -27,6 +27,7 @@ from datetime import datetime
 import pytz
 import logging
 logging = logging.getLogger(__name__)
+
 class UserList(APIView):
     permission_classes = [IsAuthenticated]
 
@@ -103,6 +104,7 @@ class ExistingUser(APIView):
         identification_card_number = request.data.get('identification_card_number')
         first_name = request.data.get('first_name')
         last_name = request.data.get('last_name')
+
         # Get all customers that is not minor and have some identifier field
         related_customers = customer.objects.filter((
             # Matched by first_name and last_name
@@ -111,7 +113,9 @@ class ExistingUser(APIView):
             # Matched by identification_card_number
             (~Q(custom_user__identification_card_number='') & Q(custom_user__identification_card_number=identification_card_number))
         ) & Q(parent_id=None)).distinct()
+        
         related_customers = ExistingUserSerializer(related_customers, many=True, context={'request': request})
+
         logging.info(f"user '{request.user}' was searching existing users those match identification_card_number or first_name and last_name.")
         return JsonResponse(related_customers.data, safe=False)
     
