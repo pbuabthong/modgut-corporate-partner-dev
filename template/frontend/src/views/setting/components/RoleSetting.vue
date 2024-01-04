@@ -23,7 +23,7 @@
           <div v-else-if="slotProps.data === false">
             <i class="fa-solid fa-circle-xmark tw-text-xl tw-text-slate-400"></i>
           </div>
-          <div v-else-if="typeof slotProps.data === 'object'" >
+          <div v-else-if="typeof slotProps.data === 'object'">
             <DisplayRoleTags
               :key="displayRoleKey"
               :displayRoleList="displayRoleList[slotProps.data.title as keyof typeof displayRoleList] || []"
@@ -57,15 +57,16 @@ const data = ref(tableData)
 
 import axios from 'axios'
 
-const displayRoleList = ref<{ [key: string]: string[] }>({})
+const displayRoleList = ref<{ [key: string]: { name: string; deletable: boolean }[] }>({})
 const displayRoleKey = ref(0)
 
 async function initDisplayRoleList() {
   const result = await axios.get('/api/staff_account/role/display')
+  console.log(result.data)
   displayRoleList.value = result.data
   // Append system role in front of display role list if no display role exists
   Object.entries(displayRoleList.value).forEach(([key, value]) => {
-    if (!value.length) value.push(key)
+    if (!value.length) value.push({ name: key, deletable: false })
   })
   displayRoleKey.value++
 }

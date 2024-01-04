@@ -405,7 +405,7 @@ class StaffDisplayRole(APIView):
     @method_decorator(csrf_protect)
     def get(self, request):
         """
-        Get all display roles of specific system role
+        Get all display roles of each system role
         """
         try:
             # Get data
@@ -415,7 +415,7 @@ class StaffDisplayRole(APIView):
             display_roles = dict()
             for each_sys_role in system_role_objs:
                 display_role_objs = display_role.objects.filter(role=each_sys_role, partner=request.user.partner).order_by('id')
-                display_role_list = list(map(lambda d: d.name, display_role_objs))
+                display_role_list = list(map(lambda d: { 'name': d.name, 'deletable': d.deletable }, display_role_objs))
                 display_roles[each_sys_role.name] = display_role_list
             
             return JsonResponse(display_roles, status=status.HTTP_200_OK)
@@ -457,7 +457,8 @@ class StaffDisplayRole(APIView):
             display_role_obj = display_role.objects.create(
                 name=display_role_name,
                 partner=request.user.partner,
-                role=system_role_obj
+                role=system_role_obj,
+                deletable=True
             )
             logging.info(f"user '{request.user}' was creating new a display role `{display_role_name}` for system role `{system_role_name}`.")
             return JsonResponse({'display_role': display_role_obj.name}, status=status.HTTP_200_OK)
@@ -511,11 +512,6 @@ class StaffDisplayRole(APIView):
                     'error_i18n': 'displayRoleExist'
                 })
             
-            # If new display role is same as system role, ignore on empty or delete display role
-            if system_role_name == new_display_role_name:
-                logging.info(f"user '{request.user}' was editing a display role `{display_role_name}` to `{new_display_role_name}` (same as system role).")
-                return JsonResponse({'message': 'OK'}, status=status.HTTP_200_OK)
-            
             # If there is no display role of this partner's system role, add new display role
             display_role_objs = display_role.objects.filter(partner=request.user.partner, role=system_role_obj)
             if not len(display_role_objs):
@@ -523,7 +519,8 @@ class StaffDisplayRole(APIView):
                 display_role_obj = display_role.objects.create(
                     name=new_display_role_name,
                     partner=request.user.partner,
-                    role=system_role_obj
+                    role=system_role_obj,
+                    deletable=True
                 )
                 logging.info(f"user '{request.user}' was creating a new display role `{new_display_role_name}` for system role `{system_role_name}``.")
                 return JsonResponse({'message': 'OK'}, status=status.HTTP_200_OK)
@@ -576,9 +573,18 @@ class StaffDisplayRole(APIView):
             display_role_name = request.data.get('display_role')
             system_role_obj = Group.objects.get(name=system_role_name)
 
-            # Delete display role
+            # Check if any staff has this display role, if yes, cannot delete
             display_role_obj = display_role.objects.get(name=display_role_name, role=system_role_obj, partner=request.user.partner)
+            user_display_role_objs = user_display_role.objects.filter(display_role=display_role_obj)
+            if len(user_display_role_objs):
+                raise CustomErrorAsDict({
+                    'error': 'Cannot delete display role that has been assigned to some staffs',
+                    'error_i18n': 'cannotDeleteAssignedDisplayRole'
+                })
+
+            # Delete display role
             display_role_obj.delete()
+
             logging.info(f"user '{request.user}' was deleting a display role `{display_role_name}` from system role `{system_role_name}`.")
             return JsonResponse({'message': 'OK'}, status=status.HTTP_200_OK)
 
@@ -596,6 +602,13 @@ class StaffDisplayRole(APIView):
                 'error': f'Display role {display_role_name} does not exist',
                 'error_i18n': 'displayRoleNotExist',
                 'info': display_role_name
+            }, status=status.HTTP_400_BAD_REQUEST)
+        
+        except CustomErrorAsDict as e:
+            logging.error(f'Cannot delete display role: {e.error}')
+            return JsonResponse({
+                'error': e.error,
+                'error_i18n': e.error_i18n,
             }, status=status.HTTP_400_BAD_REQUEST)
         
         except Exception as e:

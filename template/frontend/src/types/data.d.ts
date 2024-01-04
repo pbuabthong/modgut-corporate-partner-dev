@@ -1,3 +1,4 @@
+import { StringNode } from 'tailwindcss/src/value-parser'
 import { IChoice, ILocaleChoice, ILocaleLabel, Severity } from '.'
 
 export type NameTitle = 'Mr.' | 'Mrs.' | 'Ms.' // TODO: | 'Miss' | 'Master'
@@ -136,6 +137,11 @@ export interface ITestOrderInfo {
 export interface IRolePermission {
   label: string
   permission: string | boolean
+}
+
+export interface IDisplayRole {
+  name: string
+  deletable: boolean
 }
 
 export interface IAccount {
