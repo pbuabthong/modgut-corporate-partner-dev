@@ -4,7 +4,11 @@
     <ul class="tw-list-decimal tw-ml-3 sm:tw-ml-6">
       <div
         v-for="(question, qKey, qindex) in configGroup.questions"
-        :class="{ 'tw-mt-12': qindex }"
+        :class="{
+          'tw-mt-12': qindex,
+          'tw-cursor-not-allowed tw-bg-slate-100 tw-opacity-30':
+            disabledC2 && qKey == 'C2_is_lifestyle_questionnaire_mandatory',
+        }"
         class="sm:tw-ml-6"
       >
         <li class="tw-mb-3">
@@ -16,6 +20,13 @@
           class="tw-items-center tw-ml-6 tw-mr-10 tw-gap-4 tw-flex tw-mb-2"
         >
           <RadioButton
+            v-if="qKey === 'C2_is_lifestyle_questionnaire_mandatory' && disabledC2"
+            :name="choice.label"
+            :value="choice.value"
+            disabled
+          />
+          <RadioButton
+            v-else
             v-model="partnerInfo[qKey as keyof IPartner]"
             :name="choice.label"
             :value="choice.value"
@@ -150,6 +161,10 @@ const mailInputBoxDisplay = computed(() => {
   return { partnerEmail, otherEmail_B2_1_1, otherEmail_B4_2 }
 })
 
+const disabledC2 = computed(() => {
+  return partnerInfo.value.C1_is_lifestyle_questionnaire_required === false
+})
+
 // Check if mail is same as partner email
 function checkMatchPartnerEmail(key: string) {
   return mail.value[key as keyof typeof mail.value] === partnerInfo.value.primary_email
@@ -169,7 +184,9 @@ function checkEmailChoiceDisplay(key: string) {
 function checkDisplayAffiliatesButton(key: string, choiceValue: any) {
   switch (key) {
     case 'B2_1_noti_recipient_org':
-      return choiceValue === 'affiliate' && partnerInfo.value.B2_1_noti_recipient_org === 'affiliate'
+      return (
+        choiceValue === 'affiliate' && partnerInfo.value.B2_1_noti_recipient_org === 'affiliate'
+      )
     case 'B3_1_noti_from_partner_to_affiliate_required':
       return true
     default:
