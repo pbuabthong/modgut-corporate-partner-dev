@@ -49,7 +49,13 @@
           </div>
         </template>
         <template #action="slotProps">
-          <div class="tw-text-right">
+          <div class="tw-flex tw-items-center tw-justify-end tw-gap-2">
+            <button
+              @click="viewCustomerInfo(slotProps.datatable.data.id)"
+              class="c-btn-slate-light tw-px-4 tw-py-2 tw-rounded-lg tw-text-xs"
+            >
+              <i class="fa-solid fa-circle-info"></i>
+            </button>
             <button
               @click="
                 toggleSelect(
@@ -200,5 +206,10 @@ function handleSelectExisting() {
 function closeDialog() {
   chosen.value = false
   isExisting.value = false
+}
+
+function viewCustomerInfo(id: number) {
+  const routeData = router.resolve({ name: 'customerInfo', params: { id } })
+  window.open(routeData.href, '_blank')
 }
 </script>
