@@ -16,7 +16,7 @@
       fullscreen
     >
       <template #col(hn)="slotProps">
-        {{ mask(slotProps.datatable.data.hn, MASK_HN) }}
+        {{ slotProps.datatable.data.hn }}
       </template>
       <template #col(affiliate)="slotProps">
         <RichCell>
@@ -118,8 +118,7 @@
 import { ref, watch } from 'vue'
 
 import { ICustomerExistingDT } from '@/types/data'
-import { mask } from '@/utils/mask'
-import { DEFAULT_FILTERS, MASK_HN } from '@/assets/default'
+import { DEFAULT_FILTERS } from '@/assets/default'
 
 import FilterPanel from '@/components/FilterPanel.vue'
 import DataTable from '@/components/DataTable.vue'

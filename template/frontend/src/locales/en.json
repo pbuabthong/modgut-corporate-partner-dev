@@ -374,7 +374,8 @@
       "The customer must click the link in the email/SMS and confirm their consent.",
       "A notification will appear when the customer has successfully given consent."
     ],
-      "testReportApproval": "Please review the accuracy of the test report and approve to send the test report to the doctor."
+    "testReportApproval": "Please review the accuracy of the test report and approve to send the test report to the doctor.",
+    "hnLength": "HN has to be a number in length 10 digits."
     },
   "common": {
     "removeAll": "Remove All",

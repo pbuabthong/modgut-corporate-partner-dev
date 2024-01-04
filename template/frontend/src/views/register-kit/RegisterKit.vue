@@ -23,8 +23,7 @@
         id="lab_number"
         v-model="formData.lab_number"
         :label="t('title.labNumber')"
-        type="mask"
-        mask="999-999-9999"
+        type="text"
         v-model:invalid="validationState.lab_number.state"
         v-model:errorMessage="validationState.lab_number.message"
         required

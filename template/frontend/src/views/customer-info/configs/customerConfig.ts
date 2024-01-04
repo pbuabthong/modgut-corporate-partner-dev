@@ -9,8 +9,7 @@ export const config = {
   hn: {
     dataKey: 'hn',
     label: 'title.hn',
-    type: 'mask',
-    mask: '99-99-999999',
+    type: 'text',
     required: true,
     span: 'tw-col-span-12',
   },

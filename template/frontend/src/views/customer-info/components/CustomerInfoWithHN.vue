@@ -3,7 +3,7 @@
     <div class="tw-bg-red-100 tw-px-4 tw-py-3 tw-rounded-lg">
       {{ t('title.customerName') }}: {{ identifier.fullname }}
       <span class="tw-mx-5"><br v-if="isBreakLine" /></span> {{ t('title.hn') }}:
-      {{ mask(identifier.hn, MASK_HN) }}
+      {{ identifier.hn }}
     </div>
   </div>
 </template>
@@ -12,9 +12,7 @@
 import { ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
-import { mask } from '@/utils/mask'
 import {
-  MASK_HN,
   CUSTOMER_IDENTIFIER_INIT_STATE,
   CUSTOMER_PROFILE_FORM_INIT_STATE,
 } from '@/assets/default'

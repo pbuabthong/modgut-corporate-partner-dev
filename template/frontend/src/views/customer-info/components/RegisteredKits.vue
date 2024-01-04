@@ -9,7 +9,7 @@
         <template #col(lab_number)="slotProps">
           <RichCell>
             <template #title>{{
-              mask(slotProps.datatable.data.lab_number, MASK_LAB_NUMBER)
+              slotProps.datatable.data.lab_number
             }}</template>
             <template #subtitle>{{ slotProps.datatable.data.hash_code }}</template>
           </RichCell>
@@ -65,9 +65,8 @@ import FilterPanel from '@/components/FilterPanel.vue'
 import RichCell from '@/components/RichCell.vue'
 import StatusCell from '@/views/kits/components/StatusCell.vue'
 
-import { mask } from '@/utils/mask'
 import { formatDate } from '@/utils/date'
-import { DEFAULT_LIMIT_SELECTED, MASK_LAB_NUMBER } from '@/assets/default'
+import { DEFAULT_LIMIT_SELECTED } from '@/assets/default'
 import { IFilters } from '@/types'
 import { ITestKitDT } from '@/types/data'
 
