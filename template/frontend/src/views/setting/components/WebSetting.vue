@@ -20,13 +20,11 @@
           class="tw-items-center tw-ml-6 tw-mr-10 tw-gap-4 tw-flex tw-mb-2"
         >
           <RadioButton
-            v-if="qKey !== 'C2_is_lifestyle_questionnaire_mandatory'"
-            v-model="partnerInfo[qKey as keyof IPartner]"
+            v-if="qKey === 'C2_is_lifestyle_questionnaire_mandatory' && disabledC2"
             :name="choice.label"
             :value="choice.value"
             disabled
           />
-          <RadioButton v-else-if="disabledC2" :name="choice.label" :value="choice.value" disabled />
           <RadioButton
             v-else
             v-model="partnerInfo[qKey as keyof IPartner]"
