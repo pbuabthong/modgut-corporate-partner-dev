@@ -19,7 +19,7 @@ from user_account.serializers import UserAccountSerializer, UserInfoSerializer, 
 
 from app_utils.error import ValidationError, make_i18n_keyword
 from app_utils.query_request import get_query_limit, filter_by_parts
-from account.utils import get_system_roles
+from account.utils import get_system_roles, is_only_doctor
 from .utils import update_customer_data
 from .validators import validate_customer_data
 
@@ -50,10 +50,8 @@ class UserList(APIView):
             if affiliate_id:
                 affiliate_customer_ids = affiliate_customer_ids.filter(affiliate_id=affiliate_id)
 
-            # Filter by customer in care for user with doctor role only
-            current_user = AccountSerializer(request.user).data
-            system_roles = get_system_roles(current_user)
-            if 'Doctor' in system_roles and len(system_roles) == 1:
+            # Filter by customer in-care for user with doctor role only
+            if is_only_doctor(request.user):
                 customer_ids = list(set(list(lab_test.objects.filter(doctor_partner_id=request.user.id).values_list('custom_user__user_id_id', flat=True))))
                 affiliate_customer_ids = affiliate_customer_ids.filter(customer_id__in=customer_ids)
                 
