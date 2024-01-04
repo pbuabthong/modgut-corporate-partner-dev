@@ -55,6 +55,12 @@ export interface IAffiliateIdentifier {
   display: string
 }
 
+export interface IRelatedAffiliate {
+  affiliate: IAffiliate
+  hn: string
+  number_of_registered_kit: number
+}
+
 // Test Kit -----------------------------------------
 
 export interface ITestKit {
@@ -216,7 +222,7 @@ export interface ICustomer {
   first_name: string
   middle_name: string
   last_name: string
-  registered_kit_amount: number
+  number_of_registered_kit: number
   affiliate: IAffiliate
   status: string
 }
@@ -227,7 +233,7 @@ export interface ICustomerDT {
   fullname: string
   affiliate: string
   location: string
-  registered_kit_amount: number
+  number_of_registered_kit: number
   status: string
 }
 
@@ -237,12 +243,13 @@ export interface ICustomerExistingDT {
   fullname: string
   affiliate: string
   location: string
-  registered_kit_amount: number
+  number_of_registered_kit: number
 }
 
 export interface ICustomerProfile {
   id: number | undefined
   hn: string
+  affiliates: IRelatedAffiliate[]
   nationality: string
   identification_card_number: string
   pref_lang: string
