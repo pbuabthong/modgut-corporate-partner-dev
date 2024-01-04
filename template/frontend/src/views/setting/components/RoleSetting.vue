@@ -1,4 +1,7 @@
 <template>
+  <Message v-if="displayMessage.isShown" :severity="displayMessage.severity" :closable="false">
+    {{ displayMessage.message }}
+  </Message>
   <Container
     bordered
     v-for="(title, keyTitle) in titles"
@@ -23,12 +26,13 @@
           <div v-else-if="slotProps.data === false">
             <i class="fa-solid fa-circle-xmark tw-text-xl tw-text-slate-400"></i>
           </div>
-          <div v-else-if="typeof slotProps.data === 'object'" >
+          <div v-else-if="typeof slotProps.data === 'object'">
             <DisplayRoleTags
               :key="displayRoleKey"
               :displayRoleList="displayRoleList[slotProps.data.title as keyof typeof displayRoleList] || []"
               :systemRoleName="slotProps.data.title"
               :addAble="slotProps.data.addAble"
+              :isInitLoading="isLoading"
             />
           </div>
           <div v-else>{{ t(slotProps.data) }}</div>
@@ -43,6 +47,7 @@ import { ref } from 'vue'
 import Container from '@/components/Container.vue'
 import DataTable from '@/components/DataTable.vue'
 import DisplayRoleTags from './DisplayRoleTags.vue'
+import Message from 'primevue/message'
 
 import { tableTitles, tableHeaders, tableData } from '../configs/roleConfig.ts'
 
@@ -53,24 +58,47 @@ const titles = ref(tableTitles)
 const headers = ref(tableHeaders)
 const data = ref(tableData)
 
-// Get display role list -------------------------------------------------------
+// Loading State ---------------------------------------
 
-import axios from 'axios'
+import { useLoading } from '@/composables/loading'
+const { isLoading, setLoading } = useLoading(true)
 
-const displayRoleList = ref<{ [key: string]: string[] }>({})
+// Get display role list -------------------------------
+
+import axios, { AxiosError } from 'axios'
+import { getResponseErrorMessage } from '@/utils/error'
+import { IDisplayMessage } from '@/types'
+import { INITIAL_DISPLAY_STATE } from '@/assets/default'
+
+const displayRoleList = ref<{ [key: string]: { name: string; deletable: boolean }[] }>({})
 const displayRoleKey = ref(0)
 
+const displayMessage = ref<IDisplayMessage>({ ...INITIAL_DISPLAY_STATE })
+
 async function initDisplayRoleList() {
-  const result = await axios.get('/api/staff_account/role/display')
-  displayRoleList.value = result.data
-  // Append system role in front of display role list if no display role exists
-  Object.entries(displayRoleList.value).forEach(([key, value]) => {
-    if (!value.length) value.push(key)
-  })
-  displayRoleKey.value++
+  try {
+    const result = await axios.get('/api/staff_account/role/display')
+    displayRoleList.value = result.data
+    // Append system role in front of display role list if no display role exists
+    Object.entries(displayRoleList.value).forEach(([key, value]) => {
+      if (!value.length) value.push({ name: key, deletable: false })
+    })
+    displayRoleKey.value++
+    setLoading(false)
+  } catch (error) {
+    console.error(error)
+    displayMessage.value.severity = 'error'
+    if (error instanceof AxiosError) {
+      const e = getResponseErrorMessage(error)
+      displayMessage.value.message = e.isI18n ? t(e.message) : e.message
+    } else {
+      displayMessage.value.message = t('error.unknown')
+    }
+    displayMessage.value.isShown = true
+  }
 }
 
 initDisplayRoleList()
 
-// -----------------------------------------------------------------------------
+// -----------------------------------------------------
 </script>

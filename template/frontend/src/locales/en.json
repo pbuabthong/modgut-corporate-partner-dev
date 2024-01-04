@@ -190,6 +190,7 @@
     "updateDisplayRole": "An error occurred. So, you are unable to edit this display role name. Please get in touch with Modgut's IT administrators for further information.",
     "deleteDisplayRole": "An error occurred. So, you are unable to delete this display role name. Please get in touch with Modgut's IT administrators for further information.",
     "addDisplayRole": "An error occurred. So, you are unable to add this display role. Please get in touch with Modgut's IT administrators for further information.",
+    "cannotDeleteAssignedDisplayRole": "This display role is assigned to a user account. So, you are unable to delete this display role.",
     "invalidAffiliate": "There is some invalid data in affiliate information. Please check again.",
     "getAffiliate": "An error occurred. So, you are unable to retrieve an affiliate's information.",
     "getAffiliateList": "An error occurred. So, you are unable to retrive a list of affiliates.",
@@ -207,7 +208,8 @@
     "permissionDenied": "You do not have permission to do this action.",
     "notFoundTubeId": "This Sample Collection Kit Code cannot be found in our system.",
     "error400": "Invalid input, please check again. (400)",
-    "error500": "An unspecified error occurred. Please contact administrator. (500)"
+    "error500": "An unspecified error occurred. Please contact administrator. (500)",
+    "unknown": "An unknown error occurred. Please try again later or contact admin."
   },
   "validation": {
     "invalid": {

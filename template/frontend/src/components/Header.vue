@@ -1,5 +1,5 @@
 <template>
-  <div class="tw-grid tw-grid-cols-2">
+  <div class="tw-flex tw-justify-between">
     <div class="tw-flex tw-items-center tw-mb-2">
       <div
         v-if="icon"
