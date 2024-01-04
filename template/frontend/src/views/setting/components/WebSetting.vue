@@ -4,7 +4,11 @@
     <ul class="tw-list-decimal tw-ml-3 sm:tw-ml-6">
       <div
         v-for="(question, qKey, qindex) in configGroup.questions"
-        :class="{ 'tw-mt-12': qindex, 'tw-cursor-not-allowed tw-bg-slate-100 tw-opacity-30': disabledC2 && qKey == 'C2_is_lifestyle_questionnaire_mandatory'  }"
+        :class="{
+          'tw-mt-12': qindex,
+          'tw-cursor-not-allowed tw-bg-slate-100 tw-opacity-30':
+            disabledC2 && qKey == 'C2_is_lifestyle_questionnaire_mandatory',
+        }"
         class="sm:tw-ml-6"
       >
         <li class="tw-mb-3">
@@ -22,12 +26,7 @@
             :value="choice.value"
             disabled
           />
-          <RadioButton
-            v-else-if="disabledC2"
-            :name="choice.label"
-            :value="choice.value"
-            disabled
-          />
+          <RadioButton v-else-if="disabledC2" :name="choice.label" :value="choice.value" disabled />
           <RadioButton
             v-else
             v-model="partnerInfo[qKey as keyof IPartner]"
@@ -187,7 +186,9 @@ function checkEmailChoiceDisplay(key: string) {
 function checkDisplayAffiliatesButton(key: string, choiceValue: any) {
   switch (key) {
     case 'B2_1_noti_recipient_org':
-      return choiceValue === 'affiliate' && partnerInfo.value.B2_1_noti_recipient_org === 'affiliate'
+      return (
+        choiceValue === 'affiliate' && partnerInfo.value.B2_1_noti_recipient_org === 'affiliate'
+      )
     case 'B3_1_noti_from_partner_to_affiliate_required':
       return true
     default:
