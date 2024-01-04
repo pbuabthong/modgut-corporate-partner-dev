@@ -219,6 +219,8 @@ export interface ICustomerDT {
   id: number
   hn: string
   fullname: string
+  affiliate: string
+  location: string
   registered_kit_amount: number
   status: string
 }

@@ -12,6 +12,12 @@
         <template #col(hn)="slotProps">
           {{ mask(slotProps.datatable.data.hn, MASK_HN) }}
         </template>
+        <template #col(affiliate)="slotProps">
+          <RichCell>
+            <template #title>{{ slotProps.datatable.data.affiliate }}</template>
+            <template #subtitle>{{ slotProps.datatable.data.location }}</template>
+          </RichCell>
+        </template>
         <template #col(status)="slotProps">
           <div class="tw-grid tw-grid-cols-12 tw-gap-4">
             <div class="tw-col-span-2 tw-flex tw-items-center tw-justify-center tw-align-middle">
@@ -91,6 +97,7 @@ import { ref } from 'vue'
 import DataTable from '@/components/DataTable.vue'
 import FilterPanel from '@/components/FilterPanel.vue'
 import Container from '@/components/Container.vue'
+import RichCell from '@/components/RichCell.vue'
 
 import { mask } from '@/utils/mask'
 import { MASK_HN } from '@/assets/default'

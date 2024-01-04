@@ -39,22 +39,39 @@
         selectable
       >
         <template #col(is_partner_customer)="slotProps">
-          <div
-            v-if="slotProps.datatable.data.is_partner_customer"
-            class="tw-text-slate-500 tw-text-center"
-          >
-            <span v-tooltip="{ value: t('title.partnerCustomer') }">
-              <i class="fa-solid fa-building tw-mr-2"></i>
-            </span>
+          <div class="tw-flex tw-gap-3">
+            <div
+              v-if="slotProps.datatable.data.is_partner_customer"
+              class="tw-text-slate-500 tw-text-center"
+            >
+              <span v-tooltip="{ value: t('title.partnerCustomer') }">
+                <i class="fa-solid fa-hospital"></i>
+              </span>
+            </div>
+            <div
+              v-if="slotProps.datatable.data.is_affiliate_customer"
+              class="tw-text-slate-500 tw-text-center"
+            >
+              <span v-tooltip="{ value: t('title.affiliateCustomer') }">
+                <i class="fa-solid fa-house-medical"></i>
+              </span>
+            </div>
           </div>
         </template>
         <template #action="slotProps">
-          <div class="tw-text-right">
+          <div class="tw-flex tw-items-center tw-justify-end tw-gap-2">
+            <button
+              @click="viewCustomerInfo(slotProps.datatable.data.id)"
+              class="c-btn-slate-light tw-px-4 tw-py-2 tw-rounded-lg tw-text-xs"
+            >
+              <i class="fa-solid fa-circle-info"></i>
+            </button>
             <button
               @click="
                 toggleSelect(
                   slotProps.datatable.data.id,
-                  slotProps.datatable.data.is_partner_customer
+                  slotProps.datatable.data.is_partner_customer,
+                  slotProps.datatable.data.is_affiliate_customer
                 )
               "
               :class="{
@@ -129,6 +146,7 @@ const route = useRoute()
 
 const selected = ref()
 const isPartnerCustomer = ref(false)
+const isAffiliateCustomer = ref(false)
 const isExisting = ref(false)
 const requireChecking = ref(false)
 const isChecked = ref(false)
@@ -176,20 +194,22 @@ function checkSelected(id: number) {
 }
 
 // Toggle select/unselect customer
-function toggleSelect(id: number, is_partner_customer: boolean) {
+function toggleSelect(id: number, is_partner_customer: boolean, is_affiliate_customer: boolean) {
   if (checkSelected(id)) {
     selected.value = undefined
     isPartnerCustomer.value = false
+    isAffiliateCustomer.value = false
   } else {
     selected.value = existings.value.find((existing) => existing.id === id)
     isPartnerCustomer.value = is_partner_customer
+    isAffiliateCustomer.value = is_affiliate_customer
   }
 }
 
 // Handle submit selected customer
 function handleSelectExisting() {
   if (!selected.value) return
-  if (isPartnerCustomer.value) {
+  if (isAffiliateCustomer.value) {
     route.meta.bypass = true
     return router.push({ name: 'registerKit', query: { cid: selected.value.id } })
   }
@@ -200,5 +220,10 @@ function handleSelectExisting() {
 function closeDialog() {
   chosen.value = false
   isExisting.value = false
+}
+
+function viewCustomerInfo(id: number) {
+  const routeData = router.resolve({ name: 'customerInfo', params: { id } })
+  window.open(routeData.href, '_blank')
 }
 </script>

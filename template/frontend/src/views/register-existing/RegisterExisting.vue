@@ -18,6 +18,12 @@
       <template #col(hn)="slotProps">
         {{ mask(slotProps.datatable.data.hn, MASK_HN) }}
       </template>
+      <template #col(affiliate)="slotProps">
+        <RichCell>
+          <template #title>{{ slotProps.datatable.data.affiliate }}</template>
+          <template #subtitle>{{ slotProps.datatable.data.location }}</template>
+        </RichCell>
+      </template>
       <template #col(status)="slotProps">
         <div class="tw-grid tw-grid-cols-12 tw-gap-4">
           <div class="tw-col-span-2 tw-flex tw-items-center tw-justify-center tw-align-middle">
@@ -52,12 +58,6 @@
             </div>
           </div>
         </div>
-      </template>
-      <template #col(affiliate)="slotProps">
-        <RichCell>
-          <template #title>{{ slotProps.datatable.data.affiliate }}</template>
-          <template #subtitle>{{ slotProps.datatable.data.location }}</template>
-        </RichCell>
       </template>
       <template #action="slotProps">
         <div class="tw-text-left">
@@ -158,7 +158,6 @@ const selected = ref<ICustomerExistingDT | undefined>(undefined)
 
 async function getExistingCustomers() {
   try {
-    
     const result = await getCustomers(filters.value, accountAuthStore.affiliate_id)
     customers.value = formatExistingCustomerDT(result)
   } catch (error) {

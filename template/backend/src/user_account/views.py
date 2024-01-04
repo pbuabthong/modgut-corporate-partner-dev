@@ -12,11 +12,13 @@ from rest_framework.views import APIView
 from user_account.models import customer
 from user_profile.models import custom_user, address, account_setting
 from affiliate.models import affiliate_customer
+from mykits.models import lab_test
 
-from user_account.serializers import UserAccountSerializer, UserInfoSerializer, ExistingUserSerializer
+from user_account.serializers import AffiliateCustomerSerializer, UserInfoSerializer, ExistingUserSerializer
 
 from app_utils.error import ValidationError, make_i18n_keyword
-from app_utils.query_request import get_query_limit, filter_by_parts
+from app_utils.query_request import filter_by_parts_single, get_limit
+from account.utils import is_only_doctor
 from .utils import update_customer_data
 from .validators import validate_customer_data
 
@@ -25,6 +27,7 @@ from datetime import datetime
 import pytz
 import logging
 logging = logging.getLogger(__name__)
+
 class UserList(APIView):
     permission_classes = [IsAuthenticated]
 
@@ -38,26 +41,50 @@ class UserList(APIView):
             # * If requester belong to admin (belong_admin_unit) then get all customers,
             # * otherwise get customers under requester's affiliate
             if request.user.belong_admin_unit:
-                affiliate_customer_ids = affiliate_customer.objects.filter(affiliate__partner=request.user.partner_id)
+                affiliate_customer_objs = affiliate_customer.objects.filter(affiliate__partner=request.user.partner_id)
             else:
-                affiliate_customer_ids = affiliate_customer.objects.filter(affiliate=request.user.affiliate_id)
+                affiliate_customer_objs = affiliate_customer.objects.filter(affiliate=request.user.affiliate_id)
 
             # Filter by specific affiliate id
             affiliate_id = request.GET.get('affiliate_id')
             if affiliate_id:
-                affiliate_customer_ids = affiliate_customer_ids.filter(affiliate_id=affiliate_id)
+                affiliate_customer_objs = affiliate_customer_objs.filter(affiliate_id=affiliate_id)
 
-            affiliate_customer_ids = list(affiliate_customer_ids.values_list('customer_id', flat=True))
-            customers = customer.objects.filter(id__in=affiliate_customer_ids)
-            customers_data = UserAccountSerializer(customers, many=True, context={'affiliate_id': request.user.affiliate_id}).data
+            # Filter by customer in-care for user with doctor role only
+            if is_only_doctor(request.user):
+                customer_ids = list(set(list(lab_test.objects.filter(doctor_partner_id=request.user.id).values_list('custom_user__user_id_id', flat=True))))
+                affiliate_customer_objs = affiliate_customer_objs.filter(customer_id__in=customer_ids)
+                
+            #################################
+            # Serialize data
+            #################################
 
-            # Filter by search text and limit the query set
-            fields = ['hn', 'first_name', 'middle_name', 'last_name']
-            customers_data = filter_by_parts(customers_data, request, fields)
-            customers_data = get_query_limit(customers_data, request)
+            # Batch the customer queries
+            affiliate_customer_ids = list(affiliate_customer_objs.values_list('customer_id', flat=True))
+            customer_objs = customer.objects.filter(id__in=affiliate_customer_ids)
+            customers = {obj.id: obj for obj in customer_objs}
 
-            logging.info(f"user '{request.user}' was searching customer list and return {len(customers_data)} rows.")
-            return JsonResponse(customers_data, safe=False)
+            # Serialize data and filter serialized data by search query and limit
+            data_fields = ['hn', 'first_name', 'middle_name', 'last_name']
+            limit = get_limit(request)
+            affiliate_customer_serialized_data = []
+            for affiliate_customer_obj in affiliate_customer_objs:
+                data = AffiliateCustomerSerializer(
+                    affiliate_customer_obj,
+                    context={
+                        'customers': customers
+                    }
+                ).data
+                # Filter by search query
+                if filter_by_parts_single(data, request, data_fields):
+                    affiliate_customer_serialized_data.append(data)
+                # Check if the serialized data is already enough
+                if limit != -1 and len(affiliate_customer_serialized_data) >= limit:
+                    break
+
+            logging.info(f"user '{request.user}' was searching customer list and return {len(affiliate_customer_serialized_data)} rows.")
+            return JsonResponse(affiliate_customer_serialized_data, safe=False)
+        
         except Exception as e:
             logging.error(e)
             return JsonResponse({
@@ -77,6 +104,7 @@ class ExistingUser(APIView):
         identification_card_number = request.data.get('identification_card_number')
         first_name = request.data.get('first_name')
         last_name = request.data.get('last_name')
+
         # Get all customers that is not minor and have some identifier field
         related_customers = customer.objects.filter((
             # Matched by first_name and last_name
@@ -85,7 +113,9 @@ class ExistingUser(APIView):
             # Matched by identification_card_number
             (~Q(custom_user__identification_card_number='') & Q(custom_user__identification_card_number=identification_card_number))
         ) & Q(parent_id=None)).distinct()
+        
         related_customers = ExistingUserSerializer(related_customers, many=True, context={'request': request})
+
         logging.info(f"user '{request.user}' was searching existing users those match identification_card_number or first_name and last_name.")
         return JsonResponse(related_customers.data, safe=False)
     

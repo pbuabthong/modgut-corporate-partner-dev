@@ -281,7 +281,7 @@ const isExisting = ref(false)
 async function handleSelectedExisting(id: number) {
   isExisting.value = true
   const result = await getCustomerInfo(id)
-  Object.assign(formData, result)
+  Object.assign(formData.value, result)
 }
 
 // -----------------------------------------------------------

@@ -14,6 +14,8 @@ export function formatCustomerDT(customers: ICustomer[]) {
     id: user.id,
     hn: user.hn,
     fullname: getFullname(user),
+    affiliate: user.affiliate.name,
+    location: user.affiliate.location,
     registered_kit_amount: user.registered_kit_amount,
     status: user.status,
   })) as ICustomerDT[]

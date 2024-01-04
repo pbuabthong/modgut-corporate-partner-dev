@@ -69,3 +69,12 @@ def format_roles_object(role_qs):
     Format to list of object { 'display_role': r[0],'system_role': r[1] }
     """
     return list(map(lambda r: { 'display_role': r[0],'system_role': r[1] }, list(role_qs)))
+
+def is_only_doctor(account_query):
+    """
+    Check if account queryset is only doctor
+    """
+    account_role_objs = user_display_role.objects.filter(user_id=account_query.id)
+    has_one_role = account_role_objs.count() == 1
+    is_doctor = account_role_objs.filter(display_role__role__name='Doctor').exists()
+    return has_one_role and is_doctor

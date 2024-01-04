@@ -1,3 +1,4 @@
+from account.utils import is_only_doctor
 from affiliate.models import affiliate_customer
 from django.http import JsonResponse, Http404
 from django.shortcuts import get_object_or_404
@@ -90,7 +91,6 @@ class KitRegistration(APIView):
 
             # Check if there is a kit with same lab number, same affiliate id
             hash_code = request.GET.get('hash_code', None)
-            print(request.user.affiliate_id)
             existing_lab_number = lab_test.objects.filter(hash_code=hash_code, affiliate_id=request.user.affiliate_id).exists()
 
             return JsonResponse({
@@ -242,7 +242,6 @@ class RegisteredKit(APIView):
                 'error_i18n': 'checkTestKitRegistered'
             }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
 
-
 class RegisteredKitList(APIView):
     permission_classes = [IsAuthenticated]
 
@@ -261,6 +260,10 @@ class RegisteredKitList(APIView):
                 lab_test_objs = lab_test.objects.filter(partner_id=partner_id)
             else:
                 lab_test_objs = lab_test.objects.filter(partner_id=partner_id, affiliate_id=affiliate_id)
+
+            # Filter by customer in-care for user with doctor role only
+            if is_only_doctor(request.user):
+                lab_test_objs = lab_test_objs.filter(doctor_partner_id=request.user.id)
 
             # Filter by `customer_id` if provided
             customer_id = request.GET.get('customer_id', None)
