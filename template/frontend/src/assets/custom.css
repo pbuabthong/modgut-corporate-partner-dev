@@ -2,6 +2,14 @@ body {
   font-size: 16px;
 }
 
+/* Loading State Prop */
+
+.loading-tag {
+  @apply tw-rounded-full tw-w-24 tw-h-6 tw-bg-slate-300 tw-animate-pulse;
+}
+
+/* Button */
+
 .c-btn {
   @apply enabled:active:tw-scale-95 tw-duration-150 tw-shadow;
 }

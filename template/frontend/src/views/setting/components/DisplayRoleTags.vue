@@ -1,28 +1,34 @@
 <template>
-  <div class="tw-max-w-[32rem]">
-    <Tags
-      :texts="displayRoleNames"
-      :maxWidth="12"
-      :menus="tagMenus"
-      interactable
-      overlayMenu
-      @clickMenu="handleClickMenu"
-      @interact="selectTag"
-    />
+  <div v-if="isInitLoading" class="tw-flex tw-gap-3">
+    <div class="loading-tag">&nbsp;</div>
+    <div class="loading-tag">&nbsp;</div>
   </div>
-  <div class="tw-flex tw-mt-3">
-    <button
-      v-if="addAble"
-      @click="openAddModal"
-      v-tooltip="t('action.addDisplayRole')"
-      class="c-btn-pen-light tw-cursor-pointer tw-flex tw-items-center tw-justify-center tw-text-sm tw-py-1 tw-px-6 tw-rounded-full"
-    >
-      <i class="fa-solid fa-plus"></i>
-    </button>
-    <div v-else class="tw-text-slate-500 tw-text-xs">
-      * {{ t('instruction.cannotAddDisplayRole', { role: systemRoleName }) }}
+  <template v-else>
+    <div class="tw-max-w-[32rem]">
+      <Tags
+        :texts="displayRoleNames"
+        :maxWidth="12"
+        :menus="tagMenus"
+        interactable
+        overlayMenu
+        @clickMenu="handleClickMenu"
+        @interact="selectTag"
+      />
     </div>
-  </div>
+    <div class="tw-flex tw-mt-3">
+      <button
+        v-if="addAble"
+        @click="openAddModal"
+        v-tooltip="t('action.addDisplayRole')"
+        class="c-btn-pen-light tw-cursor-pointer tw-flex tw-items-center tw-justify-center tw-text-sm tw-py-1 tw-px-6 tw-rounded-full"
+      >
+        <i class="fa-solid fa-plus"></i>
+      </button>
+      <div v-else class="tw-text-slate-500 tw-text-xs">
+        * {{ t('instruction.cannotAddDisplayRole', { role: systemRoleName }) }}
+      </div>
+    </div>
+  </template>
   <!-- Create Dialog -->
   <Dialog
     ref="addDialog"
@@ -105,6 +111,7 @@ const props = defineProps({
   displayRoleList: { type: Array as PropType<IDisplayRole[]>, required: true },
   systemRoleName: { type: String, required: true },
   addAble: { type: Boolean, default: true },
+  isInitLoading: { type: Boolean, default: false },
 })
 
 import { useI18n } from 'vue-i18n'
@@ -113,7 +120,7 @@ const { t } = useI18n()
 // Loading State ---------------------------------------
 
 import { useLoading } from '@/composables/loading'
-const { isLoading, setLoading } = useLoading(false)
+const { isLoading, setLoading } = useLoading(true)
 
 // -----------------------------------------------------
 
