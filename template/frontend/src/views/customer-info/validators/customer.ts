@@ -14,7 +14,7 @@ import dayjs from 'dayjs'
 
 // Validation schema (except: age_at_reg, bmi, gender)
 export const customerSchema = Joi.object({
-  hn: Joi.string().required().max(10),
+  hn: Joi.string().required().pattern(/^[a-zA-Z0-9]{1,32}$/),
   nationality: Joi.string()
     .required()
     .allow('Thai', ...nation),

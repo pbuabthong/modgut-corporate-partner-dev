@@ -12,14 +12,14 @@
         <template #col(lab_number)="slotProps">
           <RichCell>
             <template #title>
-              {{ mask(slotProps.datatable.data.lab_number, MASK_LAB_NUMBER) }}
+              {{ slotProps.datatable.data.lab_number }}
             </template>
             <template #subtitle>{{ slotProps.datatable.data.hash_code }}</template>
           </RichCell>
         </template>
         <template #col(customer)="slotProps">
           <div>
-            <div>{{ mask(slotProps.datatable.data.hn, MASK_HN) }}</div>
+            <div>{{ slotProps.datatable.data.hn }}</div>
             <div class="tw-text-slate-500 tw-text-sm">{{ slotProps.datatable.data.customer }}</div>
           </div>
         </template>
@@ -81,9 +81,8 @@ import StatusCell from './components/StatusCell.vue'
 import { IFilters } from '@/types'
 import { ITestKitDT } from '@/types/data'
 
-import { mask } from '@/utils/mask'
 import { formatDate } from '@/utils/date'
-import { DEFAULT_LIMIT_SELECTED, MASK_HN, MASK_LAB_NUMBER } from '@/assets/default'
+import { DEFAULT_LIMIT_SELECTED } from '@/assets/default'
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()

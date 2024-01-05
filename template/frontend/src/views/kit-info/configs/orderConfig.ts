@@ -1,6 +1,5 @@
 import { ref } from 'vue'
 
-import { MASK_LAB_NUMBER } from '@/assets/default'
 import { ITimelineEvent } from '@/types'
 import { ITestOrderForm } from '@/types/form'
 
@@ -13,8 +12,7 @@ export const config = {
   lab_number: {
     dataKey: 'lab_number',
     label: 'title.labNumber',
-    type: 'mask',
-    mask: MASK_LAB_NUMBER,
+    type: 'text',
     span: 'sm:tw-col-span-6 tw-col-span-12',
   },
   received_date: {

@@ -23,8 +23,7 @@
         id="lab_number"
         v-model="formData.lab_number"
         :label="t('title.labNumber')"
-        type="mask"
-        mask="999-999-9999"
+        type="text"
         v-model:invalid="validationState.lab_number.state"
         v-model:errorMessage="validationState.lab_number.message"
         required
@@ -308,7 +307,7 @@ const existingLabNumberConfirmDialog = ref()
 
 async function checkRegisterAllowance() {
   try {
-    const params = { user_id: route.query.cid, hash_code: formData.hash_code }
+    const params = { user_id: route.query.cid, lab_number: formData.lab_number }
     const result = await axios.get('/api/kit/register', { params })
     if (result.data.has_undergoing) undergoingKitWarningDialog.value.visible = true
     else if (result.data.existing_lab_number) existingLabNumberConfirmDialog.value.visible = true

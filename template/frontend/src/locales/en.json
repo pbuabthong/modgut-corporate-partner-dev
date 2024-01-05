@@ -237,7 +237,7 @@
       "thaiCitizenId": "Must be numeric (0-9) and length 13 digits only.",
       "englishName": "Must be English characters (A-Z, a-z) only.",
       "thaiName": "Must be Thai characters only.",
-      "labNumber": "Must be numeric (0-9) and length 10 digits only."
+      "labNumber": "Must be numeric (0-9), English characters (A-Z, a-z) or both alphabetic and numeric with maximum length 32 digits only."
     },
     "number": {
       "positive": "Must be positive number only.",
@@ -376,7 +376,8 @@
       "The customer must click the link in the email/SMS and confirm their consent.",
       "A notification will appear when the customer has successfully given consent."
     ],
-      "testReportApproval": "Please review the accuracy of the test report and approve to send the test report to the doctor."
+    "testReportApproval": "Please review the accuracy of the test report and approve to send the test report to the doctor.",
+    "hnLength": "HN can be a combination of numbers (0-9), English letters (A-Z, a-z), or a combination of both with a maximum length of 32 characters."
     },
   "common": {
     "removeAll": "Remove All",

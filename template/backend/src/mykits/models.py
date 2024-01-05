@@ -134,7 +134,7 @@ class lab_test(models.Model):
     abnormalities = models.JSONField(default=get_default_abnormalities)
     other_abnormalities = models.TextField(default=None, null=True)
     # Corporate Data
-    lab_number = models.CharField(max_length=30, null=True)
+    lab_number = models.CharField(max_length=32, null=True)
     partner_id = models.IntegerField(null=True)
     affiliate_id = models.CharField(max_length=24, null=True)
     doctor_partner_id = models.CharField(max_length=24, null=True)
