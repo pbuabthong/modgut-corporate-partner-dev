@@ -3,6 +3,7 @@
     <Message v-if="displayMessage.isShown" :severity="displayMessage.severity" :closable="false">
       {{ displayMessage.message }}
     </Message>
+    <AffiliateCustomerForm :data="customer" @update:data="handleCustomerUpdate" :validationError="validationError" />
     <CustomerDetail
       :data="customer"
       @update:data="handleCustomerUpdate"
@@ -44,6 +45,7 @@ import Message from 'primevue/message'
 import Button from '@/components/Button.vue'
 import CustomerDetail from '@/views/customer-info/components/CustomerDetail.vue'
 import HealthDetail from '@/views/customer-info/components/HealthDetail.vue'
+import AffiliateCustomerForm from './components/AffiliateCustomerForm.vue'
 
 import { CUSTOMER_PROFILE_FORM_INIT_STATE, INITIAL_DISPLAY_STATE } from '@/assets/default'
 

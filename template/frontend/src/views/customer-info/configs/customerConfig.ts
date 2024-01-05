@@ -6,14 +6,6 @@ import {
 import { ICustomerForm } from '@/types/form'
 
 export const config = {
-  hn: {
-    dataKey: 'hn',
-    label: 'title.hn',
-    type: 'mask',
-    mask: '99-99-999999',
-    required: true,
-    span: 'tw-col-span-12',
-  },
   nationality: {
     dataKey: 'nationality',
     label: 'title.nationality',
