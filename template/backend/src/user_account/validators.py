@@ -1,5 +1,6 @@
 from app_utils.error import ValidationError
 from .utils import check_existing_hn
+import re
 
 def validate_customer_data(data, affiliate_id):
     """
@@ -19,6 +20,4 @@ def validate_hn_format(hn):
     @param hn   The HN to be validated
     """
     # Check if HN is valid
-    if len(hn) != 10:
-        return False
-    return True
+    return bool(re.match(r'^[a-zA-Z0-9]{1,32}$', hn))
