@@ -13,10 +13,10 @@ const hashCodeValidator = Joi.string()
 const testKitRegistrationSchema = Joi.object({
   hash_code: hashCodeValidator.required(),
   lab_number: Joi.string()
-    .pattern(/^[0-9]{10}$/)
     .required()
+    .pattern(/^[a-zA-Z0-9]{1,32}$/)
     .messages({
-      'string.pattern.base': 'validation.format.lab_number',
+      'string.pattern.base': 'validation.format.labNumber',
     }),
   doctor_partner_id: Joi.string().required().messages({
     'number.base': 'validation.empty.doctorPartnerId',

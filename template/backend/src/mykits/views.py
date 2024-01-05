@@ -90,8 +90,8 @@ class KitRegistration(APIView):
             some_lab_test_in_undergoing_status = lab_test.objects.filter(custom_user=custom_user_obj.id, status__in=UNDERGOING_STATUS).exists()
 
             # Check if there is a kit with same lab number, same affiliate id
-            hash_code = request.GET.get('hash_code', None)
-            existing_lab_number = lab_test.objects.filter(hash_code=hash_code, affiliate_id=request.user.affiliate_id).exists()
+            lab_number = request.GET.get('lab_number', None)
+            existing_lab_number = lab_test.objects.filter(lab_number=lab_number, affiliate_id=request.user.affiliate_id).exists()
 
             return JsonResponse({
                 'has_undergoing': some_lab_test_in_undergoing_status,
