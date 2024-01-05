@@ -87,6 +87,7 @@ import ABNORMALITIES_LIST from '@/assets/json/abnormalities.json'
 export const CUSTOMER_PROFILE_FORM_INIT_STATE: ICustomerProfile = {
   id: undefined,
   hn: '',
+  affiliates: [],
   nationality: 'Thai',
   identification_card_number: '',
   pref_lang: 'thai',
