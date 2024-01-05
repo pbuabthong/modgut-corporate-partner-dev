@@ -15,11 +15,11 @@ from app_utils.formatter import format_fullname
 class UserAccountSerializer(serializers.ModelSerializer):
     affiliate = serializers.SerializerMethodField()
     hn = serializers.SerializerMethodField()
-    registered_kit_amount = serializers.SerializerMethodField()
+    number_of_registered_kit = serializers.SerializerMethodField()
     status = serializers.SerializerMethodField()
     class Meta:
         model = customer
-        fields = ['id', 'first_name', 'middle_name', 'last_name', 'affiliate', 'hn', 'registered_kit_amount', 'status']
+        fields = ['id', 'first_name', 'middle_name', 'last_name', 'affiliate', 'hn', 'number_of_registered_kit', 'status']
     
     def get_affiliate(self, obj):
         affiliate_customer_objs = affiliate_customer.objects.filter(customer_id=obj.id)
@@ -35,7 +35,7 @@ class UserAccountSerializer(serializers.ModelSerializer):
             return None
         return affiliate_customer_objs[0].hn
     
-    def get_registered_kit_amount(self, obj):
+    def get_number_of_registered_kit(self, obj):
         """
         Get amount of registered kits of user separate by affiliate
         """
@@ -53,17 +53,36 @@ class UserAccountSerializer(serializers.ModelSerializer):
         return active_consent_objs[0].type if len(active_consent_objs) else 'Not Consented'
 
 class AffiliateCustomerSerializer(serializers.ModelSerializer):
+    affiliate = serializers.SerializerMethodField()
+    number_of_registered_kit = serializers.SerializerMethodField()
+
+    class Meta:
+        model = affiliate_customer
+        fields = ['hn', 'affiliate', 'number_of_registered_kit']
+
+    def get_affiliate(self, obj):
+        return AffiliateSerializer(obj.affiliate).data
+    
+    def get_number_of_registered_kit(self, obj):
+        """
+        Get amount of registered kits of user separate by affiliate
+        """
+        custom_user_obj = custom_user.objects.filter(user_id_id=obj.customer_id).first()
+        if custom_user_obj:
+            lab_test_objs = lab_test.objects.filter(custom_user=custom_user_obj, affiliate_id=obj.affiliate.id)
+            return len(lab_test_objs)
+        return 0
+
+class AffiliateCustomerDetailedSerializer(AffiliateCustomerSerializer):
     id = serializers.SerializerMethodField()
     first_name = serializers.SerializerMethodField()
     middle_name = serializers.SerializerMethodField()
     last_name = serializers.SerializerMethodField()
-    affiliate = serializers.SerializerMethodField()
-    registered_kit_amount = serializers.SerializerMethodField()
     status = serializers.SerializerMethodField()
 
     class Meta:
         model = affiliate_customer
-        fields = ['id', 'first_name', 'middle_name', 'last_name', 'affiliate', 'hn', 'registered_kit_amount', 'status']
+        fields = ['id', 'first_name', 'middle_name', 'last_name', 'affiliate', 'hn', 'number_of_registered_kit', 'status']
 
     def get_id(self, obj):
         return obj.customer_id
@@ -80,19 +99,6 @@ class AffiliateCustomerSerializer(serializers.ModelSerializer):
         customer_obj = self.context['customers'].get(obj.customer_id)
         return customer_obj.last_name
     
-    def get_affiliate(self, obj):
-        return AffiliateSerializer(obj.affiliate).data
-    
-    def get_registered_kit_amount(self, obj):
-        """
-        Get amount of registered kits of user separate by affiliate
-        """
-        custom_user_obj = custom_user.objects.filter(user_id=obj.customer_id).first()
-        if custom_user_obj:
-            lab_test_objs = lab_test.objects.filter(custom_user=custom_user_obj, affiliate_id=obj.affiliate.id)
-            return len(lab_test_objs)
-        return 0
-    
     def get_status(self, obj):
         """
         Get consent status of user (consented/unconsented)
@@ -102,16 +108,40 @@ class AffiliateCustomerSerializer(serializers.ModelSerializer):
 
 class UserInfoSerializer(UserAccountSerializer):
     custom_user = serializers.SerializerMethodField()
+    affiliates = serializers.SerializerMethodField()
+
     class Meta:
         model = customer
-        fields = ['id', 'hn', 'custom_user']
+        fields = ['id', 'hn', 'custom_user', 'affiliates']
 
     def get_custom_user(self, obj):
-        custom_user_obj = custom_user.objects.filter(user_id = obj.id)
+        custom_user_obj = custom_user.objects.filter(user_id=obj.id)
         if not len(custom_user_obj):
             return None
         custom_user_obj = custom_user_obj[0]
         return CustomUserSerializer(custom_user_obj).data
+    
+    def get_affiliates(self, obj):
+        """
+        Get list of affiliates that user is registered,
+        if user is `belong_admin_unit`, only return all affiliates that user's partner has,
+        otherwise, only return affiliate that user is belong to
+        """
+        # Get request from context
+        request = self.context['request'] if 'request' in self.context else None
+        if not request:
+            return []
+        
+        # Get affiliate_customer objects
+        if request.user.belong_admin_unit:
+            affiliate_customer_objs = affiliate_customer.objects.filter(customer_id=obj.id, affiliate__partner=request.user.partner)
+        else:
+            affiliate_customer_objs = affiliate_customer.objects.filter(customer_id=obj.id, affiliate=request.user.affiliate)
+
+        if not len(affiliate_customer_objs):
+            return []
+        
+        return AffiliateCustomerSerializer(affiliate_customer_objs, many=True).data
     
     def to_representation(self, instance):
         data = super().to_representation(instance)
@@ -124,6 +154,7 @@ class ExistingUserSerializer(serializers.ModelSerializer):
     identification_card_number = serializers.SerializerMethodField()
     is_partner_customer = serializers.SerializerMethodField()
     is_affiliate_customer = serializers.SerializerMethodField()
+
     class Meta:
         model = customer
         fields = ['id', 'fullname', 'identification_card_number', 'is_partner_customer', 'is_affiliate_customer']

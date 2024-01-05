@@ -16,7 +16,7 @@ export function formatCustomerDT(customers: ICustomer[]) {
     fullname: getFullname(user),
     affiliate: user.affiliate.name,
     location: user.affiliate.location,
-    registered_kit_amount: user.registered_kit_amount,
+    number_of_registered_kit: user.number_of_registered_kit,
     status: user.status,
   })) as ICustomerDT[]
 }
@@ -28,7 +28,7 @@ export function formatExistingCustomerDT(customers: ICustomer[]) {
     fullname: getFullname(customer),
     affiliate: customer.affiliate.name,
     location: customer.affiliate.location,
-    registered_kit_amount: customer.registered_kit_amount,
+    number_of_registered_kit: customer.number_of_registered_kit,
     status: customer.status,
   })) as ICustomerExistingDT[]
 }

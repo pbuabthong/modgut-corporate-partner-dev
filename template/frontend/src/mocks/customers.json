@@ -4,7 +4,7 @@
     "first_name": "Olga",
     "middle_name": "Carrie",
     "last_name": "Mable",
-    "registered_kit_amount": 1,
+    "number_of_registered_kit": 1,
     "affiliate": {
       "id": 1,
       "name": "โรงพยาบาลกรุงเทพ ซอยศูนย์วิจัย",
@@ -20,7 +20,7 @@
     "first_name": "Nathaniel",
     "middle_name": "Thomas",
     "last_name": "Alexander",
-    "registered_kit_amount": 0,
+    "number_of_registered_kit": 0,
     "affiliate": {
       "id": 1,
       "name": "โรงพยาบาลกรุงเทพ ซอยศูนย์วิจัย",
