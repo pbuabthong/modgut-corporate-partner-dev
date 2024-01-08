@@ -3,7 +3,12 @@
     <Message v-if="displayMessage.isShown" :severity="displayMessage.severity" :closable="false">
       {{ displayMessage.message }}
     </Message>
-    <AffiliateCustomerForm :data="customer" @update:data="handleCustomerUpdate" :validationError="validationError" />
+    <AffiliateCustomerForm
+      :data="customer"
+      :affiliate="affiliate"
+      :validationError="validationError"
+      @update:data="handleCustomerUpdate"
+    />
     <CustomerDetail
       :data="customer"
       @update:data="handleCustomerUpdate"
@@ -36,6 +41,12 @@
         class="c-btn-pri"
       />
     </div>
+    <ConfirmDialog
+      ref="confirmDialog"
+      :customer="customer"
+      :affiliate="affiliate"
+      @confirm="confirmSubmit"
+    />
   </div>
 </template>
 <script lang="ts" setup>
@@ -46,8 +57,14 @@ import Button from '@/components/Button.vue'
 import CustomerDetail from '@/views/customer-info/components/CustomerDetail.vue'
 import HealthDetail from '@/views/customer-info/components/HealthDetail.vue'
 import AffiliateCustomerForm from './components/AffiliateCustomerForm.vue'
+import ConfirmDialog from './components/ConfirmDialog.vue'
 
-import { CUSTOMER_PROFILE_FORM_INIT_STATE, INITIAL_DISPLAY_STATE } from '@/assets/default'
+import {
+  AFFILIATE_FORM_INIT_STATE,
+  CUSTOMER_PROFILE_FORM_INIT_STATE,
+  INITIAL_DISPLAY_STATE,
+} from '@/assets/default'
+import { IAffiliate, ICustomerProfile } from '@/types/data'
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
@@ -57,7 +74,6 @@ const router = useRouter()
 
 // Customer -------------------------------------------------------------
 
-import { ICustomerProfile } from '@/types/data'
 const customer = reactive<ICustomerProfile>(
   JSON.parse(JSON.stringify(CUSTOMER_PROFILE_FORM_INIT_STATE))
 )
@@ -66,6 +82,25 @@ const customer = reactive<ICustomerProfile>(
 function handleCustomerUpdate(update: ICustomerProfile) {
   Object.assign(customer, update)
 }
+
+// ----------------------------------------------------------------------
+
+// Affiliate Info -------------------------------------------------------
+
+import { accountAuthStore } from '@/stores/auth'
+
+import { useAffiliate } from '@/composables/affiliate'
+const { getAffiliateInfo } = useAffiliate()
+
+const affiliate = ref<IAffiliate>({ ...AFFILIATE_FORM_INIT_STATE })
+
+// Get affiliate information from current user
+async function initCurrentAffiliate() {
+  const affiliateId = accountAuthStore.affiliate_id
+  if (!affiliateId) return
+  affiliate.value = await getAffiliateInfo(affiliateId)
+}
+initCurrentAffiliate()
 
 // ----------------------------------------------------------------------
 
@@ -96,13 +131,32 @@ const validationError = ref<ValidationError>()
 const displayMessage = reactive({ ...INITIAL_DISPLAY_STATE })
 const existingChecked = ref(false)
 
+const confirmDialog = ref()
+
 async function submit() {
   if (!existingChecked.value) return
   validationError.value = undefined
   try {
+    displayMessage.isShown = false
     const validation = validateCustomer(customer)
     if (validation.error) throw validation.error
-    displayMessage.isShown = false
+    confirmDialog.value.visible = true
+  } catch (error) {
+    displayMessage.severity = 'error'
+    console.error(error)
+    if (error instanceof ValidationError) {
+      validationError.value = error
+      scrollToTop()
+      displayMessage.message = t('error.invalidCustomerProfile')
+    } else {
+      displayMessage.message = t('error.unknown')
+    }
+    displayMessage.isShown = true
+  }
+}
+
+async function confirmSubmit() {
+  try {
     // Request to create new customer
     const result = await axios.post('/api/customer_account/info', customer, getCSRFConfig())
     handleSuccessfulLeave(result.data.id)
@@ -117,7 +171,7 @@ async function submit() {
       const e = getResponseErrorMessage(error)
       displayMessage.message = e.isI18n ? t(e.message) : e.message
     } else {
-      // TODO: Handle other errors
+      displayMessage.message = t('error.unknown')
     }
     displayMessage.isShown = true
   }

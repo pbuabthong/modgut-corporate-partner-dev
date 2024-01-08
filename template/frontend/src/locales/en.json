@@ -377,7 +377,11 @@
       "A notification will appear when the customer has successfully given consent."
     ],
     "testReportApproval": "Please review the accuracy of the test report and approve to send the test report to the doctor.",
-    "hnLength": "HN can be a combination of numbers (0-9), English letters (A-Z, a-z), or a combination of both with a maximum length of 32 characters."
+    "hnLength": "HN can be a combination of numbers (0-9), English letters (A-Z, a-z), or a combination of both with a maximum length of 32 characters.",
+    "confirmNewCustomer": [
+      "Confirm to create a new customer?",
+      "will be assigned to the affiliate:"
+    ]
     },
   "common": {
     "removeAll": "Remove All",
