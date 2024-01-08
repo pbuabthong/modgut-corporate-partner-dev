@@ -22,7 +22,12 @@ class UserAccountSerializer(serializers.ModelSerializer):
         fields = ['id', 'first_name', 'middle_name', 'last_name', 'affiliate', 'hn', 'number_of_registered_kit', 'status']
     
     def get_affiliate(self, obj):
-        affiliate_customer_objs = affiliate_customer.objects.filter(customer_id=obj.id)
+        # Get request from context
+        request = self.context['request'] if 'request' in self.context else None
+        if not request:
+            return None
+        
+        affiliate_customer_objs = affiliate_customer.objects.filter(customer_id=obj.id, affiliate=request.user.affiliate)
         if not len(affiliate_customer_objs):
             return None
         affiliate_customer_obj = affiliate_customer_objs[0]
@@ -30,7 +35,12 @@ class UserAccountSerializer(serializers.ModelSerializer):
         return AffiliateSerializer(affiliate_obj).data
     
     def get_hn(self, obj):
-        affiliate_customer_objs = affiliate_customer.objects.filter(customer_id=obj.id)
+        # Get request from context
+        request = self.context['request'] if 'request' in self.context else None
+        if not request:
+            return None
+        
+        affiliate_customer_objs = affiliate_customer.objects.filter(customer_id=obj.id, affiliate=request.user.affiliate)
         if not len(affiliate_customer_objs):
             return None
         return affiliate_customer_objs[0].hn

@@ -1,4 +1,3 @@
-from django.db.models import Q
 from django.http import JsonResponse
 from django.utils.decorators import method_decorator
 from django.views.decorators.csrf import csrf_protect
@@ -19,7 +18,7 @@ from user_account.serializers import AffiliateCustomerDetailedSerializer, UserIn
 from app_utils.error import ValidationError, make_i18n_keyword
 from app_utils.query_request import filter_by_parts_single, get_limit
 from account.utils import is_only_doctor
-from .utils import update_customer_data
+from .utils import update_customer_data, exists_user
 from .validators import validate_customer_data
 
 from datetime import datetime
@@ -106,13 +105,7 @@ class ExistingUser(APIView):
         last_name = request.data.get('last_name')
 
         # Get all customers that is not minor and have some identifier field
-        related_customers = customer.objects.filter((
-            # Matched by first_name and last_name
-            ((~Q(first_name='') & ~Q(first_name=None) & Q(first_name=first_name)) & 
-             (~Q(last_name='') & ~Q(last_name=None) & Q(last_name=last_name))) |
-            # Matched by identification_card_number
-            (~Q(custom_user__identification_card_number='') & Q(custom_user__identification_card_number=identification_card_number))
-        ) & Q(parent_id=None)).distinct()
+        related_customers = exists_user(first_name, last_name, identification_card_number)
         
         related_customers = ExistingUserSerializer(related_customers, many=True, context={'request': request})
 
@@ -189,56 +182,61 @@ class User(APIView):
         try:
             # Validate incoming data
             validate_customer_data(data=request.data, affiliate_id=request.user.affiliate_id)
-        
-            # Create new d3:account_user
-            customer_account_user = customer(
-                username=username,
-                first_name=first_name,
-                middle_name=middle_name,
-                last_name=last_name,
-                date_joined=make_aware(datetime.now()),
-                system_created_acc='partner',
-            )
+
+            # Check if user exists
+            related_customers = exists_user(first_name, last_name, identification_card_number)
+            if len(related_customers) > 0:
+                customer_account_user = customer.objects.get(id=related_customers.first().id)
+            else:
+                # Create new d3:account_user
+                customer_account_user = customer(
+                    username=username,
+                    first_name=first_name,
+                    middle_name=middle_name,
+                    last_name=last_name,
+                    date_joined=make_aware(datetime.now()),
+                    system_created_acc='partner',
+                )
             
-            # Create new d3:custom_user
-            customer_custom_user = custom_user(
-                role_id_id=1,
-                user_id=customer_account_user,
-                nationality=nationality,
-                identification_card_number=identification_card_number,
-                pref_lang=pref_lang,
-                notify_lang=notify_lang,
-                title=title,
-                first_name=first_name,
-                middle_name=middle_name,
-                last_name=last_name,
-                dob=dob,
-                age_at_reg=age_at_reg,
-                gender=gender,
-                religion=religion,
-                weight=weight,
-                height=height,
-                bmi=bmi,
-                inter_call_code=inter_call_code,
-                mobile=mobile,
-                # Health Data
-                have_underlying_disease=have_underlying_disease,
-                have_abnormality=have_abnormality,
-                underlying_diseases=underlying_diseases,
-                abnormalities=abnormalities,
-                other_underlying_diseases=other_underlying_diseases,
-                other_abnormalities=other_abnormalities,
-            )
+                # Create new d3:custom_user
+                customer_custom_user = custom_user(
+                    role_id_id=1,
+                    user_id=customer_account_user,
+                    nationality=nationality,
+                    identification_card_number=identification_card_number,
+                    pref_lang=pref_lang,
+                    notify_lang=notify_lang,
+                    title=title,
+                    first_name=first_name,
+                    middle_name=middle_name,
+                    last_name=last_name,
+                    dob=dob,
+                    age_at_reg=age_at_reg,
+                    gender=gender,
+                    religion=religion,
+                    weight=weight,
+                    height=height,
+                    bmi=bmi,
+                    inter_call_code=inter_call_code,
+                    mobile=mobile,
+                    # Health Data
+                    have_underlying_disease=have_underlying_disease,
+                    have_abnormality=have_abnormality,
+                    underlying_diseases=underlying_diseases,
+                    abnormalities=abnormalities,
+                    other_underlying_diseases=other_underlying_diseases,
+                    other_abnormalities=other_abnormalities,
+                )
 
-            # Create new empty d3:address & d3:account_setting
-            customer_address = address(custom_user_id=customer_custom_user)
-            customer_account_setting = account_setting(account_user=customer_account_user)
+                # Create new empty d3:address & d3:account_setting
+                customer_address = address(custom_user_id=customer_custom_user)
+                customer_account_setting = account_setting(account_user=customer_account_user)
 
-            # Save all data
-            customer_account_user.save()
-            customer_custom_user.save()
-            customer_address.save()
-            customer_account_setting.save()
+                # Save all data
+                customer_account_user.save()
+                customer_custom_user.save()
+                customer_address.save()
+                customer_account_setting.save()
 
             # Create new d3:affiliate_customer
             affiliate_customer.objects.create(
