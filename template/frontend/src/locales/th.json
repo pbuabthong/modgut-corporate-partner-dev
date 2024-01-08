@@ -17,6 +17,7 @@
     "affiliateNumber": "จำนวนหน่วยงานย่อย",
     "affiliateLocation": "ตำแหน่ง/สาขา",
     "affiliateAll": "หน่วยงานย่อยทั้งหมด",
+    "affiliateStatus": "สถานะของหน่วยงานย่อย",
     "customerInfo": "ข้อมูลลูกค้า",
     "customer": "ลูกค้า",
     "customers": "รายการลูกค้า",
@@ -118,7 +119,8 @@
     "partnerEmail": "อีเมลพาร์ทเนอร์หลัก",
     "otherEmail": "อีเมลอื่น ๆ",
     "testReportApproval": "การอนุมัติรายงานผลการตรวจ",
-    "customerName": "ชื่อลูกค้า"
+    "customerName": "ชื่อลูกค้า",
+    "customerAffiliates": "ข้อมูลลูกค้ากับหน่วยงานย่อย"
   },
   "id": {
     "account": "รหัสผู้ใช้",

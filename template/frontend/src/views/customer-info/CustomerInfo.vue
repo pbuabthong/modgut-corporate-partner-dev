@@ -7,12 +7,6 @@
         <div
           class="tw-flex-grow tw-grid tw-grid-cols-1 sm:tw-border-r tw-pr-6 tw-mr-6 tw-text-base sm:tw-pt-0 tw-pt-8 sm:tw-order-first tw-order-last"
         >
-          <InlineDisplay :title="t('title.hn')" :emptyMessage="!identifier.hn" class="tw-pb-3">
-            {{ identifier.hn }}
-          </InlineDisplay>
-          <InlineDisplay :title="t('title.fullname')" :emptyMessage="!identifier.fullname">
-            {{ identifier.fullname }}
-          </InlineDisplay>
         </div>
         <div class="tw-flex tw-justify-center">
           <SelectButton v-model="section" :options="sectionOptions" />
@@ -20,6 +14,7 @@
       </div>
     </Container>
     <template v-if="section === 'info'">
+      <CustomerAffiliate />
       <CustomerDetail :key="customer.id" :data="customer" />
       <HealthDetail :key="customer.id" :data="customer" />
     </template>
@@ -37,8 +32,8 @@ import ConsentInfo from './components/ConsentInfo.vue'
 import RegisteredKits from './components/RegisteredKits.vue'
 import Container from '@/components/Container.vue'
 import CustomerDetail from './components/CustomerDetail.vue'
+import CustomerAffiliate from '../customer-affiliates/CustomerAffiliate.vue'
 import HealthDetail from './components/HealthDetail.vue'
-import InlineDisplay from '@/components/InlineDisplay.vue'
 import SelectButton from '@/components/SelectButton.vue'
 
 import { ICustomerIdentifier, ICustomerProfile } from '@/types/data'
@@ -50,9 +45,6 @@ import {
 
 import { useRoute } from 'vue-router'
 const route = useRoute()
-
-import { useI18n } from 'vue-i18n'
-const { t } = useI18n()
 
 // Customer Info --------------------------------------------------
 

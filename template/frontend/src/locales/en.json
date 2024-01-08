@@ -17,6 +17,7 @@
     "affiliateNumber": "Number of Affiliates",
     "affiliateLocation": "Location",
     "affiliateAll": "All Affiliates",
+    "affiliateStatus": "Status of Affiliate",
     "customerInfo": "Customer Information",
     "customer": "Customer",
     "customers": "List of Customers",
@@ -117,7 +118,8 @@
     "partnerEmail": "Main Partner Email",
     "otherEmail": "Other Email",
     "testReportApproval": "Test Report Approval",
-    "customerName": "Customer Name"
+    "customerName": "Customer Name",
+    "customerAffiliates": "Customer Information with Affiliate"
   },
   "id": {
     "account": "Account ID",
