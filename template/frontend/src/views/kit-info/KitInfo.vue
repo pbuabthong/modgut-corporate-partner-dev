@@ -9,6 +9,7 @@
       :kit="kit"
       :customer="customer"
       :hashCode="route.params.code"
+      :kitAffiliate="kitAffiliate"
     />
   </div>
 </template>
@@ -52,22 +53,25 @@ if (!route.query.section) changeTab('detail')
 
 // Kit Info -----------------------------------------
 
-import { getTestKit, formatTestKitInfo, formatTestOrder } from '@/modules/kit'
-import { ICustomerProfile, ITestKitInfo, ITestOrderInfo } from '@/types/data'
+import { getTestKit, formatTestKitInfo, formatTestOrder, formatTestKitAffiliateInfo } from '@/modules/kit'
+import { ICustomerProfile, ITestKitInfo, ITestOrderInfo, ITestKitAffiliateInfo } from '@/types/data'
 import {
   CUSTOMER_PROFILE_FORM_INIT_STATE,
   TEST_KIT_INFO_INIT_STATE,
   TEST_ORDER_INFO_INIT_STATE,
+  TEST_KIT_AFFILIATE_INFO_INIT_STATE,
 } from '@/assets/default'
 
 const order = ref<ITestOrderInfo>({ ...TEST_ORDER_INFO_INIT_STATE })
 const kit = ref<ITestKitInfo>({ ...TEST_KIT_INFO_INIT_STATE })
+const kitAffiliate = ref<ITestKitAffiliateInfo>({ ...TEST_KIT_AFFILIATE_INFO_INIT_STATE })
 const customer = ref<ICustomerProfile>({ ...CUSTOMER_PROFILE_FORM_INIT_STATE })
 
 async function initKitDetail() {
   const result = await getTestKit(route.params.code as string)
   Object.assign(order.value, formatTestOrder(result.test_order, result.lab_test))
   Object.assign(kit.value, formatTestKitInfo(result.lab_test))
+  Object.assign(kitAffiliate.value, formatTestKitAffiliateInfo(result.lab_test, result.customer))
   Object.assign(customer.value, result.customer)
 }
 initKitDetail()

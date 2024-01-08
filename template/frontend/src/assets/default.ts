@@ -14,6 +14,7 @@ import {
   ITestKitInfo,
   ITestOrderInfo,
   IAccountRole,
+  ITestKitAffiliateInfo
 } from '@/types/data'
 
 // DISPLAY MESSAGE ----------------------------------------------------------
@@ -226,6 +227,12 @@ export const TEST_KIT_INFO_INIT_STATE: ITestKitInfo = {
   consent_destination: '',
   consent_type: '',
   consent_requester: '',
+}
+
+export const TEST_KIT_AFFILIATE_INFO_INIT_STATE: ITestKitAffiliateInfo = {
+  hn: '',
+  affiliate: '',
+  location: '',
 }
 
 export const TEST_KIT_REGISTRATION_INIT_STATE: ITestKitRegistration = {
