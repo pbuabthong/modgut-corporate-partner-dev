@@ -34,7 +34,7 @@ import DataTable from '@/components/DataTable.vue'
 import Container from '@/components/Container.vue'
 import RichCell from '@/components/RichCell.vue'
 
-import { ICustomerAffiliatesDT } from '@/types/data'
+import { IRelatedAffiliateDT } from '@/types/data'
 
 import headers from './configs/headers.json'
 import { useI18n } from 'vue-i18n'
@@ -46,14 +46,14 @@ const route = useRoute()
 import { useLoading } from '@/composables/loading'
 const { isLoading, setLoading } = useLoading()
 
-import { getCustomerAffiliatesInfo, formatCustomerAffiliatesDT } from '@/modules/customer'
+import { getCustomerInfo, formatRelatedAffiliatesDT } from '@/modules/customer'
 
-const customers = ref<ICustomerAffiliatesDT[]>([])
+const customers = ref<IRelatedAffiliateDT[]>([])
 
 async function initCustomers() {
   try {
-    const result = await getCustomerAffiliatesInfo(parseInt(route.params.id as string))
-    customers.value = formatCustomerAffiliatesDT(result)
+    const result = await getCustomerInfo(parseInt(route.params.id as string))
+    customers.value = formatRelatedAffiliatesDT(result.affiliates)
   } catch (error) {
     // TODO: handle error
     console.error(error)

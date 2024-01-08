@@ -227,14 +227,6 @@ export interface ICustomer {
   status: string
 }
 
-export interface ICustomerAffiliates {
-  id: number
-  hn: string
-  number_of_registered_kit: number
-  affiliate: IAffiliate
-  is_active: boolean
-}
-
 export interface ICustomerDT {
   id: number
   hn: string
@@ -245,7 +237,7 @@ export interface ICustomerDT {
   status: string
 }
 
-export interface ICustomerAffiliatesDT {
+export interface IRelatedAffiliateDT {
   id: number
   hn: string
   affiliate: string

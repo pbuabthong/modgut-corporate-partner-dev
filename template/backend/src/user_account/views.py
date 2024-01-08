@@ -300,39 +300,3 @@ class User(APIView):
                 'error': 'Error occured while getting customer information',
                 'error_i18n': 'getCustomerInfo'
             }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
-
-class UserAffiliates(APIView):
-    permission_classes = [IsAuthenticated]
-
-    @method_decorator(csrf_protect)
-    def get(self, request):
-        """
-        Get customer affiliates information by id
-        """
-        id = request.GET.get('id')
-        if not id:
-            return JsonResponse({
-                'error': 'Missing customer id',
-                'error_i18n': 'missingCustomerId'
-            }, status=status.HTTP_400_BAD_REQUEST)
-        try:
-            affiliate_customer_objs = affiliate_customer.objects.filter(customer_id=id)
-            affiliate_customer_serialized_data = []
-            customer_objs = customer.objects.filter(id=id)
-            customers = {obj.id: obj for obj in customer_objs}
-            for affiliate_customer_obj in affiliate_customer_objs:
-                data = AffiliateCustomerDetailedSerializer(
-                    affiliate_customer_obj,
-                    context={
-                        'customers': customers
-                    }
-                ).data
-                affiliate_customer_serialized_data.append(data)
-            logging.info(f"user '{request.user}' was searching customer affiliates of customer (id: {id}) information.")
-            return JsonResponse(affiliate_customer_serialized_data, safe=False)
-        except Exception as e:
-            logging.error(e)
-            return JsonResponse({
-                'error': 'Error occured while getting customer information',
-                'error_i18n': make_i18n_keyword(str(e))
-            }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
