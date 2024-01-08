@@ -4,33 +4,23 @@ export const config = {
   hash_code: {
     dataKey: 'hash_code',
     label: 'id.kit',
-    span: 'sm:tw-col-span-4 tw-col-span-12',
+    span: 'sm:tw-col-span-6 tw-col-span-12',
   },
   package: {
     dataKey: 'package',
     label: 'title.kitPackage',
-    span: 'sm:tw-col-span-4 tw-col-span-12',
+    span: 'sm:tw-col-span-6 tw-col-span-12',
   },
   doctor_partner: {
     dataKey: 'doctor_partner',
     label: 'title.kitDoctorPartner',
-    span: 'sm:tw-col-span-4 tw-col-span-12',
-  },
-  affiliate: {
-    dataKey: 'affiliate',
-    label: 'title.affiliate',
-    span: 'sm:tw-col-span-4 tw-col-span-12',
-  },
-  location: {
-    dataKey: 'location',
-    label: 'title.affiliateLocation',
-    span: 'sm:tw-col-span-5 tw-col-span-12',
+    span: 'sm:tw-col-span-6 tw-col-span-12',
   },
   register_date: {
     dataKey: 'register_date',
     type: 'date',
     label: 'date.kitRegister',
-    span: 'tw-col-span-3',
+    span: 'tw-col-span-6',
   },
   consent_requester: {
     dataKey: 'consent_requester',
