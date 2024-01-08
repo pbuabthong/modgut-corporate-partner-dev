@@ -237,6 +237,15 @@ export interface ICustomerDT {
   status: string
 }
 
+export interface IRelatedAffiliateDT {
+  id: number
+  hn: string
+  affiliate: string
+  location: string
+  number_of_registered_kit: number
+  is_active: boolean
+}
+
 export interface ICustomerExistingDT {
   id: number
   hn: string
