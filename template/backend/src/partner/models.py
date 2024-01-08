@@ -45,4 +45,4 @@ class partner(models.Model):
     B4_1_noti_from_affiliate_to_partner_required = models.BooleanField(default=False)
     B4_2_noti_from_affiliate_to_partner_email = models.CharField(max_length=256, null=True)
     C1_is_lifestyle_questionnaire_required = models.BooleanField(default=False)
-    C2_is_lifestyle_questionnaire_mandatory = models.BooleanField(default=False)
+    C2_is_lifestyle_questionnaire_mandatory = models.BooleanField(default=False, null=True)

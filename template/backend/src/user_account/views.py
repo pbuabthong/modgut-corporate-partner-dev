@@ -15,7 +15,7 @@ from mykits.models import lab_test
 
 from user_account.serializers import AffiliateCustomerDetailedSerializer, UserInfoSerializer, ExistingUserSerializer
 
-from app_utils.error import ValidationError, make_i18n_keyword
+from app_utils.error import CustomError, CustomErrorAsDict, ValidationError, make_i18n_keyword
 from app_utils.query_request import filter_by_parts_single, get_limit
 from account.utils import is_only_doctor
 from .utils import update_customer_data, exists_user
@@ -180,6 +180,13 @@ class User(APIView):
             dob = pytz.utc.localize(datetime.strptime(dob, '%Y-%m-%d')).date()
 
         try:
+            # Validate current user has affiliate
+            if not request.user.affiliate:
+                raise CustomErrorAsDict({
+                    'error': 'Current user has no affiliate',
+                    'error_i18n': 'currentUserHasNoAffiliate'
+                })
+
             # Validate incoming data
             validate_customer_data(data=request.data, affiliate_id=request.user.affiliate_id)
 
@@ -258,8 +265,15 @@ class User(APIView):
                 'error_i18n': make_i18n_keyword(str(e))
             }, status=status.HTTP_400_BAD_REQUEST)
         
+        except CustomErrorAsDict as e:
+            logging.error(f'Error occured on create new customer account: {e}')
+            return JsonResponse({
+                'error': e.error,
+                'error_i18n': e.error_i18n
+            }, status=status.HTTP_400_BAD_REQUEST)
+        
         except Exception as e:
-            logging.error(e)
+            logging.error(f'Cannot create new customer account: {e}')
             return JsonResponse({
                 'error': 'Error occured while creating new customer',
                 'error_i18n': 'createCustomer'
