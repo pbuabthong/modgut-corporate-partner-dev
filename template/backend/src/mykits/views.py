@@ -1,5 +1,6 @@
 from account.utils import is_only_doctor
 from affiliate.models import affiliate_customer
+from app_utils.error import CustomErrorAsDict
 from django.http import JsonResponse, Http404
 from django.shortcuts import get_object_or_404
 from django.utils.decorators import method_decorator
@@ -119,101 +120,120 @@ class KitRegistration(APIView):
         Register new test kit into D3:lab_test
         """
 
-        data = request.data
-        affiliate_id = request.user.affiliate_id
-        partner_id = request.user.partner_id
+        try:
+            data = request.data
+            affiliate_id = request.user.affiliate_id
+            partner_id = request.user.partner_id
 
-        # Getting related objects
-        custom_user_obj = get_object_or_404(custom_user, user_id=data['id'])
-        qrcode_obj = get_object_or_404(qr_table, hash_code=data['hash_code'])
-        batch_obj = qrcode_obj.batch_id
+            # Validate current user has affiliate
+            if not affiliate_id:
+                raise CustomErrorAsDict({
+                    'error': 'Current user has no affiliate',
+                    'error_i18n': 'currentUserHasNoAffiliate'
+                })
 
-        # Get current active consent
-        current_active_consents = consent.objects.filter(user=data['id'], status='active')
+            # Getting related objects
+            custom_user_obj = get_object_or_404(custom_user, user_id=data['id'])
+            qrcode_obj = get_object_or_404(qr_table, hash_code=data['hash_code'])
+            batch_obj = qrcode_obj.batch_id
 
-        # If changes are found, update customer data and unconsent, otherwise go to next step
-        changed = check_changes(custom_user_obj.__dict__, data, deep=True, except_id=True)
-        if changed:
-            update_customer_data(id=data['id'], data=data, on_kit_registration=True)
-            # Unconsent the current active consent
-            if current_active_consents.exists():
-                current_active_consents.update(status='archived')
+            # Get current active consent
+            current_active_consents = consent.objects.filter(user=data['id'], status='active')
 
-        if not current_active_consents.exists():
-            logging.info(f'user {request.user} was trying to register new test kit (hash_code: {qrcode_obj.hash_code}) for customer (id: {data["id"]}) but no active consent due to changes in customer data or no consent found.')
+            # If changes are found, update customer data and unconsent, otherwise go to next step
+            changed = check_changes(custom_user_obj.__dict__, data, deep=True, except_id=True)
+            if changed:
+                update_customer_data(id=data['id'], data=data, on_kit_registration=True)
+                # Unconsent the current active consent
+                if current_active_consents.exists():
+                    current_active_consents.update(status='archived')
+
+            if not current_active_consents.exists():
+                logging.info(f'user {request.user} was trying to register new test kit (hash_code: {qrcode_obj.hash_code}) for customer (id: {data["id"]}) but no active consent due to changes in customer data or no consent found.')
+                return JsonResponse({
+                    'error': 'No active consent found',
+                    'key': 'noActiveConsent'
+                }, status=status.HTTP_400_BAD_REQUEST)
+
+            # Check if hash_code is already registered
+            if lab_test.objects.filter(hash_code=qrcode_obj.hash_code).exists():
+                logging.info(f'user {request.user} was trying to register new test kit (hash_code: {qrcode_obj.hash_code}) for customer (id: {data["id"]}) but hash_code is already registered.')
+                return JsonResponse({
+                    'error': 'Hash code is already registered',
+                    'error_i18n': 'hashCodeAlreadyRegistered'
+                }, status=status.HTTP_400_BAD_REQUEST)
+            
+            # Create new questionnaire object
+            running_id = questionnaire_v2.objects.latest('id').id + 1 if questionnaire_v2.objects.exists() else 1
+            questionnaire_obj = questionnaire_v2(pk=running_id)
+
+            # Create new lab_test object
+            lab_test_obj = lab_test(
+                # Data from qr_table, batch
+                tube_id=qrcode_obj.id,
+                hash_code=qrcode_obj.hash_code,
+                test_package=qrcode_obj.test_package,
+                last_sample_collect_allow_date=qrcode_obj.last_sample_collect_allow_date,
+                exp_date=batch_obj.exp_date,
+                # Data from custom_user
+                custom_user=custom_user_obj,
+                nationality=custom_user_obj.nationality,
+                title=custom_user_obj.title,
+                first_name=custom_user_obj.first_name,
+                last_name=custom_user_obj.last_name,
+                middle_name=custom_user_obj.middle_name,
+                dob=custom_user_obj.dob,
+                age=custom_user_obj.age_at_reg,
+                gender=custom_user_obj.gender,
+                religion=custom_user_obj.religion,
+                bmi=custom_user_obj.bmi,
+                weight=custom_user_obj.weight,
+                height=custom_user_obj.height,
+                inter_call_code=custom_user_obj.inter_call_code,
+                mobile=custom_user_obj.mobile,
+                pref_lang=custom_user_obj.pref_lang,
+                # ? notify_lang=custom_user.notify_lang,
+                identification_card_number=custom_user_obj.identification_card_number,
+                abnormalities=custom_user_obj.abnormalities,
+                have_abnormality=custom_user_obj.have_abnormality,
+                have_underlying_disease=custom_user_obj.have_underlying_disease,
+                underlying_diseases=custom_user_obj.underlying_diseases,
+                # Data of coporate
+                affiliate_id=affiliate_id,
+                partner_id=partner_id,
+                lab_number=data['lab_number'],
+                doctor_partner_id=data['doctor_partner_id'],
+                # Etc.
+                consent=current_active_consents.last(),
+                questionnaire_v2=questionnaire_obj,
+                register_date=date.today(),
+            )
+            logging.info(f'user {request.user} was creating new test kit (hash_code: {qrcode_obj.hash_code}) for customer (id: {data["id"]}).')
+            # Update status in qr_table
+            qrcode_obj.status = 'REG'
+            logging.info(f'user {request.user} was updating qr code status (hash_code: {qrcode_obj.hash_code}) to "REG".')
+            # Save objects
+            logging.info(f'user {request.user} was creating new questionnaire (id: {running_id}) for customer (id: {data["id"]}).')
+            
+            questionnaire_obj.save(using='db_3')
+            lab_test_obj.save()
+            qrcode_obj.save()
+            
+            return JsonResponse({ 'message': 'success' })
+        
+        except CustomErrorAsDict as e:
+            logging.error(f'Error occured while registering new test kit: {str(e)}')
             return JsonResponse({
-                'error': 'No active consent found',
-                'key': 'noActiveConsent'
+                'error': e.message,
+                'error_i18n': e.i18n_message,
             }, status=status.HTTP_400_BAD_REQUEST)
-
-        # Check if hash_code is already registered
-        if lab_test.objects.filter(hash_code=qrcode_obj.hash_code).exists():
-            logging.info(f'user {request.user} was trying to register new test kit (hash_code: {qrcode_obj.hash_code}) for customer (id: {data["id"]}) but hash_code is already registered.')
+        
+        except Exception as e:
+            logging.error(f'Error occured while registering new test kit: {str(e)}')
             return JsonResponse({
-                'error': 'Hash code is already registered',
-                'error_i18n': 'hashCodeAlreadyRegistered'
-            }, status=status.HTTP_400_BAD_REQUEST)
-        
-        # Create new questionnaire object
-        running_id = questionnaire_v2.objects.latest('id').id + 1 if questionnaire_v2.objects.exists() else 1
-        questionnaire_obj = questionnaire_v2(pk=running_id)
-
-        # Create new lab_test object
-        lab_test_obj = lab_test(
-            # Data from qr_table, batch
-            tube_id=qrcode_obj.id,
-            hash_code=qrcode_obj.hash_code,
-            test_package=qrcode_obj.test_package,
-            last_sample_collect_allow_date=qrcode_obj.last_sample_collect_allow_date,
-            exp_date=batch_obj.exp_date,
-            # Data from custom_user
-            custom_user=custom_user_obj,
-            nationality=custom_user_obj.nationality,
-            title=custom_user_obj.title,
-            first_name=custom_user_obj.first_name,
-            last_name=custom_user_obj.last_name,
-            middle_name=custom_user_obj.middle_name,
-            dob=custom_user_obj.dob,
-            age=custom_user_obj.age_at_reg,
-            gender=custom_user_obj.gender,
-            religion=custom_user_obj.religion,
-            bmi=custom_user_obj.bmi,
-            weight=custom_user_obj.weight,
-            height=custom_user_obj.height,
-            inter_call_code=custom_user_obj.inter_call_code,
-            mobile=custom_user_obj.mobile,
-            pref_lang=custom_user_obj.pref_lang,
-            # ? notify_lang=custom_user.notify_lang,
-            identification_card_number=custom_user_obj.identification_card_number,
-            abnormalities=custom_user_obj.abnormalities,
-            have_abnormality=custom_user_obj.have_abnormality,
-            have_underlying_disease=custom_user_obj.have_underlying_disease,
-            underlying_diseases=custom_user_obj.underlying_diseases,
-            # Data of coporate
-            affiliate_id=affiliate_id,
-            partner_id=partner_id,
-            lab_number=data['lab_number'],
-            doctor_partner_id=data['doctor_partner_id'],
-            # Etc.
-            consent=current_active_consents.last(),
-            questionnaire_v2=questionnaire_obj,
-            register_date=date.today(),
-        )
-        logging.info(f'user {request.user} was creating new test kit (hash_code: {qrcode_obj.hash_code}) for customer (id: {data["id"]}).')
-        # Update status in qr_table
-        qrcode_obj.status = 'REG'
-        logging.info(f'user {request.user} was updating qr code status (hash_code: {qrcode_obj.hash_code}) to "REG".')
-        # Save objects
-        logging.info(f'user {request.user} was creating new questionnaire (id: {running_id}) for customer (id: {data["id"]}).')
-        
-        questionnaire_obj.save(using='db_3')
-        lab_test_obj.save()
-        qrcode_obj.save()
-        
-        # TODO: Better return
-        return JsonResponse({
-            'message': 'success'
-        })
+                'error': 'Error occured while registering new test kit',
+                'error_i18n': 'registerNewTestKit'
+            }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
 
 class RegisteredKit(APIView):
 
