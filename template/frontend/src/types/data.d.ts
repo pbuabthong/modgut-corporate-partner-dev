@@ -123,6 +123,12 @@ export interface ITestKitInfo {
   consent_requester: string | null
 }
 
+export interface ITestKitAffiliateInfo {
+  hn: string
+  affiliate: string
+  location: string
+}
+
 export interface ITestOrder {
   order_id: string
   received_date: string

@@ -35,6 +35,7 @@
         />
       </template>
     </KitDetail>
+    <AffiliateDetail :key="kitAffiliate.hn" :data="kitAffiliate" />
     <CustomerDetail :key="customer.id" :data="customer">
       <template #headerRight>
         <Button
@@ -65,12 +66,14 @@ import CustomerDetail from '@/views/customer-info/components/CustomerDetail.vue'
 import HealthDetail from '@/views/customer-info/components/HealthDetail.vue'
 import OrderDetail from './OrderDetail.vue'
 import KitDetail from './KitDetail.vue'
+import AffiliateDetail from './AffiliateDetail.vue'
 
-import { ITestKitInfo, ITestOrderInfo, ICustomerProfile } from '@/types/data'
+import { ITestKitInfo, ITestOrderInfo, ICustomerProfile, ITestKitAffiliateInfo } from '@/types/data'
 
 const props = defineProps({
   order: { type: Object as PropType<ITestOrderInfo>, required: true },
   kit: { type: Object as PropType<ITestKitInfo>, required: true },
+  kitAffiliate: { type: Object as PropType<ITestKitAffiliateInfo>, required: true },
   customer: { type: Object as PropType<ICustomerProfile>, required: true },
 })
 

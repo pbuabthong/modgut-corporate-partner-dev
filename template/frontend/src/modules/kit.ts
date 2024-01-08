@@ -6,8 +6,10 @@ import {
   ITestKitDT,
   ITestKitInfo,
   ITestKitRelatedInfo,
+  ITestKitAffiliateInfo,
   ITestOrder,
   ITestOrderInfo,
+  ICustomerProfile,
 } from '@/types/data'
 import { IFilters } from '@/types'
 
@@ -36,6 +38,14 @@ export function formatTestKitInfo(kit: ITestKit) {
     consent_type: kit.consent.type,
     consent_requester: kit.consent.requester,
   } as ITestKitInfo
+}
+
+export function formatTestKitAffiliateInfo(kit: ITestKit, customer: ICustomerProfile) {
+  return {
+    hn: customer.hn,
+    affiliate: kit.affiliate.name,
+    location: kit.affiliate.location,
+  } as ITestKitAffiliateInfo
 }
 
 export function formatTestOrder(order: ITestOrder | null, kit: ITestKit) {
