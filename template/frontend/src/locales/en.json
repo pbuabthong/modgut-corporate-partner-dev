@@ -17,6 +17,7 @@
     "affiliateNumber": "Number of Affiliates",
     "affiliateLocation": "Location",
     "affiliateAll": "All Affiliates",
+    "affiliateStatus": "Status of Affiliate",
     "customerInfo": "Customer Information",
     "customer": "Customer",
     "customers": "List of Customers",
@@ -117,7 +118,8 @@
     "partnerEmail": "Main Partner Email",
     "otherEmail": "Other Email",
     "testReportApproval": "Test Report Approval",
-    "customerName": "Customer Name"
+    "customerName": "Customer Name",
+    "customerAffiliates": "Customer Information with Affiliate"
   },
   "id": {
     "account": "Account ID",
@@ -207,6 +209,7 @@
     "hashCodeAlreadyRegistered": "This sample collection kit code has already been registered.",
     "permissionDenied": "You do not have permission to do this action.",
     "notFoundTubeId": "This Sample Collection Kit Code cannot be found in our system.",
+    "currentUserHasNoAffiliate": "Cannot do this action because you are not assigned to any affiliate.",
     "error400": "Invalid input, please check again. (400)",
     "error500": "An unspecified error occurred. Please contact administrator. (500)",
     "unknown": "An unknown error occurred. Please try again later or contact admin."
@@ -378,11 +381,12 @@
     ],
     "testReportApproval": "Please review the accuracy of the test report and approve to send the test report to the doctor.",
     "hnLength": "HN can be a combination of numbers (0-9), English letters (A-Z, a-z), or a combination of both with a maximum length of 32 characters.",
+    "affiliateRequiredToRegisterKit": "Unable to register customer account or sample collection kit because you are not assigned to any affiliate.",
     "confirmNewCustomer": [
       "Confirm to create a new customer?",
       "will be assigned to the affiliate:"
     ]
-    },
+  },
   "common": {
     "removeAll": "Remove All",
     "search": "Search",

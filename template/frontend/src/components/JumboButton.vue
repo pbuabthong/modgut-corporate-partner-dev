@@ -1,5 +1,6 @@
 <template>
   <button
+    :disabled="disabled"
     :class="outlined ? 'c-btn-jumbo-light' : 'c-btn-jumbo-dark'"
     class="c-btn sm:tw-min-w-[16rem] tw-w-[15rem] sm:tw-max-h-[25rem] tw-max-h-[10rem] tw-group tw-flex tw-flex-col tw-justify-center"
   >
@@ -33,5 +34,6 @@ defineProps({
   label: { type: String },
   sublabel: { type: String },
   outlined: { type: Boolean, default: false },
+  disabled: { type: Boolean, default: false },
 })
 </script>

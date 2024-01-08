@@ -9,6 +9,7 @@ import {
   ITestKitInfo,
   ITestOrderInfo,
   IQuestionnaire,
+  ITestKitAffiliateInfo
 } from './data'
 
 interface IValidationState {
@@ -70,6 +71,12 @@ export interface ICustomerForm {
 export interface ITestKitForm {
   [key: string]: {
     dataKey: keyof ITestKitInfo
+  } & IFormConfig
+}
+
+export interface ITestKitAffiliateForm {
+  [key: string]: {
+    dataKey: keyof ITestKitAffiliateInfo
   } & IFormConfig
 }
 

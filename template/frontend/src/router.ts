@@ -3,6 +3,7 @@ import i18n from './i18n'
 import metadata from '@/configs/metadata.json'
 import { getAccountInfo } from './utils/auth'
 import { accountAuthStore } from './stores/auth'
+import { kitRegistrationRouteGuard } from './utils/routeGuard'
 
 const router = createRouter({
   history: createWebHistory(),
@@ -150,6 +151,7 @@ const router = createRouter({
       path: '/register/',
       component: () => import('./templates/light/Light.vue'),
       meta: { permissions: ['create_test_kit'] },
+      beforeEnter: kitRegistrationRouteGuard,
       children: [
         {
           path: '',

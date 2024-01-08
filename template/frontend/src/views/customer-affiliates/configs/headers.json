@@ -1,0 +1,23 @@
+{
+    "hn": {
+      "titleKey": "title.hn",
+      "sortable": true,
+      "scale": 2
+    },
+    "affiliate": {
+      "titleKey": "title.affiliate",
+      "sortable": true,
+      "scale": 3
+    },
+    "number_of_registered_kit": {
+      "titleKey": "title.kitRegisteredNumber",
+      "sortable": true,
+      "scale": 2
+    },
+    "status": {
+      "titleKey": "title.affiliateStatus",
+      "sortable": true,
+      "scale": 1
+    }
+  }
+  
