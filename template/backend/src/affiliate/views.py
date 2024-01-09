@@ -165,3 +165,25 @@ class Affiliate(APIView):
                 'error': 'Error occured while editing affliate.',
                 'error_i18n': 'editAffliate'
             }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+        
+class CurrentAffiliate(APIView):
+
+    def get(self, request):
+        """
+        Get affiliate info of current user
+        """
+        try:
+            affiliate_obj = request.user.affiliate
+            
+            if not affiliate_obj:
+                return JsonResponse({}, status=status.HTTP_204_NO_CONTENT)
+            
+            affiliate_data = AffiliateSerializer(affiliate_obj).data
+            return JsonResponse(affiliate_data, status=status.HTTP_200_OK)
+        
+        except Exception as e:
+            logging.error(f'Cannot get affiliate info of current user: {e}')
+            return JsonResponse({
+                'error': 'Error occured while getting current user\'s affiliate',
+                'error_i18n': 'getAffiliate'
+            }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)

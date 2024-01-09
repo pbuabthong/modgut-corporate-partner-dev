@@ -90,7 +90,7 @@ function handleCustomerUpdate(update: ICustomerProfile) {
 import { accountAuthStore } from '@/stores/auth'
 
 import { useAffiliate } from '@/composables/affiliate'
-const { getAffiliateInfo } = useAffiliate()
+const { getCurrentAffiliateInfo } = useAffiliate()
 
 const affiliate = ref<IAffiliate>({ ...AFFILIATE_FORM_INIT_STATE })
 
@@ -98,7 +98,7 @@ const affiliate = ref<IAffiliate>({ ...AFFILIATE_FORM_INIT_STATE })
 async function initCurrentAffiliate() {
   const affiliateId = accountAuthStore.affiliate_id
   if (!affiliateId) return
-  affiliate.value = await getAffiliateInfo(affiliateId)
+  affiliate.value = await getCurrentAffiliateInfo()
 }
 initCurrentAffiliate()
 

@@ -2,7 +2,7 @@
     <div v-if="consentFile">
       <iframe id="consent" :src="consentFile" class="tw-w-full tw-aspect-video"></iframe>
       <div class="tw-mt-6">
-        <div class="tw-grid tw-grid-cols-2 tw-gap-6">
+        <div class="tw-grid tw-grid-cols-2 tw-gap-6 tw-items-end">
           <InputBox
             id="consent-number-given"
             :modelValue="consentInfo.amount"

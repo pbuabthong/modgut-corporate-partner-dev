@@ -17,6 +17,11 @@ export function useAffiliate() {
     return result.data as IAffiliate
   }
 
+  async function getCurrentAffiliateInfo() {
+    const result = await axios.get(`/api/affiliate/current`)
+    return result.data as IAffiliate
+  }
+
   function formatAffiliateIdentifiers(affiliates: IAffiliate[], withLocation: boolean = false) {
     return affiliates.map((affiliate) => {
       const nameWithLocation = `${affiliate.name} ${
@@ -44,5 +49,11 @@ export function useAffiliate() {
     AFFILIATE_OPTIONS.value.splice(0, AFFILIATE_OPTIONS.value.length, ...options)
   }
 
-  return { AFFILIATE_OPTIONS, getAffiliates, getAffiliateInfo, setAffiliateOptions }
+  return {
+    AFFILIATE_OPTIONS,
+    getAffiliates,
+    getAffiliateInfo,
+    getCurrentAffiliateInfo,
+    setAffiliateOptions,
+  }
 }

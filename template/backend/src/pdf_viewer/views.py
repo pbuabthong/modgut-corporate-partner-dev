@@ -1,38 +1,15 @@
-from app_utils.formatter import format_fullname
-from django.http import JsonResponse
-from django.shortcuts import get_object_or_404
-from django.utils.decorators import method_decorator
-from django.views.decorators.csrf import csrf_protect
-from django.http.response import FileResponse, HttpResponse
 from django.conf import settings
-from django.utils.http import urlsafe_base64_decode
-from django.utils.encoding import force_str
+from django.http import JsonResponse
+from django.http.response import FileResponse, HttpResponse
+from django.shortcuts import get_object_or_404
 from django.contrib.auth import get_user_model
-
-from django_redis import get_redis_connection
-
-from account.serializers import AccountSerializer
-from user_account.serializers import UserInfoSerializer
 
 from rest_framework.views import APIView
 from rest_framework import status
-from rest_framework.response import Response
 
-from app_utils.encode import hash_route_to_view_pdf_consent
-from app_utils.create_url_for_account import generate_url_consent_slug
-from app_utils.encrypt_pdf import encrypt_pdf
-from consents.utils import consent as cs
-from authentication.utils import generate_token_from_uid
-from account.utils import generate_token
 from pdf_viewer.models import pdf_report
-from user_profile.models import custom_user
-from user_account.models import customer
-from consents.models import consent
-from affiliate.models import affiliate_customer
 from mykits.models import lab_test
-from datetime import date, datetime
-import json
-import os, random, logging
+import os, logging
 
 User = get_user_model()
 
