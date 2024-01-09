@@ -22,28 +22,32 @@ class UserAccountSerializer(serializers.ModelSerializer):
         fields = ['id', 'first_name', 'middle_name', 'last_name', 'affiliate', 'hn', 'number_of_registered_kit', 'status']
     
     def get_affiliate(self, obj):
-        # Get request from context
+        # Get identifier from context
         request = self.context['request'] if 'request' in self.context else None
-        if not request:
-            return None
-        
-        affiliate_customer_objs = affiliate_customer.objects.filter(customer_id=obj.id, affiliate=request.user.affiliate)
-        if not len(affiliate_customer_objs):
-            return None
-        affiliate_customer_obj = affiliate_customer_objs[0]
-        affiliate_obj = affiliate_customer_obj.affiliate
+        affiliate_obj = self.context['affiliate_obj'] if 'affiliate_obj' in self.context else None
+
+        # If not affiliate_obj, get affiliate from request
+        if not affiliate_obj:
+            # If not request, return None
+            if not request:
+                return None
+            # Get affiliate from request
+            affiliate_customer_objs = affiliate_customer.objects.filter(customer_id=obj.id, affiliate=request.user.affiliate)
+            if not len(affiliate_customer_objs):
+                return None
+            affiliate_customer_obj = affiliate_customer_objs[0]
+            affiliate_obj = affiliate_customer_obj.affiliate
+
         return AffiliateSerializer(affiliate_obj).data
     
     def get_hn(self, obj):
-        # Get request from context
+        # Get identifier from context
         request = self.context['request'] if 'request' in self.context else None
-        if not request:
-            return None
-        
-        affiliate_customer_objs = affiliate_customer.objects.filter(customer_id=obj.id, affiliate=request.user.affiliate)
-        if not len(affiliate_customer_objs):
-            return None
-        return affiliate_customer_objs[0].hn
+        affiliate_obj = self.context['affiliate_obj'] if 'affiliate_obj' in self.context else None
+        affiliate_identifier = affiliate_obj or (request.user.affiliate if request else None)
+        # Get hn from affiliate_customer
+        affiliate_customer_obj = affiliate_customer.objects.filter(customer_id=obj.id, affiliate=affiliate_identifier).first()
+        return affiliate_customer_obj.hn if affiliate_customer_obj else None
     
     def get_number_of_registered_kit(self, obj):
         """

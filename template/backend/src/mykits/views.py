@@ -1,5 +1,5 @@
 from account.utils import is_only_doctor
-from affiliate.models import affiliate_customer
+from affiliate.models import affiliate, affiliate_customer
 from app_utils.error import CustomErrorAsDict
 from django.http import JsonResponse, Http404
 from django.shortcuts import get_object_or_404
@@ -20,7 +20,7 @@ from questionnaire.models import questionnaire_v2
 from user_account.models import customer
 from consents.models import consent
 
-from mykits.serializers import TestKitRegisteredListSerializer, TestKitRelatedInfoSerializer, TestKitSerializer
+from mykits.serializers import TestKitRegisteredListSerializer, TestKitRelatedInfoSerializer
 
 from rest_framework.views import APIView, status
 from rest_framework.permissions import IsAuthenticated
@@ -29,8 +29,6 @@ from datetime import date
 
 import logging
 logging = logging.getLogger(__name__)
-
-import json
 
 class KitPackage(APIView):
     permission_classes = [IsAuthenticated]
@@ -192,7 +190,6 @@ class KitRegistration(APIView):
                 inter_call_code=custom_user_obj.inter_call_code,
                 mobile=custom_user_obj.mobile,
                 pref_lang=custom_user_obj.pref_lang,
-                # ? notify_lang=custom_user.notify_lang,
                 identification_card_number=custom_user_obj.identification_card_number,
                 abnormalities=custom_user_obj.abnormalities,
                 have_abnormality=custom_user_obj.have_abnormality,
@@ -245,6 +242,7 @@ class RegisteredKit(APIView):
             # Get registered test kit from D3:lab_test
             hash_code = request.GET.get('hash_code', None)
             is_already_registered = lab_test.objects.filter(hash_code=hash_code).exists()
+            
             logging.info(f'user {request.user} was checking if test kit (hash_code: {hash_code}) is already registered.')
             if not is_already_registered:
                 return JsonResponse({ 'message': 'OK' }, status=status.HTTP_200_OK)
@@ -294,27 +292,18 @@ class RegisteredKitList(APIView):
             # Serialize data
             #################################
 
-            # Batch the test_order queries
-            hash_codes = list(lab_test_objs.values_list('hash_code', flat=True))
-            test_order_objs = test_order.objects.filter(test_kit_code__in=hash_codes)
-            test_orders = {obj.test_kit_code: obj for obj in test_order_objs}
-
-            # Batch the affiliate_customer queries
-            affiliate_ids = list(lab_test_objs.values_list('affiliate_id', flat=True))
-            customer_ids = list(lab_test_objs.values_list('custom_user__user_id_id', flat=True))
-            affiliate_customer_objs = affiliate_customer.objects.filter(affiliate__in=affiliate_ids, customer_id__in=customer_ids)
-            affiliate_customers = {(obj.affiliate.id, obj.customer_id): obj for obj in affiliate_customer_objs}
-
             # Serialize data and filter serialized data by search query and limit
             data_fields = ['lab_number', 'status', 'hash_code', 'register_date', 'hn']
             limit = get_limit(request)
             lab_test_serialized_data = []
             for lab_test_obj in lab_test_objs:
+                test_order_obj = test_order.objects.filter(test_kit_code=lab_test_obj.hash_code).first()
+                affiliate_customer_obj = affiliate_customer.objects.filter(affiliate=lab_test_obj.affiliate_id, customer_id=lab_test_obj.custom_user.user_id_id).first()
                 data = TestKitRegisteredListSerializer(
                     lab_test_obj,
                     context={
-                        'test_orders': test_orders,
-                        'affiliate_customers': affiliate_customers
+                        'test_order_obj': test_order_obj,
+                        'affiliate_customer_obj': affiliate_customer_obj
                     }
                 ).data
                 # Filter by search query
@@ -354,8 +343,18 @@ class KitInfo(APIView):
                 lab_test_obj = get_object_or_404(lab_test, hash_code=hash_code, partner_id=partner_id)
             else:
                 lab_test_obj = get_object_or_404(lab_test, hash_code=hash_code, partner_id=partner_id, affiliate_id=affiiate_id)
+
+            # Serialize data
+            affiliate_obj = affiliate.objects.filter(id=lab_test_obj.affiliate_id).first()
+            lab_test_related_info_data = TestKitRelatedInfoSerializer(
+                lab_test_obj,
+                context={
+                    'affiliate_obj': affiliate_obj
+                }
+            ).data
+
             logging.info(f'user {request.user} was getting test kit information (hash_code: {hash_code}).')
-            return JsonResponse(TestKitRelatedInfoSerializer(lab_test_obj).data)
+            return JsonResponse(lab_test_related_info_data)
         
         except Http404:
             logging.error(f'Invalid hash code: {hash_code}')

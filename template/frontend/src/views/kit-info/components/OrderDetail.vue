@@ -23,7 +23,7 @@
         </div>
       </template>
       <template #default>
-        <div class="tw-grid tw-grid-cols-12 tw-gap-3">
+        <div class="tw-grid tw-grid-cols-12 tw-gap-3 tw-items-end">
           <InputBox
             v-for="(field, key) in form"
             :id="key"

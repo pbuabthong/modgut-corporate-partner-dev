@@ -1,8 +1,9 @@
 from django.http import JsonResponse
-from django.utils.decorators import method_decorator
 from django.views.decorators.csrf import csrf_protect
-from authentication.decorators import permission_required
+from django.utils.decorators import method_decorator
 from django.utils.timezone import make_aware
+
+from authentication.decorators import permission_required
 
 from rest_framework import status
 from rest_framework.permissions import IsAuthenticated
@@ -15,10 +16,11 @@ from mykits.models import lab_test
 
 from user_account.serializers import AffiliateCustomerDetailedSerializer, UserInfoSerializer, ExistingUserSerializer
 
-from app_utils.error import CustomError, CustomErrorAsDict, ValidationError, make_i18n_keyword
+from app_utils.error import CustomErrorAsDict, ValidationError, make_i18n_keyword
 from app_utils.query_request import filter_by_parts_single, get_limit
 from account.utils import is_only_doctor
 from .utils import update_customer_data, exists_user
+
 from .validators import validate_customer_data
 
 from datetime import datetime
@@ -128,7 +130,7 @@ class User(APIView):
             }, status=status.HTTP_400_BAD_REQUEST)
         try:
             customer_obj = customer.objects.get(id=id)
-            customer_obj = UserInfoSerializer(customer_obj, context={'request': request})
+            customer_obj = UserInfoSerializer(customer_obj, context={ 'request': request })
             logging.info(f"user '{request.user}' was searching customer(id: {id}) information.")
             return JsonResponse(customer_obj.data, safe=False)
         except Exception as e:
@@ -254,7 +256,7 @@ class User(APIView):
 
             # Return new customer information
             customer_obj = customer.objects.get(id=customer_account_user.id)
-            customer_obj = UserInfoSerializer(customer_obj, context={'request': request})
+            customer_obj = UserInfoSerializer(customer_obj, context={ 'request': request })
             logging.info(f"user '{request.user}' was creating new customer (id: {customer_account_user.id}).")
             return JsonResponse(customer_obj.data, safe=False)
         
