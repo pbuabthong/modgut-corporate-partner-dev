@@ -1,0 +1,2 @@
+const e=["Super Super Admin"],s=[...e,"Super Admin"],t=[...s,"Admin"],i=["Site Admin","Doctor","Nurse"],A={"Super Admin":0,Admin:0,"Site Admin":0,Doctor:0,Nurse:0},S=["inactive","active"],o=[{groupLabel:"Admin",items:[]},{groupLabel:"Site Admin",items:[]},{groupLabel:"Doctor",items:[]},{groupLabel:"Nurse",items:[]}];export{i as A,A as M,t as P,o as R,s as S,S as a};
+//# sourceMappingURL=account-3cfbc583.js.map
