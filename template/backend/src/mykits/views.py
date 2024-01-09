@@ -1,6 +1,3 @@
-from account.utils import is_only_doctor
-from affiliate.models import affiliate, affiliate_customer
-from app_utils.error import CustomErrorAsDict
 from django.http import JsonResponse, Http404
 from django.shortcuts import get_object_or_404
 from django.utils.decorators import method_decorator
@@ -9,10 +6,13 @@ from authentication.decorators import permission_required
 
 from app_utils.changes import check_changes
 from app_utils.query_request import filter_by_parts, filter_by_parts_single, get_limit, get_query_limit
-from test_order.models import test_order
+from app_utils.error import CustomErrorAsDict
 
 from user_account.utils import update_customer_data
+from account.utils import is_only_doctor
 
+from affiliate.models import affiliate, affiliate_customer
+from test_order.models import test_order
 from qr_code.models import qr_table, MINOR_PACKAGES
 from mykits.models import lab_test
 from user_profile.models import custom_user

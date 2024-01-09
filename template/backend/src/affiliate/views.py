@@ -1,8 +1,8 @@
+from django.conf import settings
 from django.http import JsonResponse
 from django.utils.decorators import method_decorator
 from django.views.decorators.csrf import csrf_protect
 from authentication.decorators import permission_required
-from django.conf import settings
 
 from rest_framework import status
 from rest_framework.permissions import IsAuthenticated
