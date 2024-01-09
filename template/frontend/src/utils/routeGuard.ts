@@ -7,7 +7,7 @@ export async function kitRegistrationRouteGuard(
   _: RouteLocationNormalized,
   next: NavigationGuardNext
 ) {
-  if (accountAuthStore.affiliate_id) next()
+  if (accountAuthStore.affiliate) next()
   else if (to.name !== 'register') next({ name: 'register' })
   else next()
 }

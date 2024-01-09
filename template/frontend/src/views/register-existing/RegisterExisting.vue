@@ -157,7 +157,7 @@ const selected = ref<ICustomerExistingDT | undefined>(undefined)
 
 async function getExistingCustomers() {
   try {
-    const result = await getCustomers(filters.value, accountAuthStore.affiliate_id)
+    const result = await getCustomers(filters.value, accountAuthStore.affiliate?.id)
     customers.value = formatExistingCustomerDT(result)
   } catch (error) {
     // TODO: Handle error
