@@ -66,7 +66,6 @@ export interface IRelatedAffiliate {
 export interface ITestKit {
   lab_number: string
   hash_code: string
-  customer: ICustomerProfile
   affiliate: IAffiliate
   test_package: string
   consent: IConsentInfo

@@ -1,3 +1,4 @@
+from django.db.models import Q
 from user_account.models import customer
 from user_profile.models import custom_user
 from affiliate.models import affiliate_customer
@@ -79,3 +80,20 @@ def check_existing_hn(hn, affiliate_id):
     if len(founds) > 0:
         return False
     return True
+
+
+def exists_user(first_name, last_name, identification_card_number):
+        """
+        Check if user exists
+        """
+
+        # Get all customers that is not minor and have some identifier field
+        related_customers = customer.objects.filter((
+            # Matched by first_name and last_name
+            ((~Q(first_name='') & ~Q(first_name=None) & Q(first_name=first_name)) & 
+             (~Q(last_name='') & ~Q(last_name=None) & Q(last_name=last_name))) |
+            # Matched by identification_card_number
+            (~Q(custom_user__identification_card_number='') & Q(custom_user__identification_card_number=identification_card_number))
+        ) & Q(parent_id=None)).distinct()
+
+        return related_customers

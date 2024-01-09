@@ -280,7 +280,10 @@ const isExisting = ref(false)
 // Handle existing customer selection
 async function handleSelectedExisting(id: number) {
   isExisting.value = true
+  // Get customer information and clear out the HN due to different affiliate
   const result = await getCustomerInfo(id)
+  result.hn = formData.value.hn
+  // Update form data
   Object.assign(formData.value, result)
 }
 
