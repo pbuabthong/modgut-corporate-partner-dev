@@ -16,7 +16,7 @@ from mykits.models import lab_test
 
 from user_account.serializers import AffiliateCustomerDetailedSerializer, UserInfoSerializer, ExistingUserSerializer
 
-from app_utils.error import CustomErrorAsDict, ValidationError, make_i18n_keyword
+from app_utils.error import CustomError, CustomErrorAsDict, ValidationError, make_i18n_keyword
 from app_utils.query_request import filter_by_parts_single, get_limit
 from account.utils import is_only_doctor
 from .utils import update_customer_data, exists_user

@@ -1,1 +1,0 @@
-{"version":3,"file":"form-3331eb7c.js","sources":["../../src/defaults/form.ts"],"sourcesContent":["export const VALIDATION_STATE_INIT_STATE = { state: false, message: '' }\n"],"names":["VALIDATION_STATE_INIT_STATE"],"mappings":"AAAO,MAAMA,EAA8B,CAAE,MAAO,GAAO,QAAS,EAAG"}

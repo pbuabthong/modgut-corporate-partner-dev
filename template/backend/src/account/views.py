@@ -4,7 +4,7 @@ from django.utils.decorators import method_decorator
 from django.views.decorators.csrf import csrf_protect
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Group
-from account.validations.account import validate_account_info, validate_maximum_accounts
+
 
 from rest_framework import status
 from rest_framework.permissions import IsAuthenticated
@@ -17,7 +17,7 @@ from .utils import ADMIN_ROLES, AFFILIATE_ROLES, MODGUT_ROLES, ADMIN_UNIT_ROLES,
 
 from authentication.decorators import permission_required
 
-from account.validations.account import validate_account_info
+from account.validations.account import validate_account_info, validate_maximum_accounts
 
 from account.serializers import AccountSerializer
 

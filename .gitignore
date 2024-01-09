@@ -10,6 +10,7 @@
 # Node artifact files
 node_modules/
 dist/
+!frontend/dist/
 
 # Compiled Java class files
 *.class
