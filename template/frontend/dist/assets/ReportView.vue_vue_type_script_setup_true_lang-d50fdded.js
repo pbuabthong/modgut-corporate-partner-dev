@@ -1,2 +1,0 @@
-import{d as t,s,o as c,c as a,b as n}from"./index-170d1a89.js";const l=["src"],u=t({__name:"ReportView",setup(p){const e=s();async function o(){try{e.value="/report/report.pdf"}catch(r){console.log(r)}}return o(),(r,i)=>(c(),a("div",null,[n("iframe",{id:"report",src:e.value,class:"tw-w-full tw-aspect-video"},null,8,l)]))}});export{u as _};
-//# sourceMappingURL=ReportView.vue_vue_type_script_setup_true_lang-d50fdded.js.map
