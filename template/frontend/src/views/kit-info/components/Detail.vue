@@ -8,7 +8,7 @@
           class="tw-flex-grow tw-grid tw-grid-cols-1 tw-text-base sm:tw-pt-0 tw-pt-8 sm:tw-order-first tw-order-last"
         >
           <span
-            class="tw-text-xl tw-flex tw-items-center tw-justify-center tw-bg-white tw-mb-3 tw-font-medium"
+            class="tw-text-xl tw-flex tw-items-center tw-justify-left tw-bg-white tw-font-medium"
           >
             <InlineDisplay
               :title="t('title.customerName') + ':'"
@@ -21,7 +21,7 @@
         </div>
       </div>
     </Container>
-
+    
     <Timeline :events="timeline.processes" :currentIndex="timeline.currentIndex" />
 
     <OrderDetail :key="order.lab_number" :data="order">
