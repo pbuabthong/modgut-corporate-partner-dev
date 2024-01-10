@@ -9,7 +9,7 @@
     >
       <img src="/images/logo.webp" alt="Partner Logo" />
     </div>
-    <PartnerLogo light class="tw-ml-3 tw-mt-1" />
+    <PartnerLogo light class="tw-ml-3" />
   </div>
 </template>
 <script lang="ts" setup>

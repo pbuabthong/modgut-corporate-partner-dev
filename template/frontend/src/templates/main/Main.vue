@@ -8,6 +8,7 @@
           <div class="logo-src"></div>
         </a>
         <PartnerLogo class="tw-hidden sm:tw-block theme-lg:tw-hidden tw-ml-6" />
+        <CurrentAffiliateTag class="tw-hidden sm:tw-block theme-lg:tw-hidden tw-ml-3" />
         <div class="header__pane tw-ml-auto">
           <div>
             <button
@@ -45,6 +46,7 @@
       </div>
       <div class="app-header__content rounded">
         <PartnerLogo />
+        <CurrentAffiliateTag class="tw-ml-3" />
         <div class="app-header-right">
           <LocaleSwitch :dark="true" />
           <div class="header-btn-lg pl-3 ml-3">
@@ -216,6 +218,7 @@ import './js/scrollbar'
 import UserDropdown from './components/UserDropdown.vue'
 import LocaleSwitch from '@/components/built-in/LocaleSwitch.vue'
 import PartnerLogo from '@/components/built-in/PartnerLogo.vue'
+import CurrentAffiliateTag from '@/components/built-in/CurrentAffiliateTag.vue'
 import Badge from 'primevue/badge'
 import Menu from 'primevue/menu'
 
