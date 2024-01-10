@@ -29,6 +29,7 @@
           :frozenData="newAccountsDT"
           :headers="headers.addTable"
           size="sm"
+          :rows="5"
           sortField="role"
           paginator
           noorder
