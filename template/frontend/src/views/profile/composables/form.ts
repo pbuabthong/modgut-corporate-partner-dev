@@ -9,7 +9,6 @@ import { IAccountRole } from '@/types/data'
 import { PARTNER_ROLES, S1_RESERVED_ROLES } from '@/defaults/account'
 import { createRoleChoice } from '@/utils/form'
 import { IChoice } from '@/types'
-import { getSystemRoles } from '@/utils/profile'
 
 export function useProfileForm() {
   const { t } = useI18n()
