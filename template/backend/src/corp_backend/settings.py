@@ -206,7 +206,6 @@ SESSION_SAVE_EVERY_REQUEST = True
 
 # Websockets
 
-# TODO: remove
 SESAME_MAX_AGE = env.int('WS_TOKEN_LIFE_TIME')
 
 CACHES = {
