@@ -1,6 +1,29 @@
 <template>
   <div>
+    <Container notitle>
+      <div
+        class="tw-flex sm:tw-justify-between sm:tw-flex-row tw-flex-col sm:tw-items-center sm:tw-pb-0 tw-pb-5"
+      >
+        <div
+          class="tw-flex-grow tw-grid tw-grid-cols-1 tw-text-base sm:tw-pt-0 tw-pt-8 sm:tw-order-first tw-order-last"
+        >
+          <span
+            class="tw-text-xl tw-flex tw-items-center tw-justify-center tw-bg-white tw-mb-3 tw-font-medium"
+          >
+            <InlineDisplay
+              :title="t('title.customerName') + ':'"
+              :emptyMessage="!displayName"
+              size="xl"
+            >
+              {{ displayName }}
+            </InlineDisplay>
+          </span>
+        </div>
+      </div>
+    </Container>
+
     <Timeline :events="timeline.processes" :currentIndex="timeline.currentIndex" />
+
     <OrderDetail :key="order.lab_number" :data="order">
       <template #headerRight>
         <div class="tw-flex tw-items-center tw-gap-3">
@@ -67,9 +90,11 @@ import HealthDetail from '@/views/customer-info/components/HealthDetail.vue'
 import OrderDetail from './OrderDetail.vue'
 import KitDetail from './KitDetail.vue'
 import AffiliateDetail from './AffiliateDetail.vue'
+import InlineDisplay from '@/components/InlineDisplay.vue'
+import Container from '@/components/Container.vue'
 
 import { ITestKitInfo, ITestOrderInfo, ICustomerProfile, ITestKitAffiliateInfo } from '@/types/data'
-
+import { getFullname, getTitleI18N } from '@/utils/profile'
 const props = defineProps({
   order: { type: Object as PropType<ITestOrderInfo>, required: true },
   kit: { type: Object as PropType<ITestKitInfo>, required: true },
@@ -85,6 +110,9 @@ const router = useRouter()
 
 import { tabConfig } from '../configs/kitConfig'
 
+const displayName = computed(
+  () => t(`${getTitleI18N(props.customer)}`) + ' ' + getFullname(props.customer)
+)
 // Timeline -------------------------------------------
 
 import { orderProcesses } from '../configs/orderConfig'
