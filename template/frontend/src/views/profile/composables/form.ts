@@ -6,9 +6,10 @@ import { useAffiliate } from '@/composables/affiliate'
 import { useAccount } from '@/composables/account'
 import { ACCOUNT_ROLE_INIT_STATE, INTER_CALL_CODE_CHOICES } from '@/assets/default'
 import { IAccountRole } from '@/types/data'
-import { S1_RESERVED_ROLES } from '@/defaults/account'
+import { PARTNER_ROLES, S1_RESERVED_ROLES } from '@/defaults/account'
 import { createRoleChoice } from '@/utils/form'
 import { IChoice } from '@/types'
+import { getSystemRoles } from '@/utils/profile'
 
 export function useProfileForm() {
   const { t } = useI18n()
@@ -85,7 +86,8 @@ export function useProfileForm() {
   }
   init()
 
-  // Disable affiliate and role fields if contains S1 reserved roles
+  // - Disable affiliate and role fields if contains S1 reserved roles
+  // - Update affiliate's label depending on role (admin or not)
   watch(roles, (roleType) => {
     const reservedRoles = roleType.filter((role) => S1_RESERVED_ROLES.includes(role.system_role))
     if (reservedRoles.length === 0) return
@@ -99,6 +101,9 @@ export function useProfileForm() {
       reservedGroup.items.push(roleChoice)
     })
     ACCOUNT_ROLE_CHOICES.value.push(reservedGroup)
+    // Update affiliate's label
+    const partnerRole = roleType.find((role) => PARTNER_ROLES.includes(role.system_role))
+    fields.affiliate.label = partnerRole ? 'title.affiliateUnderSupervision' : 'title.affiliate'
   })
 
   // Watch change in role choices and update field
