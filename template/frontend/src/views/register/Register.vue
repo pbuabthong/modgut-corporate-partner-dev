@@ -44,7 +44,7 @@ const router = useRouter()
 
 import { accountAuthStore } from '@/stores/auth'
 
-const currentAffiliate = computed(() => accountAuthStore.affiliate_id)
+const currentAffiliate = computed(() => accountAuthStore.affiliate?.id)
 
 // --------------------------------------------------------
 </script>

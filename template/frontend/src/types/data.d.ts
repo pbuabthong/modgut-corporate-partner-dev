@@ -215,7 +215,7 @@ export interface IAccountAuthStore {
   last_name: string
   roles: IAccountRole[]
   partner_id: number | null
-  affiliate_id: string | null
+  affiliate: IAffiliate | null
   permissions: Array
 }
 

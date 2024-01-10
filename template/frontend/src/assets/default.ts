@@ -198,7 +198,7 @@ export const ACCOUNT_AUTH_STORE_INIT_STATE: IAccountAuthStore = {
   last_name: '',
   roles: [],
   partner_id: null,
-  affiliate_id: null,
+  affiliate: null,
   permissions: [''],
 }
 

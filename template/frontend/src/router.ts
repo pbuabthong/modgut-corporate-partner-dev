@@ -113,7 +113,12 @@ const router = createRouter({
           component: () => import('./views/setting/Setting.vue'),
           meta: {
             title: 'Setting',
-            permissions: ['view_web_config', 'edit_web_config', 'custom_view_display_role', 'edit_display_role'],
+            permissions: [
+              'view_web_config',
+              'edit_web_config',
+              'custom_view_display_role',
+              'edit_display_role',
+            ],
           },
         },
         {
@@ -271,15 +276,18 @@ router.beforeEach(async (to, _, next) => {
   const accountInfo = await getAccountInfo()
   if (accountInfo) Object.assign(accountAuthStore, accountInfo)
   const destination = to.path === '/home' ? undefined : to.fullPath
-  if (!accountInfo && !['login', 'loginOTP'].includes(to.name as string))
+  if (!accountInfo && !['login', 'loginOTP'].includes(to.name as string)) {
     return next({ name: 'login', query: { next: destination } })
-  if (accountInfo && ['login', 'loginOTP'].includes(to.name as string)) return next({ name: 'dashboard' })
+  }
+  if (accountInfo && ['login', 'loginOTP'].includes(to.name as string)) {
+    return next({ name: 'dashboard' })
+  }
 
   // Check if the user has the required permission
   const requiredPermissions = (to.meta.permissions as string[]) || []
   const havePermission =
     !requiredPermissions.length ||
-    requiredPermissions.some((perm: string) => accountInfo.permissions.includes(perm))
+    requiredPermissions.some((perm: string) => accountInfo?.permissions.includes(perm))
   // TODO: Go to 403 page
   havePermission ? next() : next('/home')
 })

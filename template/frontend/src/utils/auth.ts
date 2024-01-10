@@ -1,6 +1,8 @@
 import axios from 'axios'
 import Cookies from 'js-cookie'
 
+import { IAccountAuthStore } from '@/types/data'
+
 const CSRF_KEY = import.meta.env.VITE_CSRF_TOKEN_NAME
 
 // Get CSRF token from cookie
@@ -21,8 +23,9 @@ export async function getAccountInfo() {
     // Getting CSRF Token if not exist
     if (!Cookies.get(CSRF_KEY)) await axios.get('/api/auth/csrf')
     // Getting account info
-    return (await axios.get('/api/staff_account/info/current', getCSRFConfig())).data
+    return (await axios.get('/api/staff_account/info/current', getCSRFConfig()))
+      .data as IAccountAuthStore
   } catch (error) {
-    return false
+    return null
   }
 }

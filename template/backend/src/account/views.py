@@ -20,6 +20,7 @@ from authentication.decorators import permission_required
 from account.validations.account import validate_account_info, validate_maximum_accounts
 
 from account.serializers import AccountSerializer
+from affiliate.serializers import AffiliateSerializer
 
 from django.contrib.auth.models import Group
 from affiliate.models import affiliate
@@ -310,7 +311,7 @@ class CurrentAccountInfo(APIView):
             'last_name': request.user.last_name,
             'roles': json.loads(json.dumps(roles)),
             'partner_id': request.user.partner.id,
-            'affiliate_id': request.user.affiliate.id if request.user.affiliate else None,
+            'affiliate': AffiliateSerializer(request.user.affiliate).data if request.user.affiliate else None,
             'permissions': list(request.user.get_all_permissions())
         }, status=status.HTTP_200_OK)
 
