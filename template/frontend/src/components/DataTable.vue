@@ -9,7 +9,7 @@
       :frozenValue="frozenData"
       :selection="selected"
       :dataKey="dataKey"
-      :rows="10"
+      :rows="rows"
       :paginator="paginator"
       :sortField="(sortable && (sortField || Object.keys(headers)[0])) || undefined"
       :sortOrder="-1"
@@ -79,6 +79,7 @@ const props = defineProps({
   selectable: { type: Boolean, default: false },
   dataKey: { type: String, default: 'id' },
   size: { type: String as PropType<'sm' | 'lg'>, default: '' },
+  rows: { type: Number, default: 10 },
   filters: { type: Object as PropType<IFilters> },
   paginator: { type: Boolean, default: true },
   noorder: { type: Boolean, default: false },

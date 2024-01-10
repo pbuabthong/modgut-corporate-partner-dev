@@ -21,7 +21,7 @@
             :frozenData="newAffiliates"
             :headers="headers.addTable"
             size="sm"
-            :paginator="false"
+            :rows="5"
             noorder
             :isLoading="isLoading"
           >
