@@ -4,7 +4,6 @@ import { IAccountRole, NameTitle } from '@/types/data'
 
 import defaultAbnormalities from '@/assets/json/abnormalities.json'
 import defaultUnderlyingDiseases from '@/assets/json/underlying-diseases.json'
-
 interface SeparatedName {
   first_name: string
   middle_name: string
@@ -41,6 +40,10 @@ export function getBMI(weight: number, height: number) {
 
 export function getGender(title: NameTitle) {
   return TITLE_GENDER_MAP[title]
+}
+
+export function getTitleI18N(customer: SeparatedName) {
+  return `nameTitle.${customer.title.toLowerCase().replaceAll('.', '')}`
 }
 
 export function checkValidThaiCitizenId(cid: string) {

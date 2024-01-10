@@ -91,6 +91,7 @@
               </div>
             </div>
           </div>
+          <span v-else-if="key=='hn' && route.name != 'registerNew'" class="tw-hidden"/>
           <InputBox
             v-else
             v-model="formData[field.dataKey]"
