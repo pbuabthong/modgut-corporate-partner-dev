@@ -38,6 +38,11 @@ export interface IPartner {
   C2_is_lifestyle_questionnaire_mandatory: boolean
 }
 
+export interface IWebConfig {
+  C1_is_lifestyle_questionnaire_required: boolean
+  C2_is_lifestyle_questionnaire_mandatory: boolean
+}
+
 // Affiliate ----------------------------------------
 
 export interface IAffiliate {
