@@ -159,7 +159,8 @@
     "not-specified": "Not-Specified"
   },
   "empty": {
-    "default": "No data available"
+    "default": "No data available",
+    "report": "There is no report available for this test kit."
   },
   "error": {
     "cannotSendMobile": "Our system cannot send an SMS to the mobile number above. Please try again.",
