@@ -28,7 +28,7 @@ const sizeClass = computed(() => {
     case 'lg':
       return { cols: 'sm:tw-grid-cols-3 tw-grid-cols-2', span: 'sm:tw-col-span-2 tw-col-span-1' }
     case 'custom':
-      return { cols: 'sm:tw-grid-cols-12 tw-grid-cols-12', span: 'sm:tw-col-span-2 tw-col-span-1' }
+      return { cols: 'sm:tw-grid-cols-12 tw-grid-cols-12', span: 'sm:tw-col-span-10 tw-col-span-10' }
     default:
       return { cols: 'sm:tw-grid-cols-4 tw-grid-cols-2', span: 'sm:tw-col-span-3 tw-col-span-1' }
   }
