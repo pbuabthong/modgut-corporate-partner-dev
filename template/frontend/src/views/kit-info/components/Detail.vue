@@ -13,7 +13,7 @@
             <InlineDisplay
               :title="t('title.customerName') + ':'"
               :emptyMessage="!displayName"
-              size="xl"
+              size="custom"
             >
               {{ displayName }}
             </InlineDisplay>
