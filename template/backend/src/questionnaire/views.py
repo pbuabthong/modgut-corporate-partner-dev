@@ -8,11 +8,14 @@ from rest_framework.permissions import IsAuthenticated
 from questionnaire.models import questionnaire_v2
 from mykits.models import lab_test
 
+from app_utils.decorators import enabled_web_config
+
 from questionnaire.serializers import QuestionnaireV2Serailizer
 
 from datetime import datetime
 import logging
 logging = logging.getLogger(__name__)
+
 class Questionnaire(APIView):
     permission_classes = [IsAuthenticated]
 
@@ -44,6 +47,7 @@ class Questionnaire(APIView):
 
 
     @method_decorator(csrf_protect)
+    @method_decorator(enabled_web_config('C1_is_lifestyle_questionnaire_required'))
     def put(self, request):
         """
         Update questionnaire by page

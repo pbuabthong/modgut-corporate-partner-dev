@@ -211,6 +211,9 @@
     "permissionDenied": "You do not have permission to do this action.",
     "notFoundTubeId": "This Sample Collection Kit Code cannot be found in our system.",
     "currentUserHasNoAffiliate": "Cannot do this action because you are not assigned to any affiliate.",
+    "webConfig": {
+      "C1_is_lifestyle_questionnaire_required": "The lifestyle questionnaire is not required, so you cannot record the customer's lifestyle questionnaire."
+    },
     "error400": "Invalid input, please check again. (400)",
     "error500": "An unspecified error occurred. Please contact administrator. (500)",
     "unknown": "An unknown error occurred. Please try again later or contact admin."
