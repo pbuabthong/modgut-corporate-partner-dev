@@ -9,7 +9,13 @@
       <template #default>
         <LoadingScreen v-if="isLoading" />
         <template v-else>
-          <Message v-if="loadError" severity="error" :closable="false">{{ loadError }}</Message>
+          <Message
+            v-if="displayMessage.isShown"
+            :severity="displayMessage.severity"
+            :closable="false"
+          >
+            {{ displayMessage.message }}
+          </Message>
           <ProgressBar :value="completePercentage" />
           <div class="tw-grid tw-grid-cols-1 xl:tw-grid-cols-3 tw-gap-6">
             <div class="xl:tw-order-last">
@@ -137,7 +143,8 @@ import Button from '@/components/Button.vue'
 import Dialog from '@/components/Dialog.vue'
 
 import { IQuestion, ICustomerProfile } from '@/types/data'
-import { CUSTOMER_PROFILE_FORM_INIT_STATE } from '@/assets/default'
+import { CUSTOMER_PROFILE_FORM_INIT_STATE, INITIAL_DISPLAY_STATE } from '@/assets/default'
+import { IChoice, IDisplayMessage, ILocaleChoice, ILocaleLabel } from '@/types'
 
 const props = defineProps({
   customer: {
@@ -155,6 +162,12 @@ import { useRoute, useRouter } from 'vue-router'
 const route = useRoute()
 const router = useRouter()
 
+// Display Message -----------------------------
+
+const displayMessage = ref<IDisplayMessage>({ ...INITIAL_DISPLAY_STATE })
+
+// ---------------------------------------------
+
 // Questionnaire Page --------------------------
 
 import { useQuestionnaire } from '@/composables/questionnaire'
@@ -167,7 +180,7 @@ const {
   getQuestionnaireAnswers,
 } = useQuestionnaire()
 
-const { isLoading, loadError, setLoading } = useLoading()
+const { isLoading, setLoading } = useLoading()
 
 const confirming = ref<boolean>(false)
 const success = ref<boolean>(false)
@@ -203,16 +216,18 @@ const completed = computed(() => {
 async function handleNextPage() {
   // If last page, open confirmation modal, otherwise, go to next page
   if (pageIndex.value === questionnaires.value.length - 1) return (confirming.value = true)
-  await submit()
+  const submitted = await submit()
+  if (!submitted) return
   clearDirty()
   router.push({ query: { ...route.query, page: neighbor.value.next } })
 }
 
 async function handleFinishQuestionnaire() {
-  if (!completed.value) await submit()
+  let submitted
+  if (!completed.value) submitted = await submit()
+  if (!submitted) return
   clearDirty()
   router.push({ query: { ...route.query, page: 1 } })
-
   success.value = true
 }
 
@@ -235,7 +250,9 @@ async function initAnswers() {
     fill_q3_3()
   } catch (error) {
     editable.value = false
-    loadError.value = t('error.getQuestionnaire')
+    displayMessage.value.severity = 'error'
+    displayMessage.value.message = t('error.getQuestionnaire')
+    displayMessage.value.isShown = true
   } finally {
     setLoading(false)
   }
@@ -246,8 +263,9 @@ initAnswers()
 
 // Form ----------------------------------------
 
-import axios from 'axios'
+import axios, { AxiosError } from 'axios'
 import { getCSRFConfig } from '@/utils/auth'
+import { scrollToTop } from '@/utils/screen'
 
 import { useLoading } from '@/composables/loading'
 const { isLoading: isSubmitLoading, setLoading: setSubmitLoading } = useLoading(false)
@@ -296,9 +314,18 @@ async function submit() {
     }
     await axios.put('/api/questionnaire/answer', body, getCSRFConfig())
     finishState.value[`finish_p${pageIndex.value + 1}` as keyof typeof finishState.value] = true
+    return true
   } catch (error) {
-    // TODO: Handle error
     console.log(error)
+    displayMessage.value.severity = 'error'
+    if (error instanceof AxiosError) {
+      const e = getResponseErrorMessage(error)
+      displayMessage.value.message = e.isI18n ? t(e.message) : e.message
+    } else {
+      displayMessage.value.message = t('error.unknown')
+    }
+    displayMessage.value.isShown = true
+    scrollToTop()
   } finally {
     setSubmitLoading(false)
   }
@@ -344,8 +371,7 @@ const completedPageState = computed(() => {
 // Config --------------------------------------
 
 import { qtnProcesses } from '../configs/qtnConfig'
-import { IChoice, ILocaleChoice, ILocaleLabel } from '@/types'
-import { scrollToTop } from '@/utils/screen'
+import { getResponseErrorMessage } from '@/utils/error'
 
 function formatQuestion(question: ILocaleLabel, key: string) {
   const questionNumber = key.substring(1, key.length).replace('_', '.')

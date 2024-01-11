@@ -26,7 +26,15 @@
     />
   </div>
   <ConfirmDialog ref="confirmDialog" @confirm="submit" />
-  <CompleteDialog ref="completeDialog" @next="router.push({ name: 'registerKitComplete' })" />
+  <CompleteDialog
+    ref="completeDialog"
+    @next="
+      router.push({
+        name: 'registerKitComplete',
+        query: { htid: testKitRegistrationStore.registration.hash_code },
+      })
+    "
+  />
 </template>
 <script setup lang="ts">
 import { reactive, ref } from 'vue'
@@ -111,7 +119,8 @@ async function submit() {
     } else if (error instanceof AxiosError) {
       const e = getResponseErrorMessage(error)
       // Handle no active consent, route to consent page
-      if (e.key === 'noActiveConsent') return router.push({ name: 'consentTypes', query: { cid: customer.id } })
+      if (e.key === 'noActiveConsent')
+        return router.push({ name: 'consentTypes', query: { cid: customer.id } })
       displayMessage.message = e.isI18n ? t(e.message) : e.message
     } else {
       console.error(error)
@@ -121,5 +130,4 @@ async function submit() {
 }
 
 // ---------------------------------------------------------
-
 </script>
