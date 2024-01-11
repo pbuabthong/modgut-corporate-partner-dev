@@ -13,7 +13,7 @@ import { useLoading } from '@/composables/loading'
 const { isLoading } = useLoading()
 import { ref } from 'vue'
 import axios from 'axios'
-import NoReportAvailable  from './components/NoReportAvailable.vue'
+import NoReportAvailable from './components/NoReportAvailable.vue'
 import { useRoute } from 'vue-router'
 const route = useRoute()
 
@@ -27,10 +27,8 @@ async function getReport() {
       },
     }
     const result = await axios.get(`/api/report/response`, params)
-    if(!result.data.hasOwnProperty('msg')) {
-      reportFile.value = `${import.meta.env.VITE_WEB_URL}/api/report/files/${result.data.file_path}`
-      isLoading.value = false
-    }
+    reportFile.value = `${import.meta.env.VITE_WEB_URL}/api/report/files/${result.data.file_path}`
+    isLoading.value = false
   } catch (error) {
     console.log(error)
     isLoading.value = false
