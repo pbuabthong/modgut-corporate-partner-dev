@@ -1,6 +1,6 @@
 <template>
   <div>
-    <Container :title="t('title.customerInfoWithAffiliate')" bordered>
+    <Container :title="t('title.customerAffiliates')" bordered>
       <div class="tw-grid tw-grid-cols-12 tw-gap-3">
         <InputBox
           v-model="formData.hn"
