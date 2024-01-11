@@ -5,10 +5,15 @@
         <div class="tw-flex tw-items-center tw-gap-2">
           <Button
             @click="router.push({ query: { section: 'questionnaire' } })"
+            v-tooltip.top="{
+              value: t('instruction.notRequiredQuestionnaire'),
+              disabled: !disabledQuestionnaire,
+            }"
             :label="t('title.questionnaire')"
             icon="fa-solid fa-clipboard-question"
             buttonType="rightSlash"
             rounded
+            :disabled="disabledQuestionnaire"
             class="c-btn-pri"
           />
           <Button
@@ -54,6 +59,7 @@ defineProps({
     type: Object as PropType<ITestOrderInfo>,
     default: { ...TEST_ORDER_INFO_INIT_STATE },
   },
+  disabledQuestionnaire: { type: Boolean },
 })
 
 import { useI18n } from 'vue-i18n'

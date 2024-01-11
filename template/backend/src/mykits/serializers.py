@@ -1,9 +1,11 @@
+from django.conf import settings
 from rest_framework import serializers
 
 from mykits.models import lab_test
-from affiliate.models import affiliate, affiliate_customer
+from affiliate.models import affiliate
 from test_order.models import test_order
 from account.models import User
+from partner.models import partner
 
 from test_order.serializers import TestOrderSerializer
 from user_account.serializers import UserInfoSerializer
@@ -74,10 +76,11 @@ class TestKitRelatedInfoSerializer(serializers.ModelSerializer):
     lab_test = serializers.SerializerMethodField()
     test_order = serializers.SerializerMethodField()
     customer = serializers.SerializerMethodField()
+    disabled_questionnaire = serializers.SerializerMethodField()
 
     class Meta:
         model = lab_test
-        fields = ['lab_test', 'test_order', 'customer']
+        fields = ['lab_test', 'test_order', 'customer', 'disabled_questionnaire']
 
     def get_lab_test(self, obj):
         return TestKitSerializer(obj).data
@@ -89,3 +92,7 @@ class TestKitRelatedInfoSerializer(serializers.ModelSerializer):
     def get_customer(self, obj):
         affiliate_obj = self.context['affiliate_obj'] if 'affiliate_obj' in self.context else None
         return UserInfoSerializer(obj.custom_user.user_id, context={ 'affiliate_obj': affiliate_obj }).data
+    
+    def get_disabled_questionnaire(self, obj):
+        partner_obj = partner.objects.get(id=settings.PARTNER_ID)
+        return not partner_obj.C1_is_lifestyle_questionnaire_required

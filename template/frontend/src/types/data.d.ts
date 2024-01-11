@@ -107,6 +107,7 @@ export interface ITestKitRelatedInfo {
   lab_test: ITestKit
   test_order: ITestOrder
   customer: ICustomerProfile
+  disabled_questionnaire: boolean
 }
 
 export interface ITestKitInfo {

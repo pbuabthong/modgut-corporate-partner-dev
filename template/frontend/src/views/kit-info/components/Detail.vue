@@ -21,10 +21,14 @@
         </div>
       </div>
     </Container>
-    
+
     <Timeline :events="timeline.processes" :currentIndex="timeline.currentIndex" />
 
-    <OrderDetail :key="order.lab_number" :data="order">
+    <OrderDetail
+      :key="order.lab_number"
+      :data="order"
+      :disabledQuestionnaire="disabledQuestionnaire"
+    >
       <template #headerRight>
         <div class="tw-flex tw-items-center tw-gap-3">
           <Button
@@ -100,6 +104,7 @@ const props = defineProps({
   kit: { type: Object as PropType<ITestKitInfo>, required: true },
   kitAffiliate: { type: Object as PropType<ITestKitAffiliateInfo>, required: true },
   customer: { type: Object as PropType<ICustomerProfile>, required: true },
+  disabledQuestionnaire: { type: Boolean },
 })
 
 import { useI18n } from 'vue-i18n'

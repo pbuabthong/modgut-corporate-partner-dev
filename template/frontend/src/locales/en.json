@@ -389,7 +389,8 @@
     "confirmNewCustomer": [
       "Confirm to create a new customer?",
       "will be assigned to the affiliate:"
-    ]
+    ],
+    "notRequiredQuestionnaire": "The lifestyle questionnaire is not required."
   },
   "common": {
     "removeAll": "Remove All",
