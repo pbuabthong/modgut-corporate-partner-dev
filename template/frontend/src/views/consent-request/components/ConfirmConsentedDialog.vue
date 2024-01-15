@@ -1,6 +1,6 @@
 <template>
   <Dialog
-    :visible="visible"
+    v-model:visible="visible"
     type="warning"
     noLabel="common.previous"
     yesLabel="common.confirm"

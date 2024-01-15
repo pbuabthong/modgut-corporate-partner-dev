@@ -22,6 +22,7 @@
         :helpText="t('instruction.onlyForConsentSending')"
         :invalid="state.invalid"
         required
+        @onPressEnter="sendConsentRequest"
       />
       <div class="tw-text-right tw-mt-3">
         <Button

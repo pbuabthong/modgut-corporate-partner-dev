@@ -197,6 +197,7 @@
           :placeholder="placeholder"
           :disabled="disabled"
           unmask
+          @keydown="(e) => ((e as KeyboardEvent).key === 'Enter') ? emit('onPressEnter', e) : undefined"
           :class="{ 'p-invalid': invalid }"
           class="tw-flex-1"
         />
