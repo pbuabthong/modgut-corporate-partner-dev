@@ -117,11 +117,11 @@ definitions:
           - *gcp-authenticate
           # Get the latest image version
           - *get-latest-image
-          - echo "$NEW_IMAGE_NAME"
+          - cat "$NEW_IMAGE_NAME"
           # - gcloud compute images create "$NEW_IMAGE_NAME" --source-disk=$GCLOUD_SRC_DISK --source-disk-zone=$GCLOUD_SRC_DISK_ZONE --project=$GCLOUD_PROJECT
           # Get the latest instance template version
           - *get-latest-template
-          - echo "$NEW_TEMPLATE_NAME"
+          - cat "$NEW_TEMPLATE_NAME"
           # - |-
           #   gcloud compute instance-templates create "$NEW_TEMPLATE_NAME" \
           #     --image="$NEW_IMAGE_NAME" \
