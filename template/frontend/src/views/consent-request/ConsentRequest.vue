@@ -22,6 +22,7 @@
         :helpText="t('instruction.onlyForConsentSending')"
         :invalid="state.invalid"
         required
+        @onPressEnter="sendConsentRequest"
       />
       <div class="tw-text-right tw-mt-3">
         <Button
@@ -37,9 +38,21 @@
           {{ displayMessage.message }}
         </Message>
       </div>
+      <div class="tw-mt-6 tw-text-center">
+        <span
+          @click="openConfirmConsentedDialog"
+          buttonType="rightSlash"
+          :class="{ 'tw-hidden': (!state.sent || !state.success) && hiddenNextButton }"
+          class="c-btn-slate-text"
+        >
+          {{ t('instruction.confirmConsented') }}
+          <i class="fa-solid fa-chevron-right"></i>
+        </span>
+      </div>
+      <hr class="tw-mt-6 tw-mb-12" />
       <div
         v-if="state.success || state.failCount > 1"
-        class="tw-mt-12 tw-flex tw-justify-center tw-gap-3 sm:tw-flex-row tw-flex-col"
+        class="tw-flex tw-justify-center tw-gap-3 sm:tw-flex-row tw-flex-col"
       >
         <Button
           v-if="!state.alternative"
@@ -80,6 +93,10 @@
             {{ t(`instruction.requestConsent[${index}]`) }}
           </li>
         </ol>
+        <div class="tw-text-slate-500 tw-mt-3 tw-flex tw-items-center tw-gap-3">
+          <i class="fa-solid fa-info-circle"></i>
+          {{ t('instruction.requestConsent[4]') }}
+        </div>
       </div>
     </div>
     <div class="tw-flex tw-justify-between tw-items-center">
@@ -91,17 +108,9 @@
         rounded
         class="c-btn-slate"
       />
-      <Button
-        @click="router.push({ name: 'registerKit', query: { cid: route.query.cid } })"
-        buttonType="rightSlash"
-        :label="t('common.next')"
-        icon="fa-solid fa-caret-right"
-        rounded
-        :class="{'tw-hidden': !state.sent || !state.success}"
-        class="c-btn-pri"
-      />
     </div>
     <ReceivedDialog :receivedNotify="receivedNotify" />
+    <ConfirmConsentedDialog ref="confirmConsentedDialog" @confirm="confirmConsented" />
   </div>
 </template>
 <script lang="ts" setup>
@@ -113,6 +122,7 @@ import InputBox from '@/components/InputBox.vue'
 import Message from 'primevue/message'
 import ReceivedDialog from './components/ReceivedDialog.vue'
 import CustomerInfoWithHN from '@/views/customer-info/components/CustomerInfoWithHN.vue'
+import ConfirmConsentedDialog from './components/ConfirmConsentedDialog.vue'
 
 import { ConsentChannel, InputBoxType } from '@/types'
 // import { IConsentNotify } from '@/types/data'
@@ -202,6 +212,7 @@ const INITIAL_STATE = {
 const destination = ref('')
 const state = reactive({ ...INITIAL_STATE })
 const displayMessage = reactive({ ...INITIAL_DISPLAY_STATE })
+const hiddenNextButton = ref(true)
 
 // Button Config
 const buttonConfig = computed(() => {
@@ -246,6 +257,7 @@ async function sendConsentRequest() {
     const token = result.data.token
     createWSConnection(token)
     window.open(`/consent/give/${result.data.url}`, '_blank') // TODO: Remove this bypass
+    hiddenNextButton.value = false
   } catch (error) {
     displayMessage.severity = 'error'
     // Handle Error by type
@@ -264,6 +276,20 @@ async function sendConsentRequest() {
   } finally {
     displayMessage.isShown = true
   }
+}
+
+// ---------------------------------------------------------------------------
+
+// Confirm consented ---------------------------------------------------------
+
+const confirmConsentedDialog = ref()
+
+function openConfirmConsentedDialog() {
+  confirmConsentedDialog.value.visible = true
+}
+
+function confirmConsented() {
+  router.push({ name: 'registerKit', query: { cid: route.query.cid } })
 }
 
 // ---------------------------------------------------------------------------
