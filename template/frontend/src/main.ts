@@ -28,7 +28,9 @@ const app = createApp(App)
 
 // PrimeVue Components
 import Tooltip from 'primevue/tooltip'
+import ToastService from 'primevue/toastservice'
 app.directive('tooltip', Tooltip)
+app.use(ToastService)
 
 // Custom Components
 import Button from './components/Button.vue'

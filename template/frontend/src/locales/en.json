@@ -267,7 +267,9 @@
     "kitRegistration": "Registered a sample collection kit successfully.",
     "customerAndKitRegistration": "Completed the process of recording customer information and registering a sample collection kit.",
     "completedQuestionnaire": "Already finished all the questionnaires.",
-    "successSubmitQuestionnaire": "The answers to questionnaires have been saved successfully."
+    "successSubmitQuestionnaire": "The answers to questionnaires have been saved successfully.",
+    "notifiedMainPartner": "Successfully notified the main partner.",
+    "notifiedAffiliate": "Successfully notified the affiliate(s)."
   },
   "action": {
     "addAccount": "Add new account",
@@ -395,7 +397,9 @@
     ],
     "notRequiredQuestionnaire": "The lifestyle questionnaire is not required.",
     "confirmConsented": "Confirm that the customer has given consent and proceed.",
-    "confirmCustomerGivenConsent": "Confirm that the customer has given consent."
+    "confirmCustomerGivenConsent": "Confirm that the customer has given consent.",
+    "notifyCreatedAffiliate": "New affiliate creation notification has been sent to each affiliate's primary email.",
+    "notifyEditedAffiliate": "Affiliate information editing notification has been sent to each affiliate's primary email."
   },
   "common": {
     "removeAll": "Remove All",

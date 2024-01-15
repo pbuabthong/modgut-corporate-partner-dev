@@ -269,7 +269,9 @@
     "kitRegistration": "ลงทะเบียนชุดเก็บตัวอย่างสำเร็จ",
     "customerAndKitRegistration": "เสร็จสิ้นขั้นตอนการบันทึกข้อมูลลูกค้า และลงทะเบียนชุดเก็บตัวอย่าง",
     "completedQuestionnaire": "ตอบแบบสอบถามครบถ้วนแล้ว",
-    "successSubmitQuestionnaire": "บันทึกแบบสอบถามสำเร็จ"
+    "successSubmitQuestionnaire": "บันทึกแบบสอบถามสำเร็จ",
+    "notifiedMainPartner": "แจ้งพาร์ทเนอร์หลักแล้ว",
+    "notifiedAffiliate": "แจ้งหน่วยงานย่อยแล้ว"
   },
   "action": {
     "addAccount": "เพิ่มบัญชีผู้ใช้ใหม่",
@@ -391,7 +393,9 @@
     "confirmNewCustomer": ["ยืนยันการเพิ่มข้อมูลลูกค้าใหม่", "จะถูกเพิ่มเข้าไปในหน่วยงานย่อย:"],
     "notRequiredQuestionnaire": "ไม่จำเป็นต้องทำแบบสอบถาม",
     "confirmConsented": "ยืนยันว่าลูกค้าได้ให้คำยินยอมแล้วและดำเนินการต่อ",
-    "confirmCustomerGivenConsent": "ยืนยันว่าลูกค้าได้ให้คำยินยอมแล้ว"
+    "confirmCustomerGivenConsent": "ยืนยันว่าลูกค้าได้ให้คำยินยอมแล้ว",
+    "notifyCreatedAffiliate": "ระบบส่งแจ้งเตือนการสร้างหน่วยงานย่อยใหม่ไปยังอีเมลหลักของแต่ละหน่วยงานแล้ว",
+    "notifyEditedAffiliate": "ระบบส่งแจ้งเตือนการแก้ไขหน่วยงานย่อยไปยังอีเมลหลักของหน่วยงานแล้ว"
   },
   "common": {
     "removeAll": "นำออกทั้งหมด",
