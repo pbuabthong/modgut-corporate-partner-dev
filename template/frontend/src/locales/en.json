@@ -269,7 +269,8 @@
     "completedQuestionnaire": "Already finished all the questionnaires.",
     "successSubmitQuestionnaire": "The answers to questionnaires have been saved successfully.",
     "notifiedMainPartner": "Successfully notified the main partner.",
-    "notifiedAffiliate": "Successfully notified the affiliate(s)."
+    "notifiedAffiliate": "Successfully notified the affiliate(s).",
+    "notifiedStaff": "Successfully notified the staff(s)."
   },
   "action": {
     "addAccount": "Add new account",
@@ -399,7 +400,9 @@
     "confirmConsented": "Confirm that the customer has given consent and proceed.",
     "confirmCustomerGivenConsent": "Confirm that the customer has given consent.",
     "notifyCreatedAffiliate": "New affiliate creation notification has been sent to each affiliate's primary email.",
-    "notifyEditedAffiliate": "Affiliate information editing notification has been sent to each affiliate's primary email."
+    "notifyEditedAffiliate": "Affiliate information editing notification has been sent to each affiliate's primary email.",
+    "notifyCreatedAccount": "New account creation notification has been sent to each staff's email.",
+    "notifyEditedAccount": "Account information editing notification has been sent to staff's email."
   },
   "common": {
     "removeAll": "Remove All",

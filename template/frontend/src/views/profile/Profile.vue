@@ -264,6 +264,9 @@ import { getResponseErrorMessage } from '@/utils/error'
 const validationError = ref<ValidationError>()
 const displayMessage = reactive({ ...INITIAL_DISPLAY_STATE })
 
+import { useToast } from '@/composables/toast'
+const { showToast } = useToast()
+
 // Maximum Accounts without couting current staff's roles
 const maximumAccountsForValidation = computed(() => {
   const maximum = { ...maximumAccounts.value }
@@ -312,9 +315,12 @@ async function saveSpecificStaff(staff_id: string) {
       account_mobile: data.account_mobile,
       is_active: data.is_active,
     }
-    await axios.put(`/api/staff_account/info`, body, getCSRFConfig())
+    const result = await axios.put(`/api/staff_account/info`, body, getCSRFConfig())
     successful.value = true
     successMessage.value = t('success.editStaffAccount')
+    // Show toast message
+    if (!result.data.notified) return
+    showToast('success', t('success.notifiedStaff'), t('instruction.notifyEditedAccount'))
   } catch (error) {
     displayMessage.severity = 'error'
     if (error instanceof AxiosError) {

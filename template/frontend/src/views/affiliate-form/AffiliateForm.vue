@@ -451,7 +451,7 @@ async function saveNewAffiliate() {
     confirming.value = true
     successMessage.value = t('success.addAffiliate', { number: result.data.new_aff_length })
     // Show toast message
-    if (!result.data.notified_affiliate) return
+    if (!result.data.notified) return
     showToast('success', t('success.notifiedAffiliate'), t('instruction.notifyCreatedAffiliate'))
   } catch (error) {
     console.log(`Error getting existing staffs.`)
@@ -472,7 +472,7 @@ async function saveSpecificAffiliate(affiliateId: string) {
     confirming.value = true
     successMessage.value = t('success.editAffiliate')
     // Show toast message
-    if (!result.data.notified_affiliate) return
+    if (!result.data.notified) return
     showToast('success', t('success.notifiedAffiliate'), t('instruction.notifyEditedAffiliate'))
   } catch (error) {
     if (error instanceof AxiosError) {

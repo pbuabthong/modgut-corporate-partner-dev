@@ -117,7 +117,7 @@ class Affiliate(APIView):
             logging.info(f"user '{request.user}' was creating {len(new_affiliates)} new affiliate(s).")
             return JsonResponse({
                 'new_aff_length': len(new_affiliates),
-                'notified_affiliate': notified_affiliate
+                'notified': notified_affiliate
             })
         
         except Exception as e:
@@ -154,7 +154,7 @@ class Affiliate(APIView):
             affiliate_obj.is_active = data['is_active']
             affiliate_obj.save()
 
-             # Send notification to each new affiliate if edited by user who `belong_admin_unit` is True
+            # Send notification to each new affiliate if edited by user who `belong_admin_unit` is True
             notified_affiliate = False
             if request.user.belong_admin_unit:
                 # TODO: Send notification to the affiliate
@@ -162,7 +162,7 @@ class Affiliate(APIView):
 
             logging.info(f"user '{request.user}' was editing affiliate (id: {data['id']}) info .")
             return JsonResponse({
-                'notified_affiliate': notified_affiliate
+                'notified': notified_affiliate
             })
         
         except ValueError as e:
