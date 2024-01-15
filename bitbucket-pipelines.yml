@@ -86,11 +86,12 @@ definitions:
       script:
         - *gcp-authenticate
         - LATEST_IMAGE_VERSION=$(gcloud compute images list --project=$GCLOUD_PROJECT --filter="name~^partner-v[0-9]*$" --format="value(NAME)" | awk -F 'v' '{print $2}' | sort -n | tail -n 1)
+        - cat "$LATEST_IMAGE_VERSION"
         - |
           if [ -z "$LATEST_IMAGE_VERSION" ]; then
             NEW_IMAGE_VERSION=1
           else
-            NEW_IMAGE_VERSION=$LATEST_IMAGE_VERSION
+            NEW_IMAGE_VERSION=$((LATEST_IMAGE_VERSION + 1))
           fi
         - NEW_IMAGE_NAME="partner-v$NEW_IMAGE_VERSION"
         - export NEW_IMAGE_NAME=$NEW_IMAGE_NAME
