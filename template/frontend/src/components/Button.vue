@@ -24,8 +24,8 @@
             'tw-pl-2 tw-pr-4': buttonType === 'leftSlash',
             'tw-rounded-l-full tw-hidden': buttonType === 'rightSlash' && rounded && !showTextOnSM,
             'tw-rounded-r-full tw-hidden': buttonType === 'leftSlash' && rounded && !showTextOnSM,
-            'tw-rounded-l-full tw-pt-1.5': buttonType === 'rightSlash' && rounded && showTextOnSM,
-            'tw-rounded-r-full tw-pt-1.5': buttonType === 'leftSlash' && rounded && showTextOnSM,
+            'tw-rounded-l-full tw-pt-1.5 md:tw-pt-0': buttonType === 'rightSlash' && rounded && showTextOnSM,
+            'tw-rounded-r-full tw-pt-1.5 md:tw-pt-0': buttonType === 'leftSlash' && rounded && showTextOnSM,
           },
           ['rightSlash', 'leftSlash'].includes(buttonType) ? heightClass[0] : undefined,
         ]"

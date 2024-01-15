@@ -383,7 +383,8 @@
       "Consent Request Process",
       "Enter customer's email/phone number and click 'Send'. The system will send an email/SMS to the customer.",
       "The customer must click the link in the email/SMS and confirm their consent.",
-      "A notification will appear when the customer has successfully given consent."
+      "A notification will appear when the customer has successfully given consent.",
+      "If the customer has already given consent but the notification does not appear, please click 'Confirm that the customer has given consent and proceed' to continue."
     ],
     "testReportApproval": "Please review the accuracy of the test report and approve to send the test report to the doctor.",
     "hnLength": "HN can be a combination of numbers (0-9), English letters (A-Z, a-z), or a combination of both with a maximum length of 32 characters.",
@@ -392,7 +393,9 @@
       "Confirm to create a new customer?",
       "will be assigned to the affiliate:"
     ],
-    "notRequiredQuestionnaire": "The lifestyle questionnaire is not required."
+    "notRequiredQuestionnaire": "The lifestyle questionnaire is not required.",
+    "confirmConsented": "Confirm that the customer has given consent and proceed.",
+    "confirmCustomerGivenConsent": "Confirm that the customer has given consent."
   },
   "common": {
     "removeAll": "Remove All",
