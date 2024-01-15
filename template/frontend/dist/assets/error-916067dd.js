@@ -1,0 +1,2 @@
+import{i as a}from"./index-d80f2cd5.js";const{Axios:n,AxiosError:t,CanceledError:f,isCancel:g,CancelToken:l,VERSION:m,all:c,Cancel:d,isAxiosError:p,spread:x,toFormData:A,AxiosHeaders:C,HttpStatusCode:k,formToJSON:u,getAdapter:E,mergeConfig:y}=a;function I(s){var o;const e=(o=s.response)==null?void 0:o.data,r={isI18n:!1,message:"",info:"",key:""};return e.error_i18n?(r.isI18n=!0,r.message=`error.${e.error_i18n}`):e.error?r.message=e.error:r.message=s.message,e.info&&(r.info=`(${e.info})`),e.key&&(r.key=e.key),r}export{t as A,I as g};
+//# sourceMappingURL=error-916067dd.js.map
