@@ -73,75 +73,46 @@ definitions:
         artifacts:
           - "template/frontend/**"
     
-    - step: &gcp-authenticate
-      name: Authenticate with Google Cloud Platform
-      image: google/cloud-sdk
-      script:
-        - echo $GCLOUD_API_KEY > gcp-key.json
-        - gcloud auth activate-service-account --key-file=gcp-key.json
-    
-    - step: &get-latest-image
-      name: Get latest image
-      image: google/cloud-sdk
-      script:
-        - *gcp-authenticate
-        - LATEST_IMAGE_VERSION=$(gcloud compute images list --project=$GCLOUD_PROJECT --filter="name~^partner-v[0-9]*$" --format="value(NAME)" | awk -F 'v' '{print $2}' | sort -n | tail -n 1)
-        - cat "$LATEST_IMAGE_VERSION"
-        - |
-          if [ -z "$LATEST_IMAGE_VERSION" ]; then
-            NEW_IMAGE_VERSION=1
-          else
-            NEW_IMAGE_VERSION=$((LATEST_IMAGE_VERSION + 1))
-          fi
-        - NEW_IMAGE_NAME="partner-v$NEW_IMAGE_VERSION"
-        - export NEW_IMAGE_NAME=$NEW_IMAGE_NAME
-    
-    - step: &get-latest-template
-      name: Get latest template
-      image: google/cloud-sdk
-      script:
-        - *gcp-authenticate
-        - LATEST_TEMPLATE_VERSION=$(gcloud compute instance-templates list --project=$GCLOUD_PROJECT --filter="name~^template-v[0-9]*$" --format="value(NAME)" | awk -F 'v' '{print $2}' | sort -n | tail -n 1)
-        - |
-          if [ -z "$LATEST_TEMPLATE_VERSION" ]; then
-            NEW_TEMPLATE_VERSION=1
-          else
-            NEW_TEMPLATE_VERSION=$LATEST_TEMPLATE_VERSION
-          fi
-        - NEW_TEMPLATE_NAME="template-v$NEW_TEMPLATE_VERSION"
-        - export NEW_TEMPLATE_NAME=$NEW_TEMPLATE_NAME
-
-    - step: &clone-image-and-update-template
+    - step: &clone-vm-and-update-template
         name: Clone VM Image and Update Instance Group
         image: google/cloud-sdk
         script:
-          - *gcp-authenticate
-          # Get the latest image version
-          - *get-latest-image
-          - cat "$NEW_IMAGE_NAME"
-          # - gcloud compute images create "$NEW_IMAGE_NAME" --source-disk=$GCLOUD_SRC_DISK --source-disk-zone=$GCLOUD_SRC_DISK_ZONE --project=$GCLOUD_PROJECT
-          # Get the latest instance template version
-          - *get-latest-template
-          - cat "$NEW_TEMPLATE_NAME"
-          # - |-
-          #   gcloud compute instance-templates create "$NEW_TEMPLATE_NAME" \
-          #     --image="$NEW_IMAGE_NAME" \
-          #     --project="$GCLOUD_PROJECT" \
-          #     --machine-type="e2-medium" \
-          #     --boot-disk-size="20GB" \
-          #     --boot-disk-type="pd-balanced" \
-          #     --network="default" \
-          #     --network-tier="premium" \
-          #     --tags="http-server,https-server,test-web,test-8100,web" \
-          #     --metadata "startup-script=$(cat ./startup_script.sh)"
-          # - gcloud compute instance-groups managed set-instance-template $GCLOUD_INSTANCE_GROUP --template="$NEW_TEMPLATE_NAME" --project=$GCLOUD_PROJECT --zone=$GCLOUD_SRC_DISK_ZONE
+          - echo $GCLOUD_API_KEY > gcp-key.json
+          - gcloud auth activate-service-account --key-file=gcp-key.json
 
-    - step: &create-new-vm-w-template
-      name: Create new VM with new template
-      image: google/cloud-sdk
-      script:
-        - *gcp-authenticate
-        - gcloud compute instances create $VM_NAME --source-instance-template=$NEW_TEMPLATE_NAME --project=$GCLOUD_PROJECT --zone=$GCLOUD_SRC_DISK_ZONE
+          # Get the latest image version
+          - LATEST_IMAGE_VERSION=$(gcloud compute images list --project=$GCLOUD_PROJECT --filter="name~^partner-v[0-9]*$" --format="value(NAME)" | awk -F 'v' '{print $2}' | sort -n | tail -n 1)
+          - |
+            if [ -z "$LATEST_IMAGE_VERSION" ]; then
+              NEW_IMAGE_VERSION=1
+            else
+              NEW_IMAGE_VERSION=$((LATEST_IMAGE_VERSION + 1))
+            fi
+          - NEW_IMAGE_NAME="partner-v$NEW_IMAGE_VERSION"
+          - gcloud compute images create "$NEW_IMAGE_NAME" --source-disk=$GCLOUD_SRC_DISK --source-disk-zone=$GCLOUD_SRC_DISK_ZONE --project=$GCLOUD_PROJECT
+
+          # Get the latest instance template version
+          - LATEST_TEMPLATE_VERSION=$(gcloud compute instance-templates list --project=$GCLOUD_PROJECT --filter="name~^template-v[0-9]*$" --format="value(NAME)" | awk -F 'v' '{print $2}' | sort -n | tail -n 1)
+          - |
+            if [ -z "$LATEST_TEMPLATE_VERSION" ]; then
+              NEW_TEMPLATE_VERSION=1
+            else
+              NEW_TEMPLATE_VERSION=$((LATEST_TEMPLATE_VERSION + 1))
+            fi
+          - NEW_TEMPLATE_NAME="template-v$NEW_TEMPLATE_VERSION"
+          - |-
+            gcloud compute instance-templates create "$NEW_TEMPLATE_NAME" \
+              --image="$NEW_IMAGE_NAME" \
+              --project="$GCLOUD_PROJECT" \
+              --machine-type="e2-medium" \
+              --boot-disk-size="20GB" \
+              --boot-disk-type="pd-balanced" \
+              --network="default" \
+              --network-tier="premium" \
+              --tags="http-server,https-server,test-web,test-8100,web" \
+              --metadata "startup-script=$(cat ./startup_script.sh)"
+          - gcloud compute instances create $VM_NAME --source-instance-template=$NEW_TEMPLATE_NAME --project=$GCLOUD_PROJECT --zone=$GCLOUD_SRC_DISK_ZONE
+          # - gcloud compute instance-groups managed set-instance-template $GCLOUD_INSTANCE_GROUP --template="$NEW_TEMPLATE_NAME" --project=$GCLOUD_PROJECT --zone=$GCLOUD_SRC_DISK_ZONE
 
     - step: &rsync-update-and-ssh-run
         name: Update files and run deploy commands
@@ -220,21 +191,11 @@ pipelines:
           <<: *rsync-update-and-ssh-run
           deployment: Test
       - step:
-          <<: *clone-image-and-update-template
+          <<: *clone-vm-and-update-template
           deployment: Test
     manual-update-template:
-      - step: &clone-image-and-update-template
-          name: Clone VM Image and Update Instance Group
-          image: google/cloud-sdk
-          script:
-            - *gcp-authenticate
-            # Get the latest image version
-            - *get-latest-image
-            - cat "$NEW_IMAGE_NAME"
-            # - gcloud compute images create "$NEW_IMAGE_NAME" --source-disk=$GCLOUD_SRC_DISK --source-disk-zone=$GCLOUD_SRC_DISK_ZONE --project=$GCLOUD_PROJECT
-            # Get the latest instance template version
-            - *get-latest-template
-            - cat "$NEW_TEMPLATE_NAME"
+      - step:
+          <<: *clone-vm-and-update-template
           deployment: Test
     build_vue_app:
       - step:
