@@ -223,8 +223,18 @@ pipelines:
           <<: *clone-image-and-update-template
           deployment: Test
     manual-update-template:
-      - step:
-          <<: *clone-image-and-update-template
+      - step: &clone-image-and-update-template
+          name: Clone VM Image and Update Instance Group
+          image: google/cloud-sdk
+          script:
+            - *gcp-authenticate
+            # Get the latest image version
+            - *get-latest-image
+            - cat "$NEW_IMAGE_NAME"
+            # - gcloud compute images create "$NEW_IMAGE_NAME" --source-disk=$GCLOUD_SRC_DISK --source-disk-zone=$GCLOUD_SRC_DISK_ZONE --project=$GCLOUD_PROJECT
+            # Get the latest instance template version
+            - *get-latest-template
+            - cat "$NEW_TEMPLATE_NAME"
           deployment: Test
     build_vue_app:
       - step:
