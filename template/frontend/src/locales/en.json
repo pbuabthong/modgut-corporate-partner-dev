@@ -108,6 +108,8 @@
     "consentWithdraw": "Withdraw Consent",
     "consentStatus": "Consent Status",
     "consentGive": "Give Consent",
+    "consentRe-request": "Re-request Consent",
+    "consentRefresh": "Refresh Consent Status",
     "sign": "Sign",
     "existingCustomerCheck": "Check Existing Data of Customer",
     "existingCustomerChecked": "Successfully Checked",
@@ -212,6 +214,10 @@
     "permissionDenied": "You do not have permission to do this action.",
     "notFoundTubeId": "This Sample Collection Kit Code cannot be found in our system.",
     "currentUserHasNoAffiliate": "Cannot do this action because you are not assigned to any affiliate.",
+    "businessNotAllowed": "Unable to proceed due to mismatched Business code with the website setting.",
+    "distributorNotAllowed": "Unable to proceed due to mismatched Distributor code with the website setting.",
+    "minorPackagesNotAvailable": "Unable to proceed as the system currently does not support packages for minors.",
+    "testKitExpired": "Unable to proceed because this test kit has expired.",
     "invalidHashCode": "Invalid Sample Collection Kit Code.",
     "webConfig": {
       "C1_is_lifestyle_questionnaire_required": "The lifestyle questionnaire is not required, so you cannot record the customer's lifestyle questionnaire."
@@ -399,6 +405,8 @@
     "notRequiredQuestionnaire": "The lifestyle questionnaire is not required.",
     "confirmConsented": "Confirm that the customer has given consent and proceed.",
     "confirmCustomerGivenConsent": "Confirm that the customer has given consent.",
+    "waitForConsentResponse": "Please wait for {counter} seconds after the customer has received and accepted their consent.",
+    "checkingConsentStatus": "Refreshing Consent Status",
     "notifyCreatedAffiliate": "New affiliate creation notification has been sent to each affiliate's primary email.",
     "notifyEditedAffiliate": "Affiliate information editing notification has been sent to each affiliate's primary email.",
     "notifyCreatedAccount": "New account creation notification has been sent to each staff's email.",
@@ -443,7 +451,8 @@
     "notAllow": "Not Allow",
     "notSpecified": "Not Specified",
     "verification": "Verification",
-    "otp": "OTP Code"
+    "otp": "OTP Code",
+    "or": "or"
   },
   "unit": {
     "account": "account(s)"

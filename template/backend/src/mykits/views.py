@@ -18,14 +18,14 @@ from mykits.models import lab_test
 from user_profile.models import custom_user
 from questionnaire.models import questionnaire_v2
 from consents.models import consent
-
+from partner.models import partner
 from mykits.serializers import TestKitRegisteredListSerializer, TestKitRelatedInfoSerializer
 
 from rest_framework.views import APIView, status
 from rest_framework.permissions import IsAuthenticated
 
 from datetime import date
-
+from django.conf import settings
 import logging
 logging = logging.getLogger(__name__)
 
@@ -41,10 +41,48 @@ class KitPackage(APIView):
             # Get package information from D4:qr_table
             hash_code = request.GET.get('hash_code', None)
             qr_table_obj = get_object_or_404(qr_table, hash_code=hash_code)
-            # TODO: Check for expired hash_code
+            # TODO: Check for expired hash_code (not sure have to check sth like 30 days before expire date or not)
+            expire_date = qr_table_obj.batch_id.exp_date
+            if date.today() > expire_date:
+                logging.error(f'This test kit has expired.')
+                return JsonResponse({
+                    'error': 'This test kit has expired',
+                    'error_i18n': 'testKitExpired'
+                }, status=status.HTTP_400_BAD_REQUEST)
             package_id = qr_table_obj.test_package
+            
+            if package_id in MINOR_PACKAGES:
+                logging.error(f'Minor packages are not currently available.')
+                return JsonResponse({
+                    'error': 'Minor packages are not currently available',
+                    'error_i18n': 'minorPackagesNotAvailable'
+                }, status=status.HTTP_400_BAD_REQUEST)
+
             package_name = qr_table_obj.get_test_package_display()
             package_account_type = 'family' if qr_table_obj.test_package in MINOR_PACKAGES else 'my'
+
+            # Check business and distributor
+            biz_dis_pkg = qr_table_obj.id[:5]
+            target_biz = biz_dis_pkg[:2]
+            target_dis = biz_dis_pkg[2:5]
+
+            partner_obj = partner.objects.get(id=settings.PARTNER_ID)
+            allow_business, allow_distributor = partner_obj.business, partner_obj.distributor
+
+            if target_biz != allow_business:
+                logging.error(f'Business is not allowed (Got "{target_biz}" but required "{allow_business}").')
+                return JsonResponse({
+                    'error': 'Business is not allowed',
+                    'error_i18n': 'businessNotAllowed'
+                }, status=status.HTTP_400_BAD_REQUEST)
+
+
+            if target_dis != allow_distributor:
+                logging.error(f'Distributor is not allowed (Got "{target_dis}" but required "{allow_distributor}").')
+                return JsonResponse({
+                    'error': 'Distributor is not allowed',
+                    'error_i18n': 'distributorNotAllowed'
+                }, status=status.HTTP_400_BAD_REQUEST)
 
             result = {
                 'package_name': f'{package_id} - {package_name}',
