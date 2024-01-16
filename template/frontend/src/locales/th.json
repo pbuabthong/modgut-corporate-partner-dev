@@ -109,6 +109,8 @@
     "consentWithdraw": "ถอนคำยินยอม",
     "consentStatus": "สถานะการให้คำยินยอม",
     "consentGive": "ให้คำยินยอม",
+    "consentRe-request": "ไปร้องขอให้คำยินยอมใหม่",
+    "consentRefresh": "ตรวจสอบสถานะการให้คำยินยอม (Refresh)",
     "sign": "ลงชื่อ",
     "existingCustomerCheck": "ตรวจสอบข้อมูลเดิมของลูกค้า",
     "existingCustomerChecked": "ตรวจสอบเรียบร้อยแล้ว",
@@ -396,7 +398,8 @@
     "notRequiredQuestionnaire": "ไม่จำเป็นต้องทำแบบสอบถาม",
     "confirmConsented": "ยืนยันว่าลูกค้าได้ให้คำยินยอมแล้วและดำเนินการต่อ",
     "confirmCustomerGivenConsent": "ยืนยันว่าลูกค้าได้ให้คำยินยอมแล้ว",
-    "waitForConsentResponse": "กรุณารอ {counter} วินาที หลังจากลูกค้าได้รับและกดให้คำยินยอมแล้ว"
+    "waitForConsentResponse": "กรุณารอ {counter} วินาที หลังจากลูกค้าได้รับและกดให้คำยินยอมแล้ว",
+    "checkingConsentStatus": "กำลังตรวจสอบสถานะการให้คำยินยอม"
   },
   "common": {
     "removeAll": "นำออกทั้งหมด",
@@ -437,7 +440,8 @@
     "notAllow": "ไม่อนุญาต",
     "notSpecified": "ไม่ระบุ",
     "verification": "การยืนยัน",
-    "otp": "รหัส OTP"
+    "otp": "รหัส OTP",
+    "or": "หรือ"
   },
   "unit": {
     "account": "บัญชี"

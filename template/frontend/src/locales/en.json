@@ -108,6 +108,8 @@
     "consentWithdraw": "Withdraw Consent",
     "consentStatus": "Consent Status",
     "consentGive": "Give Consent",
+    "consentRe-request": "Re-request Consent",
+    "consentRefresh": "Refresh Consent Status",
     "sign": "Sign",
     "existingCustomerCheck": "Check Existing Data of Customer",
     "existingCustomerChecked": "Successfully Checked",
@@ -400,7 +402,8 @@
     "notRequiredQuestionnaire": "The lifestyle questionnaire is not required.",
     "confirmConsented": "Confirm that the customer has given consent and proceed.",
     "confirmCustomerGivenConsent": "Confirm that the customer has given consent.",
-    "waitForConsentResponse": "Please wait for {counter} seconds after the customer has received and accepted their consent."
+    "waitForConsentResponse": "Please wait for {counter} seconds after the customer has received and accepted their consent.",
+    "checkingConsentStatus": "Refreshing Consent Status"
   },
   "common": {
     "removeAll": "Remove All",
@@ -441,7 +444,8 @@
     "notAllow": "Not Allow",
     "notSpecified": "Not Specified",
     "verification": "Verification",
-    "otp": "OTP Code"
+    "otp": "OTP Code",
+    "or": "or"
   },
   "unit": {
     "account": "account(s)"

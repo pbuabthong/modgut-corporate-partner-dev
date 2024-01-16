@@ -310,7 +310,7 @@ function openConfirmConsentedDialog() {
 }
 
 function confirmConsented() {
-  router.push({ name: 'registerKit', query: { cid: route.query.cid } })
+  router.push({ name: 'registerKit', query: { cid: route.query.cid, consented: 1 } })
 }
 
 // ---------------------------------------------------------------------------
