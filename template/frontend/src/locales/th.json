@@ -395,7 +395,8 @@
     "confirmNewCustomer": ["ยืนยันการเพิ่มข้อมูลลูกค้าใหม่", "จะถูกเพิ่มเข้าไปในหน่วยงานย่อย:"],
     "notRequiredQuestionnaire": "ไม่จำเป็นต้องทำแบบสอบถาม",
     "confirmConsented": "ยืนยันว่าลูกค้าได้ให้คำยินยอมแล้วและดำเนินการต่อ",
-    "confirmCustomerGivenConsent": "ยืนยันว่าลูกค้าได้ให้คำยินยอมแล้ว"
+    "confirmCustomerGivenConsent": "ยืนยันว่าลูกค้าได้ให้คำยินยอมแล้ว",
+    "waitForConsentResponse": "กรุณารอ {counter} วินาที หลังจากลูกค้าได้รับและกดให้คำยินยอมแล้ว"
   },
   "common": {
     "removeAll": "นำออกทั้งหมด",

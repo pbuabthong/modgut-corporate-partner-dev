@@ -399,7 +399,8 @@
     ],
     "notRequiredQuestionnaire": "The lifestyle questionnaire is not required.",
     "confirmConsented": "Confirm that the customer has given consent and proceed.",
-    "confirmCustomerGivenConsent": "Confirm that the customer has given consent."
+    "confirmCustomerGivenConsent": "Confirm that the customer has given consent.",
+    "waitForConsentResponse": "Please wait for {counter} seconds after the customer has received and accepted their consent."
   },
   "common": {
     "removeAll": "Remove All",
