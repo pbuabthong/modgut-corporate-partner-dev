@@ -27,9 +27,10 @@
       <div class="tw-text-right tw-mt-3">
         <Button
           @click="sendConsentRequest"
-          :label="buttonConfig.label"
+          :label="buttonConfig.label + (resendCounter ? ` [${resendCounter}]` : '')"
           :icon="buttonConfig.icon"
           size="large"
+          :disabled="!!resendCounter"
           class="c-btn-pri c-btn-border-thick sm:tw-w-auto tw-w-full"
         />
       </div>
@@ -39,9 +40,12 @@
         </Message>
       </div>
       <div class="tw-mt-6 tw-text-center">
+        <span v-if="nextCounter" class="tw-text-slate-500">
+          {{ t('instruction.waitForConsentResponse', { counter: nextCounter }) }}
+        </span>
         <span
+          v-else
           @click="openConfirmConsentedDialog"
-          buttonType="rightSlash"
           :class="{ 'tw-hidden': (!state.sent || !state.success) && hiddenNextButton }"
           class="c-btn-slate-text"
         >
@@ -192,6 +196,18 @@ const otherVia = computed(() => {
 
 // ---------------------------------------------------------------------------
 
+// Cooldown Timer ------------------------------------------------------------
+
+import { useCooldown } from '@/composables/cooldown'
+
+// Cooldown for 'Resend' button
+const { counter: resendCounter, startCooldown: startResendCooldown } = useCooldown()
+
+// Cooldown for 'Next' button
+const { counter: nextCounter, startCooldown: startNextCooldown } = useCooldown(45)
+
+// ---------------------------------------------------------------------------
+
 // Send consent request ------------------------------------------------------
 
 import axios, { AxiosError } from 'axios'
@@ -244,6 +260,8 @@ async function sendConsentRequest() {
       customerId
     )
     if (validation.error) throw validation.error
+    // Start cooldown for 'Resend' button
+    startResendCooldown()
     // Send Request
     state.sent = true
     const body = { destination: destination.value, channel: route.query.channel, cid: customerId }
@@ -258,6 +276,8 @@ async function sendConsentRequest() {
     createWSConnection(token)
     window.open(`/consent/give/${result.data.url}`, '_blank') // TODO: Remove this bypass
     hiddenNextButton.value = false
+    // Start cooldown for 'Next' button
+    startNextCooldown()
   } catch (error) {
     displayMessage.severity = 'error'
     // Handle Error by type
@@ -285,11 +305,12 @@ async function sendConsentRequest() {
 const confirmConsentedDialog = ref()
 
 function openConfirmConsentedDialog() {
+  if (nextCounter.value) return
   confirmConsentedDialog.value.visible = true
 }
 
 function confirmConsented() {
-  router.push({ name: 'registerKit', query: { cid: route.query.cid } })
+  router.push({ name: 'registerKit', query: { cid: route.query.cid, consented: 1 } })
 }
 
 // ---------------------------------------------------------------------------
