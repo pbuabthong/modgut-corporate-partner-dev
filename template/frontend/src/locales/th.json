@@ -275,7 +275,10 @@
     "kitRegistration": "ลงทะเบียนชุดเก็บตัวอย่างสำเร็จ",
     "customerAndKitRegistration": "เสร็จสิ้นขั้นตอนการบันทึกข้อมูลลูกค้า และลงทะเบียนชุดเก็บตัวอย่าง",
     "completedQuestionnaire": "ตอบแบบสอบถามครบถ้วนแล้ว",
-    "successSubmitQuestionnaire": "บันทึกแบบสอบถามสำเร็จ"
+    "successSubmitQuestionnaire": "บันทึกแบบสอบถามสำเร็จ",
+    "notifiedMainPartner": "แจ้งพาร์ทเนอร์หลักแล้ว",
+    "notifiedAffiliate": "แจ้งหน่วยงานย่อยแล้ว",
+    "notifiedStaff": "แจ้งเจ้าหน้าที่แล้ว"
   },
   "action": {
     "addAccount": "เพิ่มบัญชีผู้ใช้ใหม่",
@@ -399,7 +402,11 @@
     "confirmConsented": "ยืนยันว่าลูกค้าได้ให้คำยินยอมแล้วและดำเนินการต่อ",
     "confirmCustomerGivenConsent": "ยืนยันว่าลูกค้าได้ให้คำยินยอมแล้ว",
     "waitForConsentResponse": "กรุณารอ {counter} วินาที หลังจากลูกค้าได้รับและกดให้คำยินยอมแล้ว",
-    "checkingConsentStatus": "กำลังตรวจสอบสถานะการให้คำยินยอม"
+    "checkingConsentStatus": "กำลังตรวจสอบสถานะการให้คำยินยอม",
+    "notifyCreatedAffiliate": "ระบบส่งแจ้งเตือนการสร้างหน่วยงานย่อยใหม่ไปยังอีเมลหลักของแต่ละหน่วยงานแล้ว",
+    "notifyEditedAffiliate": "ระบบส่งแจ้งเตือนการแก้ไขหน่วยงานย่อยไปยังอีเมลหลักของหน่วยงานแล้ว",
+    "notifyCreatedAccount": "ระบบส่งแจ้งเตือนการสร้างบัญชีผู้ใช้ใหม่ไปยังอีเมลของเจ้าหน้าที่แต่ละคนแล้ว",
+    "notifyEditedAccount": "ระบบส่งแจ้งเตือนการแก้ไขบัญชีผู้ใช้ไปยังอีเมลของเจ้าหน้าที่แล้ว"
   },
   "common": {
     "removeAll": "นำออกทั้งหมด",
