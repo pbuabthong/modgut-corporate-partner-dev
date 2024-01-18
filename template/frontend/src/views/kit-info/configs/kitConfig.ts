@@ -47,7 +47,7 @@ export const config = {
 
 export const tabConfig = {
   detail: {
-    label: 'title.kit',
+    label: 'title.kitShort',
     icon: 'fa-solid fa-vial',
   },
   questionnaire: {

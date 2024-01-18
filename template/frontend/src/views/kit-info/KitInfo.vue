@@ -1,5 +1,5 @@
 <template>
-  <div>
+  <div class="tw-relative">
     <Container v-if="currentSection !== 'detail'" notitle>
       <Tab :tabs="tabs" :active="(route.query.section as string)" @changeTab="changeTab" />
     </Container>
@@ -11,6 +11,7 @@
       :hashCode="route.params.code"
       :kitAffiliate="kitAffiliate"
       :disabledQuestionnaire="disabledQuestionnaire"
+      class="tw-mb-6"
     />
   </div>
 </template>
@@ -21,9 +22,8 @@ import Container from '@/components/Container.vue'
 import Tab from '@/components/Tab.vue'
 import Detail from './components/Detail.vue'
 import Questionnaire from './components/Questionnaire.vue'
-// import Report from './components/Report.vue'
-import ReportView from '../report-view/ReportView.vue'
 import ConsentInfo from '../customer-info/components/ConsentInfo.vue'
+import Report from './components/Report.vue'
 
 import { useRoute, useRouter } from 'vue-router'
 const route = useRoute()
@@ -34,7 +34,7 @@ const router = useRouter()
 const tabComponents = {
   detail: Detail,
   questionnaire: Questionnaire,
-  report: ReportView,
+  report: Report,
   consent: ConsentInfo,
 }
 

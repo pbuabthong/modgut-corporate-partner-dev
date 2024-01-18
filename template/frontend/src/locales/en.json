@@ -62,6 +62,7 @@
     "affiliateCustomer": "Already an Affiliate's Customer",
     "kit": "Sample Collection Kit",
     "kits": "List of Sample Colleciton Kits",
+    "kitShort": "Collection Kit",
     "allKits": "All Sample Collection Kits",
     "kitsRegistered": "Registered Sample Collection Kits",
     "kitRegisteredInfo": "Registered Sample Collection Kit Information",
@@ -122,7 +123,8 @@
     "otherEmail": "Other Email",
     "testReportApproval": "Test Report Approval",
     "customerName": "Customer Name",
-    "customerAffiliates": "Customer Information with Affiliate"
+    "customerAffiliates": "Customer Information with Affiliate",
+    "acknowledgedAndSendToDoctor": "Acknowledged and Send to Doctor"
   },
   "id": {
     "account": "Account ID",
@@ -410,7 +412,11 @@
     "notifyCreatedAffiliate": "New affiliate creation notification has been sent to each affiliate's primary email.",
     "notifyEditedAffiliate": "Affiliate information editing notification has been sent to each affiliate's primary email.",
     "notifyCreatedAccount": "New account creation notification has been sent to each staff's email.",
-    "notifyEditedAccount": "Account information editing notification has been sent to staff's email."
+    "notifyEditedAccount": "Account information editing notification has been sent to staff's email.",
+    "acknowledgedAndSendToDoctor": [
+      "Test Report Receiving",
+      "Please press the button to acknowledge and send the test report to the doctor."
+    ]
   },
   "common": {
     "removeAll": "Remove All",
@@ -452,7 +458,9 @@
     "notSpecified": "Not Specified",
     "verification": "Verification",
     "otp": "OTP Code",
-    "or": "or"
+    "or": "or",
+    "show": "Show",
+    "hide": "Hide"
   },
   "unit": {
     "account": "account(s)"

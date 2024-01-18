@@ -46,6 +46,8 @@ STATUS_CHOICES = [
     ('DLVR',                                'Delivered'),
     ('Received to Lab',                     'Received to Lab'),
     ('In Process of Analysis',              'In Process of Analysis'),
+    ('Finished Analysis - Report Pending',  'Finished Analysis - Report Pending'),
+    ('Complete Order',                      'Complete Order'),
     ('Successful Report',                   'Successful Report'),
     ('Successful Report & To See Doctor',   'Successful Report & To See Doctor'),
     ('Consulted Doctor',                    'Consulted Doctor'),
