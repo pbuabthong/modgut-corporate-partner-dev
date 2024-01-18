@@ -4,7 +4,6 @@
     <DataTable
       v-else
       ref="datatable"
-      :key="selected"
       :value="filteredData"
       :frozenValue="frozenData"
       :selection="selected"
@@ -25,7 +24,7 @@
           {{ emptyText || t('empty.default') }}
         </div>
       </template>
-      <Column v-if="!noorder" frozen>
+      <Column v-if="!noorder" :key="selected" frozen>
         <template #body="slotProps">{{ currentPageIndex * rows + slotProps.index + 1 }}</template>
       </Column>
       <Column
@@ -35,6 +34,7 @@
         :sortable="header.sortable"
         :style="{ minWidth: `${96 * header.scale}px` }"
         :frozen="key === 'id'"
+        :key="selected"
       >
         <template #body="slotProps">
           <slot v-if="simpleSlot" :data="slotProps.data[key]">
@@ -43,7 +43,7 @@
           <slot v-else :name="`col(${key})`" :datatable="slotProps">{{ slotProps.data[key] }}</slot>
         </template>
       </Column>
-      <Column :header="actionHeader" field="id" alignFrozen="right" frozen>
+      <Column :header="actionHeader" field="id" :key="selected" alignFrozen="right" frozen>
         <template #body="slotProps">
           <slot name="action" :datatable="slotProps"></slot>
         </template>
