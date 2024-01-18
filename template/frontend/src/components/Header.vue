@@ -11,7 +11,7 @@
       <div>
         <div>
           <slot name="title">
-            <div class="sm:tw-text-2xl tw-text-xl tw-font-medium tw-capitalize tw-mt-1">
+            <div class="sm:tw-text-2xl tw-text-xl tw-font-medium tw-mt-1">
               {{ title }}
             </div>
           </slot>
