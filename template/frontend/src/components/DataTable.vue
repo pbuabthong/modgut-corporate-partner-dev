@@ -15,6 +15,7 @@
       :sortOrder="-1"
       :scrollHeight="fullscreen ? filledHeight : 'auto'"
       scrollable
+      @page="handlePageChange"
       :class="{
         'sm:p-datatable-sm sm:tw-text-sm p-datatable-lg tw-text-lg': size === 'sm',
       }"
@@ -24,8 +25,8 @@
           {{ emptyText || t('empty.default') }}
         </div>
       </template>
-      <Column v-if="!noorder" :header="t('common.ordering')" frozen>
-        <template #body="slotProps">{{ slotProps.index + 1 }}</template>
+      <Column v-if="!noorder" frozen>
+        <template #body="slotProps">{{ currentPageIndex * rows + slotProps.index + 1 }}</template>
       </Column>
       <Column
         v-for="(header, key) of headers"
@@ -53,7 +54,7 @@
 <script lang="ts" setup>
 import { PropType, computed, ref } from 'vue'
 
-import DataTable from 'primevue/datatable'
+import DataTable, { DataTablePageEvent } from 'primevue/datatable'
 import Column from 'primevue/column'
 import LoadingScreen from './built-in/LoadingScreen.vue'
 
@@ -114,6 +115,16 @@ const filteredData = computed(() => {
     )
   )
 })
+
+// Page ------------------------------------
+
+const currentPageIndex = ref(0)
+
+function handlePageChange(event: DataTablePageEvent) {
+  currentPageIndex.value = event.page
+}
+
+// -----------------------------------------
 
 // Height ----------------------------------
 
