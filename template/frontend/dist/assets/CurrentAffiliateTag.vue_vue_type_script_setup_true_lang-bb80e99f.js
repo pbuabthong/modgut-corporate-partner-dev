@@ -1,0 +1,2 @@
+import{d as n,q as s,f as c,o as e,c as a,k as i,t as o,A as r}from"./index-68c08a8f.js";const u={key:0,class:"tw-bg-pri-950 tw-border tw-border-pri-950 tw-px-4 tw-py-2.5 tw-rounded tw-text-white tw-font-medium tw-truncate"},l={key:0},f=n({__name:"CurrentAffiliateTag",setup(p){const t=s(()=>c.affiliate);return(d,_)=>t.value?(e(),a("div",u,[i(o(t.value.name)+" ",1),t.value.location?(e(),a("span",l,"("+o(t.value.location)+")",1)):r("",!0)])):r("",!0)}});export{f as _};
+//# sourceMappingURL=CurrentAffiliateTag.vue_vue_type_script_setup_true_lang-bb80e99f.js.map
