@@ -2,10 +2,10 @@
   <div>
     <Container notitle>
       <div
-        class="tw-flex tw-flex-col lg:tw-flex-row tw-items-center lg:tw-justify-between"
+        class="tw-flex tw-flex-col lg:tw-flex-row tw-items-center lg:tw-justify-between tw-gap-6"
       >
         <div
-          class="tw-flex-grow tw-grid tw-grid-cols-1 lg:tw-border-r lg:tw-pr-6 lg:tw-mr-6 tw-text-base tw-pt-6 lg:tw-pt-0 lg:tw-order-first tw-order-last"
+          class="tw-flex-1 tw-text-base lg:tw-order-first tw-order-last"
         >
           <InlineDisplay
             :title="`${t('title.customerName')}:`"
@@ -15,7 +15,9 @@
             {{ identifier.fullname }}
           </InlineDisplay>
         </div>
-        <SelectButton v-model="section" :options="sectionOptions" />
+        <div class="tw-flex-initial lg:tw-border-l lg:tw-pl-6">
+          <SelectButton v-model="section" :options="sectionOptions" />
+        </div>
       </div>
     </Container>
     <template v-if="section === 'info'">
