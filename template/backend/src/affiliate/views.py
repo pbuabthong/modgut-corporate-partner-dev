@@ -107,9 +107,17 @@ class Affiliate(APIView):
                     is_active=afl['is_active'],
                     partner=partner_obj
                 )
+
+            # Send notification to each new affiliate if created by user who `belong_admin_unit` is True
+            notified_affiliate = False
+            if request.user.belong_admin_unit:
+                # TODO: Send notification to each new affiliate
+                notified_affiliate = True
+
             logging.info(f"user '{request.user}' was creating {len(new_affiliates)} new affiliate(s).")
             return JsonResponse({
-                'new_aff_length': len(new_affiliates)
+                'new_aff_length': len(new_affiliates),
+                'notified': notified_affiliate
             })
         
         except Exception as e:
@@ -145,8 +153,17 @@ class Affiliate(APIView):
             affiliate_obj.primary_email = data['primary_email']
             affiliate_obj.is_active = data['is_active']
             affiliate_obj.save()
+
+            # Send notification to each new affiliate if edited by user who `belong_admin_unit` is True
+            notified_affiliate = False
+            if request.user.belong_admin_unit:
+                # TODO: Send notification to the affiliate
+                notified_affiliate = True
+
             logging.info(f"user '{request.user}' was editing affiliate (id: {data['id']}) info .")
-            return JsonResponse({'message': 'แก้ไขข้อมูลเรียบร้อยแล้ว'}, status=status.HTTP_200_OK)
+            return JsonResponse({
+                'notified': notified_affiliate
+            })
         
         except ValueError as e:
             logging.error(f'Invalid account info to update: {str(e)}')

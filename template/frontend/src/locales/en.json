@@ -108,6 +108,8 @@
     "consentWithdraw": "Withdraw Consent",
     "consentStatus": "Consent Status",
     "consentGive": "Give Consent",
+    "consentRe-request": "Re-request Consent",
+    "consentRefresh": "Refresh Consent Status",
     "sign": "Sign",
     "existingCustomerCheck": "Check Existing Data of Customer",
     "existingCustomerChecked": "Successfully Checked",
@@ -212,6 +214,10 @@
     "permissionDenied": "You do not have permission to do this action.",
     "notFoundTubeId": "This Sample Collection Kit Code cannot be found in our system.",
     "currentUserHasNoAffiliate": "Cannot do this action because you are not assigned to any affiliate.",
+    "businessNotAllowed": "Unable to proceed due to mismatched Business code with the website setting.",
+    "distributorNotAllowed": "Unable to proceed due to mismatched Distributor code with the website setting.",
+    "minorPackagesNotAvailable": "Unable to proceed as the system currently does not support packages for minors.",
+    "testKitExpired": "Unable to proceed because this test kit has expired.",
     "invalidHashCode": "Invalid Sample Collection Kit Code.",
     "webConfig": {
       "C1_is_lifestyle_questionnaire_required": "The lifestyle questionnaire is not required, so you cannot record the customer's lifestyle questionnaire."
@@ -267,7 +273,10 @@
     "kitRegistration": "Registered a sample collection kit successfully.",
     "customerAndKitRegistration": "Completed the process of recording customer information and registering a sample collection kit.",
     "completedQuestionnaire": "Already finished all the questionnaires.",
-    "successSubmitQuestionnaire": "The answers to questionnaires have been saved successfully."
+    "successSubmitQuestionnaire": "The answers to questionnaires have been saved successfully.",
+    "notifiedMainPartner": "Successfully notified the main partner.",
+    "notifiedAffiliate": "Successfully notified the affiliate(s).",
+    "notifiedStaff": "Successfully notified the staff(s)."
   },
   "action": {
     "addAccount": "Add new account",
@@ -383,7 +392,8 @@
       "Consent Request Process",
       "Enter customer's email/phone number and click 'Send'. The system will send an email/SMS to the customer.",
       "The customer must click the link in the email/SMS and confirm their consent.",
-      "A notification will appear when the customer has successfully given consent."
+      "A notification will appear when the customer has successfully given consent.",
+      "If the customer has already given consent but the notification does not appear, please click 'Confirm that the customer has given consent and proceed' to continue."
     ],
     "testReportApproval": "Please review the accuracy of the test report and approve to send the test report to the doctor.",
     "hnLength": "HN can be a combination of numbers (0-9), English letters (A-Z, a-z), or a combination of both with a maximum length of 32 characters.",
@@ -392,7 +402,15 @@
       "Confirm to create a new customer?",
       "will be assigned to the affiliate:"
     ],
-    "notRequiredQuestionnaire": "The lifestyle questionnaire is not required."
+    "notRequiredQuestionnaire": "The lifestyle questionnaire is not required.",
+    "confirmConsented": "Confirm that the customer has given consent and proceed.",
+    "confirmCustomerGivenConsent": "Confirm that the customer has given consent.",
+    "waitForConsentResponse": "Please wait for {counter} seconds after the customer has received and accepted their consent.",
+    "checkingConsentStatus": "Refreshing Consent Status",
+    "notifyCreatedAffiliate": "New affiliate creation notification has been sent to each affiliate's primary email.",
+    "notifyEditedAffiliate": "Affiliate information editing notification has been sent to each affiliate's primary email.",
+    "notifyCreatedAccount": "New account creation notification has been sent to each staff's email.",
+    "notifyEditedAccount": "Account information editing notification has been sent to staff's email."
   },
   "common": {
     "removeAll": "Remove All",
@@ -433,7 +451,8 @@
     "notAllow": "Not Allow",
     "notSpecified": "Not Specified",
     "verification": "Verification",
-    "otp": "OTP Code"
+    "otp": "OTP Code",
+    "or": "or"
   },
   "unit": {
     "account": "account(s)"
