@@ -11,6 +11,7 @@
       :dataKey="dataKey"
       :rows="rows"
       :paginator="paginator"
+      paginatorTemplate="FirstPageLink PrevPageLink JumpToPageDropdown CurrentPageReport NextPageLink LastPageLink"
       :sortField="(sortable && (sortField || Object.keys(headers)[0])) || undefined"
       :sortOrder="-1"
       :scrollHeight="fullscreen ? filledHeight : 'auto'"
