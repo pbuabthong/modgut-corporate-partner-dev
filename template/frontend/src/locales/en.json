@@ -64,6 +64,7 @@
     "kits": "List of Sample Collection Kits",
     "allKits": "All Sample Collection Kits",
     "kitsRegistered": "Registered Sample Collection Kits",
+    "kitsRegisteredShort": "Registered Kits",
     "kitRegisteredInfo": "Registered Sample Collection Kit Information",
     "kitRegister": "Register Sample Collection Kit",
     "kitPackage": "Test Package",
