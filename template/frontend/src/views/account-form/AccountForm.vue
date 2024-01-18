@@ -15,12 +15,11 @@
         <InlineDisplay
           v-if="route.query.affiliate"
           :title="t('title.affiliateName')"
-          size="lg"
           class="tw-mb-6"
         >
           {{ currentAffiliate }}
         </InlineDisplay>
-        <InlineDisplay :title="t('title.accountNumber')" size="lg" class="tw-mb-6">
+        <InlineDisplay :title="t('title.accountNumber')" class="tw-mb-6">
           {{ amount }}
           <span v-if="additional" class="tw-text-slate-500 tw-ml-1">(+{{ additional }})</span>
         </InlineDisplay>

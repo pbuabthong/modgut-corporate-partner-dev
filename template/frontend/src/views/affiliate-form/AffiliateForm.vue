@@ -12,7 +12,7 @@
       </template>
       <template #left>
         <template v-if="route.name === 'addAffiliate'">
-          <InlineDisplay :title="t('title.affiliateNumber')" size="lg" class="tw-mb-6">
+          <InlineDisplay :title="t('title.affiliateNumber')" class="tw-mb-6">
             {{ amount }}
             <span v-if="additional" class="tw-text-slate-500 tw-ml-1">(+{{ additional }})</span>
           </InlineDisplay>
