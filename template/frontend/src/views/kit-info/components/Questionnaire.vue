@@ -2,9 +2,19 @@
   <div>
     <Container :title="t('title.questionnaire')" bordered>
       <template #headerRight>
-        <InlineMessage v-if="completed" severity="success" class="tw-capitalize">
-          {{ t('success.completedQuestionnaire') }}
-        </InlineMessage>
+        <div class="tw-flex tw-items-center tw-gap-2">
+          <button
+            v-if="!completed"
+            @click="print"
+            v-tooltip="t('action.printQtn')"
+            class="c-btn-square c-btn-slate tw-rounded-full"
+          >
+            <i class="fa-solid fa-print"></i>
+          </button>
+          <InlineMessage v-if="completed" severity="success" class="tw-capitalize">
+            {{ t('success.completedQuestionnaire') }}
+          </InlineMessage>
+        </div>
       </template>
       <template #default>
         <LoadingScreen v-if="isLoading" />
@@ -165,6 +175,14 @@ const router = useRouter()
 // Display Message -----------------------------
 
 const displayMessage = ref<IDisplayMessage>({ ...INITIAL_DISPLAY_STATE })
+
+// ---------------------------------------------
+
+// Paper-based Questionniare -------------------
+
+function print() {
+  // TODO: Print questionnaire
+}
 
 // ---------------------------------------------
 

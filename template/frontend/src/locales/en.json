@@ -296,6 +296,7 @@
     "disableQtn": "Disable questionnaire function",
     "mandatoryQtn": "Make questionnaire mandatory. Email notifications will be sent to remind a main partner.",
     "optionalQtn": "Make questionnaire optional. No email notifications will be sent to a main partner.",
+    "printQtn": "Print questionnaire",
     "edit": "Edit",
     "delete": "Delete",
     "action": "Action",
