@@ -5,7 +5,7 @@
         <div class="tw-flex tw-items-center tw-gap-2">
           <button
             v-if="!completed"
-            @click="print"
+            @click="openPrintDialog"
             v-tooltip="t('action.printQtn')"
             class="c-btn-square c-btn-slate tw-rounded-full"
           >
@@ -110,33 +110,12 @@
         </template>
       </template>
     </Container>
-    <Dialog
-      v-model:visible="confirming"
+    <FinishQuestionnaireDialog
+      v-model:confirming="confirming"
       @confirm="handleFinishQuestionnaire"
-      type="warning"
-      :yesLabel="t('common.submit')"
-      :noLabel="t('common.cancel')"
-    >
-      <div class="tw-text-center">
-        <div class="tw-text-lg tw-font-medium tw-mb-3">
-          {{ t('instruction.confirmSubmitQuestionnaire[0]') }}
-        </div>
-        <div>{{ t('instruction.confirmSubmitQuestionnaire[1]') }}</div>
-      </div>
-    </Dialog>
-    <Dialog
-      v-model:visible="success"
-      type="success"
-      @close="handleLeaveFromModal"
-      :noLabel="t('common.leavePage')"
-      onlyClose
-    >
-      <div class="tw-text-center">
-        <div class="tw-text-lg tw-font-medium tw-mb-3">
-          {{ t('success.successSubmitQuestionnaire') }}
-        </div>
-      </div>
-    </Dialog>
+    />
+    <SuccessQuestionnaireDialog v-model:success="success" @close="handleLeaveFromModal" />
+    <PrintQuestionnaireDialog ref="printQuestionnaireDialog" @confirm="print" />
   </div>
 </template>
 <script lang="ts" setup>
@@ -150,7 +129,9 @@ import Container from '@/components/Container.vue'
 import ProgressBar from '@/components/ProgressBar.vue'
 import InputBox from '@/components/InputBox.vue'
 import Button from '@/components/Button.vue'
-import Dialog from '@/components/Dialog.vue'
+import FinishQuestionnaireDialog from './FinishQuestionnaireDialog.vue'
+import SuccessQuestionnaireDialog from './SuccessQuestionnaireDialog.vue'
+import PrintQuestionnaireDialog from './PrintQuestionnaireDialog.vue'
 
 import { IQuestion, ICustomerProfile } from '@/types/data'
 import { CUSTOMER_PROFILE_FORM_INIT_STATE, INITIAL_DISPLAY_STATE } from '@/assets/default'
@@ -179,6 +160,13 @@ const displayMessage = ref<IDisplayMessage>({ ...INITIAL_DISPLAY_STATE })
 // ---------------------------------------------
 
 // Paper-based Questionniare -------------------
+
+const printQuestionnaireDialog = ref()
+
+// Open confirmation dialog
+function openPrintDialog() {
+  printQuestionnaireDialog.value.visible = true
+}
 
 function print() {
   // TODO: Print questionnaire

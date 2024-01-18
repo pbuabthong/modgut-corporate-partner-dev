@@ -411,7 +411,12 @@
     "notifyCreatedAffiliate": "New affiliate creation notification has been sent to each affiliate's primary email.",
     "notifyEditedAffiliate": "Affiliate information editing notification has been sent to each affiliate's primary email.",
     "notifyCreatedAccount": "New account creation notification has been sent to each staff's email.",
-    "notifyEditedAccount": "Account information editing notification has been sent to staff's email."
+    "notifyEditedAccount": "Account information editing notification has been sent to staff's email.",
+    "printQuestionnaire": [
+      "If the customer fills out the questionnaire on temporary paper,",
+      "please enter the information from the questionnaire into the system again.",
+      ""
+    ]
   },
   "common": {
     "removeAll": "Remove All",
