@@ -18,3 +18,5 @@ def get_email_content(email_id, data):
     except Exception as e:
         logging.exception(f'Error at get_email_content(): {e}')
         raise e
+
+    return content_email_row
