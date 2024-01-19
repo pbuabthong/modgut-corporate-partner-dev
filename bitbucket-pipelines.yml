@@ -123,7 +123,7 @@ definitions:
           - RESERVED_IP=$(gcloud compute addresses describe $VM_NAME --region=$GCLOUD_REGION --project=$GCLOUD_PROJECT --format='value(address)')
 
           # Add the reserved static IP to the instance
-          - gcloud compute instances add-access-config $VM_NAME --access-config-name=external-nat --address=$RESERVED_IP --project=$GCLOUD_PROJECT --zone=$GCLOUD_SRC_DISK_ZONE
+          - gcloud compute instances update-access-config $VM_NAME --access-config-name=external-nat --address=$RESERVED_IP --project=$GCLOUD_PROJECT --zone=$GCLOUD_SRC_DISK_ZONE
           # - gcloud compute instance-groups managed set-instance-template $GCLOUD_INSTANCE_GROUP --template="$NEW_TEMPLATE_NAME" --project=$GCLOUD_PROJECT --zone=$GCLOUD_SRC_DISK_ZONE
 
     - step: &rsync-update-and-ssh-run
