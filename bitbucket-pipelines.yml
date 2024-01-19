@@ -110,7 +110,7 @@ definitions:
               --network="default" \
               --network-tier="premium" \
               --tags="http-server,https-server,test-web,test-8100,web" \
-              --metadata "startup-script=$(cat ./startup_script.sh)" \
+              --metadata "startup-script=$(cat ./startup_script.sh)"
           
 
           # Create a new instance group with the new template
