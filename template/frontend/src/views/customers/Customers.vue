@@ -18,6 +18,9 @@
             <template #subtitle>{{ slotProps.datatable.data.location }}</template>
           </RichCell>
         </template>
+        <template #col(number_of_registered_kit)="slotProps">
+          <div class="tw-text-center">{{ slotProps.datatable.data.number_of_registered_kit }}</div>
+        </template>
         <template #col(status)="slotProps">
           <div class="tw-grid tw-grid-cols-12 tw-gap-4">
             <div class="tw-col-span-2 tw-flex tw-items-center tw-justify-center tw-align-middle">

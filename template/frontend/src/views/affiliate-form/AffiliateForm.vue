@@ -12,7 +12,7 @@
       </template>
       <template #left>
         <template v-if="route.name === 'addAffiliate'">
-          <InlineDisplay :title="t('title.affiliateNumber')" size="lg" class="tw-mb-6">
+          <InlineDisplay :title="t('title.affiliateNumber')" class="tw-mb-6">
             {{ amount }}
             <span v-if="additional" class="tw-text-slate-500 tw-ml-1">(+{{ additional }})</span>
           </InlineDisplay>
@@ -433,6 +433,9 @@ watch(validationError, (ve: ValidationError) => {
 import { getResponseErrorMessage } from '@/utils/error'
 import { getCSRFConfig } from '@/utils/auth'
 
+import { useToast } from '@/composables/toast'
+const { showToast } = useToast()
+
 async function saveNewAffiliate() {
   try {
     let newAffiliatesList = newAffiliates.value.map((affiliate) => ({
@@ -442,12 +445,14 @@ async function saveNewAffiliate() {
       is_active: affiliate.is_active,
       primary_email: affiliate.primary_email,
     }))
-    if (newAffiliatesList.length > 0) {
-      const body = { affiliates: newAffiliatesList }
-      const result = await axios.post(`/api/affiliate/info`, body, getCSRFConfig())
-      confirming.value = true
-      successMessage.value = t('success.addAffiliate', { number: result.data.new_aff_length })
-    }
+    if (newAffiliatesList.length <= 0) return
+    const body = { affiliates: newAffiliatesList }
+    const result = await axios.post(`/api/affiliate/info`, body, getCSRFConfig())
+    confirming.value = true
+    successMessage.value = t('success.addAffiliate', { number: result.data.new_aff_length })
+    // Show toast message
+    if (!result.data.notified) return
+    showToast('success', t('success.notifiedAffiliate'), t('instruction.notifyCreatedAffiliate'))
   } catch (error) {
     console.log(`Error getting existing staffs.`)
   }
@@ -463,9 +468,12 @@ async function saveSpecificAffiliate(affiliateId: string) {
       primary_email: data.primary_email,
       is_active: data.is_active,
     }
-    await axios.put(`/api/affiliate/info`, body, getCSRFConfig())
+    const result = await axios.put(`/api/affiliate/info`, body, getCSRFConfig())
     confirming.value = true
     successMessage.value = t('success.editAffiliate')
+    // Show toast message
+    if (!result.data.notified) return
+    showToast('success', t('success.notifiedAffiliate'), t('instruction.notifyEditedAffiliate'))
   } catch (error) {
     if (error instanceof AxiosError) {
       const e = getResponseErrorMessage(error)

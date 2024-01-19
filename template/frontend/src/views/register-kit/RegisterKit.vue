@@ -95,6 +95,8 @@
     <!-- No Active Consent Warning Modal -->
     <ConsentWarningDialog
       ref="consentWarningDialog"
+      :isLoading="isLoadingConsentStatus"
+      @recheckConsent="getActiveConsent"
       @giveConsent="router.push({ name: 'consentTypes', query: { cid: route.query.cid } })"
     />
     <!-- Undergoing Test Kit Warning Modal -->
@@ -284,15 +286,21 @@ if (parseInt(route.query.cid as string) === getPersist()) {
 
 // Consent Warning ---------------------------------------------
 
+import { useLoading } from '@/composables/loading'
+const { isLoading: isLoadingConsentStatus, setLoading: setConsentStatusLoading } = useLoading()
+
 const consentWarningDialog = ref()
 
 async function getActiveConsent() {
   try {
+    setConsentStatusLoading(true)
     const params = { user_id: route.query.cid }
     const result = await axios.get('/api/consent/is_active', { params })
     consentWarningDialog.value.visible = !result.data.is_active
   } catch (error) {
     console.error(`Error getting active consent: ${error}`)
+  } finally {
+    setConsentStatusLoading(false)
   }
 }
 

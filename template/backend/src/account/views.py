@@ -140,9 +140,15 @@ class AccountInfo(APIView):
                 for user_display_role_obj in user_display_role_objs:
                     user_display_role_obj.save()
 
+            # Send notification to each new account
+            notified_account = False
+            # TODO: Send notification to each new account
+            notified_account = True
+
             logging.info(f"user '{request.user}' was creating {len(new_staffs)} new staff(s).")
             return JsonResponse({
-                'new_staff_length': len(new_staffs)
+                'new_staff_length': len(new_staffs),
+                'notified': notified_account
             })
         
         except PermissionError as e:
@@ -258,8 +264,16 @@ class AccountInfo(APIView):
             # Save all changes
             account_user_obj.save()
 
+            # Send notification the account if edited by user who `belong_admin_unit` is True
+            notified_account = False
+            if request.user.belong_admin_unit:
+                # TODO: Send notification to each new account
+                notified_account = True
+
             logging.info(f"user '{request.user}' was editing staff ('id: {staff_id}') info.")
-            return JsonResponse({'message': 'OK'}, status=status.HTTP_200_OK)
+            return JsonResponse({
+                'notified': notified_account
+            }, status=status.HTTP_200_OK)
         
         except PermissionError as e:
             logging.error(f'Permission Denied: {str(e)}')

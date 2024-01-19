@@ -17,7 +17,6 @@ from qr_code.models import qr_table, MINOR_PACKAGES
 from mykits.models import lab_test
 from user_profile.models import custom_user
 from questionnaire.models import questionnaire_v2
-from user_account.models import customer
 from consents.models import consent
 from partner.models import partner
 from mykits.serializers import TestKitRegisteredListSerializer, TestKitRelatedInfoSerializer
@@ -254,7 +253,7 @@ class KitRegistration(APIView):
             lab_test_obj.save()
             qrcode_obj.save()
             
-            return JsonResponse({ 'message': 'success' })
+            return JsonResponse({ 'message': 'OK' })
         
         except CustomErrorAsDict as e:
             logging.error(f'Error occured while registering new test kit: {str(e)}')

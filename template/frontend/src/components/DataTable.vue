@@ -4,17 +4,18 @@
     <DataTable
       v-else
       ref="datatable"
-      :key="selected"
       :value="filteredData"
       :frozenValue="frozenData"
       :selection="selected"
       :dataKey="dataKey"
       :rows="rows"
       :paginator="paginator"
+      paginatorTemplate="FirstPageLink PrevPageLink JumpToPageDropdown CurrentPageReport NextPageLink LastPageLink"
       :sortField="(sortable && (sortField || Object.keys(headers)[0])) || undefined"
       :sortOrder="-1"
       :scrollHeight="fullscreen ? filledHeight : 'auto'"
       scrollable
+      @page="handlePageChange"
       :class="{
         'sm:p-datatable-sm sm:tw-text-sm p-datatable-lg tw-text-lg': size === 'sm',
       }"
@@ -24,8 +25,8 @@
           {{ emptyText || t('empty.default') }}
         </div>
       </template>
-      <Column v-if="!noorder" :header="t('common.ordering')" frozen>
-        <template #body="slotProps">{{ slotProps.index + 1 }}</template>
+      <Column v-if="!noorder" :key="selected" frozen>
+        <template #body="slotProps">{{ currentPageIndex * rows + slotProps.index + 1 }}</template>
       </Column>
       <Column
         v-for="(header, key) of headers"
@@ -34,6 +35,7 @@
         :sortable="header.sortable"
         :style="{ minWidth: `${96 * header.scale}px` }"
         :frozen="key === 'id'"
+        :key="selected"
       >
         <template #body="slotProps">
           <slot v-if="simpleSlot" :data="slotProps.data[key]">
@@ -42,7 +44,7 @@
           <slot v-else :name="`col(${key})`" :datatable="slotProps">{{ slotProps.data[key] }}</slot>
         </template>
       </Column>
-      <Column :header="actionHeader" field="id" alignFrozen="right" frozen>
+      <Column :header="actionHeader" field="id" :key="selected" alignFrozen="right" frozen>
         <template #body="slotProps">
           <slot name="action" :datatable="slotProps"></slot>
         </template>
@@ -53,7 +55,7 @@
 <script lang="ts" setup>
 import { PropType, computed, ref } from 'vue'
 
-import DataTable from 'primevue/datatable'
+import DataTable, { DataTablePageEvent } from 'primevue/datatable'
 import Column from 'primevue/column'
 import LoadingScreen from './built-in/LoadingScreen.vue'
 
@@ -114,6 +116,16 @@ const filteredData = computed(() => {
     )
   )
 })
+
+// Page ------------------------------------
+
+const currentPageIndex = ref(0)
+
+function handlePageChange(event: DataTablePageEvent) {
+  currentPageIndex.value = event.page
+}
+
+// -----------------------------------------
 
 // Height ----------------------------------
 

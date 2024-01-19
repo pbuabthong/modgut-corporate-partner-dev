@@ -15,12 +15,11 @@
         <InlineDisplay
           v-if="route.query.affiliate"
           :title="t('title.affiliateName')"
-          size="lg"
           class="tw-mb-6"
         >
           {{ currentAffiliate }}
         </InlineDisplay>
-        <InlineDisplay :title="t('title.accountNumber')" size="lg" class="tw-mb-6">
+        <InlineDisplay :title="t('title.accountNumber')" class="tw-mb-6">
           {{ amount }}
           <span v-if="additional" class="tw-text-slate-500 tw-ml-1">(+{{ additional }})</span>
         </InlineDisplay>
@@ -320,6 +319,9 @@ import { getCSRFConfig } from '@/utils/auth'
 const { isLoading: isSaveLoading, setLoading: setSaveLoading } = useLoading()
 setSaveLoading(false)
 
+import { useToast } from '@/composables/toast'
+const { showToast } = useToast()
+
 const successMessage = ref<string>('')
 const successful = ref(false)
 const displayMessage = reactive({ ...INITIAL_DISPLAY_STATE })
@@ -348,12 +350,14 @@ async function saveNewStaff() {
       roles: account.roles,
       is_active: account.is_active,
     }))
-    if (newAccountsList.length > 0) {
-      const body = { new_staffs: newAccountsList, affiliate_id: data.affiliate?.id }
-      const result = await axios.post('/api/staff_account/info', body, getCSRFConfig())
-      successful.value = true
-      successMessage.value = t('success.addStaffAccount', { number: result.data.new_staff_length })
-    }
+    if (newAccountsList.length <= 0) return
+    const body = { new_staffs: newAccountsList, affiliate_id: data.affiliate?.id }
+    const result = await axios.post('/api/staff_account/info', body, getCSRFConfig())
+    successful.value = true
+    successMessage.value = t('success.addStaffAccount', { number: result.data.new_staff_length })
+    // Show toast message
+    if (!result.data.notified) return
+    showToast('success', t('success.notifiedStaff'), t('instruction.notifyCreatedAccount'))
   } catch (error) {
     displayMessage.severity = 'error'
     if (error instanceof AxiosError) {
