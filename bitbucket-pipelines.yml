@@ -110,7 +110,7 @@ definitions:
               --network="default" \
               --network-tier="premium" \
               --tags="http-server,https-server,test-web,test-8100,web" \
-              --metadata "startup-script=$(cat ./startup_script.sh)" \
+              --metadata=startup-script="$(cat ./startup_script.sh)" \
               --address="$STATIC_IP_NAME" \
           - gcloud compute instances create $VM_NAME --source-instance-template=$NEW_TEMPLATE_NAME --project=$GCLOUD_PROJECT --zone=$GCLOUD_SRC_DISK_ZONE
           # - gcloud compute instance-groups managed set-instance-template $GCLOUD_INSTANCE_GROUP --template="$NEW_TEMPLATE_NAME" --project=$GCLOUD_PROJECT --zone=$GCLOUD_SRC_DISK_ZONE
