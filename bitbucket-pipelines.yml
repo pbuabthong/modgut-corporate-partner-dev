@@ -112,18 +112,15 @@ definitions:
               --tags="http-server,https-server,test-web,test-8100,web" \
               --metadata "startup-script=$(cat ./startup_script.sh)"
           
-
-          # Create a new instance group with the new template
-          - gcloud compute instances create $VM_NAME --source-instance-template=$NEW_TEMPLATE_NAME --project=$GCLOUD_PROJECT --zone=$GCLOUD_SRC_DISK_ZONE
-
           # Create a static IP address
           - gcloud compute addresses create $VM_NAME --project=$GCLOUD_PROJECT --region=$GCLOUD_REGION
 
           # Get the static IP address
           - RESERVED_IP=$(gcloud compute addresses describe $VM_NAME --region=$GCLOUD_REGION --project=$GCLOUD_PROJECT --format='value(address)')
 
-          # Add the reserved static IP to the instance
-          - gcloud compute instances update-access-config $VM_NAME --address=$RESERVED_IP --project=$GCLOUD_PROJECT --zone=$GCLOUD_SRC_DISK_ZONE
+          # Create a new instance group with the new template
+          - gcloud compute instances create $VM_NAME --source-instance-template=$NEW_TEMPLATE_NAME --project=$GCLOUD_PROJECT --zone=$GCLOUD_SRC_DISK_ZONE --address=$RESERVED_IP          
+
           # - gcloud compute instance-groups managed set-instance-template $GCLOUD_INSTANCE_GROUP --template="$NEW_TEMPLATE_NAME" --project=$GCLOUD_PROJECT --zone=$GCLOUD_SRC_DISK_ZONE
 
     - step: &rsync-update-and-ssh-run
