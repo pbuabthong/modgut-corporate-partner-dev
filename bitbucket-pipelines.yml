@@ -80,6 +80,15 @@ definitions:
           - echo $GCLOUD_API_KEY > gcp-key.json
           - gcloud auth activate-service-account --key-file=gcp-key.json
 
+          # Snapshot the VM
+          - gcloud compute disks snapshot $GCLOUD_SRC_DISK  --snapshot-names="$GCLOUD_SRC_DISK-$(date +%Y-%m-%d-%H-%M-%S)" --zone=$GCLOUD_SRC_DISK_ZONE --project=$GCLOUD_PROJECT
+
+          # Check if the VM is running and stop it
+          - |
+            if gcloud compute instances describe $VM_NAME --project=$GCLOUD_PROJECT --zone=$GCLOUD_SRC_DISK_ZONE | grep -q "status: RUNNING"; then
+                gcloud compute instances stop $VM_NAME --project=$GCLOUD_PROJECT --zone=$GCLOUD_SRC_DISK_ZONE
+            fi
+
           # Get the latest image version
           - LATEST_IMAGE_VERSION=$(gcloud compute images list --project=$GCLOUD_PROJECT --filter="name~^partner-v[0-9]*$" --format="value(NAME)" | awk -F 'v' '{print $2}' | sort -n | tail -n 1)
           - |
