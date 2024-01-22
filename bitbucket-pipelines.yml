@@ -212,9 +212,9 @@ pipelines:
       - step:
           <<: *update-s2-vm
           deployment: Test
-    manual-update-template:
+    manual-all-things:
       - step:
-          <<: *update-s2-vm
+          <<: *snapshot-vm
           deployment: Test
     build_vue_app:
       - step:
