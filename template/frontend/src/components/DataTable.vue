@@ -33,6 +33,7 @@
         :field="(key as string)"
         :header="getTitle(header)"
         :sortable="header.sortable"
+        :sortField="getSortOrdering(key as string)"
         :style="{ minWidth: `${96 * header.scale}px` }"
         :frozen="key === 'id'"
         :key="selected"
@@ -53,7 +54,7 @@
   </div>
 </template>
 <script lang="ts" setup>
-import { PropType, computed, ref } from 'vue'
+import { PropType, computed, ref, watch } from 'vue'
 
 import DataTable, { DataTablePageEvent } from 'primevue/datatable'
 import Column from 'primevue/column'
@@ -88,8 +89,10 @@ const props = defineProps({
   simpleSlot: { type: Boolean, default: false },
   fullscreen: { type: Boolean, default: false },
   emptyText: { type: String, default: '' },
+  // Sorting
   sortable: { type: Boolean, default: true },
   sortField: { type: String },
+  sortOrdering: { type: Object as PropType<{ [key: string]: any[] }>, default: {} },
   // Loading State
   isLoading: { type: Boolean, default: false },
   actionHeader: { type: String, default: '' },
@@ -106,7 +109,8 @@ function getTitle(header: IHeaders[keyof IHeaders]) {
   return ''
 }
 
-// Filter the data by filters
+// Data -----------------------------
+
 const filteredData = computed(() => {
   const searches = props.filters?.searches
   if (!searches?.length) return props.data
@@ -116,6 +120,33 @@ const filteredData = computed(() => {
     )
   )
 })
+
+// -----------------------------------------
+
+// Sorting ---------------------------------
+
+function getSortOrdering(key: string) {
+  const hasSortOrdering = Object.keys(props.sortOrdering).includes(key)
+  if (hasSortOrdering) return `$${key}`
+  return key
+}
+
+function initSortOrdering() {
+  const keys = Object.keys(props.sortOrdering)
+  if (!keys.length) return
+  // Add sorter key to each row
+  keys.forEach((key) => {
+    props.data.forEach((row) => (row[`$${key}`] = props.sortOrdering[key].indexOf(row[key])))
+  })
+}
+
+// Apply custom sort on data change
+watch(
+  () => props.data,
+  () => initSortOrdering()
+)
+
+// -----------------------------------------
 
 // Page ------------------------------------
 

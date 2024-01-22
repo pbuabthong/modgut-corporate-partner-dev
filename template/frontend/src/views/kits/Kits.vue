@@ -6,6 +6,7 @@
         :data="kits"
         :headers="headers"
         :filters="filters"
+        :sortOrdering="sortOrderingMap"
         :isLoading="isLoading"
         fullscreen
       >
@@ -103,6 +104,16 @@ function handleSearch({ searches, limit }: IFilters) {
   filters.value = { searches, limit }
   initTestKits()
 }
+
+// -----------------------------------------------------------
+
+// DataTable sort --------------------------------------------
+
+import { statusOrdering } from '@/defaults/sorting'
+
+const sortOrderingMap = ref({
+  status: statusOrdering,
+})
 
 // -----------------------------------------------------------
 
