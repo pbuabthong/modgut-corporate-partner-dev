@@ -73,27 +73,12 @@ definitions:
         artifacts:
           - "template/frontend/**"
     
-    - step: &shutdown-vm
-        name: Shutdown VM
+    - step: &update-s2-instance-template
+        name: Clone S2 VM Image and Update Instance Template
         image: google/cloud-sdk
         script:
           - echo $GCLOUD_API_KEY > gcp-key.json
           - gcloud auth activate-service-account --key-file=gcp-key.json
-          - |
-            if gcloud compute instances describe $VM_NAME --project=$GCLOUD_PROJECT --zone=$GCLOUD_SRC_DISK_ZONE | grep -q "status: RUNNING"; then
-                gcloud compute instances stop $VM_NAME --project=$GCLOUD_PROJECT --zone=$GCLOUD_SRC_DISK_ZONE
-            fi
-          
-
-    - step: &update-s2-vm
-        name: Clone VM Image and Update Instance Template
-        image: google/cloud-sdk
-        script:
-          - echo $GCLOUD_API_KEY > gcp-key.json
-          - gcloud auth activate-service-account --key-file=gcp-key.json
-
-          # Snapshot the VM
-          - gcloud compute disks snapshot $GCLOUD_SRC_DISK  --snapshot-names="$GCLOUD_SRC_DISK-$(date +%Y-%m-%d-%H-%M-%S)" --zone=$GCLOUD_SRC_DISK_ZONE --project=$GCLOUD_PROJECT
 
           # Get the latest image version
           - LATEST_IMAGE_VERSION=$(gcloud compute images list --project=$GCLOUD_PROJECT --filter="name~^partner-v[0-9]*$" --format="value(NAME)" | awk -F 'v' '{print $2}' | sort -n | tail -n 1)
@@ -125,19 +110,7 @@ definitions:
               --network="default" \
               --network-tier="premium" \
               --tags="http-server,https-server,test-web,test-8100,web" \
-              --metadata "startup-script=$(cat ./startup_script.sh)"
-          
-          # Create a static internal IP address
-          - gcloud compute addresses create "private-ip-$VM_NAME" --project=$GCLOUD_PROJECT --region=$GCLOUD_REGION --subnet=default
-          
-          # Create a static external IP address
-          - gcloud compute addresses create "public-ip-$VM_NAME" --project=$GCLOUD_PROJECT --region=$GCLOUD_REGION
-
-          # Get the static external IP address
-          - RESERVED_EXTERNAL_IP=$(gcloud compute addresses describe "public-ip-$VM_NAME" --region=$GCLOUD_REGION --project=$GCLOUD_PROJECT --format='value(address)')
-
-          # Create a new instance group with the new template
-          - gcloud compute instances create $VM_NAME --source-instance-template=$NEW_TEMPLATE_NAME --project=$GCLOUD_PROJECT --zone=$GCLOUD_SRC_DISK_ZONE --address=$RESERVED_EXTERNAL_IP --private-network-ip="private-ip-$VM_NAME"        
+              --metadata "startup-script=$(cat ./startup_script.sh)"        
 
     - step: &rsync-update-and-ssh-run
         name: Update files and run deploy commands
@@ -196,33 +169,17 @@ pipelines:
       - step:
           <<: *rsync-update-and-ssh-run
           deployment: Test
+
   custom:
-    manual-update-template-version:
-      - step:
-          <<: *check-ts-build
-          artifacts:
-            - ".git/**"
-            - ".gitignore"
-            - "template/frontend/**"
-      - step:
-          <<: *build-vue-app
-          artifacts:
-            - ".git/**"
-            - ".gitignore"
-            - "template/frontend/**"
-      - step:
-          <<: *pushback
+    deploy-dev:
       - step:
           <<: *rsync-update-and-ssh-run
           deployment: Test
+    manual-update-s2-instance-template-dev:
       - step:
-          <<: *update-s2-vm
+          <<: *update-s2-instance-template
           deployment: Test
-    manual-all-things:
-      - step:
-          <<: *shutdown-vm
-          deployment: Test
-    build_vue_app:
+    re-build-and-deploy-dev:
       - step:
           <<: *build-vue-app
           artifacts:
