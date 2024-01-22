@@ -113,16 +113,16 @@ definitions:
               --metadata "startup-script=$(cat ./startup_script.sh)"
           
           # Create a static internal IP address
-          - gcloud compute addresses create $VM_NAME --project=$GCLOUD_PROJECT --region=$GCLOUD_REGION --subnet=default
+          - gcloud compute addresses create "private-ip-$VM_NAME" --project=$GCLOUD_PROJECT --region=$GCLOUD_REGION --subnet=default
           
           # Create a static external IP address
-          - gcloud compute addresses create $VM_NAME --project=$GCLOUD_PROJECT --region=$GCLOUD_REGION
+          - gcloud compute addresses create "public-ip-$VM_NAME" --project=$GCLOUD_PROJECT --region=$GCLOUD_REGION
 
           # Get the static external IP address
-          - RESERVED_EXTERNAL_IP=$(gcloud compute addresses describe $VM_NAME --region=$GCLOUD_REGION --project=$GCLOUD_PROJECT --format='value(address)')
+          - RESERVED_EXTERNAL_IP=$(gcloud compute addresses describe "public-ip-$VM_NAME" --region=$GCLOUD_REGION --project=$GCLOUD_PROJECT --format='value(address)')
 
           # Create a new instance group with the new template
-          - gcloud compute instances create $VM_NAME --source-instance-template=$NEW_TEMPLATE_NAME --project=$GCLOUD_PROJECT --zone=$GCLOUD_SRC_DISK_ZONE --address=$RESERVED_EXTERNAL_IP --private-network-ip=$VM_NAME         
+          - gcloud compute instances create $VM_NAME --source-instance-template=$NEW_TEMPLATE_NAME --project=$GCLOUD_PROJECT --zone=$GCLOUD_SRC_DISK_ZONE --address=$RESERVED_EXTERNAL_IP --private-network-ip="private-ip-$VM_NAME"        
 
           # - gcloud compute instance-groups managed set-instance-template $GCLOUD_INSTANCE_GROUP --template="$NEW_TEMPLATE_NAME" --project=$GCLOUD_PROJECT --zone=$GCLOUD_SRC_DISK_ZONE
 
