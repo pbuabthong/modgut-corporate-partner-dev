@@ -80,7 +80,7 @@ definitions:
           - echo $GCLOUD_API_KEY > gcp-key.json
           - gcloud auth activate-service-account --key-file=gcp-key.json
           # Snapshot the VM
-          - gcloud compute disks snapshot $GCLOUD_SRC_DISK  --snapshot-name "$GCLOUD_SRC_DISK-$(date +%Y-%m-%d-%H-%M-%S)" --zone $GCLOUD_SRC_DISK_ZONE --project $GCLOUD_PROJECT
+          - gcloud compute disks snapshot $GCLOUD_SRC_DISK  --snapshot-name="$GCLOUD_SRC_DISK-$(date +%Y-%m-%d-%H-%M-%S)" --zone=$GCLOUD_SRC_DISK_ZONE --project=$GCLOUD_PROJECT
 
     - step: &update-s2-vm
         name: Clone VM Image and Update Instance Template
