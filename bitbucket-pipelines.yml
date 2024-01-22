@@ -73,8 +73,17 @@ definitions:
         artifacts:
           - "template/frontend/**"
     
-    - step: &clone-vm-and-update-template
-        name: Clone VM Image and Update Instance Group
+    - step: &snapshot-vm
+        name: Make a snapshot of the VM
+        image: google/cloud-sdk
+        script:
+          - echo $GCLOUD_API_KEY > gcp-key.json
+          - gcloud auth activate-service-account --key-file=gcp-key.json
+          # Snapshot the VM
+          - gcloud compute disks snapshot $GCLOUD_SRC_DISK  --snapshot-name "$GCLOUD_SRC_DISK-$(date +%Y-%m-%d-%H-%M-%S)" --zone $GCLOUD_SRC_DISK_ZONE --project $GCLOUD_PROJECT
+
+    - step: &update-s2-vm
+        name: Clone VM Image and Update Instance Template
         image: google/cloud-sdk
         script:
           - echo $GCLOUD_API_KEY > gcp-key.json
@@ -123,8 +132,6 @@ definitions:
 
           # Create a new instance group with the new template
           - gcloud compute instances create $VM_NAME --source-instance-template=$NEW_TEMPLATE_NAME --project=$GCLOUD_PROJECT --zone=$GCLOUD_SRC_DISK_ZONE --address=$RESERVED_EXTERNAL_IP --private-network-ip="private-ip-$VM_NAME"        
-
-          # - gcloud compute instance-groups managed set-instance-template $GCLOUD_INSTANCE_GROUP --template="$NEW_TEMPLATE_NAME" --project=$GCLOUD_PROJECT --zone=$GCLOUD_SRC_DISK_ZONE
 
     - step: &rsync-update-and-ssh-run
         name: Update files and run deploy commands
@@ -203,11 +210,11 @@ pipelines:
           <<: *rsync-update-and-ssh-run
           deployment: Test
       - step:
-          <<: *clone-vm-and-update-template
+          <<: *update-s2-vm
           deployment: Test
     manual-update-template:
       - step:
-          <<: *clone-vm-and-update-template
+          <<: *update-s2-vm
           deployment: Test
     build_vue_app:
       - step:
