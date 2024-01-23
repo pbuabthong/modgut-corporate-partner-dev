@@ -70,7 +70,7 @@ async function initCustomerInfo() {
 }
 initCustomerInfo()
 
-// ----------------------------------------------------------------
+// ------------------------------------------------------------------
 
 import { useSection } from '@/composables/section'
 const { section } = useSection('info')
