@@ -56,6 +56,10 @@
     "mobile": "Mobile Number",
     "primaryContactChannel": "Primary Contact Channel",
     "password": "Password",
+    "changePassword": "Change Password",
+    "currentPassword": "Current Password",
+    "newPassword": "New Password",
+    "reTypeNewPassword": "Re-type New Password",
     "preferLanguage": "Language for Test Report",
     "notifyLanguage": "Language in Notification and Email",
     "partnerCustomer": "Already a Partner's Customer",
@@ -411,7 +415,9 @@
     "notifyCreatedAffiliate": "New affiliate creation notification has been sent to each affiliate's primary email.",
     "notifyEditedAffiliate": "Affiliate information editing notification has been sent to each affiliate's primary email.",
     "notifyCreatedAccount": "New account creation notification has been sent to each staff's email.",
-    "notifyEditedAccount": "Account information editing notification has been sent to staff's email."
+    "notifyEditedAccount": "Account information editing notification has been sent to staff's email.",
+    "changePassword": "The system will send a confirmation message to the email address above after changing the password.",
+    "passwordPolicy": {"passwordPolicy":"Password Policy", "list":["The new password must not be the same as any of the passwords changed in the last 5 times.", "The length must be at least 8 characters.", "Must consist of letters (a-z, A-Z).", "Must consist of numbers (0-9).", "Must have at least 1 lowercase letter.", "Must have at least 1 uppercase letter."]}
   },
   "common": {
     "removeAll": "Remove All",
@@ -465,6 +471,7 @@
     },
     "dropdown": {
       "profile": "My Profile",
+      "changePassword": "Change Password",
       "logout": "Logout"
     },
     "menus": {
