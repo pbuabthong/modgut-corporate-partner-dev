@@ -152,7 +152,7 @@ definitions:
           - echo $GCLOUD_API_KEY > gcp-key.json
           - gcloud auth activate-service-account --key-file=gcp-key.json
           - VM_IPS=$(gcloud compute instances list --project=$GCLOUD_PROJECT --filter="name~^partner-v[0-9]*-$" --format="value(networkInterfaces[0].accessConfigs[0].natIP)")
-          - echo "List of IP addresses: $VM_IPS"
+          - echo "VM_IP=${VM_IP}"
 
 pipelines:
   pull-requests:
