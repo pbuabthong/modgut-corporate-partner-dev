@@ -145,6 +145,15 @@ definitions:
           - git commit -m "[skip ci] Bump version" && git push || true
           - git tag $APP_VERSION && git push origin refs/tags/${APP_VERSION} || true
 
+    - step: &get-ip-address-of-vm-from-prefix
+        name: Get IP address of VM from prefix
+        image: google/cloud-sdk
+        script:
+          - echo $GCLOUD_API_KEY > gcp-key.json
+          - gcloud auth activate-service-account --key-file=gcp-key.json
+          - export VM_IP=$(gcloud compute instances list --project=$GCLOUD_PROJECT --filter="name~^partner-v[0-9]*-$" --format="value(networkInterfaces[0].accessConfigs[0].natIP)")
+          - echo $VM_IP
+
 pipelines:
   pull-requests:
     '**':
@@ -199,4 +208,8 @@ pipelines:
           <<: *pushback
       - step:
           <<: *rsync-update-and-ssh-run
+          deployment: Test
+    get-ip-address-of-vm-from-prefix-dev:
+      - step:
+          <<: *get-ip-address-of-vm-from-prefix
           deployment: Test
