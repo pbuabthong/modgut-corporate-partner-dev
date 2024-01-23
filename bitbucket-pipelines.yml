@@ -6,7 +6,7 @@ definitions:
 
     - step: &check-ts-build
         name: Check TypeScript Build
-        image: node:16
+        image: node:20
         caches:
           - node-modules
           - yarn
@@ -51,7 +51,7 @@ definitions:
 
     - step: &build-vue-app
         name: Build Vue app
-        image: node:16
+        image: node:20
         caches:
           - node-modules
           - yarn
