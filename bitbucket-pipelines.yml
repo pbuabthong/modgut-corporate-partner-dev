@@ -135,7 +135,8 @@ definitions:
           - |
             for IP in $VM_IP_LIST; do
               echo "Deploying to $IP..."
-              rsync -ru --chmod=ugo=rwX --delete-after --exclude=.env --exclude=**/__pycache__/ $SOURCE_PATHS $REMOTE_USER@$IP:$REMOTE_PATH -vv
+              echo "Remote user: $REMOTE_USER"
+              rsync -ru --chmod=ugo=rwX --delete-after --exclude=.env --exclude=**/__pycache__/ $SOURCE_PATHS $REMOTE_USER@$IP:$REMOTE_PATH -vvv
               ssh -A $REMOTE_USER@$IP "cd $REMOTE_PATH && $DEPLOY_COMMAND"
             done
           # - rsync -ru --chmod=ugo=rwX --delete-after --exclude=.env --exclude=**/__pycache__/ $SOURCE_PATHS $REMOTE_USER@$REMOTE_IP:$REMOTE_PATH
@@ -259,7 +260,7 @@ pipelines:
           <<: *get-vm-external-ip-address
           deployment: Test
       - step:
-          name: Update files and run deploy commands
+          name: View IP list
           script:
             - cat ip_list.txt
           artifacts:
