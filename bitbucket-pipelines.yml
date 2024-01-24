@@ -153,14 +153,14 @@ definitions:
           - gcloud auth activate-service-account --key-file=gcp-key.json
           - IP_LIST=$(gcloud compute instances list --project=$GCLOUD_PROJECT --filter="name~^partner-v" --format="value(networkInterfaces[0].accessConfigs[0].natIP)")
           - >
-            IP_LIST="${IP_LIST}
-            ${REMOTE_IP}"
-          - echo "$IP_LIST"
+            IP_LIST="${REMOTE_IP}
+            ${IP_LIST}"
+          - echo $IP_LIST
           - |
             if [ -e "ip_list.txt" ]; then
               rm ip_list.txt
             fi
-            echo "$IP_LIST" > ip_list.txt
+            echo $IP_LIST > ip_list.txt
         artifacts:
           - ip_list.txt
 
