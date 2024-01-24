@@ -258,7 +258,6 @@ pipelines:
     rsync-update-multilple-vm-dev:
       - step:
           <<: *get-vm-external-ip-address
-          deployment: Test
       - step:
           name: View IP list
           script:
@@ -267,3 +266,4 @@ pipelines:
             - ip_list.txt
       - step:
           <<: *rsync-update-and-ssh-run
+          deployment: Test
