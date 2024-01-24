@@ -154,7 +154,7 @@ definitions:
           - IP_LIST=$(gcloud compute instances list --project=$GCLOUD_PROJECT --filter="name~^partner-v" --format="value(networkInterfaces[0].accessConfigs[0].natIP)")
           - >
             IP_LIST="${IP_LIST}
-            192.168.1.1"
+            ${REMOTE_IP}"
           - echo $IP_LIST
           - |
             for EACH_IP in $IP_LIST; do
