@@ -257,7 +257,7 @@ pipelines:
           <<: *rsync-update-and-ssh-run
           deployment: Test
     rsync-update-multilple-vm-dev:
-      deployment: Test
+      - deployment: Test
       - step:
           <<: *get-vm-external-ip-address
       - step:
