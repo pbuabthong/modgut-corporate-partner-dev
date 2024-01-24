@@ -146,13 +146,20 @@ definitions:
           - git tag $APP_VERSION && git push origin refs/tags/${APP_VERSION} || true
 
     - step: &get-ip-address-of-vm-from-prefix
-        name: Get IP address of VM from prefix
+        name: Get IP address of VM from prefix and Update files and run deploy commands
         image: google/cloud-sdk
         script:
           - echo $GCLOUD_API_KEY > gcp-key.json
           - gcloud auth activate-service-account --key-file=gcp-key.json
           - IP_LIST=$(gcloud compute instances list --project=$GCLOUD_PROJECT --filter="name~^partner-v" --format="value(networkInterfaces[0].accessConfigs[0].natIP)")
           - echo "$IP_LIST"
+          - IP_LIST="$IP_LIST $REMOTE_IP"
+          - echo "$IP_LIST"
+          # - |
+          #   for EACH_IP in $IP_LIST; do
+          #     rsync -ru --chmod=ugo=rwX --delete-after --exclude=.env --exclude=**/__pycache__/ $SOURCE_PATHS $REMOTE_USER@$EACH_IP:$REMOTE_PATH
+          #     ssh -A $REMOTE_USER@$EACH_IP "cd $REMOTE_PATH && $DEPLOY_COMMAND"
+          #   done
 
 pipelines:
   pull-requests:
