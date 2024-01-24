@@ -163,6 +163,23 @@ definitions:
             echo $IP_LIST > ip_list.txt
         artifacts:
           - ip_list.txt
+    
+    - step:&deploy-to-vm
+        name: Deploy to VM
+        script:
+          - |
+            if [ -e "ip_list.txt" ]; then
+              VM_IP_LIST=$(cat ip_list.txt)
+            else
+              VM_IP_LIST=$REMOTE_IP
+            fi
+          - echo $VM_IP_LIST
+          - |
+            for IP in $VM_IP_LIST; do
+              echo "Deploying to $IP"
+              rsync -ru --chmod=ugo=rwX --delete-after --exclude=.env --exclude=**/__pycache__/ $SOURCE_PATHS $REMOTE_USER@$IP:$REMOTE_PATH
+              ssh -A $REMOTE_USER@$IP "cd $REMOTE_PATH && $DEPLOY_COMMAND"
+            done
 
 pipelines:
   pull-requests:
@@ -229,3 +246,6 @@ pipelines:
             - cat ip_list.txt
           artifacts:
             - ip_list.txt
+      - step:
+          <<: *deploy-to-vm
+          deployment: Test
