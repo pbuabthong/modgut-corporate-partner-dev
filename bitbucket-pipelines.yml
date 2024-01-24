@@ -248,4 +248,3 @@ pipelines:
             - ip_list.txt
       - step:
           <<: *deploy-to-vm
-          deployment: Test
