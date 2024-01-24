@@ -162,15 +162,6 @@ definitions:
             echo "$IP_LIST" > ip_list.txt
         artifacts:
           - ip_list.txt
-    
-    - step: &rsync-update-multilple-vm
-        name: Update files and run deploy commands
-        script:
-          - cat ip_list.txt
-          # - |
-          #   for EACH_IP in $IP_LIST; do
-          #     rsync -ru --chmod=ugo=rwX --delete-after --exclude=.env --exclude=**/__pycache__/ $SOURCE_PATHS $REMOTE_USER@$EACH_IP:$REMOTE_PATH
-          #   done
 
 pipelines:
   pull-requests:
@@ -232,5 +223,6 @@ pipelines:
           <<: *get-vm-external-ip-address
           deployment: Test
       - step:
-          <<: *rsync-update-multilple-vm
-          deployment: Test
+          name: Update files and run deploy commands
+          script:
+            - cat ip_list.txt
