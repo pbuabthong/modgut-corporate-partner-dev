@@ -164,7 +164,7 @@ definitions:
         artifacts:
           - ip_list.txt
     
-    - step:&deploy-to-vm
+    - step: &deploy-to-vm
         name: Deploy to VM
         script:
           - |
