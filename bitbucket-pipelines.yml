@@ -124,9 +124,27 @@ definitions:
     - step: &rsync-update-and-ssh-run
         name: Update files and run deploy commands
         script:
-          - rsync -ru --chmod=ugo=rwX --delete-after --exclude=.env --exclude=**/__pycache__/ $SOURCE_PATHS $REMOTE_USER@$REMOTE_IP:$REMOTE_PATH
-          - ssh -A $REMOTE_USER@$REMOTE_IP "cd $REMOTE_PATH && $DEPLOY_COMMAND"
-    
+          - |
+            if [ -e "ip_list.txt" ]; then
+              VM_IP_LIST=$(cat ip_list.txt)
+            else
+              VM_IP_LIST=$REMOTE_IP
+            fi
+          - echo $VM_IP_LIST
+         # Loop through each IP address
+          - |
+            for IP in $VM_IP_LIST; do
+              echo "Deploying to $IP..."
+              rsync -ru --chmod=ugo=rwX --delete-after --exclude=.env --exclude=**/__pycache__/ $SOURCE_PATHS $REMOTE_USER@$IP:$REMOTE_PATH -vv
+              ssh -A $REMOTE_USER@$IP "cd $REMOTE_PATH && $DEPLOY_COMMAND"
+            done
+          # - rsync -ru --chmod=ugo=rwX --delete-after --exclude=.env --exclude=**/__pycache__/ $SOURCE_PATHS $REMOTE_USER@$REMOTE_IP:$REMOTE_PATH
+          # - ssh -A $REMOTE_USER@$REMOTE_IP "cd $REMOTE_PATH && $DEPLOY_COMMAND"
+          # Handle potential errors
+          - |
+            set -e
+            [ "${PIPESTATUS[@]}" -ne 0 ] && echo "Deployment failed on some VMs!" && exit 1
+
     - step: &bump-and-tag-app-ver
         name: Bump app version and tag commit for main branch
         script:
@@ -164,27 +182,22 @@ definitions:
         artifacts:
           - ip_list.txt
     
-    - step: &deploy-to-vm
-        name: Deploy to VM
-        script:
-          - |
-            if [ -e "ip_list.txt" ]; then
-              VM_IP_LIST=$(cat ip_list.txt)
-            else
-              VM_IP_LIST=$REMOTE_IP
-            fi
-          - echo $VM_IP_LIST
-          - chmod +x ./parallel_steps.sh
-          - ls -l ./parallel_steps.sh
-          - OUTPUT=$(./parallel_steps.sh "$VM_IP_LIST")
-          - echo $OUTPUT > parallel_steps.yaml
-          - cat parallel_steps.yaml
-          # - |
-          #   for IP in $VM_IP_LIST; do
-          #     echo "Deploying to $IP"
-          #     rsync -ru --chmod=ugo=rwX --delete-after --exclude=.env --exclude=**/__pycache__/ $SOURCE_PATHS $REMOTE_USER@$IP:$REMOTE_PATH -vv
-          #     ssh -A $REMOTE_USER@$IP "cd $REMOTE_PATH && $DEPLOY_COMMAND"
-          #   done
+    # - step: &deploy-to-vm
+    #     name: Deploy to VM
+    #     script:
+    #       - |
+    #         if [ -e "ip_list.txt" ]; then
+    #           VM_IP_LIST=$(cat ip_list.txt)
+    #         else
+    #           VM_IP_LIST=$REMOTE_IP
+    #         fi
+    #       - echo $VM_IP_LIST
+    #       - |
+    #         for IP in $VM_IP_LIST; do
+    #           echo "Deploying to $IP"
+    #           rsync -ru --chmod=ugo=rwX --delete-after --exclude=.env --exclude=**/__pycache__/ $SOURCE_PATHS $REMOTE_USER@$IP:$REMOTE_PATH -vv
+    #           ssh -A $REMOTE_USER@$IP "cd $REMOTE_PATH && $DEPLOY_COMMAND"
+    #         done
 
 pipelines:
   pull-requests:
@@ -252,4 +265,4 @@ pipelines:
           artifacts:
             - ip_list.txt
       - step:
-          <<: *deploy-to-vm
+          <<: *rsync-update-and-ssh-run
