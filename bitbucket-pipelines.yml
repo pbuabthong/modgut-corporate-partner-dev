@@ -159,8 +159,6 @@ definitions:
           - |
             for EACH_IP in $IP_LIST; do
               echo "IP: $EACH_IP"
-              rsync -ru --chmod=ugo=rwX --delete-after --exclude=.env --exclude=**/__pycache__/ $SOURCE_PATHS $REMOTE_USER@$EACH_IP:$REMOTE_PATH
-              ssh -A $REMOTE_USER@$EACH_IP "cd $REMOTE_PATH && $DEPLOY_COMMAND"
             done
 
 pipelines:
