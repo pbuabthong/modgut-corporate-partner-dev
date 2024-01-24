@@ -131,8 +131,6 @@ definitions:
               VM_IP_LIST=$REMOTE_IP
             fi
           - echo $VM_IP_LIST
-          - echo $REMOTE_USER
-          - export REMOTE_USER=$REMOTE_USER
          # Loop through each IP address
           - |
             for IP in $VM_IP_LIST; do
@@ -269,3 +267,4 @@ pipelines:
             - ip_list.txt
       - step:
           <<: *rsync-update-and-ssh-run
+          deployment: Test
