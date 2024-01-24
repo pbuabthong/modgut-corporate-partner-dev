@@ -145,7 +145,7 @@ definitions:
           - git commit -m "[skip ci] Bump version" && git push || true
           - git tag $APP_VERSION && git push origin refs/tags/${APP_VERSION} || true
 
-    - step: &rsync-update-multilple-vm
+    - step: &get-vm-external-ip-address
         name: Get IP address of VM from prefix and Update files and run deploy commands
         image: google/cloud-sdk
         script:
@@ -156,10 +156,21 @@ definitions:
             IP_LIST="${REMOTE_IP}
             ${IP_LIST}"
           - |
-            for EACH_IP in $IP_LIST; do
-              rsync -ru --chmod=ugo=rwX --delete-after --exclude=.env --exclude=**/__pycache__/ $SOURCE_PATHS $REMOTE_USER@$EACH_IP:$REMOTE_PATH
-              ssh -A $REMOTE_USER@$EACH_IP "cd $REMOTE_PATH && $DEPLOY_COMMAND"
-            done
+            if [ -e "ip_list.txt" ]; then
+              rm ip_list.txt
+            fi
+            echo "$IP_LIST" > ip_list.txt
+        artifacts:
+          - ip_list.txt
+    
+    - step: &rsync-update-multilple-vm
+        name: Update files and run deploy commands
+        script:
+          - cat ip_list.txt
+          # - |
+          #   for EACH_IP in $IP_LIST; do
+          #     rsync -ru --chmod=ugo=rwX --delete-after --exclude=.env --exclude=**/__pycache__/ $SOURCE_PATHS $REMOTE_USER@$EACH_IP:$REMOTE_PATH
+          #   done
 
 pipelines:
   pull-requests:
@@ -217,6 +228,9 @@ pipelines:
           <<: *rsync-update-and-ssh-run
           deployment: Test
     rsync-update-multilple-vm-dev:
+      - step:
+          <<: *get-vm-external-ip-address
+          deployment: Test
       - step:
           <<: *rsync-update-multilple-vm
           deployment: Test
