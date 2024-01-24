@@ -174,12 +174,15 @@ definitions:
               VM_IP_LIST=$REMOTE_IP
             fi
           - echo $VM_IP_LIST
-          - |
-            for IP in $VM_IP_LIST; do
-              echo "Deploying to $IP"
-              rsync -ru --chmod=ugo=rwX --delete-after --exclude=.env --exclude=**/__pycache__/ $SOURCE_PATHS $REMOTE_USER@$IP:$REMOTE_PATH -vv
-              ssh -A $REMOTE_USER@$IP "cd $REMOTE_PATH && $DEPLOY_COMMAND"
-            done
+          - OUTPUT=$(./parallel_steps.sh "$VM_IP_LIST")
+          - echo $OUTPUT > parallel_steps.yaml
+          - cat parallel_steps.yaml
+          # - |
+          #   for IP in $VM_IP_LIST; do
+          #     echo "Deploying to $IP"
+          #     rsync -ru --chmod=ugo=rwX --delete-after --exclude=.env --exclude=**/__pycache__/ $SOURCE_PATHS $REMOTE_USER@$IP:$REMOTE_PATH -vv
+          #     ssh -A $REMOTE_USER@$IP "cd $REMOTE_PATH && $DEPLOY_COMMAND"
+          #   done
 
 pipelines:
   pull-requests:
