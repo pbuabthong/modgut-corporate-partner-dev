@@ -174,6 +174,8 @@ definitions:
               VM_IP_LIST=$REMOTE_IP
             fi
           - echo $VM_IP_LIST
+          - chmod +x ./parallel_steps.sh
+          - ls -l ./parallel_steps.sh
           - OUTPUT=$(./parallel_steps.sh "$VM_IP_LIST")
           - echo $OUTPUT > parallel_steps.yaml
           - cat parallel_steps.yaml

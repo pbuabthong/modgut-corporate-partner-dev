@@ -1,5 +1,5 @@
 #!/bin/bash
-set -x
+
 # Receive the IP list as the first argument
 IP_LIST="$1"
 
