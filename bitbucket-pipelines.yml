@@ -257,15 +257,16 @@ pipelines:
           <<: *rsync-update-and-ssh-run
           deployment: Test
     rsync-update-multilple-vm-dev:
-      - deployment: Test
-      - step:
-          <<: *get-vm-external-ip-address
-      - step:
-          name: View IP list
-          script:
-            - cat ip_list.txt
-          artifacts:
-            - ip_list.txt
-      - step:
-          <<: *rsync-update-and-ssh-run
+      deployment: Test
+      steps:
+        - step:
+            <<: *get-vm-external-ip-address
+        - step:
+            name: View IP list
+            script:
+              - cat ip_list.txt
+            artifacts:
+              - ip_list.txt
+        - step:
+            <<: *rsync-update-and-ssh-run
           
