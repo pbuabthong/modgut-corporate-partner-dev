@@ -145,7 +145,7 @@ definitions:
           - git commit -m "[skip ci] Bump version" && git push || true
           - git tag $APP_VERSION && git push origin refs/tags/${APP_VERSION} || true
 
-    - step: &get-ip-address-of-vm-from-prefix
+    - step: &rsync-update-multilple-vm
         name: Get IP address of VM from prefix and Update files and run deploy commands
         image: google/cloud-sdk
         script:
@@ -155,10 +155,10 @@ definitions:
           - >
             IP_LIST="${REMOTE_IP}
             ${IP_LIST}"
-          - echo $IP_LIST
           - |
             for EACH_IP in $IP_LIST; do
-              echo "IP: $EACH_IP"
+              rsync -ru --chmod=ugo=rwX --delete-after --exclude=.env --exclude=**/__pycache__/ $SOURCE_PATHS $REMOTE_USER@$EACH_IP:$REMOTE_PATH
+              ssh -A $REMOTE_USER@$EACH_IP "cd $REMOTE_PATH && $DEPLOY_COMMAND"
             done
 
 pipelines:
@@ -216,7 +216,7 @@ pipelines:
       - step:
           <<: *rsync-update-and-ssh-run
           deployment: Test
-    get-ip-address-of-vm-from-prefix-dev:
+    rsync-update-multilple-vm-dev:
       - step:
-          <<: *get-ip-address-of-vm-from-prefix
+          <<: *rsync-update-multilple-vm
           deployment: Test
