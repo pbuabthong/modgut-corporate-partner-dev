@@ -155,6 +155,7 @@ definitions:
           - >
             IP_LIST="${REMOTE_IP}
             ${IP_LIST}"
+          - echo "$IP_LIST"
           - |
             if [ -e "ip_list.txt" ]; then
               rm ip_list.txt
@@ -226,3 +227,5 @@ pipelines:
           name: Update files and run deploy commands
           script:
             - cat ip_list.txt
+          artifacts:
+            - ip_list.txt
