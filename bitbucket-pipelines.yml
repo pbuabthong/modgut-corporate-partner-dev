@@ -138,6 +138,7 @@ definitions:
             IP_LIST="${REMOTE_IP}
             ${IP_LIST}"
           - echo $IP_LIST
+          - apt-get update && apt-get install -y rsync
           - |
             for IP in $IP_LIST; do
               echo "Deploying to $IP"
