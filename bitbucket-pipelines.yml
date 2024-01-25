@@ -121,24 +121,11 @@ definitions:
               --tags="http-server,https-server,test-web,test-8100,web" \
               --metadata "startup-script=$(cat ./startup_script.sh)"        
 
-    
-    - step: &bump-and-tag-app-ver
-        name: Bump app version and tag commit for main branch
+    - step: &rsync-update-and-ssh-run
+        name: Update files and run deploy commands
         script:
-          - if [ "$BITBUCKET_PR_DESTINATION_BRANCH" != main ]; then exit 0 ; fi
-          # This will only run on PRs to main branch (main)
-          - apt-get update && apt-get -y install jq
-          # REPO_ACCESS_TOKEN from Repository Settings > Access tokens
-          - |
-            export APP_VERSION=$(curl -fsS -H 'Content-Type: application/json' -H "Authorization: Bearer ${REPO_ACCESS_TOKEN}" \
-            "https://api.bitbucket.org/2.0/repositories/${BITBUCKET_REPO_FULL_NAME}/pullrequests/${BITBUCKET_PR_ID}" \
-            | jq -r '.title' | cut -d" " -f1)
-          - echo "App version=${APP_VERSION}"
-          - echo "v${APP_VERSION}_$(date +%d%m%Y)"
-          - echo "v${APP_VERSION}_$(date +%d%m%Y)" > template/version.txt
-          - git add template/version.txt
-          - git commit -m "[skip ci] Bump version" && git push || true
-          - git tag $APP_VERSION && git push origin refs/tags/${APP_VERSION} || true
+          - rsync -ru --chmod=ugo=rwX --delete-after --exclude=.env --exclude=**/__pycache__/ $SOURCE_PATHS $REMOTE_USER@$REMOTE_IP:$REMOTE_PATH
+          - ssh -A $REMOTE_USER@$REMOTE_IP "cd $REMOTE_PATH && $DEPLOY_COMMAND"
 
     - step: &get-vm-external-ip-address
         name: Get IP address of VM from prefix and Update files and run deploy commands
@@ -157,13 +144,24 @@ definitions:
               rsync -ru --chmod=ugo=rwX --delete-after --exclude=.env --exclude=**/__pycache__/ $SOURCE_PATHS $REMOTE_USER@$IP:$REMOTE_PATH
               ssh -A $REMOTE_USER@$IP "cd $REMOTE_PATH && $DEPLOY_COMMAND"
             done
-    
-    - step: &rsync-update-and-ssh-run
-        name: Update files and run deploy commands
-        script:
-          - rsync -ru --chmod=ugo=rwX --delete-after --exclude=.env --exclude=**/__pycache__/ $SOURCE_PATHS $REMOTE_USER@$REMOTE_IP:$REMOTE_PATH
-          - ssh -A $REMOTE_USER@$REMOTE_IP "cd $REMOTE_PATH && $DEPLOY_COMMAND"
 
+    - step: &bump-and-tag-app-ver
+        name: Bump app version and tag commit for main branch
+        script:
+          - if [ "$BITBUCKET_PR_DESTINATION_BRANCH" != main ]; then exit 0 ; fi
+          # This will only run on PRs to main branch (main)
+          - apt-get update && apt-get -y install jq
+          # REPO_ACCESS_TOKEN from Repository Settings > Access tokens
+          - |
+            export APP_VERSION=$(curl -fsS -H 'Content-Type: application/json' -H "Authorization: Bearer ${REPO_ACCESS_TOKEN}" \
+            "https://api.bitbucket.org/2.0/repositories/${BITBUCKET_REPO_FULL_NAME}/pullrequests/${BITBUCKET_PR_ID}" \
+            | jq -r '.title' | cut -d" " -f1)
+          - echo "App version=${APP_VERSION}"
+          - echo "v${APP_VERSION}_$(date +%d%m%Y)"
+          - echo "v${APP_VERSION}_$(date +%d%m%Y)" > template/version.txt
+          - git add template/version.txt
+          - git commit -m "[skip ci] Bump version" && git push || true
+          - git tag $APP_VERSION && git push origin refs/tags/${APP_VERSION} || true
 
 pipelines:
   pull-requests:
@@ -224,4 +222,3 @@ pipelines:
       - step:
           <<: *get-vm-external-ip-address
           deployment: Test
-          
