@@ -210,6 +210,7 @@ pipelines:
     re-build-and-deploy-dev:
       - step:
           <<: *build-vue-app
+          deployment: Build Vue app
           artifacts:
             - ".git/**"
             - ".gitignore"
@@ -222,12 +223,21 @@ pipelines:
     rsync-update-multilple-vm-dev:
       - step:
           <<: *build-vue-app
+          deployment: Build Vue app
           artifacts:
             - ".git/**"
             - ".gitignore"
             - "template/frontend/**"
-      - step:
+          condition:
+            changesets:
+              includePaths:
+                - "template/frontend/**"
+      - step: 
           <<: *pushback
+          condition:
+            changesets:
+              includePaths:
+                - "template/frontend/**"
       - step:
           <<: *get-vm-external-ip-address
           deployment: Test
