@@ -150,56 +150,19 @@ definitions:
           - >
             IP_LIST="${REMOTE_IP}
             ${IP_LIST}"
-          - echo $IP_LIST
-          - |
-            if [ -e "ip_list.txt" ]; then
-              rm ip_list.txt
-            fi
-            echo $IP_LIST > ip_list.txt
-        artifacts:
-          - ip_list.txt
+            echo $IP_LIST
+            for IP in $IP_LIST; do
+              echo "Deploying to $IP"
+              rsync -ru --chmod=ugo=rwX --delete-after --exclude=.env --exclude=**/__pycache__/ $SOURCE_PATHS $REMOTE_USER@$IP:$REMOTE_PATH
+              ssh -A $REMOTE_USER@$IP "cd $REMOTE_PATH && $DEPLOY_COMMAND"
+            done
     
     - step: &rsync-update-and-ssh-run
         name: Update files and run deploy commands
         script:
-          - |
-            if [ -e "ip_list.txt" ]; then
-              VM_IP_LIST=$(cat ip_list.txt)
-            else
-              VM_IP_LIST=$REMOTE_IP
-            fi
-          - echo $VM_IP_LIST
-         # Loop through each IP address
-          - |
-            for IP in $VM_IP_LIST; do
-              echo "Deploying to $IP..."
-              echo "Remote user: $REMOTE_USER"
-              rsync -ru --chmod=ugo=rwX --delete-after --exclude=.env --exclude=**/__pycache__/ $SOURCE_PATHS $REMOTE_USER@$IP:$REMOTE_PATH -vvv
-              ssh -A $REMOTE_USER@$IP "cd $REMOTE_PATH && $DEPLOY_COMMAND"
-            done
-          # - rsync -ru --chmod=ugo=rwX --delete-after --exclude=.env --exclude=**/__pycache__/ $SOURCE_PATHS $REMOTE_USER@$REMOTE_IP:$REMOTE_PATH
-          # - ssh -A $REMOTE_USER@$REMOTE_IP "cd $REMOTE_PATH && $DEPLOY_COMMAND"
-          # Handle potential errors
-          - |
-            set -e
-            [ "${PIPESTATUS[@]}" -ne 0 ] && echo "Deployment failed on some VMs!" && exit 1
+          - rsync -ru --chmod=ugo=rwX --delete-after --exclude=.env --exclude=**/__pycache__/ $SOURCE_PATHS $REMOTE_USER@$REMOTE_IP:$REMOTE_PATH
+          - ssh -A $REMOTE_USER@$REMOTE_IP "cd $REMOTE_PATH && $DEPLOY_COMMAND"
 
-    # - step: &deploy-to-vm
-    #     name: Deploy to VM
-    #     script:
-    #       - |
-    #         if [ -e "ip_list.txt" ]; then
-    #           VM_IP_LIST=$(cat ip_list.txt)
-    #         else
-    #           VM_IP_LIST=$REMOTE_IP
-    #         fi
-    #       - echo $VM_IP_LIST
-    #       - |
-    #         for IP in $VM_IP_LIST; do
-    #           echo "Deploying to $IP"
-    #           rsync -ru --chmod=ugo=rwX --delete-after --exclude=.env --exclude=**/__pycache__/ $SOURCE_PATHS $REMOTE_USER@$IP:$REMOTE_PATH -vv
-    #           ssh -A $REMOTE_USER@$IP "cd $REMOTE_PATH && $DEPLOY_COMMAND"
-    #         done
 
 pipelines:
   pull-requests:
@@ -257,14 +220,7 @@ pipelines:
           <<: *rsync-update-and-ssh-run
           deployment: Test
     rsync-update-multilple-vm-dev:
-      deployment: Test
-      - import: get-vm-external-ip-address
-      steps:
-        - step:
-            name: View IP list
-            script:
-              - cat ip_list.txt
-            artifacts:
-              - ip_list.txt
-      - import: rsync-update-and-ssh-run
+      - step:
+          <<: *get-vm-external-ip-address
+          deployment: Test
           
