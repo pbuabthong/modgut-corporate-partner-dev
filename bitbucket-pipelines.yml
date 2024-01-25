@@ -150,8 +150,9 @@ definitions:
           - >
             IP_LIST="${REMOTE_IP}
             ${IP_LIST}"
-            echo $IP_LIST
-            for IP in $IP_LIST; do
+          - echo $IP_LIST
+          - for IP in $IP_LIST;
+            do
               echo "Deploying to $IP"
               rsync -ru --chmod=ugo=rwX --delete-after --exclude=.env --exclude=**/__pycache__/ $SOURCE_PATHS $REMOTE_USER@$IP:$REMOTE_PATH
               ssh -A $REMOTE_USER@$IP "cd $REMOTE_PATH && $DEPLOY_COMMAND"
