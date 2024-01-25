@@ -126,7 +126,26 @@ definitions:
         script:
           - rsync -ru --chmod=ugo=rwX --delete-after --exclude=.env --exclude=**/__pycache__/ $SOURCE_PATHS $REMOTE_USER@$REMOTE_IP:$REMOTE_PATH
           - ssh -A $REMOTE_USER@$REMOTE_IP "cd $REMOTE_PATH && $DEPLOY_COMMAND"
-    
+
+    - step: &get-vm-external-ip-address-and-update-all-vm
+        name: Get IP address of VM from prefix and Update files and run deploy commands
+        image: google/cloud-sdk
+        script:
+          - echo $GCLOUD_API_KEY > gcp-key.json
+          - gcloud auth activate-service-account --key-file=gcp-key.json
+          - IP_LIST=$(gcloud compute instances list --project=$GCLOUD_PROJECT --filter="name~^partner-v" --format="value(networkInterfaces[0].accessConfigs[0].natIP)")
+          - >
+            IP_LIST="${REMOTE_IP}
+            ${IP_LIST}"
+          - echo $IP_LIST
+          - apt-get update && apt-get install -y rsync
+          - |
+            for IP in $IP_LIST; do
+              echo "Deploying to $IP"
+              rsync -ru --chmod=ugo=rwX --delete-after --exclude=.env --exclude=**/__pycache__/ $SOURCE_PATHS $REMOTE_USER@$IP:$REMOTE_PATH
+              ssh -A $REMOTE_USER@$IP "cd $REMOTE_PATH && $DEPLOY_COMMAND"
+            done
+
     - step: &bump-and-tag-app-ver
         name: Bump app version and tag commit for main branch
         script:
@@ -191,6 +210,7 @@ pipelines:
     re-build-and-deploy-dev:
       - step:
           <<: *build-vue-app
+          deployment: Build Vue app
           artifacts:
             - ".git/**"
             - ".gitignore"
@@ -199,4 +219,25 @@ pipelines:
           <<: *pushback
       - step:
           <<: *rsync-update-and-ssh-run
+          deployment: Test
+    rsync-update-multilple-vm-dev:
+      - step:
+          <<: *build-vue-app
+          deployment: Build Vue app
+          artifacts:
+            - ".git/**"
+            - ".gitignore"
+            - "template/frontend/**"
+          condition:
+            changesets:
+              includePaths:
+                - "template/frontend/**"
+      - step: 
+          <<: *pushback
+          condition:
+            changesets:
+              includePaths:
+                - "template/frontend/**"
+      - step:
+          <<: *get-vm-external-ip-address-and-update-all-vm
           deployment: Test
