@@ -221,5 +221,13 @@ pipelines:
           deployment: Test
     rsync-update-multilple-vm-dev:
       - step:
+          <<: *build-vue-app
+          artifacts:
+            - ".git/**"
+            - ".gitignore"
+            - "template/frontend/**"
+      - step:
+          <<: *pushback
+      - step:
           <<: *get-vm-external-ip-address
           deployment: Test
