@@ -170,8 +170,8 @@ definitions:
     - step: &decode-encoded-public-key
         name: Decode encoded public key
         script:
-          - echo $PUBLIC_KEY_ANSIBLE_USER | base64 -d > `pwd`/public_key_ansible_user.pub
-          - cat public_key_ansible_user.pub
+          - DECODED_PUBLIC_KEY=$(echo "$PUBLIC_KEY_ANSIBLE_USER" | base64 -d)
+          - cat DECODED_PUBLIC_KEY
 
 pipelines:
   pull-requests:
