@@ -171,7 +171,7 @@ definitions:
         name: Decode encoded public key
         script:
           - DECODED_PUBLIC_KEY=$(echo "$PUBLIC_KEY_ANSIBLE_USER" | base64 -d)
-          - cat DECODED_PUBLIC_KEY
+          - cat $DECODED_PUBLIC_KEY
 
 pipelines:
   pull-requests:
