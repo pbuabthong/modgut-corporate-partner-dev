@@ -167,12 +167,6 @@ definitions:
           - git commit -m "[skip ci] Bump version" && git push || true
           - git tag $APP_VERSION && git push origin refs/tags/${APP_VERSION} || true
 
-    - step: &decode-encoded-public-key
-        name: Decode encoded public key
-        script:
-          - DECODED_PUBLIC_KEY=$(echo "$PUBLIC_KEY_ANSIBLE_USER" | base64 -d)
-          - cat $DECODED_PUBLIC_KEY
-
 pipelines:
   pull-requests:
     '**':
@@ -249,8 +243,4 @@ pipelines:
                 - "template/frontend/**"
       - step:
           <<: *get-vm-external-ip-address-and-update-all-vm
-          deployment: Test
-    decode-public-key-dev:
-      - step:
-          <<: *decode-encoded-public-key
           deployment: Test
