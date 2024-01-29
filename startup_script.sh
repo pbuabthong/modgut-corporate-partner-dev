@@ -19,6 +19,6 @@ PUBLIC_KEY_CONTENT=$1
 if grep -qF "$DECODED_PUBLIC_KEY" /home/ansible_user/.ssh/authorized_keys; then
     echo "Public key already exists in authorized_keys file."
 else
-    echo "$DECODED_PUBLIC_KEY" | sed 's/^\s*//;s/\s*$//' >> /home/ansible_user/.ssh/authorized_keys
+    echo "$DECODED_PUBLIC_KEY" >> /home/ansible_user/.ssh/authorized_keys
     echo "Public key added to authorized_keys file."
 fi
