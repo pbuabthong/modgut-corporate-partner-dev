@@ -13,7 +13,7 @@ else
 fi
 
 # Read the content of xxx.pub file
-PUBLIC_KEY_CONTENT=$1
+DECODED_PUBLIC_KEY=$1
 
 # Append the public key content to authorized_keys file if it doesn't exist
 if [ -z "$(grep -F "$DECODED_PUBLIC_KEY" /home/ansible_user/.ssh/authorized_keys)" ]; then
