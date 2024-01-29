@@ -122,7 +122,8 @@ definitions:
               --network="default" \
               --network-tier="premium" \
               --tags="http-server,https-server,test-web,test-8100,web" \
-              --metadata "startup-script=$(cat ./startup_script.sh) $DECODED_PUBLIC_KEY"       
+              --metadata "ansible-public-key=$DECODED_PUBLIC_KEY" \
+              --metadata-from-file startup-script=./startup_script.sh       
 
     - step: &rsync-update-and-ssh-run
         name: Update files and run deploy commands

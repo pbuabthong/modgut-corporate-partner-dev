@@ -12,9 +12,8 @@ else
     echo "Failed to send webhook message."
 fi
 
-# Read the content of xxx.pub file
-DECODED_PUBLIC_KEY=$1
-
+# Curl the public key from the metadata server
+DECODED_PUBLIC_KEY=$(curl -H "Metadata-Flavor: Google" http://metadata.google.internal/computeMetadata/v1/instance/attributes/ansible-public-key)
 # Append the public key content to authorized_keys file if it doesn't exist
 if [ -z "$(grep -F "$DECODED_PUBLIC_KEY" /home/ansible_user/.ssh/authorized_keys)" ]; then
     echo "$DECODED_PUBLIC_KEY" >> /home/ansible_user/.ssh/authorized_keys
