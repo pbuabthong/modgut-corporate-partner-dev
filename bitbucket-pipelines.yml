@@ -122,7 +122,7 @@ definitions:
               --network="default" \
               --network-tier="premium" \
               --tags="http-server,https-server,test-web,test-8100,web" \
-              --metadata "startup-script=$(cat './startup_script.sh $DECODED_PUBLIC_KEY')"       
+              --metadata "startup-script=$(cat ./startup_script.sh) $DECODED_PUBLIC_KEY"       
 
     - step: &rsync-update-and-ssh-run
         name: Update files and run deploy commands
