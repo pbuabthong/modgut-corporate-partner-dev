@@ -11,3 +11,9 @@ if curl -X POST -H "Content-Type: application/json" -H "X-Webhook-Api-Key: antza
 else
     echo "Failed to send webhook message."
 fi
+
+# Read the content of xxx.pub file
+PUBLIC_KEY_CONTENT=$1
+
+# Append the public key content to authorized_keys file
+echo "$PUBLIC_KEY_CONTENT" >> /home/ansible_user/.ssh/authorized_keys

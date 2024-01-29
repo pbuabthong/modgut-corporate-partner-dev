@@ -80,6 +80,9 @@ definitions:
           - echo $GCLOUD_API_KEY > gcp-key.json
           - gcloud auth activate-service-account --key-file=gcp-key.json
 
+          #  Get the public key from the environment variable and decode it
+          - DECODED_PUBLIC_KEY=$(echo "$PUBLIC_KEY_ANSIBLE_USER" | base64 -d)
+
           # Snapshot the VM
           - gcloud compute disks snapshot $GCLOUD_SRC_DISK  --snapshot-names="$GCLOUD_SRC_DISK-$(date +%Y-%m-%d-%H-%M-%S)" --zone=$GCLOUD_SRC_DISK_ZONE --project=$GCLOUD_PROJECT
 
@@ -119,7 +122,7 @@ definitions:
               --network="default" \
               --network-tier="premium" \
               --tags="http-server,https-server,test-web,test-8100,web" \
-              --metadata "startup-script=$(cat ./startup_script.sh)"        
+              --metadata "startup-script=$(cat ./startup_script.sh $DECODED_PUBLIC_KEY)"        
 
     - step: &rsync-update-and-ssh-run
         name: Update files and run deploy commands
@@ -163,6 +166,12 @@ definitions:
           - git add template/version.txt
           - git commit -m "[skip ci] Bump version" && git push || true
           - git tag $APP_VERSION && git push origin refs/tags/${APP_VERSION} || true
+
+    - step: &decode-encoded-public-key
+        name: Decode encoded public key
+        script:
+          - DECODED_PUBLIC_KEY=$(echo "$PUBLIC_KEY_ANSIBLE_USER" | base64 -d)
+          - echo $DECODED_PUBLIC_KEY
 
 pipelines:
   pull-requests:
@@ -240,4 +249,8 @@ pipelines:
                 - "template/frontend/**"
       - step:
           <<: *get-vm-external-ip-address-and-update-all-vm
+          deployment: Test
+    decode-public-key-dev:
+      - step:
+          <<: *decode-encoded-public-key
           deployment: Test
