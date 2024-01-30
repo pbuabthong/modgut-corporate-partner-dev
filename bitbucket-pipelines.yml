@@ -80,6 +80,9 @@ definitions:
           - echo $GCLOUD_API_KEY > gcp-key.json
           - gcloud auth activate-service-account --key-file=gcp-key.json
 
+          #  Get the public key from the environment variable and decode it
+          - DECODED_PUBLIC_KEY=$(echo "$PUBLIC_KEY_ANSIBLE_USER" | base64 -d)
+
           # Snapshot the VM
           - gcloud compute disks snapshot $GCLOUD_SRC_DISK  --snapshot-names="$GCLOUD_SRC_DISK-$(date +%Y-%m-%d-%H-%M-%S)" --zone=$GCLOUD_SRC_DISK_ZONE --project=$GCLOUD_PROJECT
 
@@ -119,7 +122,8 @@ definitions:
               --network="default" \
               --network-tier="premium" \
               --tags="http-server,https-server,test-web,test-8100,web" \
-              --metadata "startup-script=$(cat ./startup_script.sh)"        
+              --metadata "ansible-public-key=$DECODED_PUBLIC_KEY" \
+              --metadata-from-file startup-script=./startup_script.sh       
 
     - step: &rsync-update-and-ssh-run
         name: Update files and run deploy commands
