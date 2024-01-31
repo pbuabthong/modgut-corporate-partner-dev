@@ -1,0 +1,80 @@
+export interface ITestKit {
+  lab_number: string
+  hash_code: string
+  affiliate: IAffiliate
+  test_package: string
+  consent: IConsentInfo
+  doctor_partner: IAccountProfile
+  status: string
+  estimate_date: string
+  register_date: string
+}
+
+export interface ITestKitDT {
+  lab_number: string
+  hash_code: string
+  hn: string
+  customer: string
+  affiliate: string
+  location: string
+  status: string
+  estimate_date: string
+  register_date: string
+}
+
+export interface ITestKitRegistration {
+  hash_code: string
+  lab_number: string
+  doctor_partner_id: string | null
+}
+
+export interface ITestKitRegistrationStore {
+  registration: ITestKitRegistration
+  customer: ICustomerProfile
+}
+
+export interface ITestKitPackage {
+  package_name: string
+  package_account_type: string
+}
+
+export interface ITestKitRelatedInfo {
+  lab_test: ITestKit
+  test_order: ITestOrder
+  customer: ICustomerProfile
+  disabled_questionnaire: boolean
+}
+
+export interface ITestKitInfo {
+  hash_code: string
+  package: string
+  doctor_partner: string
+  affiliate: string
+  location: string
+  register_date: string
+  consent_date: string
+  consent_destination: string
+  consent_type: string
+  consent_requester: string | null
+}
+
+export interface ITestKitAffiliateInfo {
+  hn: string
+  affiliate: string
+  location: string
+}
+
+export interface ITestOrder {
+  order_id: string
+  received_date: string
+  gen_report_date: string
+  show_report2partner_date: string
+}
+
+export interface ITestOrderInfo {
+  order_id: string
+  lab_number: string
+  received_date: string
+  gen_report_date: string
+  show_report2partner_date: string
+}

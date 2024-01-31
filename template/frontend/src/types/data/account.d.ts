@@ -1,0 +1,75 @@
+export type AccountStatus = 'active' | 'inactive'
+
+export interface IRolePermission {
+  label: string
+  permission: string | boolean
+}
+
+export interface IDisplayRole {
+  name: string
+  deletable: boolean
+}
+
+export interface IAccount {
+  id: string | null
+  first_name: string
+  middle_name: string
+  last_name: string
+  email: string | undefined
+  inter_call_code: string | undefined
+  account_mobile: string | undefined
+  affiliate: IAffiliate | null | undefined
+  roles: IAccountRole[]
+  is_active: boolean
+}
+
+export interface IAccountRole {
+  system_role: string
+  display_role: string
+}
+
+export interface IMaximumAccounts {
+  'Super Admin'?: number
+  'Admin'?: number
+  'Site Admin'?: number
+  'Doctor'?: number
+  'Nurse'?: number
+}
+
+export interface IAccountDT {
+  id: string
+  fullname: string
+  email: string | undefined
+  inter_call_code: string | undefined
+  account_mobile: string | undefined
+  affiliate: string | null | undefined
+  location: string | null | undefined
+  roles: IAccountRole[]
+  is_active: boolean
+}
+
+export interface IAccountProfile {
+  id: string
+  first_name: string
+  middle_name: string
+  last_name: string
+  email: string
+  inter_call_code: string | undefined
+  account_mobile: string | undefined
+  affiliate: string | null | undefined
+  location: string | null | undefined
+  roles: IAccountRole[]
+  is_active: boolean
+}
+
+export interface IAccountAuthStore {
+  id: string | null
+  username: string
+  first_name: string
+  middle_name: string
+  last_name: string
+  roles: IAccountRole[]
+  partner_id: number | null
+  affiliate: IAffiliate | null
+  permissions: Array
+}
