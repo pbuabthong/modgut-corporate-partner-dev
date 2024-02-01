@@ -413,7 +413,8 @@
     "notifyCreatedAffiliate": "New affiliate creation notification has been sent to each affiliate's primary email.",
     "notifyEditedAffiliate": "Affiliate information editing notification has been sent to each affiliate's primary email.",
     "notifyCreatedAccount": "New account creation notification has been sent to each staff's email.",
-    "notifyEditedAccount": "Account information editing notification has been sent to staff's email."
+    "notifyEditedAccount": "Account information editing notification has been sent to staff's email.",
+    "affiliateNameForDisplay": "For displaying system notifications and contact"
   },
   "common": {
     "removeAll": "Remove All",

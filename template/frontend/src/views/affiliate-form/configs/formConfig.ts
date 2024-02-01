@@ -10,6 +10,7 @@ export const config = {
   name_th: {
     dataKey: 'name_th',
     label: 'title.affiliateNameTH',
+    helpText: 'instruction.affiliateNameForDisplay',
     required: false,
   },
   location: {
