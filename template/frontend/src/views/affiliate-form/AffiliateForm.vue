@@ -76,6 +76,7 @@
           <InlineDisplay
             v-for="(data, key) in dataBeforeChange"
             :title="t(headers.editDisplay[key].titleKey)"
+            width="12rem"
             class="tw-my-6"
           >
             <div v-if="key == 'is_active'">
