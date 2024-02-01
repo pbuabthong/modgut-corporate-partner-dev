@@ -59,12 +59,12 @@
             >
               <RadioButton
                 v-model="partnerInfo[sqKey as keyof IPartner]"
-                :name="choice.label"
+                :name="formatLocaleLabel(choice.label)"
                 :value="choice.value"
                 disabled
               />
-              <label :for="choice.label" class="tw-mb-0 tw-flex tw-flex-row">
-                {{ t(choice.label) }}
+              <label :for="formatLocaleLabel(choice.label)" class="tw-mb-0 tw-flex tw-flex-row">
+                {{ formatLocaleLabel(choice.label) }}
               </label>
             </div>
           </div>
@@ -117,6 +117,9 @@ import InputBox from '@/components/InputBox.vue'
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
+
+import { useLocaleFormatter } from '@/composables/localeFormatter'
+const { formatLocaleLabel } = useLocaleFormatter()
 
 import { useRouter } from 'vue-router'
 const router = useRouter()

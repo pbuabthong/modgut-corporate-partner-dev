@@ -1,3 +1,5 @@
+import { ILocaleLabel } from '..'
+
 export interface ITestKit {
   lab_number: string
   hash_code: string
@@ -15,7 +17,7 @@ export interface ITestKitDT {
   hash_code: string
   hn: string
   customer: string
-  affiliate: string
+  affiliate: ILocaleLabel
   location: string
   status: string
   estimate_date: string
@@ -49,7 +51,7 @@ export interface ITestKitInfo {
   hash_code: string
   package: string
   doctor_partner: string
-  affiliate: string
+  affiliate: ILocaleLabel
   location: string
   register_date: string
   consent_date: string
@@ -60,7 +62,7 @@ export interface ITestKitInfo {
 
 export interface ITestKitAffiliateInfo {
   hn: string
-  affiliate: string
+  affiliate: ILocaleLabel
   location: string
 }
 

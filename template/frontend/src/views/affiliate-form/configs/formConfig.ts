@@ -1,10 +1,15 @@
 import { AFFILIATE_TYPE_CHOICES } from '@/assets/default'
 import { IAffiliateForm } from '@/types/form'
 export const config = {
-  name: {
-    dataKey: 'name',
+  name_en: {
+    dataKey: 'name_en',
     label: 'title.affiliateName',
     required: true,
+  },
+  name_th: {
+    dataKey: 'name_th',
+    label: 'title.affiliateName',
+    required: false,
   },
   location: {
     dataKey: 'location',

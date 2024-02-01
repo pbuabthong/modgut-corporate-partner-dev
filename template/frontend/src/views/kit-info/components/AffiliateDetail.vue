@@ -7,7 +7,7 @@
           :id="key"
           :type="field.type"
           :label="t(field.label)"
-          :modelValue="data[key as keyof ITestKitAffiliateInfo]"
+          :modelValue="getData(key as keyof ITestKitAffiliateInfo)"
           readOnly
           disabled
           :class="field.span"
@@ -26,7 +26,7 @@ import { TEST_KIT_AFFILIATE_INFO_INIT_STATE } from '@/assets/default'
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
 
-defineProps({
+const props = defineProps({
   data: {
     type: Object as PropType<ITestKitAffiliateInfo>,
     default: { ...TEST_KIT_AFFILIATE_INFO_INIT_STATE },
@@ -37,6 +37,19 @@ defineProps({
 
 import { config } from '../configs/affiliateKitConfig'
 const form = ref(config)
+
+// ---------------------------------------------------
+
+// Data ----------------------------------------------
+
+function getData(key: keyof ITestKitAffiliateInfo) {
+  switch (key) {
+    case 'affiliate':
+      return t('template', { ...props.data[key] })
+    default:
+      return props.data[key]
+  }
+}
 
 // ---------------------------------------------------
 </script>

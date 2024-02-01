@@ -1,3 +1,5 @@
+import { ILocaleLabel } from '..'
+
 export interface ICustomer {
   id: number
   hn: string
@@ -13,7 +15,7 @@ export interface ICustomerDT {
   id: number
   hn: string
   fullname: string
-  affiliate: string
+  affiliate: ILocaleLabel
   location: string
   number_of_registered_kit: number
   status: string
@@ -22,7 +24,7 @@ export interface ICustomerDT {
 export interface IRelatedAffiliateDT {
   id: number
   hn: string
-  affiliate: string
+  affiliate: ILocaleLabel
   location: string
   number_of_registered_kit: number
   is_active: boolean
@@ -32,7 +34,7 @@ export interface ICustomerExistingDT {
   id: number
   hn: string
   fullname: string
-  affiliate: string
+  affiliate: ILocaleLabel
   location: string
   number_of_registered_kit: number
 }

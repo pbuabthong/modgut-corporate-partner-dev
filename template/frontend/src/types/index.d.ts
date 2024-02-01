@@ -27,7 +27,7 @@ export interface IFilters {
 }
 
 export interface IChoice {
-  label: string
+  label: string | ILocaleLabel
   value: any
   superscript?: boolean
   image?: string

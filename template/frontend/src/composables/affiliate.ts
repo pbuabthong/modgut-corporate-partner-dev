@@ -24,13 +24,15 @@ export function useAffiliate() {
 
   function formatAffiliateIdentifiers(affiliates: IAffiliate[], withLocation: boolean = false) {
     return affiliates.map((affiliate) => {
-      const nameWithLocation = `${affiliate.name} ${
-        affiliate.location ? `(${affiliate.location})` : ''
-      }`.trimEnd()
+      const nameWithLocation = {
+        th: `${affiliate.name_th} ${affiliate.location ? `(${affiliate.location})` : ''}`,
+        en: `${affiliate.name_en} ${affiliate.location ? `(${affiliate.location})` : ''}`,
+      }
+      const name = { th: affiliate.name_th, en: affiliate.name_en }
       return {
         id: affiliate.id,
-        name: affiliate.name,
-        display: withLocation ? nameWithLocation : affiliate.name,
+        name: name,
+        display: withLocation ? nameWithLocation : name,
       }
     }) as IAffiliateIdentifier[]
   }

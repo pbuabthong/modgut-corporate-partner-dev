@@ -50,7 +50,7 @@ export function useAccount() {
         email: account.email,
         inter_call_code: account.inter_call_code,
         account_mobile: account.account_mobile,
-        affiliate: account.affiliate?.name,
+        affiliate: { th: account.affiliate?.name_th, en: account.affiliate?.name_en },
         location: account.affiliate?.location,
         roles: account.roles,
         is_active: account.is_active,

@@ -1,7 +1,11 @@
 <template>
   <Container :title="t('webSetting.logoAndInfo')" type="2Columns" bordered>
     <template #left>
-      <PartnerNameCard :name="partnerInfo.name" :logo="logoFile" disabled />
+      <PartnerNameCard
+        :name="t('template', { th: partnerInfo.name_th, en: partnerInfo.name_en })"
+        :logo="logoFile"
+        disabled
+      />
     </template>
     <template #right>
       <div class="tw-grid tw-grid-cols-12 tw-gap-3 sm:tw-mt-auto tw-mt-10">

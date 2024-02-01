@@ -25,6 +25,19 @@
             noorder
             :isLoading="isLoading"
           >
+            <template #col(name_en)="slotProps">
+              <RichCell>
+                <template #title>
+                  {{
+                    t('template', {
+                      th: slotProps.datatable.data.name_th,
+                      en: slotProps.datatable.data.name_en,
+                    })
+                  }}
+                </template>
+                <template #subtitle>{{ slotProps.datatable.data.location }}</template>
+              </RichCell>
+            </template>
             <template #col(is_active)="slotProps">
               <div>
                 <span
@@ -188,6 +201,7 @@ import InlineDisplay from '@/components/InlineDisplay.vue'
 import DataTable from '@/components/DataTable.vue'
 import TitleBox from '@/components/TitleBox.vue'
 import Dialog from '@/components/Dialog.vue'
+import RichCell from '@/components/RichCell.vue'
 import Message from 'primevue/message'
 import ConfirmEditDialog from './components/ConfirmEditDialog.vue'
 
@@ -439,7 +453,8 @@ const { showToast } = useToast()
 async function saveNewAffiliate() {
   try {
     let newAffiliatesList = newAffiliates.value.map((affiliate) => ({
-      name: affiliate.name,
+      name_th: affiliate.name_th,
+      name_en: affiliate.name_en,
       location: affiliate.location,
       type: affiliate.type,
       is_active: affiliate.is_active,
@@ -462,7 +477,8 @@ async function saveSpecificAffiliate(affiliateId: string) {
   try {
     const body = {
       id: affiliateId,
-      name: data.name,
+      name_th: data.name_th,
+      name_en: data.name_en,
       location: data.location,
       type: data.type,
       primary_email: data.primary_email,

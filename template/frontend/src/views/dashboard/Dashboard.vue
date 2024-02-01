@@ -7,6 +7,7 @@
           v-model="currentAffiliate"
           type="dropdown"
           :options="options"
+          isI18n
           showFilter
           class="tw-w-64"
         />

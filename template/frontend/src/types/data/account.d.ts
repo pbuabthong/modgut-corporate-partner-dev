@@ -1,3 +1,5 @@
+import { ILocaleLabel } from '..'
+
 export type AccountStatus = 'active' | 'inactive'
 
 export interface IRolePermission {
@@ -42,7 +44,7 @@ export interface IAccountDT {
   email: string | undefined
   inter_call_code: string | undefined
   account_mobile: string | undefined
-  affiliate: string | null | undefined
+  affiliate: ILocaleLabel | null | undefined
   location: string | null | undefined
   roles: IAccountRole[]
   is_active: boolean

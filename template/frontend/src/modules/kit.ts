@@ -30,7 +30,7 @@ export function formatTestKitInfo(kit: ITestKit) {
     hash_code: kit.hash_code,
     package: kit.test_package,
     doctor_partner: getFullname(kit.doctor_partner),
-    affiliate: kit.affiliate.name,
+    affiliate: { th: kit.affiliate.name_th, en: kit.affiliate.name_en },
     location: kit.affiliate.location,
     register_date: kit.register_date,
     consent_date: kit.consent.consent_date,
@@ -43,7 +43,7 @@ export function formatTestKitInfo(kit: ITestKit) {
 export function formatTestKitAffiliateInfo(kit: ITestKit, customer: ICustomerProfile) {
   return {
     hn: customer.hn,
-    affiliate: kit.affiliate.name,
+    affiliate: { th: kit.affiliate.name_th, en: kit.affiliate.name_en },
     location: kit.affiliate.location,
   } as ITestKitAffiliateInfo
 }

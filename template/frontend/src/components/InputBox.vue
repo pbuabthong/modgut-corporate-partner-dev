@@ -133,7 +133,7 @@
             {{ option.label }}
             <sup v-show="option.superscript">{{ getSuperscriptNumber(option) }}</sup>
           </label>
-          <img v-if="option.image" :src="option.image" :alt="option.label" class="tw-rounded" />
+          <img v-if="option.image" :src="option.image" class="tw-rounded" />
         </div>
       </div>
     </template>
@@ -319,6 +319,9 @@ const emit = defineEmits([
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
 
+import { useLocaleFormatter } from '@/composables/localeFormatter'
+const { formatLocaleLabel } = useLocaleFormatter()
+
 const data = computed({
   get() {
     return props.modelValue === undefined ? props.default : props.modelValue
@@ -350,7 +353,7 @@ function formatI18nOptions(options: IChoice[] | undefined) {
   if (!props.isI18n) return options
   return options.map((option) => ({
     value: option.value,
-    label: t(option.label),
+    label: formatLocaleLabel(option.label),
   }))
 }
 

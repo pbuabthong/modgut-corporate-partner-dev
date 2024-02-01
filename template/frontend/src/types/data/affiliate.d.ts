@@ -12,9 +12,8 @@ export interface IAffiliate {
 
 export interface IAffiliateIdentifier {
   id: string
-  name_th: string
-  name_en: string
-  display: string
+  name: ILocaleLabel
+  display: ILocaleLabel
 }
 
 export interface IRelatedAffiliate {
