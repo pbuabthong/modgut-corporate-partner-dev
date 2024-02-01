@@ -15,6 +15,8 @@
     "affiliateUnderSupervision": "หน่วยงานย่อยภายใต้ความดูแล",
     "affiliates": "รายการหน่วยงานย่อย",
     "affiliateName": "ชื่อหน่วยงานย่อย",
+    "affiliateNameTH": "ชื่อหน่วยงานย่อย (ภาษาไทย)",
+    "affiliateNameEN": "ชื่อหน่วยงานย่อย (ภาษาอังกฤษ)",
     "affiliateNumber": "จำนวนหน่วยงานย่อย",
     "affiliateLocation": "ตำแหน่ง/สาขา",
     "affiliateAll": "หน่วยงานย่อยทั้งหมด",

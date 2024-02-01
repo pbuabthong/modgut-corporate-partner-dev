@@ -25,11 +25,11 @@
     "id": {
       "titleKey": "id.partner"
     },
-    "name_th": {
-      "titleKey": "title.affiliateName"
-    },
     "name_en": {
-      "titleKey": "title.affiliateName"
+      "titleKey": "title.affiliateNameEN"
+    },
+    "name_th": {
+      "titleKey": "title.affiliateNameTH"
     },
     "location": {
       "titleKey": "title.affiliateLocation"
