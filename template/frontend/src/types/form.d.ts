@@ -31,7 +31,7 @@ interface IFormConfig {
   isI18n?: boolean
   badge?: string
   badgeTooltip?: string
-  autocase?: LabelCaseType
+  caseConverter?: LabelCaseType
   // Dropdown
   options?: IChoice[]
   groupOptions?: IGroupChoice[]

@@ -197,7 +197,6 @@
           :placeholder="placeholder"
           :disabled="disabled"
           unmask
-          @keyup="handleKeyUp"
           @keydown="(e) => ((e as KeyboardEvent).key === 'Enter') ? emit('onPressEnter', e) : undefined"
           :class="{ 'p-invalid': invalid }"
           class="tw-flex-1"
@@ -230,13 +229,17 @@
           :placeholder="placeholder"
           :maxlength="maxLength"
           :disabled="disabled"
-          @keyup="handleKeyUp"
           @keypress.enter="(e) => emit('onPressEnter', e)"
           :class="{ 'p-invalid': invalid }"
           class="tw-flex-1"
         />
         <InputGroupAddon v-if="suffixAddon" class="tw-px-6">{{ suffixAddon }}</InputGroupAddon>
         <slot name="suffixButton"></slot>
+        <template v-if="caseConverter">
+          <Button @click="handleConvertCase" class="tw-text-sm c-btn-pri">
+            <i class="fa-solid fa-text-height"></i>
+          </Button>
+        </template>
       </InputGroup>
     </template>
     <div v-if="helpText" class="tw-text-slate-500 tw-text-xs tw-mt-3 tw-italic">
@@ -263,6 +266,7 @@ import Dropdown from 'primevue/dropdown'
 import Checkbox from 'primevue/checkbox'
 import Tags from './Tags.vue'
 import MultiSelect from 'primevue/multiselect'
+import Button from 'primevue/button'
 
 import { IChoice, IGroupChoice, InputBoxType, LabelCaseType } from '@/types'
 import { DEFAULT_DATE_PRIMEVUE_FORMAT, DEFAULT_LIMIT_CHOICES } from '@/assets/default'
@@ -289,7 +293,7 @@ const props = defineProps({
   errorMessage: { type: String, default: '' },
   badge: { type: String, default: undefined },
   badgeTooltip: { type: String, default: '' },
-  autocase: { type: String as PropType<LabelCaseType>, default: undefined },
+  caseConverter: { type: String as PropType<LabelCaseType>, default: undefined },
   // Addon
   prefixAddon: { type: String, default: undefined },
   suffixAddon: { type: String, default: undefined },
@@ -376,27 +380,19 @@ function getSuperscriptNumber(option: IChoice) {
 
 // -----------------------------------------------
 
-// Handle Key Press/Up/Down ----------------------
+// Handle Convert Case ---------------------------
 
-// Auto letter casing
-function handleAutoCase() {
-  if (!props.autocase) return
-  switch (props.autocase) {
-    case 'upper':
-      data.value = data.value.toUpperCase()
+import { convertToAPATitleCase } from '@/utils/string'
+
+function handleConvertCase() {
+  if (!props.caseConverter) return
+  switch (props.caseConverter) {
+    case 'apa':
+      data.value = convertToAPATitleCase(data.value)
       break
-    case 'lower':
-      data.value = data.value.toLowerCase()
-      break
-    case 'title':
-      // Convert only first letter to upper case
-      data.value = `${data.value.charAt(0).toUpperCase()}${data.value.slice(1)}`
-      break
+    default:
+      return
   }
-}
-
-function handleKeyUp() {
-  handleAutoCase()
 }
 
 // -----------------------------------------------

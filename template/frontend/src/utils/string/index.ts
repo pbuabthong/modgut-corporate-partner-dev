@@ -4,7 +4,6 @@ const END_PUNCTUATION_SYMBOLS = [':', '-', '.', '?', '!', ';', ',']
 
 export function convertToAPATitleCase(inputString: string) {
   const words = inputString.split(' ')
-  console.log(words)
   for (let i = 0; i < words.length; i++) {
     // Capitalize condition
     const firstWord = i === 0
