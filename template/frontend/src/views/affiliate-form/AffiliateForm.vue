@@ -108,6 +108,7 @@
             :options="field.options"
             :required="field.required"
             :helpText="field.helpText && t(field.helpText)"
+            :autocase="field.autocase"
             class="tw-w-full tw-mb-6"
             v-model:invalid="validationState[field.dataKey].state"
             v-model:errorMessage="validationState[field.dataKey].message"

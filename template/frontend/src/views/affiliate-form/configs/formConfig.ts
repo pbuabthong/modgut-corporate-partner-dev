@@ -5,6 +5,7 @@ export const config = {
   name_en: {
     dataKey: 'name_en',
     label: 'title.affiliateNameEN',
+    autocase: 'title',
     required: true,
   },
   name_th: {
