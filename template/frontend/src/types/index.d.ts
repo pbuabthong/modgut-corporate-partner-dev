@@ -13,6 +13,8 @@ export type InputBoxType =
   | 'password'
   | 'multiSelect'
 
+export type LabelCaseType = 'upper' | 'lower' | 'capitalize' | 'title'
+
 export type CustomerSectionType = 'info' | 'kits'
 export type ConsentChannel = 'mobile' | 'email'
 

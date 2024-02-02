@@ -197,6 +197,7 @@
           :placeholder="placeholder"
           :disabled="disabled"
           unmask
+          @keyup="handleAutoCase"
           @keydown="(e) => ((e as KeyboardEvent).key === 'Enter') ? emit('onPressEnter', e) : undefined"
           :class="{ 'p-invalid': invalid }"
           class="tw-flex-1"
@@ -229,6 +230,7 @@
           :placeholder="placeholder"
           :maxlength="maxLength"
           :disabled="disabled"
+          @keyup="handleAutoCase"
           @keypress.enter="(e) => emit('onPressEnter', e)"
           :class="{ 'p-invalid': invalid }"
           class="tw-flex-1"
@@ -262,7 +264,7 @@ import Checkbox from 'primevue/checkbox'
 import Tags from './Tags.vue'
 import MultiSelect from 'primevue/multiselect'
 
-import { IChoice, IGroupChoice, InputBoxType } from '@/types'
+import { IChoice, IGroupChoice, InputBoxType, LabelCaseType } from '@/types'
 import { DEFAULT_DATE_PRIMEVUE_FORMAT, DEFAULT_LIMIT_CHOICES } from '@/assets/default'
 
 const TYPES = {
@@ -287,6 +289,7 @@ const props = defineProps({
   errorMessage: { type: String, default: '' },
   badge: { type: String, default: undefined },
   badgeTooltip: { type: String, default: '' },
+  autocase: { type: String as PropType<LabelCaseType>, default: undefined },
   // Addon
   prefixAddon: { type: String, default: undefined },
   suffixAddon: { type: String, default: undefined },
@@ -369,6 +372,26 @@ function getSuperscriptNumber(option: IChoice) {
   if (!props.options) return
   const superscriptedOptions = props.options.filter((option) => option.superscript)
   return superscriptedOptions.indexOf(option) + 1
+}
+
+// -----------------------------------------------
+
+// Auto case -------------------------------------
+
+function handleAutoCase() {
+  if (!props.autocase) return
+  switch (props.autocase) {
+    case 'upper':
+      data.value = data.value.toUpperCase()
+      break
+    case 'lower':
+      data.value = data.value.toLowerCase()
+      break
+    case 'title':
+      // Convert only first letter to upper case
+      data.value = `${data.value.charAt(0).toUpperCase()}${data.value.slice(1)}`
+      break
+  }
 }
 
 // -----------------------------------------------
