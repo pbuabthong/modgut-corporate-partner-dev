@@ -11,8 +11,8 @@
       <div>
         <div>
           <slot name="title">
-            <div class="sm:tw-text-2xl tw-text-xl tw-font-medium tw-mt-1">
-              {{ title }}
+            <div class="sm:tw-text-2xl tw-text-xl tw-font-medium tw-mt-1 tc-apa">
+              {{ convertToAPATitleCase(title) }}
             </div>
           </slot>
           <div class="tw-text-xs tw-text-slate-700">
@@ -27,6 +27,8 @@
   </div>
 </template>
 <script lang="ts" setup>
+import { convertToAPATitleCase } from '@/utils/string'
+
 defineProps({
   icon: { type: String },
   title: { type: String, required: true, default: 'Title' },
