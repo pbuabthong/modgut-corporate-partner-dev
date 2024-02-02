@@ -197,7 +197,7 @@
           :placeholder="placeholder"
           :disabled="disabled"
           unmask
-          @keyup="handleAutoCase"
+          @keyup="handleKeyUp"
           @keydown="(e) => ((e as KeyboardEvent).key === 'Enter') ? emit('onPressEnter', e) : undefined"
           :class="{ 'p-invalid': invalid }"
           class="tw-flex-1"
@@ -230,7 +230,7 @@
           :placeholder="placeholder"
           :maxlength="maxLength"
           :disabled="disabled"
-          @keyup="handleAutoCase"
+          @keyup="handleKeyUp"
           @keypress.enter="(e) => emit('onPressEnter', e)"
           :class="{ 'p-invalid': invalid }"
           class="tw-flex-1"
@@ -376,8 +376,9 @@ function getSuperscriptNumber(option: IChoice) {
 
 // -----------------------------------------------
 
-// Auto case -------------------------------------
+// Handle Key Press/Up/Down ----------------------
 
+// Auto letter casing
 function handleAutoCase() {
   if (!props.autocase) return
   switch (props.autocase) {
@@ -392,6 +393,10 @@ function handleAutoCase() {
       data.value = `${data.value.charAt(0).toUpperCase()}${data.value.slice(1)}`
       break
   }
+}
+
+function handleKeyUp() {
+  handleAutoCase()
 }
 
 // -----------------------------------------------
