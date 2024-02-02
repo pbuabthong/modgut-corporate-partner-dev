@@ -11,6 +11,8 @@
     "viewOverview": "View Overview",
     "partner": "Main Partner",
     "partnerName": "Main Partner Name",
+    "partnerNameTH": "Main Partner Name (Thai)",
+    "partnerNameEN": "Main Partner Name (English)",
     "affiliate": "Affiliate",
     "affiliateUnderSupervision": "Affiliate Under Supervision",
     "affiliates": "Affiliates",
@@ -414,7 +416,7 @@
     "notifyEditedAffiliate": "Affiliate information editing notification has been sent to each affiliate's primary email.",
     "notifyCreatedAccount": "New account creation notification has been sent to each staff's email.",
     "notifyEditedAccount": "Account information editing notification has been sent to staff's email.",
-    "affiliateNameForDisplay": "For displaying system notifications and contact"
+    "affiliateNameForDisplay": "If not specified in Thai, the system will use the English name instead for display and communication via email."
   },
   "common": {
     "removeAll": "Remove All",
