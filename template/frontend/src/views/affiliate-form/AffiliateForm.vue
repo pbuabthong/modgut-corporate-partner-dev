@@ -72,7 +72,7 @@
           </DataTable>
         </template>
         <template v-else-if="route.name === 'editAffiliate'">
-          <TitleBox :title="t('title.dataBeforeChange')" class="tw-mb-6" />
+          <TitleBox :title="t('title.dataBeforeChange')" backgroundClass="tw-bg-pri-900 tw-text-white" class="tw-mb-6" />
           <InlineDisplay
             v-for="(data, key) in dataBeforeChange"
             :title="t(headers.editDisplay[key].titleKey)"
@@ -104,6 +104,7 @@
             v-model="data[field.dataKey]"
             :id="key"
             :label="t(field.label)"
+            :badge="field.badge"
             :type="field.type"
             :options="field.options"
             :required="field.required"
@@ -155,6 +156,7 @@
             />
           </div>
         </div>
+        <NamingInstruction type="affiliate" class="tw-mt-12 tw-my-6" />
       </template>
       <template #headerRight>
         <div class="tw-flex tw-items-center tw-justify-center tw-gap-3">
@@ -205,6 +207,7 @@ import Dialog from '@/components/Dialog.vue'
 import RichCell from '@/components/RichCell.vue'
 import Message from 'primevue/message'
 import ConfirmEditDialog from './components/ConfirmEditDialog.vue'
+import NamingInstruction from './components/NamingInstruction.vue'
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()

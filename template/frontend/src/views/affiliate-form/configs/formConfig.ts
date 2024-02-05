@@ -6,17 +6,20 @@ export const config = {
     dataKey: 'name_en',
     label: 'title.affiliateNameEN',
     caseConverter: 'apa',
+    badge: '1',
     required: true,
   },
   name_th: {
     dataKey: 'name_th',
-    label: 'title.affiliateNameTH',
+    label: 'title.affiliateNameTHOptional',
     helpText: 'instruction.affiliateNameForDisplay',
+    badge: '2',
     required: false,
   },
   location: {
     dataKey: 'location',
     label: 'title.affiliateLocation',
+    badge: '3',
   },
   type: {
     dataKey: 'type',

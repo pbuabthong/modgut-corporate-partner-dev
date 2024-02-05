@@ -71,8 +71,8 @@ export const AFFILIATE_STATUSES: AffiliateStatus[] = ['inactive', 'active']
 
 export const AFFILIATE_FORM_INIT_STATE: IAffiliate = {
   id: null,
-  name_th: '',
   name_en: '',
+  name_th: '',
   location: '',
   type: '',
   primary_email: '',
