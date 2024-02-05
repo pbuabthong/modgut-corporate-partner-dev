@@ -139,5 +139,15 @@
 /* Multi Select */
 
 .c-multiselect-radio > .p-multiselect-items-wrapper > ul > li > .p-checkbox .p-checkbox-box {
-  @apply tw-rounded-full
+  @apply tw-rounded-full;
+}
+
+/* Accordion */
+
+.p-accordion-header-action {
+  @apply tw-justify-between;
+}
+
+.p-accordion-header-action > .p-accordion-toggle-icon {
+  @apply tw-order-last;
 }
