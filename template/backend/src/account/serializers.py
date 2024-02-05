@@ -32,11 +32,9 @@ class AccountSerializer(serializers.ModelSerializer):
         location = obj.affiliate.location
         affiliate = {
           'id': obj.affiliate.id,
-          # TODO: Update when affiliate has name_th, name_en
-          'name_th': obj.affiliate.name,
-          'name_en': f'[EN] {obj.affiliate.name}',
+          'name_th': obj.affiliate.name_th,
+          'name_en': obj.affiliate.name_en,
           'location': location,
-          'display': f"{obj.affiliate.name} {f'({location})' if location else ''}".rstrip()
         }
         return affiliate
     

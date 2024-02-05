@@ -102,8 +102,8 @@ class TestKitRegisteredListSerializer(serializers.ModelSerializer):
         # TODO: Getting affiliate name directly from database if locale name implemented
         return (
             {
-                "th": affiliate_customer_obj.affiliate.name,
-                "en": f"[EN] {affiliate_customer_obj.affiliate.name}",
+                "th": affiliate_customer_obj.affiliate.name_th,
+                "en": affiliate_customer_obj.affiliate.name_en,
             }
             if affiliate_customer_obj
             else None
