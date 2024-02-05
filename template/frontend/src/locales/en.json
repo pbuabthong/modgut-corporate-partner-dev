@@ -11,13 +11,13 @@
     "viewOverview": "View Overview",
     "partner": "Main Partner",
     "partnerName": "Main Partner Name",
-    "partnerNameTH": "Main Partner Name (Thai)",
+    "partnerNameTH": "Main Partner Name (Thai - Optional)",
     "partnerNameEN": "Main Partner Name (English)",
     "affiliate": "Affiliate",
     "affiliateUnderSupervision": "Affiliate Under Supervision",
     "affiliates": "Affiliates",
     "affiliateName": "Affiliate Name",
-    "affiliateNameTH": "Affiliate Name (Thai)",
+    "affiliateNameTH": "Affiliate Name (Thai - Optional)",
     "affiliateNameEN": "Affiliate Name (English)",
     "affiliateNumber": "Number of Affiliates",
     "affiliateLocation": "Location",
@@ -242,7 +242,8 @@
       "roleAffiliates": "Must be the roles of Site Admin, Doctor, or Nurse only",
       "requiredAffiliate": "Please choose an affiliate due to the role of Site Admin, Doctor, or Nurse.",
       "uniqueEmail": "Duplicate email found in the list of staffs to be added. Please check again.",
-      "uniqueMobile": "Duplicate phone number found in the list of staffs to be added. Please check again."
+      "uniqueMobile": "Duplicate phone number found in the list of staffs to be added. Please check again.",
+      "englishAffiliateOrPartnerName": "Invalid English name. Please check the requirement below and try again."
     },
     "empty": {
       "any": "Please fill in this field.",
@@ -257,7 +258,8 @@
       "thaiCitizenId": "Must be numeric (0-9) and length 13 digits only.",
       "englishName": "Must be English characters (A-Z, a-z) only.",
       "thaiName": "Must be Thai characters only.",
-      "labNumber": "Must be numeric (0-9), English characters (A-Z, a-z) or both alphabetic and numeric with maximum length 32 digits only."
+      "labNumber": "Must be numeric (0-9), English characters (A-Z, a-z) or both alphabetic and numeric with maximum length 32 digits only.",
+      "titleCaseAPA": "Must be in title case (APA Standard) only. Click the button on the right to convert the name to the correct format."
     },
     "number": {
       "positive": "Must be positive number only.",

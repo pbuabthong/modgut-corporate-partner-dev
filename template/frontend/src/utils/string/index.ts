@@ -1,3 +1,5 @@
+import Joi from 'joi'
+
 import minorWords from './minors.json'
 
 const END_PUNCTUATION_SYMBOLS = [':', '-', '.', '?', '!', ';', ',']
@@ -17,4 +19,10 @@ export function convertToAPATitleCase(inputString: string) {
     }
   }
   return words.join(' ')
+}
+
+// Validate APA title case with Joi custom method
+export function validateAPATitleCase(value: string, helpers: Joi.CustomHelpers) {
+  if (value === convertToAPATitleCase(value)) return value
+  return helpers.error('custom.invalid.titleCaseAPA')
 }

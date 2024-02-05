@@ -118,7 +118,6 @@
               @click="addAffiliate"
               :label="t('common.add')"
               icon="fa-solid fa-plus"
-              :disabled="isIncompleteForm"
               class="c-btn-pri tw-p-1 tw-w-full"
             />
           </div>
@@ -279,13 +278,6 @@ const successMessage = ref<string>('')
 
 // Data of the form
 const data = reactive<IAffiliate>({ ...AFFILIATE_FORM_INIT_STATE })
-const EXCEPT_FIELDS = ['id', 'location', 'is_active']
-const isIncompleteForm = computed(() =>
-  Object.entries(data).some(([key, val]) => {
-    if (EXCEPT_FIELDS.includes(key)) return false
-    return AFFILIATE_FORM_INIT_STATE[key as keyof IAffiliate] === val
-  })
-)
 
 // Reset data of the form to initial state
 function resetFormData() {
@@ -304,6 +296,8 @@ function addAffiliate() {
     const validation = validateAffiliate(data)
     if (validation.error) throw validation.error
     const dataInstance = JSON.parse(JSON.stringify(data)) as IAffiliate
+    // Check localized name, if not exist, duplicate English name
+    if (!dataInstance.name_th) dataInstance.name_th = dataInstance.name_en
     newAffiliates.value.push(dataInstance)
     resetFormData()
   } catch (error) {
@@ -392,7 +386,7 @@ function handleSuccessfulClose() {
 
 import { IFormValidationState } from '@/types/form'
 import { ValidationError } from 'joi'
-import { validateAffiliate } from '../affiliates/validators/affiliate'
+import { validateAffiliate } from './validators/affiliate'
 import { scrollToTop } from '@/utils/screen'
 import { INITIAL_DISPLAY_STATE } from '@/assets/default'
 

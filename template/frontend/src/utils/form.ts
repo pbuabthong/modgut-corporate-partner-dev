@@ -3,6 +3,8 @@ import { IChoice, IGroupChoice } from '@/types'
 import { IAccountRole } from '@/types/data'
 import { ValidationError } from 'joi'
 
+export const ALLOW_EMPTY = ['', null]
+
 export function getInvalidKeys(ve: ValidationError) {
   if (!ve.details) return []
   return ve.details.map((d) => d.context?.label)
