@@ -63,6 +63,7 @@ export function useProfileForm() {
       label: 'title.affiliate',
       type: 'dropdown',
       options: AFFILIATE_OPTIONS.value,
+      isI18n: true,
       showFilter: true,
       required: false,
       span: 'sm:tw-col-span-8 tw-col-span-12',

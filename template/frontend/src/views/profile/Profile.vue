@@ -32,6 +32,7 @@
             :type="field.type"
             :options="field.options"
             :groupOptions="field.groupOptions"
+            :isI18n="field.isI18n"
             :showFilter="field.showFilter"
             :required="field.required"
             :label="t(field.label)"

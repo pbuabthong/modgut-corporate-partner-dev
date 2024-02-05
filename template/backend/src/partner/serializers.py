@@ -4,11 +4,16 @@ from partner.models import partner
 class PartnerSerializer(serializers.ModelSerializer):
     B3_1_noti_from_partner_to_affiliate_required = serializers.SerializerMethodField()
 
+    # TODO: Remove these lines when we have a proper translation
+    name_th = serializers.CharField(source='name')
+    name_en = serializers.SerializerMethodField()
+
     class Meta:
         model = partner
         fields = [
             'id',
-            'name',
+            'name_th',
+            'name_en',
             'type',
             'location',
             'domain_slug',
@@ -30,3 +35,6 @@ class PartnerSerializer(serializers.ModelSerializer):
 
     def get_B3_1_noti_from_partner_to_affiliate_required(self, obj):
         return True # Always return True due to the requirement of the project
+    
+    def get_name_en(self, obj):
+        return f'[EN] {obj.name}'

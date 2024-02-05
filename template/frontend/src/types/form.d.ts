@@ -1,4 +1,4 @@
-import { IChoice, IGroupChoice, InputBoxType } from '.'
+import { IChoice, IGroupChoice, InputBoxType, LabelCaseType } from '.'
 import {
   IAffiliate,
   IAccount,
@@ -9,7 +9,7 @@ import {
   ITestKitInfo,
   ITestOrderInfo,
   IQuestionnaire,
-  ITestKitAffiliateInfo
+  ITestKitAffiliateInfo,
 } from './data'
 
 interface IValidationState {
@@ -31,6 +31,7 @@ interface IFormConfig {
   isI18n?: boolean
   badge?: string
   badgeTooltip?: string
+  caseConverter?: LabelCaseType
   // Dropdown
   options?: IChoice[]
   groupOptions?: IGroupChoice[]

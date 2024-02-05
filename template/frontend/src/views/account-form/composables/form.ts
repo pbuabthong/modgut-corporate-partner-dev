@@ -57,6 +57,7 @@ export function useAccountForm() {
       type: 'dropdown',
       options: AFFILIATE_OPTIONS.value,
       required: false,
+      isI18n: true,
       span: 'sm:tw-col-span-6 tw-col-span-12',
       showFilter: true,
     },

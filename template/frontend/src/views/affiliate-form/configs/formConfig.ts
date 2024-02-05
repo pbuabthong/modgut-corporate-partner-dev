@@ -1,14 +1,25 @@
 import { AFFILIATE_TYPE_CHOICES } from '@/assets/default'
 import { IAffiliateForm } from '@/types/form'
+
 export const config = {
-  name: {
-    dataKey: 'name',
-    label: 'title.affiliateName',
+  name_en: {
+    dataKey: 'name_en',
+    label: 'title.affiliateNameEN',
+    caseConverter: 'apa',
+    badge: '1',
     required: true,
+  },
+  name_th: {
+    dataKey: 'name_th',
+    label: 'title.affiliateNameTHOptional',
+    helpText: 'instruction.affiliateNameForDisplay',
+    badge: '2',
+    required: false,
   },
   location: {
     dataKey: 'location',
     label: 'title.affiliateLocation',
+    badge: '3',
   },
   type: {
     dataKey: 'type',

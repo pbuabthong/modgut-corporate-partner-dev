@@ -2,7 +2,7 @@
   <div>
     <Container notitle>
       <div
-        class="tw-flex sm:tw-justify-between sm:tw-flex-row tw-flex-col sm:tw-items-center sm:tw-pb-0 tw-pb-5"
+        class="tw-flex sm:tw-justify-between sm:tw-flex-row tw-flex-col sm:tw-items-center sm:tw-pb-0 tw-pb-6"
       >
         <div
           class="tw-flex-grow tw-grid tw-grid-cols-1 tw-text-base sm:tw-pt-0 tw-pt-8 sm:tw-order-first tw-order-last"
@@ -10,19 +10,14 @@
           <span
             class="tw-text-xl tw-flex tw-items-center tw-justify-left tw-bg-white tw-font-medium"
           >
-            <InlineDisplay
-              :title="t('title.customerName') + ':'"
-              :emptyMessage="!displayName"
-            >
+            <InlineDisplay :title="t('title.customerName') + ':'" :emptyMessage="!displayName">
               {{ displayName }}
             </InlineDisplay>
           </span>
         </div>
       </div>
     </Container>
-
     <Timeline :events="timeline.processes" :currentIndex="timeline.currentIndex" />
-
     <OrderDetail
       :key="order.lab_number"
       :data="order"

@@ -27,7 +27,7 @@
         </template>
         <template #col(affiliate)="slotProps">
           <RichCell v-if="slotProps.datatable.data.affiliate">
-            <template #title>{{ slotProps.datatable.data.affiliate }}</template>
+            <template #title>{{ t('template', slotProps.datatable.data.affiliate) }}</template>
             <template #subtitle>{{ slotProps.datatable.data.location }}</template>
           </RichCell>
           <span v-else>-</span>

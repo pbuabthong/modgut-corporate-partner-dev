@@ -133,7 +133,7 @@
             {{ option.label }}
             <sup v-show="option.superscript">{{ getSuperscriptNumber(option) }}</sup>
           </label>
-          <img v-if="option.image" :src="option.image" :alt="option.label" class="tw-rounded" />
+          <img v-if="option.image" :src="option.image" class="tw-rounded" />
         </div>
       </div>
     </template>
@@ -235,6 +235,11 @@
         />
         <InputGroupAddon v-if="suffixAddon" class="tw-px-6">{{ suffixAddon }}</InputGroupAddon>
         <slot name="suffixButton"></slot>
+        <template v-if="caseConverter">
+          <Button @click="handleConvertCase" class="tw-text-sm c-btn-pri">
+            <i class="fa-solid fa-text-height"></i>
+          </Button>
+        </template>
       </InputGroup>
     </template>
     <div v-if="helpText" class="tw-text-slate-500 tw-text-xs tw-mt-3 tw-italic">
@@ -261,8 +266,9 @@ import Dropdown from 'primevue/dropdown'
 import Checkbox from 'primevue/checkbox'
 import Tags from './Tags.vue'
 import MultiSelect from 'primevue/multiselect'
+import Button from 'primevue/button'
 
-import { IChoice, IGroupChoice, InputBoxType } from '@/types'
+import { IChoice, IGroupChoice, InputBoxType, LabelCaseType } from '@/types'
 import { DEFAULT_DATE_PRIMEVUE_FORMAT, DEFAULT_LIMIT_CHOICES } from '@/assets/default'
 
 const TYPES = {
@@ -287,6 +293,7 @@ const props = defineProps({
   errorMessage: { type: String, default: '' },
   badge: { type: String, default: undefined },
   badgeTooltip: { type: String, default: '' },
+  caseConverter: { type: String as PropType<LabelCaseType>, default: undefined },
   // Addon
   prefixAddon: { type: String, default: undefined },
   suffixAddon: { type: String, default: undefined },
@@ -319,6 +326,9 @@ const emit = defineEmits([
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
 
+import { useLocaleFormatter } from '@/composables/localeFormatter'
+const { formatLocaleLabel } = useLocaleFormatter()
+
 const data = computed({
   get() {
     return props.modelValue === undefined ? props.default : props.modelValue
@@ -350,7 +360,7 @@ function formatI18nOptions(options: IChoice[] | undefined) {
   if (!props.isI18n) return options
   return options.map((option) => ({
     value: option.value,
-    label: t(option.label),
+    label: formatLocaleLabel(option.label),
   }))
 }
 
@@ -366,6 +376,23 @@ function getSuperscriptNumber(option: IChoice) {
   if (!props.options) return
   const superscriptedOptions = props.options.filter((option) => option.superscript)
   return superscriptedOptions.indexOf(option) + 1
+}
+
+// -----------------------------------------------
+
+// Handle Convert Case ---------------------------
+
+import { convertToAPATitleCase } from '@/utils/string'
+
+function handleConvertCase() {
+  if (!props.caseConverter) return
+  switch (props.caseConverter) {
+    case 'apa':
+      data.value = convertToAPATitleCase(data.value)
+      break
+    default:
+      return
+  }
 }
 
 // -----------------------------------------------

@@ -2,7 +2,8 @@ import { IPartner } from '@/types/data'
 
 export const PARTNER_INFO_INIT_STATE: IPartner = {
   id: null,
-  name: '',
+  name_th: '',
+  name_en: '',
   domain_slug: '',
   type: '',
   location: '',
