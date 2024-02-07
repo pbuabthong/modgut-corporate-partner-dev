@@ -122,16 +122,22 @@ class Affiliate(APIView):
                 # Validate duplicate name
                 duplicate_en = (
                     len(
-                        filter(
-                            lambda na: afl["name_en"] == na["name_en"], new_affiliates
+                        list(
+                            filter(
+                                lambda na: afl["name_en"] == na["name_en"],
+                                new_affiliates,
+                            )
                         )
                     )
                     > 1
                 )
                 duplicate_th = (
                     len(
-                        filter(
-                            lambda na: afl["name_th"] == na["name_th"], new_affiliates
+                        list(
+                            filter(
+                                lambda na: afl["name_th"] == na["name_th"],
+                                new_affiliates,
+                            )
                         )
                     )
                     > 1
@@ -174,8 +180,19 @@ class Affiliate(APIView):
                 {"new_aff_length": len(new_affiliates), "notified": notified_affiliate}
             )
 
+        except CustomErrorAsDict as e:
+            logging.error(f"Invalid affiliate info to create: {str(e.error)}")
+            return JsonResponse(
+                {
+                    "error": e.error,
+                    "error_i18n": e.error_i18n,
+                    "info": str(e.info) if "info" in e.error_dict.keys() else None,
+                },
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
         except Exception as e:
-            logging.error(e)
+            logging.error(f"Cannot create new affiliate(s): {str(e)}")
             return JsonResponse(
                 {
                     "error": "Error occured while creating new affliate(s)",

@@ -26,25 +26,33 @@ def validate_name(name_en, name_th):
         )
 
 
-def validate_duplicate(id, name_en, name_th):
-    partner_obj = partner.objects.get(id=settings.PARTNER_ID)
-    affiliate_obj = affiliate.objects.get(id=id)
+def validate_duplicate(name_en, name_th, id=None):
+
+    if id:
+        affiliate_obj = affiliate.objects.get(id=id)
 
     # Check if name is duplicate
     existing_name_affiliate = None
-    if affiliate_obj.name_en != name_en:
-        existing_name_ens = affiliate.objects.filter(
-            name_en=name_en, partner=partner_obj
-        ).exclude(id=id)
-        if len(existing_name_ens):
-            existing_name_affiliate = existing_name_ens.name_en
 
-    if affiliate_obj.name_th != name_th:
-        existing_name_ths = affiliate.objects.filter(
-            name_th=name_th, partner=partner_obj
-        ).exclude(id=id)
-        if len(existing_name_ths):
-            existing_name_affiliate = existing_name_ths.name_th
+    if id:
+        # Check if name is duplicate on edit (Already has id)
+        if affiliate_obj.name_en != name_en:
+            existing_name_en = affiliate.objects.filter(name_en=name_en).exclude(id=id).first()
+            if existing_name_en:
+                existing_name_affiliate = existing_name_en.name_en
+        if affiliate_obj.name_th != name_th:
+            existing_name_th = affiliate.objects.filter(name_th=name_th).exclude(id=id).first()
+            if existing_name_th:
+                existing_name_affiliate = existing_name_th.name_th
+
+    else:
+        # Check if name is duplicate on create (No id)
+        existing_name_en = affiliate.objects.filter(name_en=name_en).first()
+        if existing_name_en:
+            existing_name_affiliate = existing_name_en.name_en
+        existing_name_th = affiliate.objects.filter(name_th=name_th).first()
+        if existing_name_th:
+            existing_name_affiliate = existing_name_th.name_th
 
     if len(existing_name_affiliate):
         raise CustomErrorAsDict(
@@ -65,12 +73,17 @@ def validate_type(hos_type):
 
 def validate_affiliate(data):
     try:
-        validate_duplicate(data["id"], data["name_en"], data["name_th"])
+        if "id" in data.keys():
+            # Check if name is duplicate on edit (Already has id)
+            validate_duplicate(data["name_en"], data["name_th"], data["id"])
+        else:
+            # Check if name is duplicate on create (No id)
+            validate_duplicate(data["name_en"], data["name_th"])
         validate_name(data["name_en"], data["name_th"])
         validate_type(data["type"])
 
     except CustomErrorAsDict as e:
-        raise CustomErrorAsDict(e)
+        raise e
 
     except Exception as e:
         raise CustomErrorAsDict({"error": str(e), "error_i18n": "invalidAffiliate"})
