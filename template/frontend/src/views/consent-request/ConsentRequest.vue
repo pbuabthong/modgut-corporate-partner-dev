@@ -214,7 +214,9 @@ import axios, { AxiosError } from 'axios'
 import { ValidationError } from 'joi'
 import { validateDestination } from './validators/destination'
 import { getCSRFConfig } from '@/utils/auth'
-import { getResponseErrorMessage } from '@/utils/error'
+
+import { useError } from '@/composables/error'
+const { getResponseErrorMessage } = useError()
 
 // Send State
 const INITIAL_STATE = {
@@ -287,7 +289,7 @@ async function sendConsentRequest() {
     } else if (error instanceof AxiosError) {
       const e = getResponseErrorMessage(error)
       state.failCount++
-      displayMessage.message = e.isI18n ? t(e.message) : e.message
+      displayMessage.message = e.message
     } else {
       state.failCount++
       console.error(error)

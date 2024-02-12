@@ -72,7 +72,11 @@
           </DataTable>
         </template>
         <template v-else-if="route.name === 'editAffiliate'">
-          <TitleBox :title="t('title.dataBeforeChange')" backgroundClass="tw-bg-pri-900 tw-text-white" class="tw-mb-6" />
+          <TitleBox
+            :title="t('title.dataBeforeChange')"
+            backgroundClass="tw-bg-pri-900 tw-text-white"
+            class="tw-mb-6"
+          />
           <InlineDisplay
             v-for="(data, key) in dataBeforeChange"
             :title="t(headers.editDisplay[key].titleKey)"
@@ -443,11 +447,13 @@ watch(validationError, (ve: ValidationError) => {
 
 // Submit ----------------------------------------------
 
-import { getResponseErrorMessage } from '@/utils/error'
 import { getCSRFConfig } from '@/utils/auth'
 
 import { useToast } from '@/composables/toast'
 const { showToast } = useToast()
+
+import { useError } from '@/composables/error'
+const { getResponseErrorMessage } = useError()
 
 async function saveNewAffiliate() {
   try {
@@ -468,7 +474,13 @@ async function saveNewAffiliate() {
     if (!result.data.notified) return
     showToast('success', t('success.notifiedAffiliate'), t('instruction.notifyCreatedAffiliate'))
   } catch (error) {
-    console.log(`Error getting existing staffs.`)
+    console.error(error)
+    displayMessage.severity = 'error'
+    if (error instanceof AxiosError) {
+      const e = getResponseErrorMessage(error)
+      displayMessage.message = e.message
+    }
+    displayMessage.isShown = true
   }
 }
 
@@ -490,10 +502,13 @@ async function saveSpecificAffiliate(affiliateId: string) {
     if (!result.data.notified) return
     showToast('success', t('success.notifiedAffiliate'), t('instruction.notifyEditedAffiliate'))
   } catch (error) {
+    console.error(error)
+    displayMessage.severity = 'error'
     if (error instanceof AxiosError) {
       const e = getResponseErrorMessage(error)
-      displayMessage.message = e.isI18n ? t(e.message) : e.message
+      displayMessage.message = e.message
     }
+    displayMessage.isShown = true
   }
 }
 

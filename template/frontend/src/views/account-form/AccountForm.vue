@@ -322,9 +322,11 @@ watch(
 
 // Submit account ---------------------------------------------------------
 
-import { getResponseErrorMessage } from '@/utils/error'
 import { accountAuthStore } from '@/stores/auth'
 import { getCSRFConfig } from '@/utils/auth'
+
+import { useError } from '@/composables/error'
+const { getResponseErrorMessage } = useError()
 
 const { isLoading: isSaveLoading, setLoading: setSaveLoading } = useLoading()
 setSaveLoading(false)
@@ -372,8 +374,7 @@ async function saveNewStaff() {
     displayMessage.severity = 'error'
     if (error instanceof AxiosError) {
       const e = getResponseErrorMessage(error)
-      displayMessage.message = e.isI18n ? t(e.message) : e.message
-      if (e.info) displayMessage.message += ` (${e.info})`
+      displayMessage.message = e.message
     } else if (error instanceof ValidationError) {
       const e = error as ValidationError
       displayMessage.message = t(e.message)
