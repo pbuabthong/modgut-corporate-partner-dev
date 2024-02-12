@@ -11,12 +11,12 @@ class Migration(migrations.Migration):
         """
         partner = apps.get_model("partner", "partner")
         for partner_obj in partner.objects.all():
-            count = partner.objects.filter(name=partner_obj.name).count()
+            count = partner.objects.filter(name_en__contains=partner_obj.name).count()
             partner_obj.name_en = (
-                f"{partner_obj.name} ({count})" if count > 1 else partner_obj.name
+                f"{partner_obj.name} ({count})" if count > 0 else partner_obj.name
             )
             partner_obj.name_th = (
-                f"{partner_obj.name} ({count})" if count > 1 else partner_obj.name
+                f"{partner_obj.name} ({count})" if count > 0 else partner_obj.name
             )
             partner_obj.save()
 
