@@ -20,7 +20,7 @@ def validate_name(name_en, name_th):
     if len(name_en) > 256 or len(name_th) > 256:
         raise CustomErrorAsDict(
             {
-                "error": "ชื่อหน่วยงานย่อยต้องไม่เกิน 256 ตัวอักษร",
+                "error": "Affiliate name is too long. Max 256 characters allowed.",
                 "error_i18n": "tooLongAffiliateName",
             }
         )
@@ -37,11 +37,15 @@ def validate_duplicate(name_en, name_th, id=None):
     if id:
         # Check if name is duplicate on edit (Already has id)
         if affiliate_obj.name_en != name_en:
-            existing_name_en = affiliate.objects.filter(name_en=name_en).exclude(id=id).first()
+            existing_name_en = (
+                affiliate.objects.filter(name_en=name_en).exclude(id=id).first()
+            )
             if existing_name_en:
                 existing_name_affiliate = existing_name_en.name_en
         if affiliate_obj.name_th != name_th:
-            existing_name_th = affiliate.objects.filter(name_th=name_th).exclude(id=id).first()
+            existing_name_th = (
+                affiliate.objects.filter(name_th=name_th).exclude(id=id).first()
+            )
             if existing_name_th:
                 existing_name_affiliate = existing_name_th.name_th
 
@@ -57,17 +61,21 @@ def validate_duplicate(name_en, name_th, id=None):
     if len(existing_name_affiliate):
         raise CustomErrorAsDict(
             {
-                "error": f"{existing_name_affiliate} already exists in the system. Please use a different name.",
+                "error": f"{existing_name_affiliate} already exists in the system.",
                 "error_i18n": "duplicateAffiliateName",
                 "info": existing_name_affiliate,
             }
         )
 
 
-def validate_type(hos_type):
-    if hos_type not in [item[1] for item in affiliate.TYPE_OF_AFFILIATES]:
+def validate_type(affiliate_type):
+    if affiliate_type not in [item[1] for item in affiliate.TYPE_OF_AFFILIATES]:
         raise CustomErrorAsDict(
-            {"error": "Invalid affiliate type", "error_i18n": "invalidAffiliateType"}
+            {
+                "error": "Invalid affiliate type",
+                "error_i18n": "invalidAffiliateType",
+                "info": affiliate_type,
+            }
         )
 
 

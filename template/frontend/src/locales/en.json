@@ -210,6 +210,9 @@
     "getAffiliateList": "An error occurred. So, you are unable to retrive a list of affiliates.",
     "createAffliate": "An error occurred. So, you are unable to create a new affiliate(s).",
     "editAffliate": "An error occurred. So, you are unable to edit this affiliate.",
+    "duplicateAffiliateName": "This/These affiliate name(s) already exists. Please check again.",
+    "tooLongAffiliateName": "The affiliate name is longer than 256 characters. Please check again.",
+    "invalidAffiliateType": "Invalid type of affiliate. Please check again.",
     "getPartner": "An error occurred. So, you are unable to retrieve a main partner's information.",
     "hnIsAlreadyUsed": "This HN is already used.",
     "invalidHnFormat": "Invalid HN format.",
@@ -424,7 +427,9 @@
     "affiliateNameForDisplay": "If not specified in Thai, the system will use the English name instead for display and communication via email.",
     "naming": {
       "nameEN": {
-        "desc": ["The English name will be used in emails and displayed on various pages within the website."],
+        "desc": [
+          "The English name will be used in emails and displayed on various pages within the website."
+        ],
         "list": [
           "Name should follow Title Case (APA Standard), for example: The World of Gut Microbiome",
           "Should not be the same as other {typeTitle} names"
