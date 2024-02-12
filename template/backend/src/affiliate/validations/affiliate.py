@@ -28,13 +28,11 @@ def validate_name(name_en, name_th):
 
 def validate_duplicate(name_en, name_th, id=None):
 
-    if id:
-        affiliate_obj = affiliate.objects.get(id=id)
-
     # Check if name is duplicate
     existing_name_affiliate = None
 
     if id:
+        affiliate_obj = affiliate.objects.get(id=id)
         # Check if name is duplicate on edit (Already has id)
         if affiliate_obj.name_en != name_en:
             existing_name_en = (
