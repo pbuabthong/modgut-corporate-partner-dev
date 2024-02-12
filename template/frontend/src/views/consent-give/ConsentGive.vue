@@ -92,7 +92,6 @@ import InputBox from '@/components/InputBox.vue'
 
 import { getCSRFConfig } from '@/utils/auth'
 import { getFullname } from '@/utils/profile'
-import { getResponseErrorMessage } from '@/utils/error'
 import { IDisplayMessage } from '@/types'
 import { INITIAL_DISPLAY_STATE } from '@/assets/default'
 
@@ -135,6 +134,9 @@ const success = ref(false)
 
 // Decrypt URL -------------------------------
 
+import { useError } from '@/composables/error'
+const { getResponseErrorMessage } = useError()
+
 async function decryptURL() {
   try {
     const params = {
@@ -157,7 +159,7 @@ async function decryptURL() {
   } catch (error) {
     if (error instanceof AxiosError) {
       const e = getResponseErrorMessage(error)
-      displayMessage.value.message = e.isI18n ? `${t(e.message)} ${e.info}` : e.message
+      displayMessage.value.message = e.message
     } else {
       displayMessage.value.message = t('error.getConsentInfo')
       console.error(error)

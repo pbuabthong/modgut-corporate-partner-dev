@@ -260,7 +260,9 @@ import { ValidationError } from 'joi'
 import { validateAccountProfile } from '@/views/account-form/validators/account'
 import { scrollToTop } from '@/utils/screen'
 import { getCSRFConfig } from '@/utils/auth'
-import { getResponseErrorMessage } from '@/utils/error'
+
+import { useError } from '@/composables/error'
+const { getResponseErrorMessage } = useError()
 
 const validationError = ref<ValidationError>()
 const displayMessage = reactive({ ...INITIAL_DISPLAY_STATE })
@@ -326,7 +328,7 @@ async function saveSpecificStaff(staff_id: string) {
     displayMessage.severity = 'error'
     if (error instanceof AxiosError) {
       const e = getResponseErrorMessage(error)
-      displayMessage.message = e.isI18n ? `${t(e.message)} ${e.info}` : e.message
+      displayMessage.message = e.message
     }
     displayMessage.isShown = true
   }

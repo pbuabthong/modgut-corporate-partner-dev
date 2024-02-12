@@ -66,9 +66,11 @@ const { isLoading, setLoading } = useLoading(true)
 // Get display role list -------------------------------
 
 import axios, { AxiosError } from 'axios'
-import { getResponseErrorMessage } from '@/utils/error'
 import { IDisplayMessage } from '@/types'
 import { INITIAL_DISPLAY_STATE } from '@/assets/default'
+
+import { useError } from '@/composables/error'
+const { getResponseErrorMessage } = useError()
 
 const displayRoleList = ref<{ [key: string]: { name: string; deletable: boolean }[] }>({})
 const displayRoleKey = ref(0)
@@ -90,7 +92,7 @@ async function initDisplayRoleList() {
     displayMessage.value.severity = 'error'
     if (error instanceof AxiosError) {
       const e = getResponseErrorMessage(error)
-      displayMessage.value.message = e.isI18n ? t(e.message) : e.message
+      displayMessage.value.message = e.message
     } else {
       displayMessage.value.message = t('error.unknown')
     }

@@ -160,7 +160,7 @@
 
         <div
           v-if="badge"
-          v-tooltip="t(badgeTooltip)"
+          v-tooltip="{ value: badgeTooltip && t(badgeTooltip) }"
           class="tw-ml-1 tw-text-xs tw-min-w-[1.5rem] tw-bg-slate-200 tw-rounded-lg tw-flex tw-items-center tw-justify-center"
         >
           {{ badge }}

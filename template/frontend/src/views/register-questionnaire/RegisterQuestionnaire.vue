@@ -28,7 +28,9 @@ const { t } = useI18n()
 // Data ----------------------------------------------------
 
 import axios, { AxiosError } from 'axios'
-import { getResponseErrorMessage } from '@/utils/error'
+
+import { useError } from '@/composables/error'
+const { getResponseErrorMessage } = useError()
 
 import { useLoading } from '@/composables/loading'
 const { isLoading, setLoading } = useLoading(true)
@@ -56,7 +58,7 @@ async function getRegistrationData() {
     displayMessage.value.severity = 'error'
     if (error instanceof AxiosError) {
       const e = getResponseErrorMessage(error)
-      displayMessage.value.message = e.isI18n ? t(e.message) : e.message
+      displayMessage.value.message = e.message
     } else if (error instanceof Error) {
       displayMessage.value.message = t(error.message)
     } else {

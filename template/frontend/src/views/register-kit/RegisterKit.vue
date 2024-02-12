@@ -179,6 +179,9 @@ storeCustomerInfo()
 
 import { validateTestKitCode, validateKitRegistration } from './validators/kit'
 
+import { useError } from '@/composables/error'
+const { getResponseErrorMessage } = useError()
+
 const KIT_INIT_STATE = { package_name: '', package_account_type: '' }
 const kit = reactive<ITestKitPackage>({ ...KIT_INIT_STATE })
 const isChecking = ref(false)
@@ -207,7 +210,7 @@ async function getKitPackage(hash_code: string) {
     console.error(error)
     if (error instanceof AxiosError) {
       const e = getResponseErrorMessage(error)
-      displayMessage.value.message = e.isI18n ? t(e.message) : e.message
+      displayMessage.value.message = e.message
       displayMessage.value.isShown = true
     }
     // Disable submit button
@@ -224,7 +227,6 @@ import { ValidationError } from 'joi'
 import { scrollToTop } from '@/utils/screen'
 import { IFormValidationState } from '@/types/form'
 import { getInvalidKeys, setFormValidationStates } from '@/utils/form'
-import { getResponseErrorMessage } from '@/utils/error'
 import { accountAuthStore } from '@/stores/auth'
 
 const confirmDialog = ref()
@@ -269,7 +271,7 @@ async function submit() {
     displayMessage.value.severity = 'error'
     if (error instanceof AxiosError) {
       const e = getResponseErrorMessage(error)
-      displayMessage.value.message = e.isI18n ? t(e.message) : e.message
+      displayMessage.value.message = e.message
     }
     displayMessage.value.isShown = true
   }
