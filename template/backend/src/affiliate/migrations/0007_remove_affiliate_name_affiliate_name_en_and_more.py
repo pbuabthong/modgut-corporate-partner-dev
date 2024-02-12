@@ -11,12 +11,12 @@ class Migration(migrations.Migration):
         """
         affiliate = apps.get_model("affiliate", "affiliate")
         for affiliate_obj in affiliate.objects.all():
-            count = affiliate.objects.filter(name_en=affiliate_obj.name).count()
+            count = affiliate.objects.filter(name_en__contains=affiliate_obj.name).count()
             affiliate_obj.name_en = (
-                f"{affiliate_obj.name} ({count})" if count > 1 else affiliate_obj.name
+                f"{affiliate_obj.name} ({count})" if count > 0 else affiliate_obj.name
             )
             affiliate_obj.name_th = (
-                f"{affiliate_obj.name} ({count})" if count > 1 else affiliate_obj.name
+                f"{affiliate_obj.name} ({count})" if count > 0 else affiliate_obj.name
             )
             affiliate_obj.save()
 
