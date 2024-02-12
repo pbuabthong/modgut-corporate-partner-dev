@@ -211,6 +211,7 @@
     "createAffliate": "An error occurred. So, you are unable to create a new affiliate(s).",
     "editAffliate": "An error occurred. So, you are unable to edit this affiliate.",
     "duplicateAffiliateName": "This/These affiliate name(s) already exists. Please check again.",
+    "duplicateAffiliateNameInList": "There is a duplicate affiliate name in the list. Please check again.",
     "tooLongAffiliateName": "The affiliate name is longer than 256 characters. Please check again.",
     "invalidAffiliateType": "Invalid type of affiliate. Please check again.",
     "getPartner": "An error occurred. So, you are unable to retrieve a main partner's information.",

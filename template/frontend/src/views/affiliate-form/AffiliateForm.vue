@@ -488,8 +488,8 @@ async function saveSpecificAffiliate(affiliateId: string) {
   try {
     const body = {
       id: affiliateId,
-      name_th: data.name_th,
       name_en: data.name_en,
+      name_th: data.name_th,
       location: data.location,
       type: data.type,
       primary_email: data.primary_email,

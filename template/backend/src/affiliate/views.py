@@ -14,7 +14,10 @@ from app_utils.query_request import filter_by_parts, get_query_limit
 
 from affiliate.serializers import AffiliateSerializer
 
-from affiliate.validations.affiliate import validate_affiliate
+from affiliate.validations.affiliate import (
+    validate_affiliate,
+    validate_duplicate_in_list,
+)
 
 from partner.models import partner
 from affiliate.models import affiliate
@@ -116,36 +119,7 @@ class Affiliate(APIView):
                     afl["name_th"] = afl["name_en"]
 
             # Validate each affiliate with incoming data
-            duplicated_name_ens = []
-            duplicated_name_ths = []
-            for afl in new_affiliates:
-                # Validate duplicate name
-                duplicate_en = (
-                    len(
-                        list(
-                            filter(
-                                lambda na: afl["name_en"] == na["name_en"],
-                                new_affiliates,
-                            )
-                        )
-                    )
-                    > 1
-                )
-                duplicate_th = (
-                    len(
-                        list(
-                            filter(
-                                lambda na: afl["name_th"] == na["name_th"],
-                                new_affiliates,
-                            )
-                        )
-                    )
-                    > 1
-                )
-                if duplicate_en and afl["name_en"] not in duplicated_name_ens:
-                    duplicated_name_ens.append(afl["name_en"])
-                if duplicate_th and afl["name_th"] not in duplicated_name_ths:
-                    duplicated_name_ths.append(afl["name_th"])
+            validate_duplicate_in_list(new_affiliates)
 
             # Validate each affiliate with existing data
             for afl in new_affiliates:
@@ -208,20 +182,27 @@ class Affiliate(APIView):
         Update affiliate info
         """
         try:
-            # Validate incoming data
             data = {
                 "id": request.data.get("id"),
-                "name": request.data.get("name"),
+                "name_en": request.data.get("name_en"),
+                "name_th": request.data.get("name_th"),
                 "location": request.data.get("location") or None,
                 "type": request.data.get("type"),
                 "primary_email": request.data.get("primary_email"),
                 "is_active": request.data.get("is_active"),
             }
+
+            # Clone name_en to name_th if name_th is not provided
+            if not data["name_th"]:
+                data["name_th"] = data["name_en"]
+
+            # Validate incoming data
             validate_affiliate(data)
 
             # Update affiliate info
             affiliate_obj = affiliate.objects.get(id=data["id"])
-            affiliate_obj.name = data["name"]
+            affiliate_obj.name_en = data["name_en"]
+            affiliate_obj.name_th = data["name_th"]
             affiliate_obj.location = data["location"]
             affiliate_obj.type = data["type"]
             affiliate_obj.primary_email = data["primary_email"]
@@ -248,6 +229,17 @@ class Affiliate(APIView):
             return JsonResponse(
                 {"error": "Affiliate not found", "error_i18n": "affliateNotFound"},
                 status=status.HTTP_404_NOT_FOUND,
+            )
+
+        except CustomErrorAsDict as e:
+            logging.error(f"Invalid affiliate info to update: {str(e.error)}")
+            return JsonResponse(
+                {
+                    "error": e.error,
+                    "error_i18n": e.error_i18n,
+                    "info": str(e.info) if "info" in e.error_dict.keys() else None,
+                },
+                status=status.HTTP_400_BAD_REQUEST,
             )
 
         except Exception as e:

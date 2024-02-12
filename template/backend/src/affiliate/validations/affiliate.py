@@ -58,12 +58,29 @@ def validate_duplicate(name_en, name_th, id=None):
         if existing_name_th:
             existing_name_affiliate = existing_name_th.name_th
 
-    if len(existing_name_affiliate):
+    if existing_name_affiliate:
         raise CustomErrorAsDict(
             {
                 "error": f"{existing_name_affiliate} already exists in the system.",
                 "error_i18n": "duplicateAffiliateName",
                 "info": existing_name_affiliate,
+            }
+        )
+
+
+def validate_duplicate_in_list(affiliates):
+    """
+    Validate if the list of affiliates contains any duplicate names
+    """
+    affiliate_en_names = [affiliate["name_en"] for affiliate in affiliates]
+    affiliate_th_names = [affiliate["name_th"] for affiliate in affiliates]
+    same_length_en = len(affiliate_en_names) == len(set(affiliate_en_names))
+    same_length_th = len(affiliate_th_names) == len(set(affiliate_th_names))
+    if not same_length_en or not same_length_th:
+        raise CustomErrorAsDict(
+            {
+                "error": "Duplicate affiliate names found in the list",
+                "error_i18n": "duplicateAffiliateNameInList",
             }
         )
 
