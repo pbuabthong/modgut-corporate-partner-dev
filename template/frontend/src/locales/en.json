@@ -254,6 +254,7 @@
     },
     "empty": {
       "any": "Please fill in this field.",
+      "name": "Please enter name.",
       "email": "Please enter email address.",
       "mobile": "Please enter phone number.",
       "doctorPartnerId": "Please choose the doctor."
