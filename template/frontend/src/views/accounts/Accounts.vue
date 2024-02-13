@@ -3,7 +3,7 @@
     <Container :title="t('title.accounts')" icon="fa-solid fa-user-doctor">
       <template #headerRight>
         <Button
-          v-if="checkRightToAccess(['add_staff_account'])"
+          v-if="checkRightToAccess(['create_staff_account'])"
           @click="router.push({ name: 'addAccount' })"
           :label="t('action.addAccount')"
           icon="fa-solid fa-user-plus"
