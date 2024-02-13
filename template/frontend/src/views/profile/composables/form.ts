@@ -22,24 +22,28 @@ export function useProfileForm() {
       dataKey: 'first_name',
       label: 'title.first_name',
       required: true,
+      disabled: true,
       span: 'sm:tw-col-span-4 tw-col-span-12',
     },
     middle_name: {
       dataKey: 'middle_name',
       label: 'title.middle_name',
       required: false,
+      disabled: true,
       span: 'sm:tw-col-span-4 tw-col-span-12',
     },
     last_name: {
       dataKey: 'last_name',
       label: 'title.last_name',
       required: true,
+      disabled: true,
       span: 'sm:tw-col-span-4 tw-col-span-12',
     },
     email: {
       dataKey: 'email',
       label: 'title.email',
       required: true,
+      disabled: true,
       span: 'sm:tw-col-span-5 tw-col-span-12',
     },
     inter_call_code: {
@@ -49,14 +53,16 @@ export function useProfileForm() {
       options: INTER_CALL_CODE_CHOICES,
       showFilter: true,
       required: false,
+      disabled: true,
       span: 'sm:tw-col-span-3 tw-col-span-12',
     },
     account_mobile: {
       dataKey: 'account_mobile',
       label: 'title.mobile',
       required: false,
-      span: 'sm:tw-col-span-4 tw-col-span-12',
+      disabled: true,
       helpText: t('instruction.mobileWithoutZero'),
+      span: 'sm:tw-col-span-4 tw-col-span-12',
     },
     affiliate: {
       dataKey: 'affiliate',
@@ -73,6 +79,7 @@ export function useProfileForm() {
       label: 'title.role',
       type: 'multiSelect',
       groupOptions: ACCOUNT_ROLE_CHOICES.value,
+      showFilter: true,
       required: true,
       span: 'sm:tw-col-span-4 tw-col-span-12',
     },
@@ -86,21 +93,17 @@ export function useProfileForm() {
   }
   init()
 
-  // - Disable affiliate and role fields if contains S1 reserved roles
-  // - Update affiliate's label depending on role (admin or not)
+  // Update affiliate's label depending on role (admin or not)
   watch(roles, (roleType) => {
     const reservedRoles = roleType.filter((role) => S1_RESERVED_ROLES.includes(role.system_role))
     if (reservedRoles.length === 0) return
-    // Disable affiliate and role fields
-    fields.affiliate.disabled = true
-    fields.roles.disabled = true
     // Create reserved group and add to role choices
     const reservedGroup = { groupLabel: 'Reserved', items: [] as IChoice[] }
     reservedRoles.forEach((role) => {
-      const roleChoice = createRoleChoice(role)
+      const roleChoice = createRoleChoice(role, true)
       reservedGroup.items.push(roleChoice)
     })
-    ACCOUNT_ROLE_CHOICES.value.push(reservedGroup)
+    ACCOUNT_ROLE_CHOICES.value = [reservedGroup, ...ACCOUNT_ROLE_CHOICES.value]
     // Update affiliate's label
     const partnerRole = roleType.find((role) => PARTNER_ROLES.includes(role.system_role))
     fields.affiliate.label = partnerRole ? 'title.affiliateUnderSupervision' : 'title.affiliate'

@@ -231,6 +231,11 @@
     "minorPackagesNotAvailable": "Unable to proceed as the system currently does not support packages for minors.",
     "testKitExpired": "Unable to proceed because this test kit has expired.",
     "invalidHashCode": "Invalid Sample Collection Kit Code.",
+    "permissionDeniedViewAccount": "You do not have permission to view this account.",
+    "permissionDeniedEditAccount": "You do not have permission to edit this account.",
+    "permissionDeniedViewProfile": "You do not have permission to view this profile. Please contact your administrator.",
+    "permissionDeniedEditProfile": "You do not have permission to edit your profile. Please contact your administrator.",
+    "editAccountDifferentPartnerOrAffiliate": "You do not have permission to edit an account of another partner or affiliate.",
     "webConfig": {
       "C1_is_lifestyle_questionnaire_required": "The lifestyle questionnaire is disabled, so you cannot record the customer's lifestyle questionnaire."
     },

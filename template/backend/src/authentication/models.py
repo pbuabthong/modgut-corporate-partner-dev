@@ -1,17 +1,20 @@
 from django.db import models
 from django.contrib.auth.models import Permission
+
+
 # Create your models here.
 class CustomPermission(Permission):
 
     class Meta:
         proxy = True
         default_permissions = ()
-        # TODO: update permissions to more formal
         permissions = (
             # Account (Staff Account)
             ("view_staff_account", "View staff account"),
             ("create_staff_account", "Create staff account"),
             ("edit_staff_account", "Edit staff account"),
+            ("view_profile", "View own profile"),
+            ("edit_profile", "Edit own profile"),
             # Web Config
             ("view_web_config", "View web configuration"),
             ("edit_web_config", "Edit web configuration"),

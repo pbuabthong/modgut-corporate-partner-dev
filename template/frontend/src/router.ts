@@ -1,7 +1,8 @@
 import { createRouter, createWebHistory } from 'vue-router'
+
 import i18n from './i18n'
 import metadata from '@/configs/metadata.json'
-import { getAccountInfo } from './utils/auth'
+import { checkRightToAccess, getAccountInfo } from './utils/auth'
 import { accountAuthStore } from './stores/auth'
 import { kitRegistrationRouteGuard } from './utils/routeGuard'
 
@@ -104,7 +105,11 @@ const router = createRouter({
           path: 'profile/edit',
           name: 'editProfile',
           component: () => import('./views/profile/Profile.vue'),
-          meta: { title: 'Edit Profile', isForm: true },
+          meta: {
+            title: 'Edit Profile',
+            isForm: true,
+            permissions: ['edit_profile', 'edit_staff_account'],
+          },
         },
         // Web Config
         {
@@ -285,9 +290,8 @@ router.beforeEach(async (to, _, next) => {
 
   // Check if the user has the required permission
   const requiredPermissions = (to.meta.permissions as string[]) || []
-  const havePermission =
-    !requiredPermissions.length ||
-    requiredPermissions.some((perm: string) => accountInfo?.permissions.includes(perm))
+  const havePermission = checkRightToAccess(requiredPermissions)
+  console.log(havePermission)
   // TODO: Go to 403 page
   havePermission ? next() : next('/home')
 })
