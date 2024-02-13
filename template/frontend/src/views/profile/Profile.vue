@@ -187,6 +187,9 @@ function checkDisabledField(_: string, field: IFormConfig) {
   const systemRoles = getSystemRoles(accountAuthStore)
   const isAdminOrSuperAdmin = systemRoles.includes('Admin') || systemRoles.includes('Super Admin')
   if (isAdminOrSuperAdmin && isEditProfile) return false
+  // 2: If they are Super Admin, enable editing other staff's profile
+  const isSuperAdmin = systemRoles.includes('Super Admin')
+  if (isSuperAdmin && !isEditProfile) return false
   return true
 }
 
