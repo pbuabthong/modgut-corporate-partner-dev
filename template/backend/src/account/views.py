@@ -52,13 +52,38 @@ class AccountInfo(APIView):
     permission_classes = [IsAuthenticated]
 
     @method_decorator(csrf_protect)
-    @method_decorator(permission_required("view_staff_account"))
+    @method_decorator(any_permission_required(["view_staff_account", "view_profile"]))
     def get(self, request):
         """
         Get account info of staff
         """
         try:
             staff_id = request.query_params.get("staff_id")
+
+            # Validate permission
+            # * If requester not has view_staff_account permission and try to get other staff's profile
+            if (
+                not check_permission(request.user, ["view_staff_account"])
+                and staff_id != request.user.id
+            ):
+                raise CustomErrorAsDict(
+                    {
+                        "error": "Cannot view other staff's profile",
+                        "error_i18n": "permissionDeniedViewAccount",
+                    }
+                )
+            # * If requester not has get_profile permission and try to get his/her profile
+            elif (
+                not check_permission(request.user, ["view_profile"])
+                and staff_id == request.user.id
+            ):
+                raise CustomErrorAsDict(
+                    {
+                        "error": "Cannot view profile",
+                        "error_i18n": "permissionDeniedViewProfile",
+                    }
+                )
+
             staff_obj = User.objects.get(id=staff_id)
             staff_info = AccountSerializer(staff_obj).data
             logging.info(
@@ -427,7 +452,9 @@ class CurrentAccountInfo(APIView):
         )
         roles = format_roles_object(roles)
         # Sort roles by system_role priority
-        roles = sorted(roles, key=lambda role: SYSTEM_ROLES_PRIORITY.index(role["system_role"]))
+        roles = sorted(
+            roles, key=lambda role: SYSTEM_ROLES_PRIORITY.index(role["system_role"])
+        )
         return JsonResponse(
             {
                 "id": request.user.id,

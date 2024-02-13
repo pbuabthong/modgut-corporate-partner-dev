@@ -13,6 +13,7 @@ class CustomPermission(Permission):
             ("view_staff_account", "View staff account"),
             ("create_staff_account", "Create staff account"),
             ("edit_staff_account", "Edit staff account"),
+            ("view_profile", "View own profile"),
             ("edit_profile", "Edit own profile"),
             # Web Config
             ("view_web_config", "View web configuration"),
