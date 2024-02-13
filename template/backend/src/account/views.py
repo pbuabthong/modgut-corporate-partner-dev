@@ -426,6 +426,8 @@ class CurrentAccountInfo(APIView):
             "display_role__name", "display_role__role__name"
         )
         roles = format_roles_object(roles)
+        # Sort roles by system_role priority
+        roles = sorted(roles, key=lambda role: SYSTEM_ROLES_PRIORITY.index(role["system_role"]))
         return JsonResponse(
             {
                 "id": request.user.id,
