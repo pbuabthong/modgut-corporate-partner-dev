@@ -66,6 +66,7 @@
         optionValue="value"
         optionGroupLabel="groupLabel"
         optionGroupChildren="items"
+        optionDisabled="disabled"
         :showToggleAll="false"
         :placeholder="placeholder"
         :filter="showFilter"

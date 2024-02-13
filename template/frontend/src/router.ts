@@ -104,7 +104,11 @@ const router = createRouter({
           path: 'profile/edit',
           name: 'editProfile',
           component: () => import('./views/profile/Profile.vue'),
-          meta: { title: 'Edit Profile', isForm: true },
+          meta: {
+            title: 'Edit Profile',
+            isForm: true,
+            permissions: ['edit_profile', 'edit_staff_account'],
+          },
         },
         // Web Config
         {

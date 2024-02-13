@@ -3,9 +3,11 @@ from sesame.utils import get_token
 
 User = get_user_model()
 
+
 def generate_token_from_uid(uid):
     user = User.objects.get(id=uid)
     return get_token(user)
+
 
 def check_active_user(user):
     # False, if user is not active

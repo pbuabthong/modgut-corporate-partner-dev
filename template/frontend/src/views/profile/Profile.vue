@@ -2,17 +2,17 @@
   <div :key="route.fullPath">
     <Container :title="page.title" :icon="page.icon">
       <template #headerRight>
-        <div class="tw-flex sm:tw-flex-row tw-flex-col tw-gap-3 tw-items-end">
+        <div class="tw-flex sm:tw-flex-row tw-flex-col tw-gap-3 tw-items-end sm:tw-items-center">
           <SwitchToggler
+            v-if="route.name !== 'editProfile'"
             v-model="data.is_active"
             :offLabel="ACCOUNT_STATUSES[0]"
             :onLabel="ACCOUNT_STATUSES[1]"
             :disabled="!isEditing"
             class="sm:tw-order-first tw-order-last"
           />
-
           <Button
-            v-if="!isEditing"
+            v-if="hasRightToEdit"
             @click="handleGoToEdit"
             :label="t('action.editProfile')"
             icon="fa-solid fa-pen-to-square"
@@ -39,7 +39,7 @@
             :helpText="field.helpText"
             v-model="data[field.dataKey]"
             :readOnly="!isEditing"
-            :disabled="field.disabled || !isEditing"
+            :disabled="checkDisabledField(field.dataKey, field)"
             v-model:invalid="validationState[field.dataKey].state"
             v-model:errorMessage="validationState[field.dataKey].message"
           />
@@ -95,6 +95,7 @@
 <script lang="ts" setup>
 import { computed, reactive, ref, watch } from 'vue'
 
+import InputBox from '@/components/InputBox.vue'
 import Button from '@/components/Button.vue'
 import Container from '@/components/Container.vue'
 import Message from 'primevue/message'
@@ -114,6 +115,8 @@ const route = useRoute()
 
 // Page ----------------------------------------------------------
 
+import { accountAuthStore } from '@/stores/auth'
+
 const page = computed(() => {
   switch (route.name) {
     case 'editProfile':
@@ -132,6 +135,14 @@ const page = computed(() => {
 const EDITING_ROUTES = ['editProfile', 'editAccount']
 const isEditing = computed(() => EDITING_ROUTES.includes(route.name as string))
 
+// Check if user has right to edit profile or other staff's account
+const hasRightToEdit = computed(() => {
+  const permissionKey = route.name === 'profile' ? 'edit_profile' : 'edit_staff_account'
+  const hasPermission = accountAuthStore.permissions.includes(permissionKey)
+  console.log(accountAuthStore)
+  return !isEditing.value && hasPermission
+})
+
 // ---------------------------------------------------------------
 
 // Form ----------------------------------------------------------
@@ -144,6 +155,10 @@ const { fields, hasAffiliate, roles } = useProfileForm()
 
 const data = reactive<IAccountProfile>({ ...ACCOUNT_PROFILE_INIT_STATE })
 const dataBeforeChange = ref<IAccountProfile>({ ...ACCOUNT_PROFILE_INIT_STATE })
+
+// Successful Modal
+const successful = ref(false)
+const successMessage = ref<string>('')
 
 // Update `hasAffiliate` when `data.affiliate` is changed, for dynamic role choices
 watch(
@@ -162,16 +177,24 @@ watch(
   }
 )
 
-// Successful Modal
-const successful = ref(false)
-const successMessage = ref<string>('')
+// Check if field is disabled
+function checkDisabledField(_: string, field: IFormConfig) {
+  // If field is disabled or not in editing mode, just disable it
+  if (field.disabled || !isEditing.value) return true
+  // Check current route is 'editProfile' or not
+  const isEditProfile = route.name === 'editProfile'
+  // 1: If they are Admin or Super Admin, enable editing their own profile
+  const systemRoles = getSystemRoles(accountAuthStore)
+  const isAdminOrSuperAdmin = systemRoles.includes('Admin') || systemRoles.includes('Super Admin')
+  if (isAdminOrSuperAdmin && isEditProfile) return false
+  return true
+}
 
 // ---------------------------------------------------------------
 
 // Staff Data ----------------------------------------------------
 
 import axios, { AxiosError } from 'axios'
-import { accountAuthStore } from '@/stores/auth'
 
 const staffId = ref<string>(route.params.id as string)
 
@@ -339,7 +362,7 @@ async function saveSpecificStaff(staff_id: string) {
 // Validation ----------------------------------------------------
 
 import { getInvalidKeys, setFormValidationStates } from '@/utils/form'
-import { IFormValidationState } from '@/types/form'
+import { IFormConfig, IFormValidationState } from '@/types/form'
 
 const dataKeys = Object.keys(ACCOUNT_PROFILE_INIT_STATE)
 const validationState = reactive<IFormValidationState>(setFormValidationStates(dataKeys))

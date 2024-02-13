@@ -14,7 +14,8 @@
     "view_web_config",
     "edit_web_config",
     "custom_view_display_role",
-    "edit_display_role"
+    "edit_display_role",
+    "edit_profile"
   ],
   "Super Admin": [
     "view_staff_account",
@@ -28,14 +29,16 @@
     "view_test_kit",
     "view_web_config",
     "custom_view_display_role",
-    "edit_display_role"
+    "edit_display_role",
+    "edit_profile"
   ],
   "Admin": [
     "view_staff_account",
     "custom_view_affiliate",
     "custom_view_customer",
     "create_customer",
-    "edit_customer"
+    "edit_customer",
+    "edit_profile"
   ],
   "Site Admin": [
     "view_staff_account",
