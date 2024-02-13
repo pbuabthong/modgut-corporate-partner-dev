@@ -3,6 +3,7 @@
     <Container :title="t('title.accounts')" icon="fa-solid fa-user-doctor">
       <template #headerRight>
         <Button
+          v-if="checkRightToAccess(['add_staff_account'])"
           @click="router.push({ name: 'addAccount' })"
           :label="t('action.addAccount')"
           icon="fa-solid fa-user-plus"
@@ -76,6 +77,7 @@ import DataTable from '@/components/DataTable.vue'
 import FilterPanel from '@/components/FilterPanel.vue'
 
 import { IAccountDT } from '@/types/data'
+import { checkRightToAccess } from '@/utils/auth'
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
