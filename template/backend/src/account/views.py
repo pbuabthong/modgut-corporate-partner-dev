@@ -305,8 +305,11 @@ class AccountInfo(APIView):
                 not request.user.belong_admin_unit
                 and account_user_obj.affiliate != request.user.affiliate
             ):
-                raise PermissionError(
-                    "Cannot edit staff account in a different partner or affiliate"
+                raise CustomErrorAsDict(
+                    {
+                        "error": "Cannot edit staff account in a different partner or affiliate",
+                        "error_i18n": "editAccountDifferentPartnerOrAffiliate",
+                    }
                 )
 
             # Validate existing accounts by `email` and `account_mobile`

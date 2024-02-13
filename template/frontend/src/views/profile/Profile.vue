@@ -139,7 +139,6 @@ const isEditing = computed(() => EDITING_ROUTES.includes(route.name as string))
 const hasRightToEdit = computed(() => {
   const permissionKey = route.name === 'profile' ? 'edit_profile' : 'edit_staff_account'
   const hasPermission = accountAuthStore.permissions.includes(permissionKey)
-  console.log(accountAuthStore)
   return !isEditing.value && hasPermission
 })
 
