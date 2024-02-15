@@ -83,9 +83,6 @@ import { getFullname } from '@/utils/profile'
 const currentPassword = ref('')
 const newPassword = ref('')
 const reTypeNewPassword = ref('')
-// const passwordStatus = computed(() => {
-//     return currentPassword?'tw-text-emerald-600':'tw-text-black'
-// })
 
 import { useRouter } from 'vue-router'
 const router = useRouter()
