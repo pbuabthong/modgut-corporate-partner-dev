@@ -1,32 +1,34 @@
 from rest_framework import serializers
 from partner.models import partner
 
+
 class PartnerSerializer(serializers.ModelSerializer):
     B3_1_noti_from_partner_to_affiliate_required = serializers.SerializerMethodField()
 
     class Meta:
         model = partner
         fields = [
-            'id',
-            'name',
-            'type',
-            'location',
-            'domain_slug',
-            'primary_email',
-            'inter_call_code',
-            'primary_mobile',
+            "id",
+            "name_th",
+            "name_en",
+            "type",
+            "location",
+            "domain_slug",
+            "primary_email",
+            "inter_call_code",
+            "primary_mobile",
             # Workflow Configuration
-            'A1_1_is_order_noti_from_modgut_to_partner_customer_allowed',
-            'A2_2_is_market_noti_from_modgut_to_partner_customer_allowed',
-            'B1_email_notification_language',
-            'B2_1_noti_recipient_org',
-            'B2_1_1_noti_from_modgut_to_partner_email',
-            'B3_1_noti_from_partner_to_affiliate_required',
-            'B4_1_noti_from_affiliate_to_partner_required',
-            'B4_2_noti_from_affiliate_to_partner_email',
-            'C1_is_lifestyle_questionnaire_required',
-            'C2_is_lifestyle_questionnaire_mandatory'
+            "A1_1_is_order_noti_from_modgut_to_partner_customer_allowed",
+            "A2_2_is_market_noti_from_modgut_to_partner_customer_allowed",
+            "B1_email_notification_language",
+            "B2_1_noti_recipient_org",
+            "B2_1_1_noti_from_modgut_to_partner_email",
+            "B3_1_noti_from_partner_to_affiliate_required",
+            "B4_1_noti_from_affiliate_to_partner_required",
+            "B4_2_noti_from_affiliate_to_partner_email",
+            "C1_is_lifestyle_questionnaire_required",
+            "C2_is_lifestyle_questionnaire_mandatory",
         ]
 
     def get_B3_1_noti_from_partner_to_affiliate_required(self, obj):
-        return True # Always return True due to the requirement of the project
+        return True  # Always return True due to the requirement of the project

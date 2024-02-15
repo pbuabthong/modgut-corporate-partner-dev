@@ -14,7 +14,7 @@ import {
   ITestKitInfo,
   ITestOrderInfo,
   IAccountRole,
-  ITestKitAffiliateInfo
+  ITestKitAffiliateInfo,
 } from '@/types/data'
 
 // DISPLAY MESSAGE ----------------------------------------------------------
@@ -71,7 +71,8 @@ export const AFFILIATE_STATUSES: AffiliateStatus[] = ['inactive', 'active']
 
 export const AFFILIATE_FORM_INIT_STATE: IAffiliate = {
   id: null,
-  name: '',
+  name_en: '',
+  name_th: '',
   location: '',
   type: '',
   primary_email: '',
@@ -220,7 +221,7 @@ export const TEST_KIT_INFO_INIT_STATE: ITestKitInfo = {
   hash_code: '',
   package: '',
   doctor_partner: '',
-  affiliate: '',
+  affiliate: { th: '', en: '' },
   location: '',
   register_date: '',
   consent_date: '',
@@ -231,7 +232,7 @@ export const TEST_KIT_INFO_INIT_STATE: ITestKitInfo = {
 
 export const TEST_KIT_AFFILIATE_INFO_INIT_STATE: ITestKitAffiliateInfo = {
   hn: '',
-  affiliate: '',
+  affiliate: { th: '', en: '' },
   location: '',
 }
 
@@ -246,12 +247,11 @@ export const TEST_KIT_DT_INIT_STATE: ITestKitDT = {
   hash_code: '',
   hn: '',
   customer: '',
-  affiliate: '',
+  affiliate: { th: '', en: '' },
   location: '',
   status: '',
   estimate_date: '',
   register_date: '',
-  
 }
 
 export const TEST_ORDER_INFO_INIT_STATE: ITestOrderInfo = {

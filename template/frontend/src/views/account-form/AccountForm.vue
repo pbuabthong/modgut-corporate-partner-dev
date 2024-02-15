@@ -46,6 +46,13 @@
               <template #subtitle>{{ slotProps.datatable.data.roles[0].system_role }}</template>
             </RichCell>
           </template>
+          <template #col(affiliate)="slotProps">
+            <RichCell v-if="slotProps.datatable.data.affiliate">
+              <template #title>{{ t('template', slotProps.datatable.data.affiliate) }}</template>
+              <template #subtitle>{{ slotProps.datatable.data.location }}</template>
+            </RichCell>
+            <span v-else>-</span>
+          </template>
           <template #col(is_active)="slotProps">
             <div
               :class="getStatusClasses(slotProps.datatable.data.is_active)?.color"
@@ -99,6 +106,7 @@
                 :label="t(field.label)"
                 :type="field.type"
                 :options="field.options"
+                :isI18n="field.isI18n"
                 :groupOptions="field.groupOptions"
                 :showFilter="field.showFilter"
                 :required="field.required"
@@ -241,7 +249,9 @@ async function initCurrentAffiliate() {
   const affiliateId = route.query.affiliate as string
   if (!affiliateId) return undefined
   const result = await getAffiliateInfo(affiliateId)
-  currentAffiliate.value = `${result.name} ${result.location ? `(${result.location})` : ''}`
+  currentAffiliate.value = `${t('template', { th: result.name_th, en: result.name_en })} ${
+    result.location ? `(${result.location})` : ''
+  }`
   // lock value to specific affiliate
   const affiliate = affiliates.value.find((affiliate) => affiliate.id === route.query.affiliate)
   data.affiliate = AFFILIATE_OPTIONS.value.find(
@@ -312,9 +322,11 @@ watch(
 
 // Submit account ---------------------------------------------------------
 
-import { getResponseErrorMessage } from '@/utils/error'
 import { accountAuthStore } from '@/stores/auth'
 import { getCSRFConfig } from '@/utils/auth'
+
+import { useError } from '@/composables/error'
+const { getResponseErrorMessage } = useError()
 
 const { isLoading: isSaveLoading, setLoading: setSaveLoading } = useLoading()
 setSaveLoading(false)
@@ -362,8 +374,7 @@ async function saveNewStaff() {
     displayMessage.severity = 'error'
     if (error instanceof AxiosError) {
       const e = getResponseErrorMessage(error)
-      displayMessage.message = e.isI18n ? t(e.message) : e.message
-      if (e.info) displayMessage.message += ` (${e.info})`
+      displayMessage.message = e.message
     } else if (error instanceof ValidationError) {
       const e = error as ValidationError
       displayMessage.message = t(e.message)

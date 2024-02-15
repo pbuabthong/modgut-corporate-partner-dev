@@ -8,15 +8,13 @@
         </template>
         <template #col(lab_number)="slotProps">
           <RichCell>
-            <template #title>{{
-              slotProps.datatable.data.lab_number
-            }}</template>
+            <template #title>{{ slotProps.datatable.data.lab_number }}</template>
             <template #subtitle>{{ slotProps.datatable.data.hash_code }}</template>
           </RichCell>
         </template>
         <template #col(affiliate)="slotProps">
           <RichCell>
-            <template #title>{{ slotProps.datatable.data.affiliate }}</template>
+            <template #title>{{ t('template', slotProps.datatable.data.affiliate) }}</template>
             <template #subtitle>{{ slotProps.datatable.data.location }}</template>
           </RichCell>
         </template>

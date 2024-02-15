@@ -21,7 +21,8 @@ class partner(models.Model):
         ('affiliate', 'Affiliate'),
     ]
 
-    name = models.CharField(max_length=256)
+    name_en = models.CharField(max_length=256, unique=True)
+    name_th = models.CharField(max_length=256, unique=True)
     logo_image = models.CharField(max_length=64, null=True)
     type = models.CharField(max_length=30, choices=TYPE_OF_PARTNERS)
     location = models.TextField(null=True)

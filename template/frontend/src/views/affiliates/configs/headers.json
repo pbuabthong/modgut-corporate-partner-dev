@@ -4,7 +4,7 @@
     "sortable": true,
     "scale": 1
   },
-  "name": {
+  "name_en": {
     "titleKey": "title.affiliateName",
     "sortable": true,
     "scale": 2

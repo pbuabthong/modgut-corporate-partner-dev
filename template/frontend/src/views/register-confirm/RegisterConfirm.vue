@@ -83,7 +83,9 @@ import { ICustomerProfile, ITestKitRegistration } from '@/types/data'
 import { ValidationError } from 'joi'
 import { validateCustomer } from '@/views/customer-info/validators/customer'
 import { scrollToTop } from '@/utils/screen'
-import { getResponseErrorMessage } from '@/utils/error'
+
+import { useError } from '@/composables/error'
+const { getResponseErrorMessage } = useError()
 
 const validationError = ref<ValidationError>()
 const displayMessage = reactive({ ...INITIAL_DISPLAY_STATE })
@@ -121,7 +123,7 @@ async function submit() {
       // Handle no active consent, route to consent page
       if (e.key === 'noActiveConsent')
         return router.push({ name: 'consentTypes', query: { cid: customer.id } })
-      displayMessage.message = e.isI18n ? t(e.message) : e.message
+      displayMessage.message = e.message
     } else {
       console.error(error)
     }

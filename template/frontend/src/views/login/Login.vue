@@ -75,10 +75,12 @@ const route = useRoute()
 
 import axios, { AxiosError } from 'axios'
 import { getCSRFConfig } from '@/utils/auth'
-import { getResponseErrorMessage } from '@/utils/error'
 
 import { useLoading } from '@/composables/loading'
 const { isLoading, setLoading } = useLoading(false)
+
+import { useError } from '@/composables/error'
+const { getResponseErrorMessage } = useError()
 
 const identifier = ref('')
 const password = ref('')
@@ -101,7 +103,7 @@ async function login() {
     displayMessage.isShown = true
     if (error instanceof AxiosError) {
       const e = getResponseErrorMessage(error)
-      displayMessage.message = e.isI18n ? t(e.message) : e.message
+      displayMessage.message = e.message
     }
   } finally {
     setLoading(false)

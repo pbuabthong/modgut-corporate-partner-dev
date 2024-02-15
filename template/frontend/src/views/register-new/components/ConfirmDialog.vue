@@ -14,7 +14,7 @@
       </div>
       <div>{{ t('instruction.confirmNewCustomer[1]') }}</div>
       <div class="tw-my-3 tw-p-3 tw-rounded-lg tw-bg-slate-100 tw-text-lg">
-        <div>{{ affiliate.name }}</div>
+        <div>{{ t('template', { th: affiliate.name_th, en: affiliate.name_en }) }}</div>
         <div v-if="affiliate.location" class="tw-text-sm">({{ affiliate.location }})</div>
       </div>
     </div>

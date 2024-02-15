@@ -13,6 +13,8 @@ export type InputBoxType =
   | 'password'
   | 'multiSelect'
 
+export type LabelCaseType = 'upper' | 'lower' | 'capitalize' | 'apa'
+
 export type CustomerSectionType = 'info' | 'kits'
 export type ConsentChannel = 'mobile' | 'email'
 
@@ -27,7 +29,7 @@ export interface IFilters {
 }
 
 export interface IChoice {
-  label: string
+  label: string | ILocaleLabel
   value: any
   superscript?: boolean
   image?: string

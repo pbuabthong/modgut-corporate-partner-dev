@@ -121,7 +121,9 @@ import { ValidationError } from 'joi'
 import { getCSRFConfig } from '@/utils/auth'
 import { validateCustomer } from '@/views/customer-info/validators/customer'
 import { scrollToTop } from '@/utils/screen'
-import { getResponseErrorMessage } from '@/utils/error'
+
+import { useError } from '@/composables/error'
+const { getResponseErrorMessage } = useError()
 
 const validationError = ref<ValidationError>()
 const displayMessage = reactive({ ...INITIAL_DISPLAY_STATE })
@@ -165,7 +167,7 @@ async function confirmSubmit() {
       displayMessage.message = t('error.invalidCustomerProfile')
     } else if (error instanceof AxiosError) {
       const e = getResponseErrorMessage(error)
-      displayMessage.message = e.isI18n ? t(e.message) : e.message
+      displayMessage.message = e.message
     } else {
       displayMessage.message = t('error.unknown')
     }

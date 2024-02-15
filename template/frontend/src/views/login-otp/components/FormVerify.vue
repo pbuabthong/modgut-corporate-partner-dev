@@ -145,7 +145,9 @@ import { ValidationError } from 'joi'
 import { VALIDATION_STATE_INIT_STATE } from '@/defaults/form'
 import { IValidationState } from '@/types/form'
 import { validateOTPToken } from '../validators/otp'
-import { getResponseErrorMessage } from '@/utils/error'
+
+import { useError } from '@/composables/error'
+const { getResponseErrorMessage } = useError()
 
 import { useLoading } from '@/composables/loading'
 const { isLoading, setLoading } = useLoading(false)
@@ -173,7 +175,7 @@ async function verifyOTP() {
       validationState.value.message = error.message
     } else if (error instanceof AxiosError) {
       const e = getResponseErrorMessage(error)
-      props.displayMessage.message = e.isI18n ? t(e.message) : e.message
+      props.displayMessage.message = e.message
       props.displayMessage.isShown = true
       emit('update:displayMessage', props.displayMessage)
     }

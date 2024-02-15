@@ -2,6 +2,7 @@ import axios from 'axios'
 import Cookies from 'js-cookie'
 
 import { IAccountAuthStore } from '@/types/data'
+import { accountAuthStore } from '@/stores/auth'
 
 const CSRF_KEY = import.meta.env.VITE_CSRF_TOKEN_NAME
 
@@ -28,4 +29,14 @@ export async function getAccountInfo() {
   } catch (error) {
     return null
   }
+}
+
+export function checkRightToAccess(permissions: string[], all: boolean = false) {
+  if (permissions.length === 0) return true // No permission required
+  // Check if user has any/all of the required permissions
+  const accountPermissions = accountAuthStore.permissions
+  if (all) {
+    return permissions.every((permission) => accountPermissions.includes(permission))
+  }
+  return permissions.some((permission) => accountPermissions.includes(permission))
 }

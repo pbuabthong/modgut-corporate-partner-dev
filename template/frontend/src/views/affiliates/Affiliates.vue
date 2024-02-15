@@ -19,9 +19,16 @@
         :isLoading="isLoading"
         fullscreen
       >
-        <template #col(name)="slotProps">
+        <template #col(name_en)="slotProps">
           <RichCell>
-            <template #title>{{ slotProps.datatable.data.name }}</template>
+            <template #title>
+              {{
+                t('template', {
+                  th: slotProps.datatable.data.name_th,
+                  en: slotProps.datatable.data.name_en,
+                })
+              }}
+            </template>
             <template #subtitle>{{ slotProps.datatable.data.location }}</template>
           </RichCell>
         </template>

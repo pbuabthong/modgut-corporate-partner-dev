@@ -9,17 +9,23 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.views import APIView
 
 from app_utils.id import generate_id
+from app_utils.error import CustomErrorAsDict
 from app_utils.query_request import filter_by_parts, get_query_limit
 
 from affiliate.serializers import AffiliateSerializer
 
-from affiliate.validations.affiliate import validate_affiliate
+from affiliate.validations.affiliate import (
+    validate_affiliate,
+    validate_duplicate_in_list,
+)
 
 from partner.models import partner
 from affiliate.models import affiliate
 
 import logging
+
 logging = logging.getLogger(__name__)
+
 
 class AffiliateList(APIView):
     permission_classes = [IsAuthenticated]
@@ -38,54 +44,67 @@ class AffiliateList(APIView):
             else:
                 affiliates = [request.user.affiliate]
 
-            affiliate_id = request.query_params.get('affiliate_id', None)
-            affiliates_data = AffiliateSerializer(affiliates, many=True).data 
-            affiliates_data = list(filter(lambda a: a['id'] == int(affiliate_id), affiliates_data)) if affiliate_id else affiliates_data
+            affiliate_id = request.query_params.get("affiliate_id", None)
+            affiliates_data = AffiliateSerializer(affiliates, many=True).data
+            affiliates_data = (
+                list(filter(lambda a: a["id"] == int(affiliate_id), affiliates_data))
+                if affiliate_id
+                else affiliates_data
+            )
 
             # Filter by search query and limit
-            fields = ['id', 'name', 'location', 'primary_email']
+            fields = ["id", "name", "location", "primary_email"]
             affiliates_data = filter_by_parts(affiliates_data, request, fields)
             affiliates_data = get_query_limit(affiliates_data, request)
-            
-            logging.info(f"user '{request.user}' was searching affiliate list and return {len(affiliates_data)} rows.")
+
+            logging.info(
+                f"user '{request.user}' was searching affiliate list and return {len(affiliates_data)} rows."
+            )
             return JsonResponse(affiliates_data, safe=False)
-        
+
         except Exception as e:
             logging.error(e)
-            return JsonResponse({
-                'error': 'Error occured while getting list of affiliates',
-                'error_i18n': 'getAffiliateList'
-            }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+            return JsonResponse(
+                {
+                    "error": "Error occured while getting list of affiliates",
+                    "error_i18n": "getAffiliateList",
+                },
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            )
+
 
 class Affiliate(APIView):
     permission_classes = [IsAuthenticated]
 
     @method_decorator(csrf_protect)
-    @method_decorator(permission_required('custom_view_affiliate'))
+    @method_decorator(permission_required("custom_view_affiliate"))
     def get(self, request):
         """
         Get affiliate info
         """
         try:
-            affiliate_id = request.query_params.get('affiliate_id')
+            affiliate_id = request.query_params.get("affiliate_id")
             affiliate_obj = affiliate.objects.get(id=affiliate_id)
             affiliate_info = AffiliateSerializer(affiliate_obj).data
             return JsonResponse(affiliate_info, status=status.HTTP_200_OK)
         except Exception as e:
             logging.error(e)
-            return JsonResponse({
-                'error': 'Error occured while getting affiliate',
-                'error_i18n': 'getAffiliate'
-            }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
-    
+            return JsonResponse(
+                {
+                    "error": "Error occured while getting affiliate",
+                    "error_i18n": "getAffiliate",
+                },
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            )
+
     @method_decorator(csrf_protect)
-    @method_decorator(permission_required('create_affiliate'))
+    @method_decorator(permission_required("create_affiliate"))
     def post(self, request):
         """
         Create new affiliate(s)
         """
         try:
-            new_affiliates = request.data.get('affiliates')
+            new_affiliates = request.data.get("affiliates")
 
             # TODO: Getting affiliate config (max_site_admin, max_doctor, max_nurse)
             max_site_admin = 1
@@ -94,18 +113,32 @@ class Affiliate(APIView):
 
             partner_obj = partner.objects.get(id=settings.PARTNER_ID)
 
+            # Clone name_en to name_th if name_th is not provided
+            for afl in new_affiliates:
+                if not afl["name_th"]:
+                    afl["name_th"] = afl["name_en"]
+
+            # Validate each affiliate with incoming data
+            validate_duplicate_in_list(new_affiliates)
+
+            # Validate each affiliate with existing data
+            for afl in new_affiliates:
+                validate_affiliate(afl)
+
+            # Create new affiliate
             for afl in new_affiliates:
                 affiliate.objects.create(
                     id=generate_id(partner_obj.domain_slug.upper(), affiliate),
-                    name=afl['name'],
-                    location=afl['location'],
-                    type=afl['type'],
-                    primary_email=afl['primary_email'],
+                    name_en=afl["name_en"],
+                    name_th=afl["name_th"],
+                    location=afl["location"],
+                    type=afl["type"],
+                    primary_email=afl["primary_email"],
                     max_site_admin=max_site_admin,
                     max_doctor=max_doctor,
                     max_nurse=max_nurse,
-                    is_active=afl['is_active'],
-                    partner=partner_obj
+                    is_active=afl["is_active"],
+                    partner=partner_obj,
                 )
 
             # Send notification to each new affiliate if created by user who `belong_admin_unit` is True
@@ -114,44 +147,66 @@ class Affiliate(APIView):
                 # TODO: Send notification to each new affiliate
                 notified_affiliate = True
 
-            logging.info(f"user '{request.user}' was creating {len(new_affiliates)} new affiliate(s).")
-            return JsonResponse({
-                'new_aff_length': len(new_affiliates),
-                'notified': notified_affiliate
-            })
-        
+            logging.info(
+                f"user '{request.user}' was creating {len(new_affiliates)} new affiliate(s)."
+            )
+            return JsonResponse(
+                {"new_aff_length": len(new_affiliates), "notified": notified_affiliate}
+            )
+
+        except CustomErrorAsDict as e:
+            logging.error(f"Invalid affiliate info to create: {str(e.error)}")
+            return JsonResponse(
+                {
+                    "error": e.error,
+                    "error_i18n": e.error_i18n,
+                    "info": str(e.info) if "info" in e.error_dict.keys() else None,
+                },
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
         except Exception as e:
-            logging.error(e)
-            return JsonResponse({
-                'error': 'Error occured while creating new affliate(s)',
-                'error_i18n': 'createAffliate'
-            }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+            logging.error(f"Cannot create new affiliate(s): {str(e)}")
+            return JsonResponse(
+                {
+                    "error": "Error occured while creating new affliate(s)",
+                    "error_i18n": "createAffliate",
+                },
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            )
 
     @method_decorator(csrf_protect)
-    @method_decorator(permission_required('edit_affiliate'))
+    @method_decorator(permission_required("edit_affiliate"))
     def put(self, request):
         """
         Update affiliate info
         """
         try:
-            # Validate incoming data
             data = {
-                'id': request.data.get('id'),
-                'name': request.data.get('name'),
-                'location': request.data.get('location') or None,
-                'type': request.data.get('type'),
-                'primary_email': request.data.get('primary_email'),
-                'is_active': request.data.get('is_active')
+                "id": request.data.get("id"),
+                "name_en": request.data.get("name_en"),
+                "name_th": request.data.get("name_th"),
+                "location": request.data.get("location") or None,
+                "type": request.data.get("type"),
+                "primary_email": request.data.get("primary_email"),
+                "is_active": request.data.get("is_active"),
             }
+
+            # Clone name_en to name_th if name_th is not provided
+            if not data["name_th"]:
+                data["name_th"] = data["name_en"]
+
+            # Validate incoming data
             validate_affiliate(data)
 
             # Update affiliate info
-            affiliate_obj = affiliate.objects.get(id=data['id'])
-            affiliate_obj.name = data['name']
-            affiliate_obj.location = data['location']
-            affiliate_obj.type = data['type']
-            affiliate_obj.primary_email = data['primary_email']
-            affiliate_obj.is_active = data['is_active']
+            affiliate_obj = affiliate.objects.get(id=data["id"])
+            affiliate_obj.name_en = data["name_en"]
+            affiliate_obj.name_th = data["name_th"]
+            affiliate_obj.location = data["location"]
+            affiliate_obj.type = data["type"]
+            affiliate_obj.primary_email = data["primary_email"]
+            affiliate_obj.is_active = data["is_active"]
             affiliate_obj.save()
 
             # Send notification to each new affiliate if edited by user who `belong_admin_unit` is True
@@ -160,29 +215,44 @@ class Affiliate(APIView):
                 # TODO: Send notification to the affiliate
                 notified_affiliate = True
 
-            logging.info(f"user '{request.user}' was editing affiliate (id: {data['id']}) info .")
-            return JsonResponse({
-                'notified': notified_affiliate
-            })
-        
+            logging.info(
+                f"user '{request.user}' was editing affiliate (id: {data['id']}) info ."
+            )
+            return JsonResponse({"notified": notified_affiliate})
+
         except ValueError as e:
-            logging.error(f'Invalid account info to update: {str(e)}')
-            return JsonResponse({'message': str(e)}, status=status.HTTP_400_BAD_REQUEST)
-        
+            logging.error(f"Invalid account info to update: {str(e)}")
+            return JsonResponse({"message": str(e)}, status=status.HTTP_400_BAD_REQUEST)
+
         except affiliate.DoesNotExist:
-            logging.error('Affiliate not found')
-            return JsonResponse({
-                'error': 'Affiliate not found',
-                'error_i18n': 'affliateNotFound'
-            }, status=status.HTTP_404_NOT_FOUND)
-        
+            logging.error("Affiliate not found")
+            return JsonResponse(
+                {"error": "Affiliate not found", "error_i18n": "affliateNotFound"},
+                status=status.HTTP_404_NOT_FOUND,
+            )
+
+        except CustomErrorAsDict as e:
+            logging.error(f"Invalid affiliate info to update: {str(e.error)}")
+            return JsonResponse(
+                {
+                    "error": e.error,
+                    "error_i18n": e.error_i18n,
+                    "info": str(e.info) if "info" in e.error_dict.keys() else None,
+                },
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
         except Exception as e:
-            logging.error(f'Cannot update account info: {str(e)}')
-            return JsonResponse({
-                'error': 'Error occured while editing affliate.',
-                'error_i18n': 'editAffliate'
-            }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
-        
+            logging.error(f"Cannot update account info: {str(e)}")
+            return JsonResponse(
+                {
+                    "error": "Error occured while editing affliate.",
+                    "error_i18n": "editAffliate",
+                },
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            )
+
+
 class CurrentAffiliate(APIView):
 
     def get(self, request):
@@ -191,16 +261,19 @@ class CurrentAffiliate(APIView):
         """
         try:
             affiliate_obj = request.user.affiliate
-            
+
             if not affiliate_obj:
                 return JsonResponse({}, status=status.HTTP_204_NO_CONTENT)
-            
+
             affiliate_data = AffiliateSerializer(affiliate_obj).data
             return JsonResponse(affiliate_data, status=status.HTTP_200_OK)
-        
+
         except Exception as e:
-            logging.error(f'Cannot get affiliate info of current user: {e}')
-            return JsonResponse({
-                'error': 'Error occured while getting current user\'s affiliate',
-                'error_i18n': 'getAffiliate'
-            }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+            logging.error(f"Cannot get affiliate info of current user: {e}")
+            return JsonResponse(
+                {
+                    "error": "Error occured while getting current user's affiliate",
+                    "error_i18n": "getAffiliate",
+                },
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            )

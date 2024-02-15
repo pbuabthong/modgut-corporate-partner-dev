@@ -9,12 +9,19 @@
     "filterByPackage": "Filter by Test Package",
     "filterByAffiliate": "Filter by Affiliate",
     "viewOverview": "View Overview",
+    "namingRequirements": "Naming Requirements",
     "partner": "Main Partner",
     "partnerName": "Main Partner Name",
+    "partnerNameTHOptional": "Main Partner Name (Thai - Optional)",
+    "partnerNameTH": "Main Partner Name (Thai)",
+    "partnerNameEN": "Main Partner Name (English)",
     "affiliate": "Affiliate",
     "affiliateUnderSupervision": "Affiliate Under Supervision",
     "affiliates": "Affiliates",
     "affiliateName": "Affiliate Name",
+    "affiliateNameTHOptional": "Affiliate Name (Thai - Optional)",
+    "affiliateNameTH": "Affiliate Name (Thai)",
+    "affiliateNameEN": "Affiliate Name (English)",
     "affiliateNumber": "Number of Affiliates",
     "affiliateLocation": "Location",
     "affiliateAll": "All Affiliates",
@@ -207,6 +214,10 @@
     "getAffiliateList": "An error occurred. So, you are unable to retrive a list of affiliates.",
     "createAffliate": "An error occurred. So, you are unable to create a new affiliate(s).",
     "editAffliate": "An error occurred. So, you are unable to edit this affiliate.",
+    "duplicateAffiliateName": "This/These affiliate name(s) already exists. Please check again.",
+    "duplicateAffiliateNameInList": "There is a duplicate affiliate name in the list. Please check again.",
+    "tooLongAffiliateName": "The affiliate name is longer than 256 characters. Please check again.",
+    "invalidAffiliateType": "Invalid type of affiliate. Please check again.",
     "getPartner": "An error occurred. So, you are unable to retrieve a main partner's information.",
     "hnIsAlreadyUsed": "This HN is already used.",
     "invalidHnFormat": "Invalid HN format.",
@@ -224,6 +235,11 @@
     "minorPackagesNotAvailable": "Unable to proceed as the system currently does not support packages for minors.",
     "testKitExpired": "Unable to proceed because this test kit has expired.",
     "invalidHashCode": "Invalid Sample Collection Kit Code.",
+    "permissionDeniedViewAccount": "You do not have permission to view this account.",
+    "permissionDeniedEditAccount": "You do not have permission to edit this account.",
+    "permissionDeniedViewProfile": "You do not have permission to view this profile. Please contact your administrator.",
+    "permissionDeniedEditProfile": "You do not have permission to edit your profile. Please contact your administrator.",
+    "editAccountDifferentPartnerOrAffiliate": "You do not have permission to edit an account of another partner or affiliate.",
     "webConfig": {
       "C1_is_lifestyle_questionnaire_required": "The lifestyle questionnaire is disabled, so you cannot record the customer's lifestyle questionnaire."
     },
@@ -242,10 +258,12 @@
       "roleAffiliates": "Must be the roles of Site Admin, Doctor, or Nurse only",
       "requiredAffiliate": "Please choose an affiliate due to the role of Site Admin, Doctor, or Nurse.",
       "uniqueEmail": "Duplicate email found in the list of staffs to be added. Please check again.",
-      "uniqueMobile": "Duplicate phone number found in the list of staffs to be added. Please check again."
+      "uniqueMobile": "Duplicate phone number found in the list of staffs to be added. Please check again.",
+      "englishAffiliateOrPartnerName": "Invalid English name. Please check the requirement below and try again."
     },
     "empty": {
       "any": "Please fill in this field.",
+      "name": "Please enter name.",
       "email": "Please enter email address.",
       "mobile": "Please enter phone number.",
       "doctorPartnerId": "Please choose the doctor."
@@ -257,7 +275,8 @@
       "thaiCitizenId": "Must be numeric (0-9) and length 13 digits only.",
       "englishName": "Must be English characters (A-Z, a-z) only.",
       "thaiName": "Must be Thai characters only.",
-      "labNumber": "Must be numeric (0-9), English characters (A-Z, a-z) or both alphabetic and numeric with maximum length 32 digits only."
+      "labNumber": "Must be numeric (0-9), English characters (A-Z, a-z) or both alphabetic and numeric with maximum length 32 digits only.",
+      "titleCaseAPA": "Must be in title case (APA Standard) only. Click the button on the right to convert the name to the correct format."
     },
     "number": {
       "positive": "Must be positive number only.",
@@ -416,8 +435,34 @@
     "notifyEditedAffiliate": "Affiliate information editing notification has been sent to each affiliate's primary email.",
     "notifyCreatedAccount": "New account creation notification has been sent to each staff's email.",
     "notifyEditedAccount": "Account information editing notification has been sent to staff's email.",
+    "affiliateNameForDisplay": "If not specified in Thai, the system will use the English name instead for display and communication via email.",
     "changePassword": "The system will send a confirmation message to the email address above after changing the password.",
-    "passwordPolicy": {"passwordPolicy":"Password Policy", "list":["The new password must not be the same as any of the passwords changed in the last 5 times.", "The length must be at least 8 characters.", "Must consist of letters (a-z, A-Z).", "Must consist of numbers (0-9).", "Must have at least 1 lowercase letter.", "Must have at least 1 uppercase letter."]}
+    "passwordPolicy": {"passwordPolicy":"Password Policy", "list":["The new password must not be the same as any of the passwords changed in the last 5 times.", "The length must be at least 8 characters.", "Must consist of letters (a-z, A-Z).", "Must consist of numbers (0-9).", "Must have at least 1 lowercase letter.", "Must have at least 1 uppercase letter."]},
+    "naming": {
+      "nameEN": {
+        "desc": [
+          "The English name will be used in emails and displayed on various pages within the website."
+        ],
+        "list": [
+          "Name should follow Title Case (APA Standard), for example: The World of Gut Microbiome",
+          "Should not be the same as other {typeTitle} names"
+        ]
+      },
+      "nameTH": {
+        "desc": [
+          "The Thai name will be used in emails and displayed on various pages within the website.",
+          "If the user does not specify a Thai name, the English name will be used instead for display."
+        ],
+        "list": ["Should not be the same as other {typeTitle} names"]
+      },
+      "location": {
+        "desc": [
+          "The location/branch will be displayed in tables for filtering/searching purposes, so it is recommended to enter it in the same format.",
+          "(This information will not be used in email display)"
+        ],
+        "list": ["Both Thai and English languages can be used, but it is recommended to use Thai."]
+      }
+    }
   },
   "common": {
     "removeAll": "Remove All",

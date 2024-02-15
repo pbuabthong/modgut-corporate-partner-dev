@@ -1,6 +1,8 @@
 <template>
   <div class="tw-flex tw-gap-6 tw-items-center">
-    <div class="tw-text-slate-500 sm:tw-min-w-[6rem]">{{ title }}</div>
+    <div :style="{ width: width }" class="tw-text-slate-500 sm:tw-min-w-[6rem] tw-text-left">
+      {{ title }}
+    </div>
     <div>
       <slot></slot>
       <div v-if="emptyMessage" class="tw-text-slate-500">
@@ -18,6 +20,7 @@ const { t } = useI18n()
 const props = defineProps({
   title: { type: String },
   emptyMessage: { type: [Boolean, String], default: false },
+  width: { type: String },
 })
 
 const displayingEmptyMessage = computed(() => {

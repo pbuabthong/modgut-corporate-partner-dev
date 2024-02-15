@@ -14,7 +14,7 @@
           class="tw-col-span-12"
         />
         <InputBox
-          v-model="affiliate.name"
+          :modelValue="t('template', { th: affiliate.name_th, en: affiliate.name_en })"
           id="affiliate-name"
           :label="t('title.affiliate')"
           type="text"
@@ -23,7 +23,7 @@
           class="tw-col-span-6"
         />
         <InputBox
-          v-model="affiliate.location"
+          :modelValue="affiliate.location"
           id="affiliate-location"
           :label="t('title.affiliateLocation')"
           type="text"

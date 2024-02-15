@@ -25,6 +25,19 @@
             noorder
             :isLoading="isLoading"
           >
+            <template #col(name_en)="slotProps">
+              <RichCell>
+                <template #title>
+                  {{
+                    t('template', {
+                      th: slotProps.datatable.data.name_th,
+                      en: slotProps.datatable.data.name_en,
+                    })
+                  }}
+                </template>
+                <template #subtitle>{{ slotProps.datatable.data.location }}</template>
+              </RichCell>
+            </template>
             <template #col(is_active)="slotProps">
               <div>
                 <span
@@ -59,10 +72,15 @@
           </DataTable>
         </template>
         <template v-else-if="route.name === 'editAffiliate'">
-          <TitleBox :title="t('title.dataBeforeChange')" class="tw-mb-6" />
+          <TitleBox
+            :title="t('title.dataBeforeChange')"
+            backgroundClass="tw-bg-pri-900 tw-text-white"
+            class="tw-mb-6"
+          />
           <InlineDisplay
             v-for="(data, key) in dataBeforeChange"
             :title="t(headers.editDisplay[key].titleKey)"
+            width="12rem"
             class="tw-my-6"
           >
             <div v-if="key == 'is_active'">
@@ -90,10 +108,12 @@
             v-model="data[field.dataKey]"
             :id="key"
             :label="t(field.label)"
+            :badge="field.badge"
             :type="field.type"
             :options="field.options"
             :required="field.required"
             :helpText="field.helpText && t(field.helpText)"
+            :caseConverter="field.caseConverter"
             class="tw-w-full tw-mb-6"
             v-model:invalid="validationState[field.dataKey].state"
             v-model:errorMessage="validationState[field.dataKey].message"
@@ -103,7 +123,6 @@
               @click="addAffiliate"
               :label="t('common.add')"
               icon="fa-solid fa-plus"
-              :disabled="isIncompleteForm"
               class="c-btn-pri tw-p-1 tw-w-full"
             />
           </div>
@@ -141,6 +160,7 @@
             />
           </div>
         </div>
+        <NamingInstruction type="affiliate" class="tw-mt-12 tw-my-6" />
       </template>
       <template #headerRight>
         <div class="tw-flex tw-items-center tw-justify-center tw-gap-3">
@@ -188,8 +208,10 @@ import InlineDisplay from '@/components/InlineDisplay.vue'
 import DataTable from '@/components/DataTable.vue'
 import TitleBox from '@/components/TitleBox.vue'
 import Dialog from '@/components/Dialog.vue'
+import RichCell from '@/components/RichCell.vue'
 import Message from 'primevue/message'
 import ConfirmEditDialog from './components/ConfirmEditDialog.vue'
+import NamingInstruction from './components/NamingInstruction.vue'
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
@@ -263,13 +285,6 @@ const successMessage = ref<string>('')
 
 // Data of the form
 const data = reactive<IAffiliate>({ ...AFFILIATE_FORM_INIT_STATE })
-const EXCEPT_FIELDS = ['id', 'location', 'is_active']
-const isIncompleteForm = computed(() =>
-  Object.entries(data).some(([key, val]) => {
-    if (EXCEPT_FIELDS.includes(key)) return false
-    return AFFILIATE_FORM_INIT_STATE[key as keyof IAffiliate] === val
-  })
-)
 
 // Reset data of the form to initial state
 function resetFormData() {
@@ -288,6 +303,8 @@ function addAffiliate() {
     const validation = validateAffiliate(data)
     if (validation.error) throw validation.error
     const dataInstance = JSON.parse(JSON.stringify(data)) as IAffiliate
+    // Check localized name, if not exist, duplicate English name
+    if (!dataInstance.name_th) dataInstance.name_th = dataInstance.name_en
     newAffiliates.value.push(dataInstance)
     resetFormData()
   } catch (error) {
@@ -376,7 +393,7 @@ function handleSuccessfulClose() {
 
 import { IFormValidationState } from '@/types/form'
 import { ValidationError } from 'joi'
-import { validateAffiliate } from '../affiliates/validators/affiliate'
+import { validateAffiliate } from './validators/affiliate'
 import { scrollToTop } from '@/utils/screen'
 import { INITIAL_DISPLAY_STATE } from '@/assets/default'
 
@@ -430,16 +447,19 @@ watch(validationError, (ve: ValidationError) => {
 
 // Submit ----------------------------------------------
 
-import { getResponseErrorMessage } from '@/utils/error'
 import { getCSRFConfig } from '@/utils/auth'
 
 import { useToast } from '@/composables/toast'
 const { showToast } = useToast()
 
+import { useError } from '@/composables/error'
+const { getResponseErrorMessage } = useError()
+
 async function saveNewAffiliate() {
   try {
     let newAffiliatesList = newAffiliates.value.map((affiliate) => ({
-      name: affiliate.name,
+      name_th: affiliate.name_th,
+      name_en: affiliate.name_en,
       location: affiliate.location,
       type: affiliate.type,
       is_active: affiliate.is_active,
@@ -454,7 +474,13 @@ async function saveNewAffiliate() {
     if (!result.data.notified) return
     showToast('success', t('success.notifiedAffiliate'), t('instruction.notifyCreatedAffiliate'))
   } catch (error) {
-    console.log(`Error getting existing staffs.`)
+    console.error(error)
+    displayMessage.severity = 'error'
+    if (error instanceof AxiosError) {
+      const e = getResponseErrorMessage(error)
+      displayMessage.message = e.message
+    }
+    displayMessage.isShown = true
   }
 }
 
@@ -462,7 +488,8 @@ async function saveSpecificAffiliate(affiliateId: string) {
   try {
     const body = {
       id: affiliateId,
-      name: data.name,
+      name_en: data.name_en,
+      name_th: data.name_th,
       location: data.location,
       type: data.type,
       primary_email: data.primary_email,
@@ -475,10 +502,13 @@ async function saveSpecificAffiliate(affiliateId: string) {
     if (!result.data.notified) return
     showToast('success', t('success.notifiedAffiliate'), t('instruction.notifyEditedAffiliate'))
   } catch (error) {
+    console.error(error)
+    displayMessage.severity = 'error'
     if (error instanceof AxiosError) {
       const e = getResponseErrorMessage(error)
-      displayMessage.message = e.isI18n ? t(e.message) : e.message
+      displayMessage.message = e.message
     }
+    displayMessage.isShown = true
   }
 }
 

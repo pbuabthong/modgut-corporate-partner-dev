@@ -1,0 +1,17 @@
+export interface IConsentInfo {
+  amount: number
+  type: string
+  consent_date: string
+  consent_destination: string
+  requester: string | null
+}
+
+export interface IConsentNotify {
+  id: number
+  token: string
+}
+
+export interface IConsentRequestChannelStore {
+  account_mobile: string
+  email: string
+}
