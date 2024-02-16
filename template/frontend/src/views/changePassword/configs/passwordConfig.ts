@@ -1,20 +1,17 @@
-export const config = {
+export const fields = {
     currentPassword: {
     dataKey: 'current_password',
     label: 'title.currentPassword',
-    type: 'password',
-    span: 'lg:tw-col-span-2 sm:tw-col-span-6 tw-col-span-12',
+    type: 'password'
   },
   newPassword: {
     dataKey: 'new_password',
     label: 'title.newPassword',
-    type: 'password',
-    span: 'lg:tw-col-span-2 sm:tw-col-span-6 tw-col-span-12',
+    type: 'password'
   },
-  reTypeNewPassword: {
-    dataKey: 'retype_new_password',
-    label: 'title.reTypeNewPassword',
-    type: 'password',
-    span: 'lg:tw-col-span-2 sm:tw-col-span-6 tw-col-span-12',
+  confirmNewPassword: {
+    dataKey: 'confirm_new_password',
+    label: 'title.confirmNewPassword',
+    type: 'password'
   },
 }

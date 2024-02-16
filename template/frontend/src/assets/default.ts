@@ -15,6 +15,7 @@ import {
   ITestOrderInfo,
   IAccountRole,
   ITestKitAffiliateInfo,
+  IPassword
 } from '@/types/data'
 
 // DISPLAY MESSAGE ----------------------------------------------------------
@@ -271,3 +272,11 @@ export const MOBILE_REGEX = /^[0-9]{9,10}$/
 // EMAIL --------------------------------------------------------------------
 
 export const EMAIL_PLACEHOLDER = 'example@email.com'
+
+// PASSWORD ------------------------------------------------------------------
+
+export const CHANGE_PASSWORD_INIT_STATE: IPassword = {
+  current_password: '',
+  new_password: '',
+  confirm_new_password: ''
+}
