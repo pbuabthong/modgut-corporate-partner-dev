@@ -17,9 +17,9 @@ export const changePasswordSchema = Joi.object({
       'string.pattern.name': 'validation.format.newPasswordNumber',
     }),
   confirm_new_password: Joi.string().required().equal(Joi.ref('new_password')).messages({
-    'any.required': 'validation.empty.confirmPassword', 
-    'string.empty': 'validation.empty.confirmPassword', 
-    'any.only': 'validation.invalid.confirmPassword', 
+    'any.required': 'validation.empty.confirmPassword',
+    'string.empty': 'validation.empty.confirmPassword',
+    'any.only': 'validation.invalid.confirmPassword',
   }),
 })
 
