@@ -1,4 +1,3 @@
-from authentication.utils import check_active_user
 from django.conf import settings
 from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect
@@ -9,9 +8,13 @@ from django.contrib.auth import get_user_model, login, logout, authenticate
 
 from rest_framework import status
 from rest_framework.views import APIView
+from rest_framework.permissions import IsAuthenticated
+
+from authentication.validations.password import validate_changing_password
 
 from app_utils.helpers import get_visitor_ip_address
 from app_utils.error import CustomError, CustomErrorAsDict
+from authentication.utils import check_active_user
 from otp.utils import is_otp_on_cooldown, is_otp_too_many
 
 from account.models import login_tx
@@ -22,60 +25,94 @@ import logging, re
 User = get_user_model()
 logging = logging.getLogger(__name__)
 
+
 # Custom error
-class DuplicateError(Exception): pass
-class InvalidTokenError(Exception): pass
-class TokenRequestNotFoundError(Exception): pass
-class RequestOnCooldownError(Exception): pass
-class TooManyRequestError(Exception): pass
-class WrongCredential(Exception): pass
+class DuplicateError(Exception):
+    pass
+
+
+class InvalidTokenError(Exception):
+    pass
+
+
+class TokenRequestNotFoundError(Exception):
+    pass
+
+
+class RequestOnCooldownError(Exception):
+    pass
+
+
+class TooManyRequestError(Exception):
+    pass
+
+
+class WrongCredential(Exception):
+    pass
+
 
 class CSRFToken(APIView):
     """Get CSRF token"""
+
     def get(self, request):
-        return JsonResponse({ 'token': get_token(request) })
-    
+        return JsonResponse({"token": get_token(request)})
+
+
 class LoginWithOtp(APIView):
 
     @method_decorator(csrf_protect)
     def post(self, request):
 
         try:
-            destination = request.data.get('destination')
-            otp = request.data.get('otp_token')
-            ref_code = request.data.get('ref_code')
+            destination = request.data.get("destination")
+            otp = request.data.get("otp_token")
+            ref_code = request.data.get("ref_code")
 
-            if '@' in destination:
+            if "@" in destination:
                 account_user_obj = get_object_or_404(User, email=destination)
-                # account_user_obj.is_email_verified = True 
-                channel = 'email'
+                # account_user_obj.is_email_verified = True
+                channel = "email"
             else:
                 account_user_obj = get_object_or_404(User, account_mobile=destination)
                 # account_user_obj.is_account_mobile_verified = True
-                channel = 'mobile'
+                channel = "mobile"
 
-            otp_token_obj = OtpToken.objects.filter(channel=channel, dest=destination, type=f'login-{channel}', ref_code=ref_code).last()
+            otp_token_obj = OtpToken.objects.filter(
+                channel=channel,
+                dest=destination,
+                type=f"login-{channel}",
+                ref_code=ref_code,
+            ).last()
             if otp_token_obj and otp_token_obj.verify_otp_token(otp):
-                login(request, account_user_obj, backend='django.contrib.auth.backends.ModelBackend')
+                login(
+                    request,
+                    account_user_obj,
+                    backend="django.contrib.auth.backends.ModelBackend",
+                )
                 ip = get_visitor_ip_address(request)
                 login_tx(account=account_user_obj, ip=ip).save()
                 otp_token_obj.invalidate()
                 account_user_obj.save()
-                return JsonResponse({
-                    'message': 'OK'
-                }, status=status.HTTP_200_OK)
+                return JsonResponse({"message": "OK"}, status=status.HTTP_200_OK)
             else:
-                return JsonResponse({
-                    'error': 'Invalid or expired OTP token. Please try again.',
-                    'error_i18n': 'invalidOtpToken'
-                }, status=status.HTTP_400_BAD_REQUEST)
-            
+                return JsonResponse(
+                    {
+                        "error": "Invalid or expired OTP token. Please try again.",
+                        "error_i18n": "invalidOtpToken",
+                    },
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+
         except Exception as error:
             logging.error(error)
-            return JsonResponse({
-                'error': 'An error occurred. Please try again later.',
-                'error_i18n': 'error500'
-            }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+            return JsonResponse(
+                {
+                    "error": "An error occurred. Please try again later.",
+                    "error_i18n": "error500",
+                },
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            )
+
 
 class LoginRequestOtp(APIView):
 
@@ -85,21 +122,24 @@ class LoginRequestOtp(APIView):
         destination = request.data.get("destination")
 
         try:
-            if '@' in destination:
-                type_login = 'login-email'
-                channel = 'email'
-                account_user_obj = get_object_or_404(User, email=destination, partner=settings.PARTNER_ID)
+            if "@" in destination:
+                type_login = "login-email"
+                channel = "email"
+                account_user_obj = get_object_or_404(
+                    User, email=destination, partner=settings.PARTNER_ID
+                )
             else:
-                type_login = 'login-mobile'
-                channel = 'mobile'
-                account_user_obj = get_object_or_404(User, account_mobile=destination, partner=settings.PARTNER_ID)
+                type_login = "login-mobile"
+                channel = "mobile"
+                account_user_obj = get_object_or_404(
+                    User, account_mobile=destination, partner=settings.PARTNER_ID
+                )
 
             # Check if user is active
             if not check_active_user(account_user_obj):
-                raise CustomErrorAsDict({
-                    'error': 'User is not active',
-                    'error_i18n': 'userNotActive'
-                })
+                raise CustomErrorAsDict(
+                    {"error": "User is not active", "error_i18n": "userNotActive"}
+                )
 
             if is_otp_too_many(request):
                 raise TooManyRequestError("Too many request")
@@ -107,137 +147,209 @@ class LoginRequestOtp(APIView):
             if is_otp_on_cooldown(type_login, request):
                 raise RequestOnCooldownError("Requesting too fast")
 
-            otp = OtpToken(channel=channel, dest=destination, type=type_login, requestor_ip=get_visitor_ip_address(request))
+            otp = OtpToken(
+                channel=channel,
+                dest=destination,
+                type=type_login,
+                requestor_ip=get_visitor_ip_address(request),
+            )
             otp.send_otp(2, [destination, account_user_obj, otp])
             otp.save()
 
-            logging.info(f'otp {channel} login request success, ref={otp.ref_code}')
-            return JsonResponse({
-                'ref_code': otp.ref_code,
-                'otp_token': otp.otp_token # TODO: Remove this when sender is ready
-            }, status=status.HTTP_200_OK)
+            logging.info(f"otp {channel} login request success, ref={otp.ref_code}")
+            return JsonResponse(
+                {
+                    "ref_code": otp.ref_code,
+                    "otp_token": otp.otp_token,  # TODO: Remove this when sender is ready
+                },
+                status=status.HTTP_200_OK,
+            )
 
-        except (CustomError, Http404, RequestOnCooldownError, TooManyRequestError) as error:
-            logging.info(f'otp mobile login request failed: {str(error)}')
+        except (
+            CustomError,
+            Http404,
+            RequestOnCooldownError,
+            TooManyRequestError,
+        ) as error:
+            logging.info(f"otp mobile login request failed: {str(error)}")
             should_disable_form = False
 
             if type(error) == Http404:
                 response_status = status.HTTP_404_NOT_FOUND
-                error = 'This email or mobile number is not registered in the system'
-                error_i18n = 'emailOrMobileNotFound'
+                error = "This email or mobile number is not registered in the system"
+                error_i18n = "emailOrMobileNotFound"
             elif type(error) == RequestOnCooldownError:
                 response_status = status.HTTP_429_TOO_MANY_REQUESTS
-                error = 'The OTP has been sent. Please try again in 30 seconds.'
-                error_i18n = 'otpOnCooldown'
+                error = "The OTP has been sent. Please try again in 30 seconds."
+                error_i18n = "otpOnCooldown"
             elif type(error) == TooManyRequestError:
                 response_status = status.HTTP_429_TOO_MANY_REQUESTS
-                error = 'You have attempted to send SMS requests more than the limit of 10 times per day. Please try again tomorrow. If you believe this is a system error, please contact customer service.'
-                error_i18n = 'tooManyRequest'
+                error = "You have attempted to send SMS requests more than the limit of 10 times per day. Please try again tomorrow. If you believe this is a system error, please contact customer service."
+                error_i18n = "tooManyRequest"
                 should_disable_form = True
             else:
                 response_status = status.HTTP_400_BAD_REQUEST
                 error = str(error)
 
-            return JsonResponse({
-                'error': error,
-                'error_i18n': error_i18n,
-                'disable_form': should_disable_form,
-            }, status=response_status)
-        
+            return JsonResponse(
+                {
+                    "error": error,
+                    "error_i18n": error_i18n,
+                    "disable_form": should_disable_form,
+                },
+                status=response_status,
+            )
+
         except CustomErrorAsDict as error:
-            logging.info(f'otp mobile login request failed: {str(error)}')
-            return JsonResponse({
-                'error': error.error,
-                'error_i18n': error.error_i18n
-            }, status=status.HTTP_400_BAD_REQUEST)
+            logging.info(f"otp mobile login request failed: {str(error)}")
+            return JsonResponse(
+                {"error": error.error, "error_i18n": error.error_i18n},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
 
         except Exception as error:
             logging.exception(error)
-            return JsonResponse({
-                'error': 'เกิดข้อผิดพลาด กรุณาลองใหม่ในภายหลัง',
-                'error_i18n': 'error500'
-            }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+            return JsonResponse(
+                {"error": "เกิดข้อผิดพลาด กรุณาลองใหม่ในภายหลัง", "error_i18n": "error500"},
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            )
+
 
 class LoginWithUsername(APIView):
 
     @method_decorator(csrf_protect)
     def post(self, request):
 
-        identifier = request.data.get('identifier')
-        password = request.data.get('password')
-        
+        identifier = request.data.get("identifier")
+        password = request.data.get("password")
+
         try:
             if not identifier or not password:
-                raise CustomError('Invalid authentication data')
+                raise CustomError("Invalid authentication data")
             # Get account_user object based on identifier(Username, Email, Mobile)
-            reg_mobile = re.compile(r'(^(0{1})+([0-9]{9})$)')
-            if '@' in identifier:
-                account_user_obj = get_object_or_404(User, email=identifier, partner=settings.PARTNER_ID)
+            reg_mobile = re.compile(r"(^(0{1})+([0-9]{9})$)")
+            if "@" in identifier:
+                account_user_obj = get_object_or_404(
+                    User, email=identifier, partner=settings.PARTNER_ID
+                )
             elif len(identifier) == 10 and reg_mobile.search(identifier) != None:
-                account_user_obj = get_object_or_404(User, account_mobile=identifier, partner=settings.PARTNER_ID)
+                account_user_obj = get_object_or_404(
+                    User, account_mobile=identifier, partner=settings.PARTNER_ID
+                )
             else:
-                account_user_obj = get_object_or_404(User, username=identifier, partner=settings.PARTNER_ID)
+                account_user_obj = get_object_or_404(
+                    User, username=identifier, partner=settings.PARTNER_ID
+                )
 
             # Check if user is active
             if not check_active_user(account_user_obj):
-                raise CustomErrorAsDict({
-                    'error': 'User is not active',
-                    'error_i18n': 'userNotActive'
-                })
+                raise CustomErrorAsDict(
+                    {"error": "User is not active", "error_i18n": "userNotActive"}
+                )
 
-            user = authenticate(request, username=account_user_obj.username, password=password)
+            user = authenticate(
+                request, username=account_user_obj.username, password=password
+            )
             if not user:
-                raise WrongCredential('Wrong credential')
-            
+                raise WrongCredential("Wrong credential")
+
             # Login and log login_tx
             login(request, user)
             ip = get_visitor_ip_address(request)
             login_tx(account=user, ip=ip).save()
-            
-            logging.info(f'{identifier} login success.')
-            return JsonResponse({
-                'message': 'OK'
-            }, status=status.HTTP_200_OK)
+
+            logging.info(f"{identifier} login success.")
+            return JsonResponse({"message": "OK"}, status=status.HTTP_200_OK)
 
         except (CustomError, Http404, WrongCredential) as error:
-            logging.info(f'{identifier} login failed: {str(error)}')
+            logging.info(f"{identifier} login failed: {str(error)}")
 
             if type(error) == Http404:
                 response_status = status.HTTP_404_NOT_FOUND
-                response_message = 'ชื่อบัญชีผู้ใช้หรือรหัสผ่านไม่ถูกต้อง'
-                response_message_i18n = 'wrongCredential'
+                response_message = "ชื่อบัญชีผู้ใช้หรือรหัสผ่านไม่ถูกต้อง"
+                response_message_i18n = "wrongCredential"
             elif type(error) == WrongCredential:
                 response_status = status.HTTP_404_NOT_FOUND
-                response_message = 'ชื่อบัญชีผู้ใช้หรือรหัสผ่านไม่ถูกต้อง'
-                response_message_i18n = 'wrongCredential'
+                response_message = "ชื่อบัญชีผู้ใช้หรือรหัสผ่านไม่ถูกต้อง"
+                response_message_i18n = "wrongCredential"
             else:
                 response_status = status.HTTP_400_BAD_REQUEST
                 response_message = str(error)
-                response_message_i18n = 'error400'
+                response_message_i18n = "error400"
 
-            return JsonResponse({
-                'error': response_message,
-                'error_i18n': response_message_i18n
-            }, status=response_status)
-        
+            return JsonResponse(
+                {"error": response_message, "error_i18n": response_message_i18n},
+                status=response_status,
+            )
+
         except CustomErrorAsDict as error:
-            logging.info(f'{identifier} login failed: {str(error)}')
-            return JsonResponse({
-                'error': error.error,
-                'error_i18n': error.error_i18n
-            }, status=status.HTTP_400_BAD_REQUEST)
+            logging.info(f"{identifier} login failed: {str(error)}")
+            return JsonResponse(
+                {"error": error.error, "error_i18n": error.error_i18n},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
 
         except Exception as error:
             logging.exception(error)
-            return JsonResponse({
-                'error': 'เกิดข้อผิดพลาด กรุณาลองใหม่ในภายหลัง',
-                'error_i18n': 'error500'
-            }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+            return JsonResponse(
+                {"error": "เกิดข้อผิดพลาด กรุณาลองใหม่ในภายหลัง", "error_i18n": "error500"},
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            )
+
 
 class Logout(APIView):
-    
+
     @method_decorator(csrf_protect)
     def get(self, request):
         logout(request)
-        return redirect('/login')
-    
+        return redirect("/login")
+
+
+class Password(APIView):
+    permission_classes = [IsAuthenticated]
+
+    @method_decorator(csrf_protect)
+    def put(self, request):
+        """
+        Change password
+        @param      old_password        str     old password
+        @param      new_password        str     new password
+        @param      confirm_password    str     confirm new password
+        @return     JsonResponse
+        """
+
+        try:
+            old_password = request.data.get("old_password")
+            new_password = request.data.get("new_password")
+            confirm_password = request.data.get("confirm_password")
+
+            user = request.user
+
+            # Validate changing password
+            validate_changing_password(
+                user, old_password, new_password, confirm_password
+            )
+
+            # Change password
+            user.set_password(new_password)
+            user.save()
+
+            logging.info(f"Password changed for {user.username}")
+            return JsonResponse({"message": "OK"}, status=status.HTTP_200_OK)
+
+        except ValueError as error:
+            logging.error(f"Password change failed: {str(error)}")
+            return JsonResponse(
+                {"error": str(error), "error_i18n": "InvalidChangingPassword"},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        except Exception as error:
+            logging.exception(error)
+            return JsonResponse(
+                {
+                    "error": "An error occurred. Please try again later.",
+                    "error_i18n": "error500",
+                },
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            )
