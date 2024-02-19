@@ -307,7 +307,8 @@
     "successSubmitQuestionnaire": "The answers to questionnaires have been saved successfully.",
     "notifiedMainPartner": "Successfully notified the main partner.",
     "notifiedAffiliate": "Successfully notified the affiliate(s).",
-    "notifiedStaff": "Successfully notified the staff(s)."
+    "notifiedStaff": "Successfully notified the staff(s).",
+    "changePassword": "Successfully changed the password."
   },
   "action": {
     "addAccount": "Add new account",
@@ -444,7 +445,16 @@
     "notifyEditedAccount": "Account information editing notification has been sent to staff's email.",
     "affiliateNameForDisplay": "If not specified in Thai, the system will use the English name instead for display and communication via email.",
     "changePassword": "The system will send a confirmation message to the email address above after changing the password.",
-    "passwordPolicy": {"passwordPolicy":"Password Policy", "list":["The length must be at least 8 characters.", "Must consist of letters (a-z, A-Z).", "Must consist of numbers (0-9).", "Must have at least 1 lowercase letter.", "Must have at least 1 uppercase letter."]},
+    "passwordPolicy": {
+      "passwordPolicy": "Password Policy",
+      "list": [
+        "The length must be at least 8 characters.",
+        "Must consist of letters (a-z, A-Z).",
+        "Must consist of numbers (0-9).",
+        "Must have at least 1 lowercase letter.",
+        "Must have at least 1 uppercase letter."
+      ]
+    },
     "naming": {
       "nameEN": {
         "desc": [
