@@ -312,22 +312,22 @@ class Password(APIView):
     def put(self, request):
         """
         Change password
-        @param      old_password        str     old password
-        @param      new_password        str     new password
-        @param      confirm_password    str     confirm new password
-        @return     JsonResponse
+        @param      current_password    str             old password
+        @param      new_password        str             new password
+        @param      confirm_password    str             confirm new password
+        @return                         JsonResponse    response or error
         """
 
         try:
-            old_password = request.data.get("old_password")
+            current_password = request.data.get("current_password")
             new_password = request.data.get("new_password")
-            confirm_password = request.data.get("confirm_password")
+            confirm_new_password = request.data.get("confirm_new_password")
 
             user = request.user
 
             # Validate changing password
             validate_changing_password(
-                user, old_password, new_password, confirm_password
+                user, current_password, new_password, confirm_new_password
             )
 
             # Change password
@@ -340,7 +340,18 @@ class Password(APIView):
         except ValueError as error:
             logging.error(f"Password change failed: {str(error)}")
             return JsonResponse(
-                {"error": str(error), "error_i18n": "InvalidChangingPassword"},
+                {
+                    "error": str(error),
+                    "error_i18n": "invalidChangingPassword",
+                    "info": str(error),
+                },
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        except CustomErrorAsDict as error:
+            logging.error(f"Password change failed: {str(error)}")
+            return JsonResponse(
+                {"error": error.error, "error_i18n": error.error_i18n},
                 status=status.HTTP_400_BAD_REQUEST,
             )
 

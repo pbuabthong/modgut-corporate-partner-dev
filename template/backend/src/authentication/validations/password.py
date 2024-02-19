@@ -29,31 +29,45 @@ def validate_password(password):
         raise ValueError("Password should contain at least one lowercase letter")
 
 
-def validate_changing_password(user, old_pwd, new_pwd, confirm_pwd):
+def validate_changing_password(
+    user, current_password, new_password, confirm_new_password
+):
     """
     Validate changing password
-    @params     user            User        user object
-    @params     old_pwd         string      old password
-    @params     new_pwd         string      new password
-    @params     confirm_pwd     string      confirm password
-    @return                     boolean     True if valid, otherwise raise `ValueError`
+    @params     user                    User        user object
+    @params     current_password        string      old password
+    @params     new_password            string      new password
+    @params     confirm_new_password    string      confirm password
+    @return                             boolean     True if valid, otherwise raise `ValueError`
     """
 
     # 1: Check if old password is correct
-    if not user.check_password(old_pwd):
-        raise ValueError("Old password is incorrect")
+    if not user.check_password(current_password):
+        raise CustomErrorAsDict(
+            {"error": "Old password is incorrect", "error_i18n": "incorrectOldPassword"}
+        )
 
     # 2: Check if new password is the same as old password
-    if old_pwd == new_pwd:
-        raise ValueError("New password is the same as old password")
+    if current_password == new_password:
+        raise CustomErrorAsDict(
+            {
+                "error": "New password is the same as old password",
+                "error_i18n": "newPasswordSameAsOldPassword",
+            }
+        )
 
     # 3: Check if new password is the same as confirm password
-    if new_pwd != confirm_pwd:
-        raise ValueError("New password is not the same as confirm password")
+    if new_password != confirm_new_password:
+        raise CustomErrorAsDict(
+            {
+                "error": "New password is not the same as confirm password",
+                "error_i18n": "newPasswordNotSameAsConfirmPassword",
+            }
+        )
 
     # 4: Check if new password is valid
     try:
-        validate_password(new_pwd)
+        validate_password(new_password)
     except ValueError as e:
         raise e
 
