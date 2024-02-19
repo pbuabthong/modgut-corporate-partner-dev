@@ -26,6 +26,7 @@ export const config = {
     label: 'title.type',
     type: 'dropdown',
     options: AFFILIATE_TYPE_CHOICES,
+    isI18n: true,
     required: true,
   },
   primary_email: {

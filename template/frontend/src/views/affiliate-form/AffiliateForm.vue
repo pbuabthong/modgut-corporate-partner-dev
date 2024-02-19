@@ -111,6 +111,7 @@
             :badge="field.badge"
             :type="field.type"
             :options="field.options"
+            :isI18n="field.isI18n"
             :required="field.required"
             :helpText="field.helpText && t(field.helpText)"
             :caseConverter="field.caseConverter"

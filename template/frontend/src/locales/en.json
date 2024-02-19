@@ -531,10 +531,17 @@
   },
   "partnerType": {
     "Group of Hospitals": "Group of Hospitals",
-    "Single Hospital": "Single Hospital",
     "Group of Wellness Centers": "Group of Wellness Centers",
+    "Single Hospital": "Single Hospital",
     "Single Wellness Center": "Single Wellness Center",
-    "Single Clinic": "Single Clinic"
+    "Single Clinic": "Single Clinic",
+    "Single Laboratory": "Single Laboratory"
+  },
+  "affiliateType": {
+    "Hospital": "Hospital",
+    "Clinic": "Clinic",
+    "Wellness Center": "Wellness Center",
+    "Laboratory": "Laboratory"
   },
   "permission": {
     "permission": "Permission",
