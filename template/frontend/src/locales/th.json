@@ -241,6 +241,10 @@
     "permissionDeniedViewProfile": "คุณไม่มีสิทธิ์ในการดูข้อมูลโปรไฟล์ของคุณ",
     "permissionDeniedEditProfile": "คุณไม่มีสิทธิ์ในการแก้ไขโปรไฟล์ของคุณ กรุณาติดต่อผู้ดูแลระบบ",
     "editAccountDifferentPartnerOrAffiliate": "คุณไม่สามารถแก้ไขบัญชีผู้ใช้ข้ามพาร์ทเนอร์หรือหน่วยงานย่อยได้",
+    "invalidChangingPassword": "ข้อมูลบางส่วนของการเปลี่ยนรหัสผ่านไม่ถูกต้อง กรุณาตรวจสอบใหม่อีกครั้ง",
+    "incorrectOldPassword": "รหัสผ่านปัจจุบันไม่ถูกต้อง",
+    "newPasswordSameAsOldPassword": "รหัสผ่านใหม่ต้องไม่เหมือนกับรหัสผ่านปัจจุบัน",
+    "newPasswordNotSameAsConfirmPassword": "รหัสผ่านใหม่ไม่ตรงกับการยืนยันรหัสผ่านใหม่",
     "webConfig": {
       "C1_is_lifestyle_questionnaire_required": "ฟังก์ชันการทำแบบสอบถามไลฟ์สไตล์ถูกปิดไว้ ทำให้คุณไม่สามารถบันทึกคำตอบของลูกค้าได้"
     },

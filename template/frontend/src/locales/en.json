@@ -240,6 +240,10 @@
     "permissionDeniedViewProfile": "You do not have permission to view this profile. Please contact your administrator.",
     "permissionDeniedEditProfile": "You do not have permission to edit your profile. Please contact your administrator.",
     "editAccountDifferentPartnerOrAffiliate": "You do not have permission to edit an account of another partner or affiliate.",
+    "invalidChangingPassword": "Some of the password is invalid. Please check again.",
+    "incorrectOldPassword": "Incorrect current password.",
+    "newPasswordSameAsOldPassword": "The new password must be different from the current password.",
+    "newPasswordNotSameAsConfirmPassword": "The new password does not match the confirmed password.",
     "webConfig": {
       "C1_is_lifestyle_questionnaire_required": "The lifestyle questionnaire is disabled, so you cannot record the customer's lifestyle questionnaire."
     },

@@ -89,6 +89,9 @@ const { t } = useI18n()
 import { useRouter } from 'vue-router'
 const router = useRouter()
 
+import { useError } from '@/composables/error'
+const { getResponseErrorMessage } = useError()
+
 // Routing ------------------------------------------------------
 
 function handleGoingBack() {
@@ -114,7 +117,7 @@ const data = ref<IPassword>({ ...CHANGE_PASSWORD_INIT_STATE })
 
 // Validation and Submission ------------------------------------
 
-import axios from 'axios'
+import axios, { AxiosError } from 'axios'
 import { getCSRFConfig } from '@/utils/auth'
 
 import { ValidationError } from 'joi'
@@ -143,6 +146,7 @@ async function submit() {
     // Display success message modal
     successful.value = true
   } catch (error) {
+    console.error(error)
     displayMessage.severity = 'error'
     if (error instanceof ValidationError) {
       const ve = error as ValidationError
@@ -152,9 +156,14 @@ async function submit() {
         const message = ve.details.find((d) => d.context?.label === k)?.message
         validationState[k as string].message = message as string
       })
+      displayMessage.message = t('error.invalidChangingPassword')
+    } else if (error instanceof AxiosError) {
+      const e = getResponseErrorMessage(error)
+      displayMessage.message = e.message
     } else {
-      console.error(error)
+      displayMessage.message = t('error.unknown')
     }
+    displayMessage.isShown = true
   }
 }
 </script>
