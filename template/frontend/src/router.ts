@@ -113,7 +113,7 @@ const router = createRouter({
         },
         // Change Password
         {
-          path: 'password',
+          path: 'change-password',
           name: 'changePassword',
           component: () => import('./views/changePassword/ChangePassword.vue'),
           meta: { title: 'Change Password', isForm: true },
