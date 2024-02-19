@@ -451,8 +451,10 @@
           "The English name will be used in emails and displayed on various pages within the website."
         ],
         "list": [
-          "Name should follow Title Case (APA Standard), for example: The World of Gut Microbiome",
-          "Should not be the same as other {typeTitle} names"
+          "Name should follow Title Case (APA Standard)",
+          "Example: The World of Gut Microbiome",
+            "Please enter the {typeTitle} name as a full name that is not duplicated with other {typeTitle} names.",
+            "For example, Bangkok Hospital Chanthaburi, Bangkok Heart Hospital"
         ]
       },
       "nameTH": {
@@ -460,7 +462,10 @@
           "The Thai name will be used in emails and displayed on various pages within the website.",
           "If the user does not specify a Thai name, the English name will be used instead for display."
         ],
-        "list": ["Should not be the same as other {typeTitle} names"]
+        "list": [
+            "Please enter the {typeTitle} name as a full name that is not duplicated with other {typeTitle} names.",
+            "For example, โรงพยาบาลกรุงเทพ จันทบุรี, โรงพยาบาลหัวใจกรุงเทพ"
+        ]
       },
       "location": {
         "desc": [
