@@ -125,6 +125,8 @@ const submit = async () => {
         const message = ve.details.find((d) => d.context?.label === k)?.message
         validationState[k as string].message = message as string
       })
+    }else{
+      console.error(error)
     }
   }
 }
