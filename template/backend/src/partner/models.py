@@ -1,24 +1,26 @@
 from django.db import models
 
+
 # Create your models here.
 class partner(models.Model):
 
     TYPE_OF_PARTNERS = [
-        ('Group of Hospitals', 'Group of Hospitals'),
-        ('Single Hospital', 'Single Hospital'),
-        ('Group of Wellness Centers', 'Group of Wellness Centers'),
-        ('Single Wellness Center', 'Single Wellness Center'),
-        ('Single Clinic', 'Single Clinic'),
+        ("Group of Hospitals", "Group of Hospitals"),
+        ("Group of Wellness Centers", "Group of Wellness Centers"),
+        ("Single Hospital", "Single Hospital"),
+        ("Single Wellness Center", "Single Wellness Center"),
+        ("Single Clinic", "Single Clinic"),
+        ("Single Laboratory", "Single Laboratory"),
     ]
-    
+
     LANGUAGE = [
-        ('thai', 'Thai'),
-        ('english', 'English'),
+        ("thai", "Thai"),
+        ("english", "English"),
     ]
 
     HIERARCHY = [
-        ('main_partner', 'Main Partner'),
-        ('affiliate', 'Affiliate'),
+        ("main_partner", "Main Partner"),
+        ("affiliate", "Affiliate"),
     ]
 
     name_en = models.CharField(max_length=256, unique=True)
@@ -38,16 +40,29 @@ class partner(models.Model):
     max_super_admin = models.IntegerField(default=1)
     max_admin = models.IntegerField(default=3)
 
-    A1_1_is_order_noti_from_modgut_to_partner_customer_allowed = models.BooleanField(default=False)
-    A2_2_is_market_noti_from_modgut_to_partner_customer_allowed = models.BooleanField(default=False)
-    B1_email_notification_language = models.CharField(max_length=30, choices=LANGUAGE, default='thai')
-    B2_1_noti_recipient_org = models.CharField(max_length=30, choices=HIERARCHY, default='main_partner')
-    B2_1_1_noti_from_modgut_to_partner_email = models.CharField(max_length=256, null=True)
+    A1_1_is_order_noti_from_modgut_to_partner_customer_allowed = models.BooleanField(
+        default=False
+    )
+    A2_2_is_market_noti_from_modgut_to_partner_customer_allowed = models.BooleanField(
+        default=False
+    )
+    B1_email_notification_language = models.CharField(
+        max_length=30, choices=LANGUAGE, default="thai"
+    )
+    B2_1_noti_recipient_org = models.CharField(
+        max_length=30, choices=HIERARCHY, default="main_partner"
+    )
+    B2_1_1_noti_from_modgut_to_partner_email = models.CharField(
+        max_length=256, null=True
+    )
     B4_1_noti_from_affiliate_to_partner_required = models.BooleanField(default=False)
-    B4_2_noti_from_affiliate_to_partner_email = models.CharField(max_length=256, null=True)
+    B4_2_noti_from_affiliate_to_partner_email = models.CharField(
+        max_length=256, null=True
+    )
     C1_is_lifestyle_questionnaire_required = models.BooleanField(default=False)
-    C2_is_lifestyle_questionnaire_mandatory = models.BooleanField(default=False, null=True)
-
+    C2_is_lifestyle_questionnaire_mandatory = models.BooleanField(
+        default=False, null=True
+    )
 
     business = models.CharField(max_length=2, null=True)
     distributor = models.CharField(max_length=3, null=True)
