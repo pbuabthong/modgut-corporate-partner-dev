@@ -75,3 +75,9 @@ export interface IAccountAuthStore {
   affiliate: IAffiliate | null
   permissions: Array
 }
+
+export interface IPassword {
+  current_password: string
+  new_password: string
+  confirm_new_password: string
+}

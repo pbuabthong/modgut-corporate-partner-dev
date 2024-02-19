@@ -111,6 +111,13 @@ const router = createRouter({
             permissions: ['edit_profile', 'edit_staff_account'],
           },
         },
+        // Change Password
+        {
+          path: 'change-password',
+          name: 'changePassword',
+          component: () => import('./views/changePassword/ChangePassword.vue'),
+          meta: { title: 'Change Password', isForm: true },
+        },
         // Web Config
         {
           path: 'setting',

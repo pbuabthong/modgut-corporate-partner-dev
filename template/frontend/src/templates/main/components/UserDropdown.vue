@@ -59,6 +59,7 @@ const { t } = useI18n()
 
 const menus = reactive([
   { title: 'navbar.dropdown.profile', icon: 'fa-solid fa-id-card-clip', pathName: 'profile' },
+  { title: 'navbar.dropdown.changePassword', icon: 'fa-solid fa-key', pathName: 'changePassword' },
 ])
 
 async function logout() {

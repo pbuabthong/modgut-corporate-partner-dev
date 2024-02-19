@@ -63,6 +63,10 @@
     "mobile": "Mobile Number",
     "primaryContactChannel": "Primary Contact Channel",
     "password": "Password",
+    "changePassword": "Change Password",
+    "currentPassword": "Current Password",
+    "newPassword": "New Password",
+    "confirmNewPassword": "Confirm New Password",
     "preferLanguage": "Language for Test Report",
     "notifyLanguage": "Language in Notification and Email",
     "partnerCustomer": "Already a Partner's Customer",
@@ -255,14 +259,18 @@
       "requiredAffiliate": "Please choose an affiliate due to the role of Site Admin, Doctor, or Nurse.",
       "uniqueEmail": "Duplicate email found in the list of staffs to be added. Please check again.",
       "uniqueMobile": "Duplicate phone number found in the list of staffs to be added. Please check again.",
-      "englishAffiliateOrPartnerName": "Invalid English name. Please check the requirement below and try again."
+      "englishAffiliateOrPartnerName": "Invalid English name. Please check the requirement below and try again.",
+      "confirmPassword": "The password you confirmed does not match your new password."
     },
     "empty": {
       "any": "Please fill in this field.",
       "name": "Please enter name.",
       "email": "Please enter email address.",
       "mobile": "Please enter phone number.",
-      "doctorPartnerId": "Please choose the doctor."
+      "doctorPartnerId": "Please choose the doctor.",
+      "currentPassword": "Please enter current password",
+      "newPassword": "Please enter new password",
+      "confirmPassword": "Please enter to confirm password"
     },
     "format": {
       "thaiMobile": "Must be numeric (0-9) and length 9-10 digits only.",
@@ -272,7 +280,10 @@
       "englishName": "Must be English characters (A-Z, a-z) only.",
       "thaiName": "Must be Thai characters only.",
       "labNumber": "Must be numeric (0-9), English characters (A-Z, a-z) or both alphabetic and numeric with maximum length 32 digits only.",
-      "titleCaseAPA": "Must be in title case (APA Standard) only. Click the button on the right to convert the name to the correct format."
+      "titleCaseAPA": "Must be in title case (APA Standard) only. Click the button on the right to convert the name to the correct format.",
+      "newPasswordLength": "Must be at least 8 characters.",
+      "newPasswordLetter": " Must contain at least 1 lower-case and 1 upper-case letter.",
+      "newPasswordNumber": "Must contain at least 1 number."
     },
     "number": {
       "positive": "Must be positive number only.",
@@ -375,7 +386,7 @@
       "You are submitting the questionnaire.",
       "Please confirm the correctness of the questionnaire information. You cannot go back and edit it any longer."
     ],
-    "enterLoginUser": "Enter Username / Email / Phone Number",
+    "enterLoginUser": "Enter Email / Phone Number",
     "enterOTPUser": "Enter Email / Phone Number",
     "enterPassword": "Enter Password",
     "dashboard30DaysDiff": "Compare with the data from 30 days ago.",
@@ -432,6 +443,8 @@
     "notifyCreatedAccount": "New account creation notification has been sent to each staff's email.",
     "notifyEditedAccount": "Account information editing notification has been sent to staff's email.",
     "affiliateNameForDisplay": "If not specified in Thai, the system will use the English name instead for display and communication via email.",
+    "changePassword": "The system will send a confirmation message to the email address above after changing the password.",
+    "passwordPolicy": {"passwordPolicy":"Password Policy", "list":["The length must be at least 8 characters.", "Must consist of letters (a-z, A-Z).", "Must consist of numbers (0-9).", "Must have at least 1 lowercase letter.", "Must have at least 1 uppercase letter."]},
     "naming": {
       "nameEN": {
         "desc": [
@@ -510,6 +523,7 @@
     },
     "dropdown": {
       "profile": "My Profile",
+      "changePassword": "Change Password",
       "logout": "Logout"
     },
     "menus": {
