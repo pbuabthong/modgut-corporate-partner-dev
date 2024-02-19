@@ -1,17 +1,17 @@
 export const fields = {
-    currentPassword: {
+  currentPassword: {
     dataKey: 'current_password',
     label: 'title.currentPassword',
-    type: 'password'
+    type: 'password',
   },
   newPassword: {
     dataKey: 'new_password',
     label: 'title.newPassword',
-    type: 'password'
+    type: 'password',
   },
   confirmNewPassword: {
     dataKey: 'confirm_new_password',
     label: 'title.confirmNewPassword',
-    type: 'password'
+    type: 'password',
   },
 }
