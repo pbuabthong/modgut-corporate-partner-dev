@@ -525,10 +525,17 @@
   },
   "partnerType": {
     "Group of Hospitals": "เครือโรงพยาบาล",
-    "Single Hospital": "โรงพยาบาลเดี่ยว",
     "Group of Wellness Centers": "เครือศูนย์สุขภาพ",
+    "Single Hospital": "โรงพยาบาลเดี่ยว",
     "Single Wellness Center": "ศูนย์สุขภาพเดี่ยว",
-    "Single Clinic": "คลินิกเดี่ยว"
+    "Single Clinic": "คลินิกเดี่ยว",
+    "Single Laboratory": "ห้องปฏิบัติการเดี่ยว"
+  },
+  "affiliateType": {
+    "Hospital": "โรงพยาบาล",
+    "Clinic": "คลินิก",
+    "Wellness Center": "ศูนย์สุขภาพ",
+    "Laboratory": "ห้องปฏิบัติการ"
   },
   "permission": {
     "permission": "สิทธิการเข้าถึง",
