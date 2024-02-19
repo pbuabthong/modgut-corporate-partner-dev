@@ -115,7 +115,7 @@ const router = createRouter({
         {
           path: 'change-password',
           name: 'changePassword',
-          component: () => import('./views/changePassword/ChangePassword.vue'),
+          component: () => import('./views/change-password/ChangePassword.vue'),
           meta: { title: 'Change Password', isForm: true },
         },
         // Web Config
@@ -298,7 +298,6 @@ router.beforeEach(async (to, _, next) => {
   // Check if the user has the required permission
   const requiredPermissions = (to.meta.permissions as string[]) || []
   const havePermission = checkRightToAccess(requiredPermissions)
-  console.log(havePermission)
   // TODO: Go to 403 page
   havePermission ? next() : next('/home')
 })

@@ -197,6 +197,7 @@ export const ACCOUNT_PROFILE_INIT_STATE: IAccountProfile = {
 export const ACCOUNT_AUTH_STORE_INIT_STATE: IAccountAuthStore = {
   id: null,
   username: '',
+  email: '',
   first_name: '',
   middle_name: '',
   last_name: '',

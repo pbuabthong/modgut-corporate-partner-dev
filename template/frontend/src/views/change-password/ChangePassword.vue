@@ -13,14 +13,12 @@
     <template #left>
       <div class="tw-flex tw-flex-col tw-gap-6">
         <span class="tw-flex tw-flex-col tw-gap-2">
-          <InlineDisplay :title="t('title.fullname')"
-            ><span class="tw-text-lg tw-font-semibold">{{
-              getFullname(accountAuthStore)
-            }}</span></InlineDisplay
-          >
-          <InlineDisplay :title="t('title.email')"
-            ><span class="tw-font-semibold tw-text-teal-800">afbc@mail.com</span></InlineDisplay
-          >
+          <InlineDisplay :title="t('title.fullname')">
+            <span class="tw-text-lg tw-font-semibold"> {{ getFullname(accountAuthStore) }}</span>
+          </InlineDisplay>
+          <InlineDisplay :title="t('title.email')">
+            <span class="tw-font-semibold tw-text-teal-800">{{ accountAuthStore.email }}</span>
+          </InlineDisplay>
         </span>
         <span>{{ t('instruction.changePassword') }}</span>
         <span>
@@ -28,11 +26,7 @@
             {{ t('instruction.passwordPolicy.passwordPolicy') }}
           </div>
           <ul class="tw-list-disc tw-flex tw-flex-col tw-gap-2 tw-pl-5">
-            <li>{{ t('instruction.passwordPolicy.list[0]') }}</li>
-            <li>{{ t('instruction.passwordPolicy.list[1]') }}</li>
-            <li>{{ t('instruction.passwordPolicy.list[2]') }}</li>
-            <li>{{ t('instruction.passwordPolicy.list[3]') }}</li>
-            <li>{{ t('instruction.passwordPolicy.list[4]') }}</li>
+            <li v-for="(_, i) in 5">{{ t(`instruction.passwordPolicy.list[${i}]`) }}</li>
           </ul>
         </span>
       </div>
@@ -48,7 +42,7 @@
           v-model:invalid="validationState[field.dataKey].state"
           v-model:errorMessage="validationState[field.dataKey].message"
           class="tw-w-full lg:tw-col-span-2 sm:tw-col-span-6 tw-col-span-12"
-        ></InputBox>
+        />
       </div>
       <div class="tw-flex tw-items-center tw-justify-end tw-gap-3 tw-mt-16">
         <Button
@@ -58,7 +52,7 @@
           buttonType="rightSlash"
           rounded
           class="c-btn-slate"
-        />
+        ></Button>
         <Button
           @click="submit"
           :label="t('common.save')"
@@ -66,56 +60,93 @@
           buttonType="rightSlash"
           rounded
           class="c-btn-pri"
-        />
+        ></Button>
       </div>
+      <Dialog
+        type="success"
+        v-model:visible="successful"
+        :message="t('success.changePassword')"
+        noLabel="common.close"
+        centered
+        onlyClose
+      />
     </template>
   </Container>
 </template>
-
 <script lang="ts" setup>
+import { reactive, ref } from 'vue'
+
+import Message from 'primevue/message'
+import Dialog from '@/components/Dialog.vue'
 import Container from '@/components/Container.vue'
 import InlineDisplay from '@/components/InlineDisplay.vue'
 import InputBox from '@/components/InputBox.vue'
 import Button from '@/components/Button.vue'
-import Message from 'primevue/message'
-import { reactive, ref } from 'vue'
-
-import { fields } from './configs/passwordConfig'
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
 
+import { useRouter } from 'vue-router'
+const router = useRouter()
+
+import { useError } from '@/composables/error'
+const { getResponseErrorMessage } = useError()
+
+// Routing ------------------------------------------------------
+
+function handleGoingBack() {
+  return router.go(-1)
+}
+
+// --------------------------------------------------------------
+
+// Form Data ----------------------------------------------------
+
+import { fields } from './configs/passwordConfig'
+
 import { accountAuthStore } from '@/stores/auth'
 import { getFullname } from '@/utils/profile'
 
-import { useRouter } from 'vue-router'
-const router = useRouter()
-function handleGoingBack() {
-  return router.push({ name: 'dashboard' })
-}
-
-// Data of the form
 import { CHANGE_PASSWORD_INIT_STATE, INITIAL_DISPLAY_STATE } from '@/assets/default'
 import { InputBoxType } from '@/types'
 import { IPassword } from '@/types/data'
+
 const data = ref<IPassword>({ ...CHANGE_PASSWORD_INIT_STATE })
 
-import { validateChangePassword } from './validators/changePassword'
+// --------------------------------------------------------------
+
+// Validation and Submission ------------------------------------
+
+import axios, { AxiosError } from 'axios'
+import { getCSRFConfig } from '@/utils/auth'
+
 import { ValidationError } from 'joi'
+import { validateChangePassword } from './validators/changePassword'
 import { getInvalidKeys, setFormValidationStates } from '@/utils/form'
 import { IFormValidationState } from '@/types/form'
 
 const dataKeys = Object.keys(CHANGE_PASSWORD_INIT_STATE)
 const validationState = reactive<IFormValidationState>(setFormValidationStates(dataKeys))
+
 const displayMessage = reactive({ ...INITIAL_DISPLAY_STATE })
 
-const submit = async () => {
+const successful = ref(false)
+
+async function submit() {
   displayMessage.isShown = false
   try {
     const body = data.value
+    // Validate
     const validate = validateChangePassword(body)
     if (validate.error) throw validate.error
+    // Submit changing password
+    await axios.put('/api/auth/password', body, getCSRFConfig())
+    // Reset form
+    data.value = { ...CHANGE_PASSWORD_INIT_STATE }
+    // Display success message modal
+    successful.value = true
   } catch (error) {
+    console.error(error)
     displayMessage.severity = 'error'
     if (error instanceof ValidationError) {
       const ve = error as ValidationError
@@ -125,9 +156,14 @@ const submit = async () => {
         const message = ve.details.find((d) => d.context?.label === k)?.message
         validationState[k as string].message = message as string
       })
-    }else{
-      console.error(error)
+      displayMessage.message = t('error.invalidChangingPassword')
+    } else if (error instanceof AxiosError) {
+      const e = getResponseErrorMessage(error)
+      displayMessage.message = e.message
+    } else {
+      displayMessage.message = t('error.unknown')
     }
+    displayMessage.isShown = true
   }
 }
 </script>
