@@ -9,16 +9,26 @@
           },
         }"
       >
-        <div class="tw-grid theme-lg:tw-grid-cols-3 tw-gap-6">
+        <div class="tw-grid theme-lg:tw-grid-cols-3 tw-gap-12">
           <div>
             <div class="tw-font-bold tw-mb-3">1. {{ t(titleKey[type].nameEN) }}</div>
             <div class="tw-flex tw-flex-col tw-gap-3 tw-mb-3">
               {{ t('instruction.naming.nameEN.desc[0]') }}
             </div>
-            <ul class="tw-list-disc tw-list-inside tw-font-medium tw-flex tw-flex-col tw-gap-3">
-              <li>{{ t('instruction.naming.nameEN.list[0]') }}</li>
+            <ul
+              class="tw-list-disc tw-list-outside tw-font-medium tw-flex tw-flex-col tw-gap-3 tw-pl-4"
+            >
               <li>
-                {{ t('instruction.naming.nameEN.list[1]', { typeTitle: t(titleKey[type].title) }) }}
+                {{ t('instruction.naming.nameEN.list[0]') }}
+                <div class="tw-text-xs tw-text-slate-500">
+                  {{ t('instruction.naming.nameEN.list[1]') }}
+                </div>
+              </li>
+              <li>
+                {{ t('instruction.naming.nameEN.list[2]', { typeTitle: t(titleKey[type].title) }) }}
+                <div class="tw-text-xs tw-text-slate-500">
+                  {{ t('instruction.naming.nameEN.list[3]') }}
+                </div>
               </li>
             </ul>
           </div>
@@ -28,9 +38,14 @@
               <span>{{ t('instruction.naming.nameTH.desc[0]') }}</span>
               <span>{{ t('instruction.naming.nameTH.desc[1]') }}</span>
             </div>
-            <ul class="tw-list-disc tw-list-inside tw-font-medium tw-flex tw-flex-col tw-gap-3">
+            <ul
+              class="tw-list-disc tw-list-outside tw-font-medium tw-flex tw-flex-col tw-gap-3 tw-pl-4"
+            >
               <li>
                 {{ t('instruction.naming.nameTH.list[0]', { typeTitle: t(titleKey[type].title) }) }}
+                <div class="tw-text-xs tw-text-slate-500">
+                  {{ t('instruction.naming.nameTH.list[1]') }}
+                </div>
               </li>
             </ul>
           </div>
