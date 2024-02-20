@@ -7,6 +7,7 @@ from app_utils.error import CustomErrorAsDict
 from account.utils import check_permission
 
 from partner.models import partner
+from partner.utils import is_single_partner
 
 from functools import wraps
 
@@ -49,6 +50,31 @@ def any_permission_required(permissions):
             if has_perm:
                 return view_func(request, *args, **kwargs)
             raise PermissionDenied()
+
+        return _wrapper_view
+
+    return decorator
+
+
+def restrict_partner_type(is_group=False):
+    """
+    Check if the partner type is allowed to access the view.
+    @param is_group: If the view is for a group partner, set this to True.
+    """
+
+    def decorator(view_func):
+        @wraps(view_func)
+        def _wrapper_view(request, *args, **kwargs):
+            partner_obj = partner.objects.get(id=settings.PARTNER_ID)
+            # If the partner is a single partner and the view is for a group partner, raise a permission error.
+            if is_single_partner(partner_obj.type) and not is_group:
+                raise CustomErrorAsDict(
+                    {
+                        "error": "Your company is not allowed to access this view",
+                        "error_i18n": "partnerTypeNotAllowed",
+                    }
+                )
+            return view_func(request, *args, **kwargs)
 
         return _wrapper_view
 
