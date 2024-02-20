@@ -24,19 +24,19 @@ const router = createRouter({
           path: 'affiliates',
           name: 'affiliates',
           component: () => import('./views/affiliates/Affiliates.vue'),
-          meta: { title: 'Affiliates', permissions: ['custom_view_affiliate'] },
+          meta: { title: 'Affiliates', permissions: ['custom_view_affiliate'], isGroup: true },
         },
         {
           path: 'affiliate/add',
           name: 'addAffiliate',
           component: () => import('./views/affiliate-form/AffiliateForm.vue'),
-          meta: { title: 'Add new Affiliate', permissions: ['create_affiliate'] },
+          meta: { title: 'Add new Affiliate', permissions: ['create_affiliate'], isGroup: true },
         },
         {
           path: 'affiliate/edit/:id',
           name: 'editAffiliate',
           component: () => import('./views/affiliate-form/AffiliateForm.vue'),
-          meta: { title: 'Edit Affiliate', permissions: ['edit_affiliate'] },
+          meta: { title: 'Edit Affiliate', permissions: ['edit_affiliate'], isGroup: true },
         },
         // Kit Routes
         {

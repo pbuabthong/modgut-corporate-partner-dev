@@ -1,5 +1,14 @@
 import { IPartner } from '@/types/data'
 
+export const SINGLE_PARTNER_TYPES = [
+  'Single Hospital',
+  'Single Wellness Center',
+  'Single Clinic',
+  'Single Laboratory',
+]
+
+export const GROUP_PARTNER_TYPES = ['Group of Hospitals', 'Group of Wellness Centers']
+
 export const PARTNER_INFO_INIT_STATE: IPartner = {
   id: null,
   name_th: '',
