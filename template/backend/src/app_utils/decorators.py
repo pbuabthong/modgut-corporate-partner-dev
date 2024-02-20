@@ -56,7 +56,7 @@ def any_permission_required(permissions):
     return decorator
 
 
-def restrict_partner_type(is_group=False):
+def restrict_partner_type(is_group=True):
     """
     Check if the partner type is allowed to access the view.
     @param is_group: If the view is for a group partner, set this to True.
@@ -67,7 +67,7 @@ def restrict_partner_type(is_group=False):
         def _wrapper_view(request, *args, **kwargs):
             partner_obj = partner.objects.get(id=settings.PARTNER_ID)
             # If the partner is a single partner and the view is for a group partner, raise a permission error.
-            if is_single_partner(partner_obj.type) and not is_group:
+            if is_single_partner(partner_obj.type) and is_group:
                 raise CustomErrorAsDict(
                     {
                         "error": "Your company is not allowed to access this view",

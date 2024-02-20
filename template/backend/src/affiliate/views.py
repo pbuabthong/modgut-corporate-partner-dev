@@ -10,6 +10,7 @@ from rest_framework.views import APIView
 
 from app_utils.id import generate_id
 from app_utils.error import CustomErrorAsDict
+from app_utils.decorators import restrict_partner_type
 from app_utils.query_request import filter_by_parts, get_query_limit
 
 from affiliate.serializers import AffiliateSerializer
@@ -31,6 +32,7 @@ class AffiliateList(APIView):
     permission_classes = [IsAuthenticated]
 
     @method_decorator(csrf_protect)
+    @method_decorator(restrict_partner_type(is_group=True))
     def get(self, request):
         """
         Get list of affiliates
@@ -98,6 +100,7 @@ class Affiliate(APIView):
             )
 
     @method_decorator(csrf_protect)
+    @method_decorator(restrict_partner_type(is_group=True))
     @method_decorator(permission_required("create_affiliate"))
     def post(self, request):
         """
@@ -176,6 +179,7 @@ class Affiliate(APIView):
             )
 
     @method_decorator(csrf_protect)
+    @method_decorator(restrict_partner_type(is_group=True))
     @method_decorator(permission_required("edit_affiliate"))
     def put(self, request):
         """
@@ -254,7 +258,9 @@ class Affiliate(APIView):
 
 
 class CurrentAffiliate(APIView):
+    permission_classes = [IsAuthenticated]
 
+    @method_decorator(csrf_protect)
     def get(self, request):
         """
         Get affiliate info of current user
