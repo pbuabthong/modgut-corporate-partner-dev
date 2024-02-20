@@ -244,6 +244,7 @@
     "incorrectOldPassword": "Incorrect current password.",
     "newPasswordSameAsOldPassword": "The new password must be different from the current password.",
     "newPasswordNotSameAsConfirmPassword": "The new password does not match the confirmed password.",
+    "partnerTypeNotAllowed": "Cannot do this action. Modgut does not support this functionality for your organization.",
     "webConfig": {
       "C1_is_lifestyle_questionnaire_required": "The lifestyle questionnaire is disabled, so you cannot record the customer's lifestyle questionnaire."
     },
@@ -467,8 +468,8 @@
         "list": [
           "Name should follow Title Case (APA Standard)",
           "Example: The World of Gut Microbiome",
-            "Please enter the {typeTitle} name as a full name that is not duplicated with other {typeTitle} names.",
-            "For example, Bangkok Hospital Chanthaburi, Bangkok Heart Hospital"
+          "Please enter the {typeTitle} name as a full name that is not duplicated with other {typeTitle} names.",
+          "For example, Bangkok Hospital Chanthaburi, Bangkok Heart Hospital"
         ]
       },
       "nameTH": {
@@ -477,8 +478,8 @@
           "If the user does not specify a Thai name, the English name will be used instead for display."
         ],
         "list": [
-            "Please enter the {typeTitle} name as a full name that is not duplicated with other {typeTitle} names.",
-            "For example, โรงพยาบาลกรุงเทพ จันทบุรี, โรงพยาบาลหัวใจกรุงเทพ"
+          "Please enter the {typeTitle} name as a full name that is not duplicated with other {typeTitle} names.",
+          "For example, โรงพยาบาลกรุงเทพ จันทบุรี, โรงพยาบาลหัวใจกรุงเทพ"
         ]
       },
       "location": {

@@ -245,6 +245,7 @@
     "incorrectOldPassword": "รหัสผ่านปัจจุบันไม่ถูกต้อง",
     "newPasswordSameAsOldPassword": "รหัสผ่านใหม่ต้องไม่เหมือนกับรหัสผ่านปัจจุบัน",
     "newPasswordNotSameAsConfirmPassword": "รหัสผ่านใหม่ไม่ตรงกับการยืนยันรหัสผ่านใหม่",
+    "partnerTypeNotAllowed": "ไม่สามารถดำเนินการได้ เนื่องจากมดกัตไม่รองรับฟังก์ชันนี้สำหรับองค์กรของคุณ",
     "webConfig": {
       "C1_is_lifestyle_questionnaire_required": "ฟังก์ชันการทำแบบสอบถามไลฟ์สไตล์ถูกปิดไว้ ทำให้คุณไม่สามารถบันทึกคำตอบของลูกค้าได้"
     },

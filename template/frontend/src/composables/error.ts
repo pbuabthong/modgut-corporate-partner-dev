@@ -1,5 +1,9 @@
-import { AxiosError } from 'axios'
+import { ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { AxiosError } from 'axios'
+
+import { INITIAL_DISPLAY_STATE } from '@/assets/default'
+import { IDisplayMessage } from '@/types'
 
 interface IResponseError {
   error: string
@@ -9,6 +13,8 @@ interface IResponseError {
 }
 
 export function useError() {
+  const displayMessage = ref<IDisplayMessage>({ ...INITIAL_DISPLAY_STATE })
+
   const { t } = useI18n()
 
   function getResponseErrorMessage(error: AxiosError) {
@@ -31,6 +37,7 @@ export function useError() {
   }
 
   return {
+    displayMessage,
     getResponseErrorMessage,
   }
 }
