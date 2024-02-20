@@ -1,10 +1,11 @@
 import { createRouter, createWebHistory } from 'vue-router'
 
 import i18n from './i18n'
-import metadata from '@/configs/metadata.json'
-import { checkRightToAccess, getAccountInfo } from './utils/auth'
 import { accountAuthStore } from './stores/auth'
-import { kitRegistrationRouteGuard } from './utils/routeGuard'
+import { checkRightToAccess, getAccountInfo } from './utils/auth'
+import { kitRegistrationRouteGuard, setWebConfig } from './utils/route'
+import { checkSinglePartner } from './utils/partner'
+import { partnerConfigStore } from './stores/partner'
 
 const router = createRouter({
   history: createWebHistory(),
@@ -25,19 +26,19 @@ const router = createRouter({
           path: 'affiliates',
           name: 'affiliates',
           component: () => import('./views/affiliates/Affiliates.vue'),
-          meta: { title: 'Affiliates', permissions: ['custom_view_affiliate'] },
+          meta: { title: 'Affiliates', permissions: ['custom_view_affiliate'], isGroup: true },
         },
         {
           path: 'affiliate/add',
           name: 'addAffiliate',
           component: () => import('./views/affiliate-form/AffiliateForm.vue'),
-          meta: { title: 'Add new Affiliate', permissions: ['create_affiliate'] },
+          meta: { title: 'Add new Affiliate', permissions: ['create_affiliate'], isGroup: true },
         },
         {
           path: 'affiliate/edit/:id',
           name: 'editAffiliate',
           component: () => import('./views/affiliate-form/AffiliateForm.vue'),
-          meta: { title: 'Edit Affiliate', permissions: ['edit_affiliate'] },
+          meta: { title: 'Edit Affiliate', permissions: ['edit_affiliate'], isGroup: true },
         },
         // Kit Routes
         {
@@ -270,21 +271,35 @@ const router = createRouter({
 
 // Before the route is resolved (Global)
 router.beforeEach(async (to, _, next) => {
-  // Assign web title
-  const TITLE = `Modgut | ${metadata.name}`
-  window.document.title = to.meta.title ? `${TITLE} - ${to.meta.title}` : TITLE
+  /**
+   * Setup web configuration
+   */
 
-  // Locale
+  await setWebConfig(to)
+
+  // Set localization
   const SUPPORTED_LOCALES = ['en', 'th']
   let locale = localStorage.getItem('locale') || 'en'
   if (!SUPPORTED_LOCALES.includes(locale)) locale = 'en'
   i18n.global.locale.value = locale as 'en' | 'th'
 
-  // For Page that not need to authenticate.
+  /**
+   * Check partner access right
+   */
+
+  // P1: Check if the partner is a single partner and try to access group page
+  const isSinglePartner = checkSinglePartner(partnerConfigStore)
+  if (isSinglePartner && to.meta.isGroup) return next({ name: 'dashboard' })
+
+  /**
+   * Check user authentication and permissions
+   */
+
+  // U1: For Page that not need to authenticate.
   const noNeed2AuthenNameList = ['viewCustomerConsent', 'customerGiveConsent']
   if (noNeed2AuthenNameList.includes(to.name as string)) return next()
 
-  // Check authentication
+  // U2: For Page that need to authenticate.
   const accountInfo = await getAccountInfo()
   if (accountInfo) Object.assign(accountAuthStore, accountInfo)
   const destination = to.path === '/home' ? undefined : to.fullPath
@@ -295,11 +310,12 @@ router.beforeEach(async (to, _, next) => {
     return next({ name: 'dashboard' })
   }
 
-  // Check if the user has the required permission
+  // U3: Check if the user has the required permission
   const requiredPermissions = (to.meta.permissions as string[]) || []
-  const havePermission = checkRightToAccess(requiredPermissions)
+  const allowAccess = checkRightToAccess(requiredPermissions)
+
   // TODO: Go to 403 page
-  havePermission ? next() : next('/home')
+  allowAccess ? next() : next({ name: 'dashboard' })
 })
 
 export default router

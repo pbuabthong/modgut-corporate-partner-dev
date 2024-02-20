@@ -489,7 +489,7 @@ class StaffList(APIView):
             # * If requester belong to admin (belong_admin_unit) then get all staffs,
             # * otherwise get staffs under requester's affiliate
             if request.user.belong_admin_unit:
-                staffs = User.objects.all()
+                staffs = User.objects.filter(partner=settings.PARTNER_ID)
             else:
                 staffs = User.objects.filter(affiliate=request.user.affiliate)
 
