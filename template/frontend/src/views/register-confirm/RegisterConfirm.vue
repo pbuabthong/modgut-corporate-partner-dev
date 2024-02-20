@@ -39,8 +39,6 @@
 <script setup lang="ts">
 import { reactive, ref } from 'vue'
 
-import { INITIAL_DISPLAY_STATE } from '@/assets/default'
-
 import CustomerDetail from '../customer-info/components/CustomerDetail.vue'
 import HealthDetail from '../customer-info/components/HealthDetail.vue'
 import Button from '@/components/Button.vue'
@@ -53,6 +51,12 @@ const { t } = useI18n()
 
 import { useRouter } from 'vue-router'
 const router = useRouter()
+
+import { useError } from '@/composables/error'
+const { getResponseErrorMessage } = useError()
+
+import { useDisplayMessage } from '@/composables/displayMessage'
+const { displayMessage } = useDisplayMessage()
 
 // Customer Data -------------------------------------------
 
@@ -84,11 +88,7 @@ import { ValidationError } from 'joi'
 import { validateCustomer } from '@/views/customer-info/validators/customer'
 import { scrollToTop } from '@/utils/screen'
 
-import { useError } from '@/composables/error'
-const { getResponseErrorMessage } = useError()
-
 const validationError = ref<ValidationError>()
-const displayMessage = reactive({ ...INITIAL_DISPLAY_STATE })
 
 const confirmDialog = ref()
 const completeDialog = ref()
@@ -108,26 +108,26 @@ async function submit() {
   try {
     const validation = validateCustomer(customer)
     if (validation.error) throw validation.error
-    displayMessage.isShown = false
+    displayMessage.value.isShown = false
     await axios.post('/api/kit/register', body, getCSRFConfig())
     completeDialog.value.visible = true
     clearPersist()
   } catch (error) {
-    displayMessage.severity = 'error'
+    displayMessage.value.severity = 'error'
     if (error instanceof ValidationError) {
       validationError.value = error
       scrollToTop()
-      displayMessage.message = `${t('error.invalidCustomerProfile')} (${error.message})`
+      displayMessage.value.message = `${t('error.invalidCustomerProfile')} (${error.message})`
     } else if (error instanceof AxiosError) {
       const e = getResponseErrorMessage(error)
       // Handle no active consent, route to consent page
       if (e.key === 'noActiveConsent')
         return router.push({ name: 'consentTypes', query: { cid: customer.id } })
-      displayMessage.message = e.message
+      displayMessage.value.message = e.message
     } else {
       console.error(error)
     }
-    displayMessage.isShown = true
+    displayMessage.value.isShown = true
   }
 }
 

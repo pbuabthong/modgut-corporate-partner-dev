@@ -112,6 +112,9 @@ import { useRouter, useRoute } from 'vue-router'
 const router = useRouter()
 const route = useRoute()
 
+import { useError } from '@/composables/error'
+const { getResponseErrorMessage } = useError()
+
 const otpToken = ref('')
 const cooldownTime = ref(30)
 const isCounting = ref(true)
@@ -145,9 +148,6 @@ import { ValidationError } from 'joi'
 import { VALIDATION_STATE_INIT_STATE } from '@/defaults/form'
 import { IValidationState } from '@/types/form'
 import { validateOTPToken } from '../validators/otp'
-
-import { useError } from '@/composables/error'
-const { getResponseErrorMessage } = useError()
 
 import { useLoading } from '@/composables/loading'
 const { isLoading, setLoading } = useLoading(false)

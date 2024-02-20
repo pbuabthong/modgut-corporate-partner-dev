@@ -92,8 +92,6 @@ import InputBox from '@/components/InputBox.vue'
 
 import { getCSRFConfig } from '@/utils/auth'
 import { getFullname } from '@/utils/profile'
-import { IDisplayMessage } from '@/types'
-import { INITIAL_DISPLAY_STATE } from '@/assets/default'
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
@@ -102,7 +100,11 @@ import { useRouter, useRoute } from 'vue-router'
 const router = useRouter()
 const route = useRoute()
 
-const displayMessage = ref<IDisplayMessage>({...INITIAL_DISPLAY_STATE})
+import { useError } from '@/composables/error'
+const { getResponseErrorMessage } = useError()
+
+import { useDisplayMessage } from '@/composables/displayMessage'
+const { displayMessage } = useDisplayMessage()
 
 // States ------------------------------------
 
@@ -133,9 +135,6 @@ const success = ref(false)
 // -------------------------------------------
 
 // Decrypt URL -------------------------------
-
-import { useError } from '@/composables/error'
-const { getResponseErrorMessage } = useError()
 
 async function decryptURL() {
   try {

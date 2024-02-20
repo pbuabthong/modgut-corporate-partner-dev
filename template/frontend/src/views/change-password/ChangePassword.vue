@@ -92,6 +92,9 @@ const router = useRouter()
 import { useError } from '@/composables/error'
 const { getResponseErrorMessage } = useError()
 
+import { useDisplayMessage } from '@/composables/displayMessage'
+const { displayMessage } = useDisplayMessage()
+
 // Routing ------------------------------------------------------
 
 function handleGoingBack() {
@@ -107,7 +110,7 @@ import { fields } from './configs/passwordConfig'
 import { accountAuthStore } from '@/stores/auth'
 import { getFullname } from '@/utils/profile'
 
-import { CHANGE_PASSWORD_INIT_STATE, INITIAL_DISPLAY_STATE } from '@/assets/default'
+import { CHANGE_PASSWORD_INIT_STATE } from '@/assets/default'
 import { InputBoxType } from '@/types'
 import { IPassword } from '@/types/data'
 
@@ -128,12 +131,10 @@ import { IFormValidationState } from '@/types/form'
 const dataKeys = Object.keys(CHANGE_PASSWORD_INIT_STATE)
 const validationState = reactive<IFormValidationState>(setFormValidationStates(dataKeys))
 
-const displayMessage = reactive({ ...INITIAL_DISPLAY_STATE })
-
 const successful = ref(false)
 
 async function submit() {
-  displayMessage.isShown = false
+  displayMessage.value.isShown = false
   try {
     const body = data.value
     // Validate
@@ -147,7 +148,7 @@ async function submit() {
     successful.value = true
   } catch (error) {
     console.error(error)
-    displayMessage.severity = 'error'
+    displayMessage.value.severity = 'error'
     if (error instanceof ValidationError) {
       const ve = error as ValidationError
       const invalidKeys = getInvalidKeys(ve)
@@ -156,14 +157,14 @@ async function submit() {
         const message = ve.details.find((d) => d.context?.label === k)?.message
         validationState[k as string].message = message as string
       })
-      displayMessage.message = t('error.invalidChangingPassword')
+      displayMessage.value.message = t('error.invalidChangingPassword')
     } else if (error instanceof AxiosError) {
       const e = getResponseErrorMessage(error)
-      displayMessage.message = e.message
+      displayMessage.value.message = e.message
     } else {
-      displayMessage.message = t('error.unknown')
+      displayMessage.value.message = t('error.unknown')
     }
-    displayMessage.isShown = true
+    displayMessage.value.isShown = true
   }
 }
 </script>

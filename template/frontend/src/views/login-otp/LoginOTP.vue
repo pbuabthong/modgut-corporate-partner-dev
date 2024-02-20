@@ -25,6 +25,12 @@ import FormVerify from './components/FormVerify.vue'
 import { useDirty } from '@/composables/dirty'
 const { isDirty, setDirty } = useDirty()
 
+import { useError } from '@/composables/error'
+const { getResponseErrorMessage } = useError()
+
+import { useDisplayMessage } from '@/composables/displayMessage'
+const { displayMessage } = useDisplayMessage()
+
 const isRequestSent = ref(false)
 const isCounting = ref(false)
 const refCode = ref('')
@@ -35,12 +41,7 @@ const destination = ref('')
 import axios, { AxiosError } from 'axios'
 import { getCSRFConfig } from '@/utils/auth'
 import { INITIAL_DISPLAY_STATE } from '@/assets/default'
-import { IDisplayMessage } from '@/types'
 
-import { useError } from '@/composables/error'
-const { getResponseErrorMessage } = useError()
-
-const displayMessage = ref<IDisplayMessage>({ ...INITIAL_DISPLAY_STATE })
 const isForceDisabled = ref(false)
 
 async function sendOTPRequest(dest: string) {

@@ -145,6 +145,12 @@ import { useRoute, useRouter } from 'vue-router'
 const route = useRoute()
 const router = useRouter()
 
+import { useError } from '@/composables/error'
+const { getResponseErrorMessage } = useError()
+
+import { useDisplayMessage } from '@/composables/displayMessage'
+const { displayMessage } = useDisplayMessage()
+
 // Page detail ---------------------------------------------------------------
 
 // Detail on the page
@@ -215,9 +221,6 @@ import { ValidationError } from 'joi'
 import { validateDestination } from './validators/destination'
 import { getCSRFConfig } from '@/utils/auth'
 
-import { useError } from '@/composables/error'
-const { getResponseErrorMessage } = useError()
-
 // Send State
 const INITIAL_STATE = {
   sent: false,
@@ -229,7 +232,6 @@ const INITIAL_STATE = {
 }
 const destination = ref('')
 const state = reactive({ ...INITIAL_STATE })
-const displayMessage = reactive({ ...INITIAL_DISPLAY_STATE })
 const hiddenNextButton = ref(true)
 
 // Button Config
@@ -270,8 +272,8 @@ async function sendConsentRequest() {
     const result = await axios.post('/api/consent/request', body, getCSRFConfig())
     // Update states
     state.sentCount++
-    displayMessage.severity = 'success'
-    displayMessage.message = detail.value.success
+    displayMessage.value.severity = 'success'
+    displayMessage.value.message = detail.value.success
     state.success = true
     // Create pipe to receive consent response
     const token = result.data.token
@@ -281,22 +283,22 @@ async function sendConsentRequest() {
     // Start cooldown for 'Next' button
     startNextCooldown()
   } catch (error) {
-    displayMessage.severity = 'error'
+    displayMessage.value.severity = 'error'
     // Handle Error by type
     if (error instanceof ValidationError) {
       state.invalid = true
-      displayMessage.message = t(error.message)
+      displayMessage.value.message = t(error.message)
     } else if (error instanceof AxiosError) {
       const e = getResponseErrorMessage(error)
       state.failCount++
-      displayMessage.message = e.message
+      displayMessage.value.message = e.message
     } else {
       state.failCount++
       console.error(error)
-      displayMessage.message = detail.value.error
+      displayMessage.value.message = detail.value.error
     }
   } finally {
-    displayMessage.isShown = true
+    displayMessage.value.isShown = true
   }
 }
 

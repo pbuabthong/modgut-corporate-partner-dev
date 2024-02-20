@@ -117,12 +117,11 @@ const props = defineProps({
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
 
-// Loading State ---------------------------------------
-
 import { useLoading } from '@/composables/loading'
 const { isLoading, setLoading } = useLoading(true)
 
-// -----------------------------------------------------
+import { useError } from '@/composables/error'
+const { getResponseErrorMessage } = useError()
 
 // Dialog ----------------------------------------------
 
@@ -132,9 +131,6 @@ import { getCSRFConfig } from '@/utils/auth'
 import { validateRoleName } from '../validators/role'
 import { IValidationState } from '@/types/form'
 import { VALIDATION_STATE_INIT_STATE } from '@/defaults/form'
-
-import { useError } from '@/composables/error'
-const { getResponseErrorMessage } = useError()
 
 import { useDisplayMessage } from '@/composables/displayMessage'
 const { displayMessage, resetDisplayMessage } = useDisplayMessage()

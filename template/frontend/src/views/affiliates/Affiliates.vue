@@ -96,7 +96,10 @@ import { useLoading } from '@/composables/loading'
 const { isLoading, setLoading } = useLoading()
 
 import { useError } from '@/composables/error'
-const { displayMessage, getResponseErrorMessage } = useError()
+const { getResponseErrorMessage } = useError()
+
+import { useDisplayMessage } from '@/composables/displayMessage'
+const { displayMessage } = useDisplayMessage()
 
 // Affiliates ---------------------------------------------
 
