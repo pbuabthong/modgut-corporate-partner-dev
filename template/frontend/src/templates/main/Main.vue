@@ -250,7 +250,7 @@ const router = useRouter()
 // Sidebar Menu --------------------------------------------------
 
 import { partnerConfigStore } from '@/stores/partner'
-import { isSinglePartner } from '@/utils/partner'
+import { checkSinglePartner } from '@/utils/partner'
 
 function checkPermissions(routeName: string) {
   /**
@@ -263,7 +263,7 @@ function checkPermissions(routeName: string) {
     // 1: Check partner configuration, disable group-type menu(s) for single-type partner
     if (!partnerConfigStore) throw new Error()
     const isGroupRoute = destination?.meta?.isGroup as boolean
-    if (isSinglePartner(partnerConfigStore) && isGroupRoute) return false
+    if (checkSinglePartner(partnerConfigStore) && isGroupRoute) return false
     // 2: Check permission list
     const permissionList = destination?.meta?.permissions as string[]
     if (!permissionList) return true

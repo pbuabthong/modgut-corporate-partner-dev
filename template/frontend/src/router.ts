@@ -4,6 +4,8 @@ import i18n from './i18n'
 import { accountAuthStore } from './stores/auth'
 import { checkRightToAccess, getAccountInfo } from './utils/auth'
 import { kitRegistrationRouteGuard, setWebConfig } from './utils/route'
+import { checkSinglePartner } from './utils/partner'
+import { partnerConfigStore } from './stores/partner'
 
 const router = createRouter({
   history: createWebHistory(),
@@ -269,7 +271,10 @@ const router = createRouter({
 
 // Before the route is resolved (Global)
 router.beforeEach(async (to, _, next) => {
-  // Setup website configuration
+  /**
+   * Setup web configuration
+   */
+
   await setWebConfig(to)
 
   // Set localization
@@ -278,11 +283,23 @@ router.beforeEach(async (to, _, next) => {
   if (!SUPPORTED_LOCALES.includes(locale)) locale = 'en'
   i18n.global.locale.value = locale as 'en' | 'th'
 
-  // For Page that not need to authenticate.
+  /**
+   * Check partner access right
+   */
+
+  // P1: Check if the partner is a single partner and try to access group page
+  const isSinglePartner = checkSinglePartner(partnerConfigStore)
+  if (isSinglePartner && to.meta.isGroup) return next({ name: 'dashboard' })
+
+  /**
+   * Check user authentication and permissions
+   */
+
+  // U1: For Page that not need to authenticate.
   const noNeed2AuthenNameList = ['viewCustomerConsent', 'customerGiveConsent']
   if (noNeed2AuthenNameList.includes(to.name as string)) return next()
 
-  // Check authentication
+  // U2: For Page that need to authenticate.
   const accountInfo = await getAccountInfo()
   if (accountInfo) Object.assign(accountAuthStore, accountInfo)
   const destination = to.path === '/home' ? undefined : to.fullPath
@@ -293,11 +310,12 @@ router.beforeEach(async (to, _, next) => {
     return next({ name: 'dashboard' })
   }
 
-  // Check if the user has the required permission
+  // U3: Check if the user has the required permission
   const requiredPermissions = (to.meta.permissions as string[]) || []
-  const havePermission = checkRightToAccess(requiredPermissions)
+  const allowAccess = checkRightToAccess(requiredPermissions)
+
   // TODO: Go to 403 page
-  havePermission ? next() : next('/home')
+  allowAccess ? next() : next({ name: 'dashboard' })
 })
 
 export default router
