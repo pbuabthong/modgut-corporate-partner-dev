@@ -1,10 +1,9 @@
 import { createRouter, createWebHistory } from 'vue-router'
 
 import i18n from './i18n'
-import metadata from '@/configs/metadata.json'
-import { checkRightToAccess, getAccountInfo } from './utils/auth'
 import { accountAuthStore } from './stores/auth'
-import { kitRegistrationRouteGuard } from './utils/routeGuard'
+import { checkRightToAccess, getAccountInfo } from './utils/auth'
+import { kitRegistrationRouteGuard, setWebConfig } from './utils/route'
 
 const router = createRouter({
   history: createWebHistory(),
@@ -270,11 +269,10 @@ const router = createRouter({
 
 // Before the route is resolved (Global)
 router.beforeEach(async (to, _, next) => {
-  // Assign web title
-  const TITLE = `Modgut | ${metadata.name}`
-  window.document.title = to.meta.title ? `${TITLE} - ${to.meta.title}` : TITLE
+  // Setup website configuration
+  await setWebConfig(to)
 
-  // Locale
+  // Set localization
   const SUPPORTED_LOCALES = ['en', 'th']
   let locale = localStorage.getItem('locale') || 'en'
   if (!SUPPORTED_LOCALES.includes(locale)) locale = 'en'
