@@ -129,7 +129,7 @@
     "existingCustomerNotUse": "Not Use Existing Data",
     "dataBeforeChange": "Data Before Change",
     "logo": "Main Partner Logo",
-    "slug": "Keyword (SLUG)",
+    "slug": "Sub-Domain (SLUG)",
     "partnerEmail": "Main Partner Email",
     "otherEmail": "Other Email",
     "testReportApproval": "Test Report Approval",
@@ -408,7 +408,7 @@
       "subtitle": "For any inquiry, please contact customer service."
     },
     "cannotAddDisplayRole": "{role} can have only one display role.",
-    "slug": "Used for website URL. (Ex: https://[slug].modgut.com)",
+    "slug": "Used for website URL. (Ex: https://[sub-domain].modgut.com)",
     "pressEnterAfterTypingUnderlyingDisease": "Please press Enter after typing various underlying disease.",
     "pressEnterAfterTypingAbnormalities": "Please press Enter after typing various abnormalities.",
     "selectAffiliate": "Please select affiliate",

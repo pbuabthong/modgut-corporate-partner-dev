@@ -130,7 +130,7 @@
     "existingCustomerNotUse": "ไม่ใช้ข้อมูลเดิม",
     "dataBeforeChange": "ข้อมูลก่อนเปลี่ยน",
     "logo": "โลโก้ (ตราสัญลักษณ์)",
-    "slug": "คำสำคัญ (สำหรับใส่ใน web url)",
+    "slug": "Sub-Domain (สำหรับใส่ใน Web URL)",
     "partnerEmail": "อีเมลพาร์ทเนอร์หลัก",
     "otherEmail": "อีเมลอื่น ๆ",
     "testReportApproval": "การอนุมัติรายงานผลการตรวจ",
@@ -407,7 +407,7 @@
       "subtitle": "หากมีข้อสงสัยกรุณาติดต่อเจ้าหน้าที่"
     },
     "cannotAddDisplayRole": "{role} มีได้เพียงชื่อบทบาทเดียวเท่านั้น",
-    "slug": "ใช้กำหนด Website URL (ตัวอย่าง: https://[slug].modgut.com)",
+    "slug": "ใช้กำหนด Website URL (ตัวอย่าง: https://[sub-domain].modgut.com)",
     "pressEnterAfterTypingUnderlyingDisease": "กรุณากด Enter หลังพิมพ์โรคประจำตัวชนิดต่างๆ",
     "pressEnterAfterTypingAbnormalities": "กรุณากด Enter หลังพิมพ์อาการผิดปกติชนิดต่างๆ",
     "selectAffiliate": "กรุณาเลือกหน่วยงานย่อย",
