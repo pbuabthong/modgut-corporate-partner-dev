@@ -106,7 +106,7 @@
     "notConsented": "ไม่ให้คำยินยอม",
     "consentClientApp": "ระบบ Client",
     "consentPartnerSMS": "SMS ระบบ Partner",
-    "consentPartnerEmail": "E-mail ระบบ Partner",
+    "consentPartnerEmail": "E-Mail ระบบ Partner",
     "consentPartnerPaper": "ยื่นเอกสารกระดาษ ระบบ Partner",
     "consentCantReceive": "ไม่สามารถรับเอกสารได้",
     "consentChangeToEmail": "เปลี่ยนเป็นอีเมล",
