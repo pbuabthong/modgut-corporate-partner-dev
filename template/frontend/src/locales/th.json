@@ -483,7 +483,8 @@
         ],
         "list": ["สามารถเลือกใช้ได้ทั้งภาษาไทยและภาษาอังกฤษ แต่แนะนำให้ใช้ภาษาไทย"]
       }
-    }
+    },
+    "notAllowThirdPartyToEditCustomerData": "กรุณาแจ้งลูกค้าให้แก้ไขข้อมูลด้วยตัวเองที่ระบบ Modgut Retail (client.modgut.com)"
   },
   "common": {
     "removeAll": "นำออกทั้งหมด",

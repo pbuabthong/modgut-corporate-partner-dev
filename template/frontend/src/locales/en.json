@@ -489,7 +489,8 @@
         ],
         "list": ["Both Thai and English languages can be used, but it is recommended to use Thai."]
       }
-    }
+    },
+    "notAllowThirdPartyToEditCustomerData": "Please inform the customer to edit their own data in the Modgut Retail system (client.modgut.com)"
   },
   "common": {
     "removeAll": "Remove All",
