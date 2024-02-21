@@ -185,7 +185,7 @@ import ConfirmEditDialog from './components/ConfirmEditDialog.vue'
 import RolePermissions from './components/RolePermissions.vue'
 
 import { IAffiliate, IAccount, IAccountDT, IMaximumAccounts } from '@/types/data'
-import { ACCOUNT_FORM_INIT_STATE, DEFAULT_FILTERS, INITIAL_DISPLAY_STATE } from '@/assets/default'
+import { ACCOUNT_FORM_INIT_STATE, DEFAULT_FILTERS } from '@/assets/default'
 import { ACCOUNT_STATUSES } from '@/defaults/account'
 
 import { useI18n } from 'vue-i18n'
@@ -197,6 +197,12 @@ const route = useRoute()
 
 import { useLoading } from '@/composables/loading'
 const { isLoading, setLoading } = useLoading()
+
+import { useError } from '@/composables/error'
+const { getResponseErrorMessage } = useError()
+
+import { useDisplayMessage } from '@/composables/displayMessage'
+const { displayMessage } = useDisplayMessage()
 
 // Form config ------------------------------------------------------------
 
@@ -325,9 +331,6 @@ watch(
 import { accountAuthStore } from '@/stores/auth'
 import { getCSRFConfig } from '@/utils/auth'
 
-import { useError } from '@/composables/error'
-const { getResponseErrorMessage } = useError()
-
 const { isLoading: isSaveLoading, setLoading: setSaveLoading } = useLoading()
 setSaveLoading(false)
 
@@ -336,7 +339,6 @@ const { showToast } = useToast()
 
 const successMessage = ref<string>('')
 const successful = ref(false)
-const displayMessage = reactive({ ...INITIAL_DISPLAY_STATE })
 
 const newAccountsDT = computed(() => insertAccountDT(newAccounts.value))
 
@@ -344,7 +346,7 @@ async function saveNewStaff() {
   // Prevent multiple click
   if (isSaveLoading.value) return
   setSaveLoading(true)
-  displayMessage.isShown = false
+  displayMessage.value.isShown = false
   // Send save request
   try {
     // Validation for new accounts
@@ -371,17 +373,17 @@ async function saveNewStaff() {
     if (!result.data.notified) return
     showToast('success', t('success.notifiedStaff'), t('instruction.notifyCreatedAccount'))
   } catch (error) {
-    displayMessage.severity = 'error'
+    displayMessage.value.severity = 'error'
     if (error instanceof AxiosError) {
       const e = getResponseErrorMessage(error)
-      displayMessage.message = e.message
+      displayMessage.value.message = e.message
     } else if (error instanceof ValidationError) {
       const e = error as ValidationError
-      displayMessage.message = t(e.message)
+      displayMessage.value.message = t(e.message)
     } else {
       console.error(error)
     }
-    displayMessage.isShown = true
+    displayMessage.value.isShown = true
   } finally {
     setSaveLoading(false)
   }

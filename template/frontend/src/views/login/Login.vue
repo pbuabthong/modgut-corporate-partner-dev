@@ -56,7 +56,7 @@
   </div>
 </template>
 <script lang="ts" setup>
-import { reactive, ref } from 'vue'
+import { ref } from 'vue'
 import BoxContainer from '@/components/BoxContainer.vue'
 import InputBox from '@/components/InputBox.vue'
 import Button from '@/components/Button.vue'
@@ -71,6 +71,12 @@ import { useRouter, useRoute } from 'vue-router'
 const router = useRouter()
 const route = useRoute()
 
+import { useError } from '@/composables/error'
+const { getResponseErrorMessage } = useError()
+
+import { useDisplayMessage } from '@/composables/displayMessage'
+const { displayMessage } = useDisplayMessage()
+
 // Login ----------------------------
 
 import axios, { AxiosError } from 'axios'
@@ -79,13 +85,8 @@ import { getCSRFConfig } from '@/utils/auth'
 import { useLoading } from '@/composables/loading'
 const { isLoading, setLoading } = useLoading(false)
 
-import { useError } from '@/composables/error'
-const { getResponseErrorMessage } = useError()
-
 const identifier = ref('')
 const password = ref('')
-
-const displayMessage = reactive({ isShown: false, severity: 'error', message: '' })
 
 async function login() {
   setLoading(true)
@@ -100,10 +101,10 @@ async function login() {
     const redirectPath = route.query.next as string
     redirectPath ? router.push(redirectPath) : router.push({ name: 'dashboard' })
   } catch (error) {
-    displayMessage.isShown = true
+    displayMessage.value.isShown = true
     if (error instanceof AxiosError) {
       const e = getResponseErrorMessage(error)
-      displayMessage.message = e.message
+      displayMessage.value.message = e.message
     }
   } finally {
     setLoading(false)

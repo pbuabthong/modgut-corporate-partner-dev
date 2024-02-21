@@ -109,9 +109,8 @@
 import { reactive, ref, watch, onMounted } from 'vue'
 import axios, { AxiosError } from 'axios'
 
-import { IChoice, IDisplayMessage } from '@/types'
+import { IChoice } from '@/types'
 import { IAccount, ITestKitPackage } from '@/types/data'
-import { INITIAL_DISPLAY_STATE } from '@/assets/default'
 
 import Message from 'primevue/message'
 import Header from '@/components/Header.vue'
@@ -129,7 +128,11 @@ import { useRouter, useRoute } from 'vue-router'
 const router = useRouter()
 const route = useRoute()
 
-const displayMessage = ref<IDisplayMessage>({ ...INITIAL_DISPLAY_STATE })
+import { useError } from '@/composables/error'
+const { getResponseErrorMessage } = useError()
+
+import { useDisplayMessage } from '@/composables/displayMessage'
+const { displayMessage } = useDisplayMessage()
 
 import { TEST_KIT_REGISTRATION_INIT_STATE } from '@/assets/default'
 const formData = reactive({ ...TEST_KIT_REGISTRATION_INIT_STATE })
@@ -178,9 +181,6 @@ storeCustomerInfo()
 // Check kit and show info -----------------------------------
 
 import { validateTestKitCode, validateKitRegistration } from './validators/kit'
-
-import { useError } from '@/composables/error'
-const { getResponseErrorMessage } = useError()
 
 const KIT_INIT_STATE = { package_name: '', package_account_type: '' }
 const kit = reactive<ITestKitPackage>({ ...KIT_INIT_STATE })

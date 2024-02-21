@@ -16,8 +16,7 @@ import LoadingScreen from '@/components/built-in/LoadingScreen.vue'
 
 import { testKitRegistrationStore } from '@/stores/kit'
 import { ICustomerProfile, ITestKitRelatedInfo } from '@/types/data'
-import { CUSTOMER_PROFILE_FORM_INIT_STATE, INITIAL_DISPLAY_STATE } from '@/assets/default'
-import { IDisplayMessage } from '@/types'
+import { CUSTOMER_PROFILE_FORM_INIT_STATE } from '@/assets/default'
 
 import { useRoute } from 'vue-router'
 const route = useRoute()
@@ -25,19 +24,20 @@ const route = useRoute()
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
 
+import { useError } from '@/composables/error'
+const { getResponseErrorMessage } = useError()
+
+import { useDisplayMessage } from '@/composables/displayMessage'
+const { displayMessage } = useDisplayMessage()
+
 // Data ----------------------------------------------------
 
 import axios, { AxiosError } from 'axios'
-
-import { useError } from '@/composables/error'
-const { getResponseErrorMessage } = useError()
 
 import { useLoading } from '@/composables/loading'
 const { isLoading, setLoading } = useLoading(true)
 
 const customer = ref<ICustomerProfile>({ ...CUSTOMER_PROFILE_FORM_INIT_STATE })
-
-const displayMessage = ref<IDisplayMessage>({ ...INITIAL_DISPLAY_STATE })
 
 async function getRegistrationData() {
   const hashCode = route.query.htid as string

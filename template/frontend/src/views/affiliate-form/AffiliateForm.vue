@@ -224,6 +224,12 @@ const route = useRoute()
 import { useLoading } from '@/composables/loading'
 const { isLoading, setLoading } = useLoading()
 
+import { useError } from '@/composables/error'
+const { getResponseErrorMessage } = useError()
+
+import { useDisplayMessage } from '@/composables/displayMessage'
+const { displayMessage } = useDisplayMessage()
+
 // Page Route -----------------------------------------
 
 const EDITING_ROUTES = ['editAffiliate']
@@ -296,7 +302,7 @@ function resetFormData() {
 
 // Add new affiliate to the table (unsave)
 function addAffiliate() {
-  displayMessage.isShown = false
+  displayMessage.value.isShown = false
   try {
     // Generate temporary id
     data.id = `TEMP${-(newAffiliates.value.length + 1)}`
@@ -312,9 +318,9 @@ function addAffiliate() {
     console.error(error)
     if (error instanceof ValidationError) {
       validationError.value = error
-      displayMessage.message = t('error.invalidAffiliate')
+      displayMessage.value.message = t('error.invalidAffiliate')
     }
-    displayMessage.isShown = true
+    displayMessage.value.isShown = true
   }
 }
 
@@ -396,7 +402,6 @@ import { IFormValidationState } from '@/types/form'
 import { ValidationError } from 'joi'
 import { validateAffiliate } from './validators/affiliate'
 import { scrollToTop } from '@/utils/screen'
-import { INITIAL_DISPLAY_STATE } from '@/assets/default'
 
 const { isLoading: isSaveLoading, setLoading: setSaveLoading } = useLoading()
 setSaveLoading(false)
@@ -404,7 +409,6 @@ setSaveLoading(false)
 const dataKeys = Object.keys(AFFILIATE_FORM_INIT_STATE)
 const validationState = reactive<IFormValidationState>(setFormValidationStates(dataKeys))
 const validationError = ref() // TODO: Assign type 'ValidationError' and fix type error on watching
-const displayMessage = reactive({ ...INITIAL_DISPLAY_STATE })
 
 // Validation + Submit Form
 function submit() {
@@ -418,17 +422,17 @@ function submit() {
     id.value = route.params.id as string
     const validation = validateAffiliate(data)
     if (validation.error) throw validation.error
-    displayMessage.isShown = false
+    displayMessage.value.isShown = false
     saveSpecificAffiliate(id.value)
   } catch (error) {
-    displayMessage.severity = 'error'
+    displayMessage.value.severity = 'error'
     if (error instanceof ValidationError) {
       validationError.value = error
       scrollToTop()
-      displayMessage.message = t('error.invalidAffiliate')
+      displayMessage.value.message = t('error.invalidAffiliate')
     } else {
     }
-    displayMessage.isShown = true
+    displayMessage.value.isShown = true
   } finally {
     setSaveLoading(false)
   }
@@ -453,9 +457,6 @@ import { getCSRFConfig } from '@/utils/auth'
 import { useToast } from '@/composables/toast'
 const { showToast } = useToast()
 
-import { useError } from '@/composables/error'
-const { getResponseErrorMessage } = useError()
-
 async function saveNewAffiliate() {
   try {
     let newAffiliatesList = newAffiliates.value.map((affiliate) => ({
@@ -476,12 +477,12 @@ async function saveNewAffiliate() {
     showToast('success', t('success.notifiedAffiliate'), t('instruction.notifyCreatedAffiliate'))
   } catch (error) {
     console.error(error)
-    displayMessage.severity = 'error'
+    displayMessage.value.severity = 'error'
     if (error instanceof AxiosError) {
       const e = getResponseErrorMessage(error)
-      displayMessage.message = e.message
+      displayMessage.value.message = e.message
     }
-    displayMessage.isShown = true
+    displayMessage.value.isShown = true
   }
 }
 
@@ -504,12 +505,12 @@ async function saveSpecificAffiliate(affiliateId: string) {
     showToast('success', t('success.notifiedAffiliate'), t('instruction.notifyEditedAffiliate'))
   } catch (error) {
     console.error(error)
-    displayMessage.severity = 'error'
+    displayMessage.value.severity = 'error'
     if (error instanceof AxiosError) {
       const e = getResponseErrorMessage(error)
-      displayMessage.message = e.message
+      displayMessage.value.message = e.message
     }
-    displayMessage.isShown = true
+    displayMessage.value.isShown = true
   }
 }
 
