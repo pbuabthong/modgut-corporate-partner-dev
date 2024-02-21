@@ -12,21 +12,22 @@
 import { ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
-import {
-  CUSTOMER_IDENTIFIER_INIT_STATE,
-  CUSTOMER_PROFILE_FORM_INIT_STATE,
-} from '@/assets/default'
+import { CUSTOMER_IDENTIFIER_INIT_STATE, CUSTOMER_PROFILE_FORM_INIT_STATE } from '@/assets/default'
 const route = useRoute()
 
 const { t } = useI18n()
 
 // Customer Info --------------------------------------------------
+
 import { ICustomerIdentifier, ICustomerProfile } from '@/types/data'
+import { getFullname } from '@/utils/profile'
+
+import { useCustomer } from '@/composables/customer'
+const { getCustomerInfo } = useCustomer()
+
 const customer = ref<ICustomerProfile>({ ...CUSTOMER_PROFILE_FORM_INIT_STATE })
 const identifier = ref<ICustomerIdentifier>({ ...CUSTOMER_IDENTIFIER_INIT_STATE })
 
-import { getCustomerInfo } from '@/modules/customer'
-import { getFullname } from '@/utils/profile'
 async function initCustomerInfo() {
   const result = await getCustomerInfo(parseInt(route.query.cid as string))
   customer.value = result

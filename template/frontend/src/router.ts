@@ -95,6 +95,12 @@ const router = createRouter({
           component: () => import('./views/customer-info/CustomerInfo.vue'),
           meta: { title: 'Customer Info', permissions: ['custom_view_customer'] },
         },
+        {
+          path: 'customer/edit/:id',
+          name: 'editCustomerInfo',
+          component: () => import('./views/customer-form/CustomerForm.vue'),
+          meta: { title: 'Customer Info', permissions: ['edit_customer'] },
+        },
         // User Profile Routes
         {
           path: 'profile',
