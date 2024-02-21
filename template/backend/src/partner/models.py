@@ -64,5 +64,4 @@ class partner(models.Model):
         default=False, null=True
     )
 
-    business = models.CharField(max_length=2, null=True)
-    distributor = models.CharField(max_length=3, null=True)
+    accepted_test_kits = models.JSONField(null=True)

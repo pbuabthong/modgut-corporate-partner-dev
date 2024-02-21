@@ -28,6 +28,8 @@ class PartnerSerializer(serializers.ModelSerializer):
             "B4_2_noti_from_affiliate_to_partner_email",
             "C1_is_lifestyle_questionnaire_required",
             "C2_is_lifestyle_questionnaire_mandatory",
+            # Accepted Businesses and Distributors
+            "accepted_test_kit",
         ]
 
     def get_B3_1_noti_from_partner_to_affiliate_required(self, obj):
