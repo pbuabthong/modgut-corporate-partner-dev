@@ -1,4 +1,5 @@
 from django.http import JsonResponse
+from django.shortcuts import get_object_or_404
 from django.views.decorators.csrf import csrf_protect
 from django.utils.decorators import method_decorator
 from django.utils.timezone import make_aware
@@ -9,6 +10,7 @@ from rest_framework import status
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.views import APIView
 
+from consents.models import consent
 from user_account.models import customer
 from user_profile.models import custom_user, address, account_setting
 from affiliate.models import affiliate_customer
@@ -25,6 +27,7 @@ from app_utils.error import (
     ValidationError,
     make_i18n_keyword,
 )
+from app_utils.changes import check_changes
 from app_utils.query_request import filter_by_parts_single, get_limit
 from account.utils import is_only_doctor
 from .utils import update_customer_data, exists_user
@@ -383,17 +386,36 @@ class User(APIView):
 
         try:
 
+            data = request.data
+
             # Validate incoming data
             validate_customer_data(
-                data=request.data, affiliate_id=request.user.affiliate_id, customer_id=id
+                data=data, affiliate_id=request.user.affiliate_id, customer_id=id
             )
 
-            # Update customer information
-            update_customer_data(id=id, data=request.data)
-            logging.info(
-                f"user '{request.user}' was updating customer(id: {id}) information."
+            # If changes are found, update customer data and unconsent, otherwise go to next step
+            custom_user_obj = get_object_or_404(custom_user, user_id=data["id"])
+            changed = check_changes(
+                custom_user_obj.__dict__, data, deep=True, except_id=True
             )
-            return JsonResponse({"message": f"customer({id}) information was updated."})
+            if changed:
+                update_customer_data(id=id, data=data)
+
+            # Get current active consent
+            current_active_consents = consent.objects.filter(
+                user=data["id"], status="active"
+            )
+            require_reconsent = not current_active_consents.exists()
+
+            logging.info(
+                f"user '{request.user}' was updating customer(id: {id}) information. Re-consent: {require_reconsent}."
+            )
+            return JsonResponse(
+                {
+                    "message": f"customer({id}) information was updated.",
+                    "key": ("noActiveConsent" if require_reconsent else None),
+                }
+            )
 
         except ValidationError as e:
             logging.error(f"Error occured on update customer information: {e}")

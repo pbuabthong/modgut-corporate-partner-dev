@@ -1,4 +1,5 @@
 from django.db.models import Q
+from consents.models import consent
 from user_account.models import customer
 from user_profile.models import custom_user
 from affiliate.models import affiliate_customer
@@ -6,7 +7,7 @@ from affiliate.models import affiliate_customer
 
 def update_customer_data(id, data, on_kit_registration=False):
     """
-    Update user data in d3: account_user, custom_user
+    Update user data in d3: account_user, custom_user and archive the current active consent
     @param id                   The id using in d3:account_user
     @param data                 The data to be updated
     @param affiliate_id         The affiliate_id of the requester
@@ -19,6 +20,16 @@ def update_customer_data(id, data, on_kit_registration=False):
         return False
     customer_obj = customer_objs[0]
     custom_user_obj = custom_user_objs[0]
+
+    # Check change on identification_card_number, first_name, middle_name, or last_name
+    changes = [
+        custom_user_obj.identification_card_number
+        != data["identification_card_number"],
+        customer_obj.first_name != data["first_name"],
+        customer_obj.middle_name != data["middle_name"],
+        customer_obj.last_name != data["last_name"],
+    ]
+    require_reconsent = any(changes)
 
     try:
         # Update customer data
@@ -61,6 +72,15 @@ def update_customer_data(id, data, on_kit_registration=False):
         # Save changes
         customer_obj.save()
         custom_user_obj.save()
+
+        if require_reconsent:
+            # Get current active consent
+            current_active_consents = consent.objects.filter(
+                user=data["id"], status="active"
+            )
+            # Unconsent the current active consent
+            if current_active_consents.exists():
+                current_active_consents.update(status="archived")
 
         return {"customer_obj": customer_obj, "custom_user_obj": custom_user_obj}
 
