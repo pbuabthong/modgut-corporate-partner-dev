@@ -61,6 +61,7 @@
       :affiliate="affiliate"
       @confirm="confirmSubmit"
     />
+    <CompleteDialog ref="completeDialog" @next="handleSuccessfulLeave" />
   </div>
 </template>
 <script lang="ts" setup>
@@ -71,6 +72,7 @@ import CustomerDetail from '../customer-info/components/CustomerDetail.vue'
 import HealthDetail from '../customer-info/components/HealthDetail.vue'
 import InformSelfEditDialog from './components/InformSelfEditDialog.vue'
 import ConfirmDialog from './components/ConfirmDialog.vue'
+import CompleteDialog from './components/CompleteDialog.vue'
 
 import Message from 'primevue/message'
 
@@ -152,9 +154,10 @@ function handleCancel() {
   router.go(-1)
 }
 
-function handleSuccessfulLeave(cid: number) {
+function handleSuccessfulLeave(isReConsent: boolean) {
   clearDirty()
-  router.push({ name: 'consentTypes', query: { cid } })
+  if (isReConsent) return router.push({ name: 'consentTypes', query: { cid: route.params.id } })
+  router.go(-1)
 }
 
 // ----------------------------------------------------------------
@@ -170,6 +173,7 @@ import { scrollToTop } from '@/utils/screen'
 const validationError = ref<ValidationError>()
 
 const confirmDialog = ref()
+const completeDialog = ref()
 
 async function submit() {
   validationError.value = undefined
@@ -196,7 +200,10 @@ async function confirmSubmit() {
   try {
     // Request to create new customer
     const result = await axios.put('/api/customer_account/info', customer.value, getCSRFConfig())
-    handleSuccessfulLeave(result.data.id)
+    // Handle success edit with re-consent
+    if (result.data.key === 'noActiveConsent') return handleSuccessfulLeave(true)
+    // Handle success edit
+    completeDialog.value.visible = true
   } catch (error) {
     displayMessage.value.severity = 'error'
     console.error(error)

@@ -315,7 +315,8 @@
     "notifiedMainPartner": "แจ้งพาร์ทเนอร์หลักแล้ว",
     "notifiedAffiliate": "แจ้งหน่วยงานย่อยแล้ว",
     "notifiedStaff": "แจ้งเจ้าหน้าที่แล้ว",
-    "changePassword": "เปลี่ยนรหัสผ่านสำเร็จ"
+    "changePassword": "เปลี่ยนรหัสผ่านสำเร็จ",
+    "customerProfileEditing": "แก้ไขโปรไฟล์ลูกค้าสำเร็จ"
   },
   "action": {
     "addAccount": "เพิ่มบัญชีผู้ใช้ใหม่",

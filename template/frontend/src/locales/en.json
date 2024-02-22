@@ -313,7 +313,8 @@
     "notifiedMainPartner": "Successfully notified the main partner.",
     "notifiedAffiliate": "Successfully notified the affiliate(s).",
     "notifiedStaff": "Successfully notified the staff(s).",
-    "changePassword": "Successfully changed the password."
+    "changePassword": "Successfully changed the password.",
+    "customerProfileEditing": "Successfully edited customer profile."
   },
   "action": {
     "addAccount": "Add new account",
