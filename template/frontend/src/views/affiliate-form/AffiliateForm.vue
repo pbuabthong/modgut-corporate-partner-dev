@@ -286,6 +286,8 @@ if (route.name === 'addAffiliate') initAffiliates()
 
 // Adding ---------------------------------------------
 
+import dayjs from 'dayjs'
+
 // Confirmation Modal
 const confirming = ref(false)
 const successMessage = ref<string>('')
@@ -304,8 +306,8 @@ function resetFormData() {
 function addAffiliate() {
   displayMessage.value.isShown = false
   try {
-    // Generate temporary id
-    data.id = `TEMP${-(newAffiliates.value.length + 1)}`
+    // Generate temporary id with timestamp
+    data.id = `TEMP_${dayjs().unix()}`
     // Validation
     const validation = validateAffiliate(data)
     if (validation.error) throw validation.error
@@ -328,7 +330,7 @@ function addAffiliate() {
 
 // Edit added affiliate --------------------------------
 
-const affiliateToEdit = ref<IAffiliate>()
+const affiliateToEdit = ref<IAffiliate>({ ...AFFILIATE_FORM_INIT_STATE })
 const confirmEditDialog = ref()
 
 function editAddedAffiliate(affiliate: IAffiliate) {
@@ -337,12 +339,15 @@ function editAddedAffiliate(affiliate: IAffiliate) {
 }
 
 function confirmEditAffiliate() {
-  const id = affiliateToEdit.value?.id
+  const id = affiliateToEdit.value.id
   if (!id) return
   // Apply specific account to the form
   const affiliate = newAffiliates.value.find((affiliate) => affiliate.id === id)
   if (!affiliate) return
   Object.entries(affiliate).forEach(([key, val]) => {
+    // Prevent adding TH name if it's the same as EN name
+    if (key === 'name_th' && val === affiliate.name_en) return
+    // Assign to data
     data[key as keyof IAffiliate] = val as never
   })
   // Remove account from the table
