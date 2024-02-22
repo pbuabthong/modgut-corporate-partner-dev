@@ -8,8 +8,8 @@
         <Button
           @click="emit('next')"
           buttonType="rightSlash"
-          :label="requiredConsent ? t('action.consentRe-request') : t('common.done')"
-          :icon="requiredConsent ? 'fa-solid fa-arrow-rotate-left' : 'fa-solid fa-check'"
+          :label="isConsentRequired ? t('action.consentRe-request') : t('common.done')"
+          :icon="isConsentRequired ? 'fa-solid fa-arrow-rotate-left' : 'fa-solid fa-check'"
           rounded
           class="c-btn-pri"
         />
@@ -27,7 +27,7 @@ import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
 
 defineProps({
-  requiredConsent: { type: Boolean },
+  isConsentRequired: { type: Boolean },
 })
 
 const emit = defineEmits(['next'])
