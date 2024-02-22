@@ -8,8 +8,8 @@
         <Button
           @click="emit('next')"
           buttonType="rightSlash"
-          :label="t('common.done')"
-          icon="fa-solid fa-check"
+          :label="requiredConsent ? t('action.consentRe-request') : t('common.done')"
+          :icon="requiredConsent ? 'fa-solid fa-arrow-rotate-left' : 'fa-solid fa-check'"
           rounded
           class="c-btn-pri"
         />
@@ -25,6 +25,10 @@ import Button from '@/components/Button.vue'
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
+
+defineProps({
+  requiredConsent: { type: Boolean },
+})
 
 const emit = defineEmits(['next'])
 

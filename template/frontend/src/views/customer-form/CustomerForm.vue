@@ -61,7 +61,11 @@
       :affiliate="affiliate"
       @confirm="confirmSubmit"
     />
-    <CompleteDialog ref="completeDialog" @next="handleSuccessfulLeave" />
+    <CompleteDialog
+      ref="completeDialog"
+      :requiredConsent="requiredConsent"
+      @next="handleSuccessfulLeave"
+    />
   </div>
 </template>
 <script lang="ts" setup>
@@ -154,10 +158,10 @@ function handleCancel() {
   router.go(-1)
 }
 
-function handleSuccessfulLeave(isReConsent: boolean) {
+function handleSuccessfulLeave() {
   clearDirty()
-  if (isReConsent) return router.push({ name: 'consentTypes', query: { cid: route.params.id } })
-  router.go(-1)
+  if (!requiredConsent.value) return router.go(-1)
+  router.push({ name: 'consentTypes', query: { cid: route.params.id } })
 }
 
 // ----------------------------------------------------------------
@@ -174,6 +178,8 @@ const validationError = ref<ValidationError>()
 
 const confirmDialog = ref()
 const completeDialog = ref()
+
+const requiredConsent = ref(false)
 
 async function submit() {
   validationError.value = undefined
@@ -200,9 +206,7 @@ async function confirmSubmit() {
   try {
     // Request to create new customer
     const result = await axios.put('/api/customer_account/info', customer.value, getCSRFConfig())
-    // Handle success edit with re-consent
-    if (result.data.key === 'noActiveConsent') return handleSuccessfulLeave(true)
-    // Handle success edit
+    requiredConsent.value = result.data.key === 'noActiveConsent'
     completeDialog.value.visible = true
   } catch (error) {
     displayMessage.value.severity = 'error'

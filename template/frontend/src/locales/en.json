@@ -117,11 +117,7 @@
     "consentType": "Consent Method",
     "consentRequester": "Consent Requester",
     "consentDestination": "E-Mail/Tel. Destination",
-    "consentWithdraw": "Withdraw Consent",
     "consentStatus": "Consent Status",
-    "consentGive": "Give Consent",
-    "consentRe-request": "Re-request Consent",
-    "consentRefresh": "Refresh Consent Status",
     "sign": "Sign",
     "existingCustomerCheck": "Check Existing Data of Customer",
     "existingCustomerChecked": "Successfully Checked",
@@ -344,7 +340,11 @@
     "resendOtp": "Resend OTP",
     "logInWithOTP": "Log in with OTP",
     "returnTestReport": "Return Test Report",
-    "approveTestReport": "Approve Test Report"
+    "approveTestReport": "Approve Test Report",
+    "consentRe-request": "Re-request Consent",
+    "consentWithdraw": "Withdraw Consent",
+    "consentGive": "Give Consent",
+    "consentRefresh": "Refresh Consent Status"
   },
   "instruction": {
     "reportDateDiff": "Report will be sent in {diff} day(s).",

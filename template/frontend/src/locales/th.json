@@ -118,11 +118,7 @@
     "consentType": "ช่องทางในการส่งเอกสารให้คำยินยอม",
     "consentRequester": "เจ้าหน้าที่ผู้ร้องขอให้คำยินยอม",
     "consentDestination": "อีเมล/เบอร์ที่ใช้ให้คำยินยอม",
-    "consentWithdraw": "ถอนคำยินยอม",
     "consentStatus": "สถานะการให้คำยินยอม",
-    "consentGive": "ให้คำยินยอม",
-    "consentRe-request": "ไปร้องขอให้คำยินยอมใหม่",
-    "consentRefresh": "ตรวจสอบสถานะการให้คำยินยอม (Refresh)",
     "sign": "ลงชื่อ",
     "existingCustomerCheck": "ตรวจสอบข้อมูลเดิมของลูกค้า",
     "existingCustomerChecked": "ตรวจสอบเรียบร้อยแล้ว",
@@ -346,7 +342,11 @@
     "receiveNotification": "รับอีเมลแจ้งเตือน",
     "notReceiveNotification": "ไม่รับอีเมลแจ้งเตือน",
     "returnTestReport": "ตีกลับผลตรวจ",
-    "approveTestReport": "อนุมัติผลตรวจ"
+    "approveTestReport": "อนุมัติผลตรวจ",
+    "consentRe-request": "ไปร้องขอให้คำยินยอมใหม่",
+    "consentWithdraw": "ถอนคำยินยอม",
+    "consentGive": "ให้คำยินยอม",
+    "consentRefresh": "ตรวจสอบสถานะการให้คำยินยอม (Refresh)"
   },
   "instruction": {
     "reportDateDiff": "รายงานจะออกภายใน {diff} วัน",

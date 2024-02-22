@@ -22,7 +22,7 @@
       <div class="tw-text-right tw-mt-6">
         <Button
           @click="toggleConfirmConsent"
-          :label="t('title.consentGive')"
+          :label="t('action.consentGive')"
           icon="fa-solid fa-check"
           size="large"
           class="c-btn-emerald"

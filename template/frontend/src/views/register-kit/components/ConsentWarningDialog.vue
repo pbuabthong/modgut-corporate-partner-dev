@@ -29,7 +29,7 @@
           </template>
           <Button
             @click="emit('giveConsent')"
-            :label="route.query.consented ? t('title.consentRe-request') : t('title.consentGive')"
+            :label="route.query.consented ? t('action.consentRe-request') : t('action.consentGive')"
             :icon="route.query.consented ? 'fa-solid fa-arrow-rotate-left' : 'fa-solid fa-file'"
             rounded
             size="large"
