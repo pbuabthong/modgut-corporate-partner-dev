@@ -10,6 +10,8 @@
           :helpText="t('instruction.hnLength')"
           v-model:invalid="validationState.hn.state"
           v-model:errorMessage="validationState.hn.message"
+          :disabled="!editable"
+          :readOnly="!editable"
           required
           class="tw-col-span-12"
         />
@@ -49,6 +51,7 @@ const props = defineProps({
   data: { type: Object as PropType<ICustomerProfile>, required: true },
   affiliate: { type: Object as PropType<IAffiliate>, required: true },
   validationError: { type: Object as PropType<ValidationError> },
+  editable: { type: Boolean, default: true },
 })
 const emit = defineEmits(['update:data'])
 

@@ -484,7 +484,15 @@
         "list": ["สามารถเลือกใช้ได้ทั้งภาษาไทยและภาษาอังกฤษ แต่แนะนำให้ใช้ภาษาไทย"]
       }
     },
-    "notAllowThirdPartyToEditCustomerData": "กรุณาแจ้งลูกค้าให้แก้ไขข้อมูลด้วยตัวเองที่ระบบ Modgut Retail (client.modgut.com)"
+    "notAllowThirdPartyToEditCustomerData": "กรุณาแจ้งลูกค้าให้แก้ไขข้อมูลด้วยตัวเองที่ระบบ Modgut Retail (client.modgut.com)",
+    "informSelfEditCustomerProfile": [
+      "ไม่สามารถแก้ไขโปรไฟล์ของลูกค้าได้",
+      "กรุณาแจ้งลูกค้าให้แก้ไขข้อมูลด้วยตัวเองที่ระบบ Modgut Retail (client.modgut.com)"
+    ],
+    "confirmEditCustomer": [
+      "ยืนยันการแก้ไขข้อมูลลูกค้านี้หรือไม่",
+      "หลังจากแก้ไขเสร็จสิ้น ลูกค้าอาจต้องให้คำยินยอมใหม่กับระบบ"
+    ]
   },
   "common": {
     "removeAll": "นำออกทั้งหมด",

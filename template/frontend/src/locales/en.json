@@ -490,7 +490,15 @@
         "list": ["Both Thai and English languages can be used, but it is recommended to use Thai."]
       }
     },
-    "notAllowThirdPartyToEditCustomerData": "Please inform the customer to edit their own data in the Modgut Retail system (client.modgut.com)"
+    "notAllowThirdPartyToEditCustomerData": "Please inform the customer to edit their own data in the Modgut Retail system (client.modgut.com)",
+    "informSelfEditCustomerProfile": [
+      "Unable to edit the customer's profile.",
+      "Please inform the customer to edit their own data in the Modgut Retail system (client.modgut.com)"
+    ],
+    "confirmEditCustomer": [
+      "Confirm to edit this customer?",
+      "After completing the editing, customer may need to re-consent to the system."
+    ]
   },
   "common": {
     "removeAll": "Remove All",
