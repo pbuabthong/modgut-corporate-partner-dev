@@ -330,7 +330,7 @@ function addAffiliate() {
 
 // Edit added affiliate --------------------------------
 
-const affiliateToEdit = ref<IAffiliate>({ ...AFFILIATE_FORM_INIT_STATE })
+const affiliateToEdit = ref<IAffiliate>()
 const confirmEditDialog = ref()
 
 function editAddedAffiliate(affiliate: IAffiliate) {
@@ -339,7 +339,7 @@ function editAddedAffiliate(affiliate: IAffiliate) {
 }
 
 function confirmEditAffiliate() {
-  const id = affiliateToEdit.value.id
+  const id = affiliateToEdit.value?.id
   if (!id) return
   // Apply specific account to the form
   const affiliate = newAffiliates.value.find((affiliate) => affiliate.id === id)

@@ -393,6 +393,7 @@ async function saveNewStaff() {
 
 // Add new account -------------------------------------------------------
 
+import dayjs from 'dayjs'
 import { ValidationError } from 'joi'
 import { validateAccount, validateAccountBatch } from './validators/account'
 import { IFormValidationState } from '@/types/form'
@@ -432,7 +433,7 @@ function addAccount() {
     const validation = validateAccount(data, availableAccounts.value)
     if (validation.error) throw validation.error
     // Generate temporary id
-    data.id = `TEMP${-(newAccounts.value.length + 1)}`
+    data.id = `TEMP_U${dayjs().unix()}`
     const dataInstance = JSON.parse(JSON.stringify(data)) as IAccount
     newAccounts.value.push(dataInstance)
     resetFormData()
