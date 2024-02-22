@@ -80,7 +80,7 @@
   <Dialog
     ref="removeDialog"
     v-model:visible="removing"
-    type="warning"
+    type="warn"
     icon="fa-solid fa-pen-to-square"
     @confirm="removeDisplayRole"
     @close="reset"

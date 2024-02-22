@@ -1,7 +1,7 @@
 <template>
   <Dialog
     v-model:visible="visible"
-    type="warning"
+    type="warn"
     noLabel="common.cancel"
     yesLabel="common.confirm"
     @confirm="emit('confirm')"
@@ -26,6 +26,7 @@ import { PropType, ref } from 'vue'
 import Dialog from '@/components/Dialog.vue'
 
 import { IAffiliate, ICustomerProfile } from '@/types/data'
+import { getFullname } from '@/utils/profile'
 
 defineProps({
   customer: { type: Object as PropType<ICustomerProfile>, required: true },
@@ -34,7 +35,6 @@ defineProps({
 const emit = defineEmits(['confirm'])
 
 import { useI18n } from 'vue-i18n'
-import { getFullname } from '@/utils/profile'
 const { t } = useI18n()
 
 const visible = ref(false)

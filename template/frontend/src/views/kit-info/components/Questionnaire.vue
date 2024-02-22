@@ -103,7 +103,7 @@
     <Dialog
       v-model:visible="confirming"
       @confirm="handleFinishQuestionnaire"
-      type="warning"
+      type="warn"
       :yesLabel="t('common.submit')"
       :noLabel="t('common.cancel')"
     >

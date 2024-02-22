@@ -69,7 +69,7 @@
     </div>
     <Dialog
       v-model:visible="confirming"
-      type="warning"
+      type="warn"
       noLabel="common.cancel"
       yesLabel="common.save"
       :disabled="!confirmSent"

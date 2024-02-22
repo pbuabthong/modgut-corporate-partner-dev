@@ -32,7 +32,7 @@
     <!-- Dialiog #1: Confirm to give consent -->
     <Dialog
       v-model:visible="confirm"
-      type="warning"
+      type="warn"
       noLabel="common.cancel"
       yesLabel="common.confirm"
       :disabled="!confirmSent"

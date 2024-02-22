@@ -6,7 +6,7 @@
     :data="customer"
     @update:data="updateCustomerData"
     :validationError="validationError"
-    isConfirm
+    :isCreate="false"
     editable
   />
   <HealthDetail
