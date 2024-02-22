@@ -27,8 +27,8 @@
       :data="customer"
       @update:data="handleCustomerUpdate"
       :validationError="validationError"
-      :isCreate="false"
       :editable="isEditable"
+      isEdit
     />
     <HealthDetail
       :data="customer"

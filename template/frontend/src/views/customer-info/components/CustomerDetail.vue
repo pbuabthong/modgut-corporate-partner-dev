@@ -133,7 +133,7 @@
       </div>
     </Container>
     <CustomerExisting
-      v-if="isCreate && editable"
+      v-if="!isConfirm && !isEdit && editable"
       :formData="formData"
       @check="$emit('checkExisting')"
       @selectExisting="handleSelectedExisting"
@@ -162,7 +162,8 @@ const props = defineProps({
   },
   validationError: { type: Object as PropType<ValidationError> },
   editable: { type: Boolean, default: false },
-  isCreate: { type: Boolean, default: true },
+  isConfirm: { type: Boolean, default: false },
+  isEdit: { type: Boolean, default: false },
 })
 const emit = defineEmits(['update:data', 'checkExisting'])
 
@@ -209,9 +210,12 @@ const EDITABLE_IN_CONFIRMS = [
   'mobile',
 ]
 
+const EDITABLE_IN_EDITS = EDITABLE_IN_CONFIRMS.concat(['notify_lang', 'dob'])
+
 function getDisabledConstraints(disabled: boolean | undefined, dataKey: string) {
-  const confirmConstraints = !props.isCreate && !EDITABLE_IN_CONFIRMS.includes(dataKey)
-  return disabled || !props.editable || isExisting.value || confirmConstraints
+  const confirmConstraints = props.isConfirm && !EDITABLE_IN_CONFIRMS.includes(dataKey)
+  const editConstraints = props.isEdit && !EDITABLE_IN_EDITS.includes(dataKey)
+  return disabled || !props.editable || isExisting.value || confirmConstraints || editConstraints
 }
 
 // -----------------------------------------------------------
