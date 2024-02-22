@@ -68,7 +68,7 @@ def update_customer_data(id, data, on_kit_registration=False):
         raise Exception("Error when updating user data")
 
 
-def check_existing_hn(hn, affiliate_id):
+def check_existing_hn(hn, affiliate_id, exclude_id=None):
     """
     Check if HN is already used
     @param hn               The HN to be validated
@@ -76,6 +76,8 @@ def check_existing_hn(hn, affiliate_id):
     """
     # Check if HN is already used in affiliate
     founds = affiliate_customer.objects.filter(affiliate=affiliate_id, hn=hn)
+    if exclude_id:
+        founds = founds.exclude(customer_id=exclude_id)
     if len(founds) > 0:
         return False
     return True
