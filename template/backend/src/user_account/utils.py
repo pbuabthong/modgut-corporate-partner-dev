@@ -3,6 +3,7 @@ from user_account.models import customer
 from user_profile.models import custom_user
 from affiliate.models import affiliate_customer
 
+
 def update_customer_data(id, data, on_kit_registration=False):
     """
     Update user data in d3: account_user, custom_user
@@ -21,53 +22,51 @@ def update_customer_data(id, data, on_kit_registration=False):
 
     try:
         # Update customer data
-        # * on_kit_registration will update:
-        # * title, first_name, middle_name, last_name, religion, weight, height, bmi, inter_call_code, mobile
         # d3: account_user
-        customer_obj.title = data['title']
-        customer_obj.first_name = data['first_name']
-        customer_obj.middle_name = data['middle_name']
-        customer_obj.last_name = data['last_name']
+        customer_obj.title = data["title"]
+        customer_obj.first_name = data["first_name"]
+        customer_obj.middle_name = data["middle_name"]
+        customer_obj.last_name = data["last_name"]
         # d3: custom_user
-        custom_user_obj.title = data['title']
-        custom_user_obj.first_name = data['first_name']
-        custom_user_obj.middle_name = data['middle_name']
-        custom_user_obj.last_name = data['last_name']
-        custom_user_obj.religion = data['religion']
-        custom_user_obj.weight = data['weight']
-        custom_user_obj.height = data['height']
-        custom_user_obj.bmi = data['bmi']
-        custom_user_obj.inter_call_code = data['inter_call_code']
-        custom_user_obj.mobile = data['mobile']
+        custom_user_obj.title = data["title"]
+        custom_user_obj.first_name = data["first_name"]
+        custom_user_obj.middle_name = data["middle_name"]
+        custom_user_obj.last_name = data["last_name"]
+        custom_user_obj.gender = data["gender"]
+        custom_user_obj.religion = data["religion"]
+        custom_user_obj.weight = data["weight"]
+        custom_user_obj.height = data["height"]
+        custom_user_obj.bmi = data["bmi"]
+        custom_user_obj.inter_call_code = data["inter_call_code"]
+        custom_user_obj.mobile = data["mobile"]
+        custom_user_obj.pref_lang = data["pref_lang"]
         # d3: custom_user (Health Data)
-        custom_user_obj.have_underlying_disease = data['have_underlying_disease']
-        custom_user_obj.have_abnormality = data['have_abnormality']
-        custom_user_obj.underlying_diseases = data['underlying_diseases']
-        custom_user_obj.other_underlying_diseases = data['other_underlying_diseases']
-        custom_user_obj.abnormalities = data['abnormalities']
-        custom_user_obj.other_abnormalities = data['other_abnormalities']
-        
+        custom_user_obj.have_underlying_disease = data["have_underlying_disease"]
+        custom_user_obj.have_abnormality = data["have_abnormality"]
+        custom_user_obj.underlying_diseases = data["underlying_diseases"]
+        custom_user_obj.other_underlying_diseases = data["other_underlying_diseases"]
+        custom_user_obj.abnormalities = data["abnormalities"]
+        custom_user_obj.other_abnormalities = data["other_abnormalities"]
+
         # Additional update if not on_kit_registration
         if not on_kit_registration:
-            # d3: account_user
-            customer_obj.hn = data['hn']
             # d3: custom_user
-            custom_user_obj.identification_card_number = data['identification_card_number']
-            custom_user_obj.gender = data['gender']
-            custom_user_obj.dob = data['dob']
-            custom_user_obj.age_at_reg = data['age_at_reg']
+            custom_user_obj.identification_card_number = data[
+                "identification_card_number"
+            ]
+            custom_user_obj.dob = data["dob"]
+            custom_user_obj.age_at_reg = data["age_at_reg"]
+            custom_user_obj.notify_lang = data["notify_lang"]
 
         # Save changes
         customer_obj.save()
         custom_user_obj.save()
 
-        return {
-            'customer_obj': customer_obj,
-            'custom_user_obj': custom_user_obj
-        }
-    
+        return {"customer_obj": customer_obj, "custom_user_obj": custom_user_obj}
+
     except:
-        raise Exception('Error when updating user data')
+        raise Exception("Error when updating user data")
+
 
 def check_existing_hn(hn, affiliate_id):
     """
@@ -82,18 +81,45 @@ def check_existing_hn(hn, affiliate_id):
     return True
 
 
+def check_existing_identification_card_number(
+    identification_card_number, exclude_id=None
+):
+    """
+    Check if identification_card_number is already used
+    @param identification_card_number     The identification_card_number to be validated
+    """
+    # Check if identification_card_number is already used
+    founds = custom_user.objects.filter(
+        identification_card_number=identification_card_number
+    )
+    if exclude_id:
+        founds = founds.exclude(user_id=exclude_id)
+    if len(founds) > 0:
+        return False
+    return True
+
+
 def exists_user(first_name, last_name, identification_card_number):
-        """
-        Check if user exists
-        """
+    """
+    Check if user exists
+    """
 
-        # Get all customers that is not minor and have some identifier field
-        related_customers = customer.objects.filter((
+    # Get all customers that is not minor and have some identifier field
+    related_customers = customer.objects.filter(
+        (
             # Matched by first_name and last_name
-            ((~Q(first_name='') & ~Q(first_name=None) & Q(first_name=first_name)) & 
-             (~Q(last_name='') & ~Q(last_name=None) & Q(last_name=last_name))) |
+            (
+                (~Q(first_name="") & ~Q(first_name=None) & Q(first_name=first_name))
+                & (~Q(last_name="") & ~Q(last_name=None) & Q(last_name=last_name))
+            )
+            |
             # Matched by identification_card_number
-            (~Q(custom_user__identification_card_number='') & Q(custom_user__identification_card_number=identification_card_number))
-        ) & Q(parent_id=None)).distinct()
+            (
+                ~Q(custom_user__identification_card_number="")
+                & Q(custom_user__identification_card_number=identification_card_number)
+            )
+        )
+        & Q(parent_id=None)
+    ).distinct()
 
-        return related_customers
+    return related_customers

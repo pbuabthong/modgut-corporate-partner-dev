@@ -351,6 +351,7 @@ class User(APIView):
     def put(self, request):
         """
         Update customer information
+        @body   customer_obj (d3:account_user + d3:custom_user)
         """
         # Getting customer id to update
         id = request.data.get("id")
@@ -384,7 +385,7 @@ class User(APIView):
 
             # Validate incoming data
             validate_customer_data(
-                data=request.data, affiliate_id=request.user.affiliate_id
+                data=request.data, affiliate_id=request.user.affiliate_id, customer_id=id
             )
 
             # Update customer information
