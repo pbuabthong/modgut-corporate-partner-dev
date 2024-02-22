@@ -1,3 +1,4 @@
+from app_utils.datetime import convert_date
 from django.db.models import Q
 from consents.models import consent
 from user_account.models import customer
@@ -65,7 +66,7 @@ def update_customer_data(id, data, on_kit_registration=False):
             custom_user_obj.identification_card_number = data[
                 "identification_card_number"
             ]
-            custom_user_obj.dob = data["dob"]
+            custom_user_obj.dob = convert_date(data["dob"])
             custom_user_obj.age_at_reg = data["age_at_reg"]
             custom_user_obj.notify_lang = data["notify_lang"]
 
@@ -84,8 +85,8 @@ def update_customer_data(id, data, on_kit_registration=False):
 
         return {"customer_obj": customer_obj, "custom_user_obj": custom_user_obj}
 
-    except:
-        raise Exception("Error when updating user data")
+    except Exception as e:
+        raise Exception(e)
 
 
 def check_existing_hn(hn, affiliate_id, exclude_id=None):

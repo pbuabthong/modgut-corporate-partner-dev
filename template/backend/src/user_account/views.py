@@ -1,3 +1,4 @@
+from app_utils.datetime import convert_date
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404
 from django.views.decorators.csrf import csrf_protect
@@ -224,12 +225,7 @@ class User(APIView):
         # Format / Calculate data
         username = f"{request.user.partner.domain_slug}_{hn}"
         # Try to convert full datetime string to date, otherwise convert date string to date
-        try:
-            dob = pytz.utc.localize(
-                datetime.strptime(dob, "%Y-%m-%dT%H:%M:%S.%fZ")
-            ).date()
-        except:
-            dob = pytz.utc.localize(datetime.strptime(dob, "%Y-%m-%d")).date()
+        dob = convert_date(dob)
 
         try:
             # Validate current user has affiliate
