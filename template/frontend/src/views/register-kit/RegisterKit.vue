@@ -162,7 +162,10 @@ getDoctors()
 // Customer -----------------------------------------------------
 
 import { testKitRegistrationStore, storePersist, restore, getPersist } from '@/stores/kit'
-import { getCustomerInfo } from '@/modules/customer'
+
+import { useCustomer } from '@/composables/customer'
+const { getCustomerInfo } = useCustomer()
+
 const customer = ref(testKitRegistrationStore.customer)
 
 // Get customer info and set to store

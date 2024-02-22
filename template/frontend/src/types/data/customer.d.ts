@@ -68,6 +68,8 @@ export interface ICustomerProfile {
   other_abnormalities: string | null | undefined
   have_other_underlying_diseases?: boolean
   have_other_abnomalities?: boolean
+  // Config
+  allow_edit_by_third_party: boolean
 }
 
 export interface ICustomerIdentifier {

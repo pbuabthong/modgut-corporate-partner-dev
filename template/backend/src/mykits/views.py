@@ -5,7 +5,12 @@ from django.views.decorators.csrf import csrf_protect
 from authentication.decorators import permission_required
 
 from app_utils.changes import check_changes
-from app_utils.query_request import filter_by_parts, filter_by_parts_single, get_limit, get_query_limit
+from app_utils.query_request import (
+    filter_by_parts,
+    filter_by_parts_single,
+    get_limit,
+    get_query_limit,
+)
 from app_utils.error import CustomErrorAsDict
 
 from user_account.utils import update_customer_data
@@ -19,7 +24,10 @@ from user_profile.models import custom_user
 from questionnaire.models import questionnaire_v2
 from consents.models import consent
 from partner.models import partner
-from mykits.serializers import TestKitRegisteredListSerializer, TestKitRelatedInfoSerializer
+from mykits.serializers import (
+    TestKitRegisteredListSerializer,
+    TestKitRelatedInfoSerializer,
+)
 
 from rest_framework.views import APIView, status
 from rest_framework.permissions import IsAuthenticated
@@ -27,7 +35,9 @@ from rest_framework.permissions import IsAuthenticated
 from datetime import date
 from django.conf import settings
 import logging
+
 logging = logging.getLogger(__name__)
+
 
 class KitPackage(APIView):
     permission_classes = [IsAuthenticated]
@@ -39,27 +49,35 @@ class KitPackage(APIView):
         """
         try:
             # Get package information from D4:qr_table
-            hash_code = request.GET.get('hash_code', None)
+            hash_code = request.GET.get("hash_code", None)
             qr_table_obj = get_object_or_404(qr_table, hash_code=hash_code)
             # TODO: Check for expired hash_code (not sure have to check sth like 30 days before expire date or not)
             expire_date = qr_table_obj.batch_id.exp_date
             if date.today() > expire_date:
-                logging.error(f'This test kit has expired.')
-                return JsonResponse({
-                    'error': 'This test kit has expired',
-                    'error_i18n': 'testKitExpired'
-                }, status=status.HTTP_400_BAD_REQUEST)
+                logging.error(f"This test kit has expired.")
+                return JsonResponse(
+                    {
+                        "error": "This test kit has expired",
+                        "error_i18n": "testKitExpired",
+                    },
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
             package_id = qr_table_obj.test_package
-            
+
             if package_id in MINOR_PACKAGES:
-                logging.error(f'Minor packages are not currently available.')
-                return JsonResponse({
-                    'error': 'Minor packages are not currently available',
-                    'error_i18n': 'minorPackagesNotAvailable'
-                }, status=status.HTTP_400_BAD_REQUEST)
+                logging.error(f"Minor packages are not currently available.")
+                return JsonResponse(
+                    {
+                        "error": "Minor packages are not currently available",
+                        "error_i18n": "minorPackagesNotAvailable",
+                    },
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
 
             package_name = qr_table_obj.get_test_package_display()
-            package_account_type = 'family' if qr_table_obj.test_package in MINOR_PACKAGES else 'my'
+            package_account_type = (
+                "family" if qr_table_obj.test_package in MINOR_PACKAGES else "my"
+            )
 
             # Check business and distributor
             biz_dis_pkg = qr_table_obj.id[:5]
@@ -67,46 +85,71 @@ class KitPackage(APIView):
             target_dis = biz_dis_pkg[2:5]
 
             partner_obj = partner.objects.get(id=settings.PARTNER_ID)
-            allow_business, allow_distributor = partner_obj.business, partner_obj.distributor
+            allow_business, allow_distributor = (
+                partner_obj.business,
+                partner_obj.distributor,
+            )
 
             if target_biz != allow_business:
-                logging.error(f'Business is not allowed (Got "{target_biz}" but required "{allow_business}").')
-                return JsonResponse({
-                    'error': 'Business is not allowed',
-                    'error_i18n': 'businessNotAllowed'
-                }, status=status.HTTP_400_BAD_REQUEST)
-
+                logging.error(
+                    f'Business is not allowed (Got "{target_biz}" but required "{allow_business}").'
+                )
+                return JsonResponse(
+                    {
+                        "error": "Business is not allowed",
+                        "error_i18n": "businessNotAllowed",
+                    },
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
 
             if target_dis != allow_distributor:
-                logging.error(f'Distributor is not allowed (Got "{target_dis}" but required "{allow_distributor}").')
-                return JsonResponse({
-                    'error': 'Distributor is not allowed',
-                    'error_i18n': 'distributorNotAllowed'
-                }, status=status.HTTP_400_BAD_REQUEST)
+                logging.error(
+                    f'Distributor is not allowed (Got "{target_dis}" but required "{allow_distributor}").'
+                )
+                return JsonResponse(
+                    {
+                        "error": "Distributor is not allowed",
+                        "error_i18n": "distributorNotAllowed",
+                    },
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
 
             result = {
-                'package_name': f'{package_id} - {package_name}',
-                'package_account_type': package_account_type
+                "package_name": f"{package_id} - {package_name}",
+                "package_account_type": package_account_type,
             }
 
-            logging.info(f"user '{request.user}' was getting tube '{package_id}' package type")
+            logging.info(
+                f"user '{request.user}' was getting tube '{package_id}' package type"
+            )
             return JsonResponse(result)
-        
+
         # Except when hash_code is not found
         except Http404:
-            logging.info(f"user '{request.user}' searched for invalid tube with hash_code: {hash_code}")
-            return JsonResponse({
-                'error': 'Not found',
-                'error_i18n': 'notFoundTubeId',
-            }, status=status.HTTP_400_BAD_REQUEST)
-        
+            logging.info(
+                f"user '{request.user}' searched for invalid tube with hash_code: {hash_code}"
+            )
+            return JsonResponse(
+                {
+                    "error": "Not found",
+                    "error_i18n": "notFoundTubeId",
+                },
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
         # Except when other error occurs
         except Exception as exception:
-            logging.error(f"user '{request.user}' failed to get tube '{package_id}' dietary package type: {str(exception)}")
-            return JsonResponse({
-                'error': 'Error occured while getting tube dietary package type',
-                'error_i18n': 'getTubePackageType'
-            }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+            logging.error(
+                f"user '{request.user}' failed to get tube '{package_id}' dietary package type: {str(exception)}"
+            )
+            return JsonResponse(
+                {
+                    "error": "Error occured while getting tube dietary package type",
+                    "error_i18n": "getTubePackageType",
+                },
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            )
+
 
 class KitRegistration(APIView):
     permission_classes = [IsAuthenticated]
@@ -114,42 +157,61 @@ class KitRegistration(APIView):
     @method_decorator(csrf_protect)
     def get(self, request):
         """
-            Get registered test kit from D3:lab_test to check if:
-            - There is a kit that already registered and in status UNDERGOING_STATUS
-            - There is a kit with same lab number, same affiliate id
+        Get registered test kit from D3:lab_test to check if:
+        - There is a kit that already registered and in status UNDERGOING_STATUS
+        - There is a kit with same lab number, same affiliate id
         """
-        UNDERGOING_STATUS = ['PREP', 'SAMP', 'DLVR', 'Received to Lab', 'In Process of Analysis']
+        UNDERGOING_STATUS = [
+            "PREP",
+            "SAMP",
+            "DLVR",
+            "Received to Lab",
+            "In Process of Analysis",
+        ]
         try:
             # Get registered test kit from D3:lab_test
-            user_id = request.GET.get('user_id', None)
+            user_id = request.GET.get("user_id", None)
             custom_user_obj = get_object_or_404(custom_user, user_id=user_id)
-            some_lab_test_in_undergoing_status = lab_test.objects.filter(custom_user=custom_user_obj.id, status__in=UNDERGOING_STATUS).exists()
+            some_lab_test_in_undergoing_status = lab_test.objects.filter(
+                custom_user=custom_user_obj.id, status__in=UNDERGOING_STATUS
+            ).exists()
 
             # Check if there is a kit with same lab number, same affiliate id
-            lab_number = request.GET.get('lab_number', None)
-            existing_lab_number = lab_test.objects.filter(lab_number=lab_number, affiliate_id=request.user.affiliate_id).exists()
+            lab_number = request.GET.get("lab_number", None)
+            existing_lab_number = lab_test.objects.filter(
+                lab_number=lab_number, affiliate_id=request.user.affiliate_id
+            ).exists()
 
-            return JsonResponse({
-                'has_undergoing': some_lab_test_in_undergoing_status,
-                'existing_lab_number': existing_lab_number
-            }, status=status.HTTP_200_OK)
-        
+            return JsonResponse(
+                {
+                    "has_undergoing": some_lab_test_in_undergoing_status,
+                    "existing_lab_number": existing_lab_number,
+                },
+                status=status.HTTP_200_OK,
+            )
+
         except Http404:
-            logging.error(f'cannot find customer with id: {custom_user_obj.id}')
-            return JsonResponse({
-                'error': 'Cannot find customer with provided id',
-                'error_i18n': 'customerNotFound'
-            }, status=status.HTTP_404_NOT_FOUND)
-        
+            logging.error(f"cannot find customer with id: {custom_user_obj.id}")
+            return JsonResponse(
+                {
+                    "error": "Cannot find customer with provided id",
+                    "error_i18n": "customerNotFound",
+                },
+                status=status.HTTP_404_NOT_FOUND,
+            )
+
         except Exception as e:
-            logging.error(f'Error occured while getting registered test kit: {str(e)}')
-            return JsonResponse({
-                'error': 'Error occured while getting registered test kit',
-                'error_i18n': 'getRegisteredTestKit'
-            }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+            logging.error(f"Error occured while getting registered test kit: {str(e)}")
+            return JsonResponse(
+                {
+                    "error": "Error occured while getting registered test kit",
+                    "error_i18n": "getRegisteredTestKit",
+                },
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            )
 
     @method_decorator(csrf_protect)
-    @method_decorator(permission_required('create_test_kit'))
+    @method_decorator(permission_required("create_test_kit"))
     def post(self, request):
         """
         Register new test kit into D3:lab_test
@@ -162,44 +224,58 @@ class KitRegistration(APIView):
 
             # Validate current user has affiliate
             if not affiliate_id:
-                raise CustomErrorAsDict({
-                    'error': 'Current user has no affiliate',
-                    'error_i18n': 'currentUserHasNoAffiliate'
-                })
+                raise CustomErrorAsDict(
+                    {
+                        "error": "Current user has no affiliate",
+                        "error_i18n": "currentUserHasNoAffiliate",
+                    }
+                )
 
             # Getting related objects
-            custom_user_obj = get_object_or_404(custom_user, user_id=data['id'])
-            qrcode_obj = get_object_or_404(qr_table, hash_code=data['hash_code'])
+            custom_user_obj = get_object_or_404(custom_user, user_id=data["id"])
+            qrcode_obj = get_object_or_404(qr_table, hash_code=data["hash_code"])
             batch_obj = qrcode_obj.batch_id
 
-            # Get current active consent
-            current_active_consents = consent.objects.filter(user=data['id'], status='active')
-
             # If changes are found, update customer data and unconsent, otherwise go to next step
-            changed = check_changes(custom_user_obj.__dict__, data, deep=True, except_id=True)
+            changed = check_changes(
+                custom_user_obj.__dict__, data, deep=True, except_id=True
+            )
             if changed:
-                update_customer_data(id=data['id'], data=data, on_kit_registration=True)
-                # Unconsent the current active consent
-                if current_active_consents.exists():
-                    current_active_consents.update(status='archived')
+                update_customer_data(id=data["id"], data=data, on_kit_registration=True)
+
+            # Get current active consent
+            current_active_consents = consent.objects.filter(
+                user=data["id"], status="active"
+            )
 
             if not current_active_consents.exists():
-                logging.info(f'user {request.user} was trying to register new test kit (hash_code: {qrcode_obj.hash_code}) for customer (id: {data["id"]}) but no active consent due to changes in customer data or no consent found.')
-                return JsonResponse({
-                    'error': 'No active consent found',
-                    'key': 'noActiveConsent'
-                }, status=status.HTTP_400_BAD_REQUEST)
+                logging.info(
+                    f'user {request.user} was trying to register new test kit (hash_code: {qrcode_obj.hash_code}) for customer (id: {data["id"]}) but no active consent due to changes in customer data or no consent found.'
+                )
+                return JsonResponse(
+                    {"error": "No active consent found", "key": "noActiveConsent"},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
 
             # Check if hash_code is already registered
             if lab_test.objects.filter(hash_code=qrcode_obj.hash_code).exists():
-                logging.info(f'user {request.user} was trying to register new test kit (hash_code: {qrcode_obj.hash_code}) for customer (id: {data["id"]}) but hash_code is already registered.')
-                return JsonResponse({
-                    'error': 'Hash code is already registered',
-                    'error_i18n': 'hashCodeAlreadyRegistered'
-                }, status=status.HTTP_400_BAD_REQUEST)
-            
+                logging.info(
+                    f'user {request.user} was trying to register new test kit (hash_code: {qrcode_obj.hash_code}) for customer (id: {data["id"]}) but hash_code is already registered.'
+                )
+                return JsonResponse(
+                    {
+                        "error": "Hash code is already registered",
+                        "error_i18n": "hashCodeAlreadyRegistered",
+                    },
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+
             # Create new questionnaire object
-            running_id = questionnaire_v2.objects.latest('id').id + 1 if questionnaire_v2.objects.exists() else 1
+            running_id = (
+                questionnaire_v2.objects.latest("id").id + 1
+                if questionnaire_v2.objects.exists()
+                else 1
+            )
             questionnaire_obj = questionnaire_v2(pk=running_id)
 
             # Create new lab_test object
@@ -235,39 +311,52 @@ class KitRegistration(APIView):
                 # Data of coporate
                 affiliate_id=affiliate_id,
                 partner_id=partner_id,
-                lab_number=data['lab_number'],
-                doctor_partner_id=data['doctor_partner_id'],
+                lab_number=data["lab_number"],
+                doctor_partner_id=data["doctor_partner_id"],
                 # Etc.
                 consent=current_active_consents.last(),
                 questionnaire_v2=questionnaire_obj,
                 register_date=date.today(),
             )
-            logging.info(f'user {request.user} was creating new test kit (hash_code: {qrcode_obj.hash_code}) for customer (id: {data["id"]}).')
+            logging.info(
+                f'user {request.user} was creating new test kit (hash_code: {qrcode_obj.hash_code}) for customer (id: {data["id"]}).'
+            )
             # Update status in qr_table
-            qrcode_obj.status = 'REG'
-            logging.info(f'user {request.user} was updating qr code status (hash_code: {qrcode_obj.hash_code}) to "REG".')
+            qrcode_obj.status = "REG"
+            logging.info(
+                f'user {request.user} was updating qr code status (hash_code: {qrcode_obj.hash_code}) to "REG".'
+            )
             # Save objects
-            logging.info(f'user {request.user} was creating new questionnaire (id: {running_id}) for customer (id: {data["id"]}).')
-            
-            questionnaire_obj.save(using='db_3')
+            logging.info(
+                f'user {request.user} was creating new questionnaire (id: {running_id}) for customer (id: {data["id"]}).'
+            )
+
+            questionnaire_obj.save(using="db_3")
             lab_test_obj.save()
             qrcode_obj.save()
-            
-            return JsonResponse({ 'message': 'OK' })
-        
+
+            return JsonResponse({"message": "OK"})
+
         except CustomErrorAsDict as e:
-            logging.error(f'Error occured while registering new test kit: {str(e)}')
-            return JsonResponse({
-                'error': e.message,
-                'error_i18n': e.i18n_message,
-            }, status=status.HTTP_400_BAD_REQUEST)
-        
+            logging.error(f"Error occured while registering new test kit: {str(e)}")
+            return JsonResponse(
+                {
+                    "error": e.message,
+                    "error_i18n": e.i18n_message,
+                },
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
         except Exception as e:
-            logging.error(f'Error occured while registering new test kit: {str(e)}')
-            return JsonResponse({
-                'error': 'Error occured while registering new test kit',
-                'error_i18n': 'registerNewTestKit'
-            }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+            logging.error(f"Error occured while registering new test kit: {str(e)}")
+            return JsonResponse(
+                {
+                    "error": "Error occured while registering new test kit",
+                    "error_i18n": "registerNewTestKit",
+                },
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            )
+
 
 class RegisteredKit(APIView):
 
@@ -277,25 +366,38 @@ class RegisteredKit(APIView):
         """
         try:
             # Get registered test kit from D3:lab_test
-            hash_code = request.GET.get('hash_code', None)
-            is_already_registered = lab_test.objects.filter(hash_code=hash_code).exists()
-            
-            logging.info(f'user {request.user} was checking if test kit (hash_code: {hash_code}) is already registered.')
+            hash_code = request.GET.get("hash_code", None)
+            is_already_registered = lab_test.objects.filter(
+                hash_code=hash_code
+            ).exists()
+
+            logging.info(
+                f"user {request.user} was checking if test kit (hash_code: {hash_code}) is already registered."
+            )
             if not is_already_registered:
-                return JsonResponse({ 'message': 'OK' }, status=status.HTTP_200_OK)
+                return JsonResponse({"message": "OK"}, status=status.HTTP_200_OK)
             else:
-                return JsonResponse({
-                    'error': 'This hash code is already registered',
-                    'error_i18n': 'hashCodeAlreadyRegistered',
-                    'key': 'hashCodeAlreadyRegistered'
-                }, status=status.HTTP_400_BAD_REQUEST)
-        
+                return JsonResponse(
+                    {
+                        "error": "This hash code is already registered",
+                        "error_i18n": "hashCodeAlreadyRegistered",
+                        "key": "hashCodeAlreadyRegistered",
+                    },
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+
         except Exception as error:
-            logging.error(f'Error occured while checking if test kit (hash_code: {hash_code}) is already registered: {str(error)}')
-            return JsonResponse({
-                'error': 'Error occured while checking if test kit is already registered',
-                'error_i18n': 'checkTestKitRegistered'
-            }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+            logging.error(
+                f"Error occured while checking if test kit (hash_code: {hash_code}) is already registered: {str(error)}"
+            )
+            return JsonResponse(
+                {
+                    "error": "Error occured while checking if test kit is already registered",
+                    "error_i18n": "checkTestKitRegistered",
+                },
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            )
+
 
 class RegisteredKitList(APIView):
     permission_classes = [IsAuthenticated]
@@ -314,14 +416,16 @@ class RegisteredKitList(APIView):
             if request.user.belong_admin_unit:
                 lab_test_objs = lab_test.objects.filter(partner_id=partner_id)
             else:
-                lab_test_objs = lab_test.objects.filter(partner_id=partner_id, affiliate_id=affiliate_id)
+                lab_test_objs = lab_test.objects.filter(
+                    partner_id=partner_id, affiliate_id=affiliate_id
+                )
 
             # Filter by customer in-care for user with doctor role only
             if is_only_doctor(request.user):
                 lab_test_objs = lab_test_objs.filter(doctor_partner_id=request.user.id)
 
             # Filter by `customer_id` if provided
-            customer_id = request.GET.get('customer_id', None)
+            customer_id = request.GET.get("customer_id", None)
             if customer_id:
                 lab_test_objs = lab_test_objs.filter(custom_user__user_id=customer_id)
 
@@ -330,18 +434,23 @@ class RegisteredKitList(APIView):
             #################################
 
             # Serialize data and filter serialized data by search query and limit
-            data_fields = ['lab_number', 'status', 'hash_code', 'register_date', 'hn']
+            data_fields = ["lab_number", "status", "hash_code", "register_date", "hn"]
             limit = get_limit(request)
             lab_test_serialized_data = []
             for lab_test_obj in lab_test_objs:
-                test_order_obj = test_order.objects.filter(test_kit_code=lab_test_obj.hash_code).first()
-                affiliate_customer_obj = affiliate_customer.objects.filter(affiliate=lab_test_obj.affiliate_id, customer_id=lab_test_obj.custom_user.user_id_id).first()
+                test_order_obj = test_order.objects.filter(
+                    test_kit_code=lab_test_obj.hash_code
+                ).first()
+                affiliate_customer_obj = affiliate_customer.objects.filter(
+                    affiliate=lab_test_obj.affiliate_id,
+                    customer_id=lab_test_obj.custom_user.user_id_id,
+                ).first()
                 data = TestKitRegisteredListSerializer(
                     lab_test_obj,
                     context={
-                        'test_order_obj': test_order_obj,
-                        'affiliate_customer_obj': affiliate_customer_obj
-                    }
+                        "test_order_obj": test_order_obj,
+                        "affiliate_customer_obj": affiliate_customer_obj,
+                    },
                 ).data
                 # Filter by search query
                 if filter_by_parts_single(data, request, data_fields):
@@ -350,15 +459,21 @@ class RegisteredKitList(APIView):
                 if limit != -1 and len(lab_test_serialized_data) >= limit:
                     break
 
-            logging.info(f'user {request.user} was searching registered kits of customer and return {len(lab_test_serialized_data)} rows.')
+            logging.info(
+                f"user {request.user} was searching registered kits of customer and return {len(lab_test_serialized_data)} rows."
+            )
             return JsonResponse(lab_test_serialized_data, safe=False)
-        
+
         except Exception as e:
-            logging.error(f'Error occured while getting registered kits: {str(e)}')
-            return JsonResponse({
-                'error': 'Error occured while getting registered kits',
-                'error_i18n': 'getRegisteredKits'
-            }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+            logging.error(f"Error occured while getting registered kits: {str(e)}")
+            return JsonResponse(
+                {
+                    "error": "Error occured while getting registered kits",
+                    "error_i18n": "getRegisteredKits",
+                },
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            )
+
 
 class KitInfo(APIView):
     permission_classes = [IsAuthenticated]
@@ -368,8 +483,8 @@ class KitInfo(APIView):
         Get test kit information (mykit, test_order, user_profile)
         @params hash_code   REQUIRED    Hash code of the test kit
         """
-        hash_code = request.GET.get('hash_code', None)
-        
+        hash_code = request.GET.get("hash_code", None)
+
         try:
             # Get test kit information
             # * If requester belong to admin (belong_admin_unit) then get all kits with related `partner_id`,
@@ -377,32 +492,43 @@ class KitInfo(APIView):
             partner_id = request.user.partner_id
             affiiate_id = request.user.affiliate_id
             if request.user.belong_admin_unit:
-                lab_test_obj = get_object_or_404(lab_test, hash_code=hash_code, partner_id=partner_id)
+                lab_test_obj = get_object_or_404(
+                    lab_test, hash_code=hash_code, partner_id=partner_id
+                )
             else:
-                lab_test_obj = get_object_or_404(lab_test, hash_code=hash_code, partner_id=partner_id, affiliate_id=affiiate_id)
+                lab_test_obj = get_object_or_404(
+                    lab_test,
+                    hash_code=hash_code,
+                    partner_id=partner_id,
+                    affiliate_id=affiiate_id,
+                )
 
             # Serialize data
-            affiliate_obj = affiliate.objects.filter(id=lab_test_obj.affiliate_id).first()
+            affiliate_obj = affiliate.objects.filter(
+                id=lab_test_obj.affiliate_id
+            ).first()
             lab_test_related_info_data = TestKitRelatedInfoSerializer(
-                lab_test_obj,
-                context={
-                    'affiliate_obj': affiliate_obj
-                }
+                lab_test_obj, context={"affiliate_obj": affiliate_obj}
             ).data
 
-            logging.info(f'user {request.user} was getting test kit information (hash_code: {hash_code}).')
+            logging.info(
+                f"user {request.user} was getting test kit information (hash_code: {hash_code})."
+            )
             return JsonResponse(lab_test_related_info_data)
-        
+
         except Http404:
-            logging.error(f'Invalid hash code: {hash_code}')
-            return JsonResponse({
-                'error': 'Invalid hash code',
-                'error_i18n': 'invalidHashCode'
-            }, status=status.HTTP_404_NOT_FOUND)
-        
+            logging.error(f"Invalid hash code: {hash_code}")
+            return JsonResponse(
+                {"error": "Invalid hash code", "error_i18n": "invalidHashCode"},
+                status=status.HTTP_404_NOT_FOUND,
+            )
+
         except Exception as e:
-            logging.error(f'Error occured while getting test kit information: {str(e)}')
-            return JsonResponse({
-                'error': 'Error occured while getting test kit information',
-                'error_i18n': 'getTestKitInfo'
-            }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+            logging.error(f"Error occured while getting test kit information: {str(e)}")
+            return JsonResponse(
+                {
+                    "error": "Error occured while getting test kit information",
+                    "error_i18n": "getTestKitInfo",
+                },
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            )

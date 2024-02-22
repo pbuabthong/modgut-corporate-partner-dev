@@ -149,8 +149,10 @@ function handleSearch({ searches, limit }: IFilters) {
 // Customers ------------------------------------------------
 
 import headers from './configs/headers.json'
-import { formatExistingCustomerDT, getCustomers } from '@/modules/customer'
 import { accountAuthStore } from '@/stores/auth'
+
+import { useCustomer } from '@/composables/customer'
+const { formatExistingCustomerDT, getCustomers } = useCustomer()
 
 const customers = ref<ICustomerExistingDT[]>([])
 const selected = ref<ICustomerExistingDT | undefined>(undefined)

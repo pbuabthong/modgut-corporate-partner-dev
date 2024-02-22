@@ -69,7 +69,7 @@
     </div>
     <Dialog
       v-model:visible="confirming"
-      type="warning"
+      type="warn"
       noLabel="common.cancel"
       yesLabel="common.save"
       :disabled="!confirmSent"
@@ -113,7 +113,8 @@ const route = useRoute()
 
 // Customer -----------------------------------------
 
-import { getCustomerInfo } from '@/modules/customer'
+import { useCustomer } from '@/composables/customer'
+const { getCustomerInfo } = useCustomer()
 
 const customer = ref<ICustomerProfile>({ ...CUSTOMER_PROFILE_FORM_INIT_STATE })
 

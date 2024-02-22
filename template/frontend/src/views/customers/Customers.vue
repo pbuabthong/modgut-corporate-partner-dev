@@ -131,7 +131,8 @@ function handleSearch({ searches, limit }: IFilters) {
 
 // Customers ------------------------------------------------
 
-import { formatCustomerDT, getCustomers } from '@/modules/customer'
+import { useCustomer } from '@/composables/customer'
+const { formatCustomerDT, getCustomers } = useCustomer()
 
 const customers = ref<ICustomerDT[]>([])
 

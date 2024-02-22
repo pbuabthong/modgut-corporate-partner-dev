@@ -15,7 +15,7 @@ import {
   ITestOrderInfo,
   IAccountRole,
   ITestKitAffiliateInfo,
-  IPassword
+  IPassword,
 } from '@/types/data'
 
 // DISPLAY MESSAGE ----------------------------------------------------------
@@ -118,6 +118,8 @@ export const CUSTOMER_PROFILE_FORM_INIT_STATE: ICustomerProfile = {
   other_abnormalities: null,
   have_other_underlying_diseases: false,
   have_other_abnomalities: false,
+  // Config
+  allow_edit_by_third_party: true,
 }
 
 export const CUSTOMER_IDENTIFIER_INIT_STATE: ICustomerIdentifier = {
@@ -281,5 +283,5 @@ export const EMAIL_PLACEHOLDER = 'example@email.com'
 export const CHANGE_PASSWORD_INIT_STATE: IPassword = {
   current_password: '',
   new_password: '',
-  confirm_new_password: ''
+  confirm_new_password: '',
 }

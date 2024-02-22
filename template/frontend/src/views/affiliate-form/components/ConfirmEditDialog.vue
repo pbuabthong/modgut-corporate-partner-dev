@@ -1,7 +1,7 @@
 <template>
   <Dialog
     v-model:visible="visible"
-    type="warning"
+    type="warn"
     noLabel="common.cancel"
     yesLabel="common.confirm"
     @confirm="emit('confirm')"

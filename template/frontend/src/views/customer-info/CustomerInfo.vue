@@ -4,9 +4,7 @@
       <div
         class="tw-flex tw-flex-col lg:tw-flex-row tw-items-center lg:tw-justify-between tw-gap-6"
       >
-        <div
-          class="tw-flex-1 tw-text-base lg:tw-order-first tw-order-last"
-        >
+        <div class="tw-flex-1 tw-text-base lg:tw-order-first tw-order-last">
           <InlineDisplay
             :title="`${t('title.customerName')}:`"
             :emptyMessage="!identifier.fullname"
@@ -55,11 +53,14 @@ const { t } = useI18n()
 
 // Customer Info --------------------------------------------------
 
+import { getFullname, getTitleI18N } from '@/utils/profile'
+
+import { useCustomer } from '@/composables/customer'
+const { getCustomerInfo } = useCustomer()
+
 const customer = ref<ICustomerProfile>({ ...CUSTOMER_PROFILE_FORM_INIT_STATE })
 const identifier = ref<ICustomerIdentifier>({ ...CUSTOMER_IDENTIFIER_INIT_STATE })
 
-import { getCustomerInfo } from '@/modules/customer'
-import { getFullname, getTitleI18N } from '@/utils/profile'
 async function initCustomerInfo() {
   const result = await getCustomerInfo(parseInt(route.params.id as string))
   customer.value = result

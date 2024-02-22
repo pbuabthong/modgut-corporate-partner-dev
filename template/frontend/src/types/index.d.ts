@@ -1,4 +1,4 @@
-export type Severity = 'info' | 'success' | 'warning' | 'error'
+export type Severity = 'info' | 'success' | 'warn' | 'error'
 export type InputBoxType =
   | 'text'
   | 'number'

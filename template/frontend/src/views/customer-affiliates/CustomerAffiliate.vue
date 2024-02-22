@@ -48,7 +48,8 @@ const { isLoading, setLoading } = useLoading()
 
 // Customer Data --------------------------------------------
 
-import { getCustomerInfo, formatRelatedAffiliatesDT } from '@/modules/customer'
+import { useCustomer } from '@/composables/customer'
+const { getCustomerInfo, formatRelatedAffiliatesDT } = useCustomer()
 
 const customers = ref<IRelatedAffiliateDT[]>([])
 

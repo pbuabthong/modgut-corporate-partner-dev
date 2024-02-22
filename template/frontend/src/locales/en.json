@@ -117,11 +117,7 @@
     "consentType": "Consent Method",
     "consentRequester": "Consent Requester",
     "consentDestination": "E-Mail/Tel. Destination",
-    "consentWithdraw": "Withdraw Consent",
     "consentStatus": "Consent Status",
-    "consentGive": "Give Consent",
-    "consentRe-request": "Re-request Consent",
-    "consentRefresh": "Refresh Consent Status",
     "sign": "Sign",
     "existingCustomerCheck": "Check Existing Data of Customer",
     "existingCustomerChecked": "Successfully Checked",
@@ -313,7 +309,8 @@
     "notifiedMainPartner": "Successfully notified the main partner.",
     "notifiedAffiliate": "Successfully notified the affiliate(s).",
     "notifiedStaff": "Successfully notified the staff(s).",
-    "changePassword": "Successfully changed the password."
+    "changePassword": "Successfully changed the password.",
+    "customerProfileEditing": "Successfully edited customer profile."
   },
   "action": {
     "addAccount": "Add new account",
@@ -343,7 +340,11 @@
     "resendOtp": "Resend OTP",
     "logInWithOTP": "Log in with OTP",
     "returnTestReport": "Return Test Report",
-    "approveTestReport": "Approve Test Report"
+    "approveTestReport": "Approve Test Report",
+    "consentRe-request": "Re-request Consent",
+    "consentWithdraw": "Withdraw Consent",
+    "consentGive": "Give Consent",
+    "consentRefresh": "Refresh Consent Status"
   },
   "instruction": {
     "reportDateDiff": "Report will be sent in {diff} day(s).",
@@ -489,7 +490,16 @@
         ],
         "list": ["Both Thai and English languages can be used, but it is recommended to use Thai."]
       }
-    }
+    },
+    "notAllowThirdPartyToEditCustomerData": "Please inform the customer to edit their own data in the Modgut Retail system (client.modgut.com)",
+    "informSelfEditCustomerProfile": [
+      "Unable to edit the customer's profile.",
+      "Please inform the customer to edit their own data in the Modgut Retail system (client.modgut.com)"
+    ],
+    "confirmEditCustomer": [
+      "Confirm to edit this customer?",
+      "After completing the editing, customer may need to re-consent to the system."
+    ]
   },
   "common": {
     "removeAll": "Remove All",
