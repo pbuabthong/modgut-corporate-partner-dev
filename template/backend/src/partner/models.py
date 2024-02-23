@@ -35,7 +35,7 @@ class partner(models.Model):
     updated_at = models.DateTimeField(auto_now=True)
 
     # Config
-    domain_slug = models.CharField(max_length=16)
+    domain_slug = models.CharField(max_length=64)
     theme_config_key = models.IntegerField()
     max_super_admin = models.IntegerField(default=1)
     max_admin = models.IntegerField(default=3)
