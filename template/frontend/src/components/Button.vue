@@ -38,12 +38,12 @@
           v-if="['rightSlash', 'leftSlash'].includes(buttonType)"
           :class="[
             {
-              'sm:-tw-right-1': buttonType === 'rightSlash',
-              'sm:-tw-left-1': buttonType === 'leftSlash',
+              '-tw-right-1': buttonType === 'rightSlash',
+              '-tw-left-1': buttonType === 'leftSlash',
             },
             heightClass[1],
           ]"
-          class="tw-absolute tw-bg-white tw-rotate-12 sm:tw-w-4 tw-0"
+          class="tw-absolute tw-bg-white tw-rotate-12 sm:tw-w-4"
         ></div>
       </div>
       <div
