@@ -5,7 +5,7 @@
     :disabled="disabled"
     :class="{
       'tw-rounded-lg tw-p-0.5': !rounded && buttonType != 'circle',
-      'tw-rounded-full sm:tw-w-auto tw-w-12 sm:tw-h-auto tw-h-12 sm:tw-p-0.5':
+      'tw-rounded-full sm:tw-w-auto tw-w-12 sm:tw-h-auto tw-h-12 sm:tw-p-0.5 tw-p-1':
         rounded && !showTextOnSM,
       'tw-rounded-full tw-w-16 tw-h-16 tw-flex tw-items-center tw-text-center tw-justify-center tw-text-white':
         buttonType === 'circle',
@@ -24,8 +24,10 @@
             'tw-pl-2 tw-pr-4': buttonType === 'leftSlash',
             'tw-rounded-l-full tw-hidden': buttonType === 'rightSlash' && rounded && !showTextOnSM,
             'tw-rounded-r-full tw-hidden': buttonType === 'leftSlash' && rounded && !showTextOnSM,
-            'tw-rounded-l-full tw-pt-1.5 md:tw-pt-0': buttonType === 'rightSlash' && rounded && showTextOnSM,
-            'tw-rounded-r-full tw-pt-1.5 md:tw-pt-0': buttonType === 'leftSlash' && rounded && showTextOnSM,
+            'tw-rounded-l-full tw-pt-1.5 md:tw-pt-0':
+              buttonType === 'rightSlash' && rounded && showTextOnSM,
+            'tw-rounded-r-full tw-pt-1.5 md:tw-pt-0':
+              buttonType === 'leftSlash' && rounded && showTextOnSM,
           },
           ['rightSlash', 'leftSlash'].includes(buttonType) ? heightClass[0] : undefined,
         ]"
@@ -36,8 +38,8 @@
           v-if="['rightSlash', 'leftSlash'].includes(buttonType)"
           :class="[
             {
-              '-tw-right-1': buttonType === 'rightSlash',
-              '-tw-left-1': buttonType === 'leftSlash',
+              'sm:-tw-right-1': buttonType === 'rightSlash',
+              'sm:-tw-left-1': buttonType === 'leftSlash',
             },
             heightClass[1],
           ]"
