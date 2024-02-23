@@ -1,4 +1,4 @@
-export type Severity = 'info' | 'success' | 'warning' | 'error'
+export type Severity = 'info' | 'success' | 'warn' | 'error'
 export type InputBoxType =
   | 'text'
   | 'number'
@@ -12,6 +12,8 @@ export type InputBoxType =
   | 'floatLabel'
   | 'password'
   | 'multiSelect'
+
+export type LabelCaseType = 'upper' | 'lower' | 'capitalize' | 'apa'
 
 export type CustomerSectionType = 'info' | 'kits'
 export type ConsentChannel = 'mobile' | 'email'
@@ -27,7 +29,7 @@ export interface IFilters {
 }
 
 export interface IChoice {
-  label: string
+  label: string | ILocaleLabel
   value: any
   superscript?: boolean
   image?: string

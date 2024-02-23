@@ -1,5 +1,5 @@
 <template>
-  <Dialog v-model:visible="visible" type="warning" noLabel="common.cancel" yesLabel="common.save">
+  <Dialog v-model:visible="visible" type="warn" noLabel="common.cancel" yesLabel="common.save">
     <div v-if="!isLoading" class="tw-text-center">
       <div class="tw-mb-6">
         {{ t('instruction.noActiveConsent') }}
@@ -29,7 +29,7 @@
           </template>
           <Button
             @click="emit('giveConsent')"
-            :label="route.query.consented ? t('title.consentRe-request') : t('title.consentGive')"
+            :label="route.query.consented ? t('action.consentRe-request') : t('action.consentGive')"
             :icon="route.query.consented ? 'fa-solid fa-arrow-rotate-left' : 'fa-solid fa-file'"
             rounded
             size="large"

@@ -59,11 +59,7 @@ import HealthDetail from '@/views/customer-info/components/HealthDetail.vue'
 import AffiliateCustomerForm from './components/AffiliateCustomerForm.vue'
 import ConfirmDialog from './components/ConfirmDialog.vue'
 
-import {
-  AFFILIATE_FORM_INIT_STATE,
-  CUSTOMER_PROFILE_FORM_INIT_STATE,
-  INITIAL_DISPLAY_STATE,
-} from '@/assets/default'
+import { AFFILIATE_FORM_INIT_STATE, CUSTOMER_PROFILE_FORM_INIT_STATE } from '@/assets/default'
 import { IAffiliate, ICustomerProfile } from '@/types/data'
 
 import { useI18n } from 'vue-i18n'
@@ -71,6 +67,12 @@ const { t } = useI18n()
 
 import { useRouter } from 'vue-router'
 const router = useRouter()
+
+import { useError } from '@/composables/error'
+const { getResponseErrorMessage } = useError()
+
+import { useDisplayMessage } from '@/composables/displayMessage'
+const { displayMessage } = useDisplayMessage()
 
 // Customer -------------------------------------------------------------
 
@@ -121,10 +123,8 @@ import { ValidationError } from 'joi'
 import { getCSRFConfig } from '@/utils/auth'
 import { validateCustomer } from '@/views/customer-info/validators/customer'
 import { scrollToTop } from '@/utils/screen'
-import { getResponseErrorMessage } from '@/utils/error'
 
 const validationError = ref<ValidationError>()
-const displayMessage = reactive({ ...INITIAL_DISPLAY_STATE })
 const existingChecked = ref(false)
 
 const confirmDialog = ref()
@@ -133,21 +133,21 @@ async function submit() {
   if (!existingChecked.value) return
   validationError.value = undefined
   try {
-    displayMessage.isShown = false
+    displayMessage.value.isShown = false
     const validation = validateCustomer(customer)
     if (validation.error) throw validation.error
     confirmDialog.value.visible = true
   } catch (error) {
-    displayMessage.severity = 'error'
+    displayMessage.value.severity = 'error'
     console.error(error)
     if (error instanceof ValidationError) {
       validationError.value = error
       scrollToTop()
-      displayMessage.message = t('error.invalidCustomerProfile')
+      displayMessage.value.message = t('error.invalidCustomerProfile')
     } else {
-      displayMessage.message = t('error.unknown')
+      displayMessage.value.message = t('error.unknown')
     }
-    displayMessage.isShown = true
+    displayMessage.value.isShown = true
   }
 }
 
@@ -157,19 +157,19 @@ async function confirmSubmit() {
     const result = await axios.post('/api/customer_account/info', customer, getCSRFConfig())
     handleSuccessfulLeave(result.data.id)
   } catch (error) {
-    displayMessage.severity = 'error'
+    displayMessage.value.severity = 'error'
     console.error(error)
     if (error instanceof ValidationError) {
       validationError.value = error
       scrollToTop()
-      displayMessage.message = t('error.invalidCustomerProfile')
+      displayMessage.value.message = t('error.invalidCustomerProfile')
     } else if (error instanceof AxiosError) {
       const e = getResponseErrorMessage(error)
-      displayMessage.message = e.isI18n ? t(e.message) : e.message
+      displayMessage.value.message = e.message
     } else {
-      displayMessage.message = t('error.unknown')
+      displayMessage.value.message = t('error.unknown')
     }
-    displayMessage.isShown = true
+    displayMessage.value.isShown = true
   }
 }
 

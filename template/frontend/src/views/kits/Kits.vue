@@ -6,6 +6,7 @@
         :data="kits"
         :headers="headers"
         :filters="filters"
+        :sortOrdering="sortOrderingMap"
         :isLoading="isLoading"
         fullscreen
       >
@@ -25,7 +26,7 @@
         </template>
         <template #col(affiliate)="slotProps">
           <RichCell>
-            <template #title>{{ slotProps.datatable.data.affiliate }}</template>
+            <template #title>{{ t('template', slotProps.datatable.data.affiliate) }}</template>
             <template #subtitle>{{ slotProps.datatable.data.location }}</template>
           </RichCell>
         </template>
@@ -103,6 +104,16 @@ function handleSearch({ searches, limit }: IFilters) {
   filters.value = { searches, limit }
   initTestKits()
 }
+
+// -----------------------------------------------------------
+
+// DataTable sort --------------------------------------------
+
+import { statusOrdering } from '@/defaults/sorting'
+
+const sortOrderingMap = ref({
+  status: statusOrdering,
+})
 
 // -----------------------------------------------------------
 

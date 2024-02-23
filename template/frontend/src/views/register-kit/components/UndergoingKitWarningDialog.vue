@@ -1,5 +1,5 @@
 <template>
-  <Dialog v-model:visible="visible" type="warning" noLabel="common.cancel" yesLabel="common.save">
+  <Dialog v-model:visible="visible" type="warn" noLabel="common.cancel" yesLabel="common.save">
     <div class="tw-text-center">
       <div class="tw-mb-6">
         {{ t('instruction.undergoingTestKit.title') }}

@@ -1,14 +1,16 @@
 <template>
   <Dialog
     v-model:visible="visible"
-    type="warning"
+    type="warn"
     noLabel="common.cancel"
     yesLabel="common.confirm"
     @confirm="emit('confirm')"
   >
     <div class="tw-text-center">
       <div>{{ t('instruction.confirmEditAffiliate[0]') }}</div>
-      <div class="tw-my-6 tw-font-medium">{{ affiliate?.name }}</div>
+      <div class="tw-my-6 tw-font-medium">
+        {{ t('template', { th: affiliate?.name_th, en: affiliate?.name_en }) }}
+      </div>
       <div class="tw-text-sm tw-text-slate-500">
         {{ t('instruction.confirmEditAffiliate[1]') }}
       </div>

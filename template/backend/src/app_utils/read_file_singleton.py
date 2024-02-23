@@ -47,5 +47,5 @@ class PartnerEmailTemplate:
             self.email_df = pd.read_csv(self.EMAIL_PARTNER_TEMPLATE_FILE)
 
     def get_email_series(self, id):
-        return 'TODO: implement content creation here.'
-        # return self.email_df[self.email_df['id'] == id]
+        # return 'TODO: implement content creation here.'
+        return self.email_df[self.email_df['id'] == id]

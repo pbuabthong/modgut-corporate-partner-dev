@@ -109,9 +109,8 @@
 import { reactive, ref, watch, onMounted } from 'vue'
 import axios, { AxiosError } from 'axios'
 
-import { IChoice, IDisplayMessage } from '@/types'
+import { IChoice } from '@/types'
 import { IAccount, ITestKitPackage } from '@/types/data'
-import { INITIAL_DISPLAY_STATE } from '@/assets/default'
 
 import Message from 'primevue/message'
 import Header from '@/components/Header.vue'
@@ -129,7 +128,11 @@ import { useRouter, useRoute } from 'vue-router'
 const router = useRouter()
 const route = useRoute()
 
-const displayMessage = ref<IDisplayMessage>({ ...INITIAL_DISPLAY_STATE })
+import { useError } from '@/composables/error'
+const { getResponseErrorMessage } = useError()
+
+import { useDisplayMessage } from '@/composables/displayMessage'
+const { displayMessage } = useDisplayMessage()
 
 import { TEST_KIT_REGISTRATION_INIT_STATE } from '@/assets/default'
 const formData = reactive({ ...TEST_KIT_REGISTRATION_INIT_STATE })
@@ -159,7 +162,10 @@ getDoctors()
 // Customer -----------------------------------------------------
 
 import { testKitRegistrationStore, storePersist, restore, getPersist } from '@/stores/kit'
-import { getCustomerInfo } from '@/modules/customer'
+
+import { useCustomer } from '@/composables/customer'
+const { getCustomerInfo } = useCustomer()
+
 const customer = ref(testKitRegistrationStore.customer)
 
 // Get customer info and set to store
@@ -207,7 +213,7 @@ async function getKitPackage(hash_code: string) {
     console.error(error)
     if (error instanceof AxiosError) {
       const e = getResponseErrorMessage(error)
-      displayMessage.value.message = e.isI18n ? t(e.message) : e.message
+      displayMessage.value.message = e.message
       displayMessage.value.isShown = true
     }
     // Disable submit button
@@ -224,7 +230,6 @@ import { ValidationError } from 'joi'
 import { scrollToTop } from '@/utils/screen'
 import { IFormValidationState } from '@/types/form'
 import { getInvalidKeys, setFormValidationStates } from '@/utils/form'
-import { getResponseErrorMessage } from '@/utils/error'
 import { accountAuthStore } from '@/stores/auth'
 
 const confirmDialog = ref()
@@ -269,7 +274,7 @@ async function submit() {
     displayMessage.value.severity = 'error'
     if (error instanceof AxiosError) {
       const e = getResponseErrorMessage(error)
-      displayMessage.value.message = e.isI18n ? t(e.message) : e.message
+      displayMessage.value.message = e.message
     }
     displayMessage.value.isShown = true
   }
