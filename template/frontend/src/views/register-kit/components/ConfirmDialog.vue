@@ -3,7 +3,7 @@
     v-model:visible="visible"
     noLabel="common.cancel"
     yesLabel="common.submit"
-    type="warning"
+    type="warn"
     @confirm="emit('confirm')"
   >
     <div class="tw-text-center">

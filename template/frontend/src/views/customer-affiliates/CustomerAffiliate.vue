@@ -7,7 +7,7 @@
         </template>
         <template #col(affiliate)="slotProps">
           <RichCell>
-            <template #title>{{ slotProps.datatable.data.affiliate }}</template>
+            <template #title>{{ t('template', slotProps.datatable.data.affiliate) }}</template>
             <template #subtitle>{{ slotProps.datatable.data.location }}</template>
           </RichCell>
         </template>
@@ -35,8 +35,8 @@ import Container from '@/components/Container.vue'
 import RichCell from '@/components/RichCell.vue'
 
 import { IRelatedAffiliateDT } from '@/types/data'
-
 import headers from './configs/headers.json'
+
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
 
@@ -46,7 +46,10 @@ const route = useRoute()
 import { useLoading } from '@/composables/loading'
 const { isLoading, setLoading } = useLoading()
 
-import { getCustomerInfo, formatRelatedAffiliatesDT } from '@/modules/customer'
+// Customer Data --------------------------------------------
+
+import { useCustomer } from '@/composables/customer'
+const { getCustomerInfo, formatRelatedAffiliatesDT } = useCustomer()
 
 const customers = ref<IRelatedAffiliateDT[]>([])
 
@@ -65,7 +68,7 @@ initCustomers()
 
 // ----------------------------------------------------------
 
-// Status Column --------------------------------------------------
+// Status Column --------------------------------------------
 
 function getStatusClasses(isActive: boolean) {
   if (isActive) return { color: 'tw-text-emerald-500', icon: 'fa-circle-check' }

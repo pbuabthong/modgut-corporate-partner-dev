@@ -50,7 +50,7 @@
         id="partner-name"
         :modelValue="name"
         type="text"
-        :label="t('title.partnerName')"
+        :label="t('title.partnerNameEN')"
         readOnly
         disabled
         class="tw-text-white tw-mt-3"

@@ -24,6 +24,13 @@ export const partnerInfoFormConfig = {
     suffixAddon: '.modgut.com',
     helpText: 'instruction.slug',
   },
+  name_th: {
+    dataKey: 'name_th',
+    label: 'title.partnerNameTH',
+    type: 'text',
+    span: 'tw-col-span-12',
+    required: false,
+  },
   type: {
     dataKey: 'type',
     label: 'title.type',

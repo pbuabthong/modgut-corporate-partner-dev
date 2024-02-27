@@ -3,15 +3,26 @@
     <Container :title="t('title.customerInfo')" bordered>
       <template #headerRight>
         <slot name="headerRight">
-          <Button
-            @click="router.push({ query: { section: 'consent' } })"
-            :label="t('title.consent')"
-            icon="fa-solid fa-file-pdf"
-            buttonType="rightSlash"
-            rounded
-            :class="{ 'tw-hidden': hideConsentButton }"
-            class="c-btn-pri"
-          />
+          <div class="tw-flex tw-items-center tw-gap-2">
+            <Button
+              @click="router.push({ query: { section: 'consent' } })"
+              :label="t('title.consent')"
+              icon="fa-solid fa-file-pdf"
+              buttonType="rightSlash"
+              rounded
+              :class="{ 'tw-hidden': isHiddenButton }"
+              class="c-btn-pri"
+            ></Button>
+            <Button
+              @click="router.push({ name: 'editCustomerInfo', params: { id: route.params.id } })"
+              :label="t('action.editProfile')"
+              icon="fa-solid fa-edit"
+              buttonType="rightSlash"
+              rounded
+              :class="{ 'tw-hidden': isHiddenButton }"
+              class="c-btn-pri"
+            ></Button>
+          </div>
         </slot>
       </template>
       <div class="tw-grid tw-grid-cols-12 tw-gap-3">
@@ -91,7 +102,7 @@
               </div>
             </div>
           </div>
-          <span v-else-if="key=='hn' && route.name != 'registerNew'" class="tw-hidden"/>
+          <span v-else-if="key == 'hn' && route.name != 'registerNew'" class="tw-hidden" />
           <InputBox
             v-else
             v-model="formData[field.dataKey]"
@@ -122,7 +133,7 @@
       </div>
     </Container>
     <CustomerExisting
-      v-if="!isConfirm && editable"
+      v-if="!isConfirm && !isEdit && editable"
       :formData="formData"
       @check="$emit('checkExisting')"
       @selectExisting="handleSelectedExisting"
@@ -152,6 +163,7 @@ const props = defineProps({
   validationError: { type: Object as PropType<ValidationError> },
   editable: { type: Boolean, default: false },
   isConfirm: { type: Boolean, default: false },
+  isEdit: { type: Boolean, default: false },
 })
 const emit = defineEmits(['update:data', 'checkExisting'])
 
@@ -198,9 +210,12 @@ const EDITABLE_IN_CONFIRMS = [
   'mobile',
 ]
 
+const EDITABLE_IN_EDITS = EDITABLE_IN_CONFIRMS.concat(['notify_lang', 'dob'])
+
 function getDisabledConstraints(disabled: boolean | undefined, dataKey: string) {
   const confirmConstraints = props.isConfirm && !EDITABLE_IN_CONFIRMS.includes(dataKey)
-  return disabled || !props.editable || isExisting.value || confirmConstraints
+  const editConstraints = props.isEdit && !EDITABLE_IN_EDITS.includes(dataKey)
+  return disabled || !props.editable || isExisting.value || confirmConstraints || editConstraints
 }
 
 // -----------------------------------------------------------
@@ -274,7 +289,8 @@ watch(
 
 // Existing Customer ------------------------------------------
 
-import { getCustomerInfo } from '@/modules/customer'
+import { useCustomer } from '@/composables/customer'
+const { getCustomerInfo } = useCustomer()
 
 const isExisting = ref(false)
 
@@ -300,8 +316,8 @@ function getHelpText(key: keyof ICustomerProfile) {
   return t('instruction.englishName')
 }
 
-const hideConsentButton = computed(() => {
-  const HIDDEN_ROUTE_NAMES = ['registerNew', 'registerKitConfirmProfile']
+const isHiddenButton = computed(() => {
+  const HIDDEN_ROUTE_NAMES = ['registerNew', 'registerKitConfirmProfile', 'editCustomerInfo']
   if (HIDDEN_ROUTE_NAMES.includes(route.name as string)) return true
 })
 
@@ -312,18 +328,14 @@ const hideConsentButton = computed(() => {
 // TODO: better field type
 function formatLabel(field: any) {
   if (field.dataKey === 'identification_card_number') {
-    return formData.value.nationality === 'Thai'
-      ? t('title.citizenId')
-      : t('title.passportNumber')
+    return formData.value.nationality === 'Thai' ? t('title.citizenId') : t('title.passportNumber')
   }
   return t(field.label)
 }
 
 function formatType(field: any) {
   if (field.dataKey === 'identification_card_number') {
-    return formData.value.nationality === 'Thai'
-      ? field.type
-      : 'text'
+    return formData.value.nationality === 'Thai' ? field.type : 'text'
   }
   return field.type
 }

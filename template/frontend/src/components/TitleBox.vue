@@ -1,6 +1,6 @@
 <template>
-  <div class="tw-flex tw-font-medium">
-    <div class="tw-bg-slate-200 tw-px-4 tw-py-3 tw-rounded-lg">
+  <div class="tw-font-medium">
+    <div :class="backgroundClass" class="tw-px-4 tw-py-3 tw-rounded-lg tw-text-base">
       {{ title }}
     </div>
   </div>
@@ -8,5 +8,6 @@
 <script lang="ts" setup>
 defineProps({
   title: { type: String, required: true },
+  backgroundClass: { type: String, default: 'tw-bg-slate-200' },
 })
 </script>

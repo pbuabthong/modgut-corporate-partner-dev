@@ -15,12 +15,11 @@
         <InlineDisplay
           v-if="route.query.affiliate"
           :title="t('title.affiliateName')"
-          size="lg"
           class="tw-mb-6"
         >
           {{ currentAffiliate }}
         </InlineDisplay>
-        <InlineDisplay :title="t('title.accountNumber')" size="lg" class="tw-mb-6">
+        <InlineDisplay :title="t('title.accountNumber')" class="tw-mb-6">
           {{ amount }}
           <span v-if="additional" class="tw-text-slate-500 tw-ml-1">(+{{ additional }})</span>
         </InlineDisplay>
@@ -46,6 +45,13 @@
               <template #title>{{ slotProps.datatable.data.roles[0].display_role }}</template>
               <template #subtitle>{{ slotProps.datatable.data.roles[0].system_role }}</template>
             </RichCell>
+          </template>
+          <template #col(affiliate)="slotProps">
+            <RichCell v-if="slotProps.datatable.data.affiliate">
+              <template #title>{{ t('template', slotProps.datatable.data.affiliate) }}</template>
+              <template #subtitle>{{ slotProps.datatable.data.location }}</template>
+            </RichCell>
+            <span v-else>-</span>
           </template>
           <template #col(is_active)="slotProps">
             <div
@@ -100,6 +106,7 @@
                 :label="t(field.label)"
                 :type="field.type"
                 :options="field.options"
+                :isI18n="field.isI18n"
                 :groupOptions="field.groupOptions"
                 :showFilter="field.showFilter"
                 :required="field.required"
@@ -178,7 +185,7 @@ import ConfirmEditDialog from './components/ConfirmEditDialog.vue'
 import RolePermissions from './components/RolePermissions.vue'
 
 import { IAffiliate, IAccount, IAccountDT, IMaximumAccounts } from '@/types/data'
-import { ACCOUNT_FORM_INIT_STATE, DEFAULT_FILTERS, INITIAL_DISPLAY_STATE } from '@/assets/default'
+import { ACCOUNT_FORM_INIT_STATE, DEFAULT_FILTERS } from '@/assets/default'
 import { ACCOUNT_STATUSES } from '@/defaults/account'
 
 import { useI18n } from 'vue-i18n'
@@ -190,6 +197,12 @@ const route = useRoute()
 
 import { useLoading } from '@/composables/loading'
 const { isLoading, setLoading } = useLoading()
+
+import { useError } from '@/composables/error'
+const { getResponseErrorMessage } = useError()
+
+import { useDisplayMessage } from '@/composables/displayMessage'
+const { displayMessage } = useDisplayMessage()
 
 // Form config ------------------------------------------------------------
 
@@ -242,7 +255,9 @@ async function initCurrentAffiliate() {
   const affiliateId = route.query.affiliate as string
   if (!affiliateId) return undefined
   const result = await getAffiliateInfo(affiliateId)
-  currentAffiliate.value = `${result.name} ${result.location ? `(${result.location})` : ''}`
+  currentAffiliate.value = `${t('template', { th: result.name_th, en: result.name_en })} ${
+    result.location ? `(${result.location})` : ''
+  }`
   // lock value to specific affiliate
   const affiliate = affiliates.value.find((affiliate) => affiliate.id === route.query.affiliate)
   data.affiliate = AFFILIATE_OPTIONS.value.find(
@@ -313,7 +328,6 @@ watch(
 
 // Submit account ---------------------------------------------------------
 
-import { getResponseErrorMessage } from '@/utils/error'
 import { accountAuthStore } from '@/stores/auth'
 import { getCSRFConfig } from '@/utils/auth'
 
@@ -325,7 +339,6 @@ const { showToast } = useToast()
 
 const successMessage = ref<string>('')
 const successful = ref(false)
-const displayMessage = reactive({ ...INITIAL_DISPLAY_STATE })
 
 const newAccountsDT = computed(() => insertAccountDT(newAccounts.value))
 
@@ -333,7 +346,7 @@ async function saveNewStaff() {
   // Prevent multiple click
   if (isSaveLoading.value) return
   setSaveLoading(true)
-  displayMessage.isShown = false
+  displayMessage.value.isShown = false
   // Send save request
   try {
     // Validation for new accounts
@@ -360,18 +373,17 @@ async function saveNewStaff() {
     if (!result.data.notified) return
     showToast('success', t('success.notifiedStaff'), t('instruction.notifyCreatedAccount'))
   } catch (error) {
-    displayMessage.severity = 'error'
+    displayMessage.value.severity = 'error'
     if (error instanceof AxiosError) {
       const e = getResponseErrorMessage(error)
-      displayMessage.message = e.isI18n ? t(e.message) : e.message
-      if (e.info) displayMessage.message += ` (${e.info})`
+      displayMessage.value.message = e.message
     } else if (error instanceof ValidationError) {
       const e = error as ValidationError
-      displayMessage.message = t(e.message)
+      displayMessage.value.message = t(e.message)
     } else {
       console.error(error)
     }
-    displayMessage.isShown = true
+    displayMessage.value.isShown = true
   } finally {
     setSaveLoading(false)
   }
@@ -381,6 +393,7 @@ async function saveNewStaff() {
 
 // Add new account -------------------------------------------------------
 
+import dayjs from 'dayjs'
 import { ValidationError } from 'joi'
 import { validateAccount, validateAccountBatch } from './validators/account'
 import { IFormValidationState } from '@/types/form'
@@ -420,7 +433,7 @@ function addAccount() {
     const validation = validateAccount(data, availableAccounts.value)
     if (validation.error) throw validation.error
     // Generate temporary id
-    data.id = `TEMP${-(newAccounts.value.length + 1)}`
+    data.id = `TEMP_U${dayjs().unix()}`
     const dataInstance = JSON.parse(JSON.stringify(data)) as IAccount
     newAccounts.value.push(dataInstance)
     resetFormData()

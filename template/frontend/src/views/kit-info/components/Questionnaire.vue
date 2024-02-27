@@ -103,7 +103,7 @@
     <Dialog
       v-model:visible="confirming"
       @confirm="handleFinishQuestionnaire"
-      type="warning"
+      type="warn"
       :yesLabel="t('common.submit')"
       :noLabel="t('common.cancel')"
     >
@@ -143,8 +143,8 @@ import Button from '@/components/Button.vue'
 import Dialog from '@/components/Dialog.vue'
 
 import { IQuestion, ICustomerProfile } from '@/types/data'
-import { CUSTOMER_PROFILE_FORM_INIT_STATE, INITIAL_DISPLAY_STATE } from '@/assets/default'
-import { IChoice, IDisplayMessage, ILocaleChoice, ILocaleLabel } from '@/types'
+import { CUSTOMER_PROFILE_FORM_INIT_STATE } from '@/assets/default'
+import { IChoice, ILocaleChoice, ILocaleLabel } from '@/types'
 
 const props = defineProps({
   customer: {
@@ -162,9 +162,11 @@ import { useRoute, useRouter } from 'vue-router'
 const route = useRoute()
 const router = useRouter()
 
-// Display Message -----------------------------
+import { useError } from '@/composables/error'
+const { getResponseErrorMessage } = useError()
 
-const displayMessage = ref<IDisplayMessage>({ ...INITIAL_DISPLAY_STATE })
+import { useDisplayMessage } from '@/composables/displayMessage'
+const { displayMessage } = useDisplayMessage()
 
 // ---------------------------------------------
 
@@ -320,7 +322,7 @@ async function submit() {
     displayMessage.value.severity = 'error'
     if (error instanceof AxiosError) {
       const e = getResponseErrorMessage(error)
-      displayMessage.value.message = e.isI18n ? t(e.message) : e.message
+      displayMessage.value.message = e.message
     } else {
       displayMessage.value.message = t('error.unknown')
     }
@@ -371,7 +373,6 @@ const completedPageState = computed(() => {
 // Config --------------------------------------
 
 import { qtnProcesses } from '../configs/qtnConfig'
-import { getResponseErrorMessage } from '@/utils/error'
 
 function formatQuestion(question: ILocaleLabel, key: string) {
   const questionNumber = key.substring(1, key.length).replace('_', '.')

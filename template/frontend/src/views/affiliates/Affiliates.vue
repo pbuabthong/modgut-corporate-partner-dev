@@ -11,6 +11,9 @@
           class="c-btn-pri"
         />
       </template>
+      <Message v-if="displayMessage.isShown" :severity="displayMessage.severity" :closable="false">
+        {{ displayMessage.message }}
+      </Message>
       <FilterPanel @search="handleSearch" :isLoading="isLoading" class="tw-mb-3" />
       <DataTable
         :data="affiliates"
@@ -19,9 +22,16 @@
         :isLoading="isLoading"
         fullscreen
       >
-        <template #col(name)="slotProps">
+        <template #col(name_en)="slotProps">
           <RichCell>
-            <template #title>{{ slotProps.datatable.data.name }}</template>
+            <template #title>
+              {{
+                t('template', {
+                  th: slotProps.datatable.data.name_th,
+                  en: slotProps.datatable.data.name_en,
+                })
+              }}
+            </template>
             <template #subtitle>{{ slotProps.datatable.data.location }}</template>
           </RichCell>
         </template>
@@ -67,6 +77,7 @@
 <script lang="ts" setup>
 import { ref } from 'vue'
 
+import Message from 'primevue/message'
 import RichCell from '@/components/RichCell.vue'
 import DataTable from '@/components/DataTable.vue'
 import FilterPanel from '@/components/FilterPanel.vue'
@@ -84,7 +95,15 @@ import headers from './configs/headers.json'
 import { useLoading } from '@/composables/loading'
 const { isLoading, setLoading } = useLoading()
 
+import { useError } from '@/composables/error'
+const { getResponseErrorMessage } = useError()
+
+import { useDisplayMessage } from '@/composables/displayMessage'
+const { displayMessage } = useDisplayMessage()
+
 // Affiliates ---------------------------------------------
+
+import { AxiosError } from 'axios'
 
 import { useAffiliate } from '@/composables/affiliate'
 const { getAffiliates, setAffiliateOptions } = useAffiliate()
@@ -96,8 +115,13 @@ async function initAffiliateList() {
     affiliates.value = await getAffiliates()
     setAffiliateOptions(affiliates.value)
   } catch (error) {
-    // TODO: Handle error
     console.error(error)
+    displayMessage.value.severity = 'error'
+    if (error instanceof AxiosError) {
+      const e = getResponseErrorMessage(error)
+      displayMessage.value.message = e.message
+    }
+    displayMessage.value.isShown = true
   } finally {
     setLoading(false)
   }

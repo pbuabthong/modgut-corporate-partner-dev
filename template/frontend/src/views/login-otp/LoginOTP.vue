@@ -22,11 +22,14 @@ import { ref } from 'vue'
 import FormOTP from './components/FormOTP.vue'
 import FormVerify from './components/FormVerify.vue'
 
-import { useI18n } from 'vue-i18n'
-const { t } = useI18n()
-
 import { useDirty } from '@/composables/dirty'
 const { isDirty, setDirty } = useDirty()
+
+import { useError } from '@/composables/error'
+const { getResponseErrorMessage } = useError()
+
+import { useDisplayMessage } from '@/composables/displayMessage'
+const { displayMessage } = useDisplayMessage()
 
 const isRequestSent = ref(false)
 const isCounting = ref(false)
@@ -36,12 +39,9 @@ const destination = ref('')
 // Send OTP Request -------------------------------------------------------------
 
 import axios, { AxiosError } from 'axios'
-import { getResponseErrorMessage } from '@/utils/error'
 import { getCSRFConfig } from '@/utils/auth'
 import { INITIAL_DISPLAY_STATE } from '@/assets/default'
-import { IDisplayMessage } from '@/types'
 
-const displayMessage = ref<IDisplayMessage>({ ...INITIAL_DISPLAY_STATE })
 const isForceDisabled = ref(false)
 
 async function sendOTPRequest(dest: string) {
@@ -59,7 +59,7 @@ async function sendOTPRequest(dest: string) {
   } catch (error) {
     if (error instanceof AxiosError) {
       const e = getResponseErrorMessage(error)
-      displayMessage.value.message = e.isI18n ? t(e.message) : e.message
+      displayMessage.value.message = e.message
       displayMessage.value.isShown = true
       isForceDisabled.value = !!error.response?.data.disable_form
     }

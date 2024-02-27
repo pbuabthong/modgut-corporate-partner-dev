@@ -1,14 +1,9 @@
 {
   "addTable": {
-    "name": {
+    "name_en": {
       "titleKey": "title.affiliateName",
       "sortable": false,
       "scale": 2
-    },
-    "location": {
-      "titleKey": "title.affiliateLocation",
-      "sortable": false,
-      "scale": 1.5
     },
     "type": {
       "titleKey": "title.type",
@@ -30,8 +25,11 @@
     "id": {
       "titleKey": "id.partner"
     },
-    "name": {
-      "titleKey": "title.affiliateName"
+    "name_en": {
+      "titleKey": "title.affiliateNameEN"
+    },
+    "name_th": {
+      "titleKey": "title.affiliateNameTH"
     },
     "location": {
       "titleKey": "title.affiliateLocation"

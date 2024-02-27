@@ -4,17 +4,18 @@
     <DataTable
       v-else
       ref="datatable"
-      :key="selected"
       :value="filteredData"
       :frozenValue="frozenData"
       :selection="selected"
       :dataKey="dataKey"
       :rows="rows"
       :paginator="paginator"
+      paginatorTemplate="FirstPageLink PrevPageLink JumpToPageDropdown CurrentPageReport NextPageLink LastPageLink"
       :sortField="(sortable && (sortField || Object.keys(headers)[0])) || undefined"
       :sortOrder="-1"
       :scrollHeight="fullscreen ? filledHeight : 'auto'"
       scrollable
+      @page="handlePageChange"
       :class="{
         'sm:p-datatable-sm sm:tw-text-sm p-datatable-lg tw-text-lg': size === 'sm',
       }"
@@ -24,16 +25,18 @@
           {{ emptyText || t('empty.default') }}
         </div>
       </template>
-      <Column v-if="!noorder" :header="t('common.ordering')" frozen>
-        <template #body="slotProps">{{ slotProps.index + 1 }}</template>
+      <Column v-if="!noorder" :key="selected" frozen>
+        <template #body="slotProps">{{ currentPageIndex * rows + slotProps.index + 1 }}</template>
       </Column>
       <Column
         v-for="(header, key) of headers"
         :field="(key as string)"
         :header="getTitle(header)"
         :sortable="header.sortable"
+        :sortField="getSortOrdering(key as string)"
         :style="{ minWidth: `${96 * header.scale}px` }"
         :frozen="key === 'id'"
+        :key="selected"
       >
         <template #body="slotProps">
           <slot v-if="simpleSlot" :data="slotProps.data[key]">
@@ -42,7 +45,7 @@
           <slot v-else :name="`col(${key})`" :datatable="slotProps">{{ slotProps.data[key] }}</slot>
         </template>
       </Column>
-      <Column :header="actionHeader" field="id" alignFrozen="right" frozen>
+      <Column :header="actionHeader" field="id" :key="selected" alignFrozen="right" frozen>
         <template #body="slotProps">
           <slot name="action" :datatable="slotProps"></slot>
         </template>
@@ -51,9 +54,9 @@
   </div>
 </template>
 <script lang="ts" setup>
-import { PropType, computed, ref } from 'vue'
+import { PropType, computed, ref, watch } from 'vue'
 
-import DataTable from 'primevue/datatable'
+import DataTable, { DataTablePageEvent } from 'primevue/datatable'
 import Column from 'primevue/column'
 import LoadingScreen from './built-in/LoadingScreen.vue'
 
@@ -86,8 +89,10 @@ const props = defineProps({
   simpleSlot: { type: Boolean, default: false },
   fullscreen: { type: Boolean, default: false },
   emptyText: { type: String, default: '' },
+  // Sorting
   sortable: { type: Boolean, default: true },
   sortField: { type: String },
+  sortOrdering: { type: Object as PropType<{ [key: string]: any[] }>, default: {} },
   // Loading State
   isLoading: { type: Boolean, default: false },
   actionHeader: { type: String, default: '' },
@@ -104,7 +109,8 @@ function getTitle(header: IHeaders[keyof IHeaders]) {
   return ''
 }
 
-// Filter the data by filters
+// Data -----------------------------
+
 const filteredData = computed(() => {
   const searches = props.filters?.searches
   if (!searches?.length) return props.data
@@ -114,6 +120,43 @@ const filteredData = computed(() => {
     )
   )
 })
+
+// -----------------------------------------
+
+// Sorting ---------------------------------
+
+function getSortOrdering(key: string) {
+  const hasSortOrdering = Object.keys(props.sortOrdering).includes(key)
+  if (hasSortOrdering) return `$${key}`
+  return key
+}
+
+function initSortOrdering() {
+  const keys = Object.keys(props.sortOrdering)
+  if (!keys.length) return
+  // Add sorter key to each row
+  keys.forEach((key) => {
+    props.data.forEach((row) => (row[`$${key}`] = props.sortOrdering[key].indexOf(row[key])))
+  })
+}
+
+// Apply custom sort on data change
+watch(
+  () => props.data,
+  () => initSortOrdering()
+)
+
+// -----------------------------------------
+
+// Page ------------------------------------
+
+const currentPageIndex = ref(0)
+
+function handlePageChange(event: DataTablePageEvent) {
+  currentPageIndex.value = event.page
+}
+
+// -----------------------------------------
 
 // Height ----------------------------------
 

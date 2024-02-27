@@ -2,7 +2,7 @@
   "hn": {
     "titleKey": "title.hn",
     "sortable": true,
-    "scale": 2
+    "scale": 1
   },
   "fullname": {
     "titleKey": "title.fullname",
@@ -12,12 +12,12 @@
   "affiliate": {
     "titleKey": "title.affiliate",
     "sortable": true,
-    "scale": 3
+    "scale": 2
   },
   "number_of_registered_kit": {
     "titleKey": "title.kitRegisteredNumber",
     "sortable": true,
-    "scale": 2
+    "scale": 1.5
   },
   "status": {
     "titleKey": "title.consentStatus",

@@ -14,7 +14,8 @@ import {
   ITestKitInfo,
   ITestOrderInfo,
   IAccountRole,
-  ITestKitAffiliateInfo
+  ITestKitAffiliateInfo,
+  IPassword,
 } from '@/types/data'
 
 // DISPLAY MESSAGE ----------------------------------------------------------
@@ -52,17 +53,19 @@ export const DEFAULT_LIMIT_CHOICES: IChoice[] = [
 ]
 
 export const AFFILIATE_TYPE_CHOICES: IChoice[] = [
-  { label: 'Hospital', value: 'Hospital' },
-  { label: 'Clinic', value: 'Clinic' },
-  { label: 'Wellness', value: 'Wellness' },
+  { label: 'affiliateType.Hospital', value: 'Hospital' },
+  { label: 'affiliateType.Clinic', value: 'Clinic' },
+  { label: 'affiliateType.Wellness Center', value: 'Wellness Center' },
+  { label: 'affiliateType.Laboratory', value: 'Laboratory' },
 ]
 
 export const PARTNER_TYPE_CHOICES: IChoice[] = [
   { label: 'partnerType.Group of Hospitals', value: 'Group of Hospitals' },
-  { label: 'partnerType.Single Hospital', value: 'Single Hospital' },
   { label: 'partnerType.Group of Wellness Centers', value: 'Group of Wellness Centers' },
+  { label: 'partnerType.Single Hospital', value: 'Single Hospital' },
   { label: 'partnerType.Single Wellness Center', value: 'Single Wellness Center' },
   { label: 'partnerType.Single Clinic', value: 'Single Clinic' },
+  { label: 'partnerType.Single Laboratory', value: 'Single Laboratory' },
 ]
 
 // AFFILIATE ----------------------------------------------------------------
@@ -71,7 +74,8 @@ export const AFFILIATE_STATUSES: AffiliateStatus[] = ['inactive', 'active']
 
 export const AFFILIATE_FORM_INIT_STATE: IAffiliate = {
   id: null,
-  name: '',
+  name_en: '',
+  name_th: '',
   location: '',
   type: '',
   primary_email: '',
@@ -114,6 +118,8 @@ export const CUSTOMER_PROFILE_FORM_INIT_STATE: ICustomerProfile = {
   other_abnormalities: null,
   have_other_underlying_diseases: false,
   have_other_abnomalities: false,
+  // Config
+  allow_edit_by_third_party: true,
 }
 
 export const CUSTOMER_IDENTIFIER_INIT_STATE: ICustomerIdentifier = {
@@ -193,6 +199,7 @@ export const ACCOUNT_PROFILE_INIT_STATE: IAccountProfile = {
 export const ACCOUNT_AUTH_STORE_INIT_STATE: IAccountAuthStore = {
   id: null,
   username: '',
+  email: '',
   first_name: '',
   middle_name: '',
   last_name: '',
@@ -220,7 +227,7 @@ export const TEST_KIT_INFO_INIT_STATE: ITestKitInfo = {
   hash_code: '',
   package: '',
   doctor_partner: '',
-  affiliate: '',
+  affiliate: { th: '', en: '' },
   location: '',
   register_date: '',
   consent_date: '',
@@ -231,7 +238,7 @@ export const TEST_KIT_INFO_INIT_STATE: ITestKitInfo = {
 
 export const TEST_KIT_AFFILIATE_INFO_INIT_STATE: ITestKitAffiliateInfo = {
   hn: '',
-  affiliate: '',
+  affiliate: { th: '', en: '' },
   location: '',
 }
 
@@ -246,12 +253,11 @@ export const TEST_KIT_DT_INIT_STATE: ITestKitDT = {
   hash_code: '',
   hn: '',
   customer: '',
-  affiliate: '',
+  affiliate: { th: '', en: '' },
   location: '',
   status: '',
   estimate_date: '',
   register_date: '',
-  
 }
 
 export const TEST_ORDER_INFO_INIT_STATE: ITestOrderInfo = {
@@ -271,3 +277,11 @@ export const MOBILE_REGEX = /^[0-9]{9,10}$/
 // EMAIL --------------------------------------------------------------------
 
 export const EMAIL_PLACEHOLDER = 'example@email.com'
+
+// PASSWORD ------------------------------------------------------------------
+
+export const CHANGE_PASSWORD_INIT_STATE: IPassword = {
+  current_password: '',
+  new_password: '',
+  confirm_new_password: '',
+}

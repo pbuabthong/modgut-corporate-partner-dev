@@ -247,6 +247,32 @@ import { useRoute, useRouter } from 'vue-router'
 const route = useRoute()
 const router = useRouter()
 
+// Sidebar Menu --------------------------------------------------
+
+import { partnerConfigStore } from '@/stores/partner'
+import { checkSinglePartner } from '@/utils/partner'
+
+function checkPermissions(routeName: string) {
+  /**
+   * Check if the user has permission to access the route
+   * @param routeName: string
+   * @returns boolean
+   */
+  try {
+    const destination = router.getRoutes().find((route) => route.name === routeName)
+    // 1: Check partner configuration, disable group-type menu(s) for single-type partner
+    if (!partnerConfigStore) throw new Error()
+    const isGroupRoute = destination?.meta?.isGroup as boolean
+    if (checkSinglePartner(partnerConfigStore) && isGroupRoute) return false
+    // 2: Check permission list
+    const permissionList = destination?.meta?.permissions as string[]
+    if (!permissionList) return true
+    if (permissionList.length)
+      return accountAuthStore.permissions.some((perm: string) => permissionList.includes(perm))
+    return true
+  } catch (error) {}
+}
+
 watch(route, () => {
   let isActive
   // Close sidebar
@@ -265,14 +291,7 @@ watch(route, () => {
   if (isActive) dropdownElement.classList.remove('show')
 })
 
-function checkPermissions(routeName: string) {
-  const destination = router.getRoutes().find((route) => route.name === routeName)
-  const permissionList = destination?.meta?.permissions as string[]
-  if (!permissionList) return true
-  if (permissionList.length)
-    return accountAuthStore.permissions.some((perm: string) => permissionList.includes(perm))
-  return true
-}
+// ---------------------------------------------------------------
 
 // Display Role Menu ---------------------------------------------
 

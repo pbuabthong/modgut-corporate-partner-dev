@@ -1,7 +1,7 @@
 <template>
   <Dialog
     v-model:visible="visible"
-    type="warning"
+    type="warn"
     noLabel="common.cancel"
     yesLabel="common.confirm"
     @confirm="emit('confirm')"
@@ -14,7 +14,7 @@
       </div>
       <div>{{ t('instruction.confirmNewCustomer[1]') }}</div>
       <div class="tw-my-3 tw-p-3 tw-rounded-lg tw-bg-slate-100 tw-text-lg">
-        <div>{{ affiliate.name }}</div>
+        <div>{{ t('template', { th: affiliate.name_th, en: affiliate.name_en }) }}</div>
         <div v-if="affiliate.location" class="tw-text-sm">({{ affiliate.location }})</div>
       </div>
     </div>
@@ -26,6 +26,7 @@ import { PropType, ref } from 'vue'
 import Dialog from '@/components/Dialog.vue'
 
 import { IAffiliate, ICustomerProfile } from '@/types/data'
+import { getFullname } from '@/utils/profile'
 
 defineProps({
   customer: { type: Object as PropType<ICustomerProfile>, required: true },
@@ -34,7 +35,6 @@ defineProps({
 const emit = defineEmits(['confirm'])
 
 import { useI18n } from 'vue-i18n'
-import { getFullname } from '@/utils/profile'
 const { t } = useI18n()
 
 const visible = ref(false)
