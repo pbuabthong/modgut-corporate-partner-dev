@@ -295,12 +295,18 @@ const additional = computed(() => newAccounts.value.length)
 
 async function initAccounts() {
   const affiliateId = route.query.affiliate as string
-  const result = await getAccountList(DEFAULT_FILTERS, affiliateId)
-  accounts.value = insertAccountDT(result)
-  // Get maximum account of each role for partner and affiliate (if specified)
-  const maximumAvailableAccounts = await getRoleMaximumAccounts()
-  maximumAccounts.value = maximumAvailableAccounts.role_limits
-  initialAvailableAccounts.value = maximumAvailableAccounts.role_availables
+  try {
+    const result = await getAccountList(DEFAULT_FILTERS, affiliateId)
+    accounts.value = insertAccountDT(result)
+    // Get maximum account of each role for partner and affiliate (if specified)
+    const maximumAvailableAccounts = await getRoleMaximumAccounts()
+    maximumAccounts.value = maximumAvailableAccounts.role_limits
+    initialAvailableAccounts.value = maximumAvailableAccounts.role_availables
+  } catch (error) {
+    console.error(error)
+  } finally {
+    setLoading(false)
+  }
 }
 
 // Remove new account from the table (unsave)
