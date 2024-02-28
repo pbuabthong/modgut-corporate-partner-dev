@@ -295,18 +295,12 @@ const additional = computed(() => newAccounts.value.length)
 
 async function initAccounts() {
   const affiliateId = route.query.affiliate as string
-  try {
-    const result = await getAccountList(DEFAULT_FILTERS, affiliateId)
-    accounts.value = insertAccountDT(result)
-    // Get maximum account of each role for partner and affiliate (if specified)
-    const maximumAvailableAccounts = await getRoleMaximumAccounts()
-    maximumAccounts.value = maximumAvailableAccounts.role_limits
-    initialAvailableAccounts.value = maximumAvailableAccounts.role_availables
-  } catch (error) {
-    console.error(error)
-  } finally {
-    setLoading(false)
-  }
+  const result = await getAccountList(DEFAULT_FILTERS, affiliateId)
+  accounts.value = insertAccountDT(result)
+  // Get maximum account of each role for partner and affiliate (if specified)
+  const maximumAvailableAccounts = await getRoleMaximumAccounts()
+  maximumAccounts.value = maximumAvailableAccounts.role_limits
+  initialAvailableAccounts.value = maximumAvailableAccounts.role_availables
 }
 
 // Remove new account from the table (unsave)
@@ -503,10 +497,15 @@ function handleSuccessfulLeave() {
 // On created -------------------------------------------------------------
 
 async function init() {
-  await initAccounts()
-  if (route.name === 'addAccount') await initAffiliates()
-  if (route.query.affiliate) await initCurrentAffiliate()
-  setLoading(false)
+  try {
+    await initAccounts()
+    if (route.name === 'addAccount') await initAffiliates()
+    if (route.query.affiliate) await initCurrentAffiliate()
+  } catch (error) {
+    console.error(error)
+  } finally {
+    setLoading(false)
+  }
 }
 init()
 
