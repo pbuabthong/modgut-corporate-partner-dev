@@ -21,7 +21,10 @@ export const accountSchema = Joi.object({
   email: Joi.string()
     .email({ tlds: { allow: false } })
     .required()
-    .messages({ 'string.base': 'validation.empty.any' }),
+    .messages({
+      'string.base': 'validation.empty.any',
+      'string.email': 'validation.invalid.email',
+    }),
   inter_call_code: Joi.string()
     .allow(...ALLOW_EMPTY)
     .optional(),
