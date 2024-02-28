@@ -83,7 +83,7 @@ class ConsentRequest(APIView):
             # Send email to customer using celery
             test_send_email_corp(
                 email_id=11,
-                affiliate_name=affiliate.affiliate.name,
+                affiliate_name=affiliate.affiliate.name_th,
                 customer_name=f"{customer_obj.first_name} {customer_obj.middle_name} {customer_obj.last_name}",
                 url=f"<a href='{settings.CSRF_TRUSTED_ORIGINS[0]}/consent/give/{url}'>{url}</a>", 
                 destination=destination
