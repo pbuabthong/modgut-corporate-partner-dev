@@ -497,10 +497,15 @@ function handleSuccessfulLeave() {
 // On created -------------------------------------------------------------
 
 async function init() {
-  await initAccounts()
-  if (route.name === 'addAccount') await initAffiliates()
-  if (route.query.affiliate) await initCurrentAffiliate()
-  setLoading(false)
+  try {
+    await initAccounts()
+    if (route.name === 'addAccount') await initAffiliates()
+    if (route.query.affiliate) await initCurrentAffiliate()
+  } catch (error) {
+    console.error(error)
+  } finally {
+    setLoading(false)
+  }
 }
 init()
 

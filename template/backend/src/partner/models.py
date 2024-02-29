@@ -43,16 +43,22 @@ class partner(models.Model):
     A1_1_is_order_noti_from_modgut_to_partner_customer_allowed = models.BooleanField(
         default=False
     )
-    A2_2_is_market_noti_from_modgut_to_partner_customer_allowed = models.BooleanField(
+    A1_1_1_day2delay_send_report = models.IntegerField()
+
+    A1_2_is_market_noti_from_modgut_to_partner_customer_allowed = models.BooleanField(
         default=False
     )
+
     B1_email_notification_language = models.CharField(
         max_length=30, choices=LANGUAGE, default="thai"
     )
-    B2_1_noti_recipient_org = models.CharField(
+    B2_noti_recipient_org = models.CharField(
         max_length=30, choices=HIERARCHY, default="main_partner"
     )
-    B2_1_1_noti_from_modgut_to_partner_email = models.CharField(
+    B2_1_noti_from_modgut_to_partner_email = models.CharField(
+        max_length=256, null=True
+    )
+    B3_noti_from_partner_to_affiliate_email = models.CharField(
         max_length=256, null=True
     )
     B4_1_noti_from_affiliate_to_partner_required = models.BooleanField(default=False)
@@ -60,7 +66,7 @@ class partner(models.Model):
         max_length=256, null=True
     )
     C1_is_lifestyle_questionnaire_required = models.BooleanField(default=False)
-    C2_is_lifestyle_questionnaire_mandatory = models.BooleanField(
+    C1_1_is_lifestyle_questionnaire_mandatory = models.BooleanField(
         default=False, null=True
     )
 

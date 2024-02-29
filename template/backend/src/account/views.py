@@ -503,13 +503,13 @@ class StaffList(APIView):
             )
             role_id = request.query_params.get("role_id", None)
             role_str = Group.objects.get(id=role_id).name if role_id else None
-
+            
             # Filter by affiliate
             staffs_data = (
                 list(
                     filter(
                         lambda staff: (
-                            staff["affiliate"]["name"] == affiliate_obj.name
+                            staff["affiliate"]["name_en"] == affiliate_obj.name_en
                             if staff["affiliate"]
                             else False
                         ),
@@ -538,7 +538,7 @@ class StaffList(APIView):
                     get_system_roles(staff)[0]
                 ),
             )
-
+            
             # Filter by search query and limit
             fields = [
                 "id",
