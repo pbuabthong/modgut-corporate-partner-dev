@@ -163,6 +163,9 @@ const { displayMessage } = useDisplayMessage()
 
 // Paper-based Questionniare -------------------
 
+import axios, { AxiosError } from 'axios'
+import { getCSRFConfig } from '@/utils/auth'
+
 const printQuestionnaireDialog = ref()
 
 // Open confirmation dialog
@@ -170,8 +173,37 @@ function openPrintDialog() {
   printQuestionnaireDialog.value.visible = true
 }
 
-function print() {
-  // TODO: Print questionnaire
+// Print questionnaire
+async function print() {
+  try {
+    // Get questionnaire file
+    const result = await axios.get(
+      '/api/questionnaire/file',
+      getCSRFConfig({ responseType: 'blob' })
+    )
+    // Create download link and click it
+    const url = window.URL.createObjectURL(new Blob([result.data]))
+    const link = document.createElement('a')
+    link.href = url
+    link.setAttribute('download', `mg_b2b_questionnaire.pdf`)
+    document.body.appendChild(link)
+    link.click()
+    // Clean up
+    window.URL.revokeObjectURL(url)
+    printQuestionnaireDialog.value.visible = false
+  } catch (error) {
+    console.error(error)
+    displayMessage.value.severity = 'error'
+    if (error instanceof AxiosError) {
+      const e = getResponseErrorMessage(error)
+      displayMessage.value.message = e.message
+    } else if (error instanceof Error) {
+      displayMessage.value.message = error.message
+    } else {
+      displayMessage.value.message = t('error.unknown')
+    }
+    displayMessage.value.isShown = true
+  }
 }
 
 // ---------------------------------------------
@@ -271,8 +303,6 @@ initAnswers()
 
 // Form ----------------------------------------
 
-import axios, { AxiosError } from 'axios'
-import { getCSRFConfig } from '@/utils/auth'
 import { scrollToTop } from '@/utils/screen'
 
 import { useLoading } from '@/composables/loading'

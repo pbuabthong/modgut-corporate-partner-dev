@@ -7,13 +7,14 @@ import { accountAuthStore } from '@/stores/auth'
 const CSRF_KEY = import.meta.env.VITE_CSRF_TOKEN_NAME
 
 // Get CSRF token from cookie
-export function getCSRFConfig() {
+export function getCSRFConfig(additionalConfig: Object = {}) {
   const token = Cookies.get(CSRF_KEY)
   const config = {
     headers: { 'X-CSRFToken': token },
     xsrfCookieName: CSRF_KEY,
     xsrfHeaderName: 'X-CSRFToken',
     withCredentials: true,
+    ...additionalConfig,
   }
   return config
 }
