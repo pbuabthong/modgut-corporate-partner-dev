@@ -54,26 +54,25 @@ import { tableTitles, tableHeaders, tableData } from '../configs/roleConfig.ts'
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
 
+import { useLoading } from '@/composables/loading'
+const { isLoading, setLoading } = useLoading(true)
+
+import { useError } from '@/composables/error'
+const { getResponseErrorMessage } = useError()
+
+import { useDisplayMessage } from '@/composables/displayMessage'
+const { displayMessage } = useDisplayMessage()
+
 const titles = ref(tableTitles)
 const headers = ref(tableHeaders)
 const data = ref(tableData)
 
-// Loading State ---------------------------------------
-
-import { useLoading } from '@/composables/loading'
-const { isLoading, setLoading } = useLoading(true)
-
 // Get display role list -------------------------------
 
 import axios, { AxiosError } from 'axios'
-import { getResponseErrorMessage } from '@/utils/error'
-import { IDisplayMessage } from '@/types'
-import { INITIAL_DISPLAY_STATE } from '@/assets/default'
 
 const displayRoleList = ref<{ [key: string]: { name: string; deletable: boolean }[] }>({})
 const displayRoleKey = ref(0)
-
-const displayMessage = ref<IDisplayMessage>({ ...INITIAL_DISPLAY_STATE })
 
 async function initDisplayRoleList() {
   try {
@@ -90,7 +89,7 @@ async function initDisplayRoleList() {
     displayMessage.value.severity = 'error'
     if (error instanceof AxiosError) {
       const e = getResponseErrorMessage(error)
-      displayMessage.value.message = e.isI18n ? t(e.message) : e.message
+      displayMessage.value.message = e.message
     } else {
       displayMessage.value.message = t('error.unknown')
     }

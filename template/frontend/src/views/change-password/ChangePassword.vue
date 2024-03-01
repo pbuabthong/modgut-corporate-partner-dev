@@ -1,0 +1,170 @@
+<template>
+  <Container :title="t('title.changePassword')" icon="fa-solid fa-key" type="2Columns">
+    <template #top>
+      <Message
+        v-if="displayMessage.isShown"
+        :severity="displayMessage.severity"
+        :closable="false"
+        class="tw-mb-6"
+      >
+        {{ displayMessage.message }}
+      </Message>
+    </template>
+    <template #left>
+      <div class="tw-flex tw-flex-col tw-gap-6">
+        <span class="tw-flex tw-flex-col tw-gap-2">
+          <InlineDisplay :title="t('title.fullname')">
+            <span class="tw-text-lg tw-font-semibold"> {{ getFullname(accountAuthStore) }}</span>
+          </InlineDisplay>
+          <InlineDisplay :title="t('title.email')">
+            <span class="tw-font-semibold tw-text-teal-800">{{ accountAuthStore.email }}</span>
+          </InlineDisplay>
+        </span>
+        <span>{{ t('instruction.changePassword') }}</span>
+        <span>
+          <div class="tw-font-semibold tw-mb-3">
+            {{ t('instruction.passwordPolicy.passwordPolicy') }}
+          </div>
+          <ul class="tw-list-disc tw-flex tw-flex-col tw-gap-2 tw-pl-5">
+            <li v-for="(_, i) in 5">{{ t(`instruction.passwordPolicy.list[${i}]`) }}</li>
+          </ul>
+        </span>
+      </div>
+    </template>
+    <template #right>
+      <div class="tw-grid tw-grid-cols tw-gap-6">
+        <InputBox
+          v-for="(field, key) in fields"
+          :id="(key as string)"
+          v-model="(data[field.dataKey as keyof IPassword])"
+          :label="t(field.label)"
+          :type="(field.type as InputBoxType)"
+          v-model:invalid="validationState[field.dataKey].state"
+          v-model:errorMessage="validationState[field.dataKey].message"
+          class="tw-w-full lg:tw-col-span-2 sm:tw-col-span-6 tw-col-span-12"
+        />
+      </div>
+      <div class="tw-flex tw-items-center tw-justify-end tw-gap-3 tw-mt-16">
+        <Button
+          @click="handleGoingBack"
+          :label="t('common.cancel')"
+          icon="fa-solid fa-xmark"
+          buttonType="rightSlash"
+          rounded
+          class="c-btn-slate"
+        ></Button>
+        <Button
+          @click="submit"
+          :label="t('common.save')"
+          icon="fa-solid fa-floppy-disk"
+          buttonType="rightSlash"
+          rounded
+          class="c-btn-pri"
+        ></Button>
+      </div>
+      <Dialog
+        type="success"
+        v-model:visible="successful"
+        :message="t('success.changePassword')"
+        noLabel="common.close"
+        centered
+        onlyClose
+      />
+    </template>
+  </Container>
+</template>
+<script lang="ts" setup>
+import { reactive, ref } from 'vue'
+
+import Message from 'primevue/message'
+import Dialog from '@/components/Dialog.vue'
+import Container from '@/components/Container.vue'
+import InlineDisplay from '@/components/InlineDisplay.vue'
+import InputBox from '@/components/InputBox.vue'
+import Button from '@/components/Button.vue'
+
+import { useI18n } from 'vue-i18n'
+const { t } = useI18n()
+
+import { useRouter } from 'vue-router'
+const router = useRouter()
+
+import { useError } from '@/composables/error'
+const { getResponseErrorMessage } = useError()
+
+import { useDisplayMessage } from '@/composables/displayMessage'
+const { displayMessage } = useDisplayMessage()
+
+// Routing ------------------------------------------------------
+
+function handleGoingBack() {
+  return router.go(-1)
+}
+
+// --------------------------------------------------------------
+
+// Form Data ----------------------------------------------------
+
+import { fields } from './configs/passwordConfig'
+
+import { accountAuthStore } from '@/stores/auth'
+import { getFullname } from '@/utils/profile'
+
+import { CHANGE_PASSWORD_INIT_STATE } from '@/assets/default'
+import { InputBoxType } from '@/types'
+import { IPassword } from '@/types/data'
+
+const data = ref<IPassword>({ ...CHANGE_PASSWORD_INIT_STATE })
+
+// --------------------------------------------------------------
+
+// Validation and Submission ------------------------------------
+
+import axios, { AxiosError } from 'axios'
+import { getCSRFConfig } from '@/utils/auth'
+
+import { ValidationError } from 'joi'
+import { validateChangePassword } from './validators/changePassword'
+import { getInvalidKeys, setFormValidationStates } from '@/utils/form'
+import { IFormValidationState } from '@/types/form'
+
+const dataKeys = Object.keys(CHANGE_PASSWORD_INIT_STATE)
+const validationState = reactive<IFormValidationState>(setFormValidationStates(dataKeys))
+
+const successful = ref(false)
+
+async function submit() {
+  displayMessage.value.isShown = false
+  try {
+    const body = data.value
+    // Validate
+    const validate = validateChangePassword(body)
+    if (validate.error) throw validate.error
+    // Submit changing password
+    await axios.put('/api/auth/password', body, getCSRFConfig())
+    // Reset form
+    data.value = { ...CHANGE_PASSWORD_INIT_STATE }
+    // Display success message modal
+    successful.value = true
+  } catch (error) {
+    console.error(error)
+    displayMessage.value.severity = 'error'
+    if (error instanceof ValidationError) {
+      const ve = error as ValidationError
+      const invalidKeys = getInvalidKeys(ve)
+      invalidKeys.forEach((k) => {
+        validationState[k as string].state = true
+        const message = ve.details.find((d) => d.context?.label === k)?.message
+        validationState[k as string].message = message as string
+      })
+      displayMessage.value.message = t('error.invalidChangingPassword')
+    } else if (error instanceof AxiosError) {
+      const e = getResponseErrorMessage(error)
+      displayMessage.value.message = e.message
+    } else {
+      displayMessage.value.message = t('error.unknown')
+    }
+    displayMessage.value.isShown = true
+  }
+}
+</script>

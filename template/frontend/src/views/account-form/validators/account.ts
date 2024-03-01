@@ -2,7 +2,7 @@ import Joi from 'joi'
 import { IAccount, IAccountProfile, IMaximumAccounts } from '@/types/data'
 import { MOBILE_REGEX } from '@/assets/default'
 import { AFFILIATE_ROLES, MAXIMUM_ACCOUNTS_INIT_STATE, S1_RESERVED_ROLES } from '@/defaults/account'
-import { ALLOW_EMPTY } from '@/utils/validator'
+import { ALLOW_EMPTY } from '@/utils/form'
 import { getSystemRoles } from '@/utils/profile'
 
 // Maximum accounts vary by number of added account's roles
@@ -21,7 +21,10 @@ export const accountSchema = Joi.object({
   email: Joi.string()
     .email({ tlds: { allow: false } })
     .required()
-    .messages({ 'string.base': 'validation.empty.any' }),
+    .messages({
+      'string.base': 'validation.empty.any',
+      'string.email': 'validation.invalid.email',
+    }),
   inter_call_code: Joi.string()
     .allow(...ALLOW_EMPTY)
     .optional(),

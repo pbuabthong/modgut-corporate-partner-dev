@@ -24,6 +24,13 @@ export const partnerInfoFormConfig = {
     suffixAddon: '.modgut.com',
     helpText: 'instruction.slug',
   },
+  name_th: {
+    dataKey: 'name_th',
+    label: 'title.partnerNameTH',
+    type: 'text',
+    span: 'tw-col-span-12',
+    required: false,
+  },
   type: {
     dataKey: 'type',
     label: 'title.type',
@@ -72,7 +79,7 @@ const setting = {
             { label: 'common.notAllow', value: false },
           ],
         },
-        A2_2_is_market_noti_from_modgut_to_partner_customer_allowed: {
+        A1_2_is_market_noti_from_modgut_to_partner_customer_allowed: {
           //2 Notifications เกี่ยวกับข้อมูลการตลาด และแนะนำผลิตภัณฑ์ของมดกัต
           label: 'webSetting.aQ1_2',
           choices: [

@@ -9,12 +9,19 @@
     "filterByPackage": "Filter by Test Package",
     "filterByAffiliate": "Filter by Affiliate",
     "viewOverview": "View Overview",
+    "namingRequirements": "Naming Requirements",
     "partner": "Main Partner",
     "partnerName": "Main Partner Name",
+    "partnerNameTHOptional": "Main Partner Name (Thai - Optional)",
+    "partnerNameTH": "Main Partner Name (Thai)",
+    "partnerNameEN": "Main Partner Name (English)",
     "affiliate": "Affiliate",
     "affiliateUnderSupervision": "Affiliate Under Supervision",
     "affiliates": "Affiliates",
     "affiliateName": "Affiliate Name",
+    "affiliateNameTHOptional": "Affiliate Name (Thai - Optional)",
+    "affiliateNameTH": "Affiliate Name (Thai)",
+    "affiliateNameEN": "Affiliate Name (English)",
     "affiliateNumber": "Number of Affiliates",
     "affiliateLocation": "Location",
     "affiliateAll": "All Affiliates",
@@ -51,23 +58,28 @@
     "bmi": "BMI",
     "callCode": "International Call Code",
     "contactChannel": "Contact Channel",
-    "email": "Email",
-    "unitEntitiesCentralEmail": "Affiliate's Central Email",
+    "email": "E-Mail",
+    "unitEntitiesCentralEmail": "Affiliate's Central E-Mail",
     "mobile": "Mobile Number",
     "primaryContactChannel": "Primary Contact Channel",
     "password": "Password",
+    "changePassword": "Change Password",
+    "currentPassword": "Current Password",
+    "newPassword": "New Password",
+    "confirmNewPassword": "Confirm New Password",
     "preferLanguage": "Language for Test Report",
-    "notifyLanguage": "Language in Notification and Email",
+    "notifyLanguage": "Language in Notification and E-Mail",
     "partnerCustomer": "Already a Partner's Customer",
     "affiliateCustomer": "Already an Affiliate's Customer",
     "kit": "Sample Collection Kit",
-    "kits": "List of Sample Colleciton Kits",
+    "kits": "List of Sample Collection Kits",
     "allKits": "All Sample Collection Kits",
     "kitsRegistered": "Registered Sample Collection Kits",
+    "kitsRegisteredShort": "Registered Kits",
     "kitRegisteredInfo": "Registered Sample Collection Kit Information",
     "kitRegister": "Register Sample Collection Kit",
     "kitPackage": "Test Package",
-    "kitRegisteredNumber": "Number of Registered Sample Collection Kits",
+    "kitRegisteredNumber": "No. of Registered Kits",
     "kitRegisterableAccountType": "Types of Registrable Accounts",
     "kitDoctorPartner": "Doctor",
     "kitCustomer": "Customer",
@@ -93,7 +105,7 @@
     "notConsented": "Not Consented",
     "consentClientApp": "Client Application",
     "consentPartnerSMS": "SMS on Main Partner System",
-    "consentPartnerEmail": "E-mail on Main Partner System",
+    "consentPartnerEmail": "E-Mail on Main Partner System",
     "consentPartnerPaper": "Paper-based on Main Partner System",
     "consentCantReceive": "Cannot receive document",
     "consentChangeToEmail": "Change to email",
@@ -104,12 +116,8 @@
     "consentNumberGiven": "Number of given consent",
     "consentType": "Consent Method",
     "consentRequester": "Consent Requester",
-    "consentDestination": "E-mail/Tel. Destination",
-    "consentWithdraw": "Withdraw Consent",
+    "consentDestination": "E-Mail/Tel. Destination",
     "consentStatus": "Consent Status",
-    "consentGive": "Give Consent",
-    "consentRe-request": "Re-request Consent",
-    "consentRefresh": "Refresh Consent Status",
     "sign": "Sign",
     "existingCustomerCheck": "Check Existing Data of Customer",
     "existingCustomerChecked": "Successfully Checked",
@@ -117,9 +125,9 @@
     "existingCustomerNotUse": "Not Use Existing Data",
     "dataBeforeChange": "Data Before Change",
     "logo": "Main Partner Logo",
-    "slug": "Keyword (SLUG)",
-    "partnerEmail": "Main Partner Email",
-    "otherEmail": "Other Email",
+    "slug": "Sub-Domain (Slug)",
+    "partnerEmail": "Main Partner E-Mail",
+    "otherEmail": "Other E-Mail",
     "testReportApproval": "Test Report Approval",
     "customerName": "Customer Name",
     "customerAffiliates": "Customer Information with Affiliate"
@@ -189,10 +197,10 @@
     "mobileExist": "This mobile number already exists in the system.",
     "existingAccounts": "Our system cannot create a new account(s). There is an existing email(s) in the system.",
     "invalidRoleData": "There is some invalid data in role information. Please check again.",
-    "getDisplayRoles": "Our system cannot retrieve role names",
-    "displayRoleExist": "This role name already exists",
-    "displayRoleNotExist": "This display role name cannot be found in our system",
-    "systemRoleNotExist": "This system role cannot be found in our system",
+    "getDisplayRoles": "Our system cannot retrieve role names.",
+    "displayRoleExist": "This role name already exists.",
+    "displayRoleNotExist": "This display role name cannot be found in our system.",
+    "systemRoleNotExist": "This system role cannot be found in our system.",
     "updateDisplayRole": "An error occurred. So, you are unable to edit this display role name. Please get in touch with Modgut's IT administrators for further information.",
     "deleteDisplayRole": "An error occurred. So, you are unable to delete this display role name. Please get in touch with Modgut's IT administrators for further information.",
     "addDisplayRole": "An error occurred. So, you are unable to add this display role. Please get in touch with Modgut's IT administrators for further information.",
@@ -202,6 +210,10 @@
     "getAffiliateList": "An error occurred. So, you are unable to retrive a list of affiliates.",
     "createAffliate": "An error occurred. So, you are unable to create a new affiliate(s).",
     "editAffliate": "An error occurred. So, you are unable to edit this affiliate.",
+    "duplicateAffiliateName": "This/These affiliate name(s) already exists. Please check again.",
+    "duplicateAffiliateNameInList": "There is a duplicate affiliate name in the list. Please check again.",
+    "tooLongAffiliateName": "The affiliate name is longer than 256 characters. Please check again.",
+    "invalidAffiliateType": "Invalid type of affiliate. Please check again.",
     "getPartner": "An error occurred. So, you are unable to retrieve a main partner's information.",
     "hnIsAlreadyUsed": "This HN is already used.",
     "invalidHnFormat": "Invalid HN format.",
@@ -219,12 +231,22 @@
     "minorPackagesNotAvailable": "Unable to proceed as the system currently does not support packages for minors.",
     "testKitExpired": "Unable to proceed because this test kit has expired.",
     "invalidHashCode": "Invalid Sample Collection Kit Code.",
+    "permissionDeniedViewAccount": "You do not have permission to view this account.",
+    "permissionDeniedEditAccount": "You do not have permission to edit this account.",
+    "permissionDeniedViewProfile": "You do not have permission to view this profile. Please contact your administrator.",
+    "permissionDeniedEditProfile": "You do not have permission to edit your profile. Please contact your administrator.",
+    "editAccountDifferentPartnerOrAffiliate": "You do not have permission to edit an account of another partner or affiliate.",
+    "invalidChangingPassword": "Some of the password is invalid. Please check again.",
+    "incorrectOldPassword": "Incorrect current password.",
+    "newPasswordSameAsOldPassword": "The new password must be different from the current password.",
+    "newPasswordNotSameAsConfirmPassword": "The new password does not match the confirmed password.",
+    "partnerTypeNotAllowed": "Cannot do this action. Modgut does not support this functionality for your organization.",
     "webConfig": {
-      "C1_is_lifestyle_questionnaire_required": "The lifestyle questionnaire is not required, so you cannot record the customer's lifestyle questionnaire."
+      "C1_is_lifestyle_questionnaire_required": "The lifestyle questionnaire is disabled, so you cannot record the customer's lifestyle questionnaire."
     },
     "error400": "Invalid input, please check again. (400)",
-    "error500": "An unspecified error occurred. Please contact administrator. (500)",
-    "unknown": "An unknown error occurred. Please try again later or contact admin."
+    "error500": "An unspecified error occurred. Please contact Modgut's IT administrators for more information. (500)",
+    "unknown": "An unknown error occurred. Please refresh the page and try again. If the problem persists, please contact Modgut's IT administrators for more information."
   },
   "validation": {
     "invalid": {
@@ -237,13 +259,19 @@
       "roleAffiliates": "Must be the roles of Site Admin, Doctor, or Nurse only",
       "requiredAffiliate": "Please choose an affiliate due to the role of Site Admin, Doctor, or Nurse.",
       "uniqueEmail": "Duplicate email found in the list of staffs to be added. Please check again.",
-      "uniqueMobile": "Duplicate phone number found in the list of staffs to be added. Please check again."
+      "uniqueMobile": "Duplicate phone number found in the list of staffs to be added. Please check again.",
+      "englishAffiliateOrPartnerName": "Invalid English name. Please check the requirement below and try again.",
+      "confirmPassword": "The password you confirmed does not match your new password."
     },
     "empty": {
       "any": "Please fill in this field.",
+      "name": "Please enter name.",
       "email": "Please enter email address.",
       "mobile": "Please enter phone number.",
-      "doctorPartnerId": "Please choose the doctor."
+      "doctorPartnerId": "Please choose the doctor.",
+      "currentPassword": "Please enter current password",
+      "newPassword": "Please enter new password",
+      "confirmPassword": "Please enter to confirm password"
     },
     "format": {
       "thaiMobile": "Must be numeric (0-9) and length 9-10 digits only.",
@@ -252,7 +280,11 @@
       "thaiCitizenId": "Must be numeric (0-9) and length 13 digits only.",
       "englishName": "Must be English characters (A-Z, a-z) only.",
       "thaiName": "Must be Thai characters only.",
-      "labNumber": "Must be numeric (0-9), English characters (A-Z, a-z) or both alphabetic and numeric with maximum length 32 digits only."
+      "labNumber": "Must be numeric (0-9), English characters (A-Z, a-z) or both alphabetic and numeric with maximum length 32 digits only.",
+      "titleCaseAPA": "Must be in title case (APA Standard) only. Click the button on the right to convert the name to the correct format.",
+      "newPasswordLength": "Must be at least 8 characters.",
+      "newPasswordLetter": " Must contain at least 1 lower-case and 1 upper-case letter.",
+      "newPasswordNumber": "Must contain at least 1 number."
     },
     "number": {
       "positive": "Must be positive number only.",
@@ -276,7 +308,9 @@
     "successSubmitQuestionnaire": "The answers to questionnaires have been saved successfully.",
     "notifiedMainPartner": "Successfully notified the main partner.",
     "notifiedAffiliate": "Successfully notified the affiliate(s).",
-    "notifiedStaff": "Successfully notified the staff(s)."
+    "notifiedStaff": "Successfully notified the staff(s).",
+    "changePassword": "Successfully changed the password.",
+    "customerProfileEditing": "Successfully edited customer profile."
   },
   "action": {
     "addAccount": "Add new account",
@@ -307,7 +341,11 @@
     "resendOtp": "Resend OTP",
     "logInWithOTP": "Log in with OTP",
     "returnTestReport": "Return Test Report",
-    "approveTestReport": "Approve Test Report"
+    "approveTestReport": "Approve Test Report",
+    "consentRe-request": "Re-request Consent",
+    "consentWithdraw": "Withdraw Consent",
+    "consentGive": "Give Consent",
+    "consentRefresh": "Refresh Consent Status"
   },
   "instruction": {
     "reportDateDiff": "Report will be sent in {diff} day(s).",
@@ -356,8 +394,8 @@
       "You are submitting the questionnaire.",
       "Please confirm the correctness of the questionnaire information. You cannot go back and edit it any longer."
     ],
-    "enterLoginUser": "Enter Username / Email / Phone Number",
-    "enterOTPUser": "Enter Email / Phone Number",
+    "enterLoginUser": "Enter E-Mail / Phone Number",
+    "enterOTPUser": "Enter E-Mail / Phone Number",
     "enterPassword": "Enter Password",
     "dashboard30DaysDiff": "Compare with the data from 30 days ago.",
     "isLoading": "The system is loading data. Please wait.",
@@ -373,7 +411,7 @@
       "subtitle": "For any inquiry, please contact customer service."
     },
     "cannotAddDisplayRole": "{role} can have only one display role.",
-    "slug": "Used for website URL. (Ex: https://[slug].modgut.com)",
+    "slug": "Used for website URL. (Ex: https://[sub-domain].modgut.com)",
     "pressEnterAfterTypingUnderlyingDisease": "Please press Enter after typing various underlying disease.",
     "pressEnterAfterTypingAbnormalities": "Please press Enter after typing various abnormalities.",
     "selectAffiliate": "Please select affiliate",
@@ -412,6 +450,57 @@
     "notifyEditedAffiliate": "Affiliate information editing notification has been sent to each affiliate's primary email.",
     "notifyCreatedAccount": "New account creation notification has been sent to each staff's email.",
     "notifyEditedAccount": "Account information editing notification has been sent to staff's email.",
+    "affiliateNameForDisplay": "If not specified in Thai, the system will use the English name instead for display and communication via email.",
+    "changePassword": "The system will send a confirmation message to the email address above after changing the password.",
+    "passwordPolicy": {
+      "passwordPolicy": "Password Policy",
+      "list": [
+        "The length must be at least 8 characters.",
+        "Must consist of letters (a-z, A-Z).",
+        "Must consist of numbers (0-9).",
+        "Must have at least 1 lowercase letter.",
+        "Must have at least 1 uppercase letter."
+      ]
+    },
+    "naming": {
+      "nameEN": {
+        "desc": [
+          "The English name will be used in emails and displayed on various pages within the website."
+        ],
+        "list": [
+          "Name should follow Title Case (APA Standard)",
+          "Example: The World of Gut Microbiome",
+          "Please enter the {typeTitle} name as a full name that is not duplicated with other {typeTitle} names.",
+          "For example, Bangkok Hospital Chanthaburi, Bangkok Heart Hospital"
+        ]
+      },
+      "nameTH": {
+        "desc": [
+          "The Thai name will be used in emails and displayed on various pages within the website.",
+          "If the user does not specify a Thai name, the English name will be used instead for display."
+        ],
+        "list": [
+          "Please enter the {typeTitle} name as a full name that is not duplicated with other {typeTitle} names.",
+          "For example, โรงพยาบาลกรุงเทพ จันทบุรี, โรงพยาบาลหัวใจกรุงเทพ"
+        ]
+      },
+      "location": {
+        "desc": [
+          "The location/branch will be displayed in tables for filtering/searching purposes, so it is recommended to enter it in the same format.",
+          "(This information will not be used in email display)"
+        ],
+        "list": ["Both Thai and English languages can be used, but it is recommended to use Thai."]
+      }
+    },
+    "notAllowThirdPartyToEditCustomerData": "Please inform the customer to edit their own data in the Modgut Retail system (client.modgut.com)",
+    "informSelfEditCustomerProfile": [
+      "Unable to edit the customer's profile.",
+      "Please inform the customer to edit their own data in the Modgut Retail system (client.modgut.com)"
+    ],
+    "confirmEditCustomer": [
+      "Confirm to edit this customer?",
+      "After completing the editing, customer may need to re-consent to the system."
+    ],
     "printQuestionnaire": [
       "If the customer fills out the questionnaire on temporary paper,",
       "please enter the information from the questionnaire into the system again.",
@@ -470,6 +559,7 @@
     },
     "dropdown": {
       "profile": "My Profile",
+      "changePassword": "Change Password",
       "logout": "Logout"
     },
     "menus": {
@@ -491,10 +581,17 @@
   },
   "partnerType": {
     "Group of Hospitals": "Group of Hospitals",
-    "Single Hospital": "Single Hospital",
     "Group of Wellness Centers": "Group of Wellness Centers",
+    "Single Hospital": "Single Hospital",
     "Single Wellness Center": "Single Wellness Center",
-    "Single Clinic": "Single Clinic"
+    "Single Clinic": "Single Clinic",
+    "Single Laboratory": "Single Laboratory"
+  },
+  "affiliateType": {
+    "Hospital": "Hospital",
+    "Clinic": "Clinic",
+    "Wellness Center": "Wellness Center",
+    "Laboratory": "Laboratory"
   },
   "permission": {
     "permission": "Permission",

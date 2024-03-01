@@ -29,6 +29,7 @@
       </div>
     </div>
   </template>
+
   <!-- Create Dialog -->
   <Dialog
     ref="addDialog"
@@ -53,6 +54,7 @@
       {{ displayMessage.message }}
     </Message>
   </Dialog>
+
   <!-- Edit Dialog -->
   <Dialog
     ref="editDialog"
@@ -76,11 +78,12 @@
       {{ displayMessage.message }}
     </Message>
   </Dialog>
+  
   <!-- Delete Dialog -->
   <Dialog
     ref="removeDialog"
     v-model:visible="removing"
-    type="warning"
+    type="warn"
     icon="fa-solid fa-pen-to-square"
     @confirm="removeDisplayRole"
     @close="reset"
@@ -90,6 +93,7 @@
       <div>{{ t('instruction.confirmDeleteDisplayRole[1]') }}</div>
     </div>
   </Dialog>
+
   <!-- Error Dialog -->
   <Dialog v-model:visible="dialogMessage.isShown" type="error" no-label="common.close" onlyClose>
     <div class="tw-text-center">
@@ -117,19 +121,17 @@ const props = defineProps({
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
 
-// Loading State ---------------------------------------
-
 import { useLoading } from '@/composables/loading'
 const { isLoading, setLoading } = useLoading(true)
 
-// -----------------------------------------------------
+import { useError } from '@/composables/error'
+const { getResponseErrorMessage } = useError()
 
 // Dialog ----------------------------------------------
 
 import axios, { AxiosError } from 'axios'
 import { ValidationError } from 'joi'
 import { getCSRFConfig } from '@/utils/auth'
-import { getResponseErrorMessage } from '@/utils/error'
 import { validateRoleName } from '../validators/role'
 import { IValidationState } from '@/types/form'
 import { VALIDATION_STATE_INIT_STATE } from '@/defaults/form'
@@ -181,7 +183,7 @@ async function addDisplayRole() {
       validationState.message = error.message
     } else if (error instanceof AxiosError) {
       const e = getResponseErrorMessage(error)
-      displayMessage.value.message = e.isI18n ? t(e.message) : e.message
+      displayMessage.value.message = e.message
       displayMessage.value.isShown = true
     } else {
       displayMessage.value.message = t('error.unknown')
@@ -215,7 +217,7 @@ async function editDisplayRole() {
       validationState.message = error.message
     } else if (error instanceof AxiosError) {
       const e = getResponseErrorMessage(error)
-      displayMessage.value.message = e.isI18n ? t(e.message) : e.message
+      displayMessage.value.message = e.message
       displayMessage.value.isShown = true
     } else {
       displayMessage.value.message = t('error.unknown')

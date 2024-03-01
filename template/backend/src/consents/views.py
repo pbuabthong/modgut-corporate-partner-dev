@@ -1,4 +1,5 @@
 from app_utils.formatter import format_fullname
+
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404
 from django.utils.decorators import method_decorator
@@ -21,6 +22,7 @@ from rest_framework.response import Response
 from app_utils.encode import hash_route_to_view_pdf_consent
 from app_utils.create_url_for_account import generate_url_consent_slug
 from app_utils.encrypt_pdf import encrypt_pdf
+from app_utils.send_email_partner import test_send_email_corp
 from consents.utils import consent as cs
 from authentication.utils import generate_token_from_uid
 from account.utils import generate_token
@@ -77,6 +79,9 @@ class ConsentRequest(APIView):
 
             # Generate url for customer
             url = generate_url_consent_slug(customer_obj, destination, consent_type, request.user.id, token)
+
+            # Send email to customer using celery
+            test_send_email_corp(f"{settings.CSRF_TRUSTED_ORIGINS[0]}/consent/give/{url}", destination)
 
             logging.info(f'Nurse {request.user} is requesting consent to customer (id:{cid}) on {channel} ({destination}). [{url}]')
             return JsonResponse({ 'token': token, 'url': url })

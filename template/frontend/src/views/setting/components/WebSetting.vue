@@ -59,12 +59,12 @@
             >
               <RadioButton
                 v-model="partnerInfo[sqKey as keyof IPartner]"
-                :name="choice.label"
+                :name="formatLocaleLabel(choice.label)"
                 :value="choice.value"
                 disabled
               />
-              <label :for="choice.label" class="tw-mb-0 tw-flex tw-flex-row">
-                {{ t(choice.label) }}
+              <label :for="formatLocaleLabel(choice.label)" class="tw-mb-0 tw-flex tw-flex-row">
+                {{ formatLocaleLabel(choice.label) }}
               </label>
             </div>
           </div>
@@ -118,6 +118,9 @@ import InputBox from '@/components/InputBox.vue'
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
 
+import { useLocaleFormatter } from '@/composables/localeFormatter'
+const { formatLocaleLabel } = useLocaleFormatter()
+
 import { useRouter } from 'vue-router'
 const router = useRouter()
 
@@ -146,7 +149,7 @@ onMounted(async () => {
 // List of email
 const mail = computed(() => {
   const partnerEmail = partnerInfo.value.primary_email
-  const otherEmail_B2_1_1 = partnerInfo.value.B2_1_1_noti_from_modgut_to_partner_email
+  const otherEmail_B2_1_1 = partnerInfo.value.B2_1_noti_from_modgut_to_partner_email
   const otherEmail_B4_2 = partnerInfo.value.B4_2_noti_from_affiliate_to_partner_email
   return { partnerEmail, otherEmail_B2_1_1, otherEmail_B4_2 }
 })
@@ -173,8 +176,8 @@ function checkMatchPartnerEmail(key: string) {
 // Check if email choice should be displayed
 function checkEmailChoiceDisplay(key: string) {
   switch (key) {
-    case 'B2_1_noti_recipient_org':
-      return partnerInfo.value.B2_1_noti_recipient_org === 'main_partner'
+    case 'B2_noti_recipient_org':
+      return partnerInfo.value.B2_noti_recipient_org === 'main_partner'
     default:
       return partnerInfo.value[key as keyof IPartner]
   }
@@ -183,9 +186,9 @@ function checkEmailChoiceDisplay(key: string) {
 // Check if display affiliates button should be displayed
 function checkDisplayAffiliatesButton(key: string, choiceValue: any) {
   switch (key) {
-    case 'B2_1_noti_recipient_org':
+    case 'B2_noti_recipient_org':
       return (
-        choiceValue === 'affiliate' && partnerInfo.value.B2_1_noti_recipient_org === 'affiliate'
+        choiceValue === 'affiliate' && partnerInfo.value.B2_noti_recipient_org === 'affiliate'
       )
     case 'B3_1_noti_from_partner_to_affiliate_required':
       return true

@@ -3,6 +3,8 @@ import { IChoice, IGroupChoice } from '@/types'
 import { IAccountRole } from '@/types/data'
 import { ValidationError } from 'joi'
 
+export const ALLOW_EMPTY = ['', null]
+
 export function getInvalidKeys(ve: ValidationError) {
   if (!ve.details) return []
   return ve.details.map((d) => d.context?.label)
@@ -12,8 +14,13 @@ export function setFormValidationStates(keys: string[], state = false) {
   return keys.reduce((acc, key) => ({ ...acc, [key]: { state, message: '' } }), {})
 }
 
-export function createRoleChoice(role: IAccountRole): IChoice {
-  return { label: role.display_role, value: role, system_role: role.system_role }
+export function createRoleChoice(role: IAccountRole, disabled: boolean = false): IChoice {
+  return {
+    label: role.display_role,
+    value: role,
+    system_role: role.system_role,
+    disabled: disabled,
+  }
 }
 
 export function createRoleChoices(roles: IAccountRole[]): IGroupChoice[] {

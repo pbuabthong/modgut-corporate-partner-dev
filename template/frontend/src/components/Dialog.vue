@@ -17,7 +17,7 @@
         :class="{
           'tw-bg-emerald-500': type === 'success',
           'tw-bg-rose-500': type === 'error',
-          'tw-bg-amber-300': type === 'warning',
+          'tw-bg-amber-300': type === 'warn',
           'tw-bg-pri-500': type === 'info',
         }"
         class="tw-w-24 tw-h-24 tw-rounded-full tw-text-white tw-flex tw-items-center tw-justify-center tw-mx-auto"
@@ -26,7 +26,7 @@
           :class="{
             'fa-check': type === 'success',
             'fa-times': type === 'error',
-            'fa-exclamation': type === 'warning',
+            'fa-exclamation': type === 'warn',
             'fa-info': type === 'info',
           }"
           class="fa-solid tw-text-6xl"

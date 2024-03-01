@@ -78,3 +78,13 @@ def is_only_doctor(account_query):
     has_one_role = account_role_objs.count() == 1
     is_doctor = account_role_objs.filter(display_role__role__name='Doctor').exists()
     return has_one_role and is_doctor
+
+def check_permission(user, permissions):
+    """
+    Check if user has any of the specified permissions
+    """
+    user_permissions = list(user.get_all_permissions())
+    for perm in permissions:
+        if perm in user_permissions:
+            return True
+    return False

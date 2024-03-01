@@ -1,6 +1,5 @@
 from celery import Celery
-import os
-import environ
+import os, environ
 from pathlib import Path
 
 # Set the default Django settings module for the 'celery' program.

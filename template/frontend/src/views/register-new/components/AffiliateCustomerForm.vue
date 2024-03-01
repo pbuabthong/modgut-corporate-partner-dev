@@ -10,11 +10,13 @@
           :helpText="t('instruction.hnLength')"
           v-model:invalid="validationState.hn.state"
           v-model:errorMessage="validationState.hn.message"
+          :disabled="!editable"
+          :readOnly="!editable"
           required
           class="tw-col-span-12"
         />
         <InputBox
-          v-model="affiliate.name"
+          :modelValue="t('template', { th: affiliate.name_th, en: affiliate.name_en })"
           id="affiliate-name"
           :label="t('title.affiliate')"
           type="text"
@@ -23,7 +25,7 @@
           class="tw-col-span-6"
         />
         <InputBox
-          v-model="affiliate.location"
+          :modelValue="affiliate.location"
           id="affiliate-location"
           :label="t('title.affiliateLocation')"
           type="text"
@@ -49,13 +51,14 @@ const props = defineProps({
   data: { type: Object as PropType<ICustomerProfile>, required: true },
   affiliate: { type: Object as PropType<IAffiliate>, required: true },
   validationError: { type: Object as PropType<ValidationError> },
+  editable: { type: Boolean, default: true },
 })
 const emit = defineEmits(['update:data'])
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
 
-// Customer Data --------------------------------------------------------
+// Customer Data ----------------------------------------------------------
 
 // Set initial data & update on props change
 const formData = computed({

@@ -46,7 +46,7 @@
       "scale": 2
     },
     "email": {
-      "title": { "th": "อีเมล", "en": "E-mail"},
+      "title": { "th": "อีเมล", "en": "E-Mail"},
       "sortable": true,
       "scale": 2
     },
@@ -87,7 +87,7 @@
       "sortable": false
     },
     "email": {
-      "title": { "th": "อีเมล", "en": "E-mail"},
+      "title": { "th": "อีเมล", "en": "E-Mail"},
       "sortable": false
     }
   }
