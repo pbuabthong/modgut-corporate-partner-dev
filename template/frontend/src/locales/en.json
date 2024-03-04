@@ -330,6 +330,7 @@
     "disableQtn": "Disable questionnaire function",
     "mandatoryQtn": "Make questionnaire mandatory. Email notifications will be sent to remind a main partner.",
     "optionalQtn": "Make questionnaire optional. No email notifications will be sent to a main partner.",
+    "printQtn": "Print questionnaire",
     "edit": "Edit",
     "delete": "Delete",
     "action": "Action",
@@ -499,6 +500,11 @@
     "confirmEditCustomer": [
       "Confirm to edit this customer?",
       "After completing the editing, customer may need to re-consent to the system."
+    ],
+    "printQuestionnaire": [
+      "If the customer fills out the questionnaire on temporary paper,",
+      "please enter the information from the questionnaire into the system again.",
+      ""
     ]
   },
   "common": {
