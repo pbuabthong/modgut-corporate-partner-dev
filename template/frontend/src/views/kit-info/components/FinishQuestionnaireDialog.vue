@@ -2,7 +2,7 @@
   <Dialog
     v-model:visible="visible"
     @confirm="emit('confirm')"
-    type="warning"
+    type="warn"
     :yesLabel="t('common.submit')"
     :noLabel="t('common.cancel')"
   >
