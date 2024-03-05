@@ -347,7 +347,10 @@
     "consentRe-request": "ไปร้องขอให้คำยินยอมใหม่",
     "consentWithdraw": "ถอนคำยินยอม",
     "consentGive": "ให้คำยินยอม",
-    "consentRefresh": "ตรวจสอบสถานะการให้คำยินยอม (Refresh)"
+    "consentRefresh": "ตรวจสอบสถานะการให้คำยินยอม (Refresh)",
+    "sendReportImmediately": "ส่งทันทีหลังอนุมัติรายงานผลตรวจ (ค่าเริ่มต้น)",
+    "sendReportLater": "ส่งหลังอนุมัติรายงานผลตรวจแล้ว",
+    "sendReportRange": "กำหนดได้ตั้งแต่ 1-30 วัน"
   },
   "instruction": {
     "reportDateDiff": "รายงานจะออกภายใน {diff} วัน",

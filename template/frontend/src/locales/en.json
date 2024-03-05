@@ -345,7 +345,10 @@
     "consentRe-request": "Re-request Consent",
     "consentWithdraw": "Withdraw Consent",
     "consentGive": "Give Consent",
-    "consentRefresh": "Refresh Consent Status"
+    "consentRefresh": "Refresh Consent Status",
+    "sendReportImmediately": "Send reports to customers immediately after reports get approved. (Default)",
+    "sendReportLater": "Send reports to customers after reports get approved for a specified number of days.",
+    "sendReportRange": "The range can be set between 1 and 30 days."
   },
   "instruction": {
     "reportDateDiff": "Report will be sent in {diff} day(s).",
