@@ -13,7 +13,9 @@
         {{ account?.first_name }} {{ account?.last_name }}
       </div>
       <div class="tw-my-3">
-        {{ t('instruction.confirmUpdateAccountStatus[0]', { status: t(statusKeyword) }) }}
+        {{
+          t('instruction.confirmUpdateAccountStatus[0]', { status: t(statusKeyword).toLowerCase() })
+        }}
       </div>
       <div class="tw-text-sm tw-text-slate-500">
         <template v-if="account?.is_active">

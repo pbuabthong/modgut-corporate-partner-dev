@@ -13,7 +13,11 @@
         {{ t('template', { th: affiliate?.name_th, en: affiliate?.name_en }) }}
       </div>
       <div class="tw-my-3">
-        {{ t('instruction.confirmUpdateAffiliateStatus[0]', { status: t(statusKeyword) }) }}
+        {{
+          t('instruction.confirmUpdateAffiliateStatus[0]', {
+            status: t(statusKeyword).toLowerCase(),
+          })
+        }}
       </div>
       <div class="tw-text-sm tw-text-slate-500">
         <template v-if="affiliate?.is_active">
