@@ -550,7 +550,8 @@
     "notSpecified": "Not Specified",
     "verification": "Verification",
     "otp": "OTP Code",
-    "or": "or"
+    "or": "or",
+    "day": "day(s)"
   },
   "unit": {
     "account": "account(s)"

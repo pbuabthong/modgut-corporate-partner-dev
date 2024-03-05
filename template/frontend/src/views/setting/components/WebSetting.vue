@@ -272,6 +272,4 @@ function checkDisplayAffiliatesButton(key: string, choiceValue: any) {
       return false
   }
 }
-
-
 </script>

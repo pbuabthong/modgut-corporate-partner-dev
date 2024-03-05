@@ -543,7 +543,8 @@
     "notSpecified": "ไม่ระบุ",
     "verification": "การยืนยัน",
     "otp": "รหัส OTP",
-    "or": "หรือ"
+    "or": "หรือ",
+    "day": "วัน"
   },
   "unit": {
     "account": "บัญชี"
