@@ -170,7 +170,7 @@
             v-model="data.is_active"
             :offLabel="AFFILIATE_STATUSES[0]"
             :onLabel="AFFILIATE_STATUSES[1]"
-            requiredConfirmation
+            :requiredConfirmation="isEditing"
             @askConfirmation="updateStatus"
           />
         </div>
