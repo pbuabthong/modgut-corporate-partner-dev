@@ -4,6 +4,8 @@
     type="warn"
     noLabel="common.cancel"
     yesLabel="common.confirm"
+    noIcon="fa-solid fa-xmark"
+    yesIcon="fa-solid fa-check"
     @confirm="emit('confirm')"
   >
     <div class="tw-text-center">
