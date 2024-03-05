@@ -111,8 +111,6 @@
                         v-if="mailChoice.label === 'action.sendReportLater'"
                         :id="`${qKey}-${mkey}`"
                         v-model="partnerInfo.A1_1_1_day2delay_send_report"
-                        v-model:invalid="validationState[sqKey2 as keyof IPartner].state"
-                        v-model:errorMessage="validationState[sqKey2 as keyof IPartner].message"
                         type="number"
                         :allowEmpty="false"
                         readOnly
@@ -148,8 +146,6 @@
                   <InputBox
                     :id="`${qKey}-${mkey}`"
                     v-model="partnerInfo[mailInputBoxDisplay[mkey as keyof typeof mail] as keyof IPartner]"
-                    v-model:invalid="validationState[mailInputBoxDisplay[mkey as keyof typeof mail] as keyof IPartner].state"
-                    v-model:errorMessage="validationState[mailInputBoxDisplay[mkey as keyof typeof mail] as keyof IPartner].message"
                     readOnly
                     disabled
                     class="tw-w-full tw-max-w-[24rem] sm:tw-min-w-[24rem]"
