@@ -15,7 +15,7 @@ export interface IPartner {
   B1_email_notification_language: string
   B2_noti_recipient_org: string
   B2_1_noti_from_modgut_to_partner_email: string | null
-  B3_noti_from_partner_to_affiliate_email: boolean
+  B3_1_noti_from_partner_to_affiliate_required: boolean
   B4_1_noti_from_affiliate_to_partner_required: boolean
   B4_2_noti_from_affiliate_to_partner_email: string | null
   C1_is_lifestyle_questionnaire_required: boolean
