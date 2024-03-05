@@ -11,7 +11,8 @@ interface IWebConfigQuestion {
   subLabel?: string
   choices?: { label: string; value: any }[]
   subQuestions?: { [key: string]: IWebConfigQuestion }
-  mailChoices?: { [key: string]: { label: string; value: any } }
+  keyedChoices?: { [key: string]: { label: string; value: any } }
+  answerKey?: string
 }
 
 export const partnerInfoFormConfig = {
@@ -78,6 +79,15 @@ const setting = {
             { label: 'common.allow', value: true },
             { label: 'common.notAllow', value: false },
           ],
+          subQuestions: {
+            A1_1_1_day2delay_send_report: {
+              label: 'webSetting.aQ1_1_1',
+              keyedChoices: {
+                sendReportImmediately: { label: 'action.sendReportImmediately', value: 0 },
+                sendReportLater: { label: 'action.sendReportLater', value: 1 },
+              },
+            },
+          },
         },
         A1_2_is_market_noti_from_modgut_to_partner_customer_allowed: {
           //2 Notifications เกี่ยวกับข้อมูลการตลาด และแนะนำผลิตภัณฑ์ของมดกัต
@@ -103,7 +113,7 @@ const notification = {
         { label: 'common.english', value: 'english' },
       ],
     },
-    B2_1_noti_recipient_org: {
+    B2_noti_recipient_org: {
       //การรับแจ้งเตือนของมดกัต
       label: 'webSetting.bQ2[0]',
       subLabel: 'webSetting.bQ2[1]',
@@ -111,10 +121,11 @@ const notification = {
         { label: 'title.partner', value: 'main_partner' },
         { label: 'title.affiliate', value: 'affiliate' },
       ],
-      mailChoices: {
+      keyedChoices: {
         partnerEmail: { label: 'title.partnerEmail', value: true },
-        otherEmail_B2_1_1: { label: 'title.otherEmail', value: false },
+        otherEmail_B2_1: { label: 'title.otherEmail', value: false },
       },
+      answerKey: 'B2_1_noti_from_modgut_to_partner_email',
     },
     B3_1_noti_from_partner_to_affiliate_required: {
       //การรับการแจ้งเตือนจาก พาร์ทเนอร์หลัก ไปยัง หน่วยงานย่อย
@@ -132,10 +143,11 @@ const notification = {
         { label: 'action.receiveNotification', value: true },
         { label: 'action.notReceiveNotification', value: false },
       ],
-      mailChoices: {
+      keyedChoices: {
         partnerEmail: { label: 'title.partnerEmail', value: true },
         otherEmail_B4_2: { label: 'title.otherEmail', value: false },
       },
+      answerKey: 'B4_2_noti_from_affiliate_to_partner_email',
     },
   },
 } as IWebConfigQuestionGroup
@@ -151,15 +163,17 @@ const questionnaire = {
         { label: 'action.enableQtn', value: true },
         { label: 'action.disableQtn', value: false },
       ],
-    },
-    C2_is_lifestyle_questionnaire_mandatory: {
-      //หากตอบข้อ 1 (เปิด) จะบังคับหรือไม่บังคับให้ตอบแบบสอบถามไลฟ์สไตล์ ?
-      label: 'webSetting.cQ2',
-      //["บังคับให้ทำแบบสอบถาม และมีการส่งอีเมลแจ้งเตือนแก่พาร์ทเนอร์หลัก", "ไม่บังคับให้ทำแบบสอบถาม และไม่มีการส่งอีเมลแจ้งเตือน (Default)"]
-      choices: [
-        { label: 'action.mandatoryQtn', value: true },
-        { label: 'action.optionalQtn', value: false },
-      ],
+      subQuestions: {
+        C1_1_is_lifestyle_questionnaire_mandatory: {
+          //หากตอบข้อ 1 (เปิด) จะบังคับหรือไม่บังคับให้ตอบแบบสอบถามไลฟ์สไตล์ ?
+          label: 'webSetting.cQ2',
+          //["บังคับให้ทำแบบสอบถาม และมีการส่งอีเมลแจ้งเตือนแก่พาร์ทเนอร์หลัก", "ไม่บังคับให้ทำแบบสอบถาม และไม่มีการส่งอีเมลแจ้งเตือน (Default)"]
+          choices: [
+            { label: 'action.mandatoryQtn', value: true },
+            { label: 'action.optionalQtn', value: false },
+          ],
+        },
+      },
     },
   },
 } as IWebConfigQuestionGroup
