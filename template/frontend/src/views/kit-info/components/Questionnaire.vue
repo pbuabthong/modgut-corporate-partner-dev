@@ -2,9 +2,19 @@
   <div>
     <Container :title="t('title.questionnaire')" bordered>
       <template #headerRight>
-        <InlineMessage v-if="completed" severity="success" class="tw-capitalize">
-          {{ t('success.completedQuestionnaire') }}
-        </InlineMessage>
+        <div class="tw-flex tw-items-center tw-gap-2">
+          <button
+            v-if="!completed"
+            @click="openPrintDialog"
+            v-tooltip="t('action.printQtn')"
+            class="c-btn-square c-btn-slate tw-rounded-full"
+          >
+            <i class="fa-solid fa-print"></i>
+          </button>
+          <InlineMessage v-if="completed" severity="success" class="tw-capitalize">
+            {{ t('success.completedQuestionnaire') }}
+          </InlineMessage>
+        </div>
       </template>
       <template #default>
         <LoadingScreen v-if="isLoading" />
@@ -100,33 +110,12 @@
         </template>
       </template>
     </Container>
-    <Dialog
-      v-model:visible="confirming"
+    <FinishQuestionnaireDialog
+      v-model:confirming="confirming"
       @confirm="handleFinishQuestionnaire"
-      type="warn"
-      :yesLabel="t('common.submit')"
-      :noLabel="t('common.cancel')"
-    >
-      <div class="tw-text-center">
-        <div class="tw-text-lg tw-font-medium tw-mb-3">
-          {{ t('instruction.confirmSubmitQuestionnaire[0]') }}
-        </div>
-        <div>{{ t('instruction.confirmSubmitQuestionnaire[1]') }}</div>
-      </div>
-    </Dialog>
-    <Dialog
-      v-model:visible="success"
-      type="success"
-      @close="handleLeaveFromModal"
-      :noLabel="t('common.leavePage')"
-      onlyClose
-    >
-      <div class="tw-text-center">
-        <div class="tw-text-lg tw-font-medium tw-mb-3">
-          {{ t('success.successSubmitQuestionnaire') }}
-        </div>
-      </div>
-    </Dialog>
+    />
+    <SuccessQuestionnaireDialog v-model:success="success" @close="handleLeaveFromModal" />
+    <PrintQuestionnaireDialog ref="printQuestionnaireDialog" @confirm="print" />
   </div>
 </template>
 <script lang="ts" setup>
@@ -140,7 +129,9 @@ import Container from '@/components/Container.vue'
 import ProgressBar from '@/components/ProgressBar.vue'
 import InputBox from '@/components/InputBox.vue'
 import Button from '@/components/Button.vue'
-import Dialog from '@/components/Dialog.vue'
+import FinishQuestionnaireDialog from './FinishQuestionnaireDialog.vue'
+import SuccessQuestionnaireDialog from './SuccessQuestionnaireDialog.vue'
+import PrintQuestionnaireDialog from './PrintQuestionnaireDialog.vue'
 
 import { IQuestion, ICustomerProfile } from '@/types/data'
 import { CUSTOMER_PROFILE_FORM_INIT_STATE } from '@/assets/default'
@@ -167,6 +158,53 @@ const { getResponseErrorMessage } = useError()
 
 import { useDisplayMessage } from '@/composables/displayMessage'
 const { displayMessage } = useDisplayMessage()
+
+// ---------------------------------------------
+
+// Paper-based Questionniare -------------------
+
+import axios, { AxiosError } from 'axios'
+import { getCSRFConfig } from '@/utils/auth'
+
+const printQuestionnaireDialog = ref()
+
+// Open confirmation dialog
+function openPrintDialog() {
+  printQuestionnaireDialog.value.visible = true
+}
+
+// Print questionnaire
+async function print() {
+  try {
+    // Get questionnaire file
+    const result = await axios.get(
+      '/api/questionnaire/file',
+      getCSRFConfig({ responseType: 'blob' })
+    )
+    // Create download link and click it
+    const url = window.URL.createObjectURL(new Blob([result.data]))
+    const link = document.createElement('a')
+    link.href = url
+    link.setAttribute('download', `mg_b2b_questionnaire.pdf`)
+    document.body.appendChild(link)
+    link.click()
+    // Clean up
+    window.URL.revokeObjectURL(url)
+    printQuestionnaireDialog.value.visible = false
+  } catch (error) {
+    console.error(error)
+    displayMessage.value.severity = 'error'
+    if (error instanceof AxiosError) {
+      const e = getResponseErrorMessage(error)
+      displayMessage.value.message = e.message
+    } else if (error instanceof Error) {
+      displayMessage.value.message = error.message
+    } else {
+      displayMessage.value.message = t('error.unknown')
+    }
+    displayMessage.value.isShown = true
+  }
+}
 
 // ---------------------------------------------
 
@@ -265,8 +303,6 @@ initAnswers()
 
 // Form ----------------------------------------
 
-import axios, { AxiosError } from 'axios'
-import { getCSRFConfig } from '@/utils/auth'
 import { scrollToTop } from '@/utils/screen'
 
 import { useLoading } from '@/composables/loading'
