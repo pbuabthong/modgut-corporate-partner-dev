@@ -510,6 +510,11 @@
       "Do you want to {status} this affiliate?",
       "If you deactivate this affiliate, all user accounts under this affiliate will no longer be able to access the system until the affiliate is reactivated.",
       "If you activate this affiliate, all user accounts under this affiliate will be able to access the system."
+    ],
+    "confirmUpdateAccountStatus": [
+      "Do you want to {status} this account?",
+      "If you deactivate this account, this account will no longer be able to access the system until the account is reactivated.",
+      "If you activate this account, this account will be able to access the system."
     ]
   },
   "common": {
