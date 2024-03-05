@@ -505,6 +505,11 @@
       "If the customer fills out the questionnaire on temporary paper,",
       "please enter the information from the questionnaire into the system again.",
       ""
+    ],
+    "confirmUpdateAffiliateStatus": [
+      "Do you want to {status} this affiliate?",
+      "If you deactivate this affiliate, all user accounts under this affiliate will no longer be able to access the system until the affiliate is reactivated.",
+      "If you activate this affiliate, all user accounts under this affiliate will be able to access the system."
     ]
   },
   "common": {
