@@ -622,6 +622,7 @@
     "questionnaire": "C. Lifestyle Questionnaire",
     "aQ1": "Allow Modgut to send notifications to customers.",
     "aQ1_1": "Notifications about received to lab and successful reports.",
+    "aQ1_1_1": "Schedule a time to send report to customers.",
     "aQ1_2": "Notifications about marketing and recommended products.",
     "bQ1": "The language used for sending email notifications (sent to main partners and unit entities).",
     "bQ2": [
