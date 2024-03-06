@@ -89,7 +89,7 @@
                   </li>
                   <div
                     v-for="(mailChoice, mkey) of subQuestion2.keyedChoices"
-                    class="tw-flex tw-items-center tw-gap-4"
+                    class="tw-flex tw-items-center tw-gap-4 sm:tw-ml-6 tw-mb-2"
                   >
                     <RadioButton
                       v-model="partnerInfo[sqKey2 as keyof IPartner]"
