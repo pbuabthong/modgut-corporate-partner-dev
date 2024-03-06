@@ -2,7 +2,7 @@
   <PartnerInfo :partnerInfo="partnerInfo" :logoFile="logoFile" />
   <Container :title="''">
     <Container v-for="configGroup in config" :title="t(configGroup.title)" bordered>
-      <ul class="tw-list-decimal tw-ml-3 sm:tw-ml-6">
+      <ul class="tw-ml-3 sm:tw-ml-6">
         <div
           v-for="(question, qKey, qindex) in configGroup.questions"
           :class="{
@@ -11,7 +11,7 @@
           class="sm:tw-ml-6"
         >
           <li class="tw-mb-3">
-            <label>{{ t(question.label) }}</label>
+            <label>{{ question.index }} {{ t(question.label) }}</label>
             <div v-if="question.subLabel" class="tw-text-slate-500">{{ t(question.subLabel) }}</div>
           </li>
           <div
@@ -46,7 +46,7 @@
               </div>
             </div>
           </div>
-          <ul v-if="question.subQuestions" class="tw-list-decimal">
+          <ul v-if="question.subQuestions">
             <div
               v-for="(subQuestion, sqKey) in question.subQuestions"
               :class="{
@@ -57,7 +57,7 @@
               class="tw-ml-6"
             >
               <li class="tw-mb-2">
-                <label>{{ t(subQuestion.label) }}</label>
+                <label>{{ subQuestion.index }} {{ t(subQuestion.label) }}</label>
               </li>
               <div
                 v-for="choice of (subQuestion.choices as IChoice[])"
@@ -74,7 +74,7 @@
                 </label>
               </div>
 
-              <ul v-if="question.subQuestions[sqKey].subQuestions" class="tw-list-decimal">
+              <ul v-if="question.subQuestions[sqKey].subQuestions">
                 <div
                   v-for="(subQuestion2, sqKey2) in question.subQuestions[sqKey].subQuestions"
                   :class="{
@@ -85,7 +85,7 @@
                   class="tw-ml-6"
                 >
                   <li class="tw-mb-2">
-                    <label>{{ t(subQuestion2.label) }}</label>
+                    <label>{{ subQuestion2.index }} {{ t(subQuestion2.label) }}</label>
                   </li>
                   <div
                     v-for="(mailChoice, mkey) of subQuestion2.keyedChoices"
