@@ -49,16 +49,25 @@ const props = defineProps({
   disabled: { type: Boolean, default: false },
   disabledLabel: { type: String, default: 'title.status' },
   disabledOffColor: { type: String, default: 'tw-text-rose-500 tw-bg-rose-100' },
+  requiredConfirmation: { type: Boolean, default: false },
 })
-const emit = defineEmits(['update:modelValue'])
+const emit = defineEmits(['update:modelValue', 'askConfirmation'])
 
 const isOn = computed(() => props.modelValue === props.onValue)
 const currentLabel = computed(() => (isOn.value ? props.onLabel : props.offLabel))
 
 function toggle() {
-  if (!props.disabled) {
-    if (props.modelValue === props.onValue) emit('update:modelValue', props.offValue)
-    else emit('update:modelValue', props.onValue)
-  }
+  // Do not toggle if the switch is disabled
+  if (props.disabled) return
+  // Ask for confirmation if required
+  if (props.requiredConfirmation)
+    return emit('askConfirmation', {
+      onValue: props.onValue,
+      offValue: props.offValue,
+      modelValue: props.modelValue,
+    })
+  // Toggle the switch
+  if (props.modelValue === props.onValue) emit('update:modelValue', props.offValue)
+  else emit('update:modelValue', props.onValue)
 }
 </script>

@@ -42,7 +42,7 @@
           <Button
             @click="handleClose()"
             :label="t(noLabel)"
-            icon="fa-solid fa-caret-left"
+            :icon="noIcon"
             rounded
             buttonType="leftSlash"
             class="c-btn-slate"
@@ -51,7 +51,7 @@
             v-if="!onlyClose"
             @click="handleConfirm"
             :label="t(yesLabel)"
-            icon="fa-solid fa-caret-right"
+            :icon="yesIcon"
             rounded
             buttonType="rightSlash"
             :disabled="disabled"
@@ -78,6 +78,8 @@ const props = defineProps({
   type: { type: String as PropType<Severity>, default: 'info' },
   noLabel: { type: String, default: 'common.no' },
   yesLabel: { type: String, default: 'common.yes' },
+  noIcon: { type: String, default: 'fa-solid fa-caret-left' },
+  yesIcon: { type: String, default: 'fa-solid fa-caret-right' },
   disabled: { type: Boolean, default: false },
   header: { type: String, default: '' },
   icon: { type: String },
