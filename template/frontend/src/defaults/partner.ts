@@ -26,7 +26,7 @@ export const PARTNER_INFO_INIT_STATE: IPartner = {
   B1_email_notification_language: 'thai',
   B2_noti_recipient_org: 'main_partner',
   B2_1_noti_from_modgut_to_partner_email: null,
-  B3_noti_from_partner_to_affiliate_email: true,
+  B3_1_noti_from_partner_to_affiliate_required: true,
   B4_1_noti_from_affiliate_to_partner_required: false,
   B4_2_noti_from_affiliate_to_partner_email: null,
   C1_is_lifestyle_questionnaire_required: false,
