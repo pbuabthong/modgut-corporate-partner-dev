@@ -124,9 +124,7 @@ class AccountInfo(APIView):
             affiliate_objs = affiliate.objects.filter(id=affiliate_id)
             affiliate_obj = affiliate_objs[0] if len(affiliate_objs) else None
             for role, count in new_staff_role_counts.items():
-                if not validate_maximum_accounts(
-                    count, role, request.user.partner, affiliate_obj
-                ):
+                if not validate_maximum_accounts(count, role, affiliate_obj):
                     reached_maximum_accounts = True
                     break
             if reached_maximum_accounts:
@@ -340,6 +338,29 @@ class AccountInfo(APIView):
                     }
                 )
 
+            # Validate maximum number of accounts
+            current_system_roles = list(
+                user_display_role.objects.filter(user=account_user_obj).values_list(
+                    "display_role__role__name", flat=True
+                )
+            )
+            new_system_roles = list(map(lambda r: r["system_role"], roles))
+            reached_maximum_accounts = False
+            for role in new_system_roles:
+                if role not in current_system_roles:
+                    if not validate_maximum_accounts(
+                        1, role, account_user_obj.affiliate
+                    ):
+                        reached_maximum_accounts = True
+                        break
+            if reached_maximum_accounts:
+                raise CustomErrorAsDict(
+                    {
+                        "error": "Reached maximum number of accounts for some roles.",
+                        "error_i18n": "reachMaximum",
+                    }
+                )
+
             # Update data
             account_user_obj.first_name = first_name
             account_user_obj.middle_name = middle_name
@@ -503,7 +524,7 @@ class StaffList(APIView):
             )
             role_id = request.query_params.get("role_id", None)
             role_str = Group.objects.get(id=role_id).name if role_id else None
-            
+
             # Filter by affiliate
             staffs_data = (
                 list(
@@ -538,7 +559,7 @@ class StaffList(APIView):
                     get_system_roles(staff)[0]
                 ),
             )
-            
+
             # Filter by search query and limit
             fields = [
                 "id",
