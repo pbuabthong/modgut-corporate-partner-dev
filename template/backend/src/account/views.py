@@ -131,7 +131,7 @@ class AccountInfo(APIView):
                 raise CustomErrorAsDict(
                     {
                         "error": "Reached maximum number of accounts for some roles.",
-                        "error_i18n": "reachMaximum",
+                        "error_i18n": "reachedRoleMaximumAccount",
                     }
                 )
 
@@ -357,7 +357,7 @@ class AccountInfo(APIView):
                 raise CustomErrorAsDict(
                     {
                         "error": "Reached maximum number of accounts for some roles.",
-                        "error_i18n": "reachMaximum",
+                        "error_i18n": "reachedRoleMaximumAccount",
                     }
                 )
 
