@@ -265,8 +265,8 @@ The Modgut company will not be able to perform a gut microbiota test for you wit
 If you have any questions, please feel free to contact our customer service at Line: @modgut <https://lin.ee/bMZ1QmE> or Email: customerservice@modgut.com or Tel: (+66) 64 045 9994.
 
 Customer Service, Mod Gut Co., Ltd
-(Please do not reply to this email.)",ให้คำยินยอมเพื่อตรวจจุลินทรีย์ในลำไส้,กรุณากดที่ปุ่มด้านล่าง เพื่อให้คำยินยอมและ/หรืออ่านหนังสือยินยอมให้เก็บรวบรวม ใช้ และเปิดเผยข้อมูลส่วนบุคคล,Give consent for gut microbiome test,"Please press the button below to give consent and/or read a letter of consent to collect, use, and disclose personal information.","{d7:affiliate.name}: กรุณากดลิงก์ต่อไปนี้ เพื่อให้คำยินยอมสำหรับตรวจจุลินทรีย์ในลำไส้ 
-<url>","{d7:affiliate.name}: Please click the following link to give consent for a gut microbiome test.
+(Please do not reply to this email.)",ให้คำยินยอมเพื่อตรวจจุลินทรีย์ในลำไส้,กรุณากดที่ปุ่มด้านล่าง เพื่อให้คำยินยอมและ/หรืออ่านหนังสือยินยอมให้เก็บรวบรวม ใช้ และเปิดเผยข้อมูลส่วนบุคคล,Give consent for gut microbiome test,"Please press the button below to give consent and/or read a letter of consent to collect, use, and disclose personal information.","{}: กรุณากดลิงก์ต่อไปนี้ เพื่อให้คำยินยอมสำหรับตรวจจุลินทรีย์ในลำไส้ 
+{}","{d7:affiliate.name}: Please click the following link to give consent for a gut microbiome test.
 <url> ",
 12,[Action Required] (ผู้เยาว์ - {d3.lab_test.first_name (child)}) กรุณาให้คำยินยอมเพื่อส่งตรวจจุลินทรีย์ในลำไส้ของผู้เยาว์ของคุณ ({d7:affiliate.name}) ,"เรียน คุณ {d3:lab_test.first_name d3:lab_test.middle_name d3:lab_test.last_name}
 

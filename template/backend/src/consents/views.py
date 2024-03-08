@@ -23,6 +23,7 @@ from app_utils.encode import hash_route_to_view_pdf_consent
 from app_utils.create_url_for_account import generate_url_consent_slug
 from app_utils.encrypt_pdf import encrypt_pdf
 from app_utils.send_email_partner import test_send_email_corp
+from app_utils.send_sms_partner import test_send_sms_corp
 from consents.utils import consent as cs
 from authentication.utils import generate_token_from_uid
 from account.utils import generate_token
@@ -80,14 +81,25 @@ class ConsentRequest(APIView):
             # Generate url for customer
             url = generate_url_consent_slug(customer_obj, destination, consent_type, request.user.id, token)
 
-            # Send email to customer using celery
-            test_send_email_corp(
-                email_id=11,
-                affiliate_name=affiliate.affiliate.name_th,
-                customer_name=f"{customer_obj.first_name} {customer_obj.middle_name} {customer_obj.last_name}",
-                url=f"<a href='{settings.CSRF_TRUSTED_ORIGINS[0]}/consent/give/{url}'>{url}</a>", 
-                destination=destination
-            )
+            # Send Email or SMS
+            if channel == 'email':
+                # Send email to customer using celery
+                test_send_email_corp(
+                    email_id=11,
+                    affiliate_name=affiliate.affiliate.name_th,
+                    customer_name=f"{customer_obj.first_name} {customer_obj.middle_name} {customer_obj.last_name}",
+                    url=f"<a href='{settings.CSRF_TRUSTED_ORIGINS[0]}/consent/give/{url}'>{url}</a>", 
+                    destination=destination
+                )
+            
+            else:
+                # Send SMS
+                test_send_sms_corp(
+                    email_id=11, 
+                    affiliate_name=affiliate.affiliate.name_th,
+                    url=f"{settings.CSRF_TRUSTED_ORIGINS[0]}/consent/give/{url}", 
+                    destination=destination
+                )
 
             logging.info(f'Nurse {request.user} is requesting consent to customer (id:{cid}) on {channel} ({destination}). [{url}]')
             return JsonResponse({ 'token': token, 'url': url })
