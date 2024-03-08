@@ -241,6 +241,7 @@
     "newPasswordSameAsOldPassword": "The new password must be different from the current password.",
     "newPasswordNotSameAsConfirmPassword": "The new password does not match the confirmed password.",
     "partnerTypeNotAllowed": "Cannot do this action. Modgut does not support this functionality for your organization.",
+    "reachedRoleMaximumAccount": "Unable to proceed. Some roles have reached the maximum number of accounts.",
     "webConfig": {
       "C1_is_lifestyle_questionnaire_required": "The lifestyle questionnaire is disabled, so you cannot record the customer's lifestyle questionnaire."
     },

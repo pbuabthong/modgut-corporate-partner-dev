@@ -305,13 +305,13 @@ const { showToast } = useToast()
 
 // Maximum Accounts without couting current staff's roles
 const maximumAccountsForValidation = computed(() => {
-  const maximum = { ...maximumAccounts.value }
+  const available = { ...availableAccounts.value }
   const systemRolesBeforeChanged = getSystemRoles(dataBeforeChange.value)
   systemRolesBeforeChanged.forEach((role) => {
-    const count = maximum[role as keyof IMaximumAccounts] || 0
-    maximum[role as keyof IMaximumAccounts] = count + 1
+    const count = available[role as keyof IMaximumAccounts] || 0
+    available[role as keyof IMaximumAccounts] = count + 1
   })
-  return maximum
+  return available
 })
 
 // Submit & Validation
