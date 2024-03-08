@@ -42,19 +42,12 @@ def test_send_email_corp(email_id, affiliate_name, customer_name, url, destinati
         # render to string
         html_email_body = render_to_string('bootstrap_email.html', {'content': body.replace('\n', '<br>'),})
 
-        # # add banner image   
-        # banner_image = "1"
-        banner_image = json.dumps(str(embed_image('Partner_Email-Banner.png', 'Modgut-Banner')))
-        # line_image = embed_image('line.png', 'Line-Icon')
-        # fb_image = embed_image('facebook.png', 'Facebook-Icon')
-        # ig_image = embed_image('instagram.png', 'Instagram-Icon')
-
-        print(">>>>>>>>>>>>>>>>>>>>", type(banner_image))
+        # # add banner image @ S1:Celery
 
         # send email
         task_name   = "celery_worker.task.test_send_email"
         queue_name  = "send_message_queue"
-        send_to_queue = app.send_task(task_name, queue=queue_name, kwargs={'recipient_email': destination, 'subject': subject, 'body': html_email_body, 'attach_imgs': banner_image})
+        send_to_queue = app.send_task(task_name, queue=queue_name, kwargs={'recipient_email': destination, 'subject': subject, 'body': html_email_body})
 
         print(f">>>>>>> {send_to_queue}") 
 
