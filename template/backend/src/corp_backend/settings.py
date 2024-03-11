@@ -14,6 +14,7 @@ import os
 import json
 
 import environ
+
 env = environ.Env(DEBUG=(bool, False))
 
 from pathlib import Path
@@ -26,149 +27,162 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # See https://docs.djangoproject.com/en/4.2/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = env('SECRET_KEY')
+SECRET_KEY = env("SECRET_KEY")
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = env('DEBUG')
+DEBUG = env("DEBUG")
 
-ALLOWED_HOSTS = env.list('ALLOWED_HOSTS')
-CSRF_TRUSTED_ORIGINS = env.list('CSRF_TRUSTED_ORIGINS')
+ALLOWED_HOSTS = env.list("ALLOWED_HOSTS")
+CSRF_TRUSTED_ORIGINS = env.list("CSRF_TRUSTED_ORIGINS")
 
-CSRF_COOKIE_NAME = env('CSRF_COOKIE_NAME')
-SESSION_COOKIE_NAME = env('SESSION_COOKIE_NAME')
-INTERNAL_API_ALLOWED_IP = env.list('INTERNAL_API_ALLOWED_IP')
+CSRF_COOKIE_NAME = env("CSRF_COOKIE_NAME")
+SESSION_COOKIE_NAME = env("SESSION_COOKIE_NAME")
+INTERNAL_API_ALLOWED_IP = env.list("INTERNAL_API_ALLOWED_IP")
 
-PARTNER_S1_HOSTNAME = env('PARTNER_S1_HOSTNAME')
+PARTNER_S1_HOSTNAME = env("PARTNER_S1_HOSTNAME")
 
 # Permissions of groups in the system
-DEFAULT_GROUPS_AND_PERMISSIONS = json.load(open(os.path.join(BASE_DIR, 'corp_backend/permissions.json'), 'r'))
+DEFAULT_GROUPS_AND_PERMISSIONS = json.load(
+    open(os.path.join(BASE_DIR, "corp_backend/permissions.json"), "r")
+)
 
 # Application definition
 
 INSTALLED_APPS = [
-    'django.contrib.admin',
-    'django.contrib.auth',
-    'django.contrib.contenttypes',
-    'django.contrib.sessions',
-    'django.contrib.messages',
-    'django.contrib.staticfiles',
-    'rest_framework',
+    "django.contrib.admin",
+    "django.contrib.auth",
+    "django.contrib.contenttypes",
+    "django.contrib.sessions",
+    "django.contrib.messages",
+    "django.contrib.staticfiles",
+    "rest_framework",
+    "notifications",
     # Corporate Partner
-    'authentication',
-    'otp',
-    'account',
-    'partner',
-    'affiliate',
+    "authentication",
+    "otp",
+    "account",
+    "partner",
+    "affiliate",
     # Customer
-    'user_account',
-    'user_profile',
-    'consents',
-    'mykits',
-    'qr_code',
-    'questionnaire',
-    'pdf_viewer',
+    "user_account",
+    "user_profile",
+    "consents",
+    "mykits",
+    "qr_code",
+    "questionnaire",
+    "pdf_viewer",
     # Lab
-    'test_order',
-    'app_utils'
+    "test_order",
+    "app_utils",
 ]
 
 MIDDLEWARE = [
-    'django.middleware.security.SecurityMiddleware',
-    'django.contrib.sessions.middleware.SessionMiddleware',
-    'django.middleware.common.CommonMiddleware',
-    'django.middleware.csrf.CsrfViewMiddleware',
-    'django.contrib.auth.middleware.AuthenticationMiddleware',
-    'django.contrib.messages.middleware.MessageMiddleware',
-    'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    "django.middleware.security.SecurityMiddleware",
+    "django.contrib.sessions.middleware.SessionMiddleware",
+    "django.middleware.common.CommonMiddleware",
+    "django.middleware.csrf.CsrfViewMiddleware",
+    "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "django.contrib.messages.middleware.MessageMiddleware",
+    "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
 
 AUTHENTICATION_BACKENDS = [
-    'django.contrib.auth.backends.ModelBackend',
-    'sesame.backends.ModelBackend',
+    "django.contrib.auth.backends.ModelBackend",
+    "sesame.backends.ModelBackend",
 ]
 
-ROOT_URLCONF = 'corp_backend.urls'
+ROOT_URLCONF = "corp_backend.urls"
 
 TEMPLATES = [
     {
-        'BACKEND': 'django.template.backends.django.DjangoTemplates',
-        'DIRS': [
-            os.path.join(BASE_DIR, 'templates')
-        ],
-        'APP_DIRS': True,
-        'OPTIONS': {
-            'context_processors': [
-                'django.template.context_processors.debug',
-                'django.template.context_processors.request',
-                'django.contrib.auth.context_processors.auth',
-                'django.contrib.messages.context_processors.messages',
+        "BACKEND": "django.template.backends.django.DjangoTemplates",
+        "DIRS": [os.path.join(BASE_DIR, "templates")],
+        "APP_DIRS": True,
+        "OPTIONS": {
+            "context_processors": [
+                "django.template.context_processors.debug",
+                "django.template.context_processors.request",
+                "django.contrib.auth.context_processors.auth",
+                "django.contrib.messages.context_processors.messages",
             ],
         },
     },
 ]
 
-WSGI_APPLICATION = 'corp_backend.wsgi.application'
+WSGI_APPLICATION = "corp_backend.wsgi.application"
 
-ASGI_APPLICATION = 'corp_backend.asgi.application'
+ASGI_APPLICATION = "corp_backend.asgi.application"
 
 # Database
 # https://docs.djangoproject.com/en/4.2/ref/settings/#databases
 
-AUTH_USER_MODEL = 'account.User'
+AUTH_USER_MODEL = "account.User"
 
 DATABASES = {
-    'default': {},
-    'db_3': {
-        'ENGINE': 'django.db.backends.postgresql_psycopg2',
-        'NAME': env('DB_3_NAME'),
-        'USER': env('POSTGRES_USER'),
-        'PASSWORD': env('POSTGRES_PASSWORD'),
-        'HOST': env('POSTGRES_HOST'),
-        'PORT': '5432'
+    "default": {
+        "ENGINE": "django.db.backends.postgresql_psycopg2",
+        "NAME": env("DB_7_NAME"),
+        "USER": env("POSTGRES_USER"),
+        "PASSWORD": env("POSTGRES_PASSWORD"),
+        "HOST": env("POSTGRES_HOST"),
+        "PORT": "5432",
     },
-    'db_4': {
-        'ENGINE': 'django.db.backends.postgresql_psycopg2',
-        'NAME': env('DB_4_NAME'),
-        'USER': env('POSTGRES_USER'),
-        'PASSWORD': env('POSTGRES_PASSWORD'),
-        'HOST': env('POSTGRES_HOST'),
-        'PORT': '5432'
+    "db_3": {
+        "ENGINE": "django.db.backends.postgresql_psycopg2",
+        "NAME": env("DB_3_NAME"),
+        "USER": env("POSTGRES_USER"),
+        "PASSWORD": env("POSTGRES_PASSWORD"),
+        "HOST": env("POSTGRES_HOST"),
+        "PORT": "5432",
     },
-    'db_5': {
-        'ENGINE': 'django.db.backends.postgresql_psycopg2',
-        'NAME': env('DB_5_NAME'),
-        'USER': env('POSTGRES_USER'),
-        'PASSWORD': env('POSTGRES_PASSWORD'),
-        'HOST': env('POSTGRES_HOST'),
-        'PORT': '5432'
+    "db_4": {
+        "ENGINE": "django.db.backends.postgresql_psycopg2",
+        "NAME": env("DB_4_NAME"),
+        "USER": env("POSTGRES_USER"),
+        "PASSWORD": env("POSTGRES_PASSWORD"),
+        "HOST": env("POSTGRES_HOST"),
+        "PORT": "5432",
     },
-    'db_7': {
-        'ENGINE': 'django.db.backends.postgresql_psycopg2',
-        'NAME': env('DB_7_NAME'),
-        'USER': env('POSTGRES_USER'),
-        'PASSWORD': env('POSTGRES_PASSWORD'),
-        'HOST': env('POSTGRES_HOST'),
-        'PORT': '5432'
-    }
+    "db_5": {
+        "ENGINE": "django.db.backends.postgresql_psycopg2",
+        "NAME": env("DB_5_NAME"),
+        "USER": env("POSTGRES_USER"),
+        "PASSWORD": env("POSTGRES_PASSWORD"),
+        "HOST": env("POSTGRES_HOST"),
+        "PORT": "5432",
+    },
+    "db_7": {
+        "ENGINE": "django.db.backends.postgresql_psycopg2",
+        "NAME": env("DB_7_NAME"),
+        "USER": env("POSTGRES_USER"),
+        "PASSWORD": env("POSTGRES_PASSWORD"),
+        "HOST": env("POSTGRES_HOST"),
+        "PORT": "5432",
+    },
 }
 
-DATABASE_ROUTERS = ['routers.db_routers.DB3Router', 'routers.db_routers.DB4Router', 'routers.db_routers.DB5Router', 'routers.db_routers.DB7Router']
+DATABASE_ROUTERS = [
+    "routers.db_routers.DB3Router",
+    "routers.db_routers.DB4Router",
+    "routers.db_routers.DB5Router",
+    "routers.db_routers.DB7Router",
+]
 
 # Password validation
 # https://docs.djangoproject.com/en/4.2/ref/settings/#auth-password-validators
 
 AUTH_PASSWORD_VALIDATORS = [
     {
-        'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator',
+        "NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator",
     },
     {
-        'NAME': 'django.contrib.auth.password_validation.MinimumLengthValidator',
+        "NAME": "django.contrib.auth.password_validation.MinimumLengthValidator",
     },
     {
-        'NAME': 'django.contrib.auth.password_validation.CommonPasswordValidator',
+        "NAME": "django.contrib.auth.password_validation.CommonPasswordValidator",
     },
     {
-        'NAME': 'django.contrib.auth.password_validation.NumericPasswordValidator',
+        "NAME": "django.contrib.auth.password_validation.NumericPasswordValidator",
     },
 ]
 
@@ -176,9 +190,9 @@ AUTH_PASSWORD_VALIDATORS = [
 # Internationalization
 # https://docs.djangoproject.com/en/4.2/topics/i18n/
 
-LANGUAGE_CODE = 'en-us'
+LANGUAGE_CODE = "en-us"
 
-TIME_ZONE = 'Asia/Bangkok'
+TIME_ZONE = "Asia/Bangkok"
 
 USE_I18N = True
 
@@ -188,92 +202,92 @@ USE_TZ = True
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/4.2/howto/static-files/
 
-STATIC_URL = '/static/'
+STATIC_URL = "/static/"
 
 STATICFILES_DIRS = [
-    os.path.join(BASE_DIR, 'static'),
+    os.path.join(BASE_DIR, "static"),
 ]
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/4.2/ref/settings/#default-auto-field
 
-DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 # Set Session Timeout
 
-SESSION_COOKIE_AGE = 60*60
+SESSION_COOKIE_AGE = 60 * 60
 SESSION_SAVE_EVERY_REQUEST = True
 
 # Websockets
 
-SESAME_MAX_AGE = env.int('WS_TOKEN_LIFE_TIME')
+SESAME_MAX_AGE = env.int("WS_TOKEN_LIFE_TIME")
 
 CACHES = {
     "default": {
         "BACKEND": "django_redis.cache.RedisCache",
-        "LOCATION": env('REDIS_URL'),
+        "LOCATION": env("REDIS_URL"),
     },
 }
 
-PARTNER_ID = env.int('PARTNER_ID')
+PARTNER_ID = env.int("PARTNER_ID")
 
-X_FRAME_OPTIONS = 'SAMEORIGIN'
+X_FRAME_OPTIONS = "SAMEORIGIN"
 
-LIST_PROTECTED_PDF_PWD = env.list('LIST_PROTECTED_PDF_PWD')
-LIST_KEY = env.list('LIST_KEY')
+LIST_PROTECTED_PDF_PWD = env.list("LIST_PROTECTED_PDF_PWD")
+LIST_KEY = env.list("LIST_KEY")
 
 # EMAIL
 EMAIL_TEMPLATE_FILE = None
-EMAIL_PARTNER_TEMPLATE_FILE = env('EMAIL_PARTNER_TEMPLATE_FILE')
-EMAIL_FROM_USER = env('EMAIL_FROM_USER')
+EMAIL_PARTNER_TEMPLATE_FILE = env("EMAIL_PARTNER_TEMPLATE_FILE")
+EMAIL_FROM_USER = env("EMAIL_FROM_USER")
 
 # SMS
-SMS_SENDER = env('SMS_SENDER')
+SMS_SENDER = env("SMS_SENDER")
 
 # SMS OTP
-OTP_SMS_SENDER = env('OTP_SMS_SENDER')
+OTP_SMS_SENDER = env("OTP_SMS_SENDER")
 OTP_SMS_TOKEN_VALIDITY = 300
 
 LOGGING = {
-    'version': 1,
-    'disable_existing_loggers': False,
-    'formatters': {
-        'verbose': {
-            'format': '{asctime} [{levelname}]\t{name}.{funcName} | {message}',
-            'datefmt': '%d/%m/%Y %H:%M:%S',
-            'style': '{',
-            'encoding': 'utf-8',
+    "version": 1,
+    "disable_existing_loggers": False,
+    "formatters": {
+        "verbose": {
+            "format": "{asctime} [{levelname}]\t{name}.{funcName} | {message}",
+            "datefmt": "%d/%m/%Y %H:%M:%S",
+            "style": "{",
+            "encoding": "utf-8",
         },
-        'simple': {
-            'format': '[{levelname}]\t{message}',
-            'style': '{',
-            'encoding': 'utf-8',
-        },
-    },
-    'handlers': {
-        'console': {
-            'level': 'INFO',
-            'class': 'logging.StreamHandler',
-            'formatter': 'simple',
-        },
-        'file': {
-            'level': 'INFO',
-            'class': 'logging.handlers.TimedRotatingFileHandler',
-            'filename': os.path.join(BASE_DIR, 'logs/app.log'),
-            'formatter': 'verbose',
-            'when': 'midnight', # daily
-            'backupCount': 180, # 180 days backup
-            'encoding': 'utf-8',
+        "simple": {
+            "format": "[{levelname}]\t{message}",
+            "style": "{",
+            "encoding": "utf-8",
         },
     },
-    'loggers': {
-        '': {
-            'handlers': ['console', 'file'],
-            'level': env('DJANGO_LOG_LEVEL'),
-            'propagate': True,
+    "handlers": {
+        "console": {
+            "level": "INFO",
+            "class": "logging.StreamHandler",
+            "formatter": "simple",
+        },
+        "file": {
+            "level": "INFO",
+            "class": "logging.handlers.TimedRotatingFileHandler",
+            "filename": os.path.join(BASE_DIR, "logs/app.log"),
+            "formatter": "verbose",
+            "when": "midnight",  # daily
+            "backupCount": 180,  # 180 days backup
+            "encoding": "utf-8",
+        },
+    },
+    "loggers": {
+        "": {
+            "handlers": ["console", "file"],
+            "level": env("DJANGO_LOG_LEVEL"),
+            "propagate": True,
         },
     },
 }
 
-CELERY_BROKER_URL = env('CELERY_BROKER')
+CELERY_BROKER_URL = env("CELERY_BROKER")
 CELERY_RESULT_BACKEND = f"db+postgresql://{env('POSTGRES_USER')}:{env('POSTGRES_PASSWORD')}@{env('POSTGRES_HOST')}:5432/celery_backend"
