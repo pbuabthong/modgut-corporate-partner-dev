@@ -69,7 +69,8 @@ INSTALLED_APPS = [
     'pdf_viewer',
     # Lab
     'test_order',
-    'app_utils'
+    'app_utils',
+    'tiny_url',
 ]
 
 MIDDLEWARE = [
@@ -228,7 +229,8 @@ EMAIL_PARTNER_TEMPLATE_FILE = env('EMAIL_PARTNER_TEMPLATE_FILE')
 EMAIL_FROM_USER = env('EMAIL_FROM_USER')
 
 # SMS
-SMS_SENDER = env('SMS_SENDER')
+OTP_SMS_API_KEY = env('OTP_SMS_API_KEY')
+OTP_SMS_SECRET_KEY = env('OTP_SMS_SECRET_KEY')
 
 # SMS OTP
 OTP_SMS_SENDER = env('OTP_SMS_SENDER')
@@ -275,5 +277,6 @@ LOGGING = {
     },
 }
 
+# Celery
 CELERY_BROKER_URL = env('CELERY_BROKER')
 CELERY_RESULT_BACKEND = f"db+postgresql://{env('POSTGRES_USER')}:{env('POSTGRES_PASSWORD')}@{env('POSTGRES_HOST')}:5432/celery_backend"

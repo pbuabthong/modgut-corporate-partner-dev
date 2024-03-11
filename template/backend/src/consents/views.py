@@ -23,6 +23,7 @@ from app_utils.encode import hash_route_to_view_pdf_consent
 from app_utils.create_url_for_account import generate_url_consent_slug
 from app_utils.encrypt_pdf import encrypt_pdf
 from app_utils.send_email_partner import test_send_email_corp
+from app_utils.send_sms_partner import test_send_sms_corp
 from consents.utils import consent as cs
 from authentication.utils import generate_token_from_uid
 from account.utils import generate_token
@@ -30,7 +31,7 @@ from account.utils import generate_token
 from user_profile.models import custom_user
 from user_account.models import customer
 from consents.models import consent
-from affiliate.models import affiliate_customer
+from affiliate.models import affiliate, affiliate_customer
 from mykits.models import lab_test
 
 from datetime import date, datetime
@@ -54,7 +55,7 @@ class ConsentRequest(APIView):
         try:
             # Check if customer exist
             cid = request.data.get('cid')
-            affiliate_customer.objects.get(customer_id=cid, affiliate=request.user.affiliate)
+            affiliate = affiliate_customer.objects.get(customer_id=cid, affiliate=request.user.affiliate)
             customer_obj = customer.objects.get(pk=cid)
 
             # Check if customer has active consent
@@ -80,8 +81,25 @@ class ConsentRequest(APIView):
             # Generate url for customer
             url = generate_url_consent_slug(customer_obj, destination, consent_type, request.user.id, token)
 
-            # Send email to customer using celery
-            test_send_email_corp(f"{settings.CSRF_TRUSTED_ORIGINS[0]}/consent/give/{url}", destination)
+            # Send Email or SMS
+            if channel == 'email':
+                # Send email to customer using celery
+                test_send_email_corp(
+                    email_id=11,
+                    affiliate_name=affiliate.affiliate.name_th,
+                    customer_name=f"{customer_obj.first_name} {customer_obj.middle_name} {customer_obj.last_name}",
+                    url=f"<a href='{settings.CSRF_TRUSTED_ORIGINS[0]}/consent/give/{url}'>{url}</a>", 
+                    destination=destination
+                )
+            
+            else:
+                # Send SMS
+                test_send_sms_corp(
+                    email_id=11, 
+                    affiliate_name=affiliate.affiliate.name_th,
+                    url=f"{settings.CSRF_TRUSTED_ORIGINS[0]}/consent/give/{url}", 
+                    destination=destination
+                )
 
             logging.info(f'Nurse {request.user} is requesting consent to customer (id:{cid}) on {channel} ({destination}). [{url}]')
             return JsonResponse({ 'token': token, 'url': url })
