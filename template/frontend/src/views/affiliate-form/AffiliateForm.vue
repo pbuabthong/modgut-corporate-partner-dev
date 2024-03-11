@@ -170,10 +170,17 @@
             v-model="data.is_active"
             :offLabel="AFFILIATE_STATUSES[0]"
             :onLabel="AFFILIATE_STATUSES[1]"
+            :requiredConfirmation="isEditing"
+            @askConfirmation="updateStatus"
           />
         </div>
       </template>
     </Container>
+    <ConfirmUpdateStatusDialog
+      ref="confirmUpdateStatusDialog"
+      :affiliate="data"
+      @confirm="confirmUpdateStatus"
+    />
     <ConfirmEditDialog
       ref="confirmEditDialog"
       :affiliate="affiliateToEdit"
@@ -213,6 +220,7 @@ import RichCell from '@/components/RichCell.vue'
 import Message from 'primevue/message'
 import ConfirmEditDialog from './components/ConfirmEditDialog.vue'
 import NamingInstruction from './components/NamingInstruction.vue'
+import ConfirmUpdateStatusDialog from './components/ConfirmUpdateStatusDialog.vue'
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
@@ -380,6 +388,23 @@ if (route.name === 'editAffiliate') {
   // TODO: Getting current affiliate data from API
   id.value = route.params.id as string
   getSpecificAffiliate(id.value)
+}
+
+// ------------------------------------------------------
+
+// Confirm update status --------------------------------
+
+const confirmUpdateStatusDialog = ref()
+
+// Open confirmation dialog
+function updateStatus() {
+  confirmUpdateStatusDialog.value.visible = true
+}
+
+// Update affiliate status and close the dialog
+function confirmUpdateStatus() {
+  data.is_active = !data.is_active
+  confirmUpdateStatusDialog.value.visible = false
 }
 
 // ------------------------------------------------------

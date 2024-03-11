@@ -23,7 +23,7 @@
     "affiliateNameTH": "Affiliate Name (Thai)",
     "affiliateNameEN": "Affiliate Name (English)",
     "affiliateNumber": "Number of Affiliates",
-    "affiliateLocation": "Location",
+    "affiliateLocation": "Location/Branch",
     "affiliateAll": "All Affiliates",
     "affiliateStatus": "Status of Affiliate",
     "customerInfo": "Customer Information",
@@ -241,6 +241,7 @@
     "newPasswordSameAsOldPassword": "The new password must be different from the current password.",
     "newPasswordNotSameAsConfirmPassword": "The new password does not match the confirmed password.",
     "partnerTypeNotAllowed": "Cannot do this action. Modgut does not support this functionality for your organization.",
+    "reachedRoleMaximumAccount": "Unable to proceed. Some roles have reached the maximum number of accounts.",
     "webConfig": {
       "C1_is_lifestyle_questionnaire_required": "The lifestyle questionnaire is disabled, so you cannot record the customer's lifestyle questionnaire."
     },
@@ -345,7 +346,10 @@
     "consentRe-request": "Re-request Consent",
     "consentWithdraw": "Withdraw Consent",
     "consentGive": "Give Consent",
-    "consentRefresh": "Refresh Consent Status"
+    "consentRefresh": "Refresh Consent Status",
+    "sendReportImmediately": "Send reports to customers immediately after reports get approved. (Default)",
+    "sendReportLater": "Send reports to customers after reports get approved for a specified number of days.",
+    "sendReportRange": "The range can be set between 1 and 30 days."
   },
   "instruction": {
     "reportDateDiff": "Report will be sent in {diff} day(s).",
@@ -505,6 +509,16 @@
       "If the customer fills out the questionnaire on temporary paper,",
       "please enter the information from the questionnaire into the system again.",
       ""
+    ],
+    "confirmUpdateAffiliateStatus": [
+      "Do you want to {status} this affiliate?",
+      "If you deactivate this affiliate, all user accounts under this affiliate will no longer be able to access the system until the affiliate is reactivated.",
+      "If you activate this affiliate, all user accounts under this affiliate will be able to access the system."
+    ],
+    "confirmUpdateAccountStatus": [
+      "Do you want to {status} this account?",
+      "If you deactivate this account, this account will no longer be able to access the system until the account is reactivated.",
+      "If you activate this account, this account will be able to access the system."
     ]
   },
   "common": {
@@ -547,7 +561,8 @@
     "notSpecified": "Not Specified",
     "verification": "Verification",
     "otp": "OTP Code",
-    "or": "or"
+    "or": "or",
+    "day": "day(s)"
   },
   "unit": {
     "account": "account(s)"
@@ -622,6 +637,7 @@
     "questionnaire": "C. Lifestyle Questionnaire",
     "aQ1": "Allow Modgut to send notifications to customers.",
     "aQ1_1": "Notifications about received to lab and successful reports.",
+    "aQ1_1_1": "Schedule a time to send report to customers.",
     "aQ1_2": "Notifications about marketing and recommended products.",
     "bQ1": "The language used for sending email notifications (sent to main partners and unit entities).",
     "bQ2": [

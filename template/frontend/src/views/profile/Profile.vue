@@ -5,9 +5,11 @@
         <div class="tw-flex sm:tw-flex-row tw-flex-col tw-gap-3 tw-items-end sm:tw-items-center">
           <SwitchToggler
             v-if="route.name !== 'editProfile'"
+            @askConfirmation="updateStatus"
             v-model="data.is_active"
             :offLabel="ACCOUNT_STATUSES[0]"
             :onLabel="ACCOUNT_STATUSES[1]"
+            :requiredConfirmation="isEditing"
             :disabled="!isEditing"
             class="sm:tw-order-first tw-order-last"
           />
@@ -72,6 +74,11 @@
         />
       </div>
     </Container>
+    <ConfirmUpdateStatusDialog
+      ref="confirmUpdateStatusDialog"
+      :account="data"
+      @confirm="confirmUpdateStatus"
+    />
     <Dialog v-model:visible="successful" type="success">
       <div class="tw-text-center">
         <div>{{ successMessage }}</div>
@@ -103,6 +110,7 @@ import Dialog from '@/components/Dialog.vue'
 import SwitchToggler from '@/components/SwitchToggler.vue'
 import MaximumAccounts from '@/views/account-form/components/MaximumAccounts.vue'
 import RolePermissions from '@/views/account-form/components/RolePermissions.vue'
+import ConfirmUpdateStatusDialog from './components/ConfirmUpdateStatusDialog.vue'
 
 import { IAccount, IAccountProfile, IMaximumAccounts } from '@/types/data'
 
@@ -297,13 +305,13 @@ const { showToast } = useToast()
 
 // Maximum Accounts without couting current staff's roles
 const maximumAccountsForValidation = computed(() => {
-  const maximum = { ...maximumAccounts.value }
+  const available = { ...availableAccounts.value }
   const systemRolesBeforeChanged = getSystemRoles(dataBeforeChange.value)
   systemRolesBeforeChanged.forEach((role) => {
-    const count = maximum[role as keyof IMaximumAccounts] || 0
-    maximum[role as keyof IMaximumAccounts] = count + 1
+    const count = available[role as keyof IMaximumAccounts] || 0
+    available[role as keyof IMaximumAccounts] = count + 1
   })
-  return maximum
+  return available
 })
 
 // Submit & Validation
@@ -357,6 +365,23 @@ async function saveSpecificStaff(staff_id: string) {
     }
     displayMessage.isShown = true
   }
+}
+
+// ---------------------------------------------------------------
+
+// Confirm update status -----------------------------------------
+
+const confirmUpdateStatusDialog = ref()
+
+// Open confirmation dialog
+function updateStatus() {
+  confirmUpdateStatusDialog.value.visible = true
+}
+
+// Update affiliate status and close the dialog
+function confirmUpdateStatus() {
+  data.is_active = !data.is_active
+  confirmUpdateStatusDialog.value.visible = false
 }
 
 // ---------------------------------------------------------------

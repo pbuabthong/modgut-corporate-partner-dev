@@ -71,3 +71,4 @@ class partner(models.Model):
     )
 
     accepted_test_kits = models.JSONField(null=True)
+    is_active = models.BooleanField(default=True)

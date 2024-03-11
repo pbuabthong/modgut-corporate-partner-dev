@@ -1,16 +1,19 @@
-from account.models import user_display_role
+from django.conf import settings
 from django.contrib.auth import get_user_model
+
 from affiliate.models import affiliate
+from account.models import user_display_role
 
 from account.utils import (
     ADMIN_ROLES,
     PARTNER_ROLES,
     get_role_maximum_accounts,
     AFFILIATE_ROLES,
-    get_system_roles,
 )
 
 import re
+
+from partner.models import partner
 
 User = get_user_model()
 
@@ -52,7 +55,7 @@ def validate_roles(roles):
     for role in roles:
         if role["system_role"] not in ADMIN_ROLES + PARTNER_ROLES:
             raise ValueError(f"Role {role['system_role']} is not a valid role")
-        
+
 
 def validate_affiliate(affiliate_id):
     if affiliate_id is None:
@@ -74,12 +77,11 @@ def validate_account_info(data):
         raise e
 
 
-def validate_maximum_accounts(
-    number_of_new_accounts, system_role, partner_obj, affiliate_obj
-):
+def validate_maximum_accounts(number_of_new_accounts, system_role, affiliate_obj):
     """
     Validate limit number of account on each role
     """
+    partner_obj = partner.objects.get(id=settings.PARTNER_ID)
     # Get current number of accounts
     if system_role in AFFILIATE_ROLES:
         # Count number of accounts that have the same role, partner, and affiliate

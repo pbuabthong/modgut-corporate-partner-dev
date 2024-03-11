@@ -85,7 +85,9 @@ function validateRole(value: string[], helpers: Joi.CustomHelpers) {
   let available = true
   value.forEach((role) => {
     if (!available || S1_RESERVED_ROLES.includes(role)) return
-    if (maximumAccounts && maximumAccounts[role as keyof IMaximumAccounts]) available = true
+    if (!maximumAccounts) return
+    const maximumAccount = maximumAccounts[role as keyof IMaximumAccounts]
+    if (maximumAccount !== undefined && maximumAccount >= 0) available = true
     else available = false
   })
   return available || helpers.error('custom.invalid.maximumAccounts')
