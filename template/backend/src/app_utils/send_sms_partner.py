@@ -27,7 +27,7 @@ def test_send_sms_corp(email_id, affiliate_name, url, destination):
     try:
         # create shorten url
         shorten_url = Urls().create_db_url(url)
-        shorten_url = f"http://localhost:8000/api/tiny_url{shorten_url}/"
+        shorten_url = f"http://{settings.ALLOWED_HOSTS[-1]}:8000/api/tiny_url{shorten_url}/"
 
         # get email template
         content = get_email_content(email_id=email_id, data=None)
