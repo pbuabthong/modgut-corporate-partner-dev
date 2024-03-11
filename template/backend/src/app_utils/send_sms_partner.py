@@ -52,6 +52,7 @@ def test_send_sms_corp(email_id, affiliate_name, url, destination):
         queue_name      = "send_message_queue"
         send_to_queue   = app.send_task(task_name, queue=queue_name, kwargs={'headers': headers, 'payload': payload})
 
+        # print result
         print(f">>>>>>> shorten_url: {shorten_url}") 
         print(f">>>>> send_to_queue: {send_to_queue}")
 
