@@ -47,15 +47,10 @@ def test_send_sms_corp(email_id, affiliate_name, url, destination):
         # setup payload
         payload = f"force=corporate&sender={sender_name}&message={urllib.parse.quote_plus(body)}&msisdn={destination}"
 
-        # # send sms
-        # task_name       = "celery_worker.task.test_send_sms"
-        # queue_name      = "send_message_queue"
-        # send_to_queue   = app.send_task(task_name, queue=queue_name, kwargs={'recipient_phone_number': destination, 'headers': headers, 'body': payload})
-
-        # send email
-        task_name   = "celery_worker.task.test_send_email"
-        queue_name  = "send_message_queue"
-        send_to_queue = app.send_task(task_name, queue=queue_name, kwargs={'recipient_email': 'filmbuachoom@gmail.com', 'subject': subject, 'body': body})
+        # send sms
+        task_name       = "celery_worker.task.celery_send_sms"
+        queue_name      = "send_message_queue"
+        send_to_queue   = app.send_task(task_name, queue=queue_name, kwargs={'headers': headers, 'payload': payload})
 
         print(f">>>>>>> shorten_url: {shorten_url}") 
         print(f">>>>> send_to_queue: {send_to_queue}")

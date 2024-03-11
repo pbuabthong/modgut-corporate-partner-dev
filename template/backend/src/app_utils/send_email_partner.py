@@ -42,10 +42,10 @@ def test_send_email_corp(email_id, affiliate_name, customer_name, url, destinati
         # render to string
         html_email_body = render_to_string('bootstrap_email.html', {'content': body.replace('\n', '<br>'),})
 
-        # # add banner image @ S1:Celery
+        # add banner image @ S1:Celery
 
         # send email
-        task_name   = "celery_worker.task.test_send_email"
+        task_name   = "celery_worker.task.celery_send_email"
         queue_name  = "send_message_queue"
         send_to_queue = app.send_task(task_name, queue=queue_name, kwargs={'recipient_email': destination, 'subject': subject, 'body': html_email_body})
 
