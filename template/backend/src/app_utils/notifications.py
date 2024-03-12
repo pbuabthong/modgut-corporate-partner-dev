@@ -39,12 +39,10 @@ def notify_users(sender, recipients, message_key, vars=[]):
     messages = get_notification_template()
     message = messages[message_key]
 
-    # Convert the message to a string
-    message = str(message)
-
-    # Replace the variables in the message ({index} -> var)
-    for index, var in enumerate(vars):
-        message = message.replace(f"{{{index}}}", var)
+    # Replace the variables in the message
+    for i, var in enumerate(vars):
+        message["en"] = message["en"].replace(f"{{{i}}}", var)
+        message["th"] = message["th"].replace(f"{{{i}}}", var)
 
     # Send the notification
     for recipient_id in recipients:
@@ -52,8 +50,10 @@ def notify_users(sender, recipients, message_key, vars=[]):
         notify.send(
             sender=sender,
             recipient=recipient,
-            verb=message,
+            verb=message_key,
             public=False,
+            th=message["th"],
+            en=message["en"],
         )
         logging.info(
             f"Notification sent to account_user({recipient.id}): {message_key}"
