@@ -130,7 +130,10 @@
     "otherEmail": "Other E-Mail",
     "testReportApproval": "Test Report Approval",
     "customerName": "Customer Name",
-    "customerAffiliates": "Customer Information with Affiliate"
+    "customerAffiliates": "Customer Information with Affiliate",
+    "notifications": "Notifications",
+    "unreadNotifications": "New Notifications",
+    "readNotifications": "Earlier Notifications"
   },
   "id": {
     "account": "Account ID",
@@ -519,7 +522,9 @@
       "Do you want to {status} this account?",
       "If you deactivate this account, this account will no longer be able to access the system until the account is reactivated.",
       "If you activate this account, this account will be able to access the system."
-    ]
+    ],
+    "newNotifications": "You have {count} new notifications.",
+    "emptyUnreadNotification": "You have no new notifications."
   },
   "common": {
     "removeAll": "Remove All",

@@ -953,7 +953,9 @@ class StaffMaximumAccount(APIView):
             partner_obj = partner.objects.get(id=settings.PARTNER_ID)
             if request.user.belong_admin_unit:
                 affiliate_obj = (
-                    affiliate.objects.get(id=affiliate_id) if affiliate_id else request.user.affiliate
+                    affiliate.objects.get(id=affiliate_id)
+                    if affiliate_id
+                    else request.user.affiliate
                 )
             else:
                 affiliate_obj = request.user.affiliate
@@ -980,7 +982,7 @@ class StaffMaximumAccount(APIView):
                     key=lambda role: -SYSTEM_ROLES_PRIORITY.index(role[0]),
                 )
             )
-            print(role_limits, role_availables)
+
             return JsonResponse(
                 {"role_limits": role_limits, "role_availables": role_availables},
                 status=status.HTTP_200_OK,

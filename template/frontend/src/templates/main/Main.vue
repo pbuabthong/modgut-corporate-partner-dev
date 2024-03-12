@@ -49,6 +49,7 @@
         <CurrentAffiliateTag class="tw-ml-3" />
         <div class="app-header-right">
           <LocaleSwitch :dark="true" />
+          <NotificationCenter />
           <div class="header-btn-lg pl-3 ml-3">
             <div class="widget-content p-0">
               <div class="widget-content-wrapper">
@@ -99,7 +100,7 @@
                     </template>
                   </Menu>
                 </div>
-                <user-dropdown />
+                <UserDropdown />
               </div>
             </div>
           </div>
@@ -172,10 +173,10 @@
                         :key="`c${cindex}-g${mindex}-m${sindex}`"
                         class="mb-n2"
                       >
-                        <router-link tag="a" :to="{ name: sub.routeName }" class="px-3 h-auto mb-3">
+                        <RouterLink tag="a" :to="{ name: sub.routeName }" class="px-3 h-auto mb-3">
                           <i class="metismenu-icon"></i>
                           {{ t(sub.title) }}
-                        </router-link>
+                        </RouterLink>
                       </li>
                     </ul>
                   </li>
@@ -215,6 +216,8 @@ import { getFullname, getDisplayRoles, getSystemRoles } from '@/utils/profile'
 
 import './js/demo'
 import './js/scrollbar'
+
+import NotificationCenter from './components/NotificationCenter.vue'
 import UserDropdown from './components/UserDropdown.vue'
 import LocaleSwitch from '@/components/built-in/LocaleSwitch.vue'
 import PartnerLogo from '@/components/built-in/PartnerLogo.vue'
