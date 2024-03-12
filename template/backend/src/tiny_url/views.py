@@ -10,7 +10,7 @@ from rest_framework.views import APIView, status
 # Create your views here.
 class Redirect(APIView):
 
-    # @method_decorator(csrf_protect)
+    @method_decorator(csrf_protect)
     def get(self, request, key): 
 
         try:
