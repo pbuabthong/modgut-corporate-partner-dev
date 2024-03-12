@@ -19,11 +19,22 @@ export function getCSRFConfig(additionalConfig: Object = {}) {
   return config
 }
 
+// Request for CSRF Token
+export async function getCSRFToken() {
+  try {
+    // Getting CSRF Token if not exist
+    if (Cookies.get(CSRF_KEY)) return
+    await axios.get('/api/auth/csrf')
+  } catch (error) {
+    console.error('Failed to get CSRF Token:', error)
+  }
+}
+
 // Get account info of current user
 export async function getAccountInfo() {
   try {
     // Getting CSRF Token if not exist
-    if (!Cookies.get(CSRF_KEY)) await axios.get('/api/auth/csrf')
+    if (!Cookies.get(CSRF_KEY)) await getCSRFToken()
     // Getting account info
     return (await axios.get('/api/staff_account/info/current', getCSRFConfig()))
       .data as IAccountAuthStore
