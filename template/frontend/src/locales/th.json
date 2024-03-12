@@ -132,7 +132,9 @@
     "testReportApproval": "การอนุมัติรายงานผลการตรวจ",
     "customerName": "ชื่อลูกค้า",
     "customerAffiliates": "ข้อมูลลูกค้ากับหน่วยงานย่อย",
-    "notifications": "รายการการแจ้งเตือน"
+    "notifications": "รายการการแจ้งเตือน",
+    "unreadNotifications": "การแจ้งเตือนใหม่",
+    "readNotifications": "การแจ้งเตือนก่อนหน้า"
   },
   "id": {
     "account": "รหัสผู้ใช้",

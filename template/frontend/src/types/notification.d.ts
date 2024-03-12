@@ -6,13 +6,14 @@ interface INotificationData {
   [key: string]: any
 }
 
-interface INotificationItem {
+export interface INotificationItem {
   id: number
   data: INotificationData
   timestamp: string
+  unread: boolean
 }
 
 export interface INotification {
-  unread_count: number
-  unread_list: INotificationItem[]
+  count: number
+  list: INotificationItem[]
 }

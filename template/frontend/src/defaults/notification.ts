@@ -1,1 +1,1 @@
-export const NOTIFICATION_INIT_STATE = { unread_count: 0, unread_list: [] }
+export const NOTIFICATION_INIT_STATE = { count: 0, list: [] }
