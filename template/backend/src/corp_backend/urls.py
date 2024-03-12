@@ -33,4 +33,5 @@ urlpatterns = [
     path("api/dashboard/", include("dashboard.urls")),
     path("api/questionnaire/", include("questionnaire.urls")),
     path("api/tiny_url", include("tiny_url.urls")),
+    path("api/notifications/", include(notifications.urls)),
 ]
