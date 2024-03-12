@@ -23,6 +23,13 @@ class partner(models.Model):
         ("affiliate", "Affiliate"),
     ]
 
+    STATUS_OF_PARTNERS = [
+        ("active", "Active"),
+        ("inactive", "Inactive"),
+        ("pending_active", "Pending Active"),
+        ("pending_inactive", "Pending Inactive"),
+    ]
+
     name_en = models.CharField(max_length=256, unique=True)
     name_th = models.CharField(max_length=256, unique=True)
     logo_image = models.CharField(max_length=64, null=True)
@@ -71,4 +78,5 @@ class partner(models.Model):
     )
 
     accepted_test_kits = models.JSONField(null=True)
-    is_active = models.BooleanField(default=True)
+    status = models.CharField(max_length=30, choices=STATUS_OF_PARTNERS, default="active")
+    vm_name = models.CharField(max_length=64, null=True)
