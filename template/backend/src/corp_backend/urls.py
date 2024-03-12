@@ -32,5 +32,5 @@ urlpatterns = [
     path("api/kit/", include("mykits.urls")),
     path("api/dashboard/", include("dashboard.urls")),
     path("api/questionnaire/", include("questionnaire.urls")),
-    path("api/notifications/", include(notifications.urls)),
+    path("api/tiny_url", include("tiny_url.urls")),
 ]

@@ -1,31 +1,31 @@
 id,th_subject,th_msg,en_subject,en_msg,th_focus_subject,th_focus_body,en_focus_subject,en_focus_body,th_sms,en_sms,remark
-1,เธฃเธฒเธขเธเธฒเธเธชเธ–เธดเธ•เธดเธเธญเธเนเธเธฃเธเธเธฒเธฃเธงเธดเธเธฑเธข {} เธงเธฑเธเธ—เธตเน {},"เน€เธฃเธตเธขเธ {} {} {}
+1,รายงานสถิติของโครงการวิจัย {} วันที่ {},"เรียน {} {} {}
 
-เนเธเธฃเธเธเธฒเธฃเธงเธดเธเธฑเธข: {} เนเธ”เนเธฃเธฑเธเธเธฒเธฃเธชเนเธเธ•เธฃเธงเธ {} เธ•เธฑเธงเธญเธขเนเธฒเธ เนเธฅเธฐเธญเธญเธเธฃเธฒเธขเธเธฒเธ {} เธ•เธฑเธงเธญเธขเนเธฒเธ
+โครงการวิจัย: {} ได้รับการส่งตรวจ {} ตัวอย่าง และออกรายงาน {} ตัวอย่าง
 
-เธซเธฒเธเธกเธตเธเนเธญเธชเธเธชเธฑเธขเธเธฃเธธเธ“เธฒเธ•เธดเธ”เธ•เนเธญ เธเนเธฒเธขเธเธฃเธดเธเธฒเธฃเธฅเธนเธเธเนเธฒ เนเธ”เนเธ—เธฒเธ Line: <a href='https://lin.ee/sdaAkRj' style='color: #15c;'>@modgut</a> เธซเธฃเธทเธญ Email: <a href='mailto:customerservice@modgut.com' style='color: #15c;'>customerservice@modgut.com</a> เธซเธฃเธทเธญ เน€เธเธญเธฃเนเนเธ—เธฃเธจเธฑเธเธ—เน 064 045 9994
+หากมีข้อสงสัยกรุณาติดต่อ ฝ่ายบริการลูกค้า ได้ทาง Line: <a href='https://lin.ee/sdaAkRj' style='color: #15c;'>@modgut</a> หรือ Email: <a href='mailto:customerservice@modgut.com' style='color: #15c;'>customerservice@modgut.com</a> หรือ เบอร์โทรศัพท์ 064 045 9994
 
-เธเนเธฒเธขเธเธฃเธดเธเธฒเธฃเธฅเธนเธเธเนเธฒ เธเธฃเธดเธฉเธฑเธ— เธกเธ” เธเธฑเธ• เธเธณเธเธฑเธ”
-(เธเธฃเธธเธ“เธฒเธญเธขเนเธฒเธ•เธญเธเธเธฅเธฑเธเธญเธตเน€เธกเธฅเธเธเธฑเธเธเธตเน)",,,-,-,-,-,เนเธเธฃเธเธเธฒเธฃเธงเธดเธเธฑเธขเธฃเธซเธฑเธช {} เนเธ”เนเธฃเธฑเธเธเธฒเธฃเธชเนเธเธ•เธฃเธงเธ {} เธ•เธฑเธงเธญเธขเนเธฒเธเนเธฅเธฐเธญเธญเธเธฃเธฒเธขเธเธฒเธ {} เธ•เธฑเธงเธญเธขเนเธฒเธ,"Research project id {}, Received {} sample(s) and report successful {} sample(s).",เธชเนเธเธฃเธฒเธขเธเธฒเธเนเธซเน PI เนเธเนเธเน€เธเธตเนเธขเธงเธเธฑเธเธซเธฅเธญเธ”เธ—เธตเนเนเธ”เนเธฃเธฑเธเน€เธเนเธฒเนเธฅเนเธเนเธฅเธฐเธญเธญเธเธฃเธฒเธขเธเธฒเธ เธ เธฒเธขเนเธ•เนเนเธเธฃเน€เธเธเธ—เธตเนเธ”เธนเนเธฅ
-2,เธฃเนเธญเธเธเธญเธฃเธซเธฑเธชเธเธฑเนเธงเธเธฃเธฒเธง เน€เธเธทเนเธญเน€เธเนเธฒเธชเธนเนเธฃเธฐเธเธ,"เน€เธฃเธตเธขเธ {} {} {}
+ฝ่ายบริการลูกค้า บริษัท มด กัต จำกัด
+(กรุณาอย่าตอบกลับอีเมลฉบับนี้)",,,-,-,-,-,โครงการวิจัยรหัส {} ได้รับการส่งตรวจ {} ตัวอย่างและออกรายงาน {} ตัวอย่าง,"Research project id {}, Received {} sample(s) and report successful {} sample(s).",ส่งรายงานให้ PI แจ้งเกี่ยวกับหลอดที่ได้รับเข้าแล็บและออกรายงาน ภายใต้โปรเจคที่ดูแล
+2,ร้องขอรหัสชั่วคราว เพื่อเข้าสู่ระบบ,"เรียน {} {} {}
 
-เธเธธเธ“เนเธ”เนเธ—เธณเธเธฒเธฃเธฃเนเธญเธเธเธญเธฃเธซเธฑเธช OTP (One Time Password) เน€เธเธทเนเธญเน€เธเนเธฒเธชเธนเนเธเธฑเธเธเธตเธเธญเธเธเธธเธ“เธ—เธตเนเธฃเธฐเธเธเน€เธงเนเธเนเธเธ•เนเธเธญเธ research (<a href={} style='color: #15c;'>{}</a>)โ€ เธเธฃเธธเธ“เธฒเธเธณเธฃเธซเธฑเธช OTP เนเธเธเธฃเธญเธเธเธเน€เธงเนเธเนเธเธ•เน research เน€เธเธทเนเธญเธ”เธณเน€เธเธดเธเธเธฒเธฃเน€เธเนเธฒเธชเธนเนเธฃเธฐเธเธเธเธญเธเธเธธเธ“เนเธซเนเธชเธณเน€เธฃเนเธ
+คุณได้ทำการร้องขอรหัส OTP (One Time Password) เพื่อเข้าสู่บัญชีของคุณที่ระบบเว็บไซต์ของ research (<a href={} style='color: #15c;'>{}</a>)? กรุณานำรหัส OTP ไปกรอกบนเว็บไซต์ research เพื่อดำเนินการเข้าสู่ระบบของคุณให้สำเร็จ
 
-เธฃเธซเธฑเธช OTP: 
+รหัส OTP: 
 <h1><b>{}</b></h1>
 
-เธฃเธซเธฑเธชเธญเนเธฒเธเธญเธดเธ: 
+รหัสอ้างอิง: 
 <h2>{}</h2>
 
-เธเธฃเธธเธ“เธฒเนเธเนเธเธฒเธเธฃเธซเธฑเธช OTP เธ—เธตเนเนเธ”เนเธฃเธฑเธเธ เธฒเธขเนเธ 5 เธเธฒเธ—เธต (เธงเธฑเธเนเธฅเธฐเน€เธงเธฅเธฒเธ—เธตเนเธญเธญเธเธฃเธซเธฑเธช {})
-เธซเธฒเธเธฃเธซเธฑเธช OTP เธ—เธตเนเธเธธเธ“เนเธ”เนเธฃเธฑเธเธซเธกเธ”เธญเธฒเธขเธธเนเธฅเนเธง เธเธธเธ“เธชเธฒเธกเธฒเธฃเธ–เธเธญเธฃเธซเธฑเธชเนเธซเธกเนเนเธ”เนเธ—เธตเนเน€เธงเนเธเนเธเธ•เน <a href={} style='color: #15c;'>{}</a>
+กรุณาใช้งานรหัส OTP ที่ได้รับภายใน 5 นาที (วันและเวลาที่ออกรหัส {})
+หากรหัส OTP ที่คุณได้รับหมดอายุแล้ว คุณสามารถขอรหัสใหม่ได้ที่เว็บไซต์ <a href={} style='color: #15c;'>{}</a>
 
-เธซเธฒเธเธกเธตเธเนเธญเธชเธเธชเธฑเธขเธเธฃเธธเธ“เธฒเธ•เธดเธ”เธ•เนเธญ เธเนเธฒเธขเธเธฃเธดเธเธฒเธฃเธฅเธนเธเธเนเธฒ เนเธ”เนเธ—เธฒเธ Line: <a href='https://lin.ee/sdaAkRj' style='color: #15c;'>@modgut</a> เธซเธฃเธทเธญ Email: <a href='mailto:customerservice@modgut.com' style='color: #15c;'>customerservice@modgut.com</a> เธซเธฃเธทเธญ เน€เธเธญเธฃเนเนเธ—เธฃเธจเธฑเธเธ—เน 064 045 9994
+หากมีข้อสงสัยกรุณาติดต่อ ฝ่ายบริการลูกค้า ได้ทาง Line: <a href='https://lin.ee/sdaAkRj' style='color: #15c;'>@modgut</a> หรือ Email: <a href='mailto:customerservice@modgut.com' style='color: #15c;'>customerservice@modgut.com</a> หรือ เบอร์โทรศัพท์ 064 045 9994
 
-เธเนเธฒเธขเธเธฃเธดเธเธฒเธฃเธฅเธนเธเธเนเธฒ เธเธฃเธดเธฉเธฑเธ— เธกเธ” เธเธฑเธ• เธเธณเธเธฑเธ”
-(เธเธฃเธธเธ“เธฒเธญเธขเนเธฒเธ•เธญเธเธเธฅเธฑเธเธญเธตเน€เธกเธฅเธเธเธฑเธเธเธตเน)",Request a OTP code to login.,"Dear {} {} {},
+ฝ่ายบริการลูกค้า บริษัท มด กัต จำกัด
+(กรุณาอย่าตอบกลับอีเมลฉบับนี้)",Request a OTP code to login.,"Dear {} {} {},
 
-You have requested a OTP (One Time Password) to log in to your account at modgut website (<a href={} style='color: #15c;'>{}</a>)โ€, please enter your OTP to the research website to complete the login.
+You have requested a OTP (One Time Password) to log in to your account at modgut website (<a href={} style='color: #15c;'>{}</a>)?, please enter your OTP to the research website to complete the login.
 
 OTP Code: 
 <h1><b>{}</b></h1>
@@ -40,20 +40,20 @@ If you have any question, please feel free to contact our custom service at Line
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  
 Customer Service, Mod Gut Co., Ltd
 (Please do not reply to this email.)",-,-,-,-,"OTP: {} <Ref: {}>
-เธเธฃเธธเธ“เธฒเนเธเน OTP เธ—เธตเนเนเธ”เนเธฃเธฑเธเน€เธเนเธฒเธชเธนเนเธฃเธฐเธเธเธ เธฒเธขเนเธ 5 เธเธฒเธ—เธต
+กรุณาใช้ OTP ที่ได้รับเข้าสู่ระบบภายใน 5 นาที
 Please log in to a system with a given OTP within 5 minutes.","OTP: {} <Ref: {}>
-เธเธฃเธธเธ“เธฒเนเธเน OTP เธ—เธตเนเนเธ”เนเธฃเธฑเธเน€เธเนเธฒเธชเธนเนเธฃเธฐเธเธเธ เธฒเธขเนเธ 5 เธเธฒเธ—เธต
-Please log in to a system with a given OTP within 5 minutes.",เธชเนเธ OTP เน€เธเธทเนเธญเนเธเนเนเธเธเธฒเธฃ login
-3,เธกเธ”เธเธฑเธ•เนเธ”เนเธ”เธณเน€เธเธดเธเธเธฒเธฃเธชเธฃเนเธฒเธเนเธเธฃเธเธเธฒเธฃเธงเธดเธเธฑเธขเธเธญเธเธเธธเธ“เน€เธฃเธตเธขเธเธฃเนเธญเธขเนเธฅเนเธง,"เน€เธฃเธตเธขเธ {}
+กรุณาใช้ OTP ที่ได้รับเข้าสู่ระบบภายใน 5 นาที
+Please log in to a system with a given OTP within 5 minutes.",ส่ง OTP เพื่อใช้ในการ login
+3,มดกัตได้ดำเนินการสร้างโครงการวิจัยของคุณเรียบร้อยแล้ว,"เรียน {}
 
-เธกเธ”เธเธฑเธ•เนเธ”เนเธ—เธณเธเธฒเธฃเธชเธฃเนเธฒเธเนเธเธฃเธเธเธฒเธฃเธงเธดเธเธฑเธขเธเธทเนเธญ {} เธ—เธตเนเธเธธเธ“เธกเธตเธชเนเธงเธเน€เธเธตเนเธขเธงเธเนเธญเธเน€เธฃเธตเธขเธเธฃเนเธญเธขเนเธฅเนเธง
-เนเธ”เธขเธเธธเธ“เนเธ”เนเธฃเธฑเธเธเธฒเธฃเน€เธเธดเธเน€เธเนเธ <b>{}</b> เธเธญเธเนเธเธฃเธเธเธฒเธฃเธงเธดเธเธฑเธขเธเธตเน
-เธเธฃเธธเธ“เธฒเน€เธเนเธฒเธชเธนเนเน€เธงเนเธเนเธเธ•เน <a href={} style='color: #15c;'>{}</a> เน€เธเธทเนเธญเธ—เธณเธเธฒเธฃเน€เธเนเธฒเธชเธนเนเธฃเธฐเธเธ, เธ•เธญเธเธฃเธฑเธเธเธฒเธฃเน€เธเธดเธ, เนเธฅเธฐเธเธฑเธ”เธเธฒเธฃเนเธเธฃเธเธเธฒเธฃเธงเธดเธเธฑเธขเธเธญเธเธเธธเธ“เนเธ”เน เนเธ”เธขเนเธเนเธญเธตเน€เธกเธฅเธซเธฃเธทเธญเน€เธเธญเธฃเนเนเธ—เธฃเธจเธฑเธเธ—เนเธกเธทเธญเธ–เธทเธญเธ—เธตเนเนเธ”เนเนเธซเนเนเธงเนเธเธฑเธเธ—เธฒเธเธกเธ”เธเธฑเธ•
+มดกัตได้ทำการสร้างโครงการวิจัยชื่อ {} ที่คุณมีส่วนเกี่ยวข้องเรียบร้อยแล้ว
+โดยคุณได้รับการเชิญเป็น <b>{}</b> ของโครงการวิจัยนี้
+กรุณาเข้าสู่เว็บไซต์ <a href={} style='color: #15c;'>{}</a> เพื่อทำการเข้าสู่ระบบ, ตอบรับการเชิญ, และจัดการโครงการวิจัยของคุณได้ โดยใช้อีเมลหรือเบอร์โทรศัพท์มือถือที่ได้ให้ไว้กับทางมดกัต
 
-เธซเธฒเธเธกเธตเธเนเธญเธชเธเธชเธฑเธขเธเธฃเธธเธ“เธฒเธ•เธดเธ”เธ•เนเธญ เธเนเธฒเธขเธเธฃเธดเธเธฒเธฃเธฅเธนเธเธเนเธฒ เนเธ”เนเธ—เธฒเธ Line: <a href='https://lin.ee/sdaAkRj' style='color: #15c;'>@modgut</a> เธซเธฃเธทเธญ Email: <a href='mailto:customerservice@modgut.com' style='color: #15c;'>customerservice@modgut.com</a> เธซเธฃเธทเธญ เน€เธเธญเธฃเนเนเธ—เธฃเธจเธฑเธเธ—เน 064 045 9994
+หากมีข้อสงสัยกรุณาติดต่อ ฝ่ายบริการลูกค้า ได้ทาง Line: <a href='https://lin.ee/sdaAkRj' style='color: #15c;'>@modgut</a> หรือ Email: <a href='mailto:customerservice@modgut.com' style='color: #15c;'>customerservice@modgut.com</a> หรือ เบอร์โทรศัพท์ 064 045 9994
 
-เธเนเธฒเธขเธเธฃเธดเธเธฒเธฃเธฅเธนเธเธเนเธฒ เธเธฃเธดเธฉเธฑเธ— เธกเธ” เธเธฑเธ• เธเธณเธเธฑเธ”
-(เธเธฃเธธเธ“เธฒเธญเธขเนเธฒเธ•เธญเธเธเธฅเธฑเธเธญเธตเน€เธกเธฅเธเธเธฑเธเธเธตเน)",Modgut has already created your research project.,"Dear {} of a research project, 
+ฝ่ายบริการลูกค้า บริษัท มด กัต จำกัด
+(กรุณาอย่าตอบกลับอีเมลฉบับนี้)",Modgut has already created your research project.,"Dear {} of a research project, 
 
 Modgut has already created the research project, titled {}, in which you are one of the organizing members.
 You are invited to be a <b>{}</b> of this research project.
@@ -62,47 +62,47 @@ You could please visit the website, <a href={} style='color: #15c;'>{}</a>, to s
 If you have any question, please feel free to contact our custom service at Line: <a href='https://lin.ee/sdaAkRj' style='color: #15c;'>@modgut</a> or Email: <a href='mailto:customerservice@modgut.com' style='color: #15c;'>customerservice@modgut.com</a> or Tel: (+66)64 045 9994.
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  
 Customer Service, Mod Gut Co., Ltd
-(Please do not reply to this email.)",-,-,-,-,"เธเธธเธ“เนเธ”เนเธฃเธฑเธเธเธฒเธฃเน€เธเธดเธเน€เธเนเธ{}เนเธ”เธขเธกเธ”เธเธฑเธ•
-เธเธฃเธธเธ“เธฒเน€เธเนเธฒเธชเธนเนเน€เธงเนเธเนเธเธ•เน {} เนเธ”เธขเนเธเนเธญเธตเน€เธกเธฅเธซเธฃเธทเธญเน€เธเธญเธฃเนเนเธ—เธฃเธจเธฑเธเธ—เนเธกเธทเธญเธ–เธทเธญ","You are invited to be a {} of this research project by Modgut.
-Please sign in, {}, with your email or mobile number.",เนเธเนเธ เธเธฑเธเธงเธดเธเธฑเธขเนเธฅเธฐเธเธนเนเธ—เธตเนเน€เธเธตเนเธขเธงเธเนเธญเธเธงเนเธฒเนเธเธฃเธเธเธฒเธฃเธงเธดเธเธฑเธขเนเธ”เนเธ–เธนเธเธชเธฃเนเธฒเธเนเธฅเนเธง
-4,เธเนเธญเธกเธนเธฅเธเธฑเธเธเธตเธเธฑเธเธงเธดเธเธฑเธขเธเธญเธเธเธธเธ“เนเธ”เนเธ–เธนเธเน€เธเธฅเธตเนเธขเธเนเธเธฅเธ,"เน€เธฃเธตเธขเธ {} {} {}
+(Please do not reply to this email.)",-,-,-,-,"คุณได้รับการเชิญเป็น{}โดยมดกัต
+กรุณาเข้าสู่เว็บไซต์ {} โดยใช้อีเมลหรือเบอร์โทรศัพท์มือถือ","You are invited to be a {} of this research project by Modgut.
+Please sign in, {}, with your email or mobile number.",แจ้ง นักวิจัยและผู้ที่เกี่ยวข้องว่าโครงการวิจัยได้ถูกสร้างแล้ว
+4,ข้อมูลบัญชีนักวิจัยของคุณได้ถูกเปลี่ยนแปลง,"เรียน {} {} {}
 
-เธเธฑเธเธเธตเธเธนเนเนเธเนเธเธญเธเธเธธเธ“เนเธ”เนเธ–เธนเธ<b>เน€เธเธฅเธตเนเธขเธเนเธเธฅเธเธเนเธญเธกเธนเธฅเธเธฑเธเธเธต</b>เน€เธกเธทเนเธญเธงเธฑเธเธ—เธตเน {}
+บัญชีผู้ใช้ของคุณได้ถูก<b>เปลี่ยนแปลงข้อมูลบัญชี</b>เมื่อวันที่ {}
 
-เธซเธฒเธเธเธธเธ“เธซเธฃเธทเธญเธกเธ”เธเธฑเธ•เนเธกเนเนเธ”เนเน€เธเนเธเธเธนเนเธ”เธณเน€เธเธดเธเธเธฒเธฃเน€เธเธฅเธตเนเธขเธเนเธเธฅเธ เธเธฃเธธเธ“เธฒเธ•เธดเธ”เธ•เนเธญ เธเนเธฒเธขเธเธฃเธดเธเธฒเธฃเธฅเธนเธเธเนเธฒ เนเธ”เนเธ—เธฒเธ Line: <a href='https://lin.ee/sdaAkRj' style='color: #15c;'>@modgut</a> เธซเธฃเธทเธญ Email: <a href='mailto:customerservice@modgut.com' style='color: #15c;'>customerservice@modgut.com</a> เธซเธฃเธทเธญ เน€เธเธญเธฃเนเนเธ—เธฃเธจเธฑเธเธ—เน 064 045 9994
+หากคุณหรือมดกัตไม่ได้เป็นผู้ดำเนินการเปลี่ยนแปลง กรุณาติดต่อ ฝ่ายบริการลูกค้า ได้ทาง Line: <a href='https://lin.ee/sdaAkRj' style='color: #15c;'>@modgut</a> หรือ Email: <a href='mailto:customerservice@modgut.com' style='color: #15c;'>customerservice@modgut.com</a> หรือ เบอร์โทรศัพท์ 064 045 9994
 
-เธเนเธฒเธขเธเธฃเธดเธเธฒเธฃเธฅเธนเธเธเนเธฒ เธเธฃเธดเธฉเธฑเธ— เธกเธ” เธเธฑเธ• เธเธณเธเธฑเธ”
-(เธเธฃเธธเธ“เธฒเธญเธขเนเธฒเธ•เธญเธเธเธฅเธฑเธเธญเธตเน€เธกเธฅเธเธเธฑเธเธเธตเน)",Your researcher account information has been changed.,"Dear {} {} {},
+ฝ่ายบริการลูกค้า บริษัท มด กัต จำกัด
+(กรุณาอย่าตอบกลับอีเมลฉบับนี้)",Your researcher account information has been changed.,"Dear {} {} {},
 
 The <b>information of your account has been changed</b> at {}.
 
 If this action is not from you or modgut, please feel free to contact our custom service at Line: <a href='https://lin.ee/sdaAkRj' style='color: #15c;'>@modgut</a> or Email: <a href='mailto:customerservice@modgut.com' style='color: #15c;'>customerservice@modgut.com</a> or Tel: (+66)64 045 9994.
 
 Customer Service, Mod Gut Co., Ltd
-(Please do not reply to this email.)",-,-,-,-,"เธเนเธญเธกเธนเธฅเธเธฑเธเธเธตเธเธฑเธเธงเธดเธเธฑเธขเธเธญเธเธเธธเธ“เนเธ”เนเธ–เธนเธเน€เธเธฅเธตเนเธขเธเน€เธกเธทเนเธญ
+(Please do not reply to this email.)",-,-,-,-,"ข้อมูลบัญชีนักวิจัยของคุณได้ถูกเปลี่ยนเมื่อ
 Your researcher account information was changed on
 {}.
 
-เธซเธฒเธเธเธธเธ“เธซเธฃเธทเธญเธกเธ”เธเธฑเธ•เนเธกเนเนเธ”เนเน€เธเนเธเธเธนเนเน€เธเธฅเธตเนเธขเธ เธเธฃเธธเธ“เธฒเธ•เธดเธ”เธ•เนเธญเธกเธ”เธเธฑเธ•
+หากคุณหรือมดกัตไม่ได้เป็นผู้เปลี่ยน กรุณาติดต่อมดกัต
 If this action is not from you or modgut, please contact us.
-Tel. 064 045 9994",-,เนเธเนเธเธเธฑเธเธงเธดเธเธฑเธขเธงเนเธฒเธเนเธญเธกเธนเธฅเธเธฑเธเธเธตเธเธนเนเนเธเนเธเธญเธเธเธธเธ“เนเธ”เนเธ–เธนเธเน€เธเธฅเธตเนเธขเธเนเธเธฅเธ
-5,เธฃเนเธญเธเธเธญเธฃเธซเธฑเธชเธเธฑเนเธงเธเธฃเธฒเธง เน€เธเธทเนเธญเนเธเนเนเธเธเธฃเธฐเธงเธฑเธ•เธดเธชเนเธงเธเธ•เธฑเธงเธเธญเธเธเธธเธ“,"เน€เธฃเธตเธขเธเธเธธเธ“เธฅเธนเธเธเนเธฒ
+Tel. 064 045 9994",-,แจ้งนักวิจัยว่าข้อมูลบัญชีผู้ใช้ของคุณได้ถูกเปลี่ยนแปลง
+5,ร้องขอรหัสชั่วคราว เพื่อแก้ไขประวัติส่วนตัวของคุณ,"เรียนคุณลูกค้า
 
-เธเธฑเธเธงเธดเธเธฑเธขเนเธ”เนเธ—เธณเธเธฒเธฃเธฃเนเธญเธเธเธญเธฃเธซเธฑเธช OTP (One Time Password) เน€เธเธทเนเธญเธ—เธณเธเธฒเธฃเนเธเนเนเธเธเธฃเธฐเธงเธฑเธ•เธดเธชเนเธงเธเธ•เธฑเธงเธเธญเธเธเธธเธ“ เธเธฃเธธเธ“เธฒเธเธณเธฃเธซเธฑเธช OTP เธเธตเนเนเธซเนเธเธฑเธเธงเธดเธเธฑเธขเน€เธเธทเนเธญเธ”เธณเน€เธเธดเธเธเธฒเธฃเนเธเนเนเธเธเธฃเธฐเธงเธฑเธ•เธดเธชเนเธงเธเธ•เธฑเธงเธเธญเธเธเธธเธ“
+นักวิจัยได้ทำการร้องขอรหัส OTP (One Time Password) เพื่อทำการแก้ไขประวัติส่วนตัวของคุณ กรุณานำรหัส OTP นี้ให้นักวิจัยเพื่อดำเนินการแก้ไขประวัติส่วนตัวของคุณ
 
-เธฃเธซเธฑเธช OTP: 
+รหัส OTP: 
 <h1><b>{}</b></h1>
 
-เธฃเธซเธฑเธชเธญเนเธฒเธเธญเธดเธ: 
+รหัสอ้างอิง: 
 <h2>{}</h2>
 
-เธเธฃเธธเธ“เธฒเนเธเนเธเธฒเธเธฃเธซเธฑเธช OTP เธ—เธตเนเนเธ”เนเธฃเธฑเธเธ เธฒเธขเนเธ 5 เธเธฒเธ—เธต (เธงเธฑเธเนเธฅเธฐเน€เธงเธฅเธฒเธ—เธตเนเธญเธญเธเธฃเธซเธฑเธช {})
-เธซเธฒเธเธฃเธซเธฑเธช OTP เธ—เธตเนเธเธธเธ“เนเธ”เนเธฃเธฑเธเธซเธกเธ”เธญเธฒเธขเธธเนเธฅเนเธง เธเธธเธ“เธชเธฒเธกเธฒเธฃเธ–เนเธซเนเธเธฑเธเธเธดเธงเธฑเธขเธเธญเธฃเธซเธฑเธชเนเธซเธกเนเนเธ”เน
+กรุณาใช้งานรหัส OTP ที่ได้รับภายใน 5 นาที (วันและเวลาที่ออกรหัส {})
+หากรหัส OTP ที่คุณได้รับหมดอายุแล้ว คุณสามารถให้นักจิวัยขอรหัสใหม่ได้
 
-เธซเธฒเธเธกเธตเธเนเธญเธชเธเธชเธฑเธขเธเธฃเธธเธ“เธฒเธ•เธดเธ”เธ•เนเธญ เธเนเธฒเธขเธเธฃเธดเธเธฒเธฃเธฅเธนเธเธเนเธฒ เนเธ”เนเธ—เธฒเธ Line: <a href='https://lin.ee/sdaAkRj' style='color: #15c;'>@modgut</a> เธซเธฃเธทเธญ Email: <a href='mailto:customerservice@modgut.com' style='color: #15c;'>customerservice@modgut.com</a> เธซเธฃเธทเธญ เน€เธเธญเธฃเนเนเธ—เธฃเธจเธฑเธเธ—เน 064 045 9994
+หากมีข้อสงสัยกรุณาติดต่อ ฝ่ายบริการลูกค้า ได้ทาง Line: <a href='https://lin.ee/sdaAkRj' style='color: #15c;'>@modgut</a> หรือ Email: <a href='mailto:customerservice@modgut.com' style='color: #15c;'>customerservice@modgut.com</a> หรือ เบอร์โทรศัพท์ 064 045 9994
 
-เธเนเธฒเธขเธเธฃเธดเธเธฒเธฃเธฅเธนเธเธเนเธฒ เธเธฃเธดเธฉเธฑเธ— เธกเธ” เธเธฑเธ• เธเธณเธเธฑเธ”
-(เธเธฃเธธเธ“เธฒเธญเธขเนเธฒเธ•เธญเธเธเธฅเธฑเธเธญเธตเน€เธกเธฅเธเธเธฑเธเธเธตเน)",Request a OTP code to edit your profile.,"Dear customer,
+ฝ่ายบริการลูกค้า บริษัท มด กัต จำกัด
+(กรุณาอย่าตอบกลับอีเมลฉบับนี้)",Request a OTP code to edit your profile.,"Dear customer,
 
 The researcher has requested OTP (One Time Password) to edit your profile. Please pass this obtained OTP to the researcher for edit your profile.
 
@@ -119,44 +119,44 @@ If you have any question, please feel free to contact our custom service at Line
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  
 Customer Service, Mod Gut Co., Ltd
 (Please do not reply to this email.)",-,-,-,-,"OTP: {} <Ref: {}>
-เธเธฃเธธเธ“เธฒเธเธณเธฃเธซเธฑเธช OTP เธเธตเนเนเธซเนเธเธฑเธเธงเธดเธเธฑเธขเธ เธฒเธขเนเธ 5 เธเธฒเธ—เธตเน€เธเธทเนเธญเธ—เธณเธเธฒเธฃเนเธเนเนเธเธเธฃเธฐเธงเธฑเธ•เธดเธชเนเธงเธเธ•เธฑเธง","OTP: {} <Ref: {}>
-Please pass this obtained OTP to researchers within 5 minutes to edit your profile.",เธเธญเธฃเธซเธฑเธช OTP เน€เธเธทเนเธญเนเธเนเนเธเธเธฃเธฐเธงเธฑเธ•เธดเธชเนเธงเธเธ•เธฑเธงเธเธญเธเธฅเธนเธเธเนเธฒ
-6,เธเธฃเธฐเธงเธฑเธ•เธดเธชเนเธงเธเธ•เธฑเธงเธเธญเธเธเธธเธ“เนเธ”เนเธ–เธนเธเนเธเนเนเธเนเธ”เธขเธเธฑเธเธงเธดเธเธฑเธขเน€เธฃเธตเธขเธเธฃเนเธญเธขเนเธฅเนเธง,"เน€เธฃเธตเธขเธเธเธธเธ“เธฅเธนเธเธเนเธฒ 
+กรุณานำรหัส OTP นี้ให้นักวิจัยภายใน 5 นาทีเพื่อทำการแก้ไขประวัติส่วนตัว","OTP: {} <Ref: {}>
+Please pass this obtained OTP to researchers within 5 minutes to edit your profile.",ขอรหัส OTP เพื่อแก้ไขประวัติส่วนตัวของลูกค้า
+6,ประวัติส่วนตัวของคุณได้ถูกแก้ไขโดยนักวิจัยเรียบร้อยแล้ว,"เรียนคุณลูกค้า 
 
-เธเธฑเธเธเธตเธเธนเนเนเธเนเธเธญเธเธเธธเธ“เนเธ”เนเธ–เธนเธเธเธฑเธเธงเธดเธเธฑเธข<b>เน€เธเธฅเธตเนเธขเธเนเธเธฅเธเธเนเธญเธกเธนเธฅเธเธฃเธฐเธงเธฑเธ•เธดเธชเนเธงเธเธ•เธฑเธง</b>เน€เธกเธทเนเธญเธงเธฑเธเธ—เธตเน {}
+บัญชีผู้ใช้ของคุณได้ถูกนักวิจัย<b>เปลี่ยนแปลงข้อมูลประวัติส่วนตัว</b>เมื่อวันที่ {}
 
-เธซเธฒเธเธเธธเธ“เธซเธฃเธทเธญเธกเธ”เธเธฑเธ•เนเธกเนเนเธ”เนเน€เธเนเธเธเธนเนเธ”เธณเน€เธเธดเธเธเธฒเธฃเน€เธเธฅเธตเนเธขเธเนเธเธฅเธ เธเธฃเธธเธ“เธฒเธ•เธดเธ”เธ•เนเธญ เธเนเธฒเธขเธเธฃเธดเธเธฒเธฃเธฅเธนเธเธเนเธฒ เนเธ”เนเธ—เธฒเธ Line: <a href='https://lin.ee/sdaAkRj' style='color: #15c;'>@modgut</a> เธซเธฃเธทเธญ Email: <a href='mailto:customerservice@modgut.com' style='color: #15c;'>customerservice@modgut.com</a> เธซเธฃเธทเธญ เน€เธเธญเธฃเนเนเธ—เธฃเธจเธฑเธเธ—เน 064 045 9994
+หากคุณหรือมดกัตไม่ได้เป็นผู้ดำเนินการเปลี่ยนแปลง กรุณาติดต่อ ฝ่ายบริการลูกค้า ได้ทาง Line: <a href='https://lin.ee/sdaAkRj' style='color: #15c;'>@modgut</a> หรือ Email: <a href='mailto:customerservice@modgut.com' style='color: #15c;'>customerservice@modgut.com</a> หรือ เบอร์โทรศัพท์ 064 045 9994
 
-เธเนเธฒเธขเธเธฃเธดเธเธฒเธฃเธฅเธนเธเธเนเธฒ เธเธฃเธดเธฉเธฑเธ— เธกเธ” เธเธฑเธ• เธเธณเธเธฑเธ”
-(เธเธฃเธธเธ“เธฒเธญเธขเนเธฒเธ•เธญเธเธเธฅเธฑเธเธญเธตเน€เธกเธฅเธเธเธฑเธเธเธตเน)",Your profile has been successfully edited by a researcher.,"Dear customer, 
+ฝ่ายบริการลูกค้า บริษัท มด กัต จำกัด
+(กรุณาอย่าตอบกลับอีเมลฉบับนี้)",Your profile has been successfully edited by a researcher.,"Dear customer, 
 
 The profile of your account has been changed by a researcher at {}.
 
 If this action is not from you or modgut, please feel free to contact our custom service at Line: <a href='https://lin.ee/sdaAkRj' style='color: #15c;'>@modgut</a> or Email: <a href='mailto:customerservice@modgut.com' style='color: #15c;'>customerservice@modgut.com</a> or Tel: (+66)64 045 9994.
 
 Customer Service, Mod Gut Co., Ltd
-(Please do not reply to this email.)",-,-,-,-,"เธเนเธญเธกเธนเธฅเธเธฃเธฐเธงเธฑเธ•เธดเธชเนเธงเธเธ•เธฑเธงเนเธ”เนเธ–เธนเธเธเธฑเธเธงเธดเธเธฑเธขเนเธเนเนเธเน€เธฃเธตเธขเธเธฃเนเธญเธขเนเธฅเนเธงเน€เธกเธทเนเธญ
+(Please do not reply to this email.)",-,-,-,-,"ข้อมูลประวัติส่วนตัวได้ถูกนักวิจัยแก้ไขเรียบร้อยแล้วเมื่อ
 {}.
 
-เธซเธฒเธเธเธธเธ“เธซเธฃเธทเธญเธกเธ”เธเธฑเธ•เนเธกเนเนเธ”เนเน€เธเนเธเธเธนเนเน€เธเธฅเธตเนเธขเธ เธเธฃเธธเธ“เธฒเธ•เธดเธ”เธ•เนเธญเธกเธ”เธเธฑเธ•
+หากคุณหรือมดกัตไม่ได้เป็นผู้เปลี่ยน กรุณาติดต่อมดกัต
 Tel. 064 045 9994","Your profile has been edited by the researcher at
 {}.
 
 If this action is not from you or modgut, please contact us.
-Tel. 064 045 9994",เนเธเนเธเธฅเธนเธเธเนเธฒเธงเนเธฒเธเธฑเธเธงเธดเธเธฑเธขเนเธ”เนเธ—เธณเธเธฒเธฃเนเธเนเนเธเธเธฃเธฐเธงเธฑเธ•เธดเธชเนเธงเธเธ•เธฑเธงเน€เธฃเธตเธขเธเธฃเนเธญเธขเนเธฅเนเธง
-7,[Action Required] เธเธธเธ“เนเธ”เนเธ–เธนเธเน€เธเธดเธเน€เธเนเธ{}เธเธญเธเนเธเธฃเธเธเธฒเธฃเธงเธดเธเธฑเธขเธเธทเนเธญ {},"เน€เธฃเธตเธขเธ {} {} {}
+Tel. 064 045 9994",แจ้งลูกค้าว่านักวิจัยได้ทำการแก้ไขประวัติส่วนตัวเรียบร้อยแล้ว
+7,[Action Required] คุณได้ถูกเชิญเป็น{}ของโครงการวิจัยชื่อ {},"เรียน {} {} {}
 
-เธเธธเธ“เนเธ”เนเธ–เธนเธเน€เธเธดเธเน€เธเนเธ {}
-เธเธญเธเนเธเธฃเธเธเธฒเธฃเธงเธดเธเธฑเธขเธเธทเนเธญ {}
+คุณได้ถูกเชิญเป็น {}
+ของโครงการวิจัยชื่อ {}
 
-เธเธฃเธธเธ“เธฒเน€เธเนเธฒเธชเธนเนเน€เธงเนเธเนเธเธ•เน <a href={} style='color: #15c;'>{}</a> เน€เธเธทเนเธญเธ—เธณเธเธฒเธฃเน€เธเนเธฒเธชเธนเนเธฃเธฐเธเธ, เธ•เธญเธเธฃเธฑเธเธเธฒเธฃเน€เธเธดเธ, เนเธฅเธฐเธเธฑเธ”เธเธฒเธฃเนเธเธฃเธเธเธฒเธฃเธงเธดเธเธฑเธขเธเธญเธเธเธธเธ“เนเธ”เน เนเธ”เธขเธเธฒเธฃเธฃเนเธญเธเธเธญ OTP (One Time Password) เธเนเธฒเธเธ—เธฒเธ<b>เธญเธตเน€เธกเธฅเธซเธฃเธทเธญเน€เธเธญเธฃเนเนเธ—เธฃเธจเธฑเธเธ—เนเธกเธทเธญเธ–เธทเธญ</b>เธ—เธตเนเนเธ”เนเนเธซเนเนเธงเนเธเธฑเธเธ—เธฒเธเธกเธ”เธเธฑเธ• เธ•เธฒเธกเธฃเธฒเธขเธฅเธฐเน€เธญเธตเธขเธ”เธเนเธฒเธเธฅเนเธฒเธเธเธตเน
+กรุณาเข้าสู่เว็บไซต์ <a href={} style='color: #15c;'>{}</a> เพื่อทำการเข้าสู่ระบบ, ตอบรับการเชิญ, และจัดการโครงการวิจัยของคุณได้ โดยการร้องขอ OTP (One Time Password) ผ่านทาง<b>อีเมลหรือเบอร์โทรศัพท์มือถือ</b>ที่ได้ให้ไว้กับทางมดกัต ตามรายละเอียดข้างล่างนี้
 
 {}
 
-เธซเธฒเธเธกเธตเธเนเธญเธชเธเธชเธฑเธขเธเธฃเธธเธ“เธฒเธ•เธดเธ”เธ•เนเธญ เธเนเธฒเธขเธเธฃเธดเธเธฒเธฃเธฅเธนเธเธเนเธฒ เนเธ”เนเธ—เธฒเธ Line: @modgut <https://lin.ee/sdaAkRj> เธซเธฃเธทเธญ Email: customerservice@modgut.com เธซเธฃเธทเธญ เน€เธเธญเธฃเนเนเธ—เธฃเธจเธฑเธเธ—เน 064 045 9994
+หากมีข้อสงสัยกรุณาติดต่อ ฝ่ายบริการลูกค้า ได้ทาง Line: @modgut <https://lin.ee/sdaAkRj> หรือ Email: customerservice@modgut.com หรือ เบอร์โทรศัพท์ 064 045 9994
 
-เธเนเธฒเธขเธเธฃเธดเธเธฒเธฃเธฅเธนเธเธเนเธฒ เธเธฃเธดเธฉเธฑเธ— เธกเธ” เธเธฑเธ• เธเธณเธเธฑเธ”
-(เธเธฃเธธเธ“เธฒเธญเธขเนเธฒเธ•เธญเธเธเธฅเธฑเธเธญเธตเน€เธกเธฅเธเธเธฑเธเธเธตเน)","[Action Required] You have been invited to be a {} of the research project, titled {}.","Dear {} {} {},
+ฝ่ายบริการลูกค้า บริษัท มด กัต จำกัด
+(กรุณาอย่าตอบกลับอีเมลฉบับนี้)","[Action Required] You have been invited to be a {} of the research project, titled {}.","Dear {} {} {},
 
 You have been invited to be a {} of the research project, titled {}.
 
@@ -167,22 +167,22 @@ You could please visit the website, <a href={} style='color: #15c;'>{}</a>, to s
 If you have any question, please feel free to contact our custom service at Line: @modgut <https://lin.ee/sdaAkRj> or Email: customerservice@modgut.com or Tel: (+66)64 045 9994.
 
 Customer Service, Mod Gut Co., Ltd
-(Please do not reply to this email.)",-,-,-,-,"เธเธธเธ“เนเธ”เนเธฃเธฑเธเธเธฒเธฃเน€เธเธดเธเนเธซเนเน€เธเนเธ{}เธเธญเธเนเธเธฃเธเธเธฒเธฃเธงเธดเธเธฑเธข
+(Please do not reply to this email.)",-,-,-,-,"คุณได้รับการเชิญให้เป็น{}ของโครงการวิจัย
 
-เธเธฃเธธเธ“เธฒเน€เธเนเธฒเธชเธนเนเน€เธงเนเธเนเธเธ•เน {} เนเธ”เธขเธเธญ OTP เธเนเธฒเธเธญเธตเน€เธกเธฅเธซเธฃเธทเธญเน€เธเธญเธฃเนเนเธ—เธฃเธจเธฑเธเธ—เนเธกเธทเธญเธ–เธทเธญเน€เธเธทเนเธญเธ•เธญเธเธฃเธฑเธเธเธณเน€เธเธดเธเนเธฅเธฐเธ”เธนเธฃเธฒเธขเธฅเธฐเน€เธญเธตเธขเธ”เน€เธเธดเนเธกเน€เธ•เธดเธกเธเธญเธเนเธเธฃเธเธเธฒเธฃ","You have been invited to be a {} of a research project.
+กรุณาเข้าสู่เว็บไซต์ {} โดยขอ OTP ผ่านอีเมลหรือเบอร์โทรศัพท์มือถือเพื่อตอบรับคำเชิญและดูรายละเอียดเพิ่มเติมของโครงการ","You have been invited to be a {} of a research project.
 
-Please sign in to, {}, by requesting OTP via your email or mobile number, to response the invitation and see more details of the project.",เนเธเนเธ researcher เธงเนเธฒเนเธ”เนเน€เธเธดเธเนเธซเนเน€เธเนเธฒเธฃเนเธงเธกเนเธเธฃเธเธเธฒเธฃเธงเธดเธเธฑเธข
-8,เธเธธเธ“เนเธ”เนเธ–เธนเธเธ–เธญเธเธญเธญเธเธเธฒเธเนเธเธฃเธเธเธฒเธฃเธงเธดเธเธฑเธข (เธกเธ”เธเธฑเธ•),"เน€เธฃเธตเธขเธ {} {} {}
+Please sign in to, {}, by requesting OTP via your email or mobile number, to response the invitation and see more details of the project.",แจ้ง researcher ว่าได้เชิญให้เข้าร่วมโครงการวิจัย
+8,คุณได้ถูกถอนออกจากโครงการวิจัย (มดกัต),"เรียน {} {} {}
 
-เธเธธเธ“เนเธ”เนเธ–เธนเธเธ–เธญเธเธญเธญเธเธเธฒเธเธเธฒเธฃเน€เธเนเธ {} เธเธญเธเนเธเธฃเธเธเธฒเธฃเธงเธดเธเธฑเธข {}
+คุณได้ถูกถอนออกจากการเป็น {} ของโครงการวิจัย {}
 
-เธเธธเธ“เนเธกเนเธเธณเน€เธเนเธเธ•เนเธญเธเธ”เธณเน€เธเธดเธเธเธฒเธฃเนเธ” เน เธซเธฅเธฑเธเธเธฒเธเนเธ”เนเธญเธตเน€เธกเธฅเธเธเธฑเธเธเธตเน 
-เนเธ”เธขเธซเธฅเธฑเธเธเธฒเธเธเธตเนเธเธธเธ“เธเธฐเนเธกเนเธชเธฒเธกเธฒเธฃเธ–เธ”เธนเนเธฅเธฐเนเธเนเนเธเธเนเธญเธกเธนเธฅเนเธเธฃเธเธเธฒเธฃเธงเธดเธเธฑเธขเธเนเธฒเธเธ•เนเธเนเธ”เนเธญเธตเธเธ•เนเธญเนเธ
+คุณไม่จำเป็นต้องดำเนินการใด ๆ หลังจากได้อีเมลฉบับนี้ 
+โดยหลังจากนี้คุณจะไม่สามารถดูและแก้ไขข้อมูลโครงการวิจัยข้างต้นได้อีกต่อไป
 
-เธซเธฒเธเธกเธตเธเนเธญเธชเธเธชเธฑเธขเธเธฃเธธเธ“เธฒเธ•เธดเธ”เธ•เนเธญ เธเนเธฒเธขเธเธฃเธดเธเธฒเธฃเธฅเธนเธเธเนเธฒ เนเธ”เนเธ—เธฒเธ Line: <a href='https://lin.ee/sdaAkRj' style='color: #15c;'>@modgut</a> เธซเธฃเธทเธญ Email: <a href='mailto:customerservice@modgut.com' style='color: #15c;'>customerservice@modgut.com</a> เธซเธฃเธทเธญ เน€เธเธญเธฃเนเนเธ—เธฃเธจเธฑเธเธ—เน 064 045 9994
+หากมีข้อสงสัยกรุณาติดต่อ ฝ่ายบริการลูกค้า ได้ทาง Line: <a href='https://lin.ee/sdaAkRj' style='color: #15c;'>@modgut</a> หรือ Email: <a href='mailto:customerservice@modgut.com' style='color: #15c;'>customerservice@modgut.com</a> หรือ เบอร์โทรศัพท์ 064 045 9994
 
-เธเนเธฒเธขเธเธฃเธดเธเธฒเธฃเธฅเธนเธเธเนเธฒ เธเธฃเธดเธฉเธฑเธ— เธกเธ” เธเธฑเธ• เธเธณเธเธฑเธ”
-(เธเธฃเธธเธ“เธฒเธญเธขเนเธฒเธ•เธญเธเธเธฅเธฑเธเธญเธตเน€เธกเธฅเธเธเธฑเธเธเธตเน)",You have been withdrawn from a research project (Modgut).,"Dear {} {} {},
+ฝ่ายบริการลูกค้า บริษัท มด กัต จำกัด
+(กรุณาอย่าตอบกลับอีเมลฉบับนี้)",You have been withdrawn from a research project (Modgut).,"Dear {} {} {},
 
 You have been withdrawn from being a {} of the research project, ""{}"".
 
@@ -191,18 +191,18 @@ No action is required after you receive this email. After this, you no longer ha
 If you have any question, please feel free to contact our custom service at Line: <a href='https://lin.ee/sdaAkRj' style='color: #15c;'>@modgut</a> or Email: <a href='mailto:customerservice@modgut.com' style='color: #15c;'>customerservice@modgut.com</a> or Tel: (+66)64 045 9994.
 
 Customer Service, Mod Gut Co., Ltd
-(Please do not reply to this email.)",-,-,-,-,"เธเธธเธ“เนเธ”เนเธ–เธนเธเธ–เธญเธเธญเธญเธเธเธฒเธเนเธเธฃเธเธเธฒเธฃเธงเธดเธเธฑเธข 
+(Please do not reply to this email.)",-,-,-,-,"คุณได้ถูกถอนออกจากโครงการวิจัย 
 {}","You have been withdrawn from a research project
 {}.",
-9,เธเธทเนเธญเธเธฑเธเธเธตเธเธนเนเนเธเนเธเธญเธเธเธธเธ“เนเธ”เนเธ–เธนเธเน€เธเธฅเธตเนเธขเธเนเธเธฅเธ,"เน€เธฃเธตเธขเธ {} {} {}
+9,ชื่อบัญชีผู้ใช้ของคุณได้ถูกเปลี่ยนแปลง,"เรียน {} {} {}
 
-เธเธฑเธเธเธตเธเธนเนเนเธเนเธเธญเธเธเธธเธ“เนเธ”เนเธ—เธณเธเธฒเธฃ<b>เน€เธเธฅเธตเนเธขเธเธเธทเนเธญเธเธฑเธเธเธตเธเธนเนเนเธเนเน€เธเนเธ</b> {} 
-เน€เธกเธทเนเธญเธงเธฑเธเธ—เธตเน {}
+บัญชีผู้ใช้ของคุณได้ทำการ<b>เปลี่ยนชื่อบัญชีผู้ใช้เป็น</b> {} 
+เมื่อวันที่ {}
 
-เธซเธฒเธเธเธธเธ“เนเธกเนเนเธ”เนเน€เธเนเธเธเธนเนเธ”เธณเน€เธเธดเธเธเธฒเธฃเน€เธเธฅเธตเนเธขเธเนเธเธฅเธ เธเธฃเธธเธ“เธฒเธ•เธดเธ”เธ•เนเธญ เธเนเธฒเธขเธเธฃเธดเธเธฒเธฃเธฅเธนเธเธเนเธฒ เนเธ”เนเธ—เธฒเธ Line: <a href='https://lin.ee/sdaAkRj' style='color: #15c;'>@modgut</a> เธซเธฃเธทเธญ Email: <a href='mailto:customerservice@modgut.com' style='color: #15c;'>customerservice@modgut.com</a> เธซเธฃเธทเธญ เน€เธเธญเธฃเนเนเธ—เธฃเธจเธฑเธเธ—เน 064 045 9994
+หากคุณไม่ได้เป็นผู้ดำเนินการเปลี่ยนแปลง กรุณาติดต่อ ฝ่ายบริการลูกค้า ได้ทาง Line: <a href='https://lin.ee/sdaAkRj' style='color: #15c;'>@modgut</a> หรือ Email: <a href='mailto:customerservice@modgut.com' style='color: #15c;'>customerservice@modgut.com</a> หรือ เบอร์โทรศัพท์ 064 045 9994
 
-เธเนเธฒเธขเธเธฃเธดเธเธฒเธฃเธฅเธนเธเธเนเธฒ เธเธฃเธดเธฉเธฑเธ— เธกเธ” เธเธฑเธ• เธเธณเธเธฑเธ”
-(เธเธฃเธธเธ“เธฒเธญเธขเนเธฒเธ•เธญเธเธเธฅเธฑเธเธญเธตเน€เธกเธฅเธเธเธฑเธเธเธตเน)",Your username has been changed.,"Dear {} {} {},
+ฝ่ายบริการลูกค้า บริษัท มด กัต จำกัด
+(กรุณาอย่าตอบกลับอีเมลฉบับนี้)",Your username has been changed.,"Dear {} {} {},
 
 The <b>username of your account has been changed to {}</b>, 
 at {}.
@@ -210,32 +210,90 @@ at {}.
 If this action is not from you, please contact our custom service at Line: <a href='https://lin.ee/sdaAkRj' style='color: #15c;'>@modgut</a> or Email: <a href='mailto:customerservice@modgut.com' style='color: #15c;'>customerservice@modgut.com</a> or Tel: (+66)64 045 9994.
 
 Customer Service, Mod Gut Co., Ltd
-(Please do not reply to this email.)",-,-,-,-,"เธเธทเนเธญเธเธฑเธเธเธตเธเธนเนเนเธเนเธเธญเธเธเธธเธ“เนเธ”เนเธ–เธนเธเน€เธเธฅเธตเนเธขเธเน€เธเนเธ
+(Please do not reply to this email.)",-,-,-,-,"ชื่อบัญชีผู้ใช้ของคุณได้ถูกเปลี่ยนเป็น
 Your username has been changed to
 {}
 
-เธซเธฒเธเธเธธเธ“เนเธกเนเนเธ”เนเน€เธเนเธเธเธนเนเน€เธเธฅเธตเนเธขเธ เธเธฃเธธเธ“เธฒเธ•เธดเธ”เธ•เนเธญเธกเธ”เธเธฑเธ•
+หากคุณไม่ได้เป็นผู้เปลี่ยน กรุณาติดต่อมดกัต
 If this action is not from you, please contact us.
-Tel. 064 045 9994",-,เนเธเนเธเน€เธ•เธทเธญเธ researcher เธงเนเธฒเธเธทเนเธญเธเธฑเธเธเธตเธเธนเนเนเธเนเธเธญเธเธเธธเธ“เนเธ”เนเธ–เธนเธเน€เธเธฅเธตเนเธขเธเนเธเธฅเธ
-10,เธฃเธซเธฑเธชเธเนเธฒเธเธเธญเธเธเธธเธ“เนเธ”เนเธ–เธนเธเน€เธเธฅเธตเนเธขเธเนเธเธฅเธ,"เน€เธฃเธตเธขเธ {} {} {}
+Tel. 064 045 9994",-,แจ้งเตือน researcher ว่าชื่อบัญชีผู้ใช้ของคุณได้ถูกเปลี่ยนแปลง
+10,รหัสผ่านของคุณได้ถูกเปลี่ยนแปลง,"เรียน {} {} {}
 
-เธเธฑเธเธเธตเธเธนเนเนเธเนเธเธญเธเธเธธเธ“เนเธ”เนเธ—เธณเธเธฒเธฃ<b>เน€เธเธฅเธตเนเธขเธเธฃเธซเธฑเธชเธเนเธฒเธ</b>เน€เธกเธทเนเธญเธงเธฑเธเธ—เธตเน {}
+บัญชีผู้ใช้ของคุณได้ทำการ<b>เปลี่ยนรหัสผ่าน</b>เมื่อวันที่ {}
 
-เธซเธฒเธเธเธธเธ“เนเธกเนเนเธ”เนเน€เธเนเธเธเธนเนเธ”เธณเน€เธเธดเธเธเธฒเธฃเน€เธเธฅเธตเนเธขเธเนเธเธฅเธ เธเธฃเธธเธ“เธฒเธ•เธดเธ”เธ•เนเธญ เธเนเธฒเธขเธเธฃเธดเธเธฒเธฃเธฅเธนเธเธเนเธฒ เนเธ”เนเธ—เธฒเธ Line: <a href='https://lin.ee/sdaAkRj' style='color: #15c;'>@modgut</a> เธซเธฃเธทเธญ Email: <a href='mailto:customerservice@modgut.com' style='color: #15c;'>customerservice@modgut.com</a> เธซเธฃเธทเธญ เน€เธเธญเธฃเนเนเธ—เธฃเธจเธฑเธเธ—เน 064 045 9994
+หากคุณไม่ได้เป็นผู้ดำเนินการเปลี่ยนแปลง กรุณาติดต่อ ฝ่ายบริการลูกค้า ได้ทาง Line: <a href='https://lin.ee/sdaAkRj' style='color: #15c;'>@modgut</a> หรือ Email: <a href='mailto:customerservice@modgut.com' style='color: #15c;'>customerservice@modgut.com</a> หรือ เบอร์โทรศัพท์ 064 045 9994
 
 
-เธเนเธฒเธขเธเธฃเธดเธเธฒเธฃเธฅเธนเธเธเนเธฒ เธเธฃเธดเธฉเธฑเธ— เธกเธ” เธเธฑเธ• เธเธณเธเธฑเธ”
-(เธเธฃเธธเธ“เธฒเธญเธขเนเธฒเธ•เธญเธเธเธฅเธฑเธเธญเธตเน€เธกเธฅเธเธเธฑเธเธเธตเน)",Your password has been changed.,"Dear {} {} {},
+ฝ่ายบริการลูกค้า บริษัท มด กัต จำกัด
+(กรุณาอย่าตอบกลับอีเมลฉบับนี้)",Your password has been changed.,"Dear {} {} {},
 
 The <b>password of your account has been changed</b> at {}.
 
 If this action is not from you, please feel free to contact our custom service at Line: <a href='https://lin.ee/sdaAkRj' style='color: #15c;'>@modgut</a> or Email: <a href='mailto:customerservice@modgut.com' style='color: #15c;'>customerservice@modgut.com</a> or Tel: (+66)64 045 9994.
 
 Customer Service, Mod Gut Co., Ltd
-(Please do not reply to this email.)",-,-,-,-,"เธฃเธซเธฑเธชเธเนเธฒเธเธเธญเธเธเธธเธ“เนเธ”เนเธ–เธนเธเน€เธเธฅเธตเนเธขเธเน€เธกเธทเนเธญ
+(Please do not reply to this email.)",-,-,-,-,"รหัสผ่านของคุณได้ถูกเปลี่ยนเมื่อ
 Your password was changed on
 {}
 
-เธซเธฒเธเธเธธเธ“เนเธกเนเนเธ”เนเน€เธเนเธเธเธนเนเน€เธเธฅเธตเนเธขเธ เธเธฃเธธเธ“เธฒเธ•เธดเธ”เธ•เนเธญเธกเธ”เธเธฑเธ•
+หากคุณไม่ได้เป็นผู้เปลี่ยน กรุณาติดต่อมดกัต
 If this action is not from you, please contact us.
-Tel. 064 045 9994",-,เนเธเนเธเน€เธ•เธทเธญเธ researcher เธงเนเธฒเธฃเธซเธฑเธชเธเนเธฒเธเธเธญเธเธเธฑเธเธเธตเธเธนเนเนเธเนเธเธญเธเธเธธเธ“เนเธ”เนเธ–เธนเธเน€เธเธฅเธตเนเธขเธเนเธเธฅเธ
+Tel. 064 045 9994",-,แจ้งเตือน researcher ว่ารหัสผ่านของบัญชีผู้ใช้ของคุณได้ถูกเปลี่ยนแปลง
+11,[Action Required] กรุณาให้คำยินยอมเพื่อส่งตรวจจุลินทรีย์ในลำไส้ ({}) ,"เรียน คุณ {}
+
+ตามที่เจ้าหน้าที่ของ {} ได้ดำเนินการส่งคำขอ เพื่อให้คุณให้คำยินยอมเพื่อส่งตรวจจุลินทรีย์ในลำไส้กับบริษัท มดกัต 
+
+กรุณากดลิงก์ด้านล่าง เพื่อให้คำยินยอมและ/หรืออ่านหนังสือยินยอมให้เก็บรวมรวม ใช้ และเปิดเผยข้อมูลส่วนบุคคล เพื่อส่งตรวจจุลินทรีย์ในลำไส้ 
+
+{}
+
+บริษัท มดกัต จะไม่สามารถดำเนินการตรวจจุลินทรีย์ในลำไส้ให้กับคุณได้หากไม่ได้รับคำยินยอมจากคุณ
+
+หากมีข้อสงสัยกรุณาติดต่อ ฝ่ายบริการลูกค้า ได้ทาง Line: @modgut <https://lin.ee/sdaAkRj> หรือ Email: customerservice@modgut.com หรือ เบอร์โทรศัพท์ 064 045 9994
+
+ฝ่ายบริการลูกค้า บริษัท มด กัต จำกัด
+(กรุณาอย่าตอบกลับอีเมลฉบับนี้)",[Action Required] Please give consent for gut microbiome test ({d7:affiliate.name}) ,"Dear {d3:lab_test.first_name d3:lab_test.middle_name d3:lab_test.last_name},
+
+A staff of {d7:affiliate.name} has sent you a request to ask for your consent for a gut microbiome test with the Modgut company.
+
+Please click the link below to give consent and/or read a letter of consent to collect, use, and disclose personal information to submit a gut microbiome examination.
+
+{path to consent}
+
+The Modgut company will not be able to perform a gut microbiota test for you without your consent.
+
+If you have any questions, please feel free to contact our customer service at Line: @modgut <https://lin.ee/bMZ1QmE> or Email: customerservice@modgut.com or Tel: (+66) 64 045 9994.
+
+Customer Service, Mod Gut Co., Ltd
+(Please do not reply to this email.)",ให้คำยินยอมเพื่อตรวจจุลินทรีย์ในลำไส้,กรุณากดที่ปุ่มด้านล่าง เพื่อให้คำยินยอมและ/หรืออ่านหนังสือยินยอมให้เก็บรวบรวม ใช้ และเปิดเผยข้อมูลส่วนบุคคล,Give consent for gut microbiome test,"Please press the button below to give consent and/or read a letter of consent to collect, use, and disclose personal information.","{}: กรุณากดลิงก์ต่อไปนี้ เพื่อให้คำยินยอมสำหรับตรวจจุลินทรีย์ในลำไส้ 
+{}","{d7:affiliate.name}: Please click the following link to give consent for a gut microbiome test.
+<url> ",
+12,[Action Required] (ผู้เยาว์ - {d3.lab_test.first_name (child)}) กรุณาให้คำยินยอมเพื่อส่งตรวจจุลินทรีย์ในลำไส้ของผู้เยาว์ของคุณ ({d7:affiliate.name}) ,"เรียน คุณ {d3:lab_test.first_name d3:lab_test.middle_name d3:lab_test.last_name}
+
+ตามที่เจ้าหน้าที่ของ{d7:affiliate.name} ได้ดำเนินการส่งคำขอ เพื่อให้คุณให้คำยินยอมเพื่อส่งตรวจจุลินทรีย์ในลำไส้กับบริษัท มดกัต ซึ่งเป็นของผู้เยาว์ ชื่อ {d3:lab_test.title (child)} {d3.lab_test.first_name (child)} {d3.lab_test.middle_name (child)} {d3.lab_test.last_name (child)} 
+
+กรุณากดลิงก์ด้านล่าง เพื่อให้คำยินยอมและอ่านเอกสารให้คำยินยอมเพื่อส่งตรวจจุลินทรีย์ในลำไส้ของผู้เยาว์ของคุณ
+
+{path to consent}
+
+บริษัท มดกัต จะไม่สามารถดำเนินการตรวจจุลินทรีย์ในลำไส้ให้กับผู้เยาว์ของคุณได้หากไม่ได้รับคำยินยอมจากคุณ
+
+หากมีข้อสงสัยกรุณาติดต่อ ฝ่ายบริการลูกค้า ได้ทาง Line: @modgut <https://lin.ee/sdaAkRj> หรือ Email: customerservice@modgut.com หรือ เบอร์โทรศัพท์ 064 045 9994
+
+ฝ่ายบริการลูกค้า บริษัท มด กัต จำกัด
+(กรุณาอย่าตอบกลับอีเมลฉบับนี้)",[Action Required] (Minor - {d3.lab_test.first_name (child)}) Please give consent for gut microbiome test ({d7:affiliate.name}) ,"Dear {d3:lab_test.first_name d3:lab_test.middle_name d3:lab_test.last_name},
+
+A staff of {d7:affiliate.name} has sent you a request to ask for your consent for a gut microbiome test with the Modgut company. The consent is for permission to collect, use, and disclose the personal information of your minor, {d3:lab_test.title (child)} {d3.lab_test.first_name (child)} {d3.lab_test.middle_name (child)} {d3.lab_test.last_name (child)}.
+
+Please click the link below to give consent and/or read a letter of consent of your minor.
+
+{path to consent}
+
+The Modgut company will not be able to perform a gut microbiota test for your minor without your consent.
+
+If you have any questions, please feel free to contact our customer service at Line: @modgut <https://lin.ee/bMZ1QmE> or Email: customerservice@modgut.com or Tel: (+66) 64 045 9994.
+
+Customer Service, Mod Gut Co., Ltd
+(Please do not reply to this email.)",ให้คำยินยอมเพื่อตรวจจุลินทรีย์ในลำไส้ของผู้เยาว์,กรุณากดที่ปุ่มด้านล่าง เพื่อให้คำยินยอมและ/หรืออ่านหนังสือยินยอมให้เก็บรวบรวม ใช้ และเปิดเผยข้อมูลส่วนบุคคลของผู้เยาว์,Give consent for gut microbiome test of a minor,"Please press the button below to give consent and/or read a letter of consent to collect, use, and disclose the personal information of a minor.","{d7:affiliate.name}: กรุณากดลิงก์ต่อไปนี้ เพื่อให้คำยินยอมสำหรับตรวจจุลินทรีย์ในลำไส้ของผู้เยาว์ของคุณ
+<url>","{d7:affiliate.name}: Please click the following link to give consent for a gut microbiome test for your minor.
+<url> ",
