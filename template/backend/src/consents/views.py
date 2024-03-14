@@ -17,7 +17,6 @@ from user_account.serializers import UserInfoSerializer
 
 from rest_framework.views import APIView
 from rest_framework import status
-from rest_framework.response import Response
 
 from app_utils.encode import hash_route_to_view_pdf_consent
 from app_utils.create_url_for_account import generate_url_consent_slug
@@ -31,7 +30,7 @@ from account.utils import generate_token
 from user_profile.models import custom_user
 from user_account.models import customer
 from consents.models import consent
-from affiliate.models import affiliate, affiliate_customer
+from affiliate.models import affiliate_customer
 from mykits.models import lab_test
 
 from datetime import date, datetime
@@ -45,6 +44,7 @@ logging = logging.getLogger(__name__)
 PROJECT_DIR = settings.BASE_DIR
 LIST_PROTECTED_PDF_PWD = settings.LIST_PROTECTED_PDF_PWD
 
+
 class ConsentRequest(APIView):
 
     @method_decorator(csrf_protect)
@@ -54,114 +54,160 @@ class ConsentRequest(APIView):
         """
         try:
             # Check if customer exist
-            cid = request.data.get('cid')
-            affiliate = affiliate_customer.objects.get(customer_id=cid, affiliate=request.user.affiliate)
+            cid = request.data.get("cid")
+            affiliate = affiliate_customer.objects.get(
+                customer_id=cid, affiliate=request.user.affiliate
+            )
             customer_obj = customer.objects.get(pk=cid)
 
             # Check if customer has active consent
-            has_active_consent = consent.objects.filter(user=customer_obj, status='active').exists()
+            has_active_consent = consent.objects.filter(
+                user=customer_obj, status="active"
+            ).exists()
             if has_active_consent:
-                logging.info(f'Customer (id:{cid}) already has active consent.')
-                return JsonResponse({
-                    'error': 'Customer already has active consent.',
-                    'error_i18n': 'alreadyHasActiveConsent'
-                }, status=status.HTTP_400_BAD_REQUEST)
+                logging.info(f"Customer (id:{cid}) already has active consent.")
+                return JsonResponse(
+                    {
+                        "error": "Customer already has active consent.",
+                        "error_i18n": "alreadyHasActiveConsent",
+                    },
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
 
             # TODO: Send consent request to customer
-            destination = request.data.get('destination')
-            channel = request.data.get('channel')
+            destination = request.data.get("destination")
+            channel = request.data.get("channel")
 
             # Convert `channel` to `consent_type`
-            if channel == 'mobile':        consent_type = 'partner_sms'
-            elif channel == 'email':    consent_type = 'partner_email'
+            if channel == "mobile":
+                consent_type = "partner_sms"
+            elif channel == "email":
+                consent_type = "partner_email"
 
             # Create token for nurse
             token = generate_token_from_uid(request.user.id)
 
             # Generate url for customer
-            url = generate_url_consent_slug(customer_obj, destination, consent_type, request.user.id, token)
+            url = generate_url_consent_slug(
+                customer_obj, destination, consent_type, request.user.id, token
+            )
 
             # Send Email or SMS
-            if channel == 'email':
-                # Send email to customer using celery
-                test_send_email_corp(
-                    email_id=11,
-                    affiliate_name=affiliate.affiliate.name_th,
-                    customer_name=f"{customer_obj.first_name} {customer_obj.middle_name} {customer_obj.last_name}",
-                    url=f"<a href='{settings.CSRF_TRUSTED_ORIGINS[0]}/consent/give/{url}'>{url}</a>", 
-                    destination=destination
-                )
-            
-            else:
-                # Send SMS
-                test_send_sms_corp(
-                    email_id=11, 
-                    affiliate_name=affiliate.affiliate.name_th,
-                    url=f"{settings.CSRF_TRUSTED_ORIGINS[0]}/consent/give/{url}", 
-                    destination=destination
-                )
+            # * BYPASS-ABLE FOR DEVELOPMENT
+            if not settings.BYPASS_EXTERNAL_SERVICE:
 
-            logging.info(f'Nurse {request.user} is requesting consent to customer (id:{cid}) on {channel} ({destination}). [{url}]')
-            return JsonResponse({ 'token': token, 'url': url })
-        
+                if channel == "email":
+                    # Send email to customer using celery
+                    test_send_email_corp(
+                        email_id=11,
+                        affiliate_name=affiliate.affiliate.name_th,
+                        customer_name=f"{customer_obj.first_name} {customer_obj.middle_name} {customer_obj.last_name}",
+                        url=f"<a href='{settings.CSRF_TRUSTED_ORIGINS[0]}/consent/give/{url}'>{url}</a>",
+                        destination=destination,
+                    )
+
+                else:
+                    # Send SMS
+                    test_send_sms_corp(
+                        email_id=11,
+                        affiliate_name=affiliate.affiliate.name_th,
+                        url=f"{settings.CSRF_TRUSTED_ORIGINS[0]}/consent/give/{url}",
+                        destination=destination,
+                    )
+
+            logging.info(
+                f"Nurse {request.user} is requesting consent to customer (id:{cid}) on {channel} ({destination}). [{url}]"
+            )
+            return JsonResponse({"token": token, "url": url})
+
         except (customer.DoesNotExist, affiliate_customer.DoesNotExist):
-            logging.error(f'Customer (id:{cid}) does not exist.')
-            return JsonResponse({
-                'error': 'Customer does not exist.',
-                'error_i18n': 'customerDoesNotExist'
-            }, status=status.HTTP_404_NOT_FOUND)
+            logging.error(f"Customer (id:{cid}) does not exist.")
+            return JsonResponse(
+                {
+                    "error": "Customer does not exist.",
+                    "error_i18n": "customerDoesNotExist",
+                },
+                status=status.HTTP_404_NOT_FOUND,
+            )
 
         except Exception as error:
-            logging.error(f'Error at consent request: {error}')
-            return JsonResponse({
-                'error': 'Internal server error.',
-                'error_i18n': 'error500'
-            }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
-    
+            logging.error(f"Error at consent request: {error}")
+            return JsonResponse(
+                {"error": "Internal server error.", "error_i18n": "error500"},
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            )
+
+
 class ConsentResponse(APIView):
 
     def get(self, request):
         try:
             # Get parameters from url
-            uidb64 = request.query_params.get('uidb64')
-            token = request.query_params.get('token')
-            contact = request.query_params.get('contact')
-            consent_type = request.query_params.get('consent_type')
-            staff_id = request.query_params.get('staff_id')
-            ws_token = request.query_params.get('ws_token')
+            uidb64 = request.query_params.get("uidb64")
+            token = request.query_params.get("token")
+            contact = request.query_params.get("contact")
+            consent_type = request.query_params.get("consent_type")
+            staff_id = request.query_params.get("staff_id")
+            ws_token = request.query_params.get("ws_token")
 
             # Decrypt parameters
-            [uid, contact_val, cs_type, sid, ws_token] = decrypt_customer_info(request, uidb64, token, contact, consent_type, staff_id, ws_token)
+            [uid, contact_val, cs_type, sid, ws_token] = decrypt_customer_info(
+                request, uidb64, token, contact, consent_type, staff_id, ws_token
+            )
+
+            # Check if customer has active consent
+            has_active_consent = consent.objects.filter(
+                user_id=uid, status="active"
+            ).exists()
+
+            if has_active_consent:
+                logging.info(f"Customer (id:{uid}) already has active consent.")
+                return JsonResponse(
+                    {
+                        "error": "Customer already has active consent.",
+                        "error_i18n": "alreadyHasActiveConsent",
+                        "key": "alreadyHaveActiveConsent",
+                    },
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
 
             # Get customer object
             customer_obj = customer.objects.get(id=uid)
             customer_data = UserInfoSerializer(customer_obj).data
-            fullname = format_fullname(customer_obj.first_name, customer_obj.middle_name, customer_obj.last_name)
 
-            logging.info(f'Customer ({fullname}) was going to give consent.')
-            return JsonResponse({
-                'uid': uid,
-                'contact': contact_val,
-                'consent_type': cs_type,
-                'staff_id': sid,
-                'customer_info': customer_data,
-                'ws_token': ws_token
-            }, safe=False)
+            logging.info(f"Customer ({customer_obj.id}) was going to give consent.")
+            return JsonResponse(
+                {
+                    "uid": uid,
+                    "contact": contact_val,
+                    "consent_type": cs_type,
+                    "staff_id": sid,
+                    "customer_info": customer_data,
+                    "ws_token": ws_token,
+                },
+                safe=False,
+            )
 
         except customer.DoesNotExist:
-            logging.error(f'Customer (id:{uid}) does not exist.')
-            return JsonResponse({
-                'error': 'Customer does not exist.',
-                'error_i18n': 'customerDoesNotExist'
-            }, status=status.HTTP_404_NOT_FOUND)
+            logging.error(f"Customer (id:{uid}) does not exist.")
+            return JsonResponse(
+                {
+                    "error": "Customer does not exist.",
+                    "error_i18n": "customerDoesNotExist",
+                },
+                status=status.HTTP_404_NOT_FOUND,
+            )
 
         except Exception as error:
-            logging.error(f'Error occurred while decrypting consent data: {error}')
-            return JsonResponse({
-                'error': 'Internal server error.',
-                'error_i18n': 'error500',
-                'info': str(error)
-            }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+            logging.error(f"Error occurred while decrypting consent data: {error}")
+            return JsonResponse(
+                {
+                    "error": "Internal server error.",
+                    "error_i18n": "error500",
+                    "info": str(error),
+                },
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            )
 
     @method_decorator(csrf_protect)
     def post(self, request):
@@ -170,74 +216,98 @@ class ConsentResponse(APIView):
         """
 
         try:
-            staff_id = request.data.get('staff_id') # Nurse ID
-            customer_id = int(request.data.get('customer_id'))
-            consent_type = request.data.get('consent_type')
-            consent_destination = request.data.get('consent_destination')
+            staff_id = request.data.get("staff_id")  # Nurse ID
+            customer_id = int(request.data.get("customer_id"))
+            consent_type = request.data.get("consent_type")
+            consent_destination = request.data.get("consent_destination")
 
             # Get customer object (account_user, custom_user)
             customer_obj = customer.objects.get(id=customer_id)
             custom_user_obj = custom_user.objects.get(user_id=customer_obj)
 
         except (customer.DoesNotExist, custom_user.DoesNotExist):
-            logging.error(f'Customer (id:{customer_id}) does not exist.')
-            return JsonResponse({
-                'error': 'Customer does not exist.',
-                'error_i18n': 'customerDoesNotExist'
-            }, status=status.HTTP_404_NOT_FOUND)
-        
+            logging.error(f"Customer (id:{customer_id}) does not exist.")
+            return JsonResponse(
+                {
+                    "error": "Customer does not exist.",
+                    "error_i18n": "customerDoesNotExist",
+                },
+                status=status.HTTP_404_NOT_FOUND,
+            )
+
         except Exception as error:
-            logging.error(f'Error occured while preparing consent data: {error}')
-            return JsonResponse({
-                'error': 'Internal server error.',
-                'error_i18n': 'error500'
-            }, status=status.HTTP_400_BAD_REQUEST)
+            logging.error(f"Error occured while preparing consent data: {error}")
+            return JsonResponse(
+                {"error": "Internal server error.", "error_i18n": "error500"},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
 
         # Check if customer has active consent
-        has_active_consent = consent.objects.filter(user_id = customer_id, status='active').exists()
+        has_active_consent = consent.objects.filter(
+            user_id=customer_id, status="active"
+        ).exists()
         if has_active_consent:
-            logging.info(f'Customer (id:{customer_id}) already has active consent.')
-            return JsonResponse({
-                'message': 'Consent has already been given.',
-                'message_i18n':'instruction.alreadyHaveActiveConsent'
-            })
-        
+            logging.info(f"Customer (id:{customer_id}) already has active consent.")
+            return JsonResponse(
+                {
+                    "message": "Consent has already been given.",
+                    "message_i18n": "instruction.alreadyHaveActiveConsent",
+                }
+            )
+
         # Create PDF consent for adult, define running number, default is 01
         try:
-            number_of_consents = consent.objects.filter(user_id = customer_id).order_by('created_at')
-            last = number_of_consents.last().real_path.split('_')[4][0:2]
-            running_number = format(int(last) + 1, '02d')
+            number_of_consents = consent.objects.filter(user_id=customer_id).order_by(
+                "created_at"
+            )
+            last = number_of_consents.last().real_path.split("_")[4][0:2]
+            running_number = format(int(last) + 1, "02d")
         except:
             running_number = "01"
-        
-        real_path = cs.consent_adult_create_pdf(request, customer_id, custom_user_obj, running_number)
+
+        real_path = cs.consent_adult_create_pdf(
+            request, customer_id, custom_user_obj, running_number
+        )
         use_hash, key = hash_route_to_view_pdf_consent(real_path)
         owner_pwd = LIST_PROTECTED_PDF_PWD[random.randint(0, 4)]
-        
+
         try:
-            pdf_file_name = real_path.split('/')[2]
-            logging.info('{} is using "{}" for encryption.'.format(pdf_file_name, owner_pwd))
-            consent_file =  os.path.join(PROJECT_DIR, f'protected/client/{real_path}')
-            renamed_consent_file = os.path.join(PROJECT_DIR, f"protected/client/u_{format(customer_id, '08d')}/consent/renamed.pdf")
-            protected_file = os.path.join(PROJECT_DIR, f"protected/client/u_{format(customer_id, '08d')}/consent/{pdf_file_name}")
+            pdf_file_name = real_path.split("/")[2]
+            logging.info(
+                '{} is using "{}" for encryption.'.format(pdf_file_name, owner_pwd)
+            )
+            consent_file = os.path.join(PROJECT_DIR, f"protected/client/{real_path}")
+            renamed_consent_file = os.path.join(
+                PROJECT_DIR,
+                f"protected/client/u_{format(customer_id, '08d')}/consent/renamed.pdf",
+            )
+            protected_file = os.path.join(
+                PROJECT_DIR,
+                f"protected/client/u_{format(customer_id, '08d')}/consent/{pdf_file_name}",
+            )
             os.rename(consent_file, renamed_consent_file)
             encrypt_pdf(renamed_consent_file, owner_pwd, protected_file)
             os.remove(renamed_consent_file)
         except Exception as error:
-            logging.error(f'Error at encrypt pdf consent adult: {error}')
-            return JsonResponse({
-                'error': 'Internal server error.',
-                'error_i18n': 'error500',
-                'info': str(error)
-            }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+            logging.error(f"Error at encrypt pdf consent adult: {error}")
+            return JsonResponse(
+                {
+                    "error": "Internal server error.",
+                    "error_i18n": "error500",
+                    "info": str(error),
+                },
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            )
 
         try:
             consent_obj = consent()
             consent_obj.hash_path = use_hash
             consent_obj.key = key
             consent_obj.real_path = real_path
-            consent_obj.status = 'active'
-            consent_obj.version = 'TH01' if custom_user_obj.pref_lang == 'thai' else 'ENG01'
+            consent_obj.status = "active"
+            consent_obj.version = (
+                "TH01" if custom_user_obj.pref_lang == "thai" else "ENG01"
+            )
             consent_obj.user = customer_obj
             consent_obj.consent_date = date.today().strftime("%Y-%m-%d")
             consent_obj.protected_pwd = LIST_PROTECTED_PDF_PWD.index(owner_pwd)
@@ -245,48 +315,63 @@ class ConsentResponse(APIView):
             consent_obj.consent_destination = consent_destination
             consent_obj.requester = staff_id
             consent_obj.save()
-            logging.info(f'Customer (id:{customer_id}) has successfully given consent.')
+            logging.info(f"Customer (id:{customer_id}) has successfully given consent.")
         except Exception as error:
-            logging.error(f'Error occurred while saving consent data to the database: {error}')
-            return JsonResponse({
-                'error': 'Internal server error.',
-                'error_i18n': 'error500',
-                'info': str(error)
-            }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
-        
+            logging.error(
+                f"Error occurred while saving consent data to the database: {error}"
+            )
+            return JsonResponse(
+                {
+                    "error": "Internal server error.",
+                    "error_i18n": "error500",
+                    "info": str(error),
+                },
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            )
+
         try:
-            ws_token = request.data.get('ws_token')
-            connection = get_redis_connection('default')
-            data = json.dumps({'id': customer_id, 'token': ws_token})
-            connection.publish('notify_consent_responsed', data)
+            ws_token = request.data.get("ws_token")
+            connection = get_redis_connection("default")
+            data = json.dumps({"id": customer_id, "token": ws_token})
+            connection.publish("notify_consent_responsed", data)
             connection.close()
 
-            return JsonResponse({
-                'message': 'Create consent success',
-                'message_i18n':'success.givenConsent'
-            })
-        
-        except Exception as error:
-            logging.error(f'Error occurred while sending notification to nurse: {error}')
-            return JsonResponse({
-                'error': 'Internal server error.',
-                'error_i18n': 'sendNotificationToNurseFailed',
-                'info': str(error)
-            }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+            return JsonResponse(
+                {
+                    "message": "Create consent success",
+                    "message_i18n": "success.givenConsent",
+                }
+            )
 
-def decrypt_customer_info(request, uidb64, token, contact, consent_type, staff_id, ws_token):
-    
+        except Exception as error:
+            logging.error(
+                f"Error occurred while sending notification to nurse: {error}"
+            )
+            return JsonResponse(
+                {
+                    "error": "Internal server error.",
+                    "error_i18n": "sendNotificationToNurseFailed",
+                    "info": str(error),
+                },
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            )
+
+
+def decrypt_customer_info(
+    request, uidb64, token, contact, consent_type, staff_id, ws_token
+):
+
     uid = force_str(urlsafe_base64_decode(uidb64))
     contact = force_str(urlsafe_base64_decode(contact))
     consent_type = force_str(urlsafe_base64_decode(consent_type))
     staff_id = force_str(urlsafe_base64_decode(staff_id))
     ws_token = force_str(urlsafe_base64_decode(ws_token))
 
-    try:  
+    try:
         customer_obj = customer.objects.get(pk=uid)
     except Exception as e:
         customer_obj = None
-        logging.error(f'Customer (id:{uid}) does not exist.')
+        logging.error(f"Customer (id:{uid}) does not exist.")
         raise Exception(str(e))
 
     try:
@@ -295,22 +380,30 @@ def decrypt_customer_info(request, uidb64, token, contact, consent_type, staff_i
         staff_obj = None
 
     if customer_obj and generate_token.check_token(customer_obj, token):
-        logging.info(f'Successfully decrypt customer info.')
+        logging.info(f"Successfully decrypt customer info.")
         return [uid, contact, consent_type, staff_id, ws_token]
 
+
 class Consent(APIView):
-    
+
     @method_decorator(csrf_protect)
     def put(self, request):
-        customer_id = int(request.query_params.get('customer_id'))
-        consent_obj = consent.objects.filter(user_id = customer_id).filter(status='active').order_by('created_at')
+        customer_id = int(request.query_params.get("customer_id"))
+        consent_obj = (
+            consent.objects.filter(user_id=customer_id)
+            .filter(status="active")
+            .order_by("created_at")
+        )
         if len(consent_obj):
-            consent_obj[0].status = 'archived'
+            consent_obj[0].status = "archived"
             consent_obj[0].withdrawn_at = datetime.now()
             consent_obj[0].save()
-            logging.info(f'Customer (id: {customer_id}) consent are withdrawn by {request.user}.')
-            return JsonResponse({'msg': 'Withdraw consent success.'})
-        return JsonResponse({'msg': 'Withdraw consent failed.'})
+            logging.info(
+                f"Customer (id: {customer_id}) consent are withdrawn by {request.user}."
+            )
+            return JsonResponse({"msg": "Withdraw consent success."})
+        return JsonResponse({"msg": "Withdraw consent failed."})
+
 
 class ConsentInfo(APIView):
     def get(self, request):
@@ -318,82 +411,163 @@ class ConsentInfo(APIView):
             user_id = request.query_params.get("user_id", None)
             test_kit_code = request.query_params.get("test_kit_code", None)
             if user_id is None:
-                user_id = lab_test.objects.get(hash_code=test_kit_code).custom_user.user_id.id
+                user_id = lab_test.objects.get(
+                    hash_code=test_kit_code
+                ).custom_user.user_id.id
             else:
                 user_id = int(user_id)
-            consent_obj = consent.objects.filter(user_id=user_id).order_by('-created_at')
-            filter_consent_obj = consent_obj.filter(status = 'active')
+            consent_obj = consent.objects.filter(user_id=user_id).order_by(
+                "-created_at"
+            )
+            filter_consent_obj = consent_obj.filter(status="active")
             customer_obj = customer.objects.get(id=user_id)
             custom_user_obj = custom_user.objects.get(user_id=customer_obj)
             staff_obj = User.objects.filter(id=filter_consent_obj[0].requester)
-            staff_data = AccountSerializer(staff_obj[0]).data if len(staff_obj) else {'id':None, 'first_name':None, 'middle_name':None, 'last_name':None, 'role':None, 'affiliate' :None, 'location':None, 'email':None, 'mobile':None}
-            
+            staff_data = (
+                AccountSerializer(staff_obj[0]).data
+                if len(staff_obj)
+                else {
+                    "id": None,
+                    "first_name": None,
+                    "middle_name": None,
+                    "last_name": None,
+                    "role": None,
+                    "affiliate": None,
+                    "location": None,
+                    "email": None,
+                    "mobile": None,
+                }
+            )
+
             if len(filter_consent_obj):
-                is_consent_store_in_sys = os.path.exists(os.path.join(settings.BASE_DIR, 'protected/client/', filter_consent_obj[0].real_path))
+                is_consent_store_in_sys = os.path.exists(
+                    os.path.join(
+                        settings.BASE_DIR,
+                        "protected/client/",
+                        filter_consent_obj[0].real_path,
+                    )
+                )
                 if not is_consent_store_in_sys:
-                    logging.info('Activate create PDF with status active but not store in system (adult) !!!')
-                    amount_consent = consent.objects.filter(user_id=user_id).order_by('created_at')
-                    last = amount_consent.last().real_path.split('_')[4][0:2]
-                    running_number = format(int(last), '02d')
-                    owner_pwd = LIST_PROTECTED_PDF_PWD[int(filter_consent_obj[0].protected_pwd)]
+                    logging.info(
+                        "Activate create PDF with status active but not store in system (adult) !!!"
+                    )
+                    amount_consent = consent.objects.filter(user_id=user_id).order_by(
+                        "created_at"
+                    )
+                    last = amount_consent.last().real_path.split("_")[4][0:2]
+                    running_number = format(int(last), "02d")
+                    owner_pwd = LIST_PROTECTED_PDF_PWD[
+                        int(filter_consent_obj[0].protected_pwd)
+                    ]
                     # create adult pdf
-                    real_path = cs.consent_adult_create_pdf(request, user_id, custom_user_obj, running_number, filter_consent_obj[0].consent_date)
+                    real_path = cs.consent_adult_create_pdf(
+                        request,
+                        user_id,
+                        custom_user_obj,
+                        running_number,
+                        filter_consent_obj[0].consent_date,
+                    )
                     # encrpyt pdf
-                    pdf_file_name = real_path.split('/')[2]
-                    logging.info('{} is using "{}" for encryption.'.format(pdf_file_name, owner_pwd))
-                    consent_file =  os.path.join(PROJECT_DIR, f'protected/client/{real_path}')
-                    renamed_consent_file = os.path.join(PROJECT_DIR, f"protected/client/u_{format(user_id, '08d')}/consent/renamed.pdf")
-                    protected_file = os.path.join(PROJECT_DIR, f"protected/client/u_{format(user_id, '08d')}/consent/{pdf_file_name}")
+                    pdf_file_name = real_path.split("/")[2]
+                    logging.info(
+                        '{} is using "{}" for encryption.'.format(
+                            pdf_file_name, owner_pwd
+                        )
+                    )
+                    consent_file = os.path.join(
+                        PROJECT_DIR, f"protected/client/{real_path}"
+                    )
+                    renamed_consent_file = os.path.join(
+                        PROJECT_DIR,
+                        f"protected/client/u_{format(user_id, '08d')}/consent/renamed.pdf",
+                    )
+                    protected_file = os.path.join(
+                        PROJECT_DIR,
+                        f"protected/client/u_{format(user_id, '08d')}/consent/{pdf_file_name}",
+                    )
                     os.rename(consent_file, renamed_consent_file)
                     encrypt_pdf(renamed_consent_file, owner_pwd, protected_file)
                     os.remove(renamed_consent_file)
-                
-                logging.info(f'Customer (id:{user_id}) was viewing consent info.' if not request.user else f'Nurse {request.user} was viewing consent info.')
-                return JsonResponse({
-                    'amount': len(consent_obj),
-                    'file_path': os.path.join(filter_consent_obj[0].hash_path, filter_consent_obj[0].real_path),
-                    'destination': filter_consent_obj[0].consent_destination if not filter_consent_obj[0].type == 'client_app' else 'client.modgut.com',
-                    'type': filter_consent_obj[0].type,
-                    'requester': format_fullname(staff_data['first_name'], staff_data['middle_name'], staff_data['last_name']),
-                    'consent_date': filter_consent_obj[0].consent_date
-                })
-            
+
+                logging.info(
+                    f"Customer (id:{user_id}) was viewing consent info."
+                    if not request.user
+                    else f"Nurse {request.user} was viewing consent info."
+                )
+                return JsonResponse(
+                    {
+                        "amount": len(consent_obj),
+                        "file_path": os.path.join(
+                            filter_consent_obj[0].hash_path,
+                            filter_consent_obj[0].real_path,
+                        ),
+                        "destination": (
+                            filter_consent_obj[0].consent_destination
+                            if not filter_consent_obj[0].type == "client_app"
+                            else "client.modgut.com"
+                        ),
+                        "type": filter_consent_obj[0].type,
+                        "requester": format_fullname(
+                            staff_data["first_name"],
+                            staff_data["middle_name"],
+                            staff_data["last_name"],
+                        ),
+                        "consent_date": filter_consent_obj[0].consent_date,
+                    }
+                )
+
         except Exception as error:
-            logging.error(f'Error at get consent info: {error}')
-            return JsonResponse({'msg': 'Get consent failed.'}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+            logging.error(f"Error at get consent info: {error}")
+            return JsonResponse(
+                {"msg": "Get consent failed."},
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            )
+
 
 class ActiveConsent(APIView):
     def get(self, request):
         try:
-            user_id = request.query_params.get('user_id', None)
+            user_id = request.query_params.get("user_id", None)
             test_kit_code = request.query_params.get("test_kit_code", None)
             if user_id is None:
-                user_id = lab_test.objects.get(hash_code=test_kit_code).custom_user.user_id.id
-            
-            consent_obj = consent.objects.filter(user_id=user_id, status = 'active').order_by('-created_at')
-            logging.info(f'System was checking for active consent of customer (id: {user_id}).')
-            return JsonResponse({
-                    'is_active': len(consent_obj) > 0,
-                    })
+                user_id = lab_test.objects.get(
+                    hash_code=test_kit_code
+                ).custom_user.user_id.id
+
+            consent_obj = consent.objects.filter(
+                user_id=user_id, status="active"
+            ).order_by("-created_at")
+            logging.info(
+                f"System was checking for active consent of customer (id: {user_id})."
+            )
+            return JsonResponse(
+                {
+                    "is_active": len(consent_obj) > 0,
+                }
+            )
         except Exception as error:
-            logging.error(f'Error at get consent info: {error}')
-            return JsonResponse({'msg': 'Get consent failed.'})
+            logging.error(f"Error at get consent info: {error}")
+            return JsonResponse({"msg": "Get consent failed."})
+
 
 def get_report_consent(request, report_hash, report_name):
 
     if request.method == "GET":
 
-        pdf_obj = get_object_or_404(consent, hash_path=report_hash, real_path=report_name)
+        pdf_obj = get_object_or_404(
+            consent, hash_path=report_hash, real_path=report_name
+        )
         pdf_path = pdf_obj.real_path
-
 
         if settings.DEBUG:
             # Serve file directly
-            f = open(os.path.join(settings.BASE_DIR, 'protected/client/', pdf_path), 'rb')
+            f = open(
+                os.path.join(settings.BASE_DIR, "protected/client/", pdf_path), "rb"
+            )
             return FileResponse(f)
 
         # Tell NGINX to serve file
         response = HttpResponse()
-        response["X-Accel-Redirect"] = '/protected/client/' + pdf_path
-        response["Content-Type"] = 'application/pdf'
+        response["X-Accel-Redirect"] = "/protected/client/" + pdf_path
+        response["Content-Type"] = "application/pdf"
         return response

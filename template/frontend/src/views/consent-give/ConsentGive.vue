@@ -158,7 +158,11 @@ async function decryptURL() {
   } catch (error) {
     if (error instanceof AxiosError) {
       const e = getResponseErrorMessage(error)
-      displayMessage.value.message = e.message
+      if (e.key === 'alreadyHaveActiveConsent') {
+        
+      } else {
+        displayMessage.value.message = e.message
+      }
     } else {
       displayMessage.value.message = t('error.getConsentInfo')
       console.error(error)
