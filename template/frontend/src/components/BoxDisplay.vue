@@ -16,7 +16,7 @@
 import { PropType } from 'vue'
 
 defineProps({
-  data: { type: [] as PropType<string[][]>, required: true },
+  data: { type: Array as PropType<string[][]>, required: true },
   linebreak: { type: Boolean, default: false },
   width: { type: String },
 })
