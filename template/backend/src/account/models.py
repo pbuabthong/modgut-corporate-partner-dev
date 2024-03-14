@@ -11,6 +11,13 @@ CONTACT_CHANNEL_CHOICES = (
     ('both', 'Both')
 )
 
+SENDER_SYSTEM_CHOICES = (
+    ('s1_portal',   's1_portal'),
+    ('s2_partner',  's2_partner'),
+    ('lab',         'lab'),
+    ('office',      'office')
+)
+
 class display_role(models.Model):
     partner = models.ForeignKey(partner, on_delete=models.CASCADE)
     role =  models.ForeignKey(Group, on_delete=models.CASCADE, related_name='staff_roles_display_role')
@@ -59,27 +66,33 @@ class login_tx(models.Model):
     updated_at = models.DateTimeField(auto_now=True, null=True)
 
 class partner_notification_log(models.Model):
-    account = models.ForeignKey(User, on_delete=models.CASCADE, null=True)
-    template_id = models.IntegerField(null=True)
+    template_id = models.CharField(max_length=255, null=True)
+    partner  = models.ForeignKey(partner, null=True, on_delete=models.CASCADE)
     sent_from = models.CharField(max_length=255)
     to = models.CharField(max_length=255)
-    subject = models.CharField(max_length=1000, null=True)
+    subject = models.CharField(max_length=255, null=True)
     msg_body = models.TextField()
     channel = models.CharField(max_length=5, choices=CONTACT_CHANNEL_CHOICES, null=True)
+    sender_system = models.CharField(max_length=15, choices=SENDER_SYSTEM_CHOICES, null=True)
+    sender = models.CharField(max_length=255, null=True)
+    receiver = models.ForeignKey(User, on_delete=models.CASCADE, null=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
 class partner_notification_failed_log(models.Model):
-    account = models.ForeignKey(User, on_delete=models.CASCADE, null=True)
-    template_id = models.IntegerField(null=True)
+    template_id = models.CharField(max_length=255, null=True)
+    partner  = models.ForeignKey(partner, null=True, on_delete=models.CASCADE)
     sent_from = models.CharField(max_length=255)
     to = models.CharField(max_length=255)
-    subject = models.CharField(max_length=1000, null=True)
+    subject = models.CharField(max_length=255, null=True)
     msg_body = models.TextField()
-    channel = models.CharField(max_length=5, choices=CONTACT_CHANNEL_CHOICES, null=True)
-    err_msg = models.TextField()
-    allow_s1_resend = models.BooleanField(default=True)
+    error_msg = models.CharField(max_length=255, null=True)
+    allow_office_resend = models.BooleanField(default=False)
     remark = models.CharField(max_length=100, null=True)
+    channel = models.CharField(max_length=5, choices=CONTACT_CHANNEL_CHOICES, null=True)
+    sender_system = models.CharField(max_length=15, choices=SENDER_SYSTEM_CHOICES, null=True)
+    sender = models.CharField(max_length=255, null=True)
+    receiver = models.ForeignKey(User, on_delete=models.CASCADE, null=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
     
