@@ -338,4 +338,14 @@ async function checkRegisterAllowance() {
 }
 
 // –-------------------------------------------------------------
+
+// Auto fill hash code from URL ---------------------------------
+
+onMounted(() => {
+  const hashCode = route.query.htid as string
+  if (hashCode) formData.hash_code = hashCode
+})
+
+// --------------------------------------------------------------
+
 </script>
