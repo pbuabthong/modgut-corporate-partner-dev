@@ -7,7 +7,7 @@
         {{ t('instruction.fillInCosentChannel[1]') }}
       </template>
       <template #right>
-        <CustomerInfoWithHN :is-break-line="true" />
+        <CustomerInfoWithHN linebreak />
       </template>
     </Header>
 

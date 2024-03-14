@@ -2,7 +2,7 @@
   <div>
     <Header :title="t('title.kitRegister')" icon="fa-solid fa-vial" class="tw-mb-6">
       <template #right>
-        <CustomerInfoWithHN :is-break-line="true" />
+        <CustomerInfoWithHN linebreak />
       </template>
     </Header>
     <Message v-if="displayMessage.isShown" :severity="displayMessage.severity" :closable="false">

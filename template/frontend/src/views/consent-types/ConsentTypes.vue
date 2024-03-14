@@ -5,7 +5,7 @@
         {{ t('instruction.chooseconsentTypes') }}
       </div>
       <div class="tw-mb-12">
-        <CustomerInfoWithHN :is-break-line="false" />
+        <CustomerInfoWithHN />
       </div>
       <div
         class="tw-flex sm:tw-flex-row tw-flex-col tw-items-center sm:tw-items-stretch tw-justify-center sm:tw-gap-12 tw-gap-6"
