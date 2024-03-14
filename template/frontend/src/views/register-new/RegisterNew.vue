@@ -1,5 +1,8 @@
 <template>
   <div>
+    <div class="tw-flex tw-justify-end tw-my-6">
+      <CurrentRegistrationInfo />
+    </div>
     <Message v-if="displayMessage.isShown" :severity="displayMessage.severity" :closable="false">
       {{ displayMessage.message }}
     </Message>
@@ -24,7 +27,7 @@
     />
     <div class="tw-flex tw-justify-between tw-items-center">
       <Button
-        @click="router.push({ name: 'register' })"
+        @click="router.go(-1)"
         buttonType="leftSlash"
         :label="t('common.previous')"
         icon="fa-solid fa-caret-left"
@@ -56,6 +59,7 @@ import Message from 'primevue/message'
 import Button from '@/components/Button.vue'
 import CustomerDetail from '@/views/customer-info/components/CustomerDetail.vue'
 import HealthDetail from '@/views/customer-info/components/HealthDetail.vue'
+import CurrentRegistrationInfo from '@/views/register/components/CurrentRegistrationInfo.vue'
 import AffiliateCustomerForm from './components/AffiliateCustomerForm.vue'
 import ConfirmDialog from './components/ConfirmDialog.vue'
 

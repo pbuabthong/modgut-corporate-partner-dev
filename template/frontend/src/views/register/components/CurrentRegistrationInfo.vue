@@ -1,5 +1,5 @@
 <template>
-  <BoxDisplay :data="data" :linebreak="linebreak" />
+  <BoxDisplay v-if="data.length" :data="data" width="10rem" :linebreak="linebreak" />
 </template>
 <script lang="ts" setup>
 import { computed, ref } from 'vue'
@@ -22,9 +22,9 @@ const { t } = useI18n()
 
 const data = computed(() =>
   [
-    [t('id.kit'), route.query.htid as string],
     [t('title.customerName'), identifier.value.fullname],
     [t('title.hn'), identifier.value.hn],
+    [t('id.kit'), route.query.htid as string],
   ].filter((item) => item[1])
 )
 

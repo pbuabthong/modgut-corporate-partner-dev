@@ -7,7 +7,7 @@
         {{ t('instruction.fillInCosentChannel[1]') }}
       </template>
       <template #right>
-        <CustomerInfoWithHN linebreak />
+        <CurrentRegistrationInfo linebreak />
       </template>
     </Header>
 
@@ -79,7 +79,7 @@
             showTextOnSM
           />
           <Button
-            @click="router.push({ name: 'consentAlternative', query: { cid: route.query.cid } })"
+            @click="router.push({ name: 'consentAlternative', query: route.query })"
             buttonType="rightSlash"
             :label="detail.cant"
             icon="fa-solid fa-circle-exclamation"
@@ -125,8 +125,8 @@ import Button from '@/components/Button.vue'
 import InputBox from '@/components/InputBox.vue'
 import Message from 'primevue/message'
 import ReceivedDialog from './components/ReceivedDialog.vue'
-import CustomerInfoWithHN from '@/views/customer-info/components/CustomerInfoWithHN.vue'
 import ConfirmConsentedDialog from './components/ConfirmConsentedDialog.vue'
+import CurrentRegistrationInfo from '@/views/register/components/CurrentRegistrationInfo.vue'
 
 import { ConsentChannel, InputBoxType } from '@/types'
 // import { IConsentNotify } from '@/types/data'
@@ -247,7 +247,7 @@ function changeChannel() {
   Object.assign(displayMessage, { ...INITIAL_DISPLAY_STATE })
   destination.value = ''
   // Change route
-  router.push({ name: 'consentRequest', query: { channel: otherVia.value, cid: route.query.cid } })
+  router.push({ name: 'consentRequest', query: { channel: otherVia.value, ...route.query } })
 }
 
 // Validation Display

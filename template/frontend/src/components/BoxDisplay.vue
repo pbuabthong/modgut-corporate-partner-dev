@@ -5,7 +5,13 @@
       class="tw-bg-red-100 tw-p-4 tw-rounded-lg tw-flex tw-gap-x-6 tw-gap-y-1"
     >
       <div v-for="value in data" class="tw-flex">
-        <div :style="{ width: width }" class="tw-min-w-[6rem] tw-mr-3">{{ value[0] }}:</div>
+        <div
+          :style="linebreak ? { width: width } : undefined"
+          :class="{ 'tw-min-w-[6rem]': linebreak }"
+          class="tw-mr-3"
+        >
+          {{ value[0] }}:
+        </div>
         {{ value[1] }}
       </div>
     </div>

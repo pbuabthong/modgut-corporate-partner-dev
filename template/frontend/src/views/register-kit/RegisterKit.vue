@@ -97,7 +97,7 @@
       ref="consentWarningDialog"
       :isLoading="isLoadingConsentStatus"
       @recheckConsent="getActiveConsent"
-      @giveConsent="router.push({ name: 'consentTypes', query: { cid: route.query.cid } })"
+      @giveConsent="router.push({ name: 'consentTypes', query: { ...route.query } })"
     />
     <!-- Undergoing Test Kit Warning Modal -->
     <UndergoingKitWarningDialog ref="undergoingKitWarningDialog" />
