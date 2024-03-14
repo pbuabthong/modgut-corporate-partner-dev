@@ -16,6 +16,17 @@ TITLE_NAME_CHOICES = (
     ('Miss','เด็กหญิง')
 )
 
+SENDER_SYSTEM_CHOICES = (
+    ('s1_portal',   'S1 Portal'),
+    ('s2_partner',  'S2 Partner'),
+    ('lab',         'Lab'),
+    ('office',      'Back-Office'),
+    ('client',      'Client'),
+    ('cron',        'Cron'),
+    ('research',    'Research')
+)
+
+
 def get_default_last_update():
     return {
         "username": [None],
@@ -109,3 +120,42 @@ class address(models.Model):
     loc_state = models.CharField(max_length=30,null=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
+
+
+class client_notification_log(models.Model):
+    custom_user = models.ForeignKey(custom_user, on_delete=models.CASCADE, null=True)
+    template_id = models.IntegerField(null=True)
+    sent_from = models.CharField(max_length=255)
+    to = models.CharField(max_length=255)
+    subject = models.CharField(max_length=1000, null=True)
+    msg_body = models.TextField()
+    channel = models.CharField(max_length=5, choices=CONTACT_CHANNEL_CHOICES, null=True)
+    sender_system = models.CharField(max_length=15, choices=SENDER_SYSTEM_CHOICES, null=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+class client_notification_failed_log(models.Model):
+    custom_user = models.ForeignKey(custom_user, on_delete=models.CASCADE, null=True)
+    template_id = models.IntegerField(null=True)
+    sent_from = models.CharField(max_length=255)
+    to = models.CharField(max_length=255)
+    subject = models.CharField(max_length=1000, null=True)
+    msg_body = models.TextField()
+    channel = models.CharField(max_length=5, choices=CONTACT_CHANNEL_CHOICES, null=True)
+    err_msg = models.TextField()
+    allow_office_resend = models.BooleanField(default=True)
+    remark = models.CharField(max_length=100, null=True)
+    sender_system = models.CharField(max_length=15, choices=SENDER_SYSTEM_CHOICES, null=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def check_allow_office_resend(self, type):
+        system_allow_resend = [
+            'Received to Lab', 'Successful Report', 'Closed w Send Replc', 
+            'Closed with Refund', 'CF: Closed w Unsuccess', 'Canceled', 
+            'Inform password changed', 'Inform email changed', 'Inform username changed', 
+            'Inform mobile number changed'
+        ]
+        if type in system_allow_resend:
+            return True
+        return False
