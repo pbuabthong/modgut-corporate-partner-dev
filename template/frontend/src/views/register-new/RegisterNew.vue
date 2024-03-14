@@ -69,8 +69,9 @@ import { IAffiliate, ICustomerProfile } from '@/types/data'
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
 
-import { useRouter } from 'vue-router'
+import { useRouter, useRoute } from 'vue-router'
 const router = useRouter()
+const route = useRoute()
 
 import { useError } from '@/composables/error'
 const { getResponseErrorMessage } = useError()
@@ -115,7 +116,7 @@ watch(customer, () => setDirty())
 
 function handleSuccessfulLeave(cid: number) {
   clearDirty()
-  router.push({ name: 'consentTypes', query: { cid } })
+  router.push({ name: 'consentTypes', query: { cid, ...route.query } })
 }
 
 // ----------------------------------------------------------------------
