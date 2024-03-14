@@ -183,21 +183,28 @@ storeCustomerInfo()
 
 // Check kit and show info -----------------------------------
 
-import { validateTestKitCode, validateKitRegistration } from './validators/kit'
+import { formatHashCode } from '@/utils/kit'
+import { validateHashCode, validateKitRegistration } from './validators/kit'
 
 const KIT_INIT_STATE = { package_name: '', package_account_type: '' }
+
 const kit = reactive<ITestKitPackage>({ ...KIT_INIT_STATE })
 const isChecking = ref(false)
 
 watch(
   () => formData.hash_code,
-  async (val) => {
+  async (codeOrURL) => {
     // Reset old kit info
     Object.assign(kit, { ...KIT_INIT_STATE })
-    // Validate test kit code pattern, on valid, get kit package
-    const validation = validateTestKitCode(val)
+
+    // Get hash code and check if it's a valid one
+    const code = formatHashCode(codeOrURL)
+    const validation = validateHashCode(code)
     if (validation.error) return
-    await getKitPackage(val)
+    formData.hash_code = code
+
+    // Get kit package
+    await getKitPackage(code)
   }
 )
 
