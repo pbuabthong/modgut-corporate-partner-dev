@@ -1,5 +1,8 @@
 <template>
   <div>
+    <div class="tw-flex tw-justify-end tw-mb-6">
+      <CurrentRegistrationInfo />
+    </div>
     <div class="tw-flex tw-justify-between tw-items-center tw-mb-6">
       <Button
         @click="handleBack"
@@ -101,6 +104,7 @@ import Checkbox from 'primevue/checkbox'
 import Dialog from '@/components/Dialog.vue'
 import Button from '@/components/Button.vue'
 import InputBox from '@/components/InputBox.vue'
+import CurrentRegistrationInfo from '@/views/register/components/CurrentRegistrationInfo.vue'
 
 import { accountAuthStore } from '@/stores/auth'
 
@@ -201,7 +205,7 @@ async function createConsent() {
     }
     await axios.post('/api/consent/response', body, getCSRFConfig())
     // Preview
-    router.push({ name: 'consentPreview', query: { cid: route.query.cid } })
+    router.push({ name: 'consentPreview', query: route.query })
     setTimeout(() => scrollToBottom(), 500)
     getActiveConsent()
   } catch (error) {
@@ -216,9 +220,9 @@ async function createConsent() {
 function handleBack() {
   switch (route.name) {
     case 'consentPrint':
-      return router.push({ name: 'consentAlternative', query: { cid: route.query.cid } })
+      return router.push({ name: 'consentAlternative', query: route.query })
     case 'consentPreview':
-      return router.push({ name: 'consentPrint', query: { cid: route.query.cid } })
+      return router.push({ name: 'consentPrint', query: route.query })
   }
 }
 
@@ -230,7 +234,7 @@ function handleNext() {
       success.value = true
       break
     case 'consentPreview':
-      router.push({ name: 'registerKit', query: { cid: route.query.cid } })
+      router.push({ name: 'registerKit', query: route.query })
   }
 }
 </script>

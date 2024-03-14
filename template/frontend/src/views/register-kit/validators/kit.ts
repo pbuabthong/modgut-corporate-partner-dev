@@ -1,5 +1,5 @@
 import Joi from 'joi'
-import { formatTestKitCode } from '@/utils/kit'
+import { formatHashCode } from '@/utils/kit'
 import { ITestKitRegistration } from '@/types/data'
 
 // Validate test kit code should be like 'xxxx-xxxx-xxxx-xxxx'
@@ -26,8 +26,8 @@ const testKitRegistrationSchema = Joi.object({
   'string.empty': 'validation.required',
 })
 
-export function validateTestKitCode(code: string) {
-  code = formatTestKitCode(code)
+export function validateHashCode(code: string) {
+  code = formatHashCode(code)
   return hashCodeValidator.validate(code)
 }
 

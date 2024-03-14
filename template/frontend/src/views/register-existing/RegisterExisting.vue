@@ -1,6 +1,9 @@
 <template>
-  <div class="sm:tw-text-2xl tw-text-xl tw-font-medium tw-pt-5 tw-mb-6">
-    {{ t('instruction.chooseRegisterAccount') }}
+  <div class="tw-flex tw-justify-between tw-items-center tw-mb-6">
+    <div class="sm:tw-text-2xl tw-text-xl tw-font-medium">
+      {{ t('instruction.chooseRegisterAccount') }}
+    </div>
+    <CurrentRegistrationInfo />
   </div>
   <div>
     <FilterPanel @search="handleSearch" :isLoading="isLoading" class="tw-mb-3" />
@@ -123,12 +126,14 @@ import { DEFAULT_FILTERS } from '@/assets/default'
 import FilterPanel from '@/components/FilterPanel.vue'
 import DataTable from '@/components/DataTable.vue'
 import RichCell from '@/components/RichCell.vue'
+import CurrentRegistrationInfo from '@/views/register/components/CurrentRegistrationInfo.vue'
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
 
-import { useRouter } from 'vue-router'
+import { useRouter, useRoute } from 'vue-router'
 const router = useRouter()
+const route = useRoute()
 
 import { useLoading } from '@/composables/loading'
 const { isLoading, setLoading } = useLoading()
@@ -196,7 +201,7 @@ watch(selected, () => setDirty())
 
 function handleSuccessfulLeave() {
   clearDirty()
-  router.push({ name: 'registerKit', query: { cid: selected.value?.id } })
+  router.push({ name: 'registerKit', query: { cid: selected.value?.id, ...route.query } })
 }
 
 // --------------------------------------------------------
