@@ -43,7 +43,7 @@
         />
         <InputBox
           id="consent-method"
-          :modelValue="consentInfo.consent_destination"
+          :modelValue="consentInfo.consent_type"
           :label="t('title.consentType')"
           :disabled="true"
         />
@@ -142,13 +142,8 @@ async function getActiveConsent() {
   try {
     const params = { params: { user_id: route.query.cid } }
     const result = await axios.get('/api/consent/info', params)
-    consentInfo.value = {
-      amount: result.data.amount,
-      consent_date: dayjs(result.data.consent_date).format('DD/MM/YYYY'),
-      consent_destination: result.data.destination,
-      type: result.data.type,
-      requester: result.data.requester,
-    }
+    consentInfo.value = result.data as IConsentInfo
+    consentInfo.value.consent_date = dayjs(consentInfo.value.consent_date).format('DD/MM/YYYY')
     // TODO: use env variable replace host:port
     successConsentFile.value = `http://127.0.0.1:8080/api/consent/files/${result.data.file_path}`
   } catch (error) {
