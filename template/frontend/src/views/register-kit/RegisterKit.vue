@@ -220,6 +220,7 @@ async function getKitPackage(hash_code: string) {
     console.error(error)
     if (error instanceof AxiosError) {
       const e = getResponseErrorMessage(error)
+      if (e.key === '')
       displayMessage.value.message = e.message
       displayMessage.value.isShown = true
     }
