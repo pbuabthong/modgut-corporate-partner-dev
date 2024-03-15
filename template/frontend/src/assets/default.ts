@@ -213,9 +213,9 @@ export const ACCOUNT_AUTH_STORE_INIT_STATE: IAccountAuthStore = {
 
 export const CONSENT_INFO_INIT_STATE: IConsentInfo = {
   amount: 0,
-  type: 'email',
   consent_date: '',
   consent_destination: '',
+  consent_type: '',
   requester: null,
 }
 
