@@ -6,8 +6,7 @@ from django.utils.decorators import method_decorator
 from django.views.decorators.csrf import csrf_protect
 from django.http.response import FileResponse, HttpResponse
 from django.conf import settings
-from django.utils.http import urlsafe_base64_decode
-from django.utils.encoding import force_str
+
 from django.contrib.auth import get_user_model
 
 from django_redis import get_redis_connection
@@ -24,8 +23,8 @@ from app_utils.encrypt_pdf import encrypt_pdf
 from app_utils.send_email_partner import test_send_email_corp
 from app_utils.send_sms_partner import test_send_sms_corp
 from consents.utils import consent as cs
+from consents.utils.decrypt import decrypt_customer_info
 from authentication.utils import generate_token_from_uid
-from account.utils import generate_token
 
 from user_profile.models import custom_user
 from user_account.models import customer
@@ -358,33 +357,6 @@ class ConsentResponse(APIView):
             )
 
 
-def decrypt_customer_info(
-    request, uidb64, token, contact, consent_type, staff_id, ws_token
-):
-
-    uid = force_str(urlsafe_base64_decode(uidb64))
-    contact = force_str(urlsafe_base64_decode(contact))
-    consent_type = force_str(urlsafe_base64_decode(consent_type))
-    staff_id = force_str(urlsafe_base64_decode(staff_id))
-    ws_token = force_str(urlsafe_base64_decode(ws_token))
-
-    try:
-        customer_obj = customer.objects.get(pk=uid)
-    except Exception as e:
-        customer_obj = None
-        logging.error(f"Customer (id:{uid}) does not exist.")
-        raise Exception(str(e))
-
-    try:
-        staff_obj = User.objects.get(pk=staff_id)
-    except Exception as e:
-        staff_obj = None
-
-    if customer_obj and generate_token.check_token(customer_obj, token):
-        logging.info(f"Successfully decrypt customer info.")
-        return [uid, contact, consent_type, staff_id, ws_token]
-
-
 class Consent(APIView):
 
     @method_decorator(csrf_protect)
@@ -407,23 +379,38 @@ class Consent(APIView):
 
 
 class ConsentInfo(APIView):
+
     def get(self, request):
+        """
+        Get customer's consent document.
+        @param user_id: customer's id
+        @param test_kit_code: test kit code (hash_code)
+        """
         try:
+            # Get parameters from url
             user_id = request.query_params.get("user_id", None)
             test_kit_code = request.query_params.get("test_kit_code", None)
+
+            # On no `user_id`, get `user_id` from `test_kit_code`, otherwise use `user_id`
             if user_id is None:
                 user_id = lab_test.objects.get(
                     hash_code=test_kit_code
                 ).custom_user.user_id.id
             else:
                 user_id = int(user_id)
+
+            # Get related objects
             consent_obj = consent.objects.filter(user_id=user_id).order_by(
                 "-created_at"
             )
-            filter_consent_obj = consent_obj.filter(status="active")
+            filter_consent_obj = consent_obj.filter(
+                status="active"
+            )  # Get active consent
             customer_obj = customer.objects.get(id=user_id)
             custom_user_obj = custom_user.objects.get(user_id=customer_obj)
             staff_obj = User.objects.filter(id=filter_consent_obj[0].requester)
+
+            # Get staff data, if not exist, return empty data
             staff_data = (
                 AccountSerializer(staff_obj[0]).data
                 if len(staff_obj)
@@ -440,7 +427,10 @@ class ConsentInfo(APIView):
                 }
             )
 
+            # If customer has active consent, return consent info
             if len(filter_consent_obj):
+
+                # Check if consent file is store in this system
                 is_consent_store_in_sys = os.path.exists(
                     os.path.join(
                         settings.BASE_DIR,
@@ -448,19 +438,27 @@ class ConsentInfo(APIView):
                         filter_consent_obj[0].real_path,
                     )
                 )
+
+                # If not store in this system, create and encrypt pdf
                 if not is_consent_store_in_sys:
+
                     logging.info(
-                        "Activate create PDF with status active but not store in system (adult) !!!"
+                        "Creating PDF file for an active ADULT consent which not store in this system ..."
                     )
+
+                    # Define running number, default is 01
                     amount_consent = consent.objects.filter(user_id=user_id).order_by(
                         "created_at"
                     )
                     last = amount_consent.last().real_path.split("_")[4][0:2]
                     running_number = format(int(last), "02d")
+
+                    # Get owner password
                     owner_pwd = LIST_PROTECTED_PDF_PWD[
                         int(filter_consent_obj[0].protected_pwd)
                     ]
-                    # create adult pdf
+
+                    # Create PDF consent for adult
                     real_path = cs.consent_adult_create_pdf(
                         request,
                         user_id,
@@ -468,13 +466,14 @@ class ConsentInfo(APIView):
                         running_number,
                         filter_consent_obj[0].consent_date,
                     )
-                    # encrpyt pdf
+
+                    # Encrypt PDF
                     pdf_file_name = real_path.split("/")[2]
+
                     logging.info(
-                        '{} is using "{}" for encryption.'.format(
-                            pdf_file_name, owner_pwd
-                        )
+                        f'{pdf_file_name} is using "{owner_pwd}" for encryption.'
                     )
+
                     consent_file = os.path.join(
                         PROJECT_DIR, f"protected/client/{real_path}"
                     )
@@ -486,15 +485,20 @@ class ConsentInfo(APIView):
                         PROJECT_DIR,
                         f"protected/client/u_{format(user_id, '08d')}/consent/{pdf_file_name}",
                     )
+
                     os.rename(consent_file, renamed_consent_file)
                     encrypt_pdf(renamed_consent_file, owner_pwd, protected_file)
                     os.remove(renamed_consent_file)
 
-                logging.info(
-                    f"Customer (id:{user_id}) was viewing consent info."
-                    if not request.user
-                    else f"Nurse {request.user} was viewing consent info."
-                )
+                if request.user:
+                    logging.info(
+                        f"Response the consent information to the nurse({request.user.id})"
+                    )
+                else:
+                    logging.info(
+                        f"Response the consent information to the customer({user_id})"
+                    )
+
                 return JsonResponse(
                     {
                         "amount": len(consent_obj),
