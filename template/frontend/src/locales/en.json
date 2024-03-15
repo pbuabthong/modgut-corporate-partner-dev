@@ -113,7 +113,7 @@
     "consentCantEmail": "Cannot use email",
     "consentCantMobile": "Cannot use mobile",
     "consentPaper": "Paper Document",
-    "consentNumberGiven": "Number of given consent",
+    "consentNumberGiven": "Number of Given Consent",
     "consentType": "Consent Method",
     "consentRequester": "Consent Requester",
     "consentDestination": "E-Mail/Tel. Destination",
@@ -248,6 +248,7 @@
     "webConfig": {
       "C1_is_lifestyle_questionnaire_required": "The lifestyle questionnaire is disabled, so you cannot record the customer's lifestyle questionnaire."
     },
+    "noActiveConsent": "The customer's active consent was not found in the system. Please ask your customer to provide consent.",
     "error400": "Invalid input, please check again. (400) (Reason: {info})",
     "error500": "An unspecified error occurred. Please contact Modgut's IT administrators for more information. (500) (Reason: {info})",
     "unknown": "An unknown error occurred. Please refresh the page and try again. If the problem persists, please contact Modgut's IT administrators for more information."

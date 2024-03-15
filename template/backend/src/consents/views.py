@@ -393,50 +393,28 @@ class ConsentInfo(APIView):
             test_kit_code = request.query_params.get("test_kit_code", None)
 
             # On no `user_id`, get `user_id` from `test_kit_code`, otherwise use `user_id`
-            if user_id is None:
-                user_id = lab_test.objects.get(
-                    hash_code=test_kit_code
-                ).custom_user.user_id.id
-            else:
-                user_id = int(user_id)
+            if user_id is None and test_kit_code is not None:
+                lab_test_obj = lab_test.objects.get(hash_code=test_kit_code)
+                user_id = lab_test_obj.custom_user.user_id.id
 
             # Get related objects
-            consent_obj = consent.objects.filter(user_id=user_id).order_by(
+            consent_objs = consent.objects.filter(user_id=user_id).order_by(
                 "-created_at"
             )
-            filter_consent_obj = consent_obj.filter(
-                status="active"
-            )  # Get active consent
+
+            active_consent_obj = consent_objs.filter(status="active").first()
             customer_obj = customer.objects.get(id=user_id)
             custom_user_obj = custom_user.objects.get(user_id=customer_obj)
-            staff_obj = User.objects.filter(id=filter_consent_obj[0].requester)
-
-            # Get staff data, if not exist, return empty data
-            staff_data = (
-                AccountSerializer(staff_obj[0]).data
-                if len(staff_obj)
-                else {
-                    "id": None,
-                    "first_name": None,
-                    "middle_name": None,
-                    "last_name": None,
-                    "role": None,
-                    "affiliate": None,
-                    "location": None,
-                    "email": None,
-                    "mobile": None,
-                }
-            )
 
             # If customer has active consent, return consent info
-            if len(filter_consent_obj):
+            if active_consent_obj:
 
                 # Check if consent file is store in this system
                 is_consent_store_in_sys = os.path.exists(
                     os.path.join(
                         settings.BASE_DIR,
                         "protected/client/",
-                        filter_consent_obj[0].real_path,
+                        active_consent_obj.real_path,
                     )
                 )
 
@@ -456,7 +434,7 @@ class ConsentInfo(APIView):
 
                     # Get owner password
                     owner_pwd = LIST_PROTECTED_PDF_PWD[
-                        int(filter_consent_obj[0].protected_pwd)
+                        int(active_consent_obj.protected_pwd)
                     ]
 
                     # Create PDF consent for adult
@@ -465,7 +443,7 @@ class ConsentInfo(APIView):
                         user_id,
                         custom_user_obj,
                         running_number,
-                        filter_consent_obj[0].consent_date,
+                        active_consent_obj.consent_date,
                     )
 
                     # Encrypt PDF
@@ -500,65 +478,101 @@ class ConsentInfo(APIView):
                         f"Response the consent information to the customer({user_id})"
                     )
 
-                # return JsonResponse(
-                #     {
-                #         "amount": len(consent_obj),
-                #         "file_path": os.path.join(
-                #             filter_consent_obj[0].hash_path,
-                #             filter_consent_obj[0].real_path,
-                #         ),
-                #         "destination": (
-                #             filter_consent_obj[0].consent_destination
-                #             if not filter_consent_obj[0].type == "client_app"
-                #             else "client.modgut.com"
-                #         ),
-                #         "consent_type": filter_consent_obj[0].type,
-                #         "requester": format_fullname(
-                #             staff_data["first_name"],
-                #             staff_data["middle_name"],
-                #             staff_data["last_name"],
-                #         ),
-                #         "consent_date": filter_consent_obj[0].consent_date,
-                #     }
-                # )
-                consent_data = ConsentSerializer(filter_consent_obj[0]).data
+                consent_data = ConsentSerializer(active_consent_obj).data
                 consent_data["file_path"] = os.path.join(
-                    filter_consent_obj[0].hash_path, filter_consent_obj[0].real_path
+                    active_consent_obj.hash_path, active_consent_obj.real_path
                 )
                 return JsonResponse(consent_data)
+
+            # If customer does not have active consent, return `None`
+            else:
+                logging.info(f"Customer (id:{user_id}) does not have active consent.")
+                return JsonResponse(
+                    {
+                        "error": "Customer does not have active consent.",
+                        "error_i18n": "noActiveConsent",
+                        "key": "noActiveConsent",
+                    },
+                    status=status.HTTP_404_NOT_FOUND,
+                )
+
+        except lab_test.DoesNotExist:
+            logging.error(
+                f"Cannot get consent info: Test kit (hash_code: {test_kit_code}) does not exist and user ID is not provided."
+            )
+            return JsonResponse(
+                {
+                    "error": "Test kit does not exist and user ID is not provided.",
+                    "error_i18n": "cannotGetConsentStatus",
+                    "info": "Test kit does not exist and user ID is not provided.",
+                },
+                status=status.HTTP_404_NOT_FOUND,
+            )
 
         except Exception as error:
             logging.error(f"Error at get consent info: {error}")
             return JsonResponse(
-                {"msg": "Get consent failed."},
+                {
+                    "error": "Internal server error.",
+                    "error_i18n": "error500",
+                    "info": str(error),
+                },
                 status=status.HTTP_500_INTERNAL_SERVER_ERROR,
             )
 
 
 class ActiveConsent(APIView):
+
     def get(self, request):
+        """
+        Get customer's active consent status.
+        @param user_id: customer's id
+        @param test_kit_code: test kit code (hash_code)
+        """
         try:
+            # Get parameters from url
             user_id = request.query_params.get("user_id", None)
             test_kit_code = request.query_params.get("test_kit_code", None)
-            if user_id is None:
-                user_id = lab_test.objects.get(
-                    hash_code=test_kit_code
-                ).custom_user.user_id.id
 
-            consent_obj = consent.objects.filter(
+            # On no `user_id`, get `user_id` from `test_kit_code`
+            if user_id is None and test_kit_code is not None:
+                lab_test_obj = lab_test.objects.get(hash_code=test_kit_code)
+                user_id = lab_test_obj.custom_user.user_id.id
+
+            # Get active consent, set `is_active` to `True` if exist, otherwise `False`
+            consent_objs = consent.objects.filter(
                 user_id=user_id, status="active"
             ).order_by("-created_at")
+            is_active = len(consent_objs) > 0
+
             logging.info(
                 f"System was checking for active consent of customer (id: {user_id})."
             )
+            return JsonResponse({"is_active": is_active})
+
+        except lab_test.DoesNotExist:
+            logging.error(
+                f"Cannot get consent info: Test kit (hash_code: {test_kit_code}) does not exist and user ID is not provided."
+            )
             return JsonResponse(
                 {
-                    "is_active": len(consent_obj) > 0,
-                }
+                    "error": "Test kit does not exist and user ID is not provided.",
+                    "error_i18n": "cannotGetConsentStatus",
+                    "info": "Test kit does not exist and user ID is not provided.",
+                },
+                status=status.HTTP_404_NOT_FOUND,
             )
+
         except Exception as error:
             logging.error(f"Error at get consent info: {error}")
-            return JsonResponse({"msg": "Get consent failed."})
+            return JsonResponse(
+                {
+                    "error": "Internal server error.",
+                    "error_i18n": "error500",
+                    "info": str(error),
+                },
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            )
 
 
 def get_report_consent(request, report_hash, report_name):

@@ -1,6 +1,8 @@
 <template>
-  <Container v-if="consentFile" notitle>
+  <Container notitle>
+    <Message :displayMessage="displayMessage" />
     <iframe
+      v-if="consentFile"
       id="consent"
       :src="`${consentFile}#view=fit`"
       class="tw-w-full tw-h-fit tw-aspect-video"
@@ -47,12 +49,10 @@
       </div>
     </div>
   </Container>
-  <div v-else>
-    <ConsentWarningDialog
-      ref="consentWarningDialog"
-      @giveConsent="router.push({ name: 'consentTypes' })"
-    />
-  </div>
+  <ConsentWarningDialog
+    ref="consentWarningDialog"
+    @giveConsent="router.push({ name: 'consentTypes', query: { cid: route.params.id } })"
+  />
   <Dialog
     v-model:visible="confirming"
     type="warn"
@@ -80,7 +80,6 @@
       </div>
     </div>
   </Dialog>
-
   <Dialog
     v-model:visible="confirming_2"
     type="success"
@@ -136,9 +135,10 @@
 </template>
 <script lang="ts" setup>
 import { ref, onMounted } from 'vue'
-import axios from 'axios'
+import axios, { AxiosError } from 'axios'
 import dayjs from 'dayjs'
 
+import Message from '@/components/Message.vue'
 import Checkbox from 'primevue/checkbox'
 import Dialog from '@/components/Dialog.vue'
 import Button from '@/components/Button.vue'
@@ -162,6 +162,12 @@ import { useRouter, useRoute } from 'vue-router'
 const router = useRouter()
 const route = useRoute()
 
+import { useError } from '@/composables/error'
+const { getResponseErrorMessage } = useError()
+
+import { useDisplayMessage } from '@/composables/displayMessage'
+const { displayMessage } = useDisplayMessage()
+
 const consentInfo = ref<IConsentInfo>({ ...CONSENT_INFO_INIT_STATE })
 const consentFile = ref()
 const confirming = ref(false)
@@ -171,23 +177,30 @@ const success = ref(false)
 
 // Consent --------------------------------------------------------
 
+const consentWarningDialog = ref()
+
 async function getConsentInfo() {
   try {
-    const result = await axios({
-      method: 'GET',
-      url: `/api/consent/info`,
-      params: { user_id: route.params.id, test_kit_code: route.params.code },
-    })
-    if (!result.data.hasOwnProperty('msg')) {
-      consentInfo.value = result.data as IConsentInfo
-      consentInfo.value.consent_date = dayjs(consentInfo.value.consent_date).format('DD/MM/YYYY')
-      consentFile.value = `${import.meta.env.VITE_WEB_URL}/api/consent/files/${
-        result.data.file_path
-      }`
-    }
+    // Get consent info
+    const params = { user_id: route.params.id, test_kit_code: route.params.code }
+    const result = await axios.get(`/api/consent/info`, { params })
+    // Set consent info
+    consentInfo.value = result.data as IConsentInfo
+    consentInfo.value.consent_date = dayjs(consentInfo.value.consent_date).format('DD/MM/YYYY')
+    consentFile.value = `${import.meta.env.VITE_WEB_URL}/api/consent/files/${result.data.file_path}`
   } catch (error) {
-    console.log(error)
-    console.log(`Error getting consent info.`)
+    console.error(error)
+    displayMessage.value.severity = 'error'
+    if (error instanceof AxiosError) {
+      const e = getResponseErrorMessage(error)
+      if (e.key === 'noActiveConsent') consentWarningDialog.value.visible = true
+      displayMessage.value.message = e.message
+    } else if (error instanceof Error) {
+      displayMessage.value.message = error.message
+    } else {
+      displayMessage.value.message = t('error.unknown')
+    }
+    displayMessage.value.isShown = true
   }
 }
 
