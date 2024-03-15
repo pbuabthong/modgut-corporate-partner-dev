@@ -11,24 +11,28 @@
           :modelValue="consentInfo.amount"
           :label="t('title.consentNumberGiven')"
           :disabled="true"
+          readOnly
         />
         <InputBox
           id="consent-method"
-          :modelValue="consentInfo.consent_destination"
+          :modelValue="consentInfo.consent_type"
           :label="t('title.consentType')"
           :disabled="true"
+          readOnly
         />
         <InputBox
           id="consent-date"
           :modelValue="consentInfo.consent_date"
           :label="t('date.consent')"
           :disabled="true"
+          readOnly
         />
         <InputBox
           id="consent-advisor"
           :modelValue="consentInfo.requester"
           :label="t('title.consentRequester')"
           :disabled="true"
+          readOnly
         />
       </div>
     </div>
@@ -63,13 +67,8 @@ async function getActiveConsent() {
       url: `/api/consent/info`,
       params: { user_id: route.params.customer_id },
     })
-    consentInfo.value = {
-      amount: result.data.amount,
-      consent_date: dayjs(result.data.consent_date).format('DD/MM/YYYY'),
-      consent_destination: result.data.destination,
-      type: result.data.type,
-      requester: result.data.requester,
-    }
+    consentInfo.value = result.data as IConsentInfo
+    consentInfo.value.consent_date = dayjs(consentInfo.value.consent_date).format('DD/MM/YYYY')
     consentFile.value = `${import.meta.env.VITE_WEB_URL}/api/consent/files/${result.data.file_path}`
   } catch (error) {
     console.log(error)

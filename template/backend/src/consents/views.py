@@ -1,5 +1,6 @@
 from app_utils.formatter import format_fullname
 
+from consents.serializers import ConsentSerializer
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404
 from django.utils.decorators import method_decorator
@@ -499,27 +500,32 @@ class ConsentInfo(APIView):
                         f"Response the consent information to the customer({user_id})"
                     )
 
-                return JsonResponse(
-                    {
-                        "amount": len(consent_obj),
-                        "file_path": os.path.join(
-                            filter_consent_obj[0].hash_path,
-                            filter_consent_obj[0].real_path,
-                        ),
-                        "destination": (
-                            filter_consent_obj[0].consent_destination
-                            if not filter_consent_obj[0].type == "client_app"
-                            else "client.modgut.com"
-                        ),
-                        "type": filter_consent_obj[0].type,
-                        "requester": format_fullname(
-                            staff_data["first_name"],
-                            staff_data["middle_name"],
-                            staff_data["last_name"],
-                        ),
-                        "consent_date": filter_consent_obj[0].consent_date,
-                    }
+                # return JsonResponse(
+                #     {
+                #         "amount": len(consent_obj),
+                #         "file_path": os.path.join(
+                #             filter_consent_obj[0].hash_path,
+                #             filter_consent_obj[0].real_path,
+                #         ),
+                #         "destination": (
+                #             filter_consent_obj[0].consent_destination
+                #             if not filter_consent_obj[0].type == "client_app"
+                #             else "client.modgut.com"
+                #         ),
+                #         "consent_type": filter_consent_obj[0].type,
+                #         "requester": format_fullname(
+                #             staff_data["first_name"],
+                #             staff_data["middle_name"],
+                #             staff_data["last_name"],
+                #         ),
+                #         "consent_date": filter_consent_obj[0].consent_date,
+                #     }
+                # )
+                consent_data = ConsentSerializer(filter_consent_obj[0]).data
+                consent_data["file_path"] = os.path.join(
+                    filter_consent_obj[0].hash_path, filter_consent_obj[0].real_path
                 )
+                return JsonResponse(consent_data)
 
         except Exception as error:
             logging.error(f"Error at get consent info: {error}")

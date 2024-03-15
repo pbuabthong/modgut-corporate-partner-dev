@@ -8,13 +8,21 @@ from consents.models import consent
 
 User = get_user_model()
 
+
 class ConsentSerializer(serializers.ModelSerializer):
-    amount = serializers.SerializerMethodField()
     requester = serializers.SerializerMethodField()
+    amount = serializers.SerializerMethodField()
+    consent_type = serializers.SerializerMethodField()
 
     class Meta:
         model = consent
-        fields = ['consent_date', 'consent_destination', 'type', 'requester', 'amount']
+        fields = [
+            "consent_date",
+            "consent_destination",
+            "consent_type",
+            "requester",
+            "amount",
+        ]
 
     def get_requester(self, obj):
         """
@@ -23,8 +31,19 @@ class ConsentSerializer(serializers.ModelSerializer):
         # TODO: Hide requester info on different partner
         account_user_obj = User.objects.filter(id=obj.requester).first()
         if account_user_obj:
-            return format_fullname(account_user_obj.first_name, account_user_obj.middle_name, account_user_obj.last_name)
+            return format_fullname(
+                account_user_obj.first_name,
+                account_user_obj.middle_name,
+                account_user_obj.last_name,
+            )
         return None
+
+    def get_consent_type(self, obj):
+        """
+        Get consent type
+        """
+        print(obj.get_type_display())
+        return obj.get_type_display()
 
     def get_amount(self, obj):
         """
