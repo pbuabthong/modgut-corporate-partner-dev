@@ -524,7 +524,8 @@
       "If you activate this account, this account will be able to access the system."
     ],
     "newNotifications": "You have {count} new notifications.",
-    "emptyUnreadNotification": "You have no new notifications."
+    "emptyUnreadNotification": "You have no new notifications.",
+    "alreadyGivenConsent": "You have already given consent. If you want to re-give consent, please contact the nurse to withdraw the previous consent before giving a new one."
   },
   "common": {
     "removeAll": "Remove All",

@@ -167,6 +167,7 @@ class ConsentResponse(APIView):
                         "error": "Customer already has active consent.",
                         "error_i18n": "alreadyHasActiveConsent",
                         "key": "alreadyHaveActiveConsent",
+                        "uid": uid,
                     },
                     status=status.HTTP_400_BAD_REQUEST,
                 )

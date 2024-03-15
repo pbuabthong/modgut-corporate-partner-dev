@@ -1,5 +1,8 @@
 <template>
   <div>
+    <Message v-if="alreadyGiven" severity="warn" :closable="false">
+      {{ t('instruction.alreadyGivenConsent') }}
+    </Message>
     <iframe id="consent" :src="consentFile" class="tw-w-full tw-aspect-video"></iframe>
     <div class="tw-mt-6">
       <div class="tw-grid tw-grid-cols-2 tw-gap-6">
@@ -39,6 +42,7 @@ import { IConsentInfo } from '@/types/data'
 import { CONSENT_INFO_INIT_STATE } from '@/assets/default'
 
 import InputBox from '@/components/InputBox.vue'
+import Message from 'primevue/message'
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
@@ -49,6 +53,8 @@ const route = useRoute()
 
 const consentInfo = ref<IConsentInfo>({ ...CONSENT_INFO_INIT_STATE })
 const consentFile = ref()
+
+// Active Consent ------------------------------------
 
 async function getActiveConsent() {
   try {
@@ -71,4 +77,12 @@ async function getActiveConsent() {
   }
 }
 getActiveConsent()
+
+// ---------------------------------------------------
+
+// Already Given Consent -----------------------------
+
+const alreadyGiven = ref(!!(route.query.given as string))
+
+// ---------------------------------------------------
 </script>

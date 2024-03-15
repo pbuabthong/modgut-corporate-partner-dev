@@ -58,7 +58,7 @@
       noLabel="common.cancel"
       yesLabel="common.save"
       :disabled="!confirmSent"
-      @confirm="go2ViewConsent"
+      @confirm="viewConsent"
     >
       <div class="tw-text-center">
         <div class="tw-mb-6">
@@ -68,7 +68,7 @@
       <template #action>
         <div class="tw-flex tw-items-center tw-justify-center tw-gap-2 tw-mt-6">
           <Button
-            @click="go2ViewConsent"
+            @click="viewConsent"
             :label="t('common.close')"
             icon="fa-solid fa-xmark"
             rounded
@@ -159,10 +159,10 @@ async function decryptURL() {
     if (error instanceof AxiosError) {
       const e = getResponseErrorMessage(error)
       if (e.key === 'alreadyHaveActiveConsent') {
-        
-      } else {
-        displayMessage.value.message = e.message
+        customer_id.value = error.response?.data.uid
+        return viewConsent(true)
       }
+      displayMessage.value.message = e.message
     } else {
       displayMessage.value.message = t('error.getConsentInfo')
       console.error(error)
@@ -176,8 +176,12 @@ async function initialGetCustomerInfo() {
 }
 initialGetCustomerInfo()
 
-function go2ViewConsent() {
-  router.push({ name: 'viewCustomerConsent', params: { customer_id: customer_id.value } })
+function viewConsent(given: boolean) {
+  router.push({
+    name: 'viewCustomerConsent',
+    params: { customer_id: customer_id.value },
+    query: { given: given ? 1 : undefined },
+  })
 }
 
 // -------------------------------------------
