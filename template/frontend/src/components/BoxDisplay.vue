@@ -4,10 +4,10 @@
       :class="{ 'tw-flex-col tw-min-w-[16rem]': linebreak }"
       class="tw-bg-red-100 tw-p-4 tw-rounded-lg tw-flex tw-gap-x-6 tw-gap-y-1"
     >
-      <div v-for="value in data" class="tw-flex">
+      <div v-for="value in data" class="tw-flex tw-items-end">
         <div
           :style="linebreak ? { width: width } : undefined"
-          :class="{ 'tw-min-w-[6rem]': linebreak }"
+          :class="{ 'tw-min-w-[6rem]': linebreak, 'tw-w-[6rem]': !width }"
           class="tw-mr-3"
         >
           {{ value[0] }}:
