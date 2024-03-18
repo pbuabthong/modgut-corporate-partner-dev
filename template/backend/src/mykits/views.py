@@ -81,7 +81,7 @@ class KitPackage(APIView):
             target_dis = biz_dis_pkg[2:5]
 
             partner_obj = partner.objects.get(id=settings.PARTNER_ID)
-            accepted = get_accepted_biz_dis(partner_obj)
+            accepted = get_accepted_biz_dis(partner_obj, target_biz)
 
             if target_biz not in accepted["businesses"]:
                 raise CustomErrorAsDict(
