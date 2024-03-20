@@ -1,6 +1,6 @@
 export interface IConsentInfo {
   amount: number
-  type: string
+  consent_type: string
   consent_date: string
   consent_destination: string
   requester: string | null

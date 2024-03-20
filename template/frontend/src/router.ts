@@ -249,6 +249,11 @@ const router = createRouter({
         },
       ],
     },
+    // Kit Registration Routes from QR Code
+    {
+      path: '/tube',
+      redirect: { name: 'register' },
+    },
     // Consent Routes
     {
       path: '/consent/',

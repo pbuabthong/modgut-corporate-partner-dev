@@ -25,7 +25,7 @@
           {{ emptyText || t('empty.default') }}
         </div>
       </template>
-      <Column v-if="!noorder" :key="selected" frozen>
+      <Column v-if="!noorder" frozen>
         <template #body="slotProps">{{ currentPageIndex * rows + slotProps.index + 1 }}</template>
       </Column>
       <Column
@@ -36,7 +36,6 @@
         :sortField="getSortOrdering(key as string)"
         :style="{ minWidth: `${96 * header.scale}px` }"
         :frozen="key === 'id'"
-        :key="selected"
       >
         <template #body="slotProps">
           <slot v-if="simpleSlot" :data="slotProps.data[key]">
@@ -45,7 +44,7 @@
           <slot v-else :name="`col(${key})`" :datatable="slotProps">{{ slotProps.data[key] }}</slot>
         </template>
       </Column>
-      <Column :header="actionHeader" field="id" :key="selected" alignFrozen="right" frozen>
+      <Column :key="selected" :header="actionHeader" field="id" alignFrozen="right" frozen>
         <template #body="slotProps">
           <slot name="action" :datatable="slotProps"></slot>
         </template>

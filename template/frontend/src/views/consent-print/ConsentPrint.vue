@@ -1,5 +1,8 @@
 <template>
   <div>
+    <div class="tw-flex tw-justify-end tw-mb-6">
+      <CurrentRegistrationInfo />
+    </div>
     <div class="tw-flex tw-justify-between tw-items-center tw-mb-6">
       <Button
         @click="handleBack"
@@ -40,7 +43,7 @@
         />
         <InputBox
           id="consent-method"
-          :modelValue="consentInfo.consent_destination"
+          :modelValue="consentInfo.consent_type"
           :label="t('title.consentType')"
           :disabled="true"
         />
@@ -101,6 +104,7 @@ import Checkbox from 'primevue/checkbox'
 import Dialog from '@/components/Dialog.vue'
 import Button from '@/components/Button.vue'
 import InputBox from '@/components/InputBox.vue'
+import CurrentRegistrationInfo from '@/views/register/components/CurrentRegistrationInfo.vue'
 
 import { accountAuthStore } from '@/stores/auth'
 
@@ -138,13 +142,8 @@ async function getActiveConsent() {
   try {
     const params = { params: { user_id: route.query.cid } }
     const result = await axios.get('/api/consent/info', params)
-    consentInfo.value = {
-      amount: result.data.amount,
-      consent_date: dayjs(result.data.consent_date).format('DD/MM/YYYY'),
-      consent_destination: result.data.destination,
-      type: result.data.type,
-      requester: result.data.requester,
-    }
+    consentInfo.value = result.data as IConsentInfo
+    consentInfo.value.consent_date = dayjs(consentInfo.value.consent_date).format('DD/MM/YYYY')
     // TODO: use env variable replace host:port
     successConsentFile.value = `http://127.0.0.1:8080/api/consent/files/${result.data.file_path}`
   } catch (error) {
@@ -201,7 +200,7 @@ async function createConsent() {
     }
     await axios.post('/api/consent/response', body, getCSRFConfig())
     // Preview
-    router.push({ name: 'consentPreview', query: { cid: route.query.cid } })
+    router.push({ name: 'consentPreview', query: route.query })
     setTimeout(() => scrollToBottom(), 500)
     getActiveConsent()
   } catch (error) {
@@ -216,9 +215,9 @@ async function createConsent() {
 function handleBack() {
   switch (route.name) {
     case 'consentPrint':
-      return router.push({ name: 'consentAlternative', query: { cid: route.query.cid } })
+      return router.push({ name: 'consentAlternative', query: route.query })
     case 'consentPreview':
-      return router.push({ name: 'consentPrint', query: { cid: route.query.cid } })
+      return router.push({ name: 'consentPrint', query: route.query })
   }
 }
 
@@ -230,7 +229,7 @@ function handleNext() {
       success.value = true
       break
     case 'consentPreview':
-      router.push({ name: 'registerKit', query: { cid: route.query.cid } })
+      router.push({ name: 'registerKit', query: route.query })
   }
 }
 </script>
