@@ -7,15 +7,6 @@ from email.mime.image import MIMEImage
 
 import requests, os, json
 
-def embed_image(file_name, title):
-    path_file = os.path.join(settings.STATICFILES_DIRS[0], "asset/email_template/banner", file_name)
-    banner_file = open(path_file, "rb")
-    banner_image = MIMEImage(banner_file.read())
-    banner_file.close()
-    banner_image.add_header("Content-ID", "<{}>".format(file_name))
-    banner_image.add_header('Content-Disposition', 'attachment', filename=title)
-    return banner_image
-
 
 def send_email_research(email_id, data=[]):
     try:
@@ -32,24 +23,18 @@ def send_email_research(email_id, data=[]):
         # requests.post(f'{settings.PARTNER_S1_HOSTNAME}/api/notification/inform_email', data=payload)
         raise e
     
-def test_send_email_corp(email_id, affiliate_name, customer_name, url, destination):
-    try:
-        # get email template
-        content = get_email_content(email_id=email_id, data=None)
-        subject = content['th_subject'].values[0].format(affiliate_name)
-        body = content['th_msg'].values[0].format(customer_name, affiliate_name, url)
-
-        # render to string
-        html_email_body = render_to_string('bootstrap_email.html', {'content': body.replace('\n', '<br>'),})
-
-        # add banner image @ S1:Celery
+def test_send_email_corp(mail_template_no, recipient_email_list, pref_lang, **kwargs):
+    """send email need these kwargs: {mail_template_no(str), recipient_email_list(list), pref_lang(str)} and other keys"""
+    try: 
+        # conbine data
+        kwargs.update({'mail_template_no':mail_template_no, 'recipient_email_list':recipient_email_list, 'pref_lang':pref_lang})
+        print(kwargs)
 
         # send email
-        task_name   = "celery_worker.task.celery_send_email"
-        queue_name  = "send_message_queue"
-        send_to_queue = app.send_task(task_name, queue=queue_name, kwargs={'recipient_email': destination, 'subject': subject, 'body': html_email_body})
-
-        print(f">>>>>>> {send_to_queue}") 
+        task_name       = "celery_worker.task.celery_send_email"
+        queue_name      = "send_message_queue"
+        send_to_queue   = app.send_task(task_name, queue=queue_name, kwargs=kwargs)
+        print(send_to_queue)
 
     except Exception as e:
         raise e

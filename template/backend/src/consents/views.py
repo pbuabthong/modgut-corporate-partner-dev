@@ -9,6 +9,7 @@ from django.conf import settings
 from django.utils.http import urlsafe_base64_decode
 from django.utils.encoding import force_str
 from django.contrib.auth import get_user_model
+from django.forms.models import model_to_dict
 
 from django_redis import get_redis_connection
 
@@ -85,10 +86,11 @@ class ConsentRequest(APIView):
             if channel == 'email':
                 # Send email to customer using celery
                 test_send_email_corp(
-                    email_id=11,
+                    mail_template_no='consent-adult',
+                    recipient_email_list=[model_to_dict(customer_obj)],
+                    pref_lang="TH",
                     affiliate_name=affiliate.affiliate.name_th,
-                    customer_name=f"{customer_obj.first_name} {customer_obj.middle_name} {customer_obj.last_name}",
-                    url=f"<a href='{settings.CSRF_TRUSTED_ORIGINS[0]}/consent/give/{url}'>{url}</a>", 
+                    url=f"{settings.CSRF_TRUSTED_ORIGINS[0]}/consent/give/{url}", 
                     destination=destination
                 )
             
