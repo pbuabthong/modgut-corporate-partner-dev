@@ -213,7 +213,11 @@ class AccountInfo(APIView):
         except CustomErrorAsDict as e:
             logging.error(f"Cannot create new staff: {e.error}")
             return JsonResponse(
-                {"error": e.error, "error_i18n": e.error_i18n, "info": str(e.info)},
+                {
+                    "error": e.error,
+                    "error_i18n": e.error_i18n,
+                    "info": str(e.info) if "info" in e.error_dict.keys() else None,
+                },
                 status=status.HTTP_400_BAD_REQUEST,
             )
 

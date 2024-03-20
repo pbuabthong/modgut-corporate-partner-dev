@@ -136,7 +136,11 @@ class KitPackage(APIView):
                 f"user {request.user} was getting tube package type BUT: {e.error}"
             )
             return JsonResponse(
-                {"error": e.error, "error_i18n": e.error_i18n, "info": e.info},
+                {
+                    "error": e.error,
+                    "error_i18n": e.error_i18n,
+                    "info": str(e.info) if "info" in e.error_dict.keys() else None,
+                },
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
