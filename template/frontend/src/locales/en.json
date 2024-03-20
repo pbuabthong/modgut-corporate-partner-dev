@@ -625,14 +625,14 @@
     "p5": "Approve Test Report",
     "p6": "View Customer",
     "p7": "Edit Customer",
-    "p8": "View Affiliate Unit",
-    "p9": "Create and Edit Affiliate Unit",
+    "p8": "View Affiliate",
+    "p9": "Create and Edit Affiliate",
     "p10": "View User Account",
     "p11": "Create and Edit User Account",
     "p12": "Register Sample Collection Kit",
-    "p13": "Configure Website Settings of Partner",
+    "p13": "Configure Website Setting of Partner",
     "all": "All",
-    "onlyInUnitEntity": "Only in unit entity",
+    "onlyInUnitEntity": "Only in the Affiliate",
     "onlyUnderResponsibility": "Only Under Responsibility"
   },
   "webSetting": {
@@ -643,23 +643,23 @@
     "notification": "B. Notification",
     "questionnaire": "C. Lifestyle Questionnaire",
     "aQ1": "Allow Modgut to send notifications to customers.",
-    "aQ1_1": "Notifications about received to lab and successful reports.",
-    "aQ1_1_1": "Schedule a time to send report to customers.",
+    "aQ1_1": "Notifications about received to lab and issuing successful reports.",
+    "aQ1_1_1": "Schedule a time to send reports to customers.",
     "aQ1_2": "Notifications about marketing and recommended products.",
-    "bQ1": "The language used for sending email notifications (sent to main partners and unit entities).",
+    "bQ1": "The language used for sending email notifications (sent to main partners and affiliates).",
     "bQ2": [
-      "Receive email notifications from other systems of Modgut, excluding the main partner system.",
+      "Receive email notifications from other internal systems, i.e., Lab and Office systems.",
       "e.g., Received to lab, Successful report."
     ],
     "bQ3": [
-      "Receive notifications from the main partner to the unit entities.",
-      "e.g.,  When sending reports to doctors or nurses."
+      "Receive notifications from the main partner to affiliates.",
+      "e.g., When sending reports to doctors or nurses."
     ],
     "bQ4": [
-      "Receive notifications from the unit entities to the main partner.",
-      "e.g.,  When registering sample collection kits."
+      "Receive notifications from affiliates to the main partner.",
+      "e.g., When registering sample collection kits."
     ],
-    "cQ1": "Do you want to enable or disable the customer's lifestyle questionnaire function?",
-    "cQ2": "If answering question 1 (is enabled), is it mandatory (with email remainder) or optional (without email remainder) to respond to the lifestyle questionnaire?"
+    "cQ1": "Do you want to enable or disable the customer's lifestyle questionnaire function in this partner system?",
+    "cQ2": "Given an answer of question 1 , “enabled”, is doing a lifestyle questionnaire mandatory (with email remainder) or optional (without email remainder)?"
   }
 }
