@@ -632,7 +632,7 @@
     "p12": "Register Sample Collection Kit",
     "p13": "Configure Website Settings of Partner",
     "all": "All",
-    "onlyInUnitEntity": "Only in unit entity",
+    "onlyInUnitEntity": "Only in the affiliate",
     "onlyUnderResponsibility": "Only Under Responsibility"
   },
   "webSetting": {
@@ -652,7 +652,7 @@
       "e.g., Received to lab, Successful report."
     ],
     "bQ3": [
-      "Receive notifications from the main partner to the affiliates.",
+      "Receive notifications from the main partner to affiliates.",
       "e.g., When sending reports to doctors or nurses."
     ],
     "bQ4": [
