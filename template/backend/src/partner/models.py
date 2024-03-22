@@ -85,3 +85,4 @@ class partner(models.Model):
     app_ver = models.CharField(max_length=10, null=True)
     int_ip = models.CharField(max_length=16, null=True)
     ext_ip = models.CharField(max_length=16, null=True)
+    bb_knownhost_uuid = models.CharField(max_length=16, null=True)
