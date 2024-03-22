@@ -23,8 +23,13 @@ def send_email_research(email_id, data=[]):
         # requests.post(f'{settings.PARTNER_S1_HOSTNAME}/api/notification/inform_email', data=payload)
         raise e
     
-def test_send_email_corp(mail_template_no, recipient_email_list, pref_lang, **kwargs):
-    """send email need these kwargs: {mail_template_no(str), recipient_email_list(list), pref_lang(str)} and other keys"""
+def send_email_corp(mail_template_no, recipient_email_list, pref_lang, **kwargs):
+    """
+    send email require kwargs: 
+        mail_template_no        string      Email template ID / No
+        recipient_email_list    list        A list that contain dictionary of recipient (staff, clien)
+        pref_lang               sting       prefer language
+    """
     try: 
         # conbine data
         kwargs.update({'mail_template_no':mail_template_no, 'recipient_email_list':recipient_email_list, 'pref_lang':pref_lang})
