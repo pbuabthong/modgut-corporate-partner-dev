@@ -18,35 +18,35 @@ sudo sh -c 'echo "\n# Mounting Filestore" >> /etc/fstab'
 sudo sh -c 'echo "10.169.202.194:/mg_corp_report /mnt/modgut-corperate-test-report-filestore nfs defaults,_netdev 0 0" >> /etc/fstab'
 sudo mount -a
 
-# Mounting Filestore step 3: Get the hostname and store it in a variable
-host_name=$(hostname)
+# # Mounting Filestore step 3: Get the hostname and store it in a variable
+# host_name=$(hostname)
 
-# Mounting Filestore step 4: Extract the {partner_name} part from the hostname (Assuming the hostname pattern is "partner-v1-{partner_name}")
-partner_name=$(echo "$host_name" | sed -n 's/partner-v1-\(.*\)/\1/p')
+# # Mounting Filestore step 4: Extract the {partner_name} part from the hostname (Assuming the hostname pattern is partner-{template_version}-{partner_name})
+# partner_name=$(echo "$host_name" | awk -F '-' '{print $NF}')
 
-# Mounting Filestore step 5: Check if the hostname contains "partner"
-if [[ "$host_name" == *"partner"* ]] && [[ -n "$partner_name" ]]; then
-    echo "Hostname contains 'partner'. Partner name extracted: $partner_name"
+# # Mounting Filestore step 5: Check if the hostname contains partner
+# if [[ "$host_name" == *"partner"* ]] && [[ -n "$partner_name" ]]; then
+#     echo "Hostname contains 'partner'. Partner name extracted: $partner_name"
 
-    # Check if the group exists, if not, create it
-    if ! getent group "$partner_name" > /dev/null; then
-        echo "Group '$partner_name' does not exist. Creating it..."
-        sudo groupadd "$partner_name"
-    else
-        echo "Group '$partner_name' already exists."
-    fi
+#     # Check if the group exists, if not, create it
+#     if ! getent group "$partner_name" > /dev/null; then
+#         echo "Group '$partner_name' does not exist. Creating it..."
+#         sudo groupadd "$partner_name"
+#     else
+#         echo "Group '$partner_name' already exists."
+#     fi
 
-    # Preparing the directory path
-    target_directory="/mnt/modgut-corperate-test-report-filestore/$partner_name"
-    
-    # Check if the target directory exists
-    if [ -d "$target_directory" ]; then
-        # Change the group owner of the directory and its contents to the new group
-        echo "Changing group ownership of $target_directory and its contents to group '$partner_name'."
-        sudo chgrp -R "$partner_name" "$target_directory"/*
-    else
-        echo "Target directory $target_directory does not exist."
-    fi
-else
-    echo "The hostname does not contain 'partner' or partner name could not be extracted."
-fi
+#     # Preparing the directory path
+#     target_directory="/mnt/modgut-corperate-test-report-filestore/$partner_name"
+
+#     # Check if the target directory exists
+#     if [ -d "$target_directory" ]; then
+#         # Change the group owner of the directory and its contents to the new group
+#         echo "Changing group ownership of $target_directory and its contents to group '$partner_name'."
+#         sudo chgrp -R "$partner_name" "$target_directory"/*
+#     else
+#         echo "Target directory $target_directory does not exist."
+#     fi
+# else
+#     echo "The hostname does not contain 'partner' or partner name could not be extracted."
+# fi
