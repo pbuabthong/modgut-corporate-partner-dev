@@ -225,23 +225,23 @@ pipelines:
           <<: *rsync-update-and-ssh-run
           deployment: Test
     rsync-update-multilple-vm-dev:
-      - step:
-          <<: *build-vue-app
-          deployment: Build Vue app
-          artifacts:
-            - ".git/**"
-            - ".gitignore"
-            - "template/frontend/**"
-          condition:
-            changesets:
-              includePaths:
-                - "template/frontend/**"
-      - step: 
-          <<: *pushback
-          condition:
-            changesets:
-              includePaths:
-                - "template/frontend/**"
+      # - step:
+      #     <<: *build-vue-app
+      #     deployment: Build Vue app
+      #     artifacts:
+      #       - ".git/**"
+      #       - ".gitignore"
+      #       - "template/frontend/**"
+      #     condition:
+      #       changesets:
+      #         includePaths:
+      #           - "template/frontend/**"
+      # - step: 
+      #     <<: *pushback
+      #     condition:
+      #       changesets:
+      #         includePaths:
+      #           - "template/frontend/**"
       - step:
           <<: *get-vm-external-ip-address-and-update-all-vm
           deployment: Test
