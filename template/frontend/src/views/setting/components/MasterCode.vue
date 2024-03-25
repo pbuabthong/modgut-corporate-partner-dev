@@ -1,6 +1,6 @@
 <template>
   <Container :title="t('title.masterCodeInfo')" icon="fa fa-building">
-    <template>
+    <template #default>
       <DataTable :data="partnerInfo.accepted_test_kits" paginator :headers="headers" noorder>
       <template #col(business)="slotProps">
         {{ slotProps.datatable.data.business }}
