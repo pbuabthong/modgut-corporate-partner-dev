@@ -1,7 +1,7 @@
 version: '3.9'
 services:
   partner_frontend:
-    # user: "0:1010" # run as root user and tbi-dev group
+    user: "0:1010" # run as root user and tbi-dev group
     container_name: partner_frontend_container
     image: nginx:1.21.4
     restart: unless-stopped
@@ -14,7 +14,7 @@ services:
       - TZ=Asia/Bangkok
 
   partner_backend:
-    # user: "9001:1010" # run as python (docker) user and tbi-dev group
+    user: "9001:1010" # run as python (docker) user and tbi-dev group
     container_name: partner_backend_container
     image: partner_img
     restart: unless-stopped
@@ -33,7 +33,7 @@ services:
       - ./backend/src/.env
 
   websocket:
-    # user: "9001:1010" # run as python (docker) user and tbi-dev group
+    user: "9001:1010" # run as python (docker) user and tbi-dev group
     container_name: websocket_container
     image: partner_img
     restart: unless-stopped
@@ -55,7 +55,7 @@ services:
       - redis
 
   redis:
-    # user: "0:1010" # run as root user and tbi-dev group
+    user: "0:1010" # run as root user and tbi-dev group
     container_name: redis_container
     image: "redis:latest"
     restart: unless-stopped
