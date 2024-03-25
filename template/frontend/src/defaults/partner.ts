@@ -1,4 +1,4 @@
-import { IPartner } from '@/types/data'
+import { IPartner, IMasterCode } from '@/types/data'
 
 export const SINGLE_PARTNER_TYPES = [
   'Single Hospital',
@@ -19,6 +19,7 @@ export const PARTNER_INFO_INIT_STATE: IPartner = {
   primary_email: '',
   inter_call_code: '',
   primary_mobile: '',
+  logo_image: '',
   // Web Configuration
   A1_1_is_order_noti_from_modgut_to_partner_customer_allowed: false,
   A1_1_1_day2delay_send_report: 0,
@@ -31,4 +32,15 @@ export const PARTNER_INFO_INIT_STATE: IPartner = {
   B4_2_noti_from_affiliate_to_partner_email: null,
   C1_is_lifestyle_questionnaire_required: false,
   C1_1_is_lifestyle_questionnaire_mandatory: false,
+  status: 'active',
+  vm_name: '',
+  // Master Code
+  accepted_test_kits: [],
+}
+
+export const MASTER_CODE_INIT_STATE: IMasterCode = {
+  id: '',
+  business: '',
+  distributor: '',
+  packages: [],
 }

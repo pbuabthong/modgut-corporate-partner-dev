@@ -133,7 +133,11 @@
     "customerAffiliates": "Customer Information with Affiliate",
     "notifications": "Notifications",
     "unreadNotifications": "New Notifications",
-    "readNotifications": "Earlier Notifications"
+    "readNotifications": "Earlier Notifications",
+    "masterCodeInfo": "Master Code Information",
+    "business": "Business",
+    "distributor": "Distributor",
+    "package": "Packages"
   },
   "id": {
     "account": "Account ID",
