@@ -17,3 +17,7 @@ def is_single_partner(partner_type):
     @param partner_type: The partner type to check.
     """
     return partner_type in SINGLE_PARTNERS
+
+NOT_ALLOWED_BUSINESS_LIST = [
+    "MG", "XG", "SP", "RS"
+]
