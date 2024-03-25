@@ -248,6 +248,6 @@ pipelines:
     rsync-update-application-and-startup-script:
       - step:
           <<: *rsync-update-and-ssh-run
+          deployment: Test
       - step:
           <<: *update-s2-instance-template
-          deployment: Test
