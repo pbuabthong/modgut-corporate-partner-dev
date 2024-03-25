@@ -137,18 +137,18 @@ definitions:
         script:
           - echo $GCLOUD_API_KEY > gcp-key.json
           - gcloud auth activate-service-account --key-file=gcp-key.json
-          - IP_LIST=$(gcloud compute instances list --project=$GCLOUD_PROJECT --filter="name~^partner-v" --format="value(networkInterfaces[0].accessConfigs[0].natIP)")
+          - IP_LIST=$(gcloud compute instances list --project=$GCLOUD_PROJECT --filter="name~^partner-v AND status=RUNNING" --format="value(networkInterfaces[0].accessConfigs[0].natIP)")
           - >
             IP_LIST="${REMOTE_IP}
             ${IP_LIST}"
           - echo $IP_LIST
-          - apt-get update && apt-get install -y rsync
-          - |
-            for IP in $IP_LIST; do
-              echo "Deploying to $IP"
-              rsync -ru --chmod=ugo=rwX --delete-after --exclude=.env --exclude=**/__pycache__/ $SOURCE_PATHS $REMOTE_USER@$IP:$REMOTE_PATH
-              ssh -A $REMOTE_USER@$IP "cd $REMOTE_PATH && $DEPLOY_COMMAND"
-            done
+          # - apt-get update && apt-get install -y rsync
+          # - |
+          #   for IP in $IP_LIST; do
+          #     echo "Deploying to $IP"
+          #     rsync -ru --chmod=ugo=rwX --delete-after --exclude=.env --exclude=**/__pycache__/ $SOURCE_PATHS $REMOTE_USER@$IP:$REMOTE_PATH
+          #     ssh -A $REMOTE_USER@$IP "cd $REMOTE_PATH && $DEPLOY_COMMAND"
+          #   done
 
     - step: &bump-and-tag-app-ver
         name: Bump app version and tag commit for main branch
