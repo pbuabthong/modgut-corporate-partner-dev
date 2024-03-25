@@ -245,3 +245,9 @@ pipelines:
       - step:
           <<: *get-vm-external-ip-address-and-update-all-vm
           deployment: Test
+    rsync-update-application-and-startup-script:
+      - step:
+          <<: *rsync-update-and-ssh-run
+      - step:
+          <<: *update-s2-instance-template
+          deployment: Test
