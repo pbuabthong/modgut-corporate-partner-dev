@@ -4,6 +4,7 @@ from qr_code.models import master_qr_table
 
 class PartnerSerializer(serializers.ModelSerializer):
     B3_1_noti_from_partner_to_affiliate_required = serializers.SerializerMethodField()
+    accepted_test_kits = serializers.SerializerMethodField()
 
     class Meta:
         model = partner
