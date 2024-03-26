@@ -315,9 +315,9 @@ class ConsentResponse(APIView):
             consent_obj.user = customer_obj
             consent_obj.consent_date = date.today().strftime("%Y-%m-%d")
             consent_obj.protected_pwd = LIST_PROTECTED_PDF_PWD.index(owner_pwd)
-            consent_obj.type = consent_type
+            consent_obj.consent_type = consent_type
             consent_obj.consent_destination = consent_destination
-            consent_obj.requester = staff_id
+            consent_obj.consent_requester = staff_id
             consent_obj.save()
             logging.info(f"Customer (id:{customer_id}) has successfully given consent.")
         except Exception as error:

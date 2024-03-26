@@ -10,7 +10,7 @@ User = get_user_model()
 
 
 class ConsentSerializer(serializers.ModelSerializer):
-    requester = serializers.SerializerMethodField()
+    consent_requester = serializers.SerializerMethodField()
     amount = serializers.SerializerMethodField()
     consent_type = serializers.SerializerMethodField()
 
@@ -20,16 +20,16 @@ class ConsentSerializer(serializers.ModelSerializer):
             "consent_date",
             "consent_destination",
             "consent_type",
-            "requester",
+            "consent_requester",
             "amount",
         ]
 
-    def get_requester(self, obj):
+    def get_consent_requester(self, obj):
         """
         Get requester of consent
         """
         # TODO: Hide requester info on different partner
-        account_user_obj = User.objects.filter(id=obj.requester).first()
+        account_user_obj = User.objects.filter(id=obj.consent_requester).first()
         if account_user_obj:
             return format_fullname(
                 account_user_obj.first_name,
