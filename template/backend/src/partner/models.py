@@ -80,3 +80,9 @@ class partner(models.Model):
     accepted_test_kits = models.JSONField(null=True)
     status = models.CharField(max_length=30, choices=STATUS_OF_PARTNERS, default="active")
     vm_name = models.CharField(max_length=64, null=True)
+
+    # bitbucket
+    app_ver = models.CharField(max_length=10, null=True)
+    int_ip = models.CharField(max_length=16, null=True)
+    ext_ip = models.CharField(max_length=16, null=True)
+    bb_knownhost_uuid = models.CharField(max_length=16, null=True)
