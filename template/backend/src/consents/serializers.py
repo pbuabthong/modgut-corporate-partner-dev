@@ -42,7 +42,6 @@ class ConsentSerializer(serializers.ModelSerializer):
         """
         Get consent type
         """
-        print(obj.get_consent_type_display())
         return obj.get_consent_type_display()
 
     def get_amount(self, obj):
