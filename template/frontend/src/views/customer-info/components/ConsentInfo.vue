@@ -32,7 +32,7 @@
         />
         <InputBox
           id="consent-advisor"
-          :modelValue="consentInfo.requester"
+          :modelValue="consentInfo.consent_requester"
           :label="t('title.consentRequester')"
           :disabled="true"
           readOnly

@@ -216,7 +216,7 @@ export const CONSENT_INFO_INIT_STATE: IConsentInfo = {
   consent_date: '',
   consent_destination: '',
   consent_type: '',
-  requester: null,
+  consent_requester: null,
 }
 
 // KITS --------------------------------------------------------------------
