@@ -251,4 +251,3 @@ pipelines:
           deployment: Test
       - step:
           <<: *update-s2-instance-template
-          deployment: Test
