@@ -6,7 +6,7 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('partner', '0017_alter_partner_status'),
+        ('partner', '0019_partner_bb_knownhost_uuid'),
     ]
 
     operations = [
