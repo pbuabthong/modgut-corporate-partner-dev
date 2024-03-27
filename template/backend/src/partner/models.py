@@ -7,6 +7,7 @@ class partner(models.Model):
     TYPE_OF_PARTNERS = [
         ("Group of Hospitals", "Group of Hospitals"),
         ("Group of Wellness Centers", "Group of Wellness Centers"),
+        ("Group of Small Partners", "Group of Small Partners"),
         ("Single Hospital", "Single Hospital"),
         ("Single Wellness Center", "Single Wellness Center"),
         ("Single Clinic", "Single Clinic"),
@@ -62,9 +63,7 @@ class partner(models.Model):
     B2_noti_recipient_org = models.CharField(
         max_length=30, choices=HIERARCHY, default="main_partner"
     )
-    B2_1_noti_from_modgut_to_partner_email = models.CharField(
-        max_length=256, null=True
-    )
+    B2_1_noti_from_modgut_to_partner_email = models.CharField(max_length=256, null=True)
     B3_noti_from_partner_to_affiliate_email = models.CharField(
         max_length=256, null=True
     )
@@ -78,5 +77,7 @@ class partner(models.Model):
     )
 
     accepted_test_kits = models.JSONField(null=True)
-    status = models.CharField(max_length=30, choices=STATUS_OF_PARTNERS, default="active")
+    status = models.CharField(
+        max_length=30, choices=STATUS_OF_PARTNERS, default="active"
+    )
     vm_name = models.CharField(max_length=64, null=True)
