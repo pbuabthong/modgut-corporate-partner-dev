@@ -14,7 +14,7 @@ from app_utils.query_request import (
 )
 from app_utils.error import CustomErrorAsDict
 
-from mykits.utils import get_accepted_biz_dis
+from mykits.utils import PARTNER_REPORT_READY_STATUSES, get_accepted_biz_dis
 from user_account.utils import update_customer_data
 from account.utils import is_only_doctor
 
@@ -532,6 +532,71 @@ class KitInfo(APIView):
                 {
                     "error": "Error occured while getting test kit information",
                     "error_i18n": "getTestKitInfo",
+                },
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            )
+
+
+class KitTestReport(APIView):
+
+    def put(self, request):
+        """
+        Send test report to doctor (Update status in D3:lab_test to 'Partner Approved Report')
+        @params hash_code   REQUIRED    Hash code of the test kit
+        """
+        hash_code = request.data.get("hash_code", None)
+
+        try:
+            # Get test kit information
+            lab_test_obj = get_object_or_404(lab_test, hash_code=hash_code)
+
+            # [VALIDATION] Check if the test report is already sent
+            if lab_test_obj.partner_report_status == "Partner Approved Report":
+                raise CustomErrorAsDict(
+                    {
+                        "error": "Test report is already sent",
+                        "error_i18n": "testReportAlreadySent",
+                    }
+                )
+
+            # [VALIDATION] Check if the test report is not ready to be sent
+            if lab_test_obj.partner_report_status not in PARTNER_REPORT_READY_STATUSES:
+                raise CustomErrorAsDict(
+                    {
+                        "error": "Test report is not ready to be sent",
+                        "error_i18n": "testReportNotReady",
+                    }
+                )
+
+            # Update status in lab_test
+            lab_test_obj.partner_report_status = "Partner Approved Report"
+            lab_test_obj.save()
+
+            logging.info(
+                f"user {request.user} was sending test report to doctor for test kit (hash_code: {hash_code})."
+            )
+            return JsonResponse({"message": "OK"})
+
+        except Http404:
+            logging.error(f"Invalid hash code: {hash_code}")
+            return JsonResponse(
+                {"error": "Invalid hash code", "error_i18n": "invalidHashCode"},
+                status=status.HTTP_404_NOT_FOUND,
+            )
+
+        except CustomErrorAsDict as e:
+            logging.error(f"Error occured while sending test report: {str(e)}")
+            return JsonResponse(
+                {"error": e.error, "error_i18n": e.error_i18n},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        except Exception as e:
+            logging.error(f"Error occured while sending test report: {str(e)}")
+            return JsonResponse(
+                {
+                    "error": "Error occured while sending test report",
+                    "error_i18n": "sendTestReport",
                 },
                 status=status.HTTP_500_INTERNAL_SERVER_ERROR,
             )

@@ -62,6 +62,12 @@ STATUS_CHOICES = [
     ('Canceled',                            'Canceled'),
 ]
 
+PARTNER_REPORT_STATUS_CHOICES = [
+    ('Complete Order',                      'Complete Order'),
+    ('Successful Report',                   'Successful Report'),
+    ('Partner Approved Report',             'Partner Approved Report'),
+]
+
 PACKAGE_CHOICES = (
     ("P1",  "Gut Health"),
     ("P2",  "Total Health"),
@@ -94,6 +100,7 @@ class lab_test(models.Model):
     collect_date = models.DateField(null=True)
     exp_date = models.DateField(null=True)
     status = models.CharField(max_length=64, choices=STATUS_CHOICES, default='PREP')
+    partner_report_status = models.CharField(max_length=64, choices=PARTNER_REPORT_STATUS_CHOICES, null=True)
     finished_questionnaire = models.BooleanField(default=False)
     is_collect_date_noti_showed = models.BooleanField(default=False)
     is_five_date_dietary_filled = models.BooleanField(default=False)
