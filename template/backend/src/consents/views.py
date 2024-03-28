@@ -310,7 +310,7 @@ class ConsentResponse(APIView):
             consent_obj.real_path = real_path
             consent_obj.status = "active"
             consent_obj.version = (
-                "TH01" if custom_user_obj.pref_lang == "thai" else "ENG01"
+                "TH02" if custom_user_obj.pref_lang == "thai" else "ENG02"
             )
             consent_obj.user = customer_obj
             consent_obj.consent_date = date.today().strftime("%Y-%m-%d")
@@ -399,7 +399,9 @@ class ConsentInfo(APIView):
             if user_id is None and test_kit_code is not None:
                 lab_test_obj = lab_test.objects.get(hash_code=test_kit_code)
                 user_id = lab_test_obj.custom_user.user_id.id
-
+            
+            # make user_id to int
+            user_id = int(user_id)
             # Get related objects
             consent_objs = consent.objects.filter(user_id=user_id).order_by(
                 "-created_at"
@@ -447,6 +449,7 @@ class ConsentInfo(APIView):
                         custom_user_obj,
                         running_number,
                         active_consent_obj.consent_date,
+                        version=active_consent_obj.version,
                     )
 
                     # Encrypt PDF
