@@ -462,11 +462,11 @@ class ConsentInfo(APIView):
                     )
                     renamed_consent_file = os.path.join(
                         PROJECT_DIR,
-                        f"protected/client/u_{format(user_id, '08d')}/consent/renamed.pdf",
+                        f"protected/client/u_{format(int(user_id), '08d')}/consent/renamed.pdf",
                     )
                     protected_file = os.path.join(
                         PROJECT_DIR,
-                        f"protected/client/u_{format(user_id, '08d')}/consent/{pdf_file_name}",
+                        f"protected/client/u_{format(int(user_id), '08d')}/consent/{pdf_file_name}",
                     )
 
                     os.rename(consent_file, renamed_consent_file)
