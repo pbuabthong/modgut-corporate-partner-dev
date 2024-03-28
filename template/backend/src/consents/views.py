@@ -443,7 +443,7 @@ class ConsentInfo(APIView):
                     # Create PDF consent for adult
                     real_path = cs.consent_adult_create_pdf(
                         request,
-                        user_id,
+                        int(user_id),
                         custom_user_obj,
                         running_number,
                         active_consent_obj.consent_date,
