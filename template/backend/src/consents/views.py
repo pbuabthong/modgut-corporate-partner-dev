@@ -399,7 +399,9 @@ class ConsentInfo(APIView):
             if user_id is None and test_kit_code is not None:
                 lab_test_obj = lab_test.objects.get(hash_code=test_kit_code)
                 user_id = lab_test_obj.custom_user.user_id.id
-
+            
+            # make user_id to int
+            user_id = int(user_id)
             # Get related objects
             consent_objs = consent.objects.filter(user_id=user_id).order_by(
                 "-created_at"
@@ -443,7 +445,7 @@ class ConsentInfo(APIView):
                     # Create PDF consent for adult
                     real_path = cs.consent_adult_create_pdf(
                         request,
-                        int(user_id),
+                        user_id,
                         custom_user_obj,
                         running_number,
                         active_consent_obj.consent_date,
@@ -462,11 +464,11 @@ class ConsentInfo(APIView):
                     )
                     renamed_consent_file = os.path.join(
                         PROJECT_DIR,
-                        f"protected/client/u_{format(int(user_id), '08d')}/consent/renamed.pdf",
+                        f"protected/client/u_{format(user_id, '08d')}/consent/renamed.pdf",
                     )
                     protected_file = os.path.join(
                         PROJECT_DIR,
-                        f"protected/client/u_{format(int(user_id), '08d')}/consent/{pdf_file_name}",
+                        f"protected/client/u_{format(user_id, '08d')}/consent/{pdf_file_name}",
                     )
 
                     os.rename(consent_file, renamed_consent_file)
