@@ -2,7 +2,7 @@ import { createRouter, createWebHistory } from 'vue-router'
 
 import i18n from './i18n'
 import { accountAuthStore } from './stores/auth'
-import { checkRightToAccess, getAccountInfo } from './utils/auth'
+import { checkRightToAccess, getAccountInfo, getCSRFToken } from './utils/auth'
 import { kitRegistrationRouteGuard, setWebConfig } from './utils/route'
 import { checkSinglePartner } from './utils/partner'
 import { partnerConfigStore } from './stores/partner'
@@ -249,6 +249,11 @@ const router = createRouter({
         },
       ],
     },
+    // Kit Registration Routes from QR Code
+    {
+      path: '/tube',
+      redirect: { name: 'register' },
+    },
     // Consent Routes
     {
       path: '/consent/',
@@ -303,7 +308,10 @@ router.beforeEach(async (to, _, next) => {
 
   // U1: For Page that not need to authenticate.
   const noNeed2AuthenNameList = ['viewCustomerConsent', 'customerGiveConsent']
-  if (noNeed2AuthenNameList.includes(to.name as string)) return next()
+  if (noNeed2AuthenNameList.includes(to.name as string)) {
+    await getCSRFToken()
+    return next()
+  }
 
   // U2: For Page that need to authenticate.
   const accountInfo = await getAccountInfo()

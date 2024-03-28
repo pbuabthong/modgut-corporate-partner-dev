@@ -177,6 +177,7 @@
           :disabled="disabled"
           :class="{ 'p-invalid': invalid }"
           class="p-w-full"
+          :allowEmpty="allowEmpty"
         />
         <Calendar
           v-else-if="type === 'date'"
@@ -315,6 +316,7 @@ const props = defineProps({
   mask: { type: String, default: undefined },
   // Tags
   tags: { type: Array as PropType<string[]>, default: [] },
+  allowEmpty: { type: Boolean, default: true },
 })
 const emit = defineEmits([
   'update:modelValue',

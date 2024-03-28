@@ -124,16 +124,14 @@ class AccountInfo(APIView):
             affiliate_objs = affiliate.objects.filter(id=affiliate_id)
             affiliate_obj = affiliate_objs[0] if len(affiliate_objs) else None
             for role, count in new_staff_role_counts.items():
-                if not validate_maximum_accounts(
-                    count, role, request.user.partner, affiliate_obj
-                ):
+                if not validate_maximum_accounts(count, role, affiliate_obj):
                     reached_maximum_accounts = True
                     break
             if reached_maximum_accounts:
                 raise CustomErrorAsDict(
                     {
                         "error": "Reached maximum number of accounts for some roles.",
-                        "error_i18n": "reachMaximum",
+                        "error_i18n": "reachedRoleMaximumAccount",
                     }
                 )
 
@@ -340,6 +338,29 @@ class AccountInfo(APIView):
                     }
                 )
 
+            # Validate maximum number of accounts
+            current_system_roles = list(
+                user_display_role.objects.filter(user=account_user_obj).values_list(
+                    "display_role__role__name", flat=True
+                )
+            )
+            new_system_roles = list(map(lambda r: r["system_role"], roles))
+            reached_maximum_accounts = False
+            for role in new_system_roles:
+                if role not in current_system_roles:
+                    if not validate_maximum_accounts(
+                        1, role, account_user_obj.affiliate
+                    ):
+                        reached_maximum_accounts = True
+                        break
+            if reached_maximum_accounts:
+                raise CustomErrorAsDict(
+                    {
+                        "error": "Reached maximum number of accounts for some roles.",
+                        "error_i18n": "reachedRoleMaximumAccount",
+                    }
+                )
+
             # Update data
             account_user_obj.first_name = first_name
             account_user_obj.middle_name = middle_name
@@ -509,7 +530,7 @@ class StaffList(APIView):
                 list(
                     filter(
                         lambda staff: (
-                            staff["affiliate"]["name"] == affiliate_obj.name
+                            staff["affiliate"]["name_en"] == affiliate_obj.name_en
                             if staff["affiliate"]
                             else False
                         ),
@@ -929,10 +950,12 @@ class StaffMaximumAccount(APIView):
         try:
             # Get specific partner and affiliate if requester is admin, otherwise get requester's affiliate
             affiliate_id = request.query_params.get("affiliate_id", None)
-            partner_obj = partner.objects.get(id=int(settings.PARTNER_ID))
+            partner_obj = partner.objects.get(id=settings.PARTNER_ID)
             if request.user.belong_admin_unit:
                 affiliate_obj = (
-                    affiliate.objects.get(id=affiliate_id) if affiliate_id else None
+                    affiliate.objects.get(id=affiliate_id)
+                    if affiliate_id
+                    else request.user.affiliate
                 )
             else:
                 affiliate_obj = request.user.affiliate
@@ -959,6 +982,7 @@ class StaffMaximumAccount(APIView):
                     key=lambda role: -SYSTEM_ROLES_PRIORITY.index(role[0]),
                 )
             )
+
             return JsonResponse(
                 {"role_limits": role_limits, "role_availables": role_availables},
                 status=status.HTTP_200_OK,

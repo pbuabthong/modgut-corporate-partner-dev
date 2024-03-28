@@ -170,10 +170,17 @@
             v-model="data.is_active"
             :offLabel="AFFILIATE_STATUSES[0]"
             :onLabel="AFFILIATE_STATUSES[1]"
+            :requiredConfirmation="isEditing"
+            @askConfirmation="updateStatus"
           />
         </div>
       </template>
     </Container>
+    <ConfirmUpdateStatusDialog
+      ref="confirmUpdateStatusDialog"
+      :affiliate="data"
+      @confirm="confirmUpdateStatus"
+    />
     <ConfirmEditDialog
       ref="confirmEditDialog"
       :affiliate="affiliateToEdit"
@@ -213,6 +220,7 @@ import RichCell from '@/components/RichCell.vue'
 import Message from 'primevue/message'
 import ConfirmEditDialog from './components/ConfirmEditDialog.vue'
 import NamingInstruction from './components/NamingInstruction.vue'
+import ConfirmUpdateStatusDialog from './components/ConfirmUpdateStatusDialog.vue'
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
@@ -286,6 +294,8 @@ if (route.name === 'addAffiliate') initAffiliates()
 
 // Adding ---------------------------------------------
 
+import dayjs from 'dayjs'
+
 // Confirmation Modal
 const confirming = ref(false)
 const successMessage = ref<string>('')
@@ -304,8 +314,8 @@ function resetFormData() {
 function addAffiliate() {
   displayMessage.value.isShown = false
   try {
-    // Generate temporary id
-    data.id = `TEMP${-(newAffiliates.value.length + 1)}`
+    // Generate temporary id with timestamp
+    data.id = `TEMP_${dayjs().unix()}`
     // Validation
     const validation = validateAffiliate(data)
     if (validation.error) throw validation.error
@@ -343,6 +353,9 @@ function confirmEditAffiliate() {
   const affiliate = newAffiliates.value.find((affiliate) => affiliate.id === id)
   if (!affiliate) return
   Object.entries(affiliate).forEach(([key, val]) => {
+    // Prevent adding TH name if it's the same as EN name
+    if (key === 'name_th' && val === affiliate.name_en) return
+    // Assign to data
     data[key as keyof IAffiliate] = val as never
   })
   // Remove account from the table
@@ -375,6 +388,23 @@ if (route.name === 'editAffiliate') {
   // TODO: Getting current affiliate data from API
   id.value = route.params.id as string
   getSpecificAffiliate(id.value)
+}
+
+// ------------------------------------------------------
+
+// Confirm update status --------------------------------
+
+const confirmUpdateStatusDialog = ref()
+
+// Open confirmation dialog
+function updateStatus() {
+  confirmUpdateStatusDialog.value.visible = true
+}
+
+// Update affiliate status and close the dialog
+function confirmUpdateStatus() {
+  data.is_active = !data.is_active
+  confirmUpdateStatusDialog.value.visible = false
 }
 
 // ------------------------------------------------------

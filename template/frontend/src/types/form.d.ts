@@ -98,3 +98,9 @@ export interface IPartnerForm {
     dataKey: keyof IPartner
   } & IFormConfig
 }
+
+export interface IMasterForm {
+  [key: string]: {
+    dataKey: keyof IMaster
+  } & IFormConfig
+}

@@ -12,6 +12,8 @@ from app_utils.id import generate_id
 from app_utils.error import CustomErrorAsDict
 from app_utils.decorators import restrict_partner_type
 from app_utils.query_request import filter_by_parts, get_query_limit
+from app_utils.notifications import notify_users
+from affiliate.utils import get_site_admins
 
 from affiliate.serializers import AffiliateSerializer
 
@@ -213,11 +215,23 @@ class Affiliate(APIView):
             affiliate_obj.is_active = data["is_active"]
             affiliate_obj.save()
 
-            # Send notification to each new affiliate if edited by user who `belong_admin_unit` is True
+            # Try to send notification to each affiliate if edited by user who `belong_admin_unit` is True (FAILURE IGNORED)
             notified_affiliate = False
-            if request.user.belong_admin_unit:
-                # TODO: Send notification to the affiliate
-                notified_affiliate = True
+            try:
+                if request.user.belong_admin_unit:
+                    # Send notification to site admin
+                    site_admin_objs = get_site_admins(affiliate_obj)
+                    notify_users(
+                        request.user,
+                        site_admin_objs,
+                        "G5-3B",
+                        [request.user.partner.name_en, request.user.partner.name_th],
+                    )
+                    # TODO: Send email
+                    notified_affiliate = True
+
+            except Exception as e:
+                logging.error(f"Cannot send notification or email: {str(e)}")
 
             logging.info(
                 f"user '{request.user}' was editing affiliate (id: {data['id']}) info ."

@@ -7,6 +7,7 @@ class partner(models.Model):
     TYPE_OF_PARTNERS = [
         ("Group of Hospitals", "Group of Hospitals"),
         ("Group of Wellness Centers", "Group of Wellness Centers"),
+        ("Group of Small Partners", "Group of Small Partners"),
         ("Single Hospital", "Single Hospital"),
         ("Single Wellness Center", "Single Wellness Center"),
         ("Single Clinic", "Single Clinic"),
@@ -23,6 +24,13 @@ class partner(models.Model):
         ("affiliate", "Affiliate"),
     ]
 
+    STATUS_OF_PARTNERS = [
+        ("active", "Active"),
+        ("inactive", "Inactive"),
+        ("pending_to_active", "Pending to Active"),
+        ("pending_to_inactive", "Pending to Inactive"),
+    ]
+
     name_en = models.CharField(max_length=256, unique=True)
     name_th = models.CharField(max_length=256, unique=True)
     logo_image = models.CharField(max_length=64, null=True)
@@ -35,7 +43,7 @@ class partner(models.Model):
     updated_at = models.DateTimeField(auto_now=True)
 
     # Config
-    domain_slug = models.CharField(max_length=16)
+    domain_slug = models.CharField(max_length=64)
     theme_config_key = models.IntegerField()
     max_super_admin = models.IntegerField(default=1)
     max_admin = models.IntegerField(default=3)
@@ -43,16 +51,20 @@ class partner(models.Model):
     A1_1_is_order_noti_from_modgut_to_partner_customer_allowed = models.BooleanField(
         default=False
     )
-    A2_2_is_market_noti_from_modgut_to_partner_customer_allowed = models.BooleanField(
+    A1_1_1_day2delay_send_report = models.IntegerField()
+
+    A1_2_is_market_noti_from_modgut_to_partner_customer_allowed = models.BooleanField(
         default=False
     )
+
     B1_email_notification_language = models.CharField(
         max_length=30, choices=LANGUAGE, default="thai"
     )
-    B2_1_noti_recipient_org = models.CharField(
+    B2_noti_recipient_org = models.CharField(
         max_length=30, choices=HIERARCHY, default="main_partner"
     )
-    B2_1_1_noti_from_modgut_to_partner_email = models.CharField(
+    B2_1_noti_from_modgut_to_partner_email = models.CharField(max_length=256, null=True)
+    B3_noti_from_partner_to_affiliate_email = models.CharField(
         max_length=256, null=True
     )
     B4_1_noti_from_affiliate_to_partner_required = models.BooleanField(default=False)
@@ -60,8 +72,18 @@ class partner(models.Model):
         max_length=256, null=True
     )
     C1_is_lifestyle_questionnaire_required = models.BooleanField(default=False)
-    C2_is_lifestyle_questionnaire_mandatory = models.BooleanField(
+    C1_1_is_lifestyle_questionnaire_mandatory = models.BooleanField(
         default=False, null=True
     )
 
     accepted_test_kits = models.JSONField(null=True)
+    status = models.CharField(
+        max_length=30, choices=STATUS_OF_PARTNERS, default="active"
+    )
+    vm_name = models.CharField(max_length=64, null=True)
+
+    # bitbucket
+    app_ver = models.CharField(max_length=10, null=True)
+    int_ip = models.CharField(max_length=16, null=True)
+    ext_ip = models.CharField(max_length=16, null=True)
+    bb_knownhost_uuid = models.CharField(max_length=16, null=True)

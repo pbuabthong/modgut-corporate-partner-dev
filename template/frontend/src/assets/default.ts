@@ -62,6 +62,7 @@ export const AFFILIATE_TYPE_CHOICES: IChoice[] = [
 export const PARTNER_TYPE_CHOICES: IChoice[] = [
   { label: 'partnerType.Group of Hospitals', value: 'Group of Hospitals' },
   { label: 'partnerType.Group of Wellness Centers', value: 'Group of Wellness Centers' },
+  { label: 'partnerType.Group of Small Partners', value: 'Group of Small Partners' },
   { label: 'partnerType.Single Hospital', value: 'Single Hospital' },
   { label: 'partnerType.Single Wellness Center', value: 'Single Wellness Center' },
   { label: 'partnerType.Single Clinic', value: 'Single Clinic' },
@@ -213,10 +214,10 @@ export const ACCOUNT_AUTH_STORE_INIT_STATE: IAccountAuthStore = {
 
 export const CONSENT_INFO_INIT_STATE: IConsentInfo = {
   amount: 0,
-  type: 'email',
   consent_date: '',
   consent_destination: '',
-  requester: null,
+  consent_type: '',
+  consent_requester: null,
 }
 
 // KITS --------------------------------------------------------------------

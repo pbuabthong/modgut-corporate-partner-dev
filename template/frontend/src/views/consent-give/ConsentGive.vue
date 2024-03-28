@@ -58,7 +58,7 @@
       noLabel="common.cancel"
       yesLabel="common.save"
       :disabled="!confirmSent"
-      @confirm="go2ViewConsent"
+      @confirm="viewConsent"
     >
       <div class="tw-text-center">
         <div class="tw-mb-6">
@@ -68,7 +68,7 @@
       <template #action>
         <div class="tw-flex tw-items-center tw-justify-center tw-gap-2 tw-mt-6">
           <Button
-            @click="go2ViewConsent"
+            @click="viewConsent"
             :label="t('common.close')"
             icon="fa-solid fa-xmark"
             rounded
@@ -113,8 +113,6 @@ const confirmSecond = ref(false)
 const consentFile = ref()
 const consent_giver = ref('')
 
-consentFile.value = '/consent/adult_th.pdf' // TODO: Change to dynamic
-
 const ws_token = ref('')
 const customer_id = ref('')
 const staff_id = ref('')
@@ -154,10 +152,18 @@ async function decryptURL() {
     consent_type.value = result.data.consent_type
     staff_id.value = result.data.staff_id
     consent_giver.value = getFullname(result.data.customer_info)
+    consentFile.value =
+      result.data.customer_info.pref_lang == 'english'
+        ? '/consent/v2/adult_eng.pdf'
+        : '/consent/v2/adult_th.pdf'
     ws_token.value = result.data.ws_token
   } catch (error) {
     if (error instanceof AxiosError) {
       const e = getResponseErrorMessage(error)
+      if (e.key === 'alreadyHaveActiveConsent') {
+        customer_id.value = error.response?.data.uid
+        return viewConsent(true)
+      }
       displayMessage.value.message = e.message
     } else {
       displayMessage.value.message = t('error.getConsentInfo')
@@ -172,8 +178,12 @@ async function initialGetCustomerInfo() {
 }
 initialGetCustomerInfo()
 
-function go2ViewConsent() {
-  router.push({ name: 'viewCustomerConsent', params: { customer_id: customer_id.value } })
+function viewConsent(given: boolean) {
+  router.push({
+    name: 'viewCustomerConsent',
+    params: { customer_id: customer_id.value },
+    query: { given: given ? 1 : undefined },
+  })
 }
 
 // -------------------------------------------

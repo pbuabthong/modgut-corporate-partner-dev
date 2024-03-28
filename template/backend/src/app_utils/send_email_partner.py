@@ -1,9 +1,12 @@
 from django.conf import settings
+from django.template.loader import render_to_string
 
 from app_utils.tasks import app
 from app_utils.partner_email import get_email_content
+from email.mime.image import MIMEImage
 
-import requests
+import requests, os, json
+
 
 def send_email_research(email_id, data=[]):
     try:
@@ -20,14 +23,23 @@ def send_email_research(email_id, data=[]):
         # requests.post(f'{settings.PARTNER_S1_HOSTNAME}/api/notification/inform_email', data=payload)
         raise e
     
-def test_send_email_corp(url, destination):
-    try:
-        content = get_email_content(email_id=1, data=None)
-        subject = content['th_subject'].values[0]
-        body = content['th_msg'].values[0] + '\n' + url
-        send = app.send_task("celery_worker.task.test_send_email", kwargs={'recipient_email': destination, 'subject': subject, 'body': body})
-        # print("-----------------------", send.get())
-        # print("-----------------------", app.AsyncResult(send).celery_taskmeta_result)
+def send_email_corp(mail_template_no, recipient_email_list, pref_lang, **kwargs):
+    """
+    send email require kwargs: 
+        mail_template_no        string      Email template ID / No
+        recipient_email_list    list        A list that contain dictionary of recipient (staff, clien)
+        pref_lang               sting       prefer language
+    """
+    try: 
+        # conbine data
+        kwargs.update({'mail_template_no':mail_template_no, 'recipient_email_list':recipient_email_list, 'pref_lang':pref_lang})
+        print(kwargs)
+
+        # send email
+        task_name       = "celery_worker.task.celery_send_email"
+        queue_name      = "send_message_queue"
+        send_to_queue   = app.send_task(task_name, queue=queue_name, kwargs=kwargs)
+        print(send_to_queue)
 
     except Exception as e:
         raise e

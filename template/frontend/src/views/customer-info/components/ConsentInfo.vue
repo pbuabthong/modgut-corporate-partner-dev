@@ -1,31 +1,41 @@
 <template>
-  <div v-if="consentFile">
-    <iframe id="consent" :src="consentFile" class="tw-w-full tw-aspect-video"></iframe>
-    <div class="tw-my-6">
+  <Container notitle>
+    <Message :displayMessage="displayMessage" />
+    <iframe
+      v-if="consentFile"
+      id="consent"
+      :src="`${consentFile}#view=fit`"
+      class="tw-w-full tw-h-fit tw-aspect-video"
+    ></iframe>
+    <div class="tw-mt-6">
       <div class="tw-grid tw-grid-cols-2 tw-gap-6 tw-items-end">
         <InputBox
           id="consent-number-given"
           :modelValue="consentInfo.amount"
           :label="t('title.consentNumberGiven')"
           :disabled="true"
+          readOnly
         />
         <InputBox
           id="consent-method"
-          :modelValue="consentInfo.consent_destination"
+          :modelValue="consentInfo.consent_type"
           :label="t('title.consentType')"
           :disabled="true"
+          readOnly
         />
         <InputBox
           id="consent-date"
           :modelValue="consentInfo.consent_date"
           :label="t('date.consent')"
           :disabled="true"
+          readOnly
         />
         <InputBox
           id="consent-advisor"
-          :modelValue="consentInfo.requester"
+          :modelValue="consentInfo.consent_requester"
           :label="t('title.consentRequester')"
           :disabled="true"
+          readOnly
         />
       </div>
       <div class="tw-text-center tw-mt-5 tw-hidden">
@@ -38,13 +48,11 @@
         />
       </div>
     </div>
-  </div>
-  <div v-else>
-    <ConsentWarningDialog
-      ref="consentWarningDialog"
-      @giveConsent="router.push({ name: 'consentTypes' })"
-    />
-  </div>
+  </Container>
+  <ConsentWarningDialog
+    ref="consentWarningDialog"
+    @giveConsent="router.push({ name: 'consentTypes', query: { cid: route.params.id } })"
+  />
   <Dialog
     v-model:visible="confirming"
     type="warn"
@@ -72,7 +80,6 @@
       </div>
     </div>
   </Dialog>
-
   <Dialog
     v-model:visible="confirming_2"
     type="success"
@@ -128,18 +135,20 @@
 </template>
 <script lang="ts" setup>
 import { ref, onMounted } from 'vue'
-import axios from 'axios'
+import axios, { AxiosError } from 'axios'
 import dayjs from 'dayjs'
 
+import Message from '@/components/Message.vue'
+import Checkbox from 'primevue/checkbox'
 import Dialog from '@/components/Dialog.vue'
 import Button from '@/components/Button.vue'
 import InputBox from '@/components/InputBox.vue'
+import Container from '@/components/Container.vue'
 import ConsentWarningDialog from '../../register-kit/components/ConsentWarningDialog.vue'
-import Checkbox from 'primevue/checkbox'
 
 import { accountAuthStore } from '@/stores/auth'
-import { IConsentInfo } from '@/types/data'
 import { getCSRFConfig } from '@/utils/auth'
+import { IConsentInfo } from '@/types/data'
 import { CONSENT_INFO_INIT_STATE } from '@/assets/default'
 
 defineProps({
@@ -153,6 +162,12 @@ import { useRouter, useRoute } from 'vue-router'
 const router = useRouter()
 const route = useRoute()
 
+import { useError } from '@/composables/error'
+const { getResponseErrorMessage } = useError()
+
+import { useDisplayMessage } from '@/composables/displayMessage'
+const { displayMessage } = useDisplayMessage()
+
 const consentInfo = ref<IConsentInfo>({ ...CONSENT_INFO_INIT_STATE })
 const consentFile = ref()
 const confirming = ref(false)
@@ -160,28 +175,32 @@ const confirming_2 = ref(false)
 const confirmSent = ref(false)
 const success = ref(false)
 
+// Consent --------------------------------------------------------
+
+const consentWarningDialog = ref()
+
 async function getConsentInfo() {
   try {
-    const result = await axios({
-      method: 'GET',
-      url: `/api/consent/info`,
-      params: { user_id: route.params.id, test_kit_code: route.params.code },
-    })
-    if (!result.data.hasOwnProperty('msg')) {
-      consentInfo.value = {
-        amount: result.data.amount,
-        consent_date: dayjs(result.data.consent_date).format('DD/MM/YYYY'),
-        consent_destination: result.data.destination,
-        type: result.data.type,
-        requester: result.data.requester,
-      }
-      consentFile.value = `${import.meta.env.VITE_WEB_URL}/api/consent/files/${
-        result.data.file_path
-      }`
-    }
+    // Get consent info
+    const params = { user_id: route.params.id, test_kit_code: route.params.code }
+    const result = await axios.get(`/api/consent/info`, { params })
+    // Set consent info
+    consentInfo.value = result.data as IConsentInfo
+    consentInfo.value.consent_date = dayjs(consentInfo.value.consent_date).format('DD/MM/YYYY')
+    consentFile.value = `${import.meta.env.VITE_WEB_URL}/api/consent/files/${result.data.file_path}`
   } catch (error) {
-    console.log(error)
-    console.log(`Error getting consent info.`)
+    console.error(error)
+    displayMessage.value.severity = 'error'
+    if (error instanceof AxiosError) {
+      const e = getResponseErrorMessage(error)
+      if (e.key === 'noActiveConsent') consentWarningDialog.value.visible = true
+      displayMessage.value.message = e.message
+    } else if (error instanceof Error) {
+      displayMessage.value.message = error.message
+    } else {
+      displayMessage.value.message = t('error.unknown')
+    }
+    displayMessage.value.isShown = true
   }
 }
 
@@ -193,6 +212,17 @@ async function getActiveConsent() {
     console.error(`Error getting active consent: ${error}`)
   }
 }
+
+onMounted(() => {
+  getConsentInfo()
+  getActiveConsent()
+})
+
+// ---------------------------------------------------------------
+
+// Withdraw consent ----------------------------------------------
+
+const msgFromBackEnd = ref('')
 
 function toggleWithdrawConsent() {
   confirming.value = true
@@ -215,10 +245,6 @@ async function withdrawConsent() {
     console.log(`Error withdraw consent.`)
   }
 }
-const msgFromBackEnd = ref('')
 
-onMounted(() => {
-  getConsentInfo()
-  getActiveConsent()
-})
+// ---------------------------------------------------------------
 </script>

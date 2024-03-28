@@ -3,11 +3,12 @@
     <div class="sm:tw-text-2xl tw-text-xl tw-font-medium tw-text-center tw-my-12">
       {{ t('instruction.chooseRegisterType') }}
     </div>
+    <CurrentRegistrationInfo class="tw-my-12" />
     <div
       class="tw-flex tw-items-center tw-justify-center sm:tw-flex-row tw-flex-col sm:tw-gap-12 tw-gap-6"
     >
       <JumboButton
-        @click="router.push({ name: 'registerNew' })"
+        @click="router.push({ name: 'registerNew', query: { ...route.query } })"
         :label="t('title.customerNew')"
         :disabled="!currentAffiliate"
       >
@@ -15,7 +16,7 @@
         <i class="fa-solid fa-plus tw-text-xl tw-absolute tw-top-8 tw-right-7"></i>
       </JumboButton>
       <JumboButton
-        @click="router.push({ name: 'registerExisting' })"
+        @click="router.push({ name: 'registerExisting', query: { ...route.query } })"
         :label="t('title.customerExisting')"
         outlined
         :disabled="!currentAffiliate"
@@ -31,14 +32,16 @@
 <script lang="ts" setup>
 import { computed } from 'vue'
 
-import JumboButton from '@/components/JumboButton.vue'
 import Message from 'primevue/message'
+import JumboButton from '@/components/JumboButton.vue'
+import CurrentRegistrationInfo from './components/CurrentRegistrationInfo.vue'
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
 
-import { useRouter } from 'vue-router'
+import { useRouter, useRoute } from 'vue-router'
 const router = useRouter()
+const route = useRoute()
 
 // Current Affiliate --------------------------------------
 

@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.http import JsonResponse, Http404
 from django.shortcuts import get_object_or_404
 from django.utils.decorators import method_decorator
@@ -13,6 +14,7 @@ from app_utils.query_request import (
 )
 from app_utils.error import CustomErrorAsDict
 
+from mykits.utils import get_accepted_biz_dis
 from user_account.utils import update_customer_data
 from account.utils import is_only_doctor
 
@@ -33,7 +35,6 @@ from rest_framework.views import APIView, status
 from rest_framework.permissions import IsAuthenticated
 
 from datetime import date
-from django.conf import settings
 import logging
 
 logging = logging.getLogger(__name__)
@@ -46,73 +47,66 @@ class KitPackage(APIView):
     def get(self, request):
         """
         Getting test kit's package information from D4:qr_table
+        @params hash_code   REQUIRED    Hash code of the test kit
         """
         try:
             # Get package information from D4:qr_table
             hash_code = request.GET.get("hash_code", None)
             qr_table_obj = get_object_or_404(qr_table, hash_code=hash_code)
-            # TODO: Check for expired hash_code (not sure have to check sth like 30 days before expire date or not)
+
+            # [VALIDATION] Check for expired hash_code
+            # TODO: Check 30 days before expire date
             expire_date = qr_table_obj.batch_id.exp_date
             if date.today() > expire_date:
-                logging.error(f"This test kit has expired.")
-                return JsonResponse(
+                raise CustomErrorAsDict(
                     {
                         "error": "This test kit has expired",
                         "error_i18n": "testKitExpired",
-                    },
-                    status=status.HTTP_400_BAD_REQUEST,
+                    }
                 )
-            package_id = qr_table_obj.test_package
 
+            # [VALIDATION] Check for minor packages
+            package_id = qr_table_obj.test_package
             if package_id in MINOR_PACKAGES:
-                logging.error(f"Minor packages are not currently available.")
-                return JsonResponse(
+                raise CustomErrorAsDict(
                     {
                         "error": "Minor packages are not currently available",
                         "error_i18n": "minorPackagesNotAvailable",
-                    },
-                    status=status.HTTP_400_BAD_REQUEST,
+                    }
                 )
 
-            package_name = qr_table_obj.get_test_package_display()
-            package_account_type = (
-                "family" if qr_table_obj.test_package in MINOR_PACKAGES else "my"
-            )
-
-            # Check business and distributor
+            # [VALIDATION] Check business and distributor
             biz_dis_pkg = qr_table_obj.id[:5]
             target_biz = biz_dis_pkg[:2]
             target_dis = biz_dis_pkg[2:5]
 
             partner_obj = partner.objects.get(id=settings.PARTNER_ID)
-            allow_business, allow_distributor = (
-                partner_obj.business,
-                partner_obj.distributor,
-            )
+            accepted = get_accepted_biz_dis(partner_obj, target_biz)
 
-            if target_biz != allow_business:
-                logging.error(
-                    f'Business is not allowed (Got "{target_biz}" but required "{allow_business}").'
-                )
-                return JsonResponse(
+            if target_biz not in accepted["businesses"]:
+                raise CustomErrorAsDict(
                     {
-                        "error": "Business is not allowed",
+                        "error": f"Business({target_biz}) is not allowed",
                         "error_i18n": "businessNotAllowed",
-                    },
-                    status=status.HTTP_400_BAD_REQUEST,
+                        "info": target_biz,
+                    }
                 )
 
-            if target_dis != allow_distributor:
-                logging.error(
-                    f'Distributor is not allowed (Got "{target_dis}" but required "{allow_distributor}").'
-                )
-                return JsonResponse(
+            if target_dis not in accepted["distributors"]:
+                raise CustomErrorAsDict(
                     {
-                        "error": "Distributor is not allowed",
+                        "error": f"Distributor({target_dis}) is not allowed",
                         "error_i18n": "distributorNotAllowed",
-                    },
-                    status=status.HTTP_400_BAD_REQUEST,
+                        "info": target_dis,
+                    }
                 )
+
+            # Get package name and account type (my/family)
+            package_name = qr_table_obj.get_test_package_display()
+
+            package_account_type = (
+                "family" if qr_table_obj.test_package in MINOR_PACKAGES else "my"
+            )
 
             result = {
                 "package_name": f"{package_id} - {package_name}",
@@ -134,6 +128,15 @@ class KitPackage(APIView):
                     "error": "Not found",
                     "error_i18n": "notFoundTubeId",
                 },
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        except CustomErrorAsDict as e:
+            logging.info(
+                f"user {request.user} was getting tube package type BUT: {e.error}"
+            )
+            return JsonResponse(
+                {"error": e.error, "error_i18n": e.error_i18n, "info": e.info},
                 status=status.HTTP_400_BAD_REQUEST,
             )
 

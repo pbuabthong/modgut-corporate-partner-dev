@@ -2,7 +2,7 @@
   <div>
     <Header :title="t('title.kitRegister')" icon="fa-solid fa-vial" class="tw-mb-6">
       <template #right>
-        <CustomerInfoWithHN :is-break-line="true" />
+        <CustomerInfoWithHN linebreak />
       </template>
     </Header>
     <Message v-if="displayMessage.isShown" :severity="displayMessage.severity" :closable="false">
@@ -97,7 +97,7 @@
       ref="consentWarningDialog"
       :isLoading="isLoadingConsentStatus"
       @recheckConsent="getActiveConsent"
-      @giveConsent="router.push({ name: 'consentTypes', query: { cid: route.query.cid } })"
+      @giveConsent="router.push({ name: 'consentTypes', query: { ...route.query } })"
     />
     <!-- Undergoing Test Kit Warning Modal -->
     <UndergoingKitWarningDialog ref="undergoingKitWarningDialog" />
@@ -183,21 +183,28 @@ storeCustomerInfo()
 
 // Check kit and show info -----------------------------------
 
-import { validateTestKitCode, validateKitRegistration } from './validators/kit'
+import { formatHashCode } from '@/utils/kit'
+import { validateHashCode, validateKitRegistration } from './validators/kit'
 
 const KIT_INIT_STATE = { package_name: '', package_account_type: '' }
+
 const kit = reactive<ITestKitPackage>({ ...KIT_INIT_STATE })
 const isChecking = ref(false)
 
 watch(
   () => formData.hash_code,
-  async (val) => {
+  async (codeOrURL) => {
     // Reset old kit info
     Object.assign(kit, { ...KIT_INIT_STATE })
-    // Validate test kit code pattern, on valid, get kit package
-    const validation = validateTestKitCode(val)
+
+    // Get hash code and check if it's a valid one
+    const code = formatHashCode(codeOrURL)
+    const validation = validateHashCode(code)
     if (validation.error) return
-    await getKitPackage(val)
+    formData.hash_code = code
+
+    // Get kit package
+    await getKitPackage(code)
   }
 )
 
@@ -213,6 +220,7 @@ async function getKitPackage(hash_code: string) {
     console.error(error)
     if (error instanceof AxiosError) {
       const e = getResponseErrorMessage(error)
+      if (e.key === '')
       displayMessage.value.message = e.message
       displayMessage.value.isShown = true
     }
@@ -331,4 +339,14 @@ async function checkRegisterAllowance() {
 }
 
 // –-------------------------------------------------------------
+
+// Auto fill hash code from URL ---------------------------------
+
+onMounted(() => {
+  const hashCode = route.query.htid as string
+  if (hashCode) formData.hash_code = hashCode
+})
+
+// --------------------------------------------------------------
+
 </script>
