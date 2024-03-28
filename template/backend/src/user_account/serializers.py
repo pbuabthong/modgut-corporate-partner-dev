@@ -86,7 +86,7 @@ class UserAccountSerializer(serializers.ModelSerializer):
         """
         active_consent_objs = consent.objects.filter(user=obj.id, status="active")
         return (
-            active_consent_objs[0].type if len(active_consent_objs) else "Not Consented"
+            active_consent_objs[0].consent_type if len(active_consent_objs) else "Not Consented"
         )
 
 
@@ -157,7 +157,7 @@ class AffiliateCustomerDetailedSerializer(AffiliateCustomerSerializer):
             user=obj.customer_id, status="active"
         )
         return (
-            active_consent_objs[0].type if len(active_consent_objs) else "Not Consented"
+            active_consent_objs[0].consent_type if len(active_consent_objs) else "Not Consented"
         )
 
 

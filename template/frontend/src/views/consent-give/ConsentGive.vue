@@ -113,8 +113,6 @@ const confirmSecond = ref(false)
 const consentFile = ref()
 const consent_giver = ref('')
 
-consentFile.value = '/consent/adult_th.pdf' // TODO: Change to dynamic
-
 const ws_token = ref('')
 const customer_id = ref('')
 const staff_id = ref('')
@@ -154,6 +152,10 @@ async function decryptURL() {
     consent_type.value = result.data.consent_type
     staff_id.value = result.data.staff_id
     consent_giver.value = getFullname(result.data.customer_info)
+    consentFile.value =
+      result.data.customer_info.pref_lang == 'english'
+        ? '/consent/v2/adult_eng.pdf'
+        : '/consent/v2/adult_th.pdf'
     ws_token.value = result.data.ws_token
   } catch (error) {
     if (error instanceof AxiosError) {

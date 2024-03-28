@@ -310,7 +310,7 @@ class ConsentResponse(APIView):
             consent_obj.real_path = real_path
             consent_obj.status = "active"
             consent_obj.version = (
-                "TH01" if custom_user_obj.pref_lang == "thai" else "ENG01"
+                "TH02" if custom_user_obj.pref_lang == "thai" else "ENG02"
             )
             consent_obj.user = customer_obj
             consent_obj.consent_date = date.today().strftime("%Y-%m-%d")
@@ -447,6 +447,7 @@ class ConsentInfo(APIView):
                         custom_user_obj,
                         running_number,
                         active_consent_obj.consent_date,
+                        version=active_consent_obj.version,
                     )
 
                     # Encrypt PDF
