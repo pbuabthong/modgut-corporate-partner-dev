@@ -122,6 +122,7 @@ class ConsentRequest(APIView):
                         pref_lang="TH",
                         affiliate_name=affiliate.affiliate.name_th,
                         url=f"{settings.CSRF_TRUSTED_ORIGINS[0]}/consent/give/{url}",
+                        noti_fail_log_id=noti_fail_log_dict['noti_id'],
                         destination=destination,
                     )
 
