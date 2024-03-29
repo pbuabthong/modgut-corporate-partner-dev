@@ -21,6 +21,7 @@
       :events="timeline.processes"
       :passedEvents="timeline.passedEvents"
       :currentIndex="timeline.currentIndex"
+      :lineLabels="timeline.lineLabels"
       class="tw-my-16 tw-mx-16"
     />
     <OrderDetail
@@ -123,12 +124,10 @@ const displayName = computed(() => {
 // Timeline -------------------------------------------
 
 import { orderProcesses } from '../configs/orderConfig'
-import { formatDate } from '@/utils/date'
+import { formatDate, getDateDiff } from '@/utils/date'
 
 const timeline = computed(() => {
   const processes = JSON.parse(JSON.stringify(orderProcesses.value)) as typeof orderProcesses.value
-  // Set title for each process
-  processes.forEach((process, index) => (process.title = t(orderProcesses.value[index].title)))
   // Set subtitle for each process
   processes[3].subtitle = formatDate(props.order.show_report2partner_doctor_date) || ''
   processes[2].subtitle = formatDate(props.order.show_report2partner_date) || ''
@@ -142,7 +141,22 @@ const timeline = computed(() => {
   else if (props.kit.register_date) currentIndex = 0
   // Set passed events
   const passedEvents = currentIndex ? [...Array(currentIndex + 1).keys()] : []
-  return { processes, passedEvents, currentIndex }
+  const lineLabels: string[] = []
+  const dates = [
+    props.kit.register_date,
+    props.order.received_date,
+    props.order.show_report2partner_date,
+    props.order.show_report2partner_doctor_date,
+  ]
+  processes.forEach((process, index) => {
+    // Set title for each process
+    process.title = t(orderProcesses.value[index].title)
+    // Set line labels
+    if (!index) return
+    const diff = getDateDiff(dates[index - 1], dates[index])
+    lineLabels.push(`${diff} ${t('common.day')}`)
+  })
+  return { processes, passedEvents, currentIndex, lineLabels }
 })
 
 // ----------------------------------------------------

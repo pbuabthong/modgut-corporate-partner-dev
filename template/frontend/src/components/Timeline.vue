@@ -32,6 +32,14 @@
           </div>
         </div>
       </template>
+      <template #connector="slotProps">
+        <div
+          class="tw-w-full tw-flex tw-flex-col tw-items-center tw-justify-start tw-gap-1 -tw-mt-6"
+        >
+          <div class="tw-text-sm">{{ lineLabels[slotProps.index] || '&nbsp;' }}</div>
+          <div class="tw-bg-slate-300 tw-h-0.5 tw-w-full tw-rounded-full">&nbsp;</div>
+        </div>
+      </template>
     </Timeline>
   </div>
 </template>
@@ -46,6 +54,7 @@ const props = defineProps({
   events: { type: Array as PropType<ITimelineEvent[]>, required: true },
   passedEvents: { type: Array as PropType<number[]>, default: [] },
   highlightEvents: { type: Array as PropType<number[]>, default: [] },
+  lineLabels: { type: Array as PropType<string[]>, default: [] },
   currentIndex: { type: Number, default: -1 },
   checkOnPassed: { type: Boolean, default: false },
   dark: { type: Boolean, default: false },
