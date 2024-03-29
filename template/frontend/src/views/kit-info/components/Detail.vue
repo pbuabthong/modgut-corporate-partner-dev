@@ -119,10 +119,12 @@ import { formatDate } from '@/utils/date'
 
 const timeline = computed(() => {
   let currentIndex
+  orderProcesses.value[3].subtitle = formatDate(props.order.show_report2partner_doctor_date) || ''
   orderProcesses.value[2].subtitle = formatDate(props.order.show_report2partner_date) || ''
   orderProcesses.value[1].subtitle = formatDate(props.order.received_date) || ''
   orderProcesses.value[0].subtitle = formatDate(props.kit.register_date) || ''
-  if (props.order.show_report2partner_date) currentIndex = 2
+  if (props.order.show_report2partner_doctor_date) currentIndex = 3
+  else if (props.order.show_report2partner_date) currentIndex = 2
   else if (props.order.received_date) currentIndex = 1
   else if (props.kit.register_date) currentIndex = 0
   return { processes: orderProcesses.value, currentIndex }

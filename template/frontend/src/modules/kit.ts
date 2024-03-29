@@ -37,6 +37,8 @@ export function formatTestKitInfo(kit: ITestKit) {
     consent_destination: kit.consent.consent_destination,
     consent_type: kit.consent.type,
     consent_requester: kit.consent.requester,
+    status: kit.status,
+    partner_report_status: kit.partner_report_status,
   } as ITestKitInfo
 }
 
@@ -55,5 +57,6 @@ export function formatTestOrder(order: ITestOrder | null, kit: ITestKit) {
     received_date: order?.received_date,
     gen_report_date: order?.gen_report_date,
     show_report2partner_date: order?.show_report2partner_date,
+    show_report2partner_doctor_date: order?.show_report2partner_doctor_date,
   } as ITestOrderInfo
 }

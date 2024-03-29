@@ -21,14 +21,14 @@ export const config = {
     label: 'date.received',
     span: 'sm:tw-col-span-4 tw-col-span-12',
   },
-  gen_report_date: {
-    dataKey: 'gen_report_date',
+  show_report2partner_date: {
+    dataKey: 'show_report2partner_date',
     type: 'date',
     label: 'date.genReport',
     span: 'sm:tw-col-span-4 tw-col-span-12',
   },
-  show_report2partner_date: {
-    dataKey: 'show_report2partner_date',
+  show_report2partner_doctor_date: {
+    dataKey: 'show_report2partner_doctor_date',
     type: 'date',
     label: 'date.sendReport2Partner',
     span: 'sm:tw-col-span-4 tw-col-span-12',

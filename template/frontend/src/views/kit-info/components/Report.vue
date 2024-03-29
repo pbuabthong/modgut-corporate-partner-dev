@@ -1,7 +1,14 @@
 <template>
-  <div>
+  <div class="tw-relative">
+    <Message v-if="displayMessage.isShown" :severity="displayMessage.severity" :closable="false">
+      {{ displayMessage.message }}
+    </Message>
     <ReportView ref="viewer" :filledHeight="filledHeight" @loaded="getFilledHeight" />
-    <div class="tw-absolute -tw-left-8 -tw-right-8 -tw-bottom-[60px] tw-bg-white">
+    <div
+      v-if="!forwarded"
+      :key="filledHeight"
+      class="tw-absolute -tw-left-8 -tw-right-8 -tw-bottom-7 tw-bg-white"
+    >
       <div class="tw-bg-pri-950 tw-text-white tw-text-right">
         <button
           @click="toggleExpand"
@@ -21,7 +28,7 @@
           <div class="tw-text-base">{{ t('instruction.acknowledgedAndSendToDoctor[1]') }}</div>
         </div>
         <Button
-          @click=""
+          @click="send"
           id="btn-send"
           :label="t('title.acknowledgedAndSendToDoctor')"
           icon="fa-solid fa-paper-plane"
@@ -32,21 +39,40 @@
         ></Button>
       </div>
     </div>
+    <Dialog
+      type="success"
+      :visible="successful"
+      :message="t('success.forwardReportToDoctor')"
+      noLabel="common.close"
+      @close="successful = false"
+      centered
+      onlyClose
+    />
   </div>
 </template>
 <script lang="ts" setup>
-import { ref, onMounted, PropType } from 'vue'
+import { ref, onMounted, PropType, watch } from 'vue'
 
 import ReportView from '@/views/report-view/ReportView.vue'
 import Button from '@/components/Button.vue'
+import Message from 'primevue/message'
+import Dialog from '@/components/Dialog.vue'
 
-defineProps({
+import { ITestKitInfo, ITestOrder } from '@/types/data'
+
+const props = defineProps({
+  kit: { type: Object as PropType<ITestKitInfo>, required: true },
   order: { type: Object as PropType<ITestOrder>, required: true },
 })
 
 import { useI18n } from 'vue-i18n'
-import { ITestOrder } from '@/types/data'
 const { t } = useI18n()
+
+import { useDisplayMessage } from '@/composables/displayMessage'
+const { displayMessage } = useDisplayMessage()
+
+import { useError } from '@/composables/error'
+const { getResponseErrorMessage } = useError()
 
 // PDF Viewer ----------------------------------------
 
@@ -58,7 +84,6 @@ function getFilledHeight() {
   if (!viewerElement) filledHeight.value = '100%'
   const viewerVPosition = viewerElement.$el.getBoundingClientRect().top
   const padding = 60 // TODO: Better way to get padding
-  console.log(viewerVPosition)
   filledHeight.value = `${window.innerHeight - viewerVPosition - padding}px`
 }
 
@@ -73,6 +98,42 @@ const isExpanded = ref(false)
 function toggleExpand() {
   isExpanded.value = !isExpanded.value
 }
+
+// ---------------------------------------------------
+
+// Send to Doctor ------------------------------------
+
+import axios, { AxiosError } from 'axios'
+import { getCSRFConfig } from '@/utils/auth'
+
+const successful = ref(false)
+const forwarded = ref(false)
+
+async function send() {
+  try {
+    const body = { hash_code: props.kit.hash_code }
+    await axios.put('/api/report/response', body, getCSRFConfig())
+    successful.value = true
+    forwarded.value = true
+  } catch (error) {
+    console.error(error)
+    displayMessage.value.severity = 'error'
+    if (error instanceof AxiosError) {
+      const e = getResponseErrorMessage(error)
+      displayMessage.value.message = e.message
+    }
+    displayMessage.value.isShown = true
+  }
+}
+
+// Update forwarded status by partner_report_status
+watch(
+  () => props.kit.partner_report_status,
+  (status: string | null) => {
+    forwarded.value = status === 'Partner Approved Report'
+  },
+  { immediate: true }
+)
 
 // ---------------------------------------------------
 </script>

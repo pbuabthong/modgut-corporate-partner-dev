@@ -28,13 +28,14 @@ class TestKitSerializer(serializers.ModelSerializer):
         fields = [
             "lab_number",
             "status",
+            "partner_report_status",
             "hash_code",
             "affiliate",
             "test_package",
             "doctor_partner",
             "register_date",
-            "consent",
             "show_report2partner_date",
+            "consent",
         ]
 
     def get_affiliate(self, obj):
@@ -65,9 +66,10 @@ class TestKitRegisteredListSerializer(serializers.ModelSerializer):
     class Meta:
         model = lab_test
         fields = [
+            "hash_code",
             "lab_number",
             "status",
-            "hash_code",
+            "partner_report_status",
             "register_date",
             "show_report2partner_date",
             "hn",
