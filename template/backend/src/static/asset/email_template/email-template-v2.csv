@@ -1,0 +1,573 @@
+Request to Edit,Approved by,Mail No,Sender System,Subject (TH),Message Body (TH),Subject (EN),Message Body (EN),Focused Subject (TH),Focused Body (TH),Focused Subject (EN),Focused Body (EN),Unnamed: 12,Unnamed: 13,SMS Body (TH),Unnamed: 15,SMS Body (EN),Unnamed: 17,Unnamed: 18,Unnamed: 19,Unnamed: 20
+,1. อจ. นก,G1-1A,8. partner.modgut.com (S1),[Action Required] แจ้งการสร้างบัญชีใหม่,"เรียน คุณ {} {}
+
+มดกัตได้ดำเนินการสร้างบัญชีผู้ใช้ของคุณ เพื่อเข้าใช้ระบบ <a href=""{}.modgut.com"" style=""color: #0d6efd;"">{}.modgut.com</a> 
+
+คุณสามารถล็อคอินเข้าสู่ระบบข้างต้น โดยการร้องขอ OTP (One Time Password) ผ่านทางอีเมล ซึ่งมีรายละเอียดดังต่อไปนี้
+
+อีเมล (email): {} 
+
+หากมีข้อสงสัยกรุณาติดต่อ ฝ่ายบริการลูกค้า ได้ทาง Line: @modgut <https://lin.ee/sdaAkRj> หรือ Email: customerservice@modgut.com หรือ เบอร์โทรศัพท์ 064 045 9994
+
+ฝ่ายบริการลูกค้า บริษัท มด กัต จำกัด
+(กรุณาอย่าตอบกลับอีเมลฉบับนี้)",[Action Required] Notify the creation of a new account,"Dear {} {},
+
+Modgut has created an account for you to access the system, <a href=""{}.modgut.com"" style=""color: #0d6efd;"">{}.modgut.com</a>.
+ 
+You can log in to the above system by requesting OTP (One Time Password) via email. 
+
+Email: {} 
+
+If you have any questions, please feel free to contact our customer service at Line: @modgut <https://lin.ee/sdaAkRj> or Email: customerservice@modgut.com or Tel: (+66) 64 045 9994.
+
+Customer Service, Mod Gut Co., Ltd
+(Please do not reply to this email.)",บัญชีการเข้าใช้ระบบของคุณได้ถูกสร้างเรียบร้อยแล้ว,-,Your login account has been created.,-,,,,,,,,,
+,,G1-1B,9. xxx-partner.modgut.com (S2),[Action Required] แจ้งการสร้างบัญชีใหม่,"เรียน คุณ {} {}
+
+เจ้าหน้าที่ของ {} ได้ดำเนินการสร้างบัญชีผู้ใช้ของคุณ เพื่อเข้าใช้ระบบ <a href=""{}.modgut.com"" style=""color: #0d6efd;"">{}.modgut.com</a> 
+
+คุณสามารถล็อคอินเข้าสู่ระบบข้างต้น โดยการร้องขอ OTP (One Time Password) ผ่านทางอีเมล ซึ่งมีรายละเอียดดังต่อไปนี้
+
+อีเมล (email): {} 
+
+หากมีข้อสงสัยกรุณาติดต่อ ฝ่ายบริการลูกค้า ได้ทาง Line: @modgut <https://lin.ee/sdaAkRj> หรือ Email: customerservice@modgut.com หรือ เบอร์โทรศัพท์ 064 045 9994
+
+ฝ่ายบริการลูกค้า บริษัท มด กัต จำกัด
+(กรุณาอย่าตอบกลับอีเมลฉบับนี้)",[Action Required] Notify the creation of a new account,"Dear {} {},
+
+An officer of {} has created an account for you to access the system, <a href=""{}.modgut.com"" style=""color: #0d6efd;"">{}.modgut.com</a>.
+ 
+You can log in to the above system by requesting OTP (One Time Password) via email. 
+
+Email: {} 
+
+If you have any questions, please feel free to contact our customer service at Line: @modgut <https://lin.ee/sdaAkRj> or Email: customerservice@modgut.com or Tel: (+66) 64 045 9994.
+
+Customer Service, Mod Gut Co., Ltd
+(Please do not reply to this email.)",บัญชีการเข้าใช้ระบบของคุณได้ถูกสร้างเรียบร้อยแล้ว,-,Your login account has been created.,-,,,,,,,,,
+ร้องขอรหัสผ่านชั่วคราวสำหรับเข้าสู่ระบบ,,G1-2,9. xxx-partner.modgut.com (S2),ร้องขอรหัสชั่วคราว เพื่อเข้าสู่ระบบ,"เรียน คุณ {} {}
+
+คุณได้ทำการร้องขอรหัส OTP (One Time Password) เพื่อเข้าสู่บัญชีของคุณที่ระบบเว็บไซต์ของ <a href=""{}.modgut.com"" style=""color: #0d6efd;"">{}.modgut.com</a>​ กรุณานำรหัส OTP ไปกรอกบนเว็บไซต์ {} ของมดกัต เพื่อดำเนินการเข้าสู่ระบบของคุณให้สำเร็จ
+
+รหัส OTP: 
+<h1><b>{}</b></h1>
+
+รหัสอ้างอิง: 
+<h2>{}</h2>
+
+กรุณาใช้งานรหัส OTP ที่ได้รับภายใน 5 นาที (วันและเวลาที่ออกรหัส {})
+หากรหัส OTP ที่คุณได้รับหมดอายุแล้ว คุณสามารถขอรหัสใหม่ได้ที่เว็บไซต์ <a href=""{}.modgut.com"" style=""color: #0d6efd;"">{}.modgut.com</a>​
+
+หากมีข้อสงสัยกรุณาติดต่อ ฝ่ายบริการลูกค้า ได้ทาง Line: @modgut <https://lin.ee/sdaAkRj> หรือ Email: customerservice@modgut.com หรือ เบอร์โทรศัพท์ 064 045 9994
+
+ฝ่ายบริการลูกค้า บริษัท มด กัต จำกัด
+(กรุณาอย่าตอบกลับอีเมลฉบับนี้)",Request a OTP code to log in.,"Dear {} {},
+
+You have requested a OTP (One Time Password) to log in to your account at modgut website <a href=""{}.modgut.com"" style=""color: #0d6efd;"">{}.modgut.com</a>, please enter your OTP to the {} website of the Modgut to complete the login.
+
+OTP Code: 
+<h1><b>{}</b></h1>
+
+Ref Code: 
+<h2>{}</h2>
+
+Please use a given OTP within 5 minutes (code creation date and time {}).
+In the case that the given OTP already expires, you can re-request a new OTP at <a href=""{}.modgut.com"" style=""color: #0d6efd;"">{}.modgut.com</a>​.
+
+If you have any questions, please feel free to contact our customer service at Line: @modgut <https://lin.ee/sdaAkRj> or Email: customerservice@modgut.com or Tel: (+66) 64 045 9994.
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 
+Customer Service, Mod Gut Co., Ltd
+(Please do not reply to this email.)",รหัส OTP สำหรับเข้าสู่ระบบ,-,OTP code for login.,-,,,,,,,,,
+,2. น้อง เต้,G1-3,9. xxx-partner.modgut.com (S2),รหัสผ่านของคุณได้ถูกเปลี่ยนแปลง,"เรียน คุณ {} {}
+
+บัญชีผู้ใช้ของคุณได้ทำการ<b>เปลี่ยนรหัสผ่าน</b>เมื่อวันที่ {}
+
+หากคุณไม่ได้เป็นผู้ดำเนินการเปลี่ยนแปลง กรุณาติดต่อ ฝ่ายบริการลูกค้า ได้ทาง Line: @modgut <https://lin.ee/sdaAkRj> หรือ Email: customerservice@modgut.com หรือ เบอร์โทรศัพท์ 064 045 9994
+
+ฝ่ายบริการลูกค้า บริษัท มด กัต จำกัด
+(กรุณาอย่าตอบกลับอีเมลฉบับนี้)",Your password has been changed.,"Dear {} {},
+
+<b>The password of your account has been changed</b> at {}.
+
+If this action is not from you, please feel free to contact our customer service at Line: @modgut <https://lin.ee/bMZ1QmE> or Email: customerservice@modgut.com or Tel: (+66) 64 045 9994.
+
+Customer Service, Mod Gut Co., Ltd
+(Please do not reply to this email.)",รหัสผ่านของคุณได้ถูกเปลี่ยนแปลง,-,Your password has been changed.,-,,,,,,,,,
+,,G1-4A,8. partner.modgut.com (S1),ข้อมูลส่วนบุคคลของคุณได้ถูกแก้ไขโดยเจ้าหน้าที่ของมดกัต,"เรียน คุณ {} {}
+
+มดกัตได้<b>เปลี่ยนแปลงข้อมูลส่วนบุคคลของบัญชีผู้ใช้ของคุณ</b> เมื่อ {}
+
+หากคุณคิดว่าข้อมูลที่ถูกเปลี่ยนแปลงไม่ถูกต้อง กรุณาติดต่อ ฝ่ายบริการลูกค้า ได้ทาง Line: @modgut <https://lin.ee/sdaAkRj> หรือ Email: customerservice@modgut.com หรือ เบอร์โทรศัพท์ 064 045 9994
+
+ฝ่ายบริการลูกค้า บริษัท มด กัต จำกัด
+(กรุณาอย่าตอบกลับอีเมลฉบับนี้)",Your profile has been edited by Modgut.,"Dear {} {},
+
+Modgut <b>has changed the profile of your account</b> at {}.
+
+If this action is not from you or modgut, please feel free to contact our customer service at Line: @modgut <https://lin.ee/sdaAkRj> or Email: customerservice@modgut.com or Tel: (+66) 64 045 9994.
+
+Customer Service, Mod Gut Co., Ltd
+(Please do not reply to this email.)",ประวัติส่วนตัวของคุณได้ถูกแก้ไข,-,Your profile has been edited.,-,,,,,,,,,
+,,G1-4B,9. xxx-partner.modgut.com (S2),ข้อมูลส่วนบุคคลของคุณได้ถูกแก้ไขโดยเจ้าหน้าที่ของ {},"เรียน คุณ {} {}
+
+เจ้าหน้าที่ของ {} <b>ได้เปลี่ยนแปลงข้อมูลส่วนบุคคลของบัญชีผู้ใช้ของคุณ</b> เมื่อ {}
+
+หากคุณคิดว่าข้อมูลที่ถูกเปลี่ยนแปลงไม่ถูกต้อง กรุณาติดต่อ ฝ่ายบริการลูกค้า ได้ทาง Line: @modgut <https://lin.ee/sdaAkRj> หรือ Email: customerservice@modgut.com หรือ เบอร์โทรศัพท์ 064 045 9994
+
+ฝ่ายบริการลูกค้า บริษัท มด กัต จำกัด
+(กรุณาอย่าตอบกลับอีเมลฉบับนี้)",Your profile has been edited by an officer of {}.,"Dear {} {},
+
+An officer of {} <b>has changed the profile of your account</b> at {}.
+
+If this action is not from you or modgut, please feel free to contact our customer service at Line: @modgut <https://lin.ee/sdaAkRj> or Email: customerservice@modgut.com or Tel: (+66) 64 045 9994.
+
+Customer Service, Mod Gut Co., Ltd
+(Please do not reply to this email.)",ประวัติส่วนตัวของคุณได้ถูกแก้ไข,-,Your profile has been edited.,-,,,,,,,,,
+,,G1-5A,8. partner.modgut.com (S1),อีเมลของคุณได้ถูกเปลี่ยนแปลงโดยเจ้าหน้าที่ของมดกัต,"เรียน คุณ {} {}
+
+บัญชีผู้ใช้ของคุณ (username) คือ {}
+มดกัตได้<b>เปลี่ยนแปลงอีเมลที่ใช้กับบัญชีผู้ใช้ของคุณเป็น</b> {} เมื่อ {}
+
+หากคุณคิดว่าข้อมูลที่ถูกเปลี่ยนแปลงไม่ถูกต้อง  กรุณาติดต่อ ฝ่ายบริการลูกค้า ได้ทาง Line: @modgut <https://lin.ee/sdaAkRj> หรือ Email: customerservice@modgut.com หรือ เบอร์โทรศัพท์ 064 045 9994
+
+ฝ่ายบริการลูกค้า บริษัท มด กัต จำกัด
+(กรุณาอย่าตอบกลับอีเมลฉบับนี้)",Your email has been changed by an officer of Modgut.,"Dear {} {},
+
+Your username is {}.
+Modgut <b>has changed the email associated with your account to</b> {}, at {}.
+
+If this action is not from you, please contact our customer service at Line: @modgut <https://lin.ee/bMZ1QmE> or Email: customerservice@modgut.com or Tel: (+66) 64 045 9994.
+
+Customer Service, Mod Gut Co., Ltd
+(Please do not reply to this email.)",อีเมลของคุณได้ถูกเปลี่ยนแปลง,-,Your email has been changed.,-,,,,,,,,,
+,,G1-5B,8. partner.modgut.com (S1),อีเมลของคุณได้ถูกเปลี่ยนแปลงโดยเจ้าหน้าที่ของ {},"เรียน คุณ {} {}
+
+บัญชีผู้ใช้ของคุณ (username) คือ {}
+เจ้าหน้าที่ของ {} <b>ได้เปลี่ยนแปลงอีเมลที่ใช้กับบัญชีผู้ใช้ของคุณเป็น</b> {} เมื่อ {}
+
+หากคุณคิดว่าข้อมูลที่ถูกเปลี่ยนแปลงไม่ถูกต้อง  กรุณาติดต่อ ฝ่ายบริการลูกค้า ได้ทาง Line: @modgut <https://lin.ee/sdaAkRj> หรือ Email: customerservice@modgut.com หรือ เบอร์โทรศัพท์ 064 045 9994
+
+ฝ่ายบริการลูกค้า บริษัท มด กัต จำกัด
+(กรุณาอย่าตอบกลับอีเมลฉบับนี้)",Your email has been changed by an officer of {}.,"Dear {} {},
+
+Your username is {}.
+An officer of {} <b>has changed the email associated with your account to</b> {}, at {}.
+
+If this action is not from you, please contact our customer service at Line: @modgut <https://lin.ee/bMZ1QmE> or Email: customerservice@modgut.com or Tel: (+66) 64 045 9994.
+
+Customer Service, Mod Gut Co., Ltd
+(Please do not reply to this email.)",อีเมลของคุณได้ถูกเปลี่ยนแปลง,-,Your email has been changed.,-,,,,,,,,,
+,2. น้อง เต้,G3-1,8. partner.modgut.com (S1),[Action Required] มดกัตได้ดำเนินการสร้างเว็บไซต์ของ {} สำหรับส่งตรวจจุลินทรีย์ในลำไส้เรียบร้อยแล้ว,"เรียน เจ้าหน้าที่ของ {}
+
+มดกัตได้ดำเนินการสร้างเว็บไซต์สำหรับลงทะเบียนลูกค้า และสำหรับเปิดและติดตามคำสั่งส่งตรวจจุลินทรีย์ในลำไส้เรียบร้อยแล้ว
+นอกจากนั้น มดกัตยังสร้างบัญชีผู้ใช้ของคุณ ซึ่งมีสิทธิเป็นผู้ดูแลระบบ โดยสามารถตั้งค่าระบบ และเพิ่ม/ระงับบัญชีผู้ใช้ ที่มีสิทธิประเภทอื่น ๆ ได้
+
+โดยคุณสามารถเข้าใช้ระบบได้ที่ <a href=""{}.modgut.com"" style=""color: #0d6efd;"">{}.modgut.com</a> 
+คุณสามารถล็อคอินเข้าสู่ระบบข้างต้น โดยการร้องขอ OTP (One Time Password) ผ่านทางอีเมล ซึ่งมีรายละเอียดดังต่อไปนี้
+
+อีเมล (email): {} 
+
+หากมีข้อสงสัยกรุณาติดต่อ ฝ่ายบริการลูกค้า ได้ทาง Line: @modgut <https://lin.ee/sdaAkRj> หรือ Email: customerservice@modgut.com หรือ เบอร์โทรศัพท์ 064 045 9994
+
+ฝ่ายบริการลูกค้า บริษัท มด กัต จำกัด
+(กรุณาอย่าตอบกลับอีเมลฉบับนี้)",[Action Required] Modgut has created a website of {} for submitting gut microbiome tests.,"Dear an officer of {},
+
+Modgut has created a website for registering customers and placing and tracking an order for gut microbiome testing.
+In addition, Modgut also creates your user account, which has administrator privileges. 
+With this created account, you can set up the system and add/suspend other user accounts with lower privileges.
+
+You can access the system at <a href=""{}.modgut.com"" style=""color: #0d6efd;"">{}.modgut.com</a>.
+You can log in to the above system by requesting an OTP (One Time Password) via email with a following detail.
+
+Email: {} 
+
+If you have any questions, please feel free to contact our customer service at Line: @modgut <https://lin.ee/sdaAkRj> or Email: customerservice@modgut.com or Tel: (+66) 64 045 9994.
+
+Customer Service, Mod Gut Co., Ltd
+(Please do not reply to this email.)",เว็บไซต์ {} ได้ถูกสร้างสำหรับส่งตรวจจุลินทรีย์ในลำไส้เรียบร้อยแล้ว,"บัญชีผู้ใช้ของคุณมีสิทธิเป็นผู้ดูแลระบบ กรุณาล็อคอินเข้ามาในระบบ โดยกดที่ปุ่มข้างล่าง
+
+
+
+",A website of {} for submitting gut microbiome tests has been successfully created.,Your account has administrator privileges. Please log into the system by clicking on a button below.,,,,,,,,,
+,2. น้อง เต้,G3-2,3. lab.modgut.com,"ชุดเก็บตัวอย่างของ HN: {} ได้ถูกรับเข้าห้องปฏิบัติการของมดกัตเรียบร้อยแล้ว 
+","เรียน เจ้าหน้าที่ของ {}
+
+ชุดเก็บตัวอย่างตามรายละเอียดต่อไปนี้ ได้ถูกรับเข้าห้องปฏิบัติการของมดกัต เพื่อดำเนินการตรวจจุลินทรีย์เป็นที่เรียบร้อยแล้ว
+
+หมายเลขคำสั่งส่งตรวจ: {}
+วันและเวลารับเข้าห้องปฏิบัติการ 
+- วันที่: {} 
+- เวลา: {} 
+
+รหัสชุดเก็บตัวอย่าง: {} 
+หน่วยงานที่ดำเนินการส่งและเก็บตัวอย่าง: {}
+หมายเลขคำสั่งส่งตรวจแล็ปของหน่วยงาน (Lab no): {} 
+หมายเลขของผู้ป่วยนอก (HN no.): {}
+ชื่อ-นามสกุลของลูกค้า: {} {} {} {}
+
+เราจะทำการติดต่อคุณทางอีเมลอีกครั้ง หลังจากตัวอย่างของคุณได้รับการตรวจเสร็จสิ้นแล้ว
+คุณสามารถตรวจสอบสถานะการส่งตรวจจุลินทรีย์ของคุณได้ทาง <a href=""{}.modgut.com"" style=""color: #0d6efd;"">{}.modgut.com</a>​
+
+หากมีข้อสงสัยกรุณาติดต่อ ฝ่ายบริการลูกค้า ได้ทาง Line: @modgut <https://lin.ee/sdaAkRj> หรือ Email: customerservice@modgut.com หรือ เบอร์โทรศัพท์ 064 045 9994
+
+ฝ่ายบริการลูกค้า บริษัท มด กัต จำกัด
+(กรุณาอย่าตอบกลับอีเมลฉบับนี้)","The gut microbiome sample collection kit of HN, {}, has been received at Modgut lab.","Dear an officer of {},
+
+Modgut's lab has received the sample collection kit with the following details to perform a gut microbiome test.
+
+Test order number: {}
+Day and time receiving a sample to the laboratory
+- Date: {}
+- Time: {}
+
+Sample collection kit code: {}
+Affiliate sending and collecting samples: {}
+Lab no: {} 
+HN no.: {}
+Client's fullname: {} {} {} {}
+
+We will send you a notification e-mail when your test kit finishes processing and your test report is ready to view.
+You can check your sample collection kit status at <a href=""{}.modgut.com"" style=""color: #0d6efd;"">{}.modgut.com</a>​.
+
+If you have any questions, please feel free to contact our customer service at Line: @modgut <https://lin.ee/os3D17m> or Email: customerservice@modgut.com or Tel: (+66) 64 045 9994.
+
+Customer Service, Mod Gut Co., Ltd
+(Please do not reply to this email.)",ชุดเก็บตัวอย่างตามรายละเอียดข้างล่างนี้ ได้ถูกดำเนินการรับเข้าห้องปฏิบัติการของมดกัดเรียบร้อยแล้ว,-,The sample collection kit with the details below has already been received by our Modgut lab.,-,,,,,,,,,
+,2. น้อง เต้,G4-1A,3. lab.modgut.com,การตรวจและรายงานผลตรวจจุลินทรีย์​ในลำไส้ของ HN: {} ดำเนินการสำเร็จแล้ว,"เรียน เจ้าหน้าที่ของ {}
+
+คำสั่งส่งตรวจหมายเลข {} ได้รับการตรวจเสร็จสิ้นแล้ว เมื่อวันที่ {} เวลา {}
+โดยคำสั่งส่งตรวจนี้เป็นของ
+
+รหัสชุดเก็บตัวอย่าง: {} 
+หน่วยงานที่ดำเนินการส่งและเก็บตัวอย่าง: {}
+หมายเลขคำสั่งส่งตรวจแล็ปของหน่วยงาน (Lab no): {} 
+หมายเลขของผู้ป่วยนอก (HN no.): {}
+ชื่อ-นามสกุลของลูกค้า: {} {} {} {}
+
+คุณสามารถ<b>ดูรายงานผลตรวจจุลินทรีย์</b>ของรายละเอียดข้างต้นได้ทาง <a href=""{}.modgut.com"" style=""color: #0d6efd;"">{}.modgut.com</a>​
+
+หากมีข้อสงสัยกรุณาติดต่อ ฝ่ายบริการลูกค้า ได้ทาง Line: @modgut <https://lin.ee/sdaAkRj> หรือ Email: customerservice@modgut.com หรือ เบอร์โทรศัพท์ 064 045 9994
+
+ฝ่ายบริการลูกค้า บริษัท มด กัต จำกัด
+(กรุณาอย่าตอบกลับอีเมลฉบับนี้)","The gut microbiome sample collection kit of HN, {}, and its result report are now complete.","Dear an officer of {},
+
+We are pleased to inform you that a test order number, {}, is complete on {} at {}. 
+This order belongs to:
+
+Sample collection kit code: {}
+Affiliate sending and collecting samples: {}
+Lab no: {} 
+HN no.: {}
+Client's fullname: {} {} {} {}
+
+<b>The gut microbiome test report of the above details is now ready to view</b> and can be accessed at: <a href=""{}.modgut.com"" style=""color: #0d6efd;"">{}.modgut.com</a>​
+
+If you have any questions, please feel free to contact our customer service at Line: @modgut <https://lin.ee/bMZ1QmE> or Email: customerservice@modgut.com or Tel: (+66) 64 045 9994.
+
+Customer Service, Mod Gut Co., Ltd
+(Please do not reply to this email.)",รายงานผลตรวจจุลินทรีย์ในลำไส้ตามรายละเอียดข้างล่างนี้ ได้ถูกดำเนินการสำเร็จแล้ว,คุณสามารถดูรายงานผลตรวจได้โดยกดที่ปุ่มข้างล่าง,The gut microbiome test report with the details below is now complete.,You can view the report of test results by clicking on the button below.,,,,,,,,,
+,2. น้อง เต้,G4-1B,3. lab.modgut.com,การตรวจและรายงานผลตรวจจุลินทรีย์​ในลำไส้ของ HN: {} ดำเนินการสำเร็จแล้ว,"เรียน คุณ {} {} {}
+
+คำสั่งส่งตรวจของคุณหมายเลข {} ได้รับการตรวจเสร็จสิ้นแล้ว เมื่อวันที่ {} เวลา {}
+โดยคำสั่งส่งตรวจนี้เป็นของ
+
+รหัสชุดเก็บตัวอย่าง: {} 
+หน่วยงานที่ดำเนินการส่งและเก็บตัวอย่าง: {}
+หมายเลขคำสั่งส่งตรวจแล็ปของหน่วยงาน (Lab no): {} 
+หมายเลขของผู้ป่วยนอก (HN no.): {}
+ชื่อ-นามสกุลของลูกค้า: {} {} {} {}
+
+คุณสามารถ<b>ดูรายงานผลตรวจจุลินทรีย์</b>ของรายละเอียดข้างต้นได้ทาง <a href=""client.modgut.com/.../{}"" style=""color: #0d6efd;"">client.modgut.com</a>​ หรือติดต่อหน่วยงานที่ดำเนินการส่งและเก็บตัวอย่างข้างต้นสำหรับการขอสำเนารายงาน
+
+หากมีข้อสงสัยกรุณาติดต่อ ฝ่ายบริการลูกค้า ได้ทาง Line: @modgut <https://lin.ee/sdaAkRj> หรือ Email: customerservice@modgut.com หรือ เบอร์โทรศัพท์ 064 045 9994
+
+ฝ่ายบริการลูกค้า บริษัท มด กัต จำกัด
+(กรุณาอย่าตอบกลับอีเมลฉบับนี้)","The gut microbiome sample collection kit of HN, {}, and its result report are now completed.","Dear {} {} {},
+
+We are pleased to inform you that your test order number, {}, is completed on {} at {}. 
+This order belongs to:
+
+Sample collection kit code: {}
+Affiliate sending and collecting samples: {}
+Lab no: {} 
+HN no.: {}
+Client's fullname: {} {} {} {}
+
+<b>The gut microbiome test report of the above details is now ready to view</b> and can be accessed at: <a href=""client.modgut.com/.../{}"" style=""color: #0d6efd;"">client.modgut.com</a>​ or please contact the affiliate that collected and submitted the sample above to request a copy of the report.
+
+If you have any questions, please feel free to contact our customer service at Line: @modgut <https://lin.ee/bMZ1QmE> or Email: customerservice@modgut.com or Tel: (+66) 64 045 9994.
+
+Customer Service, Mod Gut Co., Ltd
+(Please do not reply to this email.)",รายงานผลตรวจจุลินทรีย์ในลำไส้ตามรายชื่อข้างล่างนี้ ได้ถูกดำเนินการสำเร็จแล้ว,คุณสามารถดูรายงานผลตรวจได้โดยกดที่ปุ่มข้างล่าง,The gut microbiome test report of a person below is now complete.,You can view the report of test results by clicking on the button below.,,,,,,,,,
+Closed with Sending Replacement,,G3-3,2. office.modgut.com,ได้รับคำขอชุดเก็บตัวอย่างทดแทนของ HN: {} เพื่อส่งตัวอย่างในการดำเนินการตรวจใหม่,"เรียน เจ้าหน้าที่ของ {}
+
+อ้างอิง คำสั่งส่งตรวจหมายเลข: {} 
+
+มดกัตได้รับการยืนยันของคุณในการขอชุดทดแทนเพื่อเก็บตัวอย่างใหม่สำหรับการตรวจซ้ำของรายละเอียดชุดเก็บตัวอย่างดังต่อไปนี้
+
+รหัสชุดเก็บตัวอย่าง: {} 
+หน่วยงานที่ดำเนินการส่งและเก็บตัวอย่าง: {}
+หมายเลขคำสั่งส่งตรวจแล็ปของหน่วยงาน (Lab no): {} 
+หมายเลขของผู้ป่วยนอก (HN no.): {}
+ชื่อ-นามสกุลของลูกค้า: {} {} {} {}
+
+มดกัตขอแจ้งให้คุณทราบว่า รหัสชุดเก็บตัวอย่างข้างต้นต้นจะถูกยกเลิกและถูกทดแทนด้วยชุดเก็บตัวอย่างใหม่ โดยมีรายละเอียดดังต่อไปนี้
+
+<b>รหัสชุดเก็บตัวอย่างใหม่</b>: {} 
+
+โดยหลอดทดแทนจะสามารถลงทะเบียนใหม่ได้เฉพาะผ่าน<b><u>หน่วยงานเดิมที่ดำเนินการส่งและเก็บตัวอย่างและบัญชีของลูกค้าเดิม</u></b>เท่านั้น
+
+มดกัตจะดำเนินการส่งชุดเก็บตัวอย่างใหม่ให้ท่านภายใน 3-5 วันทำการหลังจากคุณได้อีเมลนี้
+หากมีข้อสงสัยกรุณาติดต่อ ฝ่ายบริการลูกค้า ได้ทาง Line: @modgut <https://lin.ee/sdaAkRj> หรือ Email: customerservice@modgut.com หรือ เบอร์โทรศัพท์ 064 045 9994
+
+ฝ่ายบริการลูกค้า บริษัท มด กัต จำกัด
+(กรุณาอย่าตอบกลับอีเมลฉบับนี้)",Received your request for a replacement kit to send a new sample for re-examination. ,"Dear an officer of {},
+
+Ref. test order number: {}
+
+Modgut has received your confirmation about requesting a replacement kit to collect a new sample for re-examination of the order with the following details:
+
+Sample collection kit code: {}
+Affiliate sending and collecting samples: {}
+Lab no: {} 
+HN no.: {}
+Client's fullname: {} {} {} {}
+
+Modgut would like to inform you that the above sample collection kit code has already been cancelled and replaced with a new sample set code, detailed below:
+
+<b>The new code of this sample collection kit</b>: {}
+
+The replacement kit can only be registered <b><u>by the same affiliate that collected and submitted the sample and with the same client account.</u></b>
+
+Modgut will send you a new sample collection within 3-5 business days after you receive this email.
+
+If you have any questions, please feel free to contact our customer service at Line: @modgut <https://lin.ee/bMZ1QmE> or Email: customerservice@modgut.com or Tel: (+66) 64 045 9994.
+
+Customer Service, Mod Gut Co., Ltd
+(Please do not reply to this email.)",-,-,-,-,,,,,,,,,
+Canceled / Closed w Unsuccess,,G3-5,2. office.modgut.com,ยืนยันการยกเลิกคำสั่งส่งตรวจของ HN: {} ,"เรียน เจ้าหน้าที่ของ {}
+
+อ้างอิง คำสั่งส่งตรวจหมายเลข: {} 
+
+มดกัตได้รับการยืนยันในการยกเลิกคำสั่งส่งตรวจของรายละเอียดชุดเก็บตัวอย่างดังต่อไปนี้
+
+รหัสชุดเก็บตัวอย่าง: {} 
+หน่วยงานที่ดำเนินการส่งและเก็บตัวอย่าง: {}
+หมายเลขคำสั่งส่งตรวจแล็ปของหน่วยงาน (Lab no): {} 
+HN no.: {}
+ชื่อ-นามสกุลของลูกค้า: {} {} {} {}
+
+มดกัตขอแจ้งให้คุณทราบว่าคำสั่งส่งตรวจนี้ได้ถูกยกเลิกแล้ว และจะไม่มีการดำเนินการตรวจของคำสั่งส่งตรวจนี้
+
+ทั้งนี้ทาง modgut ขออภัยในการบริการของเรา หากท่านมีข้อแนะนำอื่นๆ เพิ่มเติม สามารถส่งอีเมลแจ้งมาได้ที่ customerservice@modgut.com ในการปรับปรุงบริการต่อไป
+
+หากมีข้อสงสัยกรุณาติดต่อ ฝ่ายบริการลูกค้า ได้ทาง Line: @modgut <https://lin.ee/sdaAkRj> หรือ Email: customerservice@modgut.com หรือ เบอร์โทรศัพท์ 064 045 9994
+
+ฝ่ายบริการลูกค้า บริษัท มด กัต จำกัด
+(กรุณาอย่าตอบกลับอีเมลฉบับนี้)",Confirm to cancel a test order of HN: {}. ,"Dear an officer of {},
+
+Ref. test order number: {}
+
+Modgut has received the confirmation to cancel the test order of a sample collection kit with the following details:
+
+Sample collection kit code: {}
+Affiliate sending and collecting samples: {}
+Lab no: {} 
+HN no.: {}
+Client's fullname: {} {} {} {}
+
+Modgut would like to inform you that this order has already been cancelled and will not be processed further for examination.
+
+Modgut sincerely apologizes for our service. If you have any further suggestions, you can send an email to customerservice@modgut.com to further improve the service.
+
+If you have any questions, please feel free to contact our customer service at Line: @modgut <https://lin.ee/bMZ1QmE> or Email: customerservice@modgut.com or Tel: (+66) 64 045 9994. 
+
+Customer Service, Mod Gut Co., Ltd 
+(Please do not reply to this email.)",-,-,-,-,,,,,,,,,
+,2. น้อง เต้,G5-1,9. xxx-partner.modgut.com (S2),การตรวจและรายงานผลตรวจจุลินทรีย์​ในลำไส้ของ HN: {} ดำเนินการสำเร็จแล้ว,"เรียน เจ้าหน้าที่ของ {}
+
+คำสั่งส่งตรวจหมายเลข {} ได้รับการตรวจเสร็จสิ้นแล้ว เมื่อวันที่ {} เวลา {}
+โดยรายงานผลตรวจได้รับทราบ/อนุมัติจากเจ้าหน้าที่ของ {} เมื่อวันที่ {} เวลา {}
+โดยคำสั่งส่งตรวจนี้เป็นของ
+
+รหัสชุดเก็บตัวอย่าง: {} 
+หน่วยงานที่ดำเนินการส่งและเก็บตัวอย่าง: {}
+หมายเลขคำสั่งส่งตรวจแล็ปของหน่วยงาน (Lab no): {} 
+หมายเลขของผู้ป่วยนอก (HN no.): {}
+ชื่อ-นามสกุลของลูกค้า: {} {} {} {}
+
+คุณสามารถ<b>ดูรายงานผลตรวจจุลินทรีย์</b>ของรายละเอียดข้างต้นได้ทาง <a href=""{}.modgut.com"" style=""color: #0d6efd;"">{}.modgut.com</a>​
+
+หากมีข้อสงสัยกรุณาติดต่อ ฝ่ายบริการลูกค้า ได้ทาง Line: @modgut <https://lin.ee/sdaAkRj> หรือ Email: customerservice@modgut.com หรือ เบอร์โทรศัพท์ 064 045 9994
+
+ฝ่ายบริการลูกค้า บริษัท มด กัต จำกัด
+(กรุณาอย่าตอบกลับอีเมลฉบับนี้)","The gut microbiome sample collection kit of HN, {}, and its result report are now complete.","Dear an officer of {},
+
+We are pleased to inform you that your test order number, {}, is complete on {} at {}. 
+The report of this test order has been acknowledged/approved by an officer of {} on {} at {}.
+This order belongs to:
+
+Sample collection kit code: {}
+Affiliate sending and collecting samples: {}
+Lab no: {} 
+HN no.: {}
+Client's fullname: {} {} {} {}
+
+<b>The gut microbiome test report of the above details is now ready to view</b> and can be accessed at: <a href=""{}.modgut.com"" style=""color: #0d6efd;"">{}.modgut.com</a>​
+
+If you have any questions, please feel free to contact our customer service at Line: @modgut <https://lin.ee/bMZ1QmE> or Email: customerservice@modgut.com or Tel: (+66) 64 045 9994.
+
+Customer Service, Mod Gut Co., Ltd
+(Please do not reply to this email.)",รายงานผลตรวจจุลินทรีย์ในลำไส้ตามรายละเอียดข้างล่างนี้ ได้ถูกดำเนินการสำเร็จแล้ว,คุณสามารถดูรายงานผลตรวจได้โดยกดที่ปุ่มข้างล่าง,The gut microbiome test report with the details below is now complete.,You can view the report of test results by clicking on the button below.,,,,,,,,,
+,,G5-2A,8. partner.modgut.com (S1),[Action Required] มดกัตได้ดำเนินการสร้างข้อมูลของหน่วยงานย่อยชื่อ {} และบัญชีของผู้ดูแลระบบของ {},"เรียน เจ้าหน้าที่ของ {}
+
+มดกัตได้ดำเนินการสร้างข้อมูลของหน่วยงานย่อยชื่อ {} สำหรับให้หน่วยงานของคุณสามารถลงทะเบียนลูกค้า และสำหรับเปิดและติดตามคำสั่งส่งตรวจจุลินทรีย์ในลำไส้เรียบร้อยแล้ว
+นอกจากนั้น มดกัตยังสร้างบัญชีผู้ใช้ของคุณ ซึ่งมีสิทธิเป็นผู้ดูแลระบบของ {} โดยสามารถเพิ่ม/ระงับบัญชีผู้ใช้ภายใต้หน่วยงานของคุณ ที่มีสิทธิประเภทอื่น ๆ ได้ เช่น แพทย์หรือพยาบาล
+
+โดยคุณสามารถเข้าใช้ระบบได้ที่ <a href=""{}.modgut.com"" style=""color: #0d6efd;"">{}.modgut.com</a> 
+คุณสามารถล็อคอินเข้าสู่ระบบข้างต้น โดยการร้องขอ OTP (One Time Password) ผ่านทางอีเมล ซึ่งมีรายละเอียดดังต่อไปนี้
+
+อีเมล (email): {} 
+
+หากมีข้อสงสัยกรุณาติดต่อ ฝ่ายบริการลูกค้า ได้ทาง Line: @modgut <https://lin.ee/sdaAkRj> หรือ Email: customerservice@modgut.com หรือ เบอร์โทรศัพท์ 064 045 9994
+
+ฝ่ายบริการลูกค้า บริษัท มด กัต จำกัด
+(กรุณาอย่าตอบกลับอีเมลฉบับนี้)","[Action Required] Modgut has created data of a new affiliate, {}, and a site admin account of {}.","Dear an officer of {},
+
+Modgut has created data of a new affiliate, {}, for your business unit to register customers, and place and trace an order for gut microbial testing.
+In addition, Modgut also creates your user account, which has administrator privileges for administrating a system in the scope of {}.
+With this created account, you can add/suspend other user accounts with lower privileges within your business unit, such as doctors or nurses.
+
+You can access the system at <a href=""{}.modgut.com"" style=""color: #0d6efd;"">{}.modgut.com</a>.
+You can log in to the above system by requesting an OTP (One Time Password) via email with a following detail.
+
+Email: {} 
+
+If you have any questions, please feel free to contact our customer service at Line: @modgut <https://lin.ee/sdaAkRj> or Email: customerservice@modgut.com or Tel: (+66) 64 045 9994.
+
+Customer Service, Mod Gut Co., Ltd
+(Please do not reply to this email.)",ข้อมูลของหน่วยงานย่อยชื่อ {} ได้ถูกสร้างสำหรับส่งตรวจจุลินทรีย์ในลำไส้ของลูกค้าของหน่วยงานคุณเรียบร้อยแล้ว,"บัญชีผู้ใช้ของคุณมีสิทธิเป็นผู้ดูแลระบบของหน่วยงานย่อยของคุณ กรุณาล็อคอินเข้ามาในระบบ โดยกดที่ปุ่มข้างล่าง
+
+
+
+","Data of a new affiliate, {}, for submitting gut microbiome tests of your business unit's customers has been successfully created.",Your account has administrator privileges for administrating a system in the scope of {}. Please log into the system by clicking on the button below.,,,,,,,,,
+,,G5-2B,9. xxx-partner.modgut.com (S2),[Action Required] เจ้าหน้าที่ของ {} ได้ดำเนินการสร้างข้อมูลของหน่วยงานย่อยชื่อ {} และบัญชีของผู้ดูแลระบบของ {},"เรียน เจ้าหน้าที่ของ {}
+
+เจ้าหน้าที่ของ {} ได้ดำเนินการสร้างข้อมูลของหน่วยงานย่อยชื่อ {} สำหรับให้หน่วยงานของคุณสามารถลงทะเบียนลูกค้า และสำหรับเปิดและติดตามคำสั่งส่งตรวจจุลินทรีย์ในลำไส้เรียบร้อยแล้ว
+นอกจากนั้น เจ้าหน้าที่ของ {} ยังสร้างบัญชีผู้ใช้ของคุณ ซึ่งมีสิทธิเป็นผู้ดูแลระบบของ {} โดยสามารถตั้งค่าระบบ และเพิ่ม/ระงับบัญชีผู้ใช้ภายใต้หน่วยงานของคุณ ที่มีสิทธิประเภทอื่น ๆ ได้ เช่น แพทย์หรือพยาบาล
+
+โดยคุณสามารถเข้าใช้ระบบได้ที่ <a href=""{}.modgut.com"" style=""color: #0d6efd;"">{}.modgut.com</a> 
+คุณสามารถล็อคอินเข้าสู่ระบบข้างต้น โดยการร้องขอ OTP (One Time Password) ผ่านทางอีเมล ซึ่งมีรายละเอียดดังต่อไปนี้
+
+อีเมล (email): {} 
+
+หากมีข้อสงสัยกรุณาติดต่อ ฝ่ายบริการลูกค้า ได้ทาง Line: @modgut <https://lin.ee/sdaAkRj> หรือ Email: customerservice@modgut.com หรือ เบอร์โทรศัพท์ 064 045 9994
+
+ฝ่ายบริการลูกค้า บริษัท มด กัต จำกัด
+(กรุณาอย่าตอบกลับอีเมลฉบับนี้)","[Action Required] An officer of {} has created data of a new affiliate, {}, and a site admin account of {}.","Dear an officer of {},
+
+An officer of {} has created data of a new affiliate, {}, for your business unit to register customers, and place and trace an order for gut microbial testing.
+In addition, an officer of {} also creates your user account, which has administrator privileges for administrating a system in the scope of {}.
+With this created account, you can add/suspend other user accounts with lower privileges within your business unit, such as doctors or nurses.
+
+You can access the system at <a href=""{}.modgut.com"" style=""color: #0d6efd;"">{}.modgut.com</a>.
+You can log in to the above system by requesting an OTP (One Time Password) via email with a following detail.
+
+Email: {} 
+
+If you have any questions, please feel free to contact our customer service at Line: @modgut <https://lin.ee/sdaAkRj> or Email: customerservice@modgut.com or Tel: (+66) 64 045 9994.
+
+Customer Service, Mod Gut Co., Ltd
+(Please do not reply to this email.)",ข้อมูลของหน่วยงานย่อยชื่อ {} ได้ถูกสร้างสำหรับส่งตรวจจุลินทรีย์ในลำไส้ของลูกค้าของหน่วยงานคุณเรียบร้อยแล้ว,"บัญชีผู้ใช้ของคุณมีสิทธิเป็นผู้ดูแลระบบของหน่วยงานย่อยของคุณ กรุณาล็อคอินเข้ามาในระบบ โดยกดที่ปุ่มข้างล่าง
+
+
+
+","Data of a new affiliate, {}, for submitting gut microbiome tests of your business unit's customers has been successfully created.",Your account has administrator privileges for administrating a system in the scope of {}. Please log into the system by clicking on the button below.,,,,,,,,,
+,,G5-3A,8. partner.modgut.com (S1),ข้อมูลของหน่วยงานย่อยชื่อ {} ได้ถูกแก้ไขโดยมดกัต,"เรียน เจ้าหน้าที่ของ {}
+
+มดกัตได้<b>เปลี่ยนแปลงข้อมูลของหน่วยงานย่อยของคุณ ชื่อ</b> {} เมื่อ {}
+
+หากคุณคิดว่าข้อมูลที่ถูกเปลี่ยนแปลงไม่ถูกต้อง  กรุณาติดต่อ ฝ่ายบริการลูกค้า ได้ทาง Line: @modgut <https://lin.ee/sdaAkRj> หรือ Email: customerservice@modgut.com หรือ เบอร์โทรศัพท์ 064 045 9994
+
+ฝ่ายบริการลูกค้า บริษัท มด กัต จำกัด
+(กรุณาอย่าตอบกลับอีเมลฉบับนี้)",The profile of your business unit has been edited by Modgut.,"Dear an officer of {},
+
+Modgut <b>has changed the profile of your business unit</b>, {}, at {}.
+
+If this action is not from you or modgut, please feel free to contact our customer service at Line: @modgut <https://lin.ee/sdaAkRj> or Email: customerservice@modgut.com or Tel: (+66) 64 045 9994.
+
+Customer Service, Mod Gut Co., Ltd
+(Please do not reply to this email.)",-,-,-,-,,,,,,,,,
+,,G5-3B,9. xxx-partner.modgut.com (S2),ข้อมูลของหน่วยงานย่อยชื่อ {} ได้ถูกแก้ไขโดยเจ้าหน้าที่ของ {},"เรียน เจ้าหน้าที่ของ {}
+
+เจ้าหน้าที่ของ {} ได้<b>เปลี่ยนแปลงข้อมูลของหน่วยงานย่อยของคุณ ชื่อ</b> {} เมื่อ {}
+
+หากคุณคิดว่าข้อมูลที่ถูกเปลี่ยนแปลงไม่ถูกต้อง  กรุณาติดต่อ ฝ่ายบริการลูกค้า ได้ทาง Line: @modgut <https://lin.ee/sdaAkRj> หรือ Email: customerservice@modgut.com หรือ เบอร์โทรศัพท์ 064 045 9994
+
+ฝ่ายบริการลูกค้า บริษัท มด กัต จำกัด
+(กรุณาอย่าตอบกลับอีเมลฉบับนี้)",The profile of your business unit has been edited by an officer of {}.,"Dear an officer of {},
+
+An officer of {} <b>has changed the profile of your business unit</b>, {}, at {}.
+
+If this action is not from you or modgut, please feel free to contact our customer service at Line: @modgut <https://lin.ee/sdaAkRj> or Email: customerservice@modgut.com or Tel: (+66) 64 045 9994.
+
+Customer Service, Mod Gut Co., Ltd
+(Please do not reply to this email.)",-,-,-,-,,,,,,,,,
+,,consent-adult,9. xxx-partner.modgut.com (S2),[Action Required] กรุณาให้คำยินยอมเพื่อส่งตรวจจุลินทรีย์ในลำไส้ ({}) ,"เรียน คุณ {} {} {}
+
+ตามที่เจ้าหน้าที่ของ {} ได้ดำเนินการส่งคำขอ เพื่อให้คุณให้คำยินยอมเพื่อส่งตรวจจุลินทรีย์ในลำไส้กับบริษัท มดกัต 
+
+<b>กรุณากดลิงก์ด้านล่าง</b> เพื่อให้คำยินยอมและ/หรืออ่านหนังสือยินยอมให้เก็บรวมรวม ใช้ และเปิดเผยข้อมูลส่วนบุคคล เพื่อส่งตรวจจุลินทรีย์ในลำไส้ 
+
+<a href=""{}"" style=""color: #0d6efd;"">client.modgut.com</a>
+
+บริษัท มดกัต จะไม่สามารถดำเนินการตรวจจุลินทรีย์ในลำไส้ให้กับคุณได้หากไม่ได้รับคำยินยอมจากคุณ
+
+หากมีข้อสงสัยกรุณาติดต่อ ฝ่ายบริการลูกค้า ได้ทาง Line: @modgut <https://lin.ee/sdaAkRj> หรือ Email: customerservice@modgut.com หรือ เบอร์โทรศัพท์ 064 045 9994
+
+ฝ่ายบริการลูกค้า บริษัท มด กัต จำกัด
+(กรุณาอย่าตอบกลับอีเมลฉบับนี้)",[Action Required] Please give consent for gut microbiome test ({}) ,"Dear {} {} {},
+
+A staff of {} has sent you a request to ask for your consent for a gut microbiome test with the Modgut company.
+
+<b>Please click the link below</b> to give consent and/or read a letter of consent to collect, use, and disclose personal information to submit a gut microbiome examination.
+
+<a href=""{}"" style=""color: #0d6efd;"">client.modgut.com</a>
+
+The Modgut company will not be able to perform a gut microbiota test for you without your consent.
+
+If you have any questions, please feel free to contact our customer service at Line: @modgut <https://lin.ee/bMZ1QmE> or Email: customerservice@modgut.com or Tel: (+66) 64 045 9994.
+
+Customer Service, Mod Gut Co., Ltd
+(Please do not reply to this email.)",ให้คำยินยอมเพื่อตรวจจุลินทรีย์ในลำไส้,กรุณากดที่ปุ่มด้านล่าง เพื่อให้คำยินยอมและ/หรืออ่านหนังสือยินยอมให้เก็บรวบรวม ใช้ และเปิดเผยข้อมูลส่วนบุคคล,Give consent for gut microbiome test,"Please press the button below to give consent and/or read a letter of consent to collect, use, and disclose personal information.",modgut,2 credit,"{}: กรุณากดลิงก์ต่อไปนี้ เพื่อให้คำยินยอมสำหรับตรวจจุลินทรีย์ในลำไส้ 
+{}",1 credit,"{}: Please click the following link to give consent for a gut microbiome test.
+{} ",,,,
+,,consent-child,9. xxx-partner.modgut.com (S2),[Action Required] (ผู้เยาว์ - {}) กรุณาให้คำยินยอมเพื่อส่งตรวจจุลินทรีย์ในลำไส้ของผู้เยาว์ของคุณ ({}) ,"เรียน คุณ {} {} {}
+
+ตามที่เจ้าหน้าที่ของ {} ได้ดำเนินการส่งคำขอ เพื่อให้คุณให้คำยินยอมเพื่อส่งตรวจจุลินทรีย์ในลำไส้กับบริษัท มดกัต ซึ่งเป็นของผู้เยาว์ ชื่อ {} {} {} {} 
+
+กรุณากดลิงก์ด้านล่าง เพื่อให้คำยินยอมและอ่านเอกสารให้คำยินยอมเพื่อส่งตรวจจุลินทรีย์ในลำไส้ของผู้เยาว์ของคุณ
+
+<a href=""{}"" style=""color: #0d6efd;"">client.modgut.com</a>
+
+บริษัท มดกัต จะไม่สามารถดำเนินการตรวจจุลินทรีย์ในลำไส้ให้กับผู้เยาว์ของคุณได้หากไม่ได้รับคำยินยอมจากคุณ
+
+หากมีข้อสงสัยกรุณาติดต่อ ฝ่ายบริการลูกค้า ได้ทาง Line: @modgut <https://lin.ee/sdaAkRj> หรือ Email: customerservice@modgut.com หรือ เบอร์โทรศัพท์ 064 045 9994
+
+ฝ่ายบริการลูกค้า บริษัท มด กัต จำกัด
+(กรุณาอย่าตอบกลับอีเมลฉบับนี้)",[Action Required] (Minor - {}) Please give consent for gut microbiome test ({}) ,"Dear {} {} {},
+
+A staff of {} has sent you a request to ask for your consent for a gut microbiome test with the Modgut company. The consent is for permission to collect, use, and disclose the personal information of your minor, {} {} {} {}.
+
+Please click the link below to give consent and/or read a letter of consent of your minor.
+
+<a href=""{}"" style=""color: #0d6efd;"">client.modgut.com</a>
+
+The Modgut company will not be able to perform a gut microbiota test for your minor without your consent.
+
+If you have any questions, please feel free to contact our customer service at Line: @modgut <https://lin.ee/bMZ1QmE> or Email: customerservice@modgut.com or Tel: (+66) 64 045 9994.
+
+Customer Service, Mod Gut Co., Ltd
+(Please do not reply to this email.)",ให้คำยินยอมเพื่อตรวจจุลินทรีย์ในลำไส้ของผู้เยาว์,กรุณากดที่ปุ่มด้านล่าง เพื่อให้คำยินยอมและ/หรืออ่านหนังสือยินยอมให้เก็บรวบรวม ใช้ และเปิดเผยข้อมูลส่วนบุคคลของผู้เยาว์,Give consent for gut microbiome test of a minor,"Please press the button below to give consent and/or read a letter of consent to collect, use, and disclose the personal information of a minor.",modgut,2 credit,"{}: กรุณากดลิงก์ต่อไปนี้ เพื่อให้คำยินยอมสำหรับตรวจจุลินทรีย์ในลำไส้ของผู้เยาว์ของคุณ
+{}",1 credit,"{}: Please click the following link to give consent for a gut microbiome test for your minor.
+{} ",,,,

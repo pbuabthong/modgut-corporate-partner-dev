@@ -1,6 +1,4 @@
-from django.conf import settings
-from django.template.loader import render_to_string
-
+from django.conf            import settings
 from app_utils.tasks import app
 from app_utils.partner_email import get_email_content
 from email.mime.image import MIMEImage
@@ -39,7 +37,6 @@ def send_email_corp(mail_template_no, recipient_email_list, pref_lang, **kwargs)
         task_name       = "celery_worker.task.celery_send_email"
         queue_name      = "send_message_queue"
         send_to_queue   = app.send_task(task_name, queue=queue_name, kwargs=kwargs)
-        print(send_to_queue)
 
     except Exception as e:
         raise e

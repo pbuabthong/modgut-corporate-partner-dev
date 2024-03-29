@@ -24,6 +24,7 @@ from app_utils.create_url_for_account import generate_url_consent_slug
 from app_utils.encrypt_pdf import encrypt_pdf
 from app_utils.send_email_partner import send_email_corp
 from app_utils.send_sms_partner import send_sms_corp
+from app_utils.create_notification_log import create_client_noti_fail_log
 from consents.utils import consent as cs
 from consents.utils.decrypt import decrypt_customer_info
 from authentication.utils import generate_token_from_uid
@@ -92,31 +93,37 @@ class ConsentRequest(APIView):
             url = generate_url_consent_slug(
                 customer_obj, destination, consent_type, request.user.id, token
             )
-
+            
             # Send Email or SMS
             # * BYPASS-ABLE FOR DEVELOPMENT
-            # if not settings.BYPASS_EXTERNAL_SERVICE:
+            if not settings.BYPASS_EXTERNAL_SERVICE or 1:
+                # create client notification log
+                sent_from           = settings.OTP_SMS_SENDER if channel == "mobile" else settings.EMAIL_FROM_USER
+                select_channel      = "sms" if channel == "mobile" else channel
+                noti_fail_log_dict  = create_client_noti_fail_log(template_id="consent-adult", custom_user_obj=customer_obj.custom_user, sent_from=sent_from, dest=destination, channel=select_channel)
+                recipient           = model_to_dict(customer_obj)
+                recipient.update(noti_fail_log_dict)
 
-            if channel == "email":
-                # Send email to customer using celery
-                send_email_corp(
-                    mail_template_no='consent-adult',
-                    recipient_email_list=[model_to_dict(customer_obj)],
-                    pref_lang="TH",
-                    affiliate_name=affiliate.affiliate.name_th,
-                    url=f"{settings.CSRF_TRUSTED_ORIGINS[0]}/consent/give/{url}",
-                    destination=destination,
-                )
+                if channel == "email":
+                    # Send email to customer using celery
+                    send_email_corp(
+                        mail_template_no='consent-adult',
+                        recipient_email_list=[recipient],
+                        pref_lang="TH",
+                        affiliate_name=affiliate.affiliate.name_th,
+                        url=f"{settings.CSRF_TRUSTED_ORIGINS[0]}/consent/give/{url}",
+                        destination=destination,
+                    )
 
-            else:
-                # Send SMS
-                send_sms_corp(
-                    mail_template_no='consent-adult',
-                    pref_lang="TH",
-                    affiliate_name=affiliate.affiliate.name_th,
-                    url=f"{settings.CSRF_TRUSTED_ORIGINS[0]}/consent/give/{url}",
-                    destination=destination,
-                )
+                else:
+                    # Send SMS
+                    send_sms_corp(
+                        mail_template_no='consent-adult',
+                        pref_lang="TH",
+                        affiliate_name=affiliate.affiliate.name_th,
+                        url=f"{settings.CSRF_TRUSTED_ORIGINS[0]}/consent/give/{url}",
+                        destination=destination,
+                    )
 
             logging.info(
                 f"Nurse {request.user} is requesting consent to customer (id:{cid}) on {channel} ({destination}). [{url}]"
