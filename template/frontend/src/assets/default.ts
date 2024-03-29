@@ -235,6 +235,8 @@ export const TEST_KIT_INFO_INIT_STATE: ITestKitInfo = {
   consent_destination: '',
   consent_type: '',
   consent_requester: '',
+  status: '',
+  partner_report_status: null,
 }
 
 export const TEST_KIT_AFFILIATE_INFO_INIT_STATE: ITestKitAffiliateInfo = {
@@ -267,6 +269,7 @@ export const TEST_ORDER_INFO_INIT_STATE: ITestOrderInfo = {
   received_date: '',
   gen_report_date: '',
   show_report2partner_date: '',
+  show_report2partner_doctor_date: '',
 }
 
 // MOBILE -------------------------------------------------------------------

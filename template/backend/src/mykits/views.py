@@ -7,10 +7,8 @@ from authentication.decorators import permission_required
 
 from app_utils.changes import check_changes
 from app_utils.query_request import (
-    filter_by_parts,
     filter_by_parts_single,
     get_limit,
-    get_query_limit,
 )
 from app_utils.error import CustomErrorAsDict
 
@@ -321,22 +319,24 @@ class KitRegistration(APIView):
                 questionnaire_v2=questionnaire_obj,
                 register_date=date.today(),
             )
-            logging.info(
-                f'user {request.user} was creating new test kit (hash_code: {qrcode_obj.hash_code}) for customer (id: {data["id"]}).'
-            )
-            # Update status in qr_table
-            qrcode_obj.status = "REG"
-            logging.info(
-                f'user {request.user} was updating qr code status (hash_code: {qrcode_obj.hash_code}) to "REG".'
-            )
+
             # Save objects
+            questionnaire_obj.save(using="db_3")
             logging.info(
                 f'user {request.user} was creating new questionnaire (id: {running_id}) for customer (id: {data["id"]}).'
             )
 
-            questionnaire_obj.save(using="db_3")
             lab_test_obj.save()
+            logging.info(
+                f'user {request.user} was creating new test kit (hash_code: {qrcode_obj.hash_code}) for customer (id: {data["id"]}).'
+            )
+
+            # Update status in qr_table
+            qrcode_obj.status = "REG"
             qrcode_obj.save()
+            logging.info(
+                f'user {request.user} was updating qr code status (hash_code: {qrcode_obj.hash_code}) to "REG".'
+            )
 
             return JsonResponse({"message": "OK"})
 
