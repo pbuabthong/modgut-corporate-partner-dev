@@ -154,7 +154,8 @@ const timeline = computed(() => {
     // Set line labels
     if (!index) return
     const diff = getDateDiff(dates[index - 1], dates[index])
-    lineLabels.push(`${diff} ${t('common.day')}`)
+    if (isNaN(diff)) lineLabels.push('')
+    else lineLabels.push(`${diff} ${t('common.day')}`)
   })
   return { processes, passedEvents, currentIndex, lineLabels }
 })

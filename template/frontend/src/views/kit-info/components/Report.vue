@@ -3,12 +3,8 @@
     <Message v-if="displayMessage.isShown" :severity="displayMessage.severity" :closable="false">
       {{ displayMessage.message }}
     </Message>
-    <ReportView ref="viewer" :filledHeight="filledHeight" @loaded="getFilledHeight" />
-    <div
-      v-if="!forwarded"
-      :key="filledHeight"
-      class="tw-absolute -tw-left-8 -tw-right-8 -tw-bottom-7 tw-bg-white"
-    >
+    <ReportView ref="viewer" :filledHeight="filledHeight" />
+    <div v-if="!forwarded" class="tw-absolute -tw-left-8 -tw-right-8 -tw-bottom-7 tw-bg-white">
       <div class="tw-bg-pri-950 tw-text-white tw-text-right">
         <button
           @click="toggleExpand"
@@ -77,12 +73,13 @@ const { getResponseErrorMessage } = useError()
 // PDF Viewer ----------------------------------------
 
 const viewer = ref()
-const filledHeight = ref('100%')
+const filledHeight = ref()
 
 function getFilledHeight() {
   const viewerElement = viewer.value
   if (!viewerElement) filledHeight.value = '100%'
   const viewerVPosition = viewerElement.$el.getBoundingClientRect().top
+  console.log(viewerVPosition, window.innerHeight)
   const padding = 60 // TODO: Better way to get padding
   filledHeight.value = `${window.innerHeight - viewerVPosition - padding}px`
 }
