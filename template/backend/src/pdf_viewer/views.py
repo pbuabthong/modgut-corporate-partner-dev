@@ -9,6 +9,7 @@ from rest_framework import status
 
 from pdf_viewer.models import pdf_report
 from mykits.models import lab_test
+from test_order.models import test_order
 
 from app_utils.error import CustomErrorAsDict
 from mykits.utils import PARTNER_REPORT_READY_STATUSES
@@ -84,8 +85,14 @@ class ReportResponse(APIView):
 
             # Update status in lab_test
             lab_test_obj.partner_report_status = "Partner Approved Report"
-            lab_test_obj.partner_report_approved_date = datetime.now()
+
+            # Update the time of sending report to partner's doctor
+            test_order_obj = test_order.objects.filter(lab_test=lab_test_obj.id).first()
+            test_order_obj.show_report2partner_doctor_date = datetime.now()
+
+            # Save the changes
             lab_test_obj.save()
+            test_order_obj.save()
 
             logging.info(
                 f"user {request.user} was sending test report to doctor for test kit (hash_code: {hash_code})."
