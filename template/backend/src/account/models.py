@@ -86,7 +86,7 @@ class partner_notification_failed_log(models.Model):
     to = models.CharField(max_length=255)
     subject = models.CharField(max_length=255, null=True)
     msg_body = models.TextField()
-    error_msg = models.CharField(max_length=255, null=True)
+    err_msg = models.CharField(max_length=255, null=True)
     allow_office_resend = models.BooleanField(default=False)
     remark = models.CharField(max_length=100, null=True)
     channel = models.CharField(max_length=5, choices=CONTACT_CHANNEL_CHOICES, null=True)
