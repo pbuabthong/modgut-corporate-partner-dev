@@ -115,24 +115,25 @@ const router = useRouter()
 
 import { tabConfig } from '../configs/kitConfig'
 
-const displayName = computed(
-  () => t(`${getTitleI18N(props.customer)}`) + ' ' + getFullname(props.customer)
-)
+const displayName = computed(() => {
+  const title = props.customer.title && t(getTitleI18N(props.customer))
+  const fullname = getFullname(props.customer)
+  return title ? `${title} ${fullname}` : fullname
+})
 // Timeline -------------------------------------------
 
 import { orderProcesses } from '../configs/orderConfig'
 import { formatDate } from '@/utils/date'
 
 const timeline = computed(() => {
+  const processes = JSON.parse(JSON.stringify(orderProcesses.value)) as typeof orderProcesses.value
   // Set title for each process
-  orderProcesses.value.forEach((process) => {
-    process.title = t(process.title)
-  })
+  processes.forEach((process, index) => (process.title = t(orderProcesses.value[index].title)))
   // Set subtitle for each process
-  orderProcesses.value[3].subtitle = formatDate(props.order.show_report2partner_doctor_date) || ''
-  orderProcesses.value[2].subtitle = formatDate(props.order.show_report2partner_date) || ''
-  orderProcesses.value[1].subtitle = formatDate(props.order.received_date) || ''
-  orderProcesses.value[0].subtitle = formatDate(props.kit.register_date) || ''
+  processes[3].subtitle = formatDate(props.order.show_report2partner_doctor_date) || ''
+  processes[2].subtitle = formatDate(props.order.show_report2partner_date) || ''
+  processes[1].subtitle = formatDate(props.order.received_date) || ''
+  processes[0].subtitle = formatDate(props.kit.register_date) || ''
   // Set current index
   let currentIndex
   if (props.order.show_report2partner_doctor_date) currentIndex = 3
@@ -141,7 +142,7 @@ const timeline = computed(() => {
   else if (props.kit.register_date) currentIndex = 0
   // Set passed events
   const passedEvents = currentIndex ? [...Array(currentIndex + 1).keys()] : []
-  return { processes: orderProcesses.value, passedEvents, currentIndex }
+  return { processes, passedEvents, currentIndex }
 })
 
 // ----------------------------------------------------
