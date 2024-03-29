@@ -17,7 +17,12 @@
         </div>
       </div>
     </Container>
-    <Timeline :events="timeline.processes" :currentIndex="timeline.currentIndex" />
+    <Timeline
+      :events="timeline.processes"
+      :passedEvents="timeline.passedEvents"
+      :currentIndex="timeline.currentIndex"
+      class="tw-my-16 tw-mx-16"
+    />
     <OrderDetail
       :key="order.lab_number"
       :data="order"
@@ -93,6 +98,7 @@ import Container from '@/components/Container.vue'
 
 import { ITestKitInfo, ITestOrderInfo, ICustomerProfile, ITestKitAffiliateInfo } from '@/types/data'
 import { getFullname, getTitleI18N } from '@/utils/profile'
+
 const props = defineProps({
   order: { type: Object as PropType<ITestOrderInfo>, required: true },
   kit: { type: Object as PropType<ITestKitInfo>, required: true },
@@ -118,16 +124,24 @@ import { orderProcesses } from '../configs/orderConfig'
 import { formatDate } from '@/utils/date'
 
 const timeline = computed(() => {
-  let currentIndex
+  // Set title for each process
+  orderProcesses.value.forEach((process) => {
+    process.title = t(process.title)
+  })
+  // Set subtitle for each process
   orderProcesses.value[3].subtitle = formatDate(props.order.show_report2partner_doctor_date) || ''
   orderProcesses.value[2].subtitle = formatDate(props.order.show_report2partner_date) || ''
   orderProcesses.value[1].subtitle = formatDate(props.order.received_date) || ''
   orderProcesses.value[0].subtitle = formatDate(props.kit.register_date) || ''
+  // Set current index
+  let currentIndex
   if (props.order.show_report2partner_doctor_date) currentIndex = 3
   else if (props.order.show_report2partner_date) currentIndex = 2
   else if (props.order.received_date) currentIndex = 1
   else if (props.kit.register_date) currentIndex = 0
-  return { processes: orderProcesses.value, currentIndex }
+  // Set passed events
+  const passedEvents = currentIndex ? [...Array(currentIndex + 1).keys()] : []
+  return { processes: orderProcesses.value, passedEvents, currentIndex }
 })
 
 // ----------------------------------------------------

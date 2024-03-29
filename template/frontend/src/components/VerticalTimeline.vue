@@ -35,7 +35,9 @@
 </template>
 <script lang="ts" setup>
 import { PropType } from 'vue'
+
 import Timeline from 'primevue/timeline'
+
 import { ITimelineEvent } from '@/types'
 
 const props = defineProps({
