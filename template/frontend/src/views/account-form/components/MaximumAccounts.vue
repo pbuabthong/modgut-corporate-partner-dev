@@ -1,13 +1,32 @@
 <template>
-  <div class="tw-mt-6 tw-text-slate-500">
-    <div class="tw-font-medium tw-mb-1">
-      {{ t('common.ps') }}: {{ t(`instruction.maximumAccounts`) }}
-    </div>
+  <div class="tw-mt-6 tw-text-slate-500 tw-rounded-lg">
     <div class="tw-grid tw-grid-cols-2 tw-gap-1">
-      <div v-for="(max, role) in maximumAccounts">
-        {{ role }}: {{ (max || 0) - (availableAccounts[role] || 0) }}/{{ max }}
+      <div class="tw-mb-3">
+        <div class="tw-font-bold tw-text-slate-500 tw-mb-2">{{ t('title.partner') }}</div>
+        Admin:
+        {{ (maximumAccounts['Admin'] || 0) - (availableAccounts['Admin'] || 0) }}/{{
+          maximumAccounts['Admin']
+        }}
         {{ t('unit.account') }}
       </div>
+      <div class="tw-mb-2 tw-border-l tw-border-slate-200" v-if="affiliateName">
+        <div class="tw-pl-5">
+          <div class="tw-font-bold tw-text-slate-500 tw-mb-2">
+            {{ affiliateName }}
+          </div>
+          <div class="tw-flex tw-flex-col tw-gap-1">
+            <div v-for="(max, role) in maximumAccounts">
+              <span v-if="role != 'Admin'">
+                {{ role }}: {{ (max || 0) - (availableAccounts[role] || 0) }}/{{ max }}
+                {{ t('unit.account') }}</span
+              >
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="tw-font-medium tw-mt-3">
+      {{ t('common.ps') }}: {{ t(`instruction.maximumAccounts`) }}
     </div>
   </div>
 </template>
@@ -21,8 +40,11 @@ defineProps({
     required: true,
   },
   availableAccounts: {
-    type: Object as PropType<{[key: string]: number}>,
+    type: Object as PropType<{ [key: string]: number }>,
     required: true,
+  },
+  affiliateName: {
+    type: String,
   },
 })
 
