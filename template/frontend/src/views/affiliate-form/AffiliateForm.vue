@@ -38,6 +38,9 @@
                 <template #subtitle>{{ slotProps.datatable.data.location }}</template>
               </RichCell>
             </template>
+            <template #col(type)="slotProps">
+              {{ t(`affiliateType.${slotProps.datatable.data.type}`) }}
+            </template>
             <template #col(is_active)="slotProps">
               <div>
                 <span
@@ -95,6 +98,9 @@
                 </span>
               </div>
             </div>
+            <template v-else-if="key == 'type'">
+              {{ t(`affiliateType.${data}`) }}
+            </template>
             <div v-else>
               {{ data }}
             </div>
