@@ -100,31 +100,37 @@ class ConsentRequest(APIView):
                 # create client notification log
                 sent_from           = settings.OTP_SMS_SENDER if channel == "mobile" else settings.EMAIL_FROM_USER
                 select_channel      = "sms" if channel == "mobile" else channel
-                noti_fail_log_dict  = create_client_noti_fail_log(template_id="consent-adult", custom_user_obj=customer_obj.custom_user, sent_from=sent_from, dest=destination, channel=select_channel)
+                noti_fail_log_dict  = create_client_noti_fail_log(template_id="consent-adult", custom_user_obj=customer_obj.custom_user, sent_from=sent_from, dest=destination, channel=select_channel, pref_lang="TH")
                 recipient           = model_to_dict(customer_obj)
                 recipient.update(noti_fail_log_dict)
 
-                if channel == "email":
-                    # Send email to customer using celery
-                    send_email_corp(
-                        mail_template_no='consent-adult',
-                        recipient_email_list=[recipient],
-                        pref_lang="TH",
-                        affiliate_name=affiliate.affiliate.name_th,
-                        url=f"{settings.CSRF_TRUSTED_ORIGINS[0]}/consent/give/{url}",
-                        destination=destination,
-                    )
+                try:
+                    if channel == "email":
+                        # Send email to customer using celery
+                        send_email_corp(
+                            mail_template_no='consent-adult',
+                            recipient_email_list=[recipient],
+                            pref_lang="TH",
+                            affiliate_name=affiliate.affiliate.name_th,
+                            url=f"{settings.CSRF_TRUSTED_ORIGINS[0]}/consent/give/{url}",
+                            destination=destination,
+                        )
 
-                else:
-                    # Send SMS
-                    send_sms_corp(
-                        mail_template_no='consent-adult',
-                        pref_lang="TH",
-                        affiliate_name=affiliate.affiliate.name_th,
-                        url=f"{settings.CSRF_TRUSTED_ORIGINS[0]}/consent/give/{url}",
-                        noti_fail_log_id=noti_fail_log_dict['noti_id'],
-                        destination=destination,
-                    )
+                    else:
+                        # Send SMS
+                        send_sms_corp(
+                            mail_template_no='consent-adult',
+                            pref_lang="TH",
+                            affiliate_name=affiliate.affiliate.name_th,
+                            url=f"{settings.CSRF_TRUSTED_ORIGINS[0]}/consent/give/{url}",
+                            noti_fail_log_id=noti_fail_log_dict['noti_id'],
+                            destination=destination,
+                        )
+                    
+                except:
+                    error_msg = "Can't connect to RabbitMQ"
+                    Exception(error_msg)
+                    logging.error(error_msg)
 
             logging.info(
                 f"Nurse {request.user} is requesting consent to customer (id:{cid}) on {channel} ({destination}). [{url}]"
