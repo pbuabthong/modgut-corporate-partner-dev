@@ -88,8 +88,8 @@
           :affiliateName="
             data.affiliate
               ? t('template', {
-                  th: (data.affiliate as unknown as IAffiliateIdentifier).name.th,
-                  en: (data.affiliate as unknown as IAffiliateIdentifier).name.en,
+                  th: data.affiliate.name_th,
+                  en: data.affiliate.name_en,
                 })
               : ''
           "
@@ -332,7 +332,6 @@ watch(
     accounts.value = insertAccountDT(result)
     // Get maximum account of each role for affiliate
     const maximumAvailableAccounts = await getRoleMaximumAccounts(affiliate.id)
-    console.log(maximumAvailableAccounts)
     maximumAccounts.value = maximumAvailableAccounts.role_limits
     initialAvailableAccounts.value = maximumAvailableAccounts.role_availables
   }
