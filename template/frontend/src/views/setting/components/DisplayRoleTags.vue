@@ -122,7 +122,7 @@ import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
 
 import { useLoading } from '@/composables/loading'
-const { isLoading, setLoading } = useLoading(true)
+const { isLoading, setLoading } = useLoading(false)
 
 import { useError } from '@/composables/error'
 const { getResponseErrorMessage } = useError()
