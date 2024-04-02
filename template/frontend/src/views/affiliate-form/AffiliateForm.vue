@@ -80,31 +80,7 @@
             backgroundClass="tw-bg-pri-900 tw-text-white"
             class="tw-mb-6"
           />
-          <InlineDisplay
-            v-for="(data, key) in dataBeforeChange"
-            :title="t(headers.editDisplay[key].titleKey)"
-            width="12rem"
-            class="tw-my-6"
-          >
-            <div v-if="key == 'is_active'">
-              <div>
-                <span v-if="data" class="tw-flex tw-items-center tw-text-emerald-500">
-                  <i class="fa-solid fa-check-circle fa-lg tw-mr-2"></i>
-                  Active
-                </span>
-                <span v-else class="tw-flex tw-items-center tw-text-rose-500">
-                  <i class="fa-solid fa-xmark-circle fa-lg tw-mr-2"></i>
-                  Inactive
-                </span>
-              </div>
-            </div>
-            <template v-else-if="key == 'type'">
-              {{ t(`affiliateType.${data}`) }}
-            </template>
-            <div v-else>
-              {{ data }}
-            </div>
-          </InlineDisplay>
+          <DataBeforeChange class="tw-w-full" :data="dataBeforeChange"></DataBeforeChange>
         </template>
       </template>
       <template #right>
@@ -227,6 +203,7 @@ import Message from 'primevue/message'
 import ConfirmEditDialog from './components/ConfirmEditDialog.vue'
 import NamingInstruction from './components/NamingInstruction.vue'
 import ConfirmUpdateStatusDialog from './components/ConfirmUpdateStatusDialog.vue'
+import DataBeforeChange from './components/DataBeforeChange.vue'
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
