@@ -76,6 +76,7 @@ class partner_notification_log(models.Model):
     sender_system = models.CharField(max_length=15, choices=SENDER_SYSTEM_CHOICES, null=True)
     sender = models.CharField(max_length=255, null=True)
     receiver = models.ForeignKey(User, on_delete=models.CASCADE, null=True)
+    client_reciver = models.IntegerField(null=True) # custom_user_id
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -93,6 +94,7 @@ class partner_notification_failed_log(models.Model):
     sender_system = models.CharField(max_length=15, choices=SENDER_SYSTEM_CHOICES, null=True)
     sender = models.CharField(max_length=255, null=True)
     receiver = models.ForeignKey(User, on_delete=models.CASCADE, null=True)
+    client_reciver = models.IntegerField(null=True) # custom_user_id
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
     
