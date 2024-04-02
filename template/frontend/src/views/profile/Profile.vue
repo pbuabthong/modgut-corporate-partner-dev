@@ -52,6 +52,7 @@
           v-if="isEditing"
           :maximumAccounts="maximumAccounts"
           :availableAccounts="availableAccounts"
+          :affiliateName="affiliateName"
         />
         <RolePermissions :roles="data.roles" :class="{ 'tw-col-span-2': !isEditing }" />
       </div>
@@ -247,6 +248,9 @@ import { getSystemRoles } from '@/utils/profile'
 import { useAccount } from '@/composables/account'
 const { getRoleMaximumAccounts } = useAccount()
 
+import { useAffiliate } from '@/composables/affiliate'
+const { getAffiliateInfo } = useAffiliate()
+
 const maximumAccounts = ref<IMaximumAccounts>({})
 const initialAvailableAccounts = ref<IMaximumAccounts>({})
 
@@ -257,10 +261,19 @@ async function init() {
 }
 init()
 
+const affiliateName = ref('')
 watch(
   () => data.affiliate,
   async (affiliate) => {
     if (!affiliate) return
+    // Get affiliate name
+    const affiliateInfo = await getAffiliateInfo(affiliate)
+    affiliateName.value = affiliateInfo
+      ? t('template', {
+          th: affiliateInfo.name_th,
+          en: affiliateInfo.name_en,
+        })
+      : ''
     // Get maximum account of each role for affiliate
     const maximumAvailableAccounts = await getRoleMaximumAccounts(affiliate)
     maximumAccounts.value = maximumAvailableAccounts.role_limits
