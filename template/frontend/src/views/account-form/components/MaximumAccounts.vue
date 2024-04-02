@@ -1,6 +1,6 @@
 <template>
   <div class="tw-mt-6 tw-text-slate-500 tw-rounded-lg">
-    <div class="tw-grid tw-grid-cols-2 tw-gap-1">
+    <div class="tw-grid xl:tw-grid-cols-2 tw-gap-1">
       <div class="tw-mb-3">
         <div class="tw-font-bold tw-text-slate-500 tw-mb-2">{{ t('title.partner') }}</div>
         Admin:
@@ -9,8 +9,8 @@
         }}
         {{ t('unit.account') }}
       </div>
-      <div class="tw-mb-2 tw-border-l tw-border-slate-200" v-if="affiliateName">
-        <div class="tw-pl-5">
+      <div class="tw-mb-2 xl:tw-border-l xl:tw-border-0 tw-border-t tw-border-slate-200" v-if="affiliateName">
+        <div class="xl:tw-pl-5 xl:tw-pt-0 tw-pt-5">
           <div class="tw-font-bold tw-text-slate-500 tw-mb-2">
             {{ affiliateName }}
           </div>

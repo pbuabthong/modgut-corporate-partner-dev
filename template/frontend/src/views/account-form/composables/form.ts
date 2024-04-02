@@ -15,25 +15,25 @@ export function useAccountForm() {
       dataKey: 'first_name',
       label: 'title.first_name',
       required: true,
-      span: 'lg:tw-col-span-2 sm:tw-col-span-6 tw-col-span-12',
+      span: '2xl:tw-col-span-2 tw-col-span-12',
     },
     middle_name: {
       dataKey: 'middle_name',
       label: 'title.middle_name',
       required: false,
-      span: 'lg:tw-col-span-2 sm:tw-col-span-6 tw-col-span-12',
+      span: '2xl:tw-col-span-2 tw-col-span-12',
     },
     last_name: {
       dataKey: 'last_name',
       label: 'title.last_name',
       required: true,
-      span: 'lg:tw-col-span-2 sm:tw-col-span-6 tw-col-span-12',
+      span: '2xl:tw-col-span-2 tw-col-span-12',
     },
     email: {
       dataKey: 'email',
       label: 'title.email',
       required: true,
-      span: 'sm:tw-col-span-6 tw-col-span-12',
+      span: '2xl:tw-col-span-6 tw-col-span-12',
     },
     inter_call_code: {
       dataKey: 'inter_call_code',
@@ -42,13 +42,13 @@ export function useAccountForm() {
       options: INTER_CALL_CODE_CHOICES,
       showFilter: true,
       required: false,
-      span: 'lg:tw-col-span-3 sm:tw-col-span-6 tw-col-span-12',
+      span: '2xl:tw-col-span-3 tw-col-span-12',
     },
     account_mobile: {
       dataKey: 'account_mobile',
       label: 'title.mobile',
       required: false,
-      span: 'lg:tw-col-span-3 sm:tw-col-span-6 tw-col-span-12',
+      span: '2xl:tw-col-span-3 tw-col-span-12',
       helpText: t('instruction.mobileWithoutZero'),
     },
     affiliate: {
@@ -58,7 +58,7 @@ export function useAccountForm() {
       options: AFFILIATE_OPTIONS.value,
       required: false,
       isI18n: true,
-      span: 'sm:tw-col-span-6 tw-col-span-12',
+      span: '2xl:tw-col-span-3 tw-col-span-12',
       showFilter: true,
     },
     roles: {
@@ -67,7 +67,7 @@ export function useAccountForm() {
       type: 'multiSelect',
       groupOptions: ACCOUNT_ROLE_CHOICES.value,
       required: true,
-      span: 'sm:tw-col-span-6 tw-col-span-12',
+      span: '2xl:tw-col-span-3 tw-col-span-12',
       showFilter: true,
     },
   })
