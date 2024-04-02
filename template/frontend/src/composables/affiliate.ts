@@ -1,5 +1,5 @@
 import { IChoice } from '@/types'
-import { IAffiliate, IAffiliateIdentifier } from '@/types/data'
+import { IAffiliate } from '@/types/data'
 import axios from 'axios'
 import { ref } from 'vue'
 
@@ -22,32 +22,27 @@ export function useAffiliate() {
     return result.data as IAffiliate
   }
 
-  function formatAffiliateIdentifiers(affiliates: IAffiliate[], withLocation: boolean = false) {
-    return affiliates.map((affiliate) => {
-      const nameWithLocation = {
-        th: `${affiliate.name_th} ${affiliate.location ? `(${affiliate.location})` : ''}`,
-        en: `${affiliate.name_en} ${affiliate.location ? `(${affiliate.location})` : ''}`,
-      }
-      const name = { th: affiliate.name_th, en: affiliate.name_en }
-      return {
-        id: affiliate.id,
-        name: name,
-        display: withLocation ? nameWithLocation : name,
-      }
-    }) as IAffiliateIdentifier[]
+  function formatLocaleName(affiliate: IAffiliate, withLocation: boolean = false) {
+    const nameWithLocation = {
+      th: `${affiliate.name_th} ${affiliate.location ? `(${affiliate.location})` : ''}`,
+      en: `${affiliate.name_en} ${affiliate.location ? `(${affiliate.location})` : ''}`,
+    }
+    const name = { th: affiliate.name_th, en: affiliate.name_en }
+    return withLocation ? nameWithLocation : name
   }
 
   // List of affiliates
   function setAffiliateOptions(
     affiliates: IAffiliate[],
-    valueKey: keyof IAffiliateIdentifier | null = null,
+    valueKey: keyof IAffiliate | null = null,
     withLocation: boolean = false
   ) {
-    const inputList = formatAffiliateIdentifiers(affiliates, withLocation)
-    const options = inputList.map((item) => ({
-      label: item.display,
-      value: valueKey ? item[valueKey] : item,
-    }))
+    const options = affiliates.map((affiliate) => {
+      return {
+        value: valueKey ? affiliate[valueKey] : affiliate,
+        label: formatLocaleName(affiliate, withLocation),
+      }
+    })
     AFFILIATE_OPTIONS.value.splice(0, AFFILIATE_OPTIONS.value.length, ...options)
   }
 
