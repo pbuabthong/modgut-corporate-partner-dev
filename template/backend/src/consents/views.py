@@ -1,4 +1,3 @@
-
 from consents.serializers import ConsentSerializer
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404
@@ -24,6 +23,7 @@ from app_utils.send_email_partner import send_email_corp
 from app_utils.send_sms_partner import send_sms_corp
 from app_utils.error import CustomErrorAsDict, get_custom_error_dict
 from consents.utils.decrypt import decrypt_customer_info
+from consents.utils.consent import consent_adult_create_pdf
 from authentication.utils import generate_token_from_uid
 from user_account.utils import check_contact_uniqueness
 
@@ -252,13 +252,20 @@ class ConsentResponse(APIView):
     def post(self, request):
         """
         Handle customer response to consent and notify to nurse.
+        @param staff_id: nurse's id
+        @param customer_id: customer's id
+        @param consent_type: consent type (email or mobile)
+        @param consent_destination: customer's contact
+        @param ws_token: websocket token
         """
 
+        # Get parameters and objects
         try:
             staff_id = request.data.get("staff_id")  # Nurse ID
             customer_id = int(request.data.get("customer_id"))
             consent_type = request.data.get("consent_type")
             consent_destination = request.data.get("consent_destination")
+            ws_token = request.data.get("ws_token")
 
             # Get customer object (account_user, custom_user)
             customer_obj = customer.objects.get(id=customer_id)
@@ -281,17 +288,72 @@ class ConsentResponse(APIView):
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
-        # Check if customer has active consent
-        has_active_consent = consent.objects.filter(
-            user_id=customer_id, status="active"
-        ).exists()
-        if has_active_consent:
-            logging.info(f"Customer (id:{customer_id}) already has active consent.")
+        # Validation
+        try:
+            # Re-check if the email/phone number is unique
+            if consent_type == "partner_email":
+                is_unique = check_contact_uniqueness(consent_destination, "email", customer_id)
+                if not is_unique:
+                    raise CustomErrorAsDict(
+                        {
+                            "error": "Email already exists.",
+                            "error_i18n": "emailAlreadyExists",
+                            "info": consent_destination,
+                        }
+                    )
+            elif consent_type == "partner_sms":
+                is_unique = check_contact_uniqueness(consent_destination, "mobile", customer_id)
+                if not is_unique:
+                    raise CustomErrorAsDict(
+                        {
+                            "error": "Mobile number already exists.",
+                            "error_i18n": "mobileAlreadyExists",
+                            "info": consent_destination,
+                        }
+                    )
+
+            # Check if customer has active consent
+            has_active_consent = consent.objects.filter(
+                user_id=customer_id, status="active"
+            ).exists()
+            if has_active_consent:
+                logging.info(f"Customer (id:{customer_id}) already has active consent.")
+                return JsonResponse(
+                    {
+                        "message": "Consent has already been given.",
+                        "message_i18n": "instruction.alreadyHaveActiveConsent",
+                    }
+                )
+
+        except CustomErrorAsDict as e:
+            logging.error(f"Error occurred while checking email/phone number uniqueness: {e.error}")
+            return JsonResponse(
+                get_custom_error_dict(e),
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        
+        # Set customer email/phone number and update verification status
+        try:
+            if consent_type == "partner_email":
+                customer_obj.email = consent_destination
+                customer_obj.is_email_verified = True
+            elif consent_type == "partner_sms":
+                customer_obj.account_mobile = consent_destination
+                customer_obj.is_account_mobile_verified = True
+
+            customer_obj.save()
+
+        except Exception as error:
+            logging.error(
+                f"Error occurred while updating customer's email/phone number: {error}"
+            )
             return JsonResponse(
                 {
-                    "message": "Consent has already been given.",
-                    "message_i18n": "instruction.alreadyHaveActiveConsent",
-                }
+                    "error": "Internal server error.",
+                    "error_i18n": "error500",
+                    "info": str(error),
+                },
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR,
             )
 
         # Create PDF consent for adult, define running number, default is 01
@@ -304,7 +366,7 @@ class ConsentResponse(APIView):
         except:
             running_number = "01"
 
-        real_path = cs.consent_adult_create_pdf(
+        real_path = consent_adult_create_pdf(
             request, customer_id, custom_user_obj, running_number
         )
         use_hash, key = hash_route_to_view_pdf_consent(real_path)
@@ -327,6 +389,7 @@ class ConsentResponse(APIView):
             os.rename(consent_file, renamed_consent_file)
             encrypt_pdf(renamed_consent_file, owner_pwd, protected_file)
             os.remove(renamed_consent_file)
+
         except Exception as error:
             logging.error(f"Error at encrypt pdf consent adult: {error}")
             return JsonResponse(
@@ -338,6 +401,7 @@ class ConsentResponse(APIView):
                 status=status.HTTP_500_INTERNAL_SERVER_ERROR,
             )
 
+        # Save consent data to the database
         try:
             consent_obj = consent()
             consent_obj.hash_path = use_hash
@@ -354,7 +418,9 @@ class ConsentResponse(APIView):
             consent_obj.consent_destination = consent_destination
             consent_obj.consent_requester = staff_id
             consent_obj.save()
+
             logging.info(f"Customer (id:{customer_id}) has successfully given consent.")
+
         except Exception as error:
             logging.error(
                 f"Error occurred while saving consent data to the database: {error}"
@@ -367,9 +433,9 @@ class ConsentResponse(APIView):
                 },
                 status=status.HTTP_500_INTERNAL_SERVER_ERROR,
             )
-
+        
+        # Send notification to nurse
         try:
-            ws_token = request.data.get("ws_token")
             connection = get_redis_connection("default")
             data = json.dumps({"id": customer_id, "token": ws_token})
             connection.publish("notify_consent_responsed", data)
@@ -478,7 +544,7 @@ class ConsentInfo(APIView):
                     ]
 
                     # Create PDF consent for adult
-                    real_path = cs.consent_adult_create_pdf(
+                    real_path = consent_adult_create_pdf(
                         request,
                         user_id,
                         custom_user_obj,

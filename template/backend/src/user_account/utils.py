@@ -148,7 +148,7 @@ def exists_user(first_name, last_name, identification_card_number):
     return related_customers
 
 
-def check_contact_uniqueness(destination, channel):
+def check_contact_uniqueness(destination, channel, except_id=None):
     """
     Check if the destination is unique in the database
     @param destination: the destination to check
@@ -156,7 +156,7 @@ def check_contact_uniqueness(destination, channel):
     """
     is_unique = False
     if channel == "email":
-        is_unique = not customer.objects.filter(email=destination).exists()
+        is_unique = not customer.objects.filter(email=destination).exclude(id=except_id).exists()
     elif channel == "mobile":
-        is_unique = not customer.objects.filter(account_mobile=destination).exists()
+        is_unique = not customer.objects.filter(account_mobile=destination).exclude(id=except_id).exists()
     return is_unique
