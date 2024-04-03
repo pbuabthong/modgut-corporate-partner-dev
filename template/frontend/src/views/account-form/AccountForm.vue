@@ -323,7 +323,6 @@ watch(
     accounts.value = insertAccountDT(result)
     // Get maximum account of each role for affiliate
     const maximumAvailableAccounts = await getRoleMaximumAccounts(affiliate.id)
-    console.log(maximumAvailableAccounts)
     maximumAccounts.value = maximumAvailableAccounts.role_limits
     initialAvailableAccounts.value = maximumAvailableAccounts.role_availables
   }
