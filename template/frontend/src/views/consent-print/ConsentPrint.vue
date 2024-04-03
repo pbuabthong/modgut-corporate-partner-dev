@@ -1,7 +1,7 @@
 <template>
   <div>
-    <div class="tw-flex tw-justify-end tw-mb-6">
-      <CurrentRegistrationInfo />
+    <div class="tw-flex tw-justify-end tw-mb-10">
+      <CurrentRegistrationInfo linebreak/>
     </div>
     <div class="tw-flex tw-justify-between tw-items-center tw-mb-6">
       <Button
@@ -63,7 +63,7 @@
       <div class="tw-text-right tw-mt-6">
         <Button
           @click=""
-          :label="t('title.consentWithdraw')"
+          :label="t('action.consentWithdraw')"
           icon="fa-solid fa-times"
           size="large"
           class="c-btn-tri-light"

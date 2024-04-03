@@ -95,28 +95,28 @@ class ConsentRequest(APIView):
 
             # Send Email or SMS
             # * BYPASS-ABLE FOR DEVELOPMENT
-            # if not settings.BYPASS_EXTERNAL_SERVICE:
+            if not settings.BYPASS_EXTERNAL_SERVICE:
 
-            if channel == "email":
-                # Send email to customer using celery
-                send_email_corp(
-                    mail_template_no='consent-adult',
-                    recipient_email_list=[model_to_dict(customer_obj)],
-                    pref_lang="TH",
-                    affiliate_name=affiliate.affiliate.name_th,
-                    url=f"{settings.CSRF_TRUSTED_ORIGINS[0]}/consent/give/{url}",
-                    destination=destination,
-                )
+                if channel == "email":
+                    # Send email to customer using celery
+                    send_email_corp(
+                        mail_template_no='consent-adult',
+                        recipient_email_list=[model_to_dict(customer_obj)],
+                        pref_lang="TH",
+                        affiliate_name=affiliate.affiliate.name_th,
+                        url=f"{settings.CSRF_TRUSTED_ORIGINS[0]}/consent/give/{url}",
+                        destination=destination,
+                    )
 
-            else:
-                # Send SMS
-                send_sms_corp(
-                    mail_template_no='consent-adult',
-                    pref_lang="TH",
-                    affiliate_name=affiliate.affiliate.name_th,
-                    url=f"{settings.CSRF_TRUSTED_ORIGINS[0]}/consent/give/{url}",
-                    destination=destination,
-                )
+                else:
+                    # Send SMS
+                    send_sms_corp(
+                        mail_template_no='consent-adult',
+                        pref_lang="TH",
+                        affiliate_name=affiliate.affiliate.name_th,
+                        url=f"{settings.CSRF_TRUSTED_ORIGINS[0]}/consent/give/{url}",
+                        destination=destination,
+                    )
 
             logging.info(
                 f"Nurse {request.user} is requesting consent to customer (id:{cid}) on {channel} ({destination}). [{url}]"

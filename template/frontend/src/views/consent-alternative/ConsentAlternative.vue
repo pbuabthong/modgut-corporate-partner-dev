@@ -1,6 +1,6 @@
 <template>
   <div class="tw-relative">
-    <div class="tw-absolute tw-right-0">
+    <div class="tw-flex tw-flex-row-reverse">
       <CurrentRegistrationInfo linebreak />
     </div>
     <div class="tw-py-12">

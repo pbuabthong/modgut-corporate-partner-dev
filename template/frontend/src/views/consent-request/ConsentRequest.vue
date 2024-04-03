@@ -6,12 +6,11 @@
         <span class="tw-font-medium tw-underline tw-lowercase">{{ detail.channel }}</span>
         {{ t('instruction.fillInCosentChannel[1]') }}
       </template>
-      <template #right>
-        <CurrentRegistrationInfo linebreak />
-      </template>
     </Header>
-
-    <div class="tw-my-12 sm:tw-w-1/3 tw-w-full tw-mx-auto">
+    <div class="tw-float-right lg:-tw-mt-16 tw-mt-3">
+      <CurrentRegistrationInfo linebreak />
+    </div>
+    <div class="tw-my-32 xl:tw-w-1/3 lg:tw-w-2/3 tw-w-full tw-mx-auto">
       <InputBox
         id="destination"
         v-model="destination"
@@ -247,7 +246,7 @@ function changeChannel() {
   Object.assign(displayMessage, { ...INITIAL_DISPLAY_STATE })
   destination.value = ''
   // Change route
-  router.push({ name: 'consentRequest', query: { channel: otherVia.value, ...route.query } })
+  router.push({ name: 'consentRequest', query: { ...route.query, channel: otherVia.value} })
 }
 
 // Validation Display
