@@ -146,3 +146,17 @@ def exists_user(first_name, last_name, identification_card_number):
     ).distinct()
 
     return related_customers
+
+
+def check_contact_uniqueness(destination, channel):
+    """
+    Check if the destination is unique in the database
+    @param destination: the destination to check
+    @return: True if the destination is unique, False otherwise
+    """
+    is_unique = False
+    if channel == "email":
+        is_unique = not customer.objects.filter(email=destination).exists()
+    elif channel == "mobile":
+        is_unique = not customer.objects.filter(account_mobile=destination).exists()
+    return is_unique

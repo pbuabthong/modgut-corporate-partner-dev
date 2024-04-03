@@ -1,4 +1,3 @@
-from app_utils.formatter import format_fullname
 
 from consents.serializers import ConsentSerializer
 from django.http import JsonResponse
@@ -13,7 +12,6 @@ from django.forms.models import model_to_dict
 
 from django_redis import get_redis_connection
 
-from account.serializers import AccountSerializer
 from user_account.serializers import UserInfoSerializer
 
 from rest_framework.views import APIView
@@ -24,9 +22,10 @@ from app_utils.create_url_for_account import generate_url_consent_slug
 from app_utils.encrypt_pdf import encrypt_pdf
 from app_utils.send_email_partner import send_email_corp
 from app_utils.send_sms_partner import send_sms_corp
-from consents.utils import consent as cs
+from app_utils.error import CustomErrorAsDict, get_custom_error_dict
 from consents.utils.decrypt import decrypt_customer_info
 from authentication.utils import generate_token_from_uid
+from user_account.utils import check_contact_uniqueness
 
 from user_profile.models import custom_user
 from user_account.models import customer
@@ -52,10 +51,16 @@ class ConsentRequest(APIView):
     def post(self, request):
         """
         Handle consent request from nurse and send a link to customer.
+        @param cid: customer's id
+        @param destination: customer's contact
+        @param channel: consent type (email or mobile)
         """
         try:
-            # Check if customer exist
             cid = request.data.get("cid")
+            destination = request.data.get("destination")
+            channel = request.data.get("channel")
+
+            # Check if customer exist
             affiliate = affiliate_customer.objects.get(
                 customer_id=cid, affiliate=request.user.affiliate
             )
@@ -65,6 +70,7 @@ class ConsentRequest(APIView):
             has_active_consent = consent.objects.filter(
                 user=customer_obj, status="active"
             ).exists()
+
             if has_active_consent:
                 logging.info(f"Customer (id:{cid}) already has active consent.")
                 return JsonResponse(
@@ -75,14 +81,29 @@ class ConsentRequest(APIView):
                     status=status.HTTP_400_BAD_REQUEST,
                 )
 
-            # TODO: Send consent request to customer
-            destination = request.data.get("destination")
-            channel = request.data.get("channel")
-
-            # Convert `channel` to `consent_type`
+            # - Check uniqueness of the destination
+            # - Convert `channel` to `consent_type`
             if channel == "mobile":
+                is_unique = check_contact_uniqueness(destination, channel)
+                if not is_unique:
+                    raise CustomErrorAsDict(
+                        {
+                            "error": "Mobile number already exists.",
+                            "error_i18n": "mobileAlreadyExists",
+                            "info": destination,
+                        }
+                    )
                 consent_type = "partner_sms"
             elif channel == "email":
+                is_unique = check_contact_uniqueness(destination, channel)
+                if not is_unique:
+                    raise CustomErrorAsDict(
+                        {
+                            "error": "Email already exists.",
+                            "error_i18n": "emailAlreadyExists",
+                            "info": destination,
+                        }
+                    )
                 consent_type = "partner_email"
 
             # Create token for nurse
@@ -95,28 +116,28 @@ class ConsentRequest(APIView):
 
             # Send Email or SMS
             # * BYPASS-ABLE FOR DEVELOPMENT
-            # if not settings.BYPASS_EXTERNAL_SERVICE:
+            if not settings.BYPASS_EXTERNAL_SERVICE:
 
-            if channel == "email":
-                # Send email to customer using celery
-                send_email_corp(
-                    mail_template_no='consent-adult',
-                    recipient_email_list=[model_to_dict(customer_obj)],
-                    pref_lang="TH",
-                    affiliate_name=affiliate.affiliate.name_th,
-                    url=f"{settings.CSRF_TRUSTED_ORIGINS[0]}/consent/give/{url}",
-                    destination=destination,
-                )
+                if channel == "email":
+                    # Send email to customer using celery
+                    send_email_corp(
+                        mail_template_no="consent-adult",
+                        recipient_email_list=[model_to_dict(customer_obj)],
+                        pref_lang="TH",
+                        affiliate_name=affiliate.affiliate.name_th,
+                        url=f"{settings.CSRF_TRUSTED_ORIGINS[0]}/consent/give/{url}",
+                        destination=destination,
+                    )
 
-            else:
-                # Send SMS
-                send_sms_corp(
-                    mail_template_no='consent-adult',
-                    pref_lang="TH",
-                    affiliate_name=affiliate.affiliate.name_th,
-                    url=f"{settings.CSRF_TRUSTED_ORIGINS[0]}/consent/give/{url}",
-                    destination=destination,
-                )
+                else:
+                    # Send SMS
+                    send_sms_corp(
+                        mail_template_no="consent-adult",
+                        pref_lang="TH",
+                        affiliate_name=affiliate.affiliate.name_th,
+                        url=f"{settings.CSRF_TRUSTED_ORIGINS[0]}/consent/give/{url}",
+                        destination=destination,
+                    )
 
             logging.info(
                 f"Nurse {request.user} is requesting consent to customer (id:{cid}) on {channel} ({destination}). [{url}]"
@@ -124,7 +145,9 @@ class ConsentRequest(APIView):
             return JsonResponse({"token": token, "url": url})
 
         except (customer.DoesNotExist, affiliate_customer.DoesNotExist):
-            logging.error(f"Customer (id:{cid}) does not exist.")
+            logging.error(
+                f"user({request.user}) failed to request consent to customer({cid}) because customer does not exist."
+            )
             return JsonResponse(
                 {
                     "error": "Customer does not exist.",
@@ -133,8 +156,20 @@ class ConsentRequest(APIView):
                 status=status.HTTP_404_NOT_FOUND,
             )
 
+        except CustomErrorAsDict as e:
+            logging.error(
+                f"user({request.user}) failed to request consent to customer({cid}) because {e.error}"
+            )
+            return JsonResponse(
+                get_custom_error_dict(e),
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
         except Exception as error:
-            logging.error(f"Error at consent request: {error}")
+            # logging.error(f"Error at consent request: {error}")
+            logging.error(
+                f"user({request.user}) failed to request consent to customer({cid}). Error occured, {error}."
+            )
             return JsonResponse(
                 {"error": "Internal server error.", "error_i18n": "error500"},
                 status=status.HTTP_500_INTERNAL_SERVER_ERROR,
@@ -399,7 +434,7 @@ class ConsentInfo(APIView):
             if user_id is None and test_kit_code is not None:
                 lab_test_obj = lab_test.objects.get(hash_code=test_kit_code)
                 user_id = lab_test_obj.custom_user.user_id.id
-            
+
             # make user_id to int
             user_id = int(user_id)
             # Get related objects
