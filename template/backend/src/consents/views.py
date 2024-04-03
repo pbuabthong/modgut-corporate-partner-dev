@@ -362,7 +362,6 @@ class ConsentResponse(APIView):
             customer_obj.save()
 
         except Exception as error:
-            logging.error(
             logging.error(f"customer({customer_id}) failed to give consent while checking contact uniqueness: Error occured, {error}.")
             return JsonResponse(
                 {
