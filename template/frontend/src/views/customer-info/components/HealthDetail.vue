@@ -1,10 +1,10 @@
 <template>
   <div>
-    <Container :title="t('title.healthInfo')" type="2Columns" bordered>
+    <Container :title="t('title.healthInfo')" type="2Columns" bordered showAsColOnMd>
       <template #left>
         <div class="tw-mb-6">
           <label class="tw-font-medium">{{ t('title.healthUnderlyingDiseases') }}</label>
-          <div class="tw-flex tw-items-center tw-gap-6">
+          <div class="tw-flex tw-items-center tw-gap-6 tw-pt-3">
             <div>
               <RadioButton
                 v-model="having.underlyingDiseases"
@@ -84,9 +84,9 @@
         </template>
       </template>
       <template #right>
-        <div class="tw-mb-6 sm:tw-mt-2 tw-mt-10">
+        <div class="tw-mb-6">
           <label class="tw-font-medium">{{ t('title.healthAbnormalities') }}</label>
-          <div class="tw-flex tw-items-center tw-gap-6">
+          <div class="tw-flex tw-items-center tw-gap-6 tw-pt-3">
             <div>
               <RadioButton
                 v-model="having.abnormalities"
