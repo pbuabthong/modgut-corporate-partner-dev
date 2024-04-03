@@ -112,14 +112,14 @@ class KitPackage(APIView):
             }
 
             logging.info(
-                f"user '{request.user}' was getting tube '{package_id}' package type"
+                f"user({request.user}) was getting tube with package({package_id})."
             )
             return JsonResponse(result)
 
         # Except when hash_code is not found
         except Http404:
             logging.info(
-                f"user '{request.user}' searched for invalid tube with hash_code: {hash_code}"
+                f"user({request.user}) searched for invalid tube with hash_code({hash_code})."
             )
             return JsonResponse(
                 {
@@ -131,7 +131,7 @@ class KitPackage(APIView):
 
         except CustomErrorAsDict as e:
             logging.info(
-                f"user {request.user} was getting tube package type BUT: {e.error}"
+                f"user({request.user}) failed to get tube package type: {e.error}."
             )
             return JsonResponse(
                 {"error": e.error, "error_i18n": e.error_i18n, "info": e.info},
@@ -141,7 +141,7 @@ class KitPackage(APIView):
         # Except when other error occurs
         except Exception as exception:
             logging.error(
-                f"user '{request.user}' failed to get tube '{package_id}' dietary package type: {str(exception)}"
+                f"user({request.user}) failed to get tube dietary package type: Error occured, {str(exception)}."
             )
             return JsonResponse(
                 {
@@ -192,7 +192,9 @@ class KitRegistration(APIView):
             )
 
         except Http404:
-            logging.error(f"cannot find customer with id: {custom_user_obj.id}")
+            logging.error(
+                f"user({request.user}) failed to get registered test kit: Cannot find customer({user_id})."
+            )
             return JsonResponse(
                 {
                     "error": "Cannot find customer with provided id",
@@ -202,7 +204,9 @@ class KitRegistration(APIView):
             )
 
         except Exception as e:
-            logging.error(f"Error occured while getting registered test kit: {str(e)}")
+            logging.error(
+                f"user({request.user}) failed to get registered test kit: Error occured, {str(e)}."
+            )
             return JsonResponse(
                 {
                     "error": "Error occured while getting registered test kit",
@@ -251,7 +255,7 @@ class KitRegistration(APIView):
 
             if not current_active_consents.exists():
                 logging.info(
-                    f'user {request.user} was trying to register new test kit (hash_code: {qrcode_obj.hash_code}) for customer (id: {data["id"]}) but no active consent due to changes in customer data or no consent found.'
+                    f'user({request.user}) was trying to register new test kit with hash_code({qrcode_obj.hash_code}) for customer({data["id"]}) but no active consent due to changes in customer data or no consent found.'
                 )
                 return JsonResponse(
                     {"error": "No active consent found", "key": "noActiveConsent"},
@@ -261,7 +265,7 @@ class KitRegistration(APIView):
             # Check if hash_code is already registered
             if lab_test.objects.filter(hash_code=qrcode_obj.hash_code).exists():
                 logging.info(
-                    f'user {request.user} was trying to register new test kit (hash_code: {qrcode_obj.hash_code}) for customer (id: {data["id"]}) but hash_code is already registered.'
+                    f'user({request.user}) was trying to register new test kit with hash_code({qrcode_obj.hash_code}) for customer({data["id"]}) but hash_code is already registered.'
                 )
                 return JsonResponse(
                     {
@@ -329,7 +333,7 @@ class KitRegistration(APIView):
             qrcode_obj.save()
 
             logging.info(
-                f"user {request.user} was successfully registering new test kit (hash_code: {qrcode_obj.hash_code}) for customer (id: {data['id']})."
+                f"user({request.user}) was successfully registering new test kit with hash_code({qrcode_obj.hash_code}) for customer({data['id']})."
             )
             return JsonResponse({"message": "OK"})
 
@@ -368,7 +372,7 @@ class RegisteredKit(APIView):
             ).exists()
 
             logging.info(
-                f"user {request.user} was checking if test kit (hash_code: {hash_code}) is already registered."
+                f"user({request.user}) was checking if test kit with hash_code({hash_code}) is already registered."
             )
             if not is_already_registered:
                 return JsonResponse({"message": "OK"}, status=status.HTTP_200_OK)
@@ -383,8 +387,11 @@ class RegisteredKit(APIView):
                 )
 
         except Exception as error:
+            # logging.error(
+            #     f"Error occured while checking if test kit (hash_code: {hash_code}) is already registered: {str(error)}"
+            # )
             logging.error(
-                f"Error occured while checking if test kit (hash_code: {hash_code}) is already registered: {str(error)}"
+                f"user({request.user}) failed to check if test kit is already registered: Error occured, {str(error)}."
             )
             return JsonResponse(
                 {
@@ -456,12 +463,14 @@ class RegisteredKitList(APIView):
                     break
 
             logging.info(
-                f"user {request.user} was searching registered kits of customer and return {len(lab_test_serialized_data)} rows."
+                f"user({request.user}) was searching registered kits of customer and return {len(lab_test_serialized_data)} rows."
             )
             return JsonResponse(lab_test_serialized_data, safe=False)
 
         except Exception as e:
-            logging.error(f"Error occured while getting registered kits: {str(e)}")
+            logging.error(
+                f"user({request.user}) failed to get registered kits: Error occured, {str(e)}."
+            )
             return JsonResponse(
                 {
                     "error": "Error occured while getting registered kits",
@@ -508,19 +517,23 @@ class KitInfo(APIView):
             ).data
 
             logging.info(
-                f"user {request.user} was getting test kit information (hash_code: {hash_code})."
+                f"user({request.user}) was getting test kit information of hash_code({hash_code})."
             )
             return JsonResponse(lab_test_related_info_data)
 
         except Http404:
-            logging.error(f"Invalid hash code: {hash_code}")
+            logging.error(
+                f"user({request.user}) failed to get test kit information: Invalid hash_code({hash_code})."
+            )
             return JsonResponse(
                 {"error": "Invalid hash code", "error_i18n": "invalidHashCode"},
                 status=status.HTTP_404_NOT_FOUND,
             )
 
         except Exception as e:
-            logging.error(f"Error occured while getting test kit information: {str(e)}")
+            logging.error(
+                f"user({request.user}) failed to get test kit information: Error occured, {str(e)}."
+            )
             return JsonResponse(
                 {
                     "error": "Error occured while getting test kit information",
