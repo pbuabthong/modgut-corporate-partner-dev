@@ -360,6 +360,7 @@ class ConsentResponse(APIView):
                 customer_account_setting_obj.default_contact_channel = "sms"
 
             customer_obj.save()
+            customer_account_setting_obj.save()
 
         except Exception as error:
             logging.error(f"customer({customer_id}) failed to give consent while checking contact uniqueness: Error occured, {error}.")

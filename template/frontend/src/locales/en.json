@@ -327,7 +327,8 @@
     "notifiedStaff": "Successfully notified the staff(s).",
     "changePassword": "Successfully changed the password.",
     "customerProfileEditing": "Successfully edited customer profile.",
-    "forwardReportToDoctor": "ส่งรายงานผลการวิเคราะห์ให้กับแพทย์เรียบร้อยแล้ว"
+    "forwardReportToDoctor": "The test report has been successfully forwarded to the doctor.",
+    "givenConsentFailedToNotify": "Consent has been given successfully, but failed to notify the nurse. Please show this screen to the nurse again to confirm the consent."
   },
   "action": {
     "addAccount": "Add new account",
