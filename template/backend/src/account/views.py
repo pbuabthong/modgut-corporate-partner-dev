@@ -23,7 +23,7 @@ from .utils import (
     SYSTEM_ROLES_PRIORITY,
     check_permission,
     format_roles_object,
-    generate_username,
+    generate_username_from_email,
     get_display_roles,
     get_role_maximum_accounts,
     get_system_roles,
@@ -158,9 +158,8 @@ class AccountInfo(APIView):
                 )
 
                 # Generated & Formatted data
-                username = generate_username(staff["first_name"], staff["last_name"])
+                username = generate_username_from_email(staff["email"])
                 account_mobile = staff["account_mobile"] or None
-                email = staff["email"] or None
                 is_active = staff["is_active"]
                 belong_admin_unit = any(
                     map(lambda r: r in ADMIN_UNIT_ROLES, get_system_roles(staff))
@@ -172,7 +171,7 @@ class AccountInfo(APIView):
                     first_name=staff["first_name"],
                     middle_name=staff["middle_name"],
                     last_name=staff["last_name"],
-                    email=email,
+                    email=staff["email"],
                     inter_call_code=staff["inter_call_code"],
                     account_mobile=account_mobile,
                     affiliate=affiliate_obj,

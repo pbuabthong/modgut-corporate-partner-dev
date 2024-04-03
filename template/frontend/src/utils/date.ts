@@ -13,3 +13,7 @@ export function formatDate(stringDate: string, format: string = DEFAULT_DATE_DIS
 export function getRelativeTime(stringDate: string) {
   return dayjs(stringDate).fromNow()
 }
+
+export function getDateDiff(from: string, to: string, unit: 'days' | 'months' | 'years' = 'days') {
+  return dayjs(to).diff(dayjs(from), unit)
+}

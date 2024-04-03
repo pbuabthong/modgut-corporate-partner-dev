@@ -86,6 +86,7 @@ class test_order(models.Model):
     see_doctor_datetime = models.DateTimeField(null=True)
     send_report2partner_date = models.DateField(null=True)
     show_report2partner_date = models.DateField(null=True)
+    show_report2partner_doctor_date = models.DateField(null=True)
     cs_approve_by = models.CharField(max_length=300, null=True)
     cs_approve_date = models.DateField(null=True)
     cs_reject_date = models.DateField(null=True)

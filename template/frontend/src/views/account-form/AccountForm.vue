@@ -85,6 +85,11 @@
         <MaximumAccounts
           :maximumAccounts="maximumAccounts"
           :availableAccounts="availableAccounts"
+          :affiliateName="
+            data.affiliate
+              ? t('template', { th: data.affiliate.name_th, en: data.affiliate.name_en })
+              : ''
+          "
         />
       </template>
       <template #right>

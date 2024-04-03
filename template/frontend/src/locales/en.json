@@ -73,6 +73,7 @@
     "affiliateCustomer": "Already an Affiliate's Customer",
     "kit": "Sample Collection Kit",
     "kits": "List of Sample Collection Kits",
+    "kitShort": "Collection Kit",
     "allKits": "All Sample Collection Kits",
     "kitsRegistered": "Registered Sample Collection Kits",
     "kitsRegisteredShort": "Registered Kits",
@@ -131,6 +132,7 @@
     "testReportApproval": "Test Report Approval",
     "customerName": "Customer Name",
     "customerAffiliates": "Customer Information with Affiliate",
+    "acknowledgedAndSendToDoctor": "Acknowledged and Send to Doctor",
     "notifications": "Notifications",
     "unreadNotifications": "New Notifications",
     "readNotifications": "Earlier Notifications",
@@ -249,10 +251,15 @@
     "newPasswordNotSameAsConfirmPassword": "The new password does not match the confirmed password.",
     "partnerTypeNotAllowed": "Cannot do this action. Modgut does not support this functionality for your organization.",
     "reachedRoleMaximumAccount": "Unable to proceed. Some roles have reached the maximum number of accounts.",
+    "registerNewTestKit": "Unable to register a new sample collection kit. Please contact Modgut's IT administrators for more information.",
+    "emailAlreadyExists": "There is already an account with this email address. Please check again or use another email address.",
+    "mobileAlreadyExists": "There is already an account with this phone number. Please check again or use another phone number.",
     "webConfig": {
       "C1_is_lifestyle_questionnaire_required": "The lifestyle questionnaire is disabled, so you cannot record the customer's lifestyle questionnaire."
     },
     "noActiveConsent": "The customer's active consent was not found in the system. Please ask your customer to provide consent.",
+    "testReportNotReady": "The test report is not ready for forwarding to the doctor. Please try again later.",
+    "testReportAlreadySent": "This test report has already been forwarded to the partner's doctor.",
     "error400": "Invalid input, please check again. (400) (Reason: {info})",
     "error500": "An unspecified error occurred. Please contact Modgut's IT administrators for more information. (500) (Reason: {info})",
     "unknown": "An unknown error occurred. Please refresh the page and try again. If the problem persists, please contact Modgut's IT administrators for more information."
@@ -319,7 +326,9 @@
     "notifiedAffiliate": "Successfully notified the affiliate(s).",
     "notifiedStaff": "Successfully notified the staff(s).",
     "changePassword": "Successfully changed the password.",
-    "customerProfileEditing": "Successfully edited customer profile."
+    "customerProfileEditing": "Successfully edited customer profile.",
+    "forwardReportToDoctor": "The test report has been successfully forwarded to the doctor.",
+    "givenConsentFailedToNotify": "Consent has been given successfully, but failed to notify the nurse. Please show this screen to the nurse again to confirm the consent."
   },
   "action": {
     "addAccount": "Add new account",
@@ -513,6 +522,10 @@
       "Confirm to edit this customer?",
       "After completing the editing, customer may need to re-consent to the system."
     ],
+    "acknowledgedAndSendToDoctor": [
+      "Test Report Receiving",
+      "Please press the button to acknowledge and send the test report to the doctor."
+    ],
     "printQuestionnaire": [
       "If the customer fills out the questionnaire on temporary paper,",
       "please enter the information from the questionnaire into the system again.",
@@ -573,7 +586,9 @@
     "verification": "Verification",
     "otp": "OTP Code",
     "or": "or",
-    "day": "day(s)"
+    "day": "day(s)",
+    "show": "Show",
+    "hide": "Hide"
   },
   "unit": {
     "account": "account(s)"

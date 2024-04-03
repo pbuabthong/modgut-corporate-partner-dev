@@ -145,7 +145,9 @@ async function getActiveConsent() {
     consentInfo.value = result.data as IConsentInfo
     consentInfo.value.consent_date = dayjs(consentInfo.value.consent_date).format('DD/MM/YYYY')
     // TODO: use env variable replace host:port
-    successConsentFile.value = `http://127.0.0.1:8080/api/consent/files/${result.data.file_path}`
+    successConsentFile.value = `${import.meta.env.VITE_WEB_URL}/api/consent/files/${
+      result.data.file_path
+    }`
   } catch (error) {
     console.log(error)
     console.log(`Error getting active consent.`)
@@ -166,12 +168,25 @@ const enableGoingNext = computed(() => route.name === 'consentPrint' && !printed
 
 const consentFile = ref()
 
-// TODO: Retreive from API
+async function getActiveConsentPreview() {
+  try {
+    const params = { params: { user_id: route.query.cid } }
+    const result = await axios.get('/api/consent/info', params)
+    consentInfo.value = result.data as IConsentInfo
+    consentInfo.value.consent_date = dayjs(consentInfo.value.consent_date).format('DD/MM/YYYY')
+    consentFile.value = `${import.meta.env.VITE_WEB_URL}/api/consent/files/${result.data.file_path}`
+  } catch (error) {
+    console.log(error)
+    console.log(`Error getting active consent.`)
+  }
+}
+
 if (route.name === 'consentPreview') {
-  consentFile.value = '/consent/adult_th.pdf'
+  getActiveConsentPreview()
   // TODO: Retrieve consent info
 } else if (route.name === 'consentPrint') {
-  consentFile.value = '/consent/adult_th.pdf'
+  consentFile.value =
+    customer.value.pref_lang == 'english' ? '/consent/v2/adult_eng.pdf' : '/consent/v2/adult_th.pdf'
 }
 
 function print() {
