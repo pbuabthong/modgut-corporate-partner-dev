@@ -2,7 +2,7 @@
   <div class="tw-bg-pri-50 tw-p-6 tw-min-h-screen">
     <Container bordered isLightTemplate>
       <template #title>
-        <div class="tw-flex tw-flex-col md:tw-flex-row tw-gap-3 md:tw-items-center">
+        <div class="tw-flex tw-flex-col lg:tw-flex-row tw-gap-3 lg:tw-items-center">
           <BothLogo />
           <div class="tw-whitespace-nowrap">
             <CurrentAffiliateTag />
@@ -14,7 +14,7 @@
           <div>
             <LocaleSwitch />
           </div>
-          <div v-if="isShown" class="sm:tw-border-l sm:tw-ml-6 sm:tw-pl-6 tw-pl-3">
+          <div v-if="isShown" class="lg:tw-border-l lg:tw-ml-6 lg:tw-pl-6 tw-pl-3">
             <Button
               @click="router.push({ name: 'dashboard' })"
               buttonType="rightSlash"
