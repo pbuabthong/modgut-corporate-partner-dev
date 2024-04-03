@@ -322,22 +322,15 @@ class KitRegistration(APIView):
 
             # Save objects
             questionnaire_obj.save(using="db_3")
-            logging.info(
-                f'user {request.user} was creating new questionnaire (id: {running_id}) for customer (id: {data["id"]}).'
-            )
-
             lab_test_obj.save()
-            logging.info(
-                f'user {request.user} was creating new test kit (hash_code: {qrcode_obj.hash_code}) for customer (id: {data["id"]}).'
-            )
 
             # Update status in qr_table
             qrcode_obj.status = "REG"
             qrcode_obj.save()
-            logging.info(
-                f'user {request.user} was updating qr code status (hash_code: {qrcode_obj.hash_code}) to "REG".'
-            )
 
+            logging.info(
+                f"user {request.user} was successfully registering new test kit (hash_code: {qrcode_obj.hash_code}) for customer (id: {data['id']})."
+            )
             return JsonResponse({"message": "OK"})
 
         except CustomErrorAsDict as e:
