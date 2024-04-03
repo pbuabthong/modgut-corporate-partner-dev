@@ -98,13 +98,10 @@ class ConsentRequest(APIView):
             # * BYPASS-ABLE FOR DEVELOPMENT
             if not settings.BYPASS_EXTERNAL_SERVICE or 1:
                 # create client notification log
-                sent_from           = settings.OTP_SMS_SENDER if channel == "mobile" else settings.EMAIL_FROM_USER
-                select_channel      = "sms" if channel == "mobile" else channel
                 pref_lang           =  customer_obj.custom_user.notify_lang[:2].upper()
-                noti_fail_log_dict  = create_client_noti_fail_log(template_id="consent-adult", custom_user_obj=customer_obj.custom_user, sent_from=sent_from, dest=destination, channel=select_channel, pref_lang=pref_lang)
-                recipient           = model_to_dict(customer_obj)
-                recipient.update(noti_fail_log_dict)
-
+                recipient           = model_to_dict(customer_obj.custom_user, fields=["id", "title", "first_name", "middle_name", "last_name"])
+                recipient.update(dict(partner=affiliate.affiliate.partner.id))
+                print(pref_lang)
                 try:
                     if channel == "email":
                         # Send email to customer using celery
@@ -112,19 +109,23 @@ class ConsentRequest(APIView):
                             mail_template_no='consent-adult',
                             recipient_email_list=[recipient],
                             pref_lang=pref_lang,
-                            affiliate_name=affiliate.affiliate.name_th,
+                            sender_id=request.user.id,
+                            affiliate_name=affiliate.affiliate.name_th if pref_lang == "TH" else affiliate.affiliate.name_en,
                             url=f"{settings.CSRF_TRUSTED_ORIGINS[0]}/consent/give/{url}",
                             destination=destination,
                         )
 
                     else:
-                        # Send SMS
+                        # Send SMS to customer using celery
+                        sms_recipient = model_to_dict(customer_obj.custom_user, fields=["id"])
+                        sms_recipient.update({"partner":affiliate.affiliate.partner.id})
                         send_sms_corp(
                             mail_template_no='consent-adult',
+                            recipient=sms_recipient,
                             pref_lang=pref_lang,
-                            affiliate_name=affiliate.affiliate.name_th,
+                            sender_id=request.user.id,
+                            affiliate_name=affiliate.affiliate.name_th if pref_lang == "TH" else affiliate.affiliate.name_en,
                             url=f"{settings.CSRF_TRUSTED_ORIGINS[0]}/consent/give/{url}",
-                            noti_fail_log_id=noti_fail_log_dict['noti_id'],
                             destination=destination,
                         )
                     

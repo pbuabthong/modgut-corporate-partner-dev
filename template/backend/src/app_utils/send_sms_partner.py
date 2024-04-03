@@ -23,7 +23,7 @@ def send_sms_research(email_id, data=[]):
         # requests.post(f'{settings.PARTNER_S1_HOSTNAME}/api/notification/inform_sms', data=payload)
         raise error
 
-def send_sms_corp(mail_template_no, pref_lang, affiliate_name, url, noti_fail_log_id, destination):
+def send_sms_corp(mail_template_no, recipient, pref_lang, affiliate_name, url, sender_id, destination):
     try:
         # create shorten url
         shorten_url = Urls().create_db_url(url)
@@ -33,10 +33,8 @@ def send_sms_corp(mail_template_no, pref_lang, affiliate_name, url, noti_fail_lo
         # send sms
         task_name       = "celery_worker.task.celery_send_sms"
         queue_name      = "send_message_queue"
-        parameters      = {'mail_template_no':mail_template_no, 'pref_lang':pref_lang, 'affiliate_name':affiliate_name, 'shorten_url':shorten_url, 'noti_fail_log_id':noti_fail_log_id, 'destination':destination}
+        parameters      = {'mail_template_no':mail_template_no, 'recipient':recipient, 'pref_lang':pref_lang, 'affiliate_name':affiliate_name, 'shorten_url':shorten_url, 'sender_id':sender_id, 'destination':destination}
         send_to_queue   = app.send_task(task_name, queue=queue_name, kwargs=parameters)
-        print(send_to_queue)
-
 
     except Exception as e:
         raise e
