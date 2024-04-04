@@ -1,11 +1,16 @@
 <template>
   <div class="btn-group d-flex">
-    <a data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" class="p-0 btn">
+    <a
+      data-toggle="dropdown"
+      aria-haspopup="true"
+      aria-expanded="false"
+      class="p-0 btn tw-truncate"
+    >
       <i class="d-inline d-lg-none fas fa-user fa-lg text-white" style="opacity: 0.75"></i>
       <i class="fa fa-angle-down ml-2 opacity-8" style="color: white; cursor: pointer"></i>
     </a>
     <div
-      class="rm-pointers dropdown-menu dropdown-menu-right p-0 mx-0 mt-4 widget-wide tw-w-96 tw-rounded-3xl tw-top-52 theme-lg:tw-top-0"
+      class="rm-pointers dropdown-menu dropdown-menu-right p-0 mx-0 mt-4 widget-wide tw-w-96 tw-rounded-3xl tw-top-60 theme-lg:tw-top-0 tw-left-auto tw-mr-10 theme-lg:tw-mr-0 theme-lg:tw-inset-0"
     >
       <div class="dropdown-menu-header tw-rounded-3xl m-0">
         <div class="dropdown-menu-header-inner p-0 tw-rounded-3xl">
