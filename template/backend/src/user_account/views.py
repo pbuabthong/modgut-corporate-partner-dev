@@ -294,8 +294,10 @@ class User(APIView):
 
                 # Create new empty d3:address & d3:account_setting
                 customer_address = address(custom_user_id=customer_custom_user)
+                partner_config_A1_2 = request.user.partner.A1_2_is_market_noti_from_modgut_to_partner_customer_allowed
                 customer_account_setting = account_setting(
-                    account_user=customer_account_user
+                    account_user=customer_account_user,
+                    is_market_noti_subscribed=partner_config_A1_2
                 )
 
                 # Save all data
