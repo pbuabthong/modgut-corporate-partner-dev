@@ -55,13 +55,13 @@ export const partnerInfoFormConfig = {
     type: 'dropdown',
     options: INTER_CALL_CODE_CHOICES,
     showFilter: true,
-    span: 'sm:tw-col-span-5 tw-col-span-12',
+    span: 'xl:tw-col-span-5 tw-col-span-12',
   },
   primary_mobile: {
     dataKey: 'primary_mobile',
     label: 'title.mobile',
     type: 'text',
-    span: 'sm:tw-col-span-7 tw-col-span-12',
+    span: 'xl:tw-col-span-7 tw-col-span-12',
     helpText: 'instruction.mobileWithoutZero',
   },
 } as IPartnerForm

@@ -20,18 +20,23 @@
     <div
       v-else
       :class="[{ 'tw-text-emerald-500 tw-bg-emerald-100': isOn }, !isOn && disabledOffColor]"
-      class="tw-py-2 sm:tw-px-8 tw-px-5 tw-flex tw-justify-center tw-item-center tw-rounded-full tw-font-medium tw-text-xs tw-capitalize tw-shadow"
+      class="tw-py-2 tw-px-5 tw-flex tw-justify-center tw-item-center tw-rounded-full tw-font-medium tw-text-xs tw-capitalize tw-shadow"
     >
-      <span> {{ t(disabledLabel) }} : {{ currentLabel }}</span>
-      <span :key="isOn.toString()"
-        ><i
-          class="fa-solid tw-pl-2"
-          :class="{
-            'fa-circle-check': isOn,
-            'fa-circle-xmark': !isOn,
-          }"
-        ></i
-      ></span>
+      <span class="tw-inline-flex">
+        <span class="tw-hidden lg:tw-inline tw-pr-1">{{ t(disabledLabel) }}:</span>
+        <span class="tw-flex">
+          {{ currentLabel }}
+          <span :key="isOn.toString()"
+            ><i
+              class="fa-solid tw-pl-2"
+              :class="{
+                'fa-circle-check': isOn,
+                'fa-circle-xmark': !isOn,
+              }"
+            ></i>
+          </span>
+        </span>
+      </span>
     </div>
   </div>
 </template>
