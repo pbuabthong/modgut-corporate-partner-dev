@@ -61,7 +61,7 @@
         {{ t('title.kitCustomer') }}:
       </div>
       <div
-        class="sm:tw-col-span-6 tw-col-span-12 tw-flex tw-flex-col tw-justify-center sm:tw-order-7 tw-order-5"
+        class="sm:tw-col-span-6 tw-col-span-12 tw-flex tw-flex-col tw-justify-center sm:tw-order-7 tw-order-5 sm:tw-ml-5 tw-ml-0 lg:tw-ml-0"
       >
         {{ getFullname(customer) }}
       </div>
@@ -220,8 +220,7 @@ async function getKitPackage(hash_code: string) {
     console.error(error)
     if (error instanceof AxiosError) {
       const e = getResponseErrorMessage(error)
-      if (e.key === '')
-      displayMessage.value.message = e.message
+      if (e.key === '') displayMessage.value.message = e.message
       displayMessage.value.isShown = true
     }
     // Disable submit button
@@ -348,5 +347,4 @@ onMounted(() => {
 })
 
 // --------------------------------------------------------------
-
 </script>

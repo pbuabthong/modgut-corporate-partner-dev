@@ -5,7 +5,7 @@
       modal
       :draggable="false"
       :closable="false"
-      class="lg:tw-w-1/4 sm:tw-w-3/5 tw-w-4/5"
+      class="2xl:tw-w-1/4 lg:tw-w-2/4 sm:tw-w-3/5 tw-w-4/5"
     >
       <template #header>
         <div v-if="header" class="tw-flex-1 tw-border-b tw-pb-3">
