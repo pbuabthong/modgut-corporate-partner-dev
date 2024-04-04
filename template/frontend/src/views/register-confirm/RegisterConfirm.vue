@@ -104,7 +104,7 @@ function handleConfirm() {
 }
 
 async function submit() {
-  const body = JSON.parse(JSON.stringify({ ...registration, ...customer }))
+  const body = JSON.parse(JSON.stringify({ ...registration.value, ...customer.value }))
   validationError.value = undefined
   try {
     const validation = validateCustomer(customer.value)

@@ -224,8 +224,8 @@ class KitRegistration(APIView):
 
         try:
             data = request.data
+            partner_obj = request.user.partner
             affiliate_id = request.user.affiliate_id
-            partner_id = request.user.partner_id
 
             # Validate current user has affiliate
             if not affiliate_id:
@@ -315,9 +315,11 @@ class KitRegistration(APIView):
                 underlying_diseases=custom_user_obj.underlying_diseases,
                 # Data of coporate
                 affiliate_id=affiliate_id,
-                partner_id=partner_id,
+                partner_id=partner_obj.id,
                 lab_number=data["lab_number"],
                 doctor_partner_id=data["doctor_partner_id"],
+                allow_notify_subject=partner_obj.A1_1_is_order_noti_from_modgut_to_partner_customer_allowed,
+                delayed_day2notify_subject=partner_obj.A1_1_1_day2delay_send_report,
                 # Etc.
                 consent=current_active_consents.last(),
                 questionnaire_v2=questionnaire_obj,
