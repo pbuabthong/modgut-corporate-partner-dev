@@ -276,23 +276,28 @@ function checkPermissions(routeName: string) {
   } catch (error) {}
 }
 
-watch(route, () => {
-  let isActive
-  // Close sidebar
-  const navbarElement = document.querySelector('.mobile-toggle-nav') as HTMLButtonElement
-  isActive = navbarElement.classList.contains('is-active')
-  if (isActive) navbarElement.click()
-  // Close dropdown in mobile
-  const dropdownButtonElement = document.querySelector(
-    '.mobile-toggle-header-nav'
-  ) as HTMLButtonElement
-  isActive = dropdownButtonElement.classList.contains('active')
-  if (isActive) dropdownButtonElement.click()
-  // Close drodpown in desktop
-  const dropdownElement = document.querySelector('.rm-pointers') as HTMLElement
-  isActive = dropdownElement.classList.contains('show')
-  if (isActive) dropdownElement.classList.remove('show')
-})
+watch(
+  () => route.fullPath,
+  () => {
+    let isActive
+    // Close sidebar
+    const navbarElement = document.querySelector('.mobile-toggle-nav') as HTMLButtonElement
+    isActive = navbarElement.classList.contains('is-active')
+    if (isActive) navbarElement.click()
+    // Close dropdown in mobile
+    const dropdownButtonElement = document.querySelector(
+      '.mobile-toggle-header-nav'
+    ) as HTMLButtonElement
+    isActive = dropdownButtonElement.classList.contains('active')
+    if (isActive) dropdownButtonElement.click()
+    // Close drodpown in desktop
+    const dropdownElements = document.querySelectorAll('.rm-pointers')
+    dropdownElements.forEach(e => {
+      isActive = e.classList.contains('show')
+      if (isActive) e.classList.remove('show')
+    })
+  }
+)
 
 // ---------------------------------------------------------------
 
