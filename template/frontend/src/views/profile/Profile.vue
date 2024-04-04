@@ -191,12 +191,12 @@ function checkDisabledField(_: string, field: IFormConfig) {
   if (field.disabled || !isEditing.value) return true
   // Check current route is 'editProfile' or not
   const isEditProfile = route.name === 'editProfile'
-  // 1: If they are Admin or Super Admin, enable editing their own profile
+  // 1: If they are [Admin, Super Admin, Super Super Admin], enable editing their own profile
   const systemRoles = getSystemRoles(accountAuthStore)
-  const isAdminOrSuperAdmin = systemRoles.includes('Admin') || systemRoles.includes('Super Admin')
+  const isAdminOrSuperAdmin = systemRoles.includes('Admin') || systemRoles.includes('Super Admin') || systemRoles.includes('Super Super Admin')
   if (isAdminOrSuperAdmin && isEditProfile) return false
-  // 2: If they are Super Admin, enable editing other staff's profile
-  const isSuperAdmin = systemRoles.includes('Super Admin')
+  // 2: If they are [Super Admin, Super Super Admin], enable editing other staff's profile
+  const isSuperAdmin = systemRoles.includes('Super Admin') || systemRoles.includes('Super Super Admin')
   if (isSuperAdmin && !isEditProfile) return false
   return true
 }
