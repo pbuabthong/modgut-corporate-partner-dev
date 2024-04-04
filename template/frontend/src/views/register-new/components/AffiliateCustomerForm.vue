@@ -86,6 +86,7 @@ watch(
     if (!ve) return
     const invalidKeys = getInvalidKeys(ve)
     invalidKeys.forEach((k) => {
+      if (!dataKeys.includes(k as string)) return
       validationState.value[k as string].state = true
       const message = ve.details.find((d) => d.context?.label === k)?.message
       validationState.value[k as string].message = message as string
