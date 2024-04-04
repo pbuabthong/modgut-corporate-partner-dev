@@ -345,10 +345,11 @@ class AccountInfo(APIView):
             )
             new_system_roles = list(map(lambda r: r["system_role"], roles))
             reached_maximum_accounts = False
+            new_affiliate_obj = affiliate.objects.get(id=affiliate_id)
             for role in new_system_roles:
                 if role not in current_system_roles:
                     if not validate_maximum_accounts(
-                        1, role, account_user_obj.affiliate
+                        1, role, new_affiliate_obj
                     ):
                         reached_maximum_accounts = True
                         break
