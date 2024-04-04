@@ -237,7 +237,7 @@ function checkDisableField(dataKey: string) {
       // If user is a Site Admin then disable affiliate field
       const systemRoles = getSystemRoles(accountAuthStore)
       const isSiteAdmin = systemRoles.includes('Site Admin')
-      const isSuperAdminOrAdmin = systemRoles.includes('Super Admin') || systemRoles.includes('Admin')
+      const isSuperAdminOrAdmin = systemRoles.includes('Admin') || systemRoles.includes('Super Admin') || systemRoles.includes('Super Super Admin')
       const isExactlySiteAdmin = isSiteAdmin && !isSuperAdminOrAdmin
       // If affiliate is specified in query params
       const isAddToSpecificAffiliate = route.name === 'addAccount' && !!route.query.affiliate
