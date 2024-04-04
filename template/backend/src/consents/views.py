@@ -116,12 +116,12 @@ class ConsentRequest(APIView):
             
             # Send Email or SMS
             # * BYPASS-ABLE FOR DEVELOPMENT
-            if not settings.BYPASS_EXTERNAL_SERVICE or 1:
+            if not settings.BYPASS_EXTERNAL_SERVICE:
                 # create client notification log
                 pref_lang           =  customer_obj.custom_user.notify_lang[:2].upper()
                 recipient           = model_to_dict(customer_obj.custom_user, fields=["id", "title", "first_name", "middle_name", "last_name"])
                 recipient.update(dict(partner=affiliate.affiliate.partner.id))
-                print(pref_lang)
+                
                 try:
                     if channel == "email":
                         # Send email to customer using celery
