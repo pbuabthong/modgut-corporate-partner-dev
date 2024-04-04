@@ -32,7 +32,7 @@ def send_email_corp(mail_template_no, recipient_email_list, pref_lang, sender_id
     try: 
         # conbine data
         kwargs.update({'mail_template_no':mail_template_no, 'recipient_email_list':recipient_email_list, 'pref_lang':pref_lang, 'sender_id':sender_id})
-        print(kwargs)
+
         # send email
         task_name       = "celery_worker.task.celery_send_email"
         queue_name      = "send_message_queue"
