@@ -147,8 +147,10 @@ class lab_test(models.Model):
     is_five_date_dietary_filled = models.BooleanField(default=False)
     recent_residential_country = models.CharField(max_length=50, null=True)
 
-    # Research Data
     allow_notify_subject = models.BooleanField(null=True)
+    delayed_day2notify_subject = models.IntegerField(default=0)
+    
+    # Research Data
     research_label = models.CharField(max_length=100, null=True)
     research_note = models.TextField(null=True)
     research_report_status = models.CharField(max_length=24, null=True)
@@ -166,3 +168,4 @@ class lab_test(models.Model):
     partner_id = models.IntegerField(null=True)
     affiliate_id = models.CharField(max_length=24, null=True)
     doctor_partner_id = models.CharField(max_length=24, null=True)
+    

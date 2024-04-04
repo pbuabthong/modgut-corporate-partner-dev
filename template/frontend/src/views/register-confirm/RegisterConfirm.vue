@@ -37,7 +37,7 @@
   />
 </template>
 <script setup lang="ts">
-import { reactive, ref } from 'vue'
+import { onMounted, ref } from 'vue'
 
 import CustomerDetail from '../customer-info/components/CustomerDetail.vue'
 import HealthDetail from '../customer-info/components/HealthDetail.vue'
@@ -61,10 +61,8 @@ const { displayMessage } = useDisplayMessage()
 // Customer Data -------------------------------------------
 
 import { clearPersist, testKitRegistrationStore, restore } from '@/stores/kit'
-const registration = reactive<ITestKitRegistration>({ ...testKitRegistrationStore.registration })
-const customer = reactive<ICustomerProfile>(
-  JSON.parse(JSON.stringify(testKitRegistrationStore.customer))
-)
+const registration = ref<ITestKitRegistration>({ ...testKitRegistrationStore.registration })
+const customer = ref<ICustomerProfile>(JSON.parse(JSON.stringify(CUSTOMER_PROFILE_FORM_INIT_STATE)))
 
 // Update the customer data from emits
 // TODO: use v-model instead, but it's not working for now
@@ -73,9 +71,11 @@ function updateCustomerData(data: ICustomerProfile) {
 }
 
 // Initialize form data from persisted data
-restore()
-Object.assign(registration, { ...testKitRegistrationStore.registration })
-Object.assign(customer, JSON.parse(JSON.stringify(testKitRegistrationStore.customer)))
+onMounted(() => {
+  restore()
+  registration.value = { ...testKitRegistrationStore.registration }
+  customer.value = JSON.parse(JSON.stringify(testKitRegistrationStore.customer))
+})
 
 // ---------------------------------------------------------
 
@@ -87,6 +87,7 @@ import { ICustomerProfile, ITestKitRegistration } from '@/types/data'
 import { ValidationError } from 'joi'
 import { validateCustomer } from '@/views/customer-info/validators/customer'
 import { scrollToTop } from '@/utils/screen'
+import { CUSTOMER_PROFILE_FORM_INIT_STATE } from '@/assets/default'
 
 const validationError = ref<ValidationError>()
 
@@ -103,10 +104,10 @@ function handleConfirm() {
 }
 
 async function submit() {
-  const body = JSON.parse(JSON.stringify({ ...registration, ...customer }))
+  const body = JSON.parse(JSON.stringify({ ...registration.value, ...customer.value }))
   validationError.value = undefined
   try {
-    const validation = validateCustomer(customer)
+    const validation = validateCustomer(customer.value)
     if (validation.error) throw validation.error
     displayMessage.value.isShown = false
     await axios.post('/api/kit/register', body, getCSRFConfig())
@@ -117,12 +118,12 @@ async function submit() {
     if (error instanceof ValidationError) {
       validationError.value = error
       scrollToTop()
-      displayMessage.value.message = `${t('error.invalidCustomerProfile')} (${error.message})`
+      displayMessage.value.message = `${t('error.invalidCustomerProfile')}`
     } else if (error instanceof AxiosError) {
       const e = getResponseErrorMessage(error)
       // Handle no active consent, route to consent page
       if (e.key === 'noActiveConsent')
-        return router.push({ name: 'consentTypes', query: { cid: customer.id } })
+        return router.push({ name: 'consentTypes', query: { cid: customer.value.id } })
       displayMessage.value.message = e.message
     } else {
       console.error(error)
