@@ -115,7 +115,7 @@ const isEditable = computed(() => customer.value.allow_edit_by_third_party)
 import { useCustomer } from '@/composables/customer'
 const { getCustomerInfo } = useCustomer()
 
-const customer = ref<ICustomerProfile>({ ...CUSTOMER_PROFILE_FORM_INIT_STATE })
+const customer = ref<ICustomerProfile>(JSON.parse(JSON.stringify(CUSTOMER_PROFILE_FORM_INIT_STATE)))
 
 // Handle customer information update
 function handleCustomerUpdate(update: ICustomerProfile) {

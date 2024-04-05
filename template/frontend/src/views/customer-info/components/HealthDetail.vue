@@ -231,6 +231,9 @@ watch(
     props.data.other_abnormalities,
   ],
   () => {
+    // Check other abnormalities and underlying diseases to determine if they are filled
+    if (props.data.other_underlying_diseases) props.data.have_other_underlying_diseases = true
+    if (props.data.other_abnormalities) props.data.have_other_abnomalities = true
     assignData()
   }
 )

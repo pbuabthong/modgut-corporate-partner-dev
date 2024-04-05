@@ -30,6 +30,14 @@ def generate_username(first_name, last_name):
     users = User.objects.filter(username__contains=username)
     return f"{username}_{str(len(users)).zfill(3)}" if users else username
 
+def generate_username_from_email(email):
+    """
+    Generate username from email
+    """
+    username = email.split('@')[0]
+    users = User.objects.filter(username__contains=username)
+    return f"{username}_{str(len(users)).zfill(3)}" if users else username
+
 def get_role_maximum_accounts(system_role, partner_obj, affiliate_obj=None, only_available=False):
     """
     Get maximum number of accounts for each role,

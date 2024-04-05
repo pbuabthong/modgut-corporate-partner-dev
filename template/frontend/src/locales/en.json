@@ -252,6 +252,8 @@
     "partnerTypeNotAllowed": "Cannot do this action. Modgut does not support this functionality for your organization.",
     "reachedRoleMaximumAccount": "Unable to proceed. Some roles have reached the maximum number of accounts.",
     "registerNewTestKit": "Unable to register a new sample collection kit. Please contact Modgut's IT administrators for more information.",
+    "emailAlreadyExists": "There is already an account with this email address. Please check again or use another email address.",
+    "mobileAlreadyExists": "There is already an account with this phone number. Please check again or use another phone number.",
     "webConfig": {
       "C1_is_lifestyle_questionnaire_required": "The lifestyle questionnaire is disabled, so you cannot record the customer's lifestyle questionnaire."
     },
@@ -325,7 +327,8 @@
     "notifiedStaff": "Successfully notified the staff(s).",
     "changePassword": "Successfully changed the password.",
     "customerProfileEditing": "Successfully edited customer profile.",
-    "forwardReportToDoctor": "ส่งรายงานผลการวิเคราะห์ให้กับแพทย์เรียบร้อยแล้ว"
+    "forwardReportToDoctor": "The test report has been successfully forwarded to the doctor.",
+    "givenConsentFailedToNotify": "Consent has been given successfully, but failed to notify the nurse. Please show this screen to the nurse again to confirm the consent."
   },
   "action": {
     "addAccount": "Add new account",
@@ -375,10 +378,7 @@
     "willNotSaveChange": "If you leave this page, your changes will not be saved.",
     "inputAbnormalities": "Please specify abnormalities.",
     "inputUnderlying": "Please specify underlying diseases.",
-    "fillInCosentChannel": [
-      "Please fill in",
-      "of a customer to send a consent document."
-    ],
+    "fillInCosentChannel": ["Please fill in", "of a customer to send a consent document."],
     "onlyForConsentSending": "Used for sending the consent document this time only.",
     "paperConsent": "Use paper consent",
     "chooseconsentTypes": "Choose methods to send consent document",
@@ -510,9 +510,7 @@
           "The location/branch will be displayed in tables for filtering/searching purposes, so it is recommended to enter it in the same format.",
           "(This information will not be used in email display)"
         ],
-        "list": [
-          "Both Thai and English languages can be used, but it is recommended to use Thai."
-        ]
+        "list": ["Both Thai and English languages can be used, but it is recommended to use Thai."]
       }
     },
     "notAllowThirdPartyToEditCustomerData": "Please inform the customer to edit their own data in the Modgut Retail system (client.modgut.com)",
@@ -660,10 +658,7 @@
   "webSetting": {
     "webSetting": "Website Setting",
     "logoAndInfo": "Logo & Website Information",
-    "logo": [
-      "Logo",
-      "No Logo"
-    ],
+    "logo": ["Logo", "No Logo"],
     "partnerCustomer": "A. Setting about Customers of Main Partner",
     "notification": "B. Notification",
     "questionnaire": "C. Lifestyle Questionnaire",

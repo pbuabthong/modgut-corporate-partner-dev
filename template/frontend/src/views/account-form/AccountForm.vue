@@ -87,10 +87,7 @@
           :availableAccounts="availableAccounts"
           :affiliateName="
             data.affiliate
-              ? t('template', {
-                  th: data.affiliate.name_th,
-                  en: data.affiliate.name_en,
-                })
+              ? t('template', { th: data.affiliate.name_th, en: data.affiliate.name_en })
               : ''
           "
         />
@@ -238,12 +235,15 @@ function checkDisableField(dataKey: string) {
   switch (dataKey) {
     case 'affiliate':
       // If user is a Site Admin then disable affiliate field
-      const isSiteAdmin = getSystemRoles(accountAuthStore).includes('Site Admin')
+      const systemRoles = getSystemRoles(accountAuthStore)
+      const isSiteAdmin = systemRoles.includes('Site Admin')
+      const isSuperAdminOrAdmin = systemRoles.includes('Admin') || systemRoles.includes('Super Admin') || systemRoles.includes('Super Super Admin')
+      const isExactlySiteAdmin = isSiteAdmin && !isSuperAdminOrAdmin
       // If affiliate is specified in query params
       const isAddToSpecificAffiliate = route.name === 'addAccount' && !!route.query.affiliate
       // If has added new account
       const hasAddedNewAccount = newAccounts.value.length > 0
-      return isSiteAdmin || isAddToSpecificAffiliate || hasAddedNewAccount
+      return isExactlySiteAdmin || isAddToSpecificAffiliate || hasAddedNewAccount
     default:
       return false
   }
