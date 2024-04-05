@@ -129,12 +129,12 @@ export const config = {
     type: 'dropdown',
     options: INTER_CALL_CODE_CHOICES,
     showFilter: true,
-    span: 'sm:tw-col-span-3 tw-col-span-12',
+    span: 'sm:tw-col-span-4 tw-col-span-12',
   },
   mobile: {
     dataKey: 'mobile',
     label: 'title.mobile',
     type: 'text',
-    span: 'sm:tw-col-span-9 tw-col-span-12',
+    span: 'sm:tw-col-span-8 tw-col-span-12',
   },
 } as ICustomerForm
