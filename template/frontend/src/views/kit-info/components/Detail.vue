@@ -22,7 +22,7 @@
       :passedEvents="timeline.passedEvents"
       :currentIndex="timeline.currentIndex"
       :lineLabels="timeline.lineLabels"
-      class="tw-my-16 tw-mx-16"
+      class="tw-my-16 lg:tw-mx-16 tw-mx-10"
     />
     <OrderDetail
       :key="order.lab_number"

@@ -2,7 +2,7 @@
   <div>
     <Timeline :value="events" layout="horizontal" align="top" class="-tw-mt-8">
       <template #marker="slotProps">
-        <div class="tw-relative tw-flex tw-flex-col tw-px-5 tw-items-center">
+        <div class="tw-relative tw-flex tw-flex-col lg:tw-px-5 tw-px-3 tw-items-center">
           <div
             @click="handleLink(slotProps.index)"
             :class="{
@@ -18,11 +18,11 @@
           >
             <i :class="slotProps.item.icon" class="sm:tw-text-2xl tw-text-xl"></i>
           </div>
-          <div class="tw-absolute sm:tw-w-48 tw-w-20 sm:tw-top-20 tw-top-16 text-center">
+          <div class="tw-absolute tw-w-40 lg:tw-w-44 sm:tw-top-20 tw-top-16 text-center">
             <div
               @click="handleLink(slotProps.index)"
               v-tooltip.bottom="{ value: slotProps.item.title }"
-              class="sm:tw-text-sm tw-text-xs tw-line-clamp-1 tw-cursor-pointer"
+              class="sm:tw-text-sm tw-text-xs tw-cursor-pointer tw-text-pretty lg:tw-line-clamp-1"
             >
               {{ slotProps.item.title || '&nbsp;' }}
             </div>
@@ -36,7 +36,7 @@
         <div
           class="tw-w-full tw-flex tw-flex-col tw-items-center tw-justify-start tw-gap-1 -tw-mt-6"
         >
-          <div class="tw-text-sm">{{ lineLabels[slotProps.index] || '&nbsp;' }}</div>
+          <div class="lg:tw-text-sm tw-text-xs">{{ lineLabels[slotProps.index] || '&nbsp;' }}</div>
           <div class="tw-bg-slate-300 tw-h-0.5 tw-w-full tw-rounded-full">&nbsp;</div>
         </div>
       </template>
