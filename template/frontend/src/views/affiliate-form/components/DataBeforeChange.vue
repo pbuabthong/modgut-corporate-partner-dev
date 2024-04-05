@@ -3,18 +3,17 @@
     <tbody>
       <tr v-for="(value, key) in data" width="12rem">
         <td class="tw-text-slate-500 sm:tw-min-w-[6rem] tw-text-left">
-          {{ t(headers.editDisplay[key].titleKey) }}
+          {{ t((headers.editDisplay as any)[key].titleKey) }}
         </td>
-
         <span v-if="key == 'is_active'">
-            <td v-if="value" class="tw-flex tw-items-center tw-text-emerald-500">
-              <i class="fa-solid fa-check-circle fa-lg tw-mr-2"></i>
-              Active
-            </td>
-            <td v-else class="tw-flex tw-items-center tw-text-rose-500">
-              <i class="fa-solid fa-xmark-circle fa-lg tw-mr-2"></i>
-              Inactive
-            </td>
+          <td v-if="value" class="tw-flex tw-items-center tw-text-emerald-500">
+            <i class="fa-solid fa-check-circle fa-lg tw-mr-2"></i>
+            Active
+          </td>
+          <td v-else class="tw-flex tw-items-center tw-text-rose-500">
+            <i class="fa-solid fa-xmark-circle fa-lg tw-mr-2"></i>
+            Inactive
+          </td>
         </span>
         <td v-else-if="key == 'type'">
           {{ t(`affiliateType.${value}`) }}

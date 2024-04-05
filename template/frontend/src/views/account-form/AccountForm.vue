@@ -192,13 +192,7 @@ import MaximumAccounts from './components/MaximumAccounts.vue'
 import ConfirmEditDialog from './components/ConfirmEditDialog.vue'
 import RolePermissions from './components/RolePermissions.vue'
 
-import {
-  IAffiliate,
-  IAccount,
-  IAccountDT,
-  IMaximumAccounts,
-  IAffiliateIdentifier,
-} from '@/types/data'
+import { IAffiliate, IAccount, IAccountDT, IMaximumAccounts } from '@/types/data'
 import { ACCOUNT_FORM_INIT_STATE, DEFAULT_FILTERS } from '@/assets/default'
 import { ACCOUNT_STATUSES } from '@/defaults/account'
 
