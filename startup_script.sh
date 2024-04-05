@@ -14,35 +14,39 @@ sudo apt-get -y update && sudo apt-get install -y nfs-common
 
 # partner name
 host_name=$(hostname)
-IFS='-' read -r -a hostname_parts <<< "$host_name"
-partner_name=${hostname_parts[-1]}
+partner_name=$(echo $host_name | grep -oP 'modgut-s2-partner-\K\S+')
 
 # Check if the GID 9999 is already used
 if getent group 9999 &>/dev/null; then
-    echo "A group with GID 9999 already exists. Exiting to avoid conflicts."
+    echo "[error] A group with GID 9999 already exists. Exiting to avoid conflicts."
     exit 1
-fi
-
-# Check if the partner_name group already exists
-if getent group "$partner_name" &>/dev/null; then
-    echo "Group $partner_name already exists."
 else
-    # Create group with GID 9999
-    sudo groupadd -g 9999 "$partner_name"
-    echo "Group $partner_name with GID 9999 created."
-fi
+    # Check if the partner_name group already exists
+    if getent group "$partner_name" &>/dev/null; then
+        echo "[error] Group $partner_name already exists."
+        exit 1
+    else
+        # Create group with GID 9999
+        sudo groupadd -g 9999 "$partner_name"
+        echo "[info] Group $partner_name with GID 9999 created."
 
-# Mounting Filestore step 2: Add mounting in fstab
-sudo mkdir -p /mnt/test-mount-filestore/share /mnt/test-mount-filestore/$partner_name
-sudo sh -c 'echo "\n# Mounting Filestore" >> /etc/fstab'
+        # Make 2 directories named partner-share, $partner_name
+        sudo mkdir -p /mnt/partner-filestore/partner-share /mnt/partner-filestore/$partner_name
 
-# Use double quotes for variable expansion and handle the inner quotes carefully
-sudo sh -c "echo '10.169.202.194:/mg_corp_report/share /mnt/test-mount-filestore/share nfs defaults,_netdev 0 0' >> /etc/fstab"
-sudo sh -c "echo '10.169.202.194:/mg_corp_report/$partner_name /mnt/test-mount-filestore/$partner_name nfs defaults,_netdev 0 0' >> /etc/fstab"
-sudo mount -a
+        # Declare 2 variables containing remote path to mount 
+        file_store_share="10.185.59.178:/mg_partner_fs/partner-share"
+        file_store_partner="10.185.59.178:/mg_partner_fs/$partner_name"
+        
+        # write /etc/fstab to mount Filestore by mapping remote paths with local paths
+        sudo sh -c 'echo "\n# Mounting Filestore" >> /etc/fstab'
+        sudo sh -c "echo '$file_store_share /mnt/partner-filestore/partner-share nfs defaults,_netdev 0 0' >> /etc/fstab"
+        sudo sh -c "echo '$file_store_partner /mnt/partner-filestore/$partner_name nfs defaults,_netdev 0 0' >> /etc/fstab"
+        sudo mount -a
 
-echo "Mounting Filestore for $partner_name has been successful."
+        echo "[info] Mounting Filestore for $partner_name has been successful."
 
-# Consider NFS server-side permissions; this command may not be effective for NFS mounts
-sudo chgrp -R 9999 "/mnt/test-mount-filestore/"
-sudo chmod -R 775 "/mnt/test-mount-filestore/"
+        # Consider NFS server-side permissions; this command may not be effective for NFS mounts
+        sudo chgrp -R 9999 "/mnt/partner-filestore/"
+        sudo chmod -R 775 "/mnt/partner-filestore/"
+    fi # end partner-name checking
+fi # end group id checking

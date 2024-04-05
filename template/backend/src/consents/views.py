@@ -113,31 +113,46 @@ class ConsentRequest(APIView):
             url = generate_url_consent_slug(
                 customer_obj, destination, consent_type, request.user.id, token
             )
-
+            
             # Send Email or SMS
             # * BYPASS-ABLE FOR DEVELOPMENT
             if not settings.BYPASS_EXTERNAL_SERVICE:
+                # create client notification log
+                pref_lang           =  customer_obj.custom_user.notify_lang[:2].upper()
+                recipient           = model_to_dict(customer_obj.custom_user, fields=["id", "title", "first_name", "middle_name", "last_name"])
+                recipient.update(dict(partner=affiliate.affiliate.partner.id))
+                
+                try:
+                    if channel == "email":
+                        # Send email to customer using celery
+                        send_email_corp(
+                            mail_template_no='consent-adult',
+                            recipient_email_list=[recipient],
+                            pref_lang=pref_lang,
+                            sender_id=request.user.id,
+                            affiliate_name=affiliate.affiliate.name_th if pref_lang == "TH" else affiliate.affiliate.name_en,
+                            url=f"{settings.CSRF_TRUSTED_ORIGINS[0]}/consent/give/{url}",
+                            destination=destination,
+                        )
 
-                if channel == "email":
-                    # Send email to customer using celery
-                    send_email_corp(
-                        mail_template_no="consent-adult",
-                        recipient_email_list=[model_to_dict(customer_obj)],
-                        pref_lang="TH",
-                        affiliate_name=affiliate.affiliate.name_th,
-                        url=f"{settings.CSRF_TRUSTED_ORIGINS[0]}/consent/give/{url}",
-                        destination=destination,
-                    )
-
-                else:
-                    # Send SMS
-                    send_sms_corp(
-                        mail_template_no="consent-adult",
-                        pref_lang="TH",
-                        affiliate_name=affiliate.affiliate.name_th,
-                        url=f"{settings.CSRF_TRUSTED_ORIGINS[0]}/consent/give/{url}",
-                        destination=destination,
-                    )
+                    else:
+                        # Send SMS to customer using celery
+                        sms_recipient = model_to_dict(customer_obj.custom_user, fields=["id"])
+                        sms_recipient.update({"partner":affiliate.affiliate.partner.id})
+                        send_sms_corp(
+                            mail_template_no='consent-adult',
+                            recipient=sms_recipient,
+                            pref_lang=pref_lang,
+                            sender_id=request.user.id,
+                            affiliate_name=affiliate.affiliate.name_th if pref_lang == "TH" else affiliate.affiliate.name_en,
+                            url=f"{settings.CSRF_TRUSTED_ORIGINS[0]}/consent/give/{url}",
+                            destination=destination,
+                        )
+                    
+                except:
+                    error_msg = "Can't connect to RabbitMQ"
+                    Exception(error_msg)
+                    logging.error(error_msg)
 
             logging.info(
                 f"Nurse {request.user} is requesting consent to customer (id:{cid}) on {channel} ({destination}). [{url}]"
