@@ -85,3 +85,11 @@ export interface ITestOrderInfo {
   show_report2partner_date: string
   show_report2partner_doctor_date: string
 }
+
+export interface ITestKitCard {
+  hn: string
+  customer: string
+  lab_number: string
+  doctor_partner: string
+  affiliate: ILocaleLabel
+}
