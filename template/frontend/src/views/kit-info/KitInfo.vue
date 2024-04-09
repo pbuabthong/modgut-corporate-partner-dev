@@ -1,47 +1,26 @@
 <template>
   <div class="tw-relative">
     <Container notitle v-if="currentSection !== 'detail'">
-      <div
-        class="tw-flex tw-flex-col lg:tw-flex-row tw-items-center lg:tw-justify-between tw-gap-6"
-      >
-        <div class="tw-flex tw-flex-col tw-gap-3">
-          <div class="tw-grid tw-grid-cols-2 xl:tw-gap-x-24 tw-gap-5 tw-gap-y-3">
-            <div v-for="(value, key) in cardInfo">
-              <InlineDisplay
-                :title="t(cardConfig[key].label)"
-                :emptyMessage="!cardInfo"
-                class="xl:tw-text-base tw-text-sm tw-font-medium"
-                v-if="key != 'affiliate'"
-                >
-                <div class="tw-text-truncate">{{ value }}</div>
-              </InlineDisplay>
-            </div>
+      <div class="tw-flex tw-flex-col tw-gap-3">
+        <div class="tw-grid tw-grid-cols-2 xl:tw-gap-x-24 tw-gap-5 tw-gap-y-3">
+          <div v-for="(value, key) in cardInfo">
+            <InlineDisplay
+              :title="t(cardConfig[key].label)"
+              :emptyMessage="!cardInfo"
+              class="xl:tw-text-base tw-text-sm tw-font-medium"
+              v-if="key != 'affiliate'"
+            >
+              <div class="tw-text-truncate">{{ value }}</div>
+            </InlineDisplay>
           </div>
-          <InlineDisplay
-            :title="t(cardConfig.affiliate.label)"
-            :emptyMessage="!cardInfo"
-            class="xl:tw-text-base tw-text-sm tw-font-medium"
-          >
-            {{ t('template', { ...(cardInfo.affiliate as object) }) }}
-          </InlineDisplay>
         </div>
-        <div class="tw-flex-initial lg:tw-border-l lg:tw-pl-3">
-          <Button
-              @click="
-                router.push({
-                  name: 'customerInfo',
-                  params: { id: customer.id },
-                  query: { section: 'info' },
-                })
-              "
-              :label="t('title.customerInfo')"
-              icon="fa-solid fa-circle-info"
-              buttonType="rightSlash"
-              rounded
-              class="c-btn-pri"
-              :showTextOnSM="true"
-            />
-        </div>
+        <InlineDisplay
+          :title="t(cardConfig.affiliate.label)"
+          :emptyMessage="!cardInfo"
+          class="xl:tw-text-base tw-text-sm tw-font-medium"
+        >
+          {{ t('template', { ...(cardInfo.affiliate as object) }) }}
+        </InlineDisplay>
       </div>
     </Container>
     <Container v-if="currentSection !== 'detail'" notitle>
@@ -68,7 +47,6 @@ import Detail from './components/Detail.vue'
 import Questionnaire from './components/Questionnaire.vue'
 import ConsentInfo from '../customer-info/components/ConsentInfo.vue'
 import Report from './components/Report.vue'
-import Button from '@/components/Button.vue'
 
 import { useRoute, useRouter } from 'vue-router'
 const route = useRoute()

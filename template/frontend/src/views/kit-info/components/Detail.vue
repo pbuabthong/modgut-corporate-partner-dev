@@ -7,7 +7,7 @@
         <div
           class="tw-flex-grow tw-grid tw-grid-cols-1 tw-text-base sm:tw-pt-0 tw-pt-8 sm:tw-order-first tw-order-last"
         >
-          <div class="tw-flex tw-justify-between"> 
+          <div class="tw-flex tw-justify-between">
             <span
               class="tw-text-xl tw-flex tw-items-center tw-justify-left tw-bg-white tw-font-medium"
             >
@@ -15,20 +15,6 @@
                 {{ displayName }}
               </InlineDisplay>
             </span>
-            <Button
-              @click="
-                router.push({
-                  name: 'customerInfo',
-                  params: { id: customer.id },
-                  query: { section: 'info' },
-                })
-              "
-              :label="t('title.customerInfo')"
-              icon="fa-solid fa-circle-info"
-              buttonType="rightSlash"
-              rounded
-              class="c-btn-pri"
-            />
           </div>
         </div>
       </div>
