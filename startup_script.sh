@@ -9,6 +9,28 @@ else
     echo "Public key already exists in authorized_keys file."
 fi
 
+# When Startup the VM then git pull the latest code
+# using sudo su as root
+sudo su
+
+# change to directory where .git is located
+cd /opt/git-for-pull/modgut_corporate_partner
+
+# checkout the develop branch
+git checkout develop
+
+# pull the latest changes from the remote repository
+git pull
+
+# Check the exit status of git pull
+if [ $? -eq 0 ]; then
+    echo "[info] Repository is up to date. No changes pulled."
+else
+    echo "[info] Changes pulled from remote repository."
+    cp -rn /opt/git-for-pull/modgut_corporate_partner/template/* /opt/partner-template-web/template/ && chmod -R ugo=rwX /opt/partner-template-web/template/
+    cd /opt/partner-template-web/template && docker-compose down && docker-compose up -d
+fi
+
 # Mounting Filestore step 1: Install related packages
 sudo apt-get -y update && sudo apt-get install -y nfs-common
 
@@ -50,26 +72,3 @@ else
         sudo chmod -R 775 "/mnt/partner-filestore/"
     fi # end partner-name checking
 fi # end group id checking
-
-# When Startup the VM then git pull the latest code
-# using sudo su as root
-sudo su
-
-# change to directory where .git is located
-cd /opt/git-for-pull/modgut_corporate_partner
-
-# checkout the develop branch
-git checkout develop
-
-# pull the latest changes from the remote repository
-git pull
-
-# Check the exit status of git pull
-if [ $? -eq 0 ]; then
-    echo "[info] Repository is up to date. No changes pulled."
-    exit 0
-else
-    echo "[info] Changes pulled from remote repository."
-    cp -rn /opt/git-for-pull/modgut_corporate_partner/template/* /opt/partner-template-web/template/ && chmod -R ugo=rwX /opt/partner-template-web/template/
-    cd /opt/partner-template-web/template && docker-compose down && docker-compose up -d
-fi
