@@ -85,11 +85,17 @@ def validate_maximum_accounts(number_of_new_accounts, system_role, affiliate_obj
     # Get current number of accounts
     if system_role in AFFILIATE_ROLES:
         # Count number of accounts that have the same role, partner, and affiliate
-        current_number_of_accounts = user_display_role.objects.filter(
-            display_role__role__name=system_role,
-            user__partner=partner_obj,
-            user__affiliate=affiliate_obj,
-        ).count()
+        if affiliate_obj:
+            current_number_of_accounts = user_display_role.objects.filter(
+                display_role__role__name=system_role,
+                user__partner=partner_obj,
+                user__affiliate=affiliate_obj,
+            ).count()
+        else:
+            current_number_of_accounts = user_display_role.objects.filter(
+                display_role__role__name=system_role,
+                user__partner=partner_obj,
+            ).count()
     else:
         # Count number of accounts that have the same role and partner
         current_number_of_accounts = user_display_role.objects.filter(
