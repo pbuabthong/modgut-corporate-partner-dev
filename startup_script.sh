@@ -20,10 +20,10 @@ cd /opt/git-for-pull/modgut_corporate_partner
 git checkout develop
 
 # pull the latest changes from the remote repository
-git pull
+output=$(git pull)
 
 # Check the exit status of git pull
-if [ "$(git pull)" == "Already up to date." ]; then
+if [ "$output" == "Already up to date." ]; then
     echo "[info] Repository is up to date. No changes pulled."
 else
     echo "[info] Changes pulled from remote repository."
