@@ -22,7 +22,7 @@ git checkout develop
 # pull the latest changes from the remote repository
 output=$(git pull)
 
-# Check the exit status of git pull
+# Check output of git pull command
 if [[ $output == *"Already up to date."* ]]; then
     echo "[info] Repository is up to date. No changes pulled."
 else
