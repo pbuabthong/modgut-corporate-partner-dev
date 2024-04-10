@@ -118,7 +118,7 @@ class ReportResponse(APIView):
             lab_test_obj.partner_report_status = "Partner Approved Report"
 
             # Update the time of sending report to partner's doctor
-            test_order_obj = test_order.objects.filter(lab_test=lab_test_obj.id).first()
+            test_order_obj = test_order.objects.filter(lab_test_id=lab_test_obj.id).first()
             test_order_obj.show_report2partner_doctor_date = datetime.now()
 
             # Save the changes
@@ -126,7 +126,7 @@ class ReportResponse(APIView):
             test_order_obj.save()
 
             logging.info(
-                f"user {request.user} was sending test report to doctor for test kit (hash_code: {hash_code})."
+                f"user({request.user}) was sending test report to doctor for test kit (hash_code: {hash_code})."
             )
             return JsonResponse({"message": "OK"})
 
@@ -138,7 +138,7 @@ class ReportResponse(APIView):
             )
 
         except CustomErrorAsDict as e:
-            logging.error(f"Error occured while sending test report: {str(e)}")
+            logging.error(f"Error occured while forwarding test report: {str(e)}")
             return JsonResponse(
                 {"error": e.error, "error_i18n": e.error_i18n},
                 status=status.HTTP_400_BAD_REQUEST,
@@ -148,8 +148,8 @@ class ReportResponse(APIView):
             logging.error(f"Error occured while sending test report: {str(e)}")
             return JsonResponse(
                 {
-                    "error": "Error occured while sending test report",
-                    "error_i18n": "sendTestReport",
+                    "error": "Error occured while forwarding test report",
+                    "error_i18n": "forwardTestReport",
                 },
                 status=status.HTTP_500_INTERNAL_SERVER_ERROR,
             )

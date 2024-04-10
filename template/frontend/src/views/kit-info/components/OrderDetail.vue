@@ -74,9 +74,13 @@ const form = ref(config)
 
 // Report Button ----------------------------------------------------------
 
+import { accountAuthStore } from '@/stores/auth'
+
 const disabledReportButton = computed(() => {
-  // TODO: Disabled for user with exactly doctor and not admin/super admin role even the report is ready
-  return !props.data.show_report2partner_date
+  const hasRightToForward = accountAuthStore.permissions.includes('forward_test_report')
+  if (hasRightToForward) return !props.data.show_report2partner_date
+  // Disabled for user that's not have 'forward_test_report' permission until show_report2partner_doctor_date is available
+  return !props.data.show_report2partner_doctor_date
 })
 
 // ------------------------------------------------------------------------
