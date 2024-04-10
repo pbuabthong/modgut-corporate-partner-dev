@@ -74,7 +74,7 @@ export interface IAccountAuthStore {
   roles: IAccountRole[]
   partner_id: number | null
   affiliate: IAffiliate | null
-  permissions: Array
+  permissions: string[]
 }
 
 export interface IPassword {

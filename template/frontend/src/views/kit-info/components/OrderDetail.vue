@@ -22,7 +22,7 @@
             icon="fa-solid fa-file-contract"
             buttonType="rightSlash"
             rounded
-            :disabled="!data.show_report2partner_date"
+            :disabled="disabledReportButton"
             class="c-btn-pri"
           />
         </div>
@@ -46,7 +46,7 @@
   </div>
 </template>
 <script lang="ts" setup>
-import { PropType, ref } from 'vue'
+import { PropType, computed, ref } from 'vue'
 
 import Container from '@/components/Container.vue'
 import Button from '@/components/Button.vue'
@@ -54,7 +54,7 @@ import Button from '@/components/Button.vue'
 import { ITestOrderInfo } from '@/types/data'
 import { TEST_ORDER_INFO_INIT_STATE } from '@/assets/default'
 
-defineProps({
+const props = defineProps({
   data: {
     type: Object as PropType<ITestOrderInfo>,
     default: { ...TEST_ORDER_INFO_INIT_STATE },
@@ -71,4 +71,17 @@ const router = useRouter()
 // Form Config
 import { config } from '../configs/orderConfig'
 const form = ref(config)
+
+// Report Button ----------------------------------------------------------
+
+import { accountAuthStore } from '@/stores/auth'
+
+const disabledReportButton = computed(() => {
+  const hasRightToForward = accountAuthStore.permissions.includes('forward_test_report')
+  if (hasRightToForward) return !props.data.show_report2partner_date
+  // Disabled for user that's not have 'forward_test_report' permission until show_report2partner_doctor_date is available
+  return !props.data.show_report2partner_doctor_date
+})
+
+// ------------------------------------------------------------------------
 </script>

@@ -510,6 +510,11 @@ class KitInfo(APIView):
                     affiliate_id=affiiate_id,
                 )
 
+                # Filter by customer in-care for user with doctor role only
+                if is_only_doctor(request.user):
+                    if lab_test_obj.doctor_partner_id != request.user.id:
+                        raise Http404
+
             # Serialize data
             affiliate_obj = affiliate.objects.filter(
                 id=lab_test_obj.affiliate_id
