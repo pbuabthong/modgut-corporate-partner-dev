@@ -162,6 +162,11 @@
       :account="accountToEdit"
       @confirm="confirmEditAccount"
     />
+    <!-- <ConfirmRemoveDialog
+      ref="confirmRemoveDialog"
+      :account="accountToRemove"
+      @confirm="confirmRemoveAccount"
+    ></ConfirmRemoveDialog> -->
     <Dialog
       type="success"
       :visible="successful"
@@ -187,6 +192,7 @@ import SwitchToggler from '@/components/SwitchToggler.vue'
 import Message from 'primevue/message'
 import MaximumAccounts from './components/MaximumAccounts.vue'
 import ConfirmEditDialog from './components/ConfirmEditDialog.vue'
+// import ConfirmRemoveDialog from './components/ConfirmRemoveDialog.vue'
 import RolePermissions from './components/RolePermissions.vue'
 
 import { IAffiliate, IAccount, IAccountDT, IMaximumAccounts } from '@/types/data'
@@ -237,7 +243,10 @@ function checkDisableField(dataKey: string) {
       // If user is a Site Admin then disable affiliate field
       const systemRoles = getSystemRoles(accountAuthStore)
       const isSiteAdmin = systemRoles.includes('Site Admin')
-      const isSuperAdminOrAdmin = systemRoles.includes('Admin') || systemRoles.includes('Super Admin') || systemRoles.includes('Super Super Admin')
+      const isSuperAdminOrAdmin =
+        systemRoles.includes('Admin') ||
+        systemRoles.includes('Super Admin') ||
+        systemRoles.includes('Super Super Admin')
       const isExactlySiteAdmin = isSiteAdmin && !isSuperAdminOrAdmin
       // If affiliate is specified in query params
       const isAddToSpecificAffiliate = route.name === 'addAccount' && !!route.query.affiliate
@@ -483,6 +492,31 @@ function confirmEditAccount() {
   // Remove account from the table
   removeNewAccount(id)
 }
+
+// ------------------------------------------------------------------------
+
+// Remove account -----------------------------------------------------------
+
+// const accountToEdit = ref<IAccountDT>()
+// const confirmEditDialog = ref()
+
+// function editAccount(account: IAccountDT) {
+//   accountToEdit.value = account
+//   confirmEditDialog.value.visible = true
+// }
+
+// function confirmEditAccount() {
+//   const id = accountToEdit.value?.id
+//   if (!id) return
+//   // Apply specific account to the form
+//   const account = newAccounts.value.find((account) => account.id === id)
+//   if (!account) return
+//   Object.entries(account).forEach(([key, val]) => {
+//     data[key as keyof IAccount] = val as never
+//   })
+//   // Remove account from the table
+//   removeNewAccount(id)
+// }
 
 // ------------------------------------------------------------------------
 
