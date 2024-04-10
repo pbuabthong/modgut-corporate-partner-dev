@@ -7,13 +7,10 @@
       @confirm="emit('confirm')"
     >
       <div class="tw-text-center">
-        <div>{{ t('instruction.confirmEditAccount[0]') }}</div>
-        <div class="tw-my-6 tw-font-medium">
+        <div>{{ t('instruction.confirmRemoveAccount') }}</div>
+        <div class="tw-mt-3 tw-mb-6 tw-font-medium">
           {{ account?.fullname }}<br />
           ({{ account?.email }})
-        </div>
-        <div class="tw-text-sm tw-text-slate-500">
-          {{ t('instruction.confirmEditAccount[1]') }}
         </div>
       </div>
     </Dialog>

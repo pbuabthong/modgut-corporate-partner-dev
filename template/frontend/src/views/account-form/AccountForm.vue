@@ -74,7 +74,7 @@
                 <i class="fa-regular fa-edit"></i>
               </button>
               <button
-                @click="removeNewAccount(slotProps.datatable.data.id)"
+                @click="removeAddAccount(slotProps.datatable.data)"
                 class="c-btn-rose c-btn-square tw-rounded-lg tw-shadow"
               >
                 <i class="fa-regular fa-trash-alt"></i>
@@ -162,11 +162,11 @@
       :account="accountToEdit"
       @confirm="confirmEditAccount"
     />
-    <!-- <ConfirmRemoveDialog
+    <ConfirmRemoveDialog
       ref="confirmRemoveDialog"
       :account="accountToRemove"
-      @confirm="confirmRemoveAccount"
-    ></ConfirmRemoveDialog> -->
+      @confirm="removeNewAccount(accountToRemove?.id as string)"
+    ></ConfirmRemoveDialog>
     <Dialog
       type="success"
       :visible="successful"
@@ -192,7 +192,7 @@ import SwitchToggler from '@/components/SwitchToggler.vue'
 import Message from 'primevue/message'
 import MaximumAccounts from './components/MaximumAccounts.vue'
 import ConfirmEditDialog from './components/ConfirmEditDialog.vue'
-// import ConfirmRemoveDialog from './components/ConfirmRemoveDialog.vue'
+import ConfirmRemoveDialog from './components/ConfirmRemoveDialog.vue'
 import RolePermissions from './components/RolePermissions.vue'
 
 import { IAffiliate, IAccount, IAccountDT, IMaximumAccounts } from '@/types/data'
@@ -495,28 +495,15 @@ function confirmEditAccount() {
 
 // ------------------------------------------------------------------------
 
-// Remove account -----------------------------------------------------------
+// Show remove account modal -----------------------------------------------------------
 
-// const accountToEdit = ref<IAccountDT>()
-// const confirmEditDialog = ref()
+const accountToRemove = ref<IAccountDT>()
+const confirmRemoveDialog = ref()
 
-// function editAccount(account: IAccountDT) {
-//   accountToEdit.value = account
-//   confirmEditDialog.value.visible = true
-// }
-
-// function confirmEditAccount() {
-//   const id = accountToEdit.value?.id
-//   if (!id) return
-//   // Apply specific account to the form
-//   const account = newAccounts.value.find((account) => account.id === id)
-//   if (!account) return
-//   Object.entries(account).forEach(([key, val]) => {
-//     data[key as keyof IAccount] = val as never
-//   })
-//   // Remove account from the table
-//   removeNewAccount(id)
-// }
+function removeAddAccount(account: IAccountDT) {
+  accountToRemove.value = account
+  confirmRemoveDialog.value.visible = true
+}
 
 // ------------------------------------------------------------------------
 
