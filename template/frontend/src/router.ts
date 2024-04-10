@@ -334,8 +334,7 @@ router.beforeEach(async (to, _, next) => {
   const requiredPermissions = (to.meta.permissions as string[]) || []
   const allowAccess = checkRightToAccess(requiredPermissions)
 
-  // TODO: Go to 403 page
-  allowAccess ? next() : next({ name: 'dashboard' })
+  allowAccess ? next() : next({ name: '404' })
 })
 
 export default router
