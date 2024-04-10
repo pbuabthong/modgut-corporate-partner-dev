@@ -149,6 +149,12 @@ const router = createRouter({
             // permissions: ['view_web_config', 'edit_web_config', 'custom_view_display_role', 'edit_display_role'],
           },
         },
+        // Error Routes
+        {
+          path: '404',
+          name: '404',
+          component: () => import('./views/error/404.vue'),
+        }
       ],
     },
     // Login Routes
