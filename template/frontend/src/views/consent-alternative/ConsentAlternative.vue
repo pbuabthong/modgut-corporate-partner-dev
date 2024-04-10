@@ -19,7 +19,7 @@
     </div>
     <div class="tw-flex tw-justify-between tw-items-center">
       <Button
-        @click="router.push({ name: 'consentTypes', query: route.query })"
+        @click="router.push({ name: 'consentTypes', query: {cid:route.query.cid} })"
         buttonType="leftSlash"
         :label="t('common.previous')"
         icon="fa-solid fa-caret-left"
