@@ -65,7 +65,7 @@
                   <i class="fa-regular fa-edit"></i>
                 </button>
                 <button
-                  @click="removeNewAffiliate(slotProps.datatable.data.id)"
+                  @click="removeAddAffiliate(slotProps.datatable.data)"
                   class="c-btn-rose c-btn-square tw-rounded-lg tw-shadow"
                 >
                   <i class="fa-regular fa-trash-alt"></i>
@@ -168,6 +168,11 @@
       :affiliate="affiliateToEdit"
       @confirm="confirmEditAffiliate"
     />
+    <ConfirmRemoveDialog
+      ref="confirmRemoveDialog"
+      :affiliate="affiliateToRemove"
+      @confirm="removeNewAffiliate(affiliateToRemove?.id as string)"
+    />
     <Dialog v-model:visible="confirming" type="success">
       <div class="tw-text-center">
         <div>{{ successMessage }}</div>
@@ -201,6 +206,7 @@ import Dialog from '@/components/Dialog.vue'
 import RichCell from '@/components/RichCell.vue'
 import Message from 'primevue/message'
 import ConfirmEditDialog from './components/ConfirmEditDialog.vue'
+import ConfirmRemoveDialog from './components/ConfirmRemoveDialog.vue'
 import NamingInstruction from './components/NamingInstruction.vue'
 import ConfirmUpdateStatusDialog from './components/ConfirmUpdateStatusDialog.vue'
 import DataBeforeChange from './components/DataBeforeChange.vue'
@@ -343,6 +349,18 @@ function confirmEditAffiliate() {
   })
   // Remove account from the table
   removeNewAffiliate(id)
+}
+
+// -----------------------------------------------------
+
+// Remove added affiliate --------------------------------
+
+const affiliateToRemove = ref<IAffiliate>()
+const confirmRemoveDialog = ref()
+
+function removeAddAffiliate(affiliate: IAffiliate) {
+  affiliateToRemove.value = affiliate
+  confirmRemoveDialog.value.visible = true
 }
 
 // -----------------------------------------------------
