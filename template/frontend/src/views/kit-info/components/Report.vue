@@ -4,7 +4,10 @@
       {{ displayMessage.message }}
     </Message>
     <ReportView ref="viewer" :filledHeight="filledHeight" />
-    <div v-if="!forwarded" class="tw-absolute -tw-left-8 -tw-right-8 -tw-bottom-7 tw-bg-white">
+    <div
+      v-if="isAbleToForward && !forwarded"
+      class="tw-absolute -tw-left-8 -tw-right-8 -tw-bottom-7 tw-bg-white"
+    >
       <div class="tw-bg-pri-950 tw-text-white tw-text-right">
         <button
           @click="toggleExpand"
@@ -47,7 +50,7 @@
   </div>
 </template>
 <script lang="ts" setup>
-import { ref, onMounted, PropType, watch } from 'vue'
+import { ref, onMounted, PropType, watch, computed } from 'vue'
 
 import ReportView from '@/views/report-view/ReportView.vue'
 import Button from '@/components/Button.vue'
@@ -79,7 +82,6 @@ function getFilledHeight() {
   const viewerElement = viewer.value
   if (!viewerElement) filledHeight.value = '100%'
   const viewerVPosition = viewerElement.$el.getBoundingClientRect().top
-  console.log(viewerVPosition, window.innerHeight)
   const padding = 60 // TODO: Better way to get padding
   filledHeight.value = `${window.innerHeight - viewerVPosition - padding}px`
 }
@@ -131,6 +133,13 @@ watch(
   },
   { immediate: true }
 )
+
+// ---------------------------------------------------
+
+// Check doctor --------------------------------------
+
+import { accountAuthStore } from '@/stores/auth'
+const isAbleToForward = computed(() => accountAuthStore.permissions.includes('forward_test_report'))
 
 // ---------------------------------------------------
 </script>
