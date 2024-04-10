@@ -7,9 +7,11 @@ services:
     restart: unless-stopped
     ports:
       - '8080:80'
+      - '443:443' # https
     volumes:
       - ./nginx_conf.d/:/etc/nginx/conf.d/
       - ./frontend/dist/:/var/www/partner/
+      - ./certs/:/etc/ssl/nginx/
     environment:
       - TZ=Asia/Bangkok
 
