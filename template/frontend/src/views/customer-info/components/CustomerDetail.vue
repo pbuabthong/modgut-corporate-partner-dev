@@ -174,15 +174,13 @@ import { useRouter, useRoute } from 'vue-router'
 const router = useRouter()
 const route = useRoute()
 
-// Set initial data & update on props change
-const formData = computed({
-  get() {
-    return props.data || JSON.parse(JSON.stringify(CUSTOMER_PROFILE_FORM_INIT_STATE))
-  },
-  set(value) {
-    emit('update:data', value)
-  },
-})
+// Set initial data
+const formData = computed(() => props.data || JSON.parse(JSON.stringify(CUSTOMER_PROFILE_FORM_INIT_STATE)))
+
+// Watch for changes in formData and emit update event on props change
+watch(formData, (newValue) => {
+  emit('update:data', newValue)
+}, { deep: true })
 
 // Form Config ----------------------------------------------
 
