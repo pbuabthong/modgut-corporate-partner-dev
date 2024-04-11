@@ -72,6 +72,7 @@
           buttonType="rightSlash"
           rounded
           class="c-btn-pri"
+          :disabled="!isDirty"
         />
       </div>
     </Container>
@@ -193,10 +194,14 @@ function checkDisabledField(_: string, field: IFormConfig) {
   const isEditProfile = route.name === 'editProfile'
   // 1: If they are [Admin, Super Admin, Super Super Admin], enable editing their own profile
   const systemRoles = getSystemRoles(accountAuthStore)
-  const isAdminOrSuperAdmin = systemRoles.includes('Admin') || systemRoles.includes('Super Admin') || systemRoles.includes('Super Super Admin')
+  const isAdminOrSuperAdmin =
+    systemRoles.includes('Admin') ||
+    systemRoles.includes('Super Admin') ||
+    systemRoles.includes('Super Super Admin')
   if (isAdminOrSuperAdmin && isEditProfile) return false
   // 2: If they are [Super Admin, Super Super Admin], enable editing other staff's profile
-  const isSuperAdmin = systemRoles.includes('Super Admin') || systemRoles.includes('Super Super Admin')
+  const isSuperAdmin =
+    systemRoles.includes('Super Admin') || systemRoles.includes('Super Super Admin')
   if (isSuperAdmin && !isEditProfile) return false
   return true
 }
@@ -419,12 +424,15 @@ watch(validationError, (ve: ValidationError | undefined) => {
 
 // ---------------------------------------------------------------
 
-// Handle unsave changes -----------------------------------------
+// Handle unsave changes or nothing changes -----------------------------------------
 
+import { isDiffer } from '@/utils/form'
 import { useDirty } from '@/composables/dirty'
-const { setDirty, clearDirty } = useDirty()
+const { setDirty, clearDirty, isDirty } = useDirty()
 
-watch(data, () => isEditing.value && setDirty())
+watch(data, () => {
+  if (isEditing.value && isDiffer(dataBeforeChange.value, data)) setDirty()
+})
 
 function handleSuccessfulLeave() {
   clearDirty()
