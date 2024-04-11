@@ -12,7 +12,7 @@
         >
           {{ value[0] }}:
         </div>
-        <div :class="data[0][0].length>10?'tw-pl-6':'tw-pl-0'">
+        <div :class="data[0][0].length > 10 ? 'tw-pl-6' : 'tw-pl-0'">
           {{ value[1] }}
         </div>
       </div>
