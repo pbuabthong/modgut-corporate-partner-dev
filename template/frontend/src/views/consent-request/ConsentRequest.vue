@@ -7,10 +7,10 @@
         {{ t('instruction.fillInCosentChannel[1]') }}
       </template>
     </Header>
-    <div class="tw-float-right lg:-tw-mt-16 tw-mt-3">
+    <div class="tw-float-right xl:-tw-mt-16 tw-mt-8">
       <CurrentRegistrationInfo linebreak />
     </div>
-    <div class="tw-my-32 xl:tw-w-1/3 lg:tw-w-2/3 tw-w-full tw-mx-auto">
+    <div class="xl:tw-my-32 tw-my-40 xl:tw-w-1/3 lg:tw-w-2/3 tw-w-full tw-mx-auto">
       <InputBox
         id="destination"
         v-model="destination"
