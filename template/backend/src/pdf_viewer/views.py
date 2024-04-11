@@ -11,7 +11,7 @@ from pdf_viewer.models import pdf_report
 from mykits.models import lab_test
 from test_order.models import test_order
 
-from app_utils.error import CustomErrorAsDict
+from app_utils.error import CustomErrorAsDict, get_custom_error_dict
 from mykits.utils import PARTNER_REPORT_READY_STATUSES
 
 from datetime import datetime
@@ -32,15 +32,37 @@ class ReportResponse(APIView):
         try:
             # Get parameters from url
             test_kit_code = request.query_params.get("test_kit_code", None)
-            lab_test_obj = lab_test.objects.filter(hash_code=test_kit_code)
-            pdf_report_obj = pdf_report.objects.filter(lab_test=lab_test_obj[0].id)
+            lab_test_obj = lab_test.objects.filter(hash_code=test_kit_code).first()
+            pdf_report_obj = pdf_report.objects.filter(lab_test=lab_test_obj.id).first()
+
+            # Check if the user is not belong to admin unit,
+            # the partner_report_status should be 'Partner Approved Report' before showing the report
+            if (
+                not request.user.belong_admin_unit
+                and lab_test_obj.partner_report_status != "Partner Approved Report"
+            ):
+                raise CustomErrorAsDict(
+                    {
+                        "error": "Test report is not ready to be shown",
+                        "error_i18n": "testReportNotReady",
+                    }
+                )
+
+            # Return the file path of the report
             return JsonResponse(
                 {
                     "file_path": os.path.join(
-                        pdf_report_obj[0].hash_path, pdf_report_obj[0].real_path
+                        pdf_report_obj.hash_path, pdf_report_obj.real_path
                     )
                 },
                 safe=False,
+            )
+
+        except CustomErrorAsDict as e:
+            logging.error(f"Error occurred while getting report: {str(e)}")
+            return JsonResponse(
+                get_custom_error_dict(e),
+                status=status.HTTP_400_BAD_REQUEST,
             )
 
         except Exception as error:
@@ -65,6 +87,15 @@ class ReportResponse(APIView):
             # Get test kit information
             lab_test_obj = get_object_or_404(lab_test, hash_code=hash_code)
 
+            # [VALIDATION] Check if the user is belong to admin unit
+            if not request.user.belong_admin_unit:
+                raise CustomErrorAsDict(
+                    {
+                        "error": "You are not allowed to forward test report",
+                        "error_i18n": "notAllowedToForwardTestReport",
+                    }
+                )
+
             # [VALIDATION] Check if the test report is already sent
             if lab_test_obj.partner_report_status == "Partner Approved Report":
                 raise CustomErrorAsDict(
@@ -87,7 +118,7 @@ class ReportResponse(APIView):
             lab_test_obj.partner_report_status = "Partner Approved Report"
 
             # Update the time of sending report to partner's doctor
-            test_order_obj = test_order.objects.filter(lab_test=lab_test_obj.id).first()
+            test_order_obj = test_order.objects.filter(lab_test_id=lab_test_obj.id).first()
             test_order_obj.show_report2partner_doctor_date = datetime.now()
 
             # Save the changes
@@ -95,7 +126,7 @@ class ReportResponse(APIView):
             test_order_obj.save()
 
             logging.info(
-                f"user {request.user} was sending test report to doctor for test kit (hash_code: {hash_code})."
+                f"user({request.user}) was sending test report to doctor for test kit (hash_code: {hash_code})."
             )
             return JsonResponse({"message": "OK"})
 
@@ -107,7 +138,7 @@ class ReportResponse(APIView):
             )
 
         except CustomErrorAsDict as e:
-            logging.error(f"Error occured while sending test report: {str(e)}")
+            logging.error(f"Error occured while forwarding test report: {str(e)}")
             return JsonResponse(
                 {"error": e.error, "error_i18n": e.error_i18n},
                 status=status.HTTP_400_BAD_REQUEST,
@@ -117,8 +148,8 @@ class ReportResponse(APIView):
             logging.error(f"Error occured while sending test report: {str(e)}")
             return JsonResponse(
                 {
-                    "error": "Error occured while sending test report",
-                    "error_i18n": "sendTestReport",
+                    "error": "Error occured while forwarding test report",
+                    "error_i18n": "forwardTestReport",
                 },
                 status=status.HTTP_500_INTERNAL_SERVER_ERROR,
             )

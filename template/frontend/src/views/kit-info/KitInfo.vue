@@ -80,6 +80,8 @@ if (!route.query.section) changeTab('detail')
 
 // Kit Info -----------------------------------------
 
+import { AxiosError } from 'axios'
+
 import {
   getTestKit,
   formatTestKitInfo,
@@ -101,13 +103,20 @@ const customer = ref<ICustomerProfile>({ ...CUSTOMER_PROFILE_FORM_INIT_STATE })
 const disabledQuestionnaire = ref<boolean>(true)
 
 async function initKitDetail() {
-  const result = await getTestKit(route.params.code as string)
-  setCardInfo(result.lab_test, result.customer)
-  Object.assign(order.value, formatTestOrder(result.test_order, result.lab_test))
-  Object.assign(kit.value, formatTestKitInfo(result.lab_test))
-  Object.assign(kitAffiliate.value, formatTestKitAffiliateInfo(result.lab_test, result.customer))
-  Object.assign(customer.value, result.customer)
-  disabledQuestionnaire.value = result.disabled_questionnaire
+  try {
+    const result = await getTestKit(route.params.code as string)
+    setCardInfo(result.lab_test, result.customer)
+    Object.assign(order.value, formatTestOrder(result.test_order, result.lab_test))
+    Object.assign(kit.value, formatTestKitInfo(result.lab_test))
+    Object.assign(kitAffiliate.value, formatTestKitAffiliateInfo(result.lab_test, result.customer))
+    Object.assign(customer.value, result.customer)
+    disabledQuestionnaire.value = result.disabled_questionnaire
+  } catch (error) {
+    console.error(error)
+    if (error instanceof AxiosError) {
+      if (error.response?.status === 404) router.replace({ name: '404' })
+    }
+  }
 }
 initKitDetail()
 
