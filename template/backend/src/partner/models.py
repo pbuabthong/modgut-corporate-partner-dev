@@ -25,10 +25,13 @@ class partner(models.Model):
     ]
 
     STATUS_OF_PARTNERS = [
-        ("active", "Active"),
-        ("inactive", "Inactive"),
+        # Activating
         ("pending_to_active", "Pending to Active"),
+        ("vm_created", "VM Created"),
+        ("active", "Active"),
+        # Deactivating
         ("pending_to_inactive", "Pending to Inactive"),
+        ("inactive", "Inactive"),
     ]
 
     name_en = models.CharField(max_length=256, unique=True)
