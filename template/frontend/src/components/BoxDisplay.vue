@@ -1,9 +1,11 @@
 <template>
-  <table class="tw-font-medium tw-table-auto tw-border-separate tw-border-spacing-y-3 tw-border-spacing-x-5 tw-bg-red-100 tw-rounded-lg tw-p-1">
+  <table
+    class="tw-font-medium tw-table-auto tw-border-separate tw-border-spacing-y-3 tw-border-spacing-x-5 tw-bg-red-100 tw-rounded-lg tw-p-1"
+  >
     <tbody>
       <tr v-for="value in data" :style="linebreak ? { width: width } : undefined">
         <td
-          class= "tw-text-left sm:tw-whitespace-nowrap tw-text-slate-500 tw-align-top"
+          class="tw-text-left sm:tw-whitespace-nowrap tw-text-slate-500 tw-align-top"
           :class="{ 'tw-min-w-[6rem]': linebreak, 'tw-w-[6rem]': !width }"
         >
           {{ value[0] }}:
@@ -24,5 +26,4 @@ defineProps({
   linebreak: { type: Boolean, default: false },
   width: { type: String },
 })
-
 </script>

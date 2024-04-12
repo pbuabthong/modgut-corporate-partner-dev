@@ -1,5 +1,7 @@
 <template>
-  <div class="tw-gap-12 tw-my-12 tw-flex tw-flex-col tw-text-center tw-justify-center tw-items-center ">
+  <div
+    class="tw-gap-12 tw-my-12 tw-flex tw-flex-col tw-text-center tw-justify-center tw-items-center"
+  >
     <div class="sm:tw-text-2xl tw-text-xl tw-font-medium">
       {{ t('instruction.chooseRegisterType') }}
     </div>

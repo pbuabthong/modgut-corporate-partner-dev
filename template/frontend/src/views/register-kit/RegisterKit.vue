@@ -1,6 +1,6 @@
 <template>
   <div>
-    <div  class="tw-mb-10 tw-flex sm:tw-flex-row tw-flex-col tw-gap-2">
+    <div class="tw-mb-10 tw-flex sm:tw-flex-row tw-flex-col tw-gap-2">
       <Header :title="t('title.kitRegister')" icon="fa-solid fa-vial" class="tw-mr-5"></Header>
       <div class="tw-ml-auto"><CustomerInfoWithHN linebreak /></div>
     </div>

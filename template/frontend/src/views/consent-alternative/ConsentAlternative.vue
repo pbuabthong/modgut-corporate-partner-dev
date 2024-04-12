@@ -18,7 +18,7 @@
       </div>
     </div>
     <div class="tw-flex tw-justify-between tw-items-center">
-      {{  route.query }}
+      {{ route.query }}
       <Button
         @click="goBack"
         buttonType="leftSlash"
@@ -42,7 +42,7 @@ const router = useRouter()
 const route = useRoute()
 
 // Remove query channel from route path
-function goBack(){
+function goBack() {
   const query = route.query
   delete query['channel']
   router.push({ name: 'consentTypes', query: query })
