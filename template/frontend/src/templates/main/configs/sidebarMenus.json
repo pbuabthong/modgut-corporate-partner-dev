@@ -8,9 +8,9 @@
         "icon": "fa-solid fa-chart-line"
       },
       {
-        "title": "title.customers",
-        "routeName": "customers",
-        "icon": "fa-solid fa-users"
+        "title": "title.accounts",
+        "routeName": "accounts",
+        "icon": "fa-solid fa-user-doctor"
       },
       {
         "title": "title.affiliates",
@@ -18,19 +18,19 @@
         "icon": "fa-solid fa-building"
       },
       {
-        "title": "title.accounts",
-        "routeName": "accounts",
-        "icon": "fa-solid fa-user-doctor"
+        "title": "common.setting",
+        "routeName": "setting",
+        "icon": "fa-solid fa-globe"
+      },
+      {
+        "title": "title.customers",
+        "routeName": "customers",
+        "icon": "fa-solid fa-users"
       },
       {
         "title": "navbar.menus.kits",
         "routeName": "kits",
         "icon": "fa-solid fa-vial"
-      },
-      {
-        "title": "common.setting",
-        "routeName": "setting",
-        "icon": "fa-solid fa-globe"
       },
       {
         "title": "navbar.menus.kitRegister",

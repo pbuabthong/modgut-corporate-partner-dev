@@ -7,13 +7,15 @@
         <div
           class="tw-flex-grow tw-grid tw-grid-cols-1 tw-text-base sm:tw-pt-0 tw-pt-8 sm:tw-order-first tw-order-last"
         >
-          <span
-            class="tw-text-xl tw-flex tw-items-center tw-justify-left tw-bg-white tw-font-medium"
-          >
-            <InlineDisplay :title="t('title.customerName') + ':'" :emptyMessage="!displayName">
-              {{ displayName }}
-            </InlineDisplay>
-          </span>
+          <div class="tw-flex tw-justify-between">
+            <span
+              class="tw-text-xl tw-flex tw-items-center tw-justify-left tw-bg-white tw-font-medium"
+            >
+              <InlineDisplay :title="t('title.customerName') + ':'" :emptyMessage="!displayName">
+                {{ displayName }}
+              </InlineDisplay>
+            </span>
+          </div>
         </div>
       </div>
     </Container>
@@ -22,7 +24,7 @@
       :passedEvents="timeline.passedEvents"
       :currentIndex="timeline.currentIndex"
       :lineLabels="timeline.lineLabels"
-      class="tw-my-16 tw-mx-16"
+      class="tw-my-16 lg:tw-mx-16 tw-mx-10"
     />
     <OrderDetail
       :key="order.lab_number"

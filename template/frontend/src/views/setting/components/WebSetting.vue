@@ -9,7 +9,7 @@
           :class="{
             'tw-mt-12': qindex,
           }"
-          class="sm:tw-ml-6"
+          class="xl:tw-ml-6"
         >
           <li class="tw-mb-3">
             <label>{{ question.index }} {{ t(question.label) }}</label>

@@ -51,7 +51,7 @@ const router = createRouter({
           path: 'kit/info/:code',
           name: 'kitInfo',
           component: () => import('./views/kit-info/KitInfo.vue'),
-          meta: { title: 'Kit Information', permissions: ['view_test_kit'] },
+          meta: { title: 'Kit Information', permissions: ['view_test_kit'], section: 'kits' },
         },
         // Account Routes
         {

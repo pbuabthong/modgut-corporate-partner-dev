@@ -1,5 +1,28 @@
 <template>
   <div class="tw-relative">
+    <Container notitle v-if="currentSection !== 'detail'">
+      <div class="tw-flex tw-flex-col">
+        <div class="tw-grid tw-grid-cols-2 xl:tw-gap-x-24">
+          <div v-for="(value, key) in cardInfo">
+            <InlineDisplay
+              :title="t(cardConfig[key].label)"
+              :emptyMessage="!cardInfo"
+              class="xl:tw-text-base tw-text-sm tw-font-medium tw-mb-3"
+              v-if="key != 'affiliate'"
+            >
+              <div class="tw-text-truncate">{{ value }}</div>
+            </InlineDisplay>
+          </div>
+        </div>
+        <InlineDisplay
+          :title="t(cardConfig.affiliate.label)"
+          :emptyMessage="!cardInfo"
+          class="xl:tw-text-base tw-text-sm tw-font-medium"
+        >
+          {{ t('template', { ...(cardInfo.affiliate as object) }) }}
+        </InlineDisplay>
+      </div>
+    </Container>
     <Container v-if="currentSection !== 'detail'" notitle>
       <Tab :tabs="tabs" :active="(route.query.section as string)" @changeTab="changeTab" />
     </Container>
@@ -28,6 +51,9 @@ import Report from './components/Report.vue'
 import { useRoute, useRouter } from 'vue-router'
 const route = useRoute()
 const router = useRouter()
+
+import { useI18n } from 'vue-i18n'
+const { t } = useI18n()
 
 // Tabs ---------------------------------------------
 
@@ -79,6 +105,7 @@ const disabledQuestionnaire = ref<boolean>(true)
 async function initKitDetail() {
   try {
     const result = await getTestKit(route.params.code as string)
+    setCardInfo(result.lab_test, result.customer)
     Object.assign(order.value, formatTestOrder(result.test_order, result.lab_test))
     Object.assign(kit.value, formatTestKitInfo(result.lab_test))
     Object.assign(kitAffiliate.value, formatTestKitAffiliateInfo(result.lab_test, result.customer))
@@ -93,5 +120,25 @@ async function initKitDetail() {
 }
 initKitDetail()
 
+// --------------------------------------------------
+
+// Card Info ----------------------------------------
+import { getFullname, getTitleI18N } from '@/utils/profile'
+import { ITestKitCard } from '@/types/data'
+import { TEST_KIT_CARD_INIT_STATE } from '@/assets/default'
+import InlineDisplay from '@/components/InlineDisplay.vue'
+import { cardConfig } from './configs/kitCardConfig'
+
+const cardInfo = ref<ITestKitCard>({ ...TEST_KIT_CARD_INIT_STATE })
+
+function setCardInfo(lab_test: any, customer: ICustomerProfile) {
+  cardInfo.value = {
+    hn: customer.hn,
+    customer: t(`${getTitleI18N(customer)}`) + ' ' + getFullname(customer),
+    lab_number: lab_test.lab_number,
+    doctor_partner: getFullname(lab_test.doctor_partner),
+    affiliate: { th: lab_test.affiliate.name_th, en: lab_test.affiliate.name_en },
+  }
+}
 // --------------------------------------------------
 </script>

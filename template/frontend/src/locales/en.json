@@ -455,6 +455,8 @@
       "Confirm to edit this affiliate?",
       "After completing the editing, you need to press the 'Add' button to return the affiliate to the new affiliate list again."
     ],
+    "confirmRemoveAccount": "Confirm to remove this account?",
+    "confirmRemoveAffiliate": "Confirm to remove this affiliate?",
     "requestConsent": [
       "Consent Request Process",
       "Enter customer's email/phone number and click 'Send'. The system will send an email/SMS to the customer.",

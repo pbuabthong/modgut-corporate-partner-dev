@@ -74,7 +74,7 @@
                 <i class="fa-regular fa-edit"></i>
               </button>
               <button
-                @click="removeNewAccount(slotProps.datatable.data.id)"
+                @click="removeAddedAccount(slotProps.datatable.data)"
                 class="c-btn-rose c-btn-square tw-rounded-lg tw-shadow"
               >
                 <i class="fa-regular fa-trash-alt"></i>
@@ -162,6 +162,11 @@
       :account="accountToEdit"
       @confirm="confirmEditAccount"
     />
+    <ConfirmRemoveDialog
+      ref="confirmRemoveDialog"
+      :account="accountToRemove"
+      @confirm="removeNewAccount(accountToRemove?.id as string)"
+    ></ConfirmRemoveDialog>
     <Dialog
       type="success"
       :visible="successful"
@@ -187,6 +192,7 @@ import SwitchToggler from '@/components/SwitchToggler.vue'
 import Message from 'primevue/message'
 import MaximumAccounts from './components/MaximumAccounts.vue'
 import ConfirmEditDialog from './components/ConfirmEditDialog.vue'
+import ConfirmRemoveDialog from './components/ConfirmRemoveDialog.vue'
 import RolePermissions from './components/RolePermissions.vue'
 
 import { IAffiliate, IAccount, IAccountDT, IMaximumAccounts } from '@/types/data'
@@ -237,7 +243,10 @@ function checkDisableField(dataKey: string) {
       // If user is a Site Admin then disable affiliate field
       const systemRoles = getSystemRoles(accountAuthStore)
       const isSiteAdmin = systemRoles.includes('Site Admin')
-      const isSuperAdminOrAdmin = systemRoles.includes('Admin') || systemRoles.includes('Super Admin') || systemRoles.includes('Super Super Admin')
+      const isSuperAdminOrAdmin =
+        systemRoles.includes('Admin') ||
+        systemRoles.includes('Super Admin') ||
+        systemRoles.includes('Super Super Admin')
       const isExactlySiteAdmin = isSiteAdmin && !isSuperAdminOrAdmin
       // If affiliate is specified in query params
       const isAddToSpecificAffiliate = route.name === 'addAccount' && !!route.query.affiliate
@@ -482,6 +491,18 @@ function confirmEditAccount() {
   })
   // Remove account from the table
   removeNewAccount(id)
+}
+
+// ------------------------------------------------------------------------
+
+// Show remove account modal -----------------------------------------------------------
+
+const accountToRemove = ref<IAccountDT>()
+const confirmRemoveDialog = ref()
+
+function removeAddedAccount(account: IAccountDT) {
+  accountToRemove.value = account
+  confirmRemoveDialog.value.visible = true
 }
 
 // ------------------------------------------------------------------------

@@ -16,6 +16,7 @@ import {
   IAccountRole,
   ITestKitAffiliateInfo,
   IPassword,
+  ITestKitCard
 } from '@/types/data'
 
 // DISPLAY MESSAGE ----------------------------------------------------------
@@ -270,6 +271,14 @@ export const TEST_ORDER_INFO_INIT_STATE: ITestOrderInfo = {
   gen_report_date: '',
   show_report2partner_date: '',
   show_report2partner_doctor_date: '',
+}
+
+export const TEST_KIT_CARD_INIT_STATE: ITestKitCard = {
+  hn: '',
+  customer: '',
+  lab_number: '',
+  doctor_partner: '',
+  affiliate: { th: '', en: '' }
 }
 
 // MOBILE -------------------------------------------------------------------

@@ -38,6 +38,9 @@
                 <template #subtitle>{{ slotProps.datatable.data.location }}</template>
               </RichCell>
             </template>
+            <template #col(type)="slotProps">
+              {{ t(`affiliateType.${slotProps.datatable.data.type}`) }}
+            </template>
             <template #col(is_active)="slotProps">
               <div>
                 <span
@@ -62,7 +65,7 @@
                   <i class="fa-regular fa-edit"></i>
                 </button>
                 <button
-                  @click="removeNewAffiliate(slotProps.datatable.data.id)"
+                  @click="removeAddedAffiliate(slotProps.datatable.data)"
                   class="c-btn-rose c-btn-square tw-rounded-lg tw-shadow"
                 >
                   <i class="fa-regular fa-trash-alt"></i>
@@ -77,28 +80,7 @@
             backgroundClass="tw-bg-pri-900 tw-text-white"
             class="tw-mb-6"
           />
-          <InlineDisplay
-            v-for="(data, key) in dataBeforeChange"
-            :title="t(headers.editDisplay[key].titleKey)"
-            width="12rem"
-            class="tw-my-6"
-          >
-            <div v-if="key == 'is_active'">
-              <div>
-                <span v-if="data" class="tw-flex tw-items-center tw-text-emerald-500">
-                  <i class="fa-solid fa-check-circle fa-lg tw-mr-2"></i>
-                  Active
-                </span>
-                <span v-else class="tw-flex tw-items-center tw-text-rose-500">
-                  <i class="fa-solid fa-xmark-circle fa-lg tw-mr-2"></i>
-                  Inactive
-                </span>
-              </div>
-            </div>
-            <div v-else>
-              {{ data }}
-            </div>
-          </InlineDisplay>
+          <DataBeforeChange class="tw-w-full" :data="dataBeforeChange"></DataBeforeChange>
         </template>
       </template>
       <template #right>
@@ -186,6 +168,11 @@
       :affiliate="affiliateToEdit"
       @confirm="confirmEditAffiliate"
     />
+    <ConfirmRemoveDialog
+      ref="confirmRemoveDialog"
+      :affiliate="affiliateToRemove"
+      @confirm="removeNewAffiliate(affiliateToRemove?.id as string)"
+    />
     <Dialog v-model:visible="confirming" type="success">
       <div class="tw-text-center">
         <div>{{ successMessage }}</div>
@@ -219,8 +206,10 @@ import Dialog from '@/components/Dialog.vue'
 import RichCell from '@/components/RichCell.vue'
 import Message from 'primevue/message'
 import ConfirmEditDialog from './components/ConfirmEditDialog.vue'
+import ConfirmRemoveDialog from './components/ConfirmRemoveDialog.vue'
 import NamingInstruction from './components/NamingInstruction.vue'
 import ConfirmUpdateStatusDialog from './components/ConfirmUpdateStatusDialog.vue'
+import DataBeforeChange from './components/DataBeforeChange.vue'
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
@@ -360,6 +349,18 @@ function confirmEditAffiliate() {
   })
   // Remove account from the table
   removeNewAffiliate(id)
+}
+
+// -----------------------------------------------------
+
+// Remove added affiliate --------------------------------
+
+const affiliateToRemove = ref<IAffiliate>()
+const confirmRemoveDialog = ref()
+
+function removeAddedAffiliate(affiliate: IAffiliate) {
+  affiliateToRemove.value = affiliate
+  confirmRemoveDialog.value.visible = true
 }
 
 // -----------------------------------------------------

@@ -25,23 +25,23 @@ export const config = {
   consent_requester: {
     dataKey: 'consent_requester',
     label: 'title.consentRequester',
-    span: 'tw-col-span-4',
+    span: 'lg:tw-col-span-4 tw-col-span-6',
   },
   consent_type: {
     dataKey: 'consent_type',
     label: 'title.consentType',
-    span: 'tw-col-span-2',
+    span: 'lg:tw-col-span-2 tw-col-span-6',
   },
   consent_destination: {
     dataKey: 'consent_destination',
     label: 'title.consentDestination',
-    span: 'tw-col-span-3',
+    span: 'lg:tw-col-span-3 tw-col-span-6',
   },
   consent_date: {
     dataKey: 'consent_date',
     type: 'date',
     label: 'date.consent',
-    span: 'tw-col-span-3',
+    span: 'lg:tw-col-span-3 tw-col-span-6',
   },
 } as ITestKitForm
 

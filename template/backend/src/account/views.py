@@ -345,14 +345,11 @@ class AccountInfo(APIView):
             )
             new_system_roles = list(map(lambda r: r["system_role"], roles))
             reached_maximum_accounts = False
-            new_affiliate_obj = affiliate.objects.get(id=affiliate_id)
+            new_affiliate_obj = affiliate.objects.filter(id=affiliate_id).first()
             for role in new_system_roles:
-                if role not in current_system_roles:
-                    if not validate_maximum_accounts(
-                        1, role, new_affiliate_obj
-                    ):
-                        reached_maximum_accounts = True
-                        break
+                if role not in current_system_roles and not validate_maximum_accounts(1, role, new_affiliate_obj):
+                    reached_maximum_accounts = True
+                    break
             if reached_maximum_accounts:
                 raise CustomErrorAsDict(
                     {
@@ -371,10 +368,7 @@ class AccountInfo(APIView):
             account_user_obj.is_active = is_active
 
             # Update affiliate
-            affiliate_objs = affiliate.objects.filter(id=affiliate_id)
-            affiliate_obj = (
-                affiliate_objs[0] if len(affiliate_objs) else request.user.affiliate
-            )
+            affiliate_obj = affiliate.objects.filter(id=affiliate_id).first() or request.user.affiliate
             account_user_obj.affiliate = affiliate_obj
 
             # Manage display role

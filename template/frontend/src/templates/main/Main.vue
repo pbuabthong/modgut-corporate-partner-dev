@@ -46,7 +46,7 @@
       </div>
       <div class="app-header__content rounded">
         <PartnerLogo />
-        <CurrentAffiliateTag class="tw-ml-3" />
+        <CurrentAffiliateTag class="tw-mx-3" />
         <div class="app-header-right">
           <LocaleSwitch :dark="true" />
           <NotificationCenter />

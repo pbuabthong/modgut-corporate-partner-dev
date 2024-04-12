@@ -1,10 +1,9 @@
 <template>
   <div>
-    <Header :title="t('title.kitRegister')" icon="fa-solid fa-vial" class="tw-mb-6">
-      <template #right>
-        <CustomerInfoWithHN linebreak />
-      </template>
-    </Header>
+    <div class="tw-mb-10 tw-flex sm:tw-flex-row tw-flex-col tw-gap-2">
+      <Header :title="t('title.kitRegister')" icon="fa-solid fa-vial" class="tw-mr-5"></Header>
+      <div class="tw-ml-auto"><CustomerInfoWithHN linebreak /></div>
+    </div>
     <Message v-if="displayMessage.isShown" :severity="displayMessage.severity" :closable="false">
       {{ displayMessage.message }}
     </Message>
@@ -61,7 +60,7 @@
         {{ t('title.kitCustomer') }}:
       </div>
       <div
-        class="sm:tw-col-span-6 tw-col-span-12 tw-flex tw-flex-col tw-justify-center sm:tw-order-7 tw-order-5"
+        class="sm:tw-col-span-6 tw-col-span-12 tw-flex tw-flex-col tw-justify-center sm:tw-order-7 tw-order-5 sm:tw-ml-5 tw-ml-0 lg:tw-ml-0"
       >
         {{ getFullname(customer) }}
       </div>
@@ -220,8 +219,7 @@ async function getKitPackage(hash_code: string) {
     console.error(error)
     if (error instanceof AxiosError) {
       const e = getResponseErrorMessage(error)
-      if (e.key === '')
-      displayMessage.value.message = e.message
+      if (e.key === '') displayMessage.value.message = e.message
       displayMessage.value.isShown = true
     }
     // Disable submit button
@@ -348,5 +346,4 @@ onMounted(() => {
 })
 
 // --------------------------------------------------------------
-
 </script>
