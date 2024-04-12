@@ -36,3 +36,9 @@ export function createRoleChoices(roles: IAccountRole[]): IGroupChoice[] {
 export function createChoices(choices: string[]): IChoice[] {
   return choices.map((choice) => ({ label: choice, value: choice }))
 }
+
+export function isDiffer(beforeChange: any, afterChange: any) {
+  var dataBeforeChange = JSON.stringify(beforeChange)
+  var dataAfterChange = JSON.stringify(afterChange)
+  return dataBeforeChange != dataAfterChange
+}

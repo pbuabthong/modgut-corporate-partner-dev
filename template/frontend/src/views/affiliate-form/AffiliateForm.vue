@@ -156,7 +156,7 @@
               icon="fa-solid fa-floppy-disk"
               buttonType="rightSlash"
               rounded
-              :disabled="isSaveLoading"
+              :disabled="isSaveLoading || !isDirty"
               class="c-btn-pri"
             />
           </div>
@@ -409,14 +409,16 @@ function confirmUpdateStatus() {
 
 // ------------------------------------------------------
 
-// Handle unsave changes --------------------------------
+// Handle unsave changes or nothing changes --------------------------------
 
-import { getInvalidKeys, setFormValidationStates } from '@/utils/form'
+import { getInvalidKeys, setFormValidationStates, isDiffer } from '@/utils/form'
 
 import { useDirty } from '@/composables/dirty'
-const { setDirty, clearDirty } = useDirty()
+const { setDirty, clearDirty, isDirty } = useDirty()
 
-watch(data, () => isEditing && setDirty())
+watch(data, () => {
+  if (isEditing.value && isDiffer(dataBeforeChange.value, data)) setDirty()
+})
 
 // Handle successful close
 function handleSuccessfulClose() {
