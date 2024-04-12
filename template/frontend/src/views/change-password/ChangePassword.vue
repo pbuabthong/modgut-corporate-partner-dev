@@ -33,16 +33,18 @@
     </template>
     <template #right>
       <div class="tw-grid tw-grid-cols tw-gap-6">
-        <InputBox
-          v-for="(field, key) in fields"
-          :id="(key as string)"
-          v-model="(data[field.dataKey as keyof IPassword])"
-          :label="t(field.label)"
-          :type="(field.type as InputBoxType)"
-          v-model:invalid="validationState[field.dataKey].state"
-          v-model:errorMessage="validationState[field.dataKey].message"
-          class="tw-w-full lg:tw-col-span-2 sm:tw-col-span-6 tw-col-span-12"
-        />
+        <template v-for="(field, key) in fields">
+          <InputBox
+            v-if="checkHiddenFieldForPasswordless(key)"
+            :id="(key as string)"
+            v-model="(data[field.dataKey as keyof IPassword])"
+            :label="t(field.label)"
+            :type="(field.type as InputBoxType)"
+            v-model:invalid="validationState[field.dataKey].state"
+            v-model:errorMessage="validationState[field.dataKey].message"
+            class="tw-w-full lg:tw-col-span-2 sm:tw-col-span-6 tw-col-span-12"
+          />
+        </template>
       </div>
       <div class="tw-flex tw-items-center tw-justify-end tw-gap-3 tw-mt-16">
         <Button
@@ -115,6 +117,18 @@ import { InputBoxType } from '@/types'
 import { IPassword } from '@/types/data'
 
 const data = ref<IPassword>({ ...CHANGE_PASSWORD_INIT_STATE })
+
+// --------------------------------------------------------------
+
+// Check Passwordless -------------------------------------------
+
+function checkHiddenFieldForPasswordless(key: string) {
+  // Ignore if field is not `currentPassword`
+  if (key !== 'currentPassword') return true
+
+  // Check if current user is passwordless, then hide `currentPassword` field
+  return accountAuthStore.has_password
+}
 
 // --------------------------------------------------------------
 

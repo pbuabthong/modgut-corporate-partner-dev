@@ -180,6 +180,7 @@ class AccountInfo(APIView):
                     is_active=is_active,
                     belong_admin_unit=belong_admin_unit,
                 )
+                new_user.set_unusable_password()
 
                 # Create new user_display_role relation
                 user_display_role_objs = []
@@ -479,6 +480,7 @@ class CurrentAccountInfo(APIView):
         roles = sorted(
             roles, key=lambda role: SYSTEM_ROLES_PRIORITY.index(role["system_role"])
         )
+        
         return JsonResponse(
             {
                 "id": request.user.id,
@@ -495,6 +497,7 @@ class CurrentAccountInfo(APIView):
                     else None
                 ),
                 "permissions": list(request.user.get_all_permissions()),
+                "has_password": request.user.has_usable_password(),
             },
             status=status.HTTP_200_OK,
         )
