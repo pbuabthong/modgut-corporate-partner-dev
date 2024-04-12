@@ -1,16 +1,19 @@
 <template>
   <div>
-    <Header :title="t('title.consent')" :icon="detail.icon">
-      <template #subtitle>
-        {{ t('instruction.fillInCosentChannel[0]') }}
-        <span class="tw-font-medium tw-underline tw-lowercase">{{ detail.channel }}</span>
-        {{ t('instruction.fillInCosentChannel[1]') }}
-      </template>
-    </Header>
-    <div class="tw-float-right xl:-tw-mt-16 tw-mt-8">
-      <CurrentRegistrationInfo linebreak />
+    <div class="tw-flex tw-flex-col xl:tw-flex-row">
+      <Header :title="t('title.consent')" :icon="detail.icon">
+        <template #subtitle>
+          {{ t('instruction.fillInCosentChannel[0]') }}
+          <span class="tw-font-medium tw-underline tw-lowercase">{{ detail.channel }}</span>
+          {{ t('instruction.fillInCosentChannel[1]') }}
+        </template>
+      </Header>
+      <div class="tw-mr-0 tw-ml-auto tw-mt-6 xl:tw-mt-0">
+        <CurrentRegistrationInfo linebreak />
+      </div>
     </div>
-    <div class="xl:tw-my-32 tw-my-40 xl:tw-w-1/3 lg:tw-w-2/3 tw-w-full tw-mx-auto">
+    <br />
+    <div class="xl:tw-my-16 tw-my-6 xl:tw-w-1/3 lg:tw-w-2/3 tw-w-full tw-mx-auto">
       <InputBox
         id="destination"
         v-model="destination"

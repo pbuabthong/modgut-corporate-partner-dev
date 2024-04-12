@@ -1,10 +1,9 @@
 <template>
   <div>
-    <Header :title="t('title.kitRegister')" icon="fa-solid fa-vial" class="tw-mb-6">
-      <template #right>
-        <CustomerInfoWithHN linebreak />
-      </template>
-    </Header>
+    <div  class="tw-mb-10 tw-flex sm:tw-flex-row tw-flex-col tw-gap-2">
+      <Header :title="t('title.kitRegister')" icon="fa-solid fa-vial" class="tw-mr-5"></Header>
+      <div class="tw-ml-auto"><CustomerInfoWithHN linebreak /></div>
+    </div>
     <Message v-if="displayMessage.isShown" :severity="displayMessage.severity" :closable="false">
       {{ displayMessage.message }}
     </Message>

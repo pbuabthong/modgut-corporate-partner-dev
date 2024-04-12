@@ -1,9 +1,9 @@
 <template>
-  <div class="tw-my-12">
-    <div class="sm:tw-text-2xl tw-text-xl tw-font-medium tw-text-center tw-my-12">
+  <div class="tw-gap-12 tw-my-12 tw-flex tw-flex-col tw-text-center tw-justify-center tw-items-center ">
+    <div class="sm:tw-text-2xl tw-text-xl tw-font-medium">
       {{ t('instruction.chooseRegisterType') }}
     </div>
-    <CurrentRegistrationInfo class="tw-my-12" />
+    <CurrentRegistrationInfo />
     <div
       class="tw-flex tw-items-center tw-justify-center sm:tw-flex-row tw-flex-col sm:tw-gap-12 tw-gap-6"
     >
