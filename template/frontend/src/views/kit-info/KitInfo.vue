@@ -1,7 +1,7 @@
 <template>
   <div class="tw-relative">
     <Container notitle v-if="currentSection !== 'detail'">
-      <div class="tw-flex tw-flex-col tw-gap-3">
+      <div class="tw-flex tw-flex-col">
         <div class="tw-grid tw-grid-cols-2 xl:tw-gap-x-24 tw-gap-5 tw-gap-y-3">
           <div v-for="(value, key) in cardInfo">
             <InlineDisplay
