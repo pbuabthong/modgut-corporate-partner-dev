@@ -65,7 +65,7 @@
                   <i class="fa-regular fa-edit"></i>
                 </button>
                 <button
-                  @click="removeAddAffiliate(slotProps.datatable.data)"
+                  @click="removeAddedAffiliate(slotProps.datatable.data)"
                   class="c-btn-rose c-btn-square tw-rounded-lg tw-shadow"
                 >
                   <i class="fa-regular fa-trash-alt"></i>
@@ -358,7 +358,7 @@ function confirmEditAffiliate() {
 const affiliateToRemove = ref<IAffiliate>()
 const confirmRemoveDialog = ref()
 
-function removeAddAffiliate(affiliate: IAffiliate) {
+function removeAddedAffiliate(affiliate: IAffiliate) {
   affiliateToRemove.value = affiliate
   confirmRemoveDialog.value.visible = true
 }

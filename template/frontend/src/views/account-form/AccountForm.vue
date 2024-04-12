@@ -74,7 +74,7 @@
                 <i class="fa-regular fa-edit"></i>
               </button>
               <button
-                @click="removeAddAccount(slotProps.datatable.data)"
+                @click="removeAddedAccount(slotProps.datatable.data)"
                 class="c-btn-rose c-btn-square tw-rounded-lg tw-shadow"
               >
                 <i class="fa-regular fa-trash-alt"></i>
@@ -500,7 +500,7 @@ function confirmEditAccount() {
 const accountToRemove = ref<IAccountDT>()
 const confirmRemoveDialog = ref()
 
-function removeAddAccount(account: IAccountDT) {
+function removeAddedAccount(account: IAccountDT) {
   accountToRemove.value = account
   confirmRemoveDialog.value.visible = true
 }
