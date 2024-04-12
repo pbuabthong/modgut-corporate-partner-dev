@@ -18,8 +18,9 @@
       </div>
     </div>
     <div class="tw-flex tw-justify-between tw-items-center">
+      {{  route.query }}
       <Button
-        @click="router.push({ name: 'consentTypes', query: {cid:route.query.cid} })"
+        @click="goBack"
         buttonType="leftSlash"
         :label="t('common.previous')"
         icon="fa-solid fa-caret-left"
@@ -39,4 +40,11 @@ const { t } = useI18n()
 import { useRouter, useRoute } from 'vue-router'
 const router = useRouter()
 const route = useRoute()
+
+// Remove query channel from route path
+function goBack(){
+  const query = route.query
+  delete query['channel']
+  router.push({ name: 'consentTypes', query: query })
+}
 </script>

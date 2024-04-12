@@ -1,5 +1,5 @@
 <template>
-  <div class="tw-flex tw-justify-between tw-items-center tw-mb-6">
+  <div class="tw-flex tw-justify-between tw-items-center tw-mb-8">
     <div class="sm:tw-text-2xl tw-text-xl tw-font-medium tw-mr-6">
       {{ t('instruction.chooseRegisterAccount') }}
     </div>
