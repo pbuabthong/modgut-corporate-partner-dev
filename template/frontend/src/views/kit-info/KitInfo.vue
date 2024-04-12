@@ -2,12 +2,12 @@
   <div class="tw-relative">
     <Container notitle v-if="currentSection !== 'detail'">
       <div class="tw-flex tw-flex-col">
-        <div class="tw-grid tw-grid-cols-2 xl:tw-gap-x-24 tw-gap-5 tw-gap-y-3">
+        <div class="tw-grid tw-grid-cols-2 xl:tw-gap-x-24">
           <div v-for="(value, key) in cardInfo">
             <InlineDisplay
               :title="t(cardConfig[key].label)"
               :emptyMessage="!cardInfo"
-              class="xl:tw-text-base tw-text-sm tw-font-medium"
+              class="xl:tw-text-base tw-text-sm tw-font-medium tw-mb-3"
               v-if="key != 'affiliate'"
             >
               <div class="tw-text-truncate">{{ value }}</div>
