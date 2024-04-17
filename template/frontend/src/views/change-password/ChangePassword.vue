@@ -35,7 +35,7 @@
       <div class="tw-grid tw-grid-cols tw-gap-6">
         <template v-for="(field, key) in fields">
           <InputBox
-            v-if="checkHiddenFieldForPasswordless(key)"
+            v-if="checkNewAccountHiddenField(key)"
             :id="(key as string)"
             v-model="(data[field.dataKey as keyof IPassword])"
             :label="t(field.label)"
@@ -71,6 +71,7 @@
         noLabel="common.close"
         centered
         onlyClose
+        @close="refreshPage"
       />
     </template>
   </Container>
@@ -84,6 +85,8 @@ import Container from '@/components/Container.vue'
 import InlineDisplay from '@/components/InlineDisplay.vue'
 import InputBox from '@/components/InputBox.vue'
 import Button from '@/components/Button.vue'
+
+import { refreshPage } from '@/utils/screen'
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
@@ -122,7 +125,7 @@ const data = ref<IPassword>({ ...CHANGE_PASSWORD_INIT_STATE })
 
 // Check Passwordless -------------------------------------------
 
-function checkHiddenFieldForPasswordless(key: string) {
+function checkNewAccountHiddenField(key: string) {
   // Ignore if field is not `currentPassword`
   if (key !== 'currentPassword') return true
 
@@ -152,7 +155,7 @@ async function submit() {
   try {
     const body = data.value
     // Validate
-    const validate = validateChangePassword(body)
+    const validate = validateChangePassword(body, !accountAuthStore.has_password)
     if (validate.error) throw validate.error
     // Submit changing password
     await axios.put('/api/auth/password', body, getCSRFConfig())
