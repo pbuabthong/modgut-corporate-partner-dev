@@ -5,7 +5,7 @@ from django.db import migrations, models
 
 class Migration(migrations.Migration):
 
-    def change_empty_to_unsable_password(apps, schema_editor):
+    def change_empty_to_unusable_password(apps, schema_editor):
         User = apps.get_model('account', 'User')
         
         # Get all users with empty password
@@ -16,5 +16,5 @@ class Migration(migrations.Migration):
     ]
 
     operations = [
-        migrations.RunPython(change_empty_to_unsable_password),
+        migrations.RunPython(change_empty_to_unusable_password),
     ]
