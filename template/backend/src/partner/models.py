@@ -67,6 +67,7 @@ class partner(models.Model):
         max_length=30, choices=HIERARCHY, default="main_partner"
     )
     B2_1_noti_from_modgut_to_partner_email = models.CharField(max_length=256, null=True)
+    B2_2_noti_from_modgut_to_partner_doctor = models.BooleanField(default=False)
     B3_noti_from_partner_to_affiliate_email = models.CharField(
         max_length=256, null=True
     )
