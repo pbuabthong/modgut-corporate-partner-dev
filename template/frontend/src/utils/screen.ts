@@ -7,3 +7,8 @@ export function scrollToTop() {
 export function scrollToBottom() {
   window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' })
 }
+
+// Refresh page
+export function refreshPage() {
+  window.location.reload()
+}

@@ -209,6 +209,7 @@ export const ACCOUNT_AUTH_STORE_INIT_STATE: IAccountAuthStore = {
   partner_id: null,
   affiliate: null,
   permissions: [''],
+  has_password: true,
 }
 
 // CONSENT INFO -------------------------------------------------------------

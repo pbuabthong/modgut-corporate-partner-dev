@@ -1,11 +1,7 @@
 import Joi from 'joi'
 import { IPassword } from '@/types/data'
 
-export const changePasswordSchema = Joi.object({
-  current_password: Joi.string().required().messages({
-    'any.required': 'validation.empty.currentPassword', // Custom message for required field
-    'string.empty': 'validation.empty.currentPassword', // Custom message for empty string
-  }),
+export const newPasswordSchema = Joi.object({
   new_password: Joi.string()
     .min(8)
     .regex(/^(?=\S*[a-z])(?=\S*[A-Z])/)
@@ -23,6 +19,20 @@ export const changePasswordSchema = Joi.object({
   }),
 })
 
-export function validateChangePassword(password: IPassword) {
-  return changePasswordSchema.validate(password, { abortEarly: false })
+export const initPasswordSchema = newPasswordSchema.append({
+  // No need to validate current password for init password
+  current_password: Joi.any(),
+})
+
+export const changePasswordSchema = newPasswordSchema.append({
+  current_password: Joi.string().required().messages({
+    'any.required': 'validation.empty.currentPassword', // Custom message for required field
+    'string.empty': 'validation.empty.currentPassword', // Custom message for empty string
+  }),
+})
+
+export function validateChangePassword(password: IPassword, isInit: boolean = false) {
+  return isInit
+    ? initPasswordSchema.validate(password, { abortEarly: false })
+    : changePasswordSchema.validate(password, { abortEarly: false })
 }
