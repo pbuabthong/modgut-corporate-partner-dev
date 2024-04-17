@@ -25,6 +25,7 @@ class PartnerSerializer(serializers.ModelSerializer):
             "B1_email_notification_language",
             "B2_noti_recipient_org",
             "B2_1_noti_from_modgut_to_partner_email",
+            "B2_2_noti_from_modgut_to_partner_doctor",
             "B3_1_noti_from_partner_to_affiliate_required",
             "B4_1_noti_from_affiliate_to_partner_required",
             "B4_2_noti_from_affiliate_to_partner_email",
