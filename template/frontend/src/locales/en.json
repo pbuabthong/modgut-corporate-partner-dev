@@ -139,7 +139,8 @@
     "masterCodeInfo": "Master Code Information",
     "business": "Business",
     "distributor": "Distributor",
-    "package": "Packages"
+    "package": "Packages",
+    "siteAdmin": "Site Admin"
   },
   "id": {
     "account": "Account ID",

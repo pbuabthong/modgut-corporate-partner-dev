@@ -1,6 +1,6 @@
 <template>
   <div>
-    <Container :title="pageTitle" icon="fa-solid fa-building" type="2Columns" haveToggleHeader>
+    <Container showAsColOnMd :title="pageTitle" icon="fa-solid fa-building" type="2Columns" haveToggleHeader>
       <template #top>
         <Message
           v-if="displayMessage.isShown"
@@ -84,7 +84,7 @@
         </template>
       </template>
       <template #right>
-        <div class="sm:tw-w-2/3 tw-w-11/12 tw-mx-auto">
+        <div class="sm:tw-w-2/3 tw-w-11/12 tw-mx-auto xl:tw-mt-auto tw-mt-10">
           <InputBox
             v-for="(field, key) in form"
             v-model="data[field.dataKey]"

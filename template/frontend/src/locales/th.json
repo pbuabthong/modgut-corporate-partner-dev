@@ -140,7 +140,8 @@
     "masterCodeInfo": "ข้อมูลรหัสมาสเตอร์",
     "business": "Business",
     "distributor": "Distributor",
-    "package": "Packages"
+    "package": "Packages",
+    "siteAdmin": "ผู้ดูแลหน่วยงานย่อย"
   },
   "id": {
     "account": "รหัสผู้ใช้",
