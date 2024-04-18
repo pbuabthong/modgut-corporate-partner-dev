@@ -251,6 +251,10 @@ class User(APIView):
                     id=related_customers.first().id
                 )
             else:
+
+                # Set None if empty for some fields
+                religion = religion if religion else None
+
                 # Create new d3:account_user
                 customer_account_user = customer(
                     username=username,
