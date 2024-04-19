@@ -27,8 +27,8 @@ services:
       - 8000:8000
     volumes:
       - ./backend/:/app/backend/
-      - ./data/:/app/backend/src/protected
       - ./logs/:/app/backend/src/logs
+      - /mnt/partner-filestore/:/app/backend/src/protected
     environment:
       - TZ=Asia/Bangkok
     env_file:
