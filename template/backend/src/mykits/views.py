@@ -10,7 +10,7 @@ from app_utils.query_request import (
     filter_by_parts_single,
     get_limit,
 )
-from app_utils.error import CustomErrorAsDict
+from app_utils.error import CustomErrorAsDict, get_custom_error_dict
 
 from mykits.utils import get_accepted_biz_dis
 from user_account.utils import update_customer_data
@@ -134,7 +134,7 @@ class KitPackage(APIView):
                 f"user({request.user}) failed to get tube package type: {e.error}."
             )
             return JsonResponse(
-                {"error": e.error, "error_i18n": e.error_i18n, "info": e.info},
+                get_custom_error_dict(e),
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
