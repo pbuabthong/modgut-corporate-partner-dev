@@ -148,7 +148,7 @@ class Affiliate(APIView):
                 )
 
             # Create folder for affiliate
-            make_dir(partner_domain_slug=partner_obj.domain_slug, affiliates=[aff["name_en"] for aff in new_affiliates], only_affiliate=True)
+            make_dir(partner_domain_slug=partner_obj.domain_slug, affiliates=[aff["name_en"] for aff in new_affiliates])
 
             # Send notification to each new affiliate if created by user who `belong_admin_unit` is True
             notified_affiliate = False
