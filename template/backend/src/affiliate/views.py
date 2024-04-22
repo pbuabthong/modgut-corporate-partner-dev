@@ -147,7 +147,7 @@ class Affiliate(APIView):
                     is_active=afl["is_active"],
                     partner=partner_obj,
                 )
-                affiliate_obj_list.appen(new_affiliate_obj.id)
+                affiliate_obj_list.append(new_affiliate_obj.id)
 
             # Create folder for affiliate
             make_dir(partner_domain_slug=partner_obj.domain_slug, affiliates=affiliate_obj_list)
