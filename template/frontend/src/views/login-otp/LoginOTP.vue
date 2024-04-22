@@ -48,12 +48,17 @@ async function sendOTPRequest(dest: string) {
   try {
     const body = { destination: dest }
     const result = await axios.post('/api/auth/login/request-otp', body, getCSRFConfig())
-    // On sent success
+
+    // Set ref code
     refCode.value = result.data.ref_code
-    alert(result.data.otp_token) // TODO: Remove this when sender is implemented
+
+    // Display OTP token if exists
+    if (result.data.otp_token) alert(result.data.otp_token)
+
     if (!isDirty.value) setDirty()
     if (!isRequestSent.value) isRequestSent.value = true
     isCounting.value = !isCounting.value
+
     // Reset display message
     displayMessage.value = { ...INITIAL_DISPLAY_STATE }
   } catch (error) {
