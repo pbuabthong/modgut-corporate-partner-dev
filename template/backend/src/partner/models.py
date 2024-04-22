@@ -54,7 +54,7 @@ class partner(models.Model):
     A1_1_is_order_noti_from_modgut_to_partner_customer_allowed = models.BooleanField(
         default=False
     )
-    A1_1_1_day2delay_send_report = models.IntegerField()
+    A1_1_1_day2delay_send_report = models.IntegerField(null=True)
 
     A1_2_is_market_noti_from_modgut_to_partner_customer_allowed = models.BooleanField(
         default=False

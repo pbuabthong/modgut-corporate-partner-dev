@@ -6,8 +6,8 @@ export const SINGLE_PARTNER_TYPES = [
   'Single Clinic',
   'Single Laboratory',
 ]
-
 export const GROUP_PARTNER_TYPES = ['Group of Hospitals', 'Group of Wellness Centers']
+export const MODGUT_MANAGED_PARTNER_TYPES = ['Group of Small Partners']
 
 export const PARTNER_INFO_INIT_STATE: IPartner = {
   id: null,

@@ -385,10 +385,7 @@
     "willNotSaveChange": "If you leave this page, your changes will not be saved.",
     "inputAbnormalities": "Please specify abnormalities.",
     "inputUnderlying": "Please specify underlying diseases.",
-    "fillInCosentChannel": [
-      "Please fill in",
-      "of a customer to send a consent document."
-    ],
+    "fillInCosentChannel": ["Please fill in", "of a customer to send a consent document."],
     "onlyForConsentSending": "Used for sending the consent document this time only.",
     "paperConsent": "Use paper consent",
     "chooseconsentTypes": "Choose methods to send consent document",
@@ -522,9 +519,7 @@
           "The location/branch will be displayed in tables for filtering/searching purposes, so it is recommended to enter it in the same format.",
           "(This information will not be used in email display)"
         ],
-        "list": [
-          "Both Thai and English languages can be used, but it is recommended to use Thai."
-        ]
+        "list": ["Both Thai and English languages can be used, but it is recommended to use Thai."]
       }
     },
     "notAllowThirdPartyToEditCustomerData": "Please inform the customer to edit their own data in the Modgut Retail system (client.modgut.com)",
@@ -672,12 +667,9 @@
   "webSetting": {
     "webSetting": "Website Setting",
     "logoAndInfo": "Logo & Website Information",
-    "logo": [
-      "Logo",
-      "No Logo"
-    ],
+    "logo": ["Logo", "No Logo"],
     "partnerCustomer": "A. Setting about Customers of Main Partner",
-    "notification": "B. Notification",
+    "notification": "B. Define Workflow and Notification",
     "questionnaire": "C. Lifestyle Questionnaire",
     "aQ1": "Allow Modgut to send notifications to customers.",
     "aQ1_1": "Notifications about received to lab and issuing successful reports.",
@@ -685,9 +677,10 @@
     "aQ1_2": "Notifications about marketing and recommended products.",
     "bQ1": "The language used for sending email notifications (sent to main partners and affiliates).",
     "bQ2": [
-      "Receive email notifications from other internal systems, i.e., Lab and Office systems.",
-      "e.g., Received to lab, Successful report."
+      "Assign recipients and receive notifications via email from other internal systems of Modgut, such as the Lab system and Office system.",
+      "For example, when test reports are issued by Modgut, when samples are received by the lab, and when sample collection kits are replaced."
     ],
+    "bQ2_2": "Only test report notifications, do you want to notify the referring doctor as well?",
     "bQ3": [
       "Receive notifications from the main partner to affiliates.",
       "e.g., When sending reports to doctors or nurses."
