@@ -24,8 +24,8 @@ def make_directory(partner_domain_slug, affiliates):
 def main(partner_domain_slug, affiliates):
     """
     parameters
-    1. partner_domain_slug      str
-    2. affiliates               list
+    1. partner_domain_slug      str         a partner domain slug
+    2. affiliates               list        a list of new affiliates id
     3. only_affiliate           boolean
     """
     # make partner and affiliates  directory
