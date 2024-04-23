@@ -27,6 +27,7 @@ from .utils import (
     get_display_roles,
     get_role_maximum_accounts,
     get_system_roles,
+    is_exactly_ssa,
 )
 
 from authentication.decorators import permission_required
@@ -348,7 +349,9 @@ class AccountInfo(APIView):
             reached_maximum_accounts = False
             new_affiliate_obj = affiliate.objects.filter(id=affiliate_id).first()
             for role in new_system_roles:
-                if role not in current_system_roles and not validate_maximum_accounts(1, role, new_affiliate_obj):
+                if role not in current_system_roles and not validate_maximum_accounts(
+                    1, role, new_affiliate_obj
+                ):
                     reached_maximum_accounts = True
                     break
             if reached_maximum_accounts:
@@ -369,7 +372,10 @@ class AccountInfo(APIView):
             account_user_obj.is_active = is_active
 
             # Update affiliate
-            affiliate_obj = affiliate.objects.filter(id=affiliate_id).first() or request.user.affiliate
+            affiliate_obj = (
+                affiliate.objects.filter(id=affiliate_id).first()
+                or request.user.affiliate
+            )
             account_user_obj.affiliate = affiliate_obj
 
             # Manage display role
@@ -475,7 +481,7 @@ class CurrentAccountInfo(APIView):
             roles = sorted(
                 roles, key=lambda role: SYSTEM_ROLES_PRIORITY.index(role["system_role"])
             )
-            
+
             return JsonResponse(
                 {
                     "id": request.user.id,
@@ -498,7 +504,7 @@ class CurrentAccountInfo(APIView):
             )
 
         except Exception as e:
-            logging.error(f'Cannot get current account info: {str(e)}')
+            logging.error(f"Cannot get current account info: {str(e)}")
             return JsonResponse({}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
 
 
@@ -552,6 +558,13 @@ class StaffList(APIView):
                 )
                 if role_str
                 else staffs_data
+            )
+
+            # ! Filter out the staff who is exactly "Super Super Admin"
+            staffs_data = list(
+                filter(
+                    lambda staff: not is_exactly_ssa(get_system_roles(staff)), staffs_data
+                )
             )
 
             # Sort staffs by system_role priority using his/her first system_role

@@ -7,20 +7,23 @@ import six
 
 User = get_user_model()
 
-MODGUT_ROLES = ['Super Super Admin']
-S1_RESERVED_ROLES = MODGUT_ROLES + ['Super Admin']
-ADMIN_UNIT_ROLES = ['Admin']
-AFFILIATE_ROLES = ['Site Admin', 'Doctor', 'Nurse']
+MODGUT_ROLES = ["Super Super Admin"]
+S1_RESERVED_ROLES = MODGUT_ROLES + ["Super Admin"]
+ADMIN_UNIT_ROLES = ["Admin"]
+AFFILIATE_ROLES = ["Site Admin", "Doctor", "Nurse"]
 
 ADMIN_ROLES = S1_RESERVED_ROLES + ADMIN_UNIT_ROLES
 PARTNER_ROLES = ADMIN_UNIT_ROLES + AFFILIATE_ROLES
-SYSTEM_ROLES_PRIORITY = S1_RESERVED_ROLES + ADMIN_UNIT_ROLES + AFFILIATE_ROLES
+SYSTEM_ROLES_PRIORITY = ["Super Admin"] + ADMIN_UNIT_ROLES + AFFILIATE_ROLES + ["Super Super Admin"]
+
 
 class TokenGenerator(PasswordResetTokenGenerator):
     def _make_hash_value(self, user, timestamp):
-        return six.text_type(user.pk)+six.text_type(timestamp)
+        return six.text_type(user.pk) + six.text_type(timestamp)
+
 
 generate_token = TokenGenerator()
+
 
 def generate_username(first_name, last_name):
     """
@@ -30,53 +33,69 @@ def generate_username(first_name, last_name):
     users = User.objects.filter(username__contains=username)
     return f"{username}_{str(len(users)).zfill(3)}" if users else username
 
+
 def generate_username_from_email(email):
     """
     Generate username from email
     """
-    username = email.split('@')[0]
+    username = email.split("@")[0]
     users = User.objects.filter(username__contains=username)
     return f"{username}_{str(len(users)).zfill(3)}" if users else username
 
-def get_role_maximum_accounts(system_role, partner_obj, affiliate_obj=None, only_available=False):
+
+def get_role_maximum_accounts(
+    system_role, partner_obj, affiliate_obj=None, only_available=False
+):
     """
     Get maximum number of accounts for each role,
     or get available number of accounts for each role if `only_available` is True
     """
-    if system_role == 'Super Admin':
+    if system_role == "Super Admin":
         maximum = partner_obj.max_super_admin
-    elif system_role == 'Admin':
+    elif system_role == "Admin":
         maximum = partner_obj.max_admin
-    elif system_role == 'Site Admin':
+    elif system_role == "Site Admin":
         maximum = affiliate_obj.max_site_admin if affiliate_obj else 0
-    elif system_role == 'Doctor':
+    elif system_role == "Doctor":
         maximum = affiliate_obj.max_doctor if affiliate_obj else 0
-    elif system_role == 'Nurse':
+    elif system_role == "Nurse":
         maximum = affiliate_obj.max_nurse if affiliate_obj else 0
     else:
         maximum = 0
 
     if only_available:
         if system_role in ADMIN_UNIT_ROLES:
-            current_number_of_accounts = user_display_role.objects.filter(display_role__role__name=system_role, user__partner=partner_obj).count()
+            current_number_of_accounts = user_display_role.objects.filter(
+                display_role__role__name=system_role, user__partner=partner_obj
+            ).count()
         else:
-            current_number_of_accounts = user_display_role.objects.filter(display_role__role__name=system_role, user__partner=partner_obj, user__affiliate=affiliate_obj).count()
+            current_number_of_accounts = user_display_role.objects.filter(
+                display_role__role__name=system_role,
+                user__partner=partner_obj,
+                user__affiliate=affiliate_obj,
+            ).count()
         maximum = maximum - current_number_of_accounts
         maximum = maximum if maximum >= 0 else 0
 
     return maximum
 
+
 def get_display_roles(account):
-    return list(map(lambda r: r['display_role'], account['roles']))
+    return list(map(lambda r: r["display_role"], account["roles"]))
+
 
 def get_system_roles(account):
-    return list(map(lambda r: r['system_role'], account['roles']))
+    return list(map(lambda r: r["system_role"], account["roles"]))
+
 
 def format_roles_object(role_qs):
     """
     Format to list of object { 'display_role': r[0],'system_role': r[1] }
     """
-    return list(map(lambda r: { 'display_role': r[0],'system_role': r[1] }, list(role_qs)))
+    return list(
+        map(lambda r: {"display_role": r[0], "system_role": r[1]}, list(role_qs))
+    )
+
 
 def is_exactly_doctor(account_query):
     """
@@ -84,8 +103,21 @@ def is_exactly_doctor(account_query):
     """
     account_role_objs = user_display_role.objects.filter(user_id=account_query.id)
     has_one_role = account_role_objs.count() == 1
-    is_doctor = account_role_objs.filter(display_role__role__name='Doctor').exists()
+    is_doctor = account_role_objs.filter(display_role__role__name="Doctor").exists()
     return has_one_role and is_doctor
+
+
+def is_exactly_ssa(account_system_roles):
+    """
+    Check if account system roles is only super super admin
+    @param account_system_roles: list of account system roles
+    @return boolean
+    """
+    return (
+        len(account_system_roles) == 1
+        and account_system_roles[0] == "Super Super Admin"
+    )
+
 
 def check_permission(user, permissions):
     """
