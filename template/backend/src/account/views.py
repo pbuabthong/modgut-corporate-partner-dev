@@ -465,36 +465,41 @@ class CurrentAccountInfo(APIView):
         """
         Get current account info
         """
-        # Get roles in form of {display_role: string, system_role: string}[]
-        roles = user_display_role.objects.filter(user=request.user).values_list(
-            "display_role__name", "display_role__role__name"
-        )
-        roles = format_roles_object(roles)
-        # Sort roles by system_role priority
-        roles = sorted(
-            roles, key=lambda role: SYSTEM_ROLES_PRIORITY.index(role["system_role"])
-        )
-        
-        return JsonResponse(
-            {
-                "id": request.user.id,
-                "username": request.user.username,
-                "email": request.user.email,
-                "first_name": request.user.first_name,
-                "middle_name": request.user.middle_name,
-                "last_name": request.user.last_name,
-                "roles": json.loads(json.dumps(roles)),
-                "partner_id": request.user.partner.id,
-                "affiliate": (
-                    AffiliateSerializer(request.user.affiliate).data
-                    if request.user.affiliate
-                    else None
-                ),
-                "permissions": list(request.user.get_all_permissions()),
-                "has_password": request.user.has_usable_password(),
-            },
-            status=status.HTTP_200_OK,
-        )
+        try:
+            # Get roles in form of {display_role: string, system_role: string}[]
+            roles = user_display_role.objects.filter(user=request.user).values_list(
+                "display_role__name", "display_role__role__name"
+            )
+            roles = format_roles_object(roles)
+            # Sort roles by system_role priority
+            roles = sorted(
+                roles, key=lambda role: SYSTEM_ROLES_PRIORITY.index(role["system_role"])
+            )
+            
+            return JsonResponse(
+                {
+                    "id": request.user.id,
+                    "username": request.user.username,
+                    "email": request.user.email,
+                    "first_name": request.user.first_name,
+                    "middle_name": request.user.middle_name,
+                    "last_name": request.user.last_name,
+                    "roles": json.loads(json.dumps(roles)),
+                    "partner_id": request.user.partner.id,
+                    "affiliate": (
+                        AffiliateSerializer(request.user.affiliate).data
+                        if request.user.affiliate
+                        else None
+                    ),
+                    "permissions": list(request.user.get_all_permissions()),
+                    "has_password": request.user.has_usable_password(),
+                },
+                status=status.HTTP_200_OK,
+            )
+
+        except Exception as e:
+            logging.error(f'Cannot get current account info: {str(e)}')
+            return JsonResponse({}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
 
 
 class StaffList(APIView):
