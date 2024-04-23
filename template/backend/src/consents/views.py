@@ -25,7 +25,7 @@ from app_utils.error import CustomErrorAsDict, get_custom_error_dict
 from consents.utils.decrypt import decrypt_customer_info
 from consents.utils.consent import consent_adult_create_pdf
 from authentication.utils import generate_token_from_uid
-from user_account.utils import check_contact_uniqueness
+from user_account.utils import check_contact_match_existing, check_contact_uniqueness
 
 from user_profile.models import account_setting, custom_user
 from user_account.models import customer
@@ -60,13 +60,13 @@ class ConsentRequest(APIView):
             destination = request.data.get("destination")
             channel = request.data.get("channel")
 
-            # Check if customer exist
+            # [VALIDATION] Check if customer exist
             affiliate = affiliate_customer.objects.get(
                 customer_id=cid, affiliate=request.user.affiliate
             )
             customer_obj = customer.objects.get(pk=cid)
 
-            # Check if customer has active consent
+            # [VALIDATION] Check if customer has active consent
             has_active_consent = consent.objects.filter(
                 user=customer_obj, status="active"
             ).exists()
@@ -81,10 +81,14 @@ class ConsentRequest(APIView):
                     status=status.HTTP_400_BAD_REQUEST,
                 )
 
-            # - Check uniqueness of the destination
+            # [VALIDATION] Check uniqueness of the destination
+            # - Allow existing contact if it's the same as the current customer
+            # - Check if the customer already has contact (email/mobile no.)
             # - Convert `channel` to `consent_type`
             if channel == "mobile":
-                is_unique = check_contact_uniqueness(destination, channel)
+                is_unique = check_contact_uniqueness(
+                    destination, channel, except_id=cid
+                )
                 if not is_unique:
                     raise CustomErrorAsDict(
                         {
@@ -93,14 +97,38 @@ class ConsentRequest(APIView):
                             "info": destination,
                         }
                     )
+                matched_existing = check_contact_match_existing(
+                    cid, destination, channel
+                )
+                if not matched_existing:
+                    raise CustomErrorAsDict(
+                        {
+                            "error": "Mobile number does not match the existing contact.",
+                            "error_i18n": "mobileNotMatchExisting",
+                            "info": destination,
+                        }
+                    )
                 consent_type = "partner_sms"
             elif channel == "email":
-                is_unique = check_contact_uniqueness(destination, channel)
+                is_unique = check_contact_uniqueness(
+                    destination, channel, except_id=cid
+                )
                 if not is_unique:
                     raise CustomErrorAsDict(
                         {
                             "error": "Email already exists.",
                             "error_i18n": "emailAlreadyExists",
+                            "info": destination,
+                        }
+                    )
+                matched_existing = check_contact_match_existing(
+                    cid, destination, channel
+                )
+                if not matched_existing:
+                    raise CustomErrorAsDict(
+                        {
+                            "error": "Email does not match the existing contact.",
+                            "error_i18n": "emailNotMatchExisting",
                             "info": destination,
                         }
                     )
@@ -113,51 +141,70 @@ class ConsentRequest(APIView):
             url = generate_url_consent_slug(
                 customer_obj, destination, consent_type, request.user.id, token
             )
-            
+
             # Send Email or SMS
             # * BYPASS-ABLE FOR DEVELOPMENT
             if not settings.BYPASS_EXTERNAL_SERVICE:
                 # create client notification log
-                pref_lang           =  customer_obj.custom_user.notify_lang[:2].upper()
-                recipient           = model_to_dict(customer_obj.custom_user, fields=["id", "title", "first_name", "middle_name", "last_name"])
+                pref_lang = customer_obj.custom_user.notify_lang[:2].upper()
+                recipient = model_to_dict(
+                    customer_obj.custom_user,
+                    fields=["id", "title", "first_name", "middle_name", "last_name"],
+                )
                 recipient.update(dict(partner=affiliate.affiliate.partner.id))
-                
+
                 try:
                     if channel == "email":
                         # Send email to customer using celery
                         send_email_corp(
-                            mail_template_no='consent-adult',
+                            mail_template_no="consent-adult",
                             recipient_email_list=[recipient],
                             pref_lang=pref_lang,
                             sender_id=request.user.id,
-                            affiliate_name=affiliate.affiliate.name_th if pref_lang == "TH" else affiliate.affiliate.name_en,
+                            affiliate_name=(
+                                affiliate.affiliate.name_th
+                                if pref_lang == "TH"
+                                else affiliate.affiliate.name_en
+                            ),
                             url=f"{settings.CSRF_TRUSTED_ORIGINS[0]}/consent/give/{url}",
                             destination=destination,
                         )
 
                     else:
                         # Send SMS to customer using celery
-                        sms_recipient = model_to_dict(customer_obj.custom_user, fields=["id"])
-                        sms_recipient.update({"partner":affiliate.affiliate.partner.id})
+                        sms_recipient = model_to_dict(
+                            customer_obj.custom_user, fields=["id"]
+                        )
+                        sms_recipient.update(
+                            {"partner": affiliate.affiliate.partner.id}
+                        )
                         send_sms_corp(
-                            mail_template_no='consent-adult',
+                            mail_template_no="consent-adult",
                             recipient=sms_recipient,
                             pref_lang=pref_lang,
                             sender_id=request.user.id,
-                            affiliate_name=affiliate.affiliate.name_th if pref_lang == "TH" else affiliate.affiliate.name_en,
+                            affiliate_name=(
+                                affiliate.affiliate.name_th
+                                if pref_lang == "TH"
+                                else affiliate.affiliate.name_en
+                            ),
                             url=f"{settings.CSRF_TRUSTED_ORIGINS[0]}/consent/give/{url}",
                             destination=destination,
                         )
-                    
+
                 except:
                     error_msg = "Can't connect to RabbitMQ"
                     Exception(error_msg)
                     logging.error(error_msg)
 
+            response_body = {"token": token}
+            if settings.BYPASS_EXTERNAL_SERVICE:
+                response_body.update({"url": url})
+
             logging.info(
                 f"Nurse {request.user} is requesting consent to customer (id:{cid}) on {channel} ({destination}). [{url}]"
             )
-            return JsonResponse({"token": token, "url": url})
+            return JsonResponse(response_body)
 
         except (customer.DoesNotExist, affiliate_customer.DoesNotExist):
             logging.error(
@@ -348,7 +395,9 @@ class ConsentResponse(APIView):
                 user_id=customer_id, status="active"
             ).exists()
             if has_active_consent:
-                logging.info(f"customer({customer_id}) try to give consent but already have active consent.")
+                logging.info(
+                    f"customer({customer_id}) try to give consent but already have active consent."
+                )
                 return JsonResponse(
                     {
                         "message": "Consent has already been given.",
@@ -357,7 +406,9 @@ class ConsentResponse(APIView):
                 )
 
         except CustomErrorAsDict as e:
-            logging.error(f"customer({customer_id}) failed to give consent while checking contact uniqueness: {e.error}")
+            logging.error(
+                f"customer({customer_id}) failed to give consent while checking contact uniqueness: {e.error}"
+            )
             return JsonResponse(
                 get_custom_error_dict(e),
                 status=status.HTTP_400_BAD_REQUEST,
@@ -378,7 +429,9 @@ class ConsentResponse(APIView):
             customer_account_setting_obj.save()
 
         except Exception as error:
-            logging.error(f"customer({customer_id}) failed to give consent while checking contact uniqueness: Error occured, {error}.")
+            logging.error(
+                f"customer({customer_id}) failed to give consent while checking contact uniqueness: Error occured, {error}."
+            )
             return JsonResponse(
                 {
                     "error": "Internal server error.",
@@ -423,7 +476,9 @@ class ConsentResponse(APIView):
             os.remove(renamed_consent_file)
 
         except Exception as error:
-            logging.error(f"customer({customer_id}) failed to give consent while encrypting pdf: Error occured, {error}.")
+            logging.error(
+                f"customer({customer_id}) failed to give consent while encrypting pdf: Error occured, {error}."
+            )
             return JsonResponse(
                 {
                     "error": "Internal server error.",
@@ -454,7 +509,9 @@ class ConsentResponse(APIView):
             logging.info(f"Customer (id:{customer_id}) has successfully given consent.")
 
         except Exception as error:
-            logging.error(f"customer({customer_id}) failed to give consent while saving consent data: Error occured, {error}.")
+            logging.error(
+                f"customer({customer_id}) failed to give consent while saving consent data: Error occured, {error}."
+            )
             return JsonResponse(
                 {
                     "error": "Internal server error.",

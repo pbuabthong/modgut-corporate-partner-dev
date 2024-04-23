@@ -259,6 +259,7 @@ watch(destination, () => (state.invalid = false))
 async function sendConsentRequest() {
   try {
     const customerId = parseInt(route.query.cid as string)
+
     // Validation
     const validation = validateDestination(
       destination.value,
@@ -266,22 +267,29 @@ async function sendConsentRequest() {
       customerId
     )
     if (validation.error) throw validation.error
+
     // Start cooldown for 'Resend' button
     startResendCooldown()
+
     // Send Request
     state.sent = true
     const body = { destination: destination.value, channel: route.query.channel, cid: customerId }
     const result = await axios.post('/api/consent/request', body, getCSRFConfig())
+
     // Update states
     state.sentCount++
     displayMessage.value.severity = 'success'
     displayMessage.value.message = detail.value.success
     state.success = true
+
+    // Open consent page if exists
+    if (result.data.url) window.open(`/consent/give/${result.data.url}`, '_blank')
+
     // Create pipe to receive consent response
     const token = result.data.token
     createWSConnection(token)
-    window.open(`/consent/give/${result.data.url}`, '_blank') // TODO: Remove this bypass
     hiddenNextButton.value = false
+
     // Start cooldown for 'Next' button
     startNextCooldown()
   } catch (error) {
@@ -332,9 +340,7 @@ function createWSConnection(token: string) {
 
 // Handle incoming consent status from websockets
 const receivedNotify = ref(false)
-function handleWSMessage(/*event: MessageEvent*/) {
-  // const data: IConsentNotify = JSON.parse(event.data)
-  // TODO: Make use of data
+function handleWSMessage() {
   receivedNotify.value = true
 }
 

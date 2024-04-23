@@ -156,14 +156,12 @@ class LoginRequestOtp(APIView):
             otp.send_otp(2, [destination, account_user_obj, otp])
             otp.save()
 
+            response_body = {"ref_code": otp.ref_code}
+            if settings.BYPASS_EXTERNAL_SERVICE:
+                response_body["otp_token"] = otp.otp_token
+
             logging.info(f"otp {channel} login request success, ref={otp.ref_code}")
-            return JsonResponse(
-                {
-                    "ref_code": otp.ref_code,
-                    "otp_token": otp.otp_token,  # TODO: Remove this when sender is ready
-                },
-                status=status.HTTP_200_OK,
-            )
+            return JsonResponse(response_body)
 
         except (
             CustomError,

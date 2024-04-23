@@ -262,6 +262,8 @@
     "testReportAlreadySent": "This test report has already been forwarded to the partner's doctor.",
     "notAllowedToForwardTestReport": "You are not allowed to forward the test report.",
     "forwardTestReport": "An error occurred. So, you are unable to forward the test report. Please try again later or contact admin.",
+    "emailNotMatchExisting": "The email address does not match the existing email address of the account. Please check again.",
+    "mobileNotMatchExisting": "The phone number does not match the existing phone number of the account. Please check again.",
     "error400": "Invalid input, please check again. (400) (Reason: {info})",
     "error500": "An unspecified error occurred. Please contact Modgut's IT administrators for more information. (500) (Reason: {info})",
     "unknown": "An unknown error occurred. Please refresh the page and try again. If the problem persists, please contact Modgut's IT administrators for more information.",

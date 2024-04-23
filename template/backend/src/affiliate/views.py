@@ -9,7 +9,7 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.views import APIView
 
 from app_utils.id import generate_id
-from app_utils.error import CustomErrorAsDict
+from app_utils.error import CustomErrorAsDict, get_custom_error_dict
 from app_utils.decorators import restrict_partner_type
 from app_utils.query_request import filter_by_parts, get_query_limit
 from app_utils.notifications import notify_users
@@ -168,11 +168,7 @@ class Affiliate(APIView):
         except CustomErrorAsDict as e:
             logging.error(f"Invalid affiliate info to create: {str(e.error)}")
             return JsonResponse(
-                {
-                    "error": e.error,
-                    "error_i18n": e.error_i18n,
-                    "info": str(e.info) if "info" in e.error_dict.keys() else None,
-                },
+                get_custom_error_dict(e),
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
@@ -258,11 +254,7 @@ class Affiliate(APIView):
         except CustomErrorAsDict as e:
             logging.error(f"Invalid affiliate info to update: {str(e.error)}")
             return JsonResponse(
-                {
-                    "error": e.error,
-                    "error_i18n": e.error_i18n,
-                    "info": str(e.info) if "info" in e.error_dict.keys() else None,
-                },
+                get_custom_error_dict(e),
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
