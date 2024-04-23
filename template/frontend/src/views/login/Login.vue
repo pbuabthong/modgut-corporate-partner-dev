@@ -97,7 +97,6 @@ async function login() {
   const body = { identifier: identifier.value, password: password.value }
   try {
     await axios.post('/api/auth/login/username', body, getCSRFConfig())
-    // TODO: Save user info to store
     const redirectPath = route.query.next as string
     redirectPath ? router.push(redirectPath) : router.push({ name: 'dashboard' })
   } catch (error) {
