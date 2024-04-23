@@ -141,7 +141,8 @@
     "business": "Business",
     "distributor": "Distributor",
     "package": "Packages",
-    "siteAdmin": "ผู้ดูแลหน่วยงานย่อย"
+    "siteAdmin": "ผู้ดูแลหน่วยงานย่อย",
+    "affiliateInfo": "ข้อมูลหน่วยงาน"
   },
   "id": {
     "account": "รหัสผู้ใช้",
@@ -376,7 +377,10 @@
     "consentRefresh": "ตรวจสอบสถานะการให้คำยินยอม (Refresh)",
     "sendReportImmediately": "ส่งทันทีหลังอนุมัติรายงานผลตรวจ (ค่าเริ่มต้น)",
     "sendReportLater": "ส่งหลังอนุมัติรายงานผลตรวจแล้ว",
-    "sendReportRange": "กำหนดได้ตั้งแต่ 1-30 วัน"
+    "sendReportRange": "กำหนดได้ตั้งแต่ 1-30 วัน",
+    "addSiteAdmin": "เพิ่มบัญชีผู้ดูแลหน่วยงาน",
+    "selectExistingAccount": "เลือกบัญชีเดิม",
+    "unselect": "ยกเลิกการเลือก"
   },
   "instruction": {
     "reportDateDiff": "รายงานจะออกภายใน {diff} วัน",
@@ -559,7 +563,8 @@
     ],
     "newNotifications": "คุณมี {count} รายการแจ้งเตือนใหม่",
     "emptyUnreadNotification": "ไม่มีการแจ้งเตือนใหม่",
-    "alreadyGivenConsent": "คุณได้ให้คำยินยอมแล้ว หากต้องการให้คำยินยอมใหม่อีกครั้ง โปรดติดต่อพยาบาลเพื่อยกเลิกคำยินยอมเดิมก่อนให้คำยินยอมใหม่"
+    "alreadyGivenConsent": "คุณได้ให้คำยินยอมแล้ว หากต้องการให้คำยินยอมใหม่อีกครั้ง โปรดติดต่อพยาบาลเพื่อยกเลิกคำยินยอมเดิมก่อนให้คำยินยอมใหม่",
+    "canSelectOnlySuperAdminAndAdmin": "สามารถเลือกได้เฉพาะบัญชีที่มีบทบาทเป็น Super Admin หรือ Admin และยังไม่มีหน่วยงานภายใต้ความดูแล"
   },
   "common": {
     "removeAll": "นำออกทั้งหมด",
@@ -605,7 +610,8 @@
     "or": "หรือ",
     "day": "วัน",
     "show": "แสดง",
-    "hide": "ซ่อน"
+    "hide": "ซ่อน",
+    "part": "ส่วนที่"
   },
   "unit": {
     "account": "บัญชี"

@@ -140,7 +140,8 @@
     "business": "Business",
     "distributor": "Distributor",
     "package": "Packages",
-    "siteAdmin": "Site Admin"
+    "siteAdmin": "Site Admin",
+    "affiliateInfo": "Affiliate Information"
   },
   "id": {
     "account": "Account ID",
@@ -374,7 +375,10 @@
     "consentRefresh": "Refresh Consent Status",
     "sendReportImmediately": "Send reports to customers immediately after reports get approved. (Default)",
     "sendReportLater": "Send reports to customers after reports get approved for a specified number of days.",
-    "sendReportRange": "The range can be set between 1 and 30 days."
+    "sendReportRange": "The range can be set between 1 and 30 days.",
+    "addSiteAdmin": "Add Site Admin",
+    "selectExistingAccount": "Select Existing Account",
+    "unselect": "Unselect"
   },
   "instruction": {
     "reportDateDiff": "Report will be sent in {diff} day(s).",
@@ -558,7 +562,8 @@
     ],
     "newNotifications": "You have {count} new notifications.",
     "emptyUnreadNotification": "You have no new notifications.",
-    "alreadyGivenConsent": "You have already given consent. If you want to re-give consent, please contact the nurse to withdraw the previous consent before giving a new one."
+    "alreadyGivenConsent": "You have already given consent. If you want to re-give consent, please contact the nurse to withdraw the previous consent before giving a new one.",
+    "canSelectOnlySuperAdminAndAdmin": "You can select only accounts with roles as Super Admin or Admin, and that do not have affiliate under their supervision."
   },
   "common": {
     "removeAll": "Remove All",
@@ -603,7 +608,8 @@
     "or": "or",
     "day": "day(s)",
     "show": "Show",
-    "hide": "Hide"
+    "hide": "Hide",
+    "part": "Part"
   },
   "unit": {
     "account": "account(s)"
