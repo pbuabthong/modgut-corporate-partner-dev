@@ -1,4 +1,4 @@
-import { IAccount } from "./account"
+import { IAccount } from './account'
 
 export type AffiliateStatus = 'active' | 'inactive'
 
@@ -25,6 +25,6 @@ export interface IRelatedAffiliate {
 }
 
 export interface IAffilateWithAdmin {
-  affiliate: IAffiliate,
+  affiliate: IAffiliate
   admin: IAccount
 }
