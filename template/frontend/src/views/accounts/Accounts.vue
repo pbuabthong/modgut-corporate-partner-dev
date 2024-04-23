@@ -17,6 +17,8 @@
         :data="accounts"
         :headers="headers"
         :filters="filters"
+        :sortOrdering="sortOrderingMap"
+        :sortKeysForValue="sortKeysForValue"
         :isLoading="isLoading"
         fullscreen
       >
@@ -80,7 +82,7 @@ import { IAccountDT } from '@/types/data'
 import { checkRightToAccess } from '@/utils/auth'
 
 import { useI18n } from 'vue-i18n'
-const { t } = useI18n()
+const { t, locale: currentLocale } = useI18n()
 
 import { useRouter } from 'vue-router'
 const router = useRouter()
@@ -123,6 +125,22 @@ async function initAccountList() {
   }
 }
 initAccountList()
+
+// -----------------------------------------
+
+// Data Table Sorting ----------------------
+
+import { systemRoleOrdering } from '@/defaults/sorting'
+
+const sortOrderingMap = ref({
+  roles: systemRoleOrdering,
+  affiliate: [],
+})
+
+const sortKeysForValue = ref({
+  roles: [0, 'system_role'],
+  affiliate: [currentLocale.value],
+})
 
 // -----------------------------------------
 

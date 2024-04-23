@@ -17,3 +17,5 @@ export const statusOrdering = [
   'Closed with Refund',
   'Canceled',
 ]
+
+export const systemRoleOrdering = ['Super Admin', 'Admin', 'Site Admin', 'Doctor', 'Nurse']

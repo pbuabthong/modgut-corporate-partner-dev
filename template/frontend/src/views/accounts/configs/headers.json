@@ -21,7 +21,7 @@
   },
   "contact": {
     "titleKey": "title.contactChannel",
-    "sortable": true,
+    "sortable": false,
     "scale": 2
   },
   "is_active": {
