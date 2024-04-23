@@ -1,5 +1,5 @@
 import { ref } from 'vue'
-import axios, { AxiosError } from 'axios'
+import axios from 'axios'
 
 import { PARTNER_INFO_INIT_STATE } from '@/defaults/partner'
 import { IPartner } from '@/types/data'
