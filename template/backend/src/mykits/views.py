@@ -14,7 +14,7 @@ from app_utils.error import CustomErrorAsDict, get_custom_error_dict
 
 from mykits.utils import get_accepted_biz_dis
 from user_account.utils import update_customer_data
-from account.utils import is_only_doctor
+from account.utils import is_exactly_doctor
 
 from affiliate.models import affiliate, affiliate_customer
 from test_order.models import test_order
@@ -426,7 +426,7 @@ class RegisteredKitList(APIView):
                 )
 
             # Filter by customer in-care for user with doctor role only
-            if is_only_doctor(request.user):
+            if is_exactly_doctor(request.user):
                 lab_test_objs = lab_test_objs.filter(doctor_partner_id=request.user.id)
 
             # Filter by `customer_id` if provided
@@ -511,7 +511,7 @@ class KitInfo(APIView):
                 )
 
                 # Filter by customer in-care for user with doctor role only
-                if is_only_doctor(request.user):
+                if is_exactly_doctor(request.user):
                     if lab_test_obj.doctor_partner_id != request.user.id:
                         raise Http404
 

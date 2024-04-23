@@ -27,6 +27,7 @@ from .utils import (
     get_display_roles,
     get_role_maximum_accounts,
     get_system_roles,
+    is_exactly_ssa,
 )
 
 from authentication.decorators import permission_required
@@ -552,6 +553,13 @@ class StaffList(APIView):
                 )
                 if role_str
                 else staffs_data
+            )
+
+            # ! Filter out the staff who is exactly "Super Super Admin"
+            staffs_data = list(
+                filter(
+                    lambda staff: not is_exactly_ssa(get_system_roles(staff)), staffs_data
+                )
             )
 
             # Sort staffs by system_role priority using his/her first system_role
