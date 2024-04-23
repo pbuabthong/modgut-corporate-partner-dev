@@ -82,9 +82,10 @@ class ConsentRequest(APIView):
                 )
 
             # - Check uniqueness of the destination
+            # - Allow existing contact if it's the same as the current customer
             # - Convert `channel` to `consent_type`
             if channel == "mobile":
-                is_unique = check_contact_uniqueness(destination, channel)
+                is_unique = check_contact_uniqueness(destination, channel, except_id=cid)
                 if not is_unique:
                     raise CustomErrorAsDict(
                         {
@@ -95,7 +96,7 @@ class ConsentRequest(APIView):
                     )
                 consent_type = "partner_sms"
             elif channel == "email":
-                is_unique = check_contact_uniqueness(destination, channel)
+                is_unique = check_contact_uniqueness(destination, channel, except_id=cid)
                 if not is_unique:
                     raise CustomErrorAsDict(
                         {
