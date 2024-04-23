@@ -1,5 +1,5 @@
 import { ref } from 'vue'
-import axios from 'axios'
+import axios, { AxiosError } from 'axios'
 
 import { PARTNER_INFO_INIT_STATE } from '@/defaults/partner'
 import { IPartner } from '@/types/data'
@@ -12,7 +12,6 @@ export function usePartner() {
       const result = await axios.get('/api/partner/info')
       partnerInfo.value = result.data
     } catch (error) {
-      // TODO: Handle error
       console.error(error)
     }
   }

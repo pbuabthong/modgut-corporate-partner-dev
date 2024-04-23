@@ -305,7 +305,6 @@ watch(
 
 import { AFFILIATE_ROLES, PARTNER_ROLES } from '@/defaults/account'
 
-// TODO: Remove
 const rolesByType = computed(() => {
   const roles = accountAuthStore.roles
   const partnerRoles = roles.filter((role) => PARTNER_ROLES.includes(role.system_role))
