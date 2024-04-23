@@ -13,7 +13,7 @@ from rest_framework.views import APIView
 
 from app_utils.id import generate_id
 from app_utils.query_request import filter_by_parts, get_query_limit
-from app_utils.error import CustomErrorAsDict
+from app_utils.error import CustomErrorAsDict, get_custom_error_dict
 from .utils import (
     ADMIN_ROLES,
     AFFILIATE_ROLES,
@@ -213,12 +213,7 @@ class AccountInfo(APIView):
         except CustomErrorAsDict as e:
             logging.error(f"Cannot create new staff: {e.error}")
             return JsonResponse(
-                {
-                    "error": e.error,
-                    "error_i18n": e.error_i18n,
-                    "info": str(e.info) if "info" in e.error_dict.keys() else None,
-                },
-                status=status.HTTP_400_BAD_REQUEST,
+                get_custom_error_dict(e), status=status.HTTP_400_BAD_REQUEST
             )
 
         except Exception as e:
@@ -352,7 +347,9 @@ class AccountInfo(APIView):
             reached_maximum_accounts = False
             new_affiliate_obj = affiliate.objects.filter(id=affiliate_id).first()
             for role in new_system_roles:
-                if role not in current_system_roles and not validate_maximum_accounts(1, role, new_affiliate_obj):
+                if role not in current_system_roles and not validate_maximum_accounts(
+                    1, role, new_affiliate_obj
+                ):
                     reached_maximum_accounts = True
                     break
             if reached_maximum_accounts:
@@ -373,7 +370,10 @@ class AccountInfo(APIView):
             account_user_obj.is_active = is_active
 
             # Update affiliate
-            affiliate_obj = affiliate.objects.filter(id=affiliate_id).first() or request.user.affiliate
+            affiliate_obj = (
+                affiliate.objects.filter(id=affiliate_id).first()
+                or request.user.affiliate
+            )
             account_user_obj.affiliate = affiliate_obj
 
             # Manage display role
@@ -441,11 +441,7 @@ class AccountInfo(APIView):
         except CustomErrorAsDict as e:
             logging.error(f"Cannot update account info: {e.error}")
             return JsonResponse(
-                {
-                    "error": e.error,
-                    "error_i18n": e.error_i18n,
-                    "info": str(e.info) if "info" in e.error_dict.keys() else None,
-                },
+                get_custom_error_dict(e),
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
@@ -479,7 +475,7 @@ class CurrentAccountInfo(APIView):
             roles = sorted(
                 roles, key=lambda role: SYSTEM_ROLES_PRIORITY.index(role["system_role"])
             )
-            
+
             return JsonResponse(
                 {
                     "id": request.user.id,
@@ -502,7 +498,7 @@ class CurrentAccountInfo(APIView):
             )
 
         except Exception as e:
-            logging.error(f'Cannot get current account info: {str(e)}')
+            logging.error(f"Cannot get current account info: {str(e)}")
             return JsonResponse({}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
 
 
