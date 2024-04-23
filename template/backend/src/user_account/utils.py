@@ -156,7 +156,35 @@ def check_contact_uniqueness(destination, channel, except_id=None):
     """
     is_unique = False
     if channel == "email":
-        is_unique = not customer.objects.filter(email=destination).exclude(id=except_id).exists()
+        is_unique = (
+            not customer.objects.filter(email=destination)
+            .exclude(id=except_id)
+            .exists()
+        )
     elif channel == "mobile":
-        is_unique = not customer.objects.filter(account_mobile=destination).exclude(id=except_id).exists()
+        is_unique = (
+            not customer.objects.filter(account_mobile=destination)
+            .exclude(id=except_id)
+            .exists()
+        )
     return is_unique
+
+
+def check_contact_match_existing(user_id, destination, channel):
+    """
+    Check if the destination matches the existing contact of the user
+    @param user_id: the user_id to check
+    @param destination: the destination to check
+    @param channel: the channel to check
+    @return: True if the destination matches the existing contact of the user or user does not have the contact (null), False otherwise
+    """
+    # On contactless user, the contact is null, so it is considered as a match
+    customer_obj = customer.objects.filter(id=user_id).first()
+    if channel == "email":
+        return True if customer_obj.email == None else customer_obj.email == destination
+    elif channel == "mobile":
+        return (
+            True
+            if customer_obj.account_mobile == None
+            else customer_obj.account_mobile == destination
+        )

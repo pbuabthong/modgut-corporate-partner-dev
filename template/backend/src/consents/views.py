@@ -25,7 +25,7 @@ from app_utils.error import CustomErrorAsDict, get_custom_error_dict
 from consents.utils.decrypt import decrypt_customer_info
 from consents.utils.consent import consent_adult_create_pdf
 from authentication.utils import generate_token_from_uid
-from user_account.utils import check_contact_uniqueness
+from user_account.utils import check_contact_match_existing, check_contact_uniqueness
 
 from user_profile.models import account_setting, custom_user
 from user_account.models import customer
@@ -60,13 +60,13 @@ class ConsentRequest(APIView):
             destination = request.data.get("destination")
             channel = request.data.get("channel")
 
-            # Check if customer exist
+            # [VALIDATION] Check if customer exist
             affiliate = affiliate_customer.objects.get(
                 customer_id=cid, affiliate=request.user.affiliate
             )
             customer_obj = customer.objects.get(pk=cid)
 
-            # Check if customer has active consent
+            # [VALIDATION] Check if customer has active consent
             has_active_consent = consent.objects.filter(
                 user=customer_obj, status="active"
             ).exists()
@@ -81,10 +81,14 @@ class ConsentRequest(APIView):
                     status=status.HTTP_400_BAD_REQUEST,
                 )
 
-            # - Check uniqueness of the destination
+            # [VALIDATION] Check uniqueness of the destination
+            # - Allow existing contact if it's the same as the current customer
+            # - Check if the customer already has contact (email/mobile no.)
             # - Convert `channel` to `consent_type`
             if channel == "mobile":
-                is_unique = check_contact_uniqueness(destination, channel)
+                is_unique = check_contact_uniqueness(
+                    destination, channel, except_id=cid
+                )
                 if not is_unique:
                     raise CustomErrorAsDict(
                         {
@@ -93,14 +97,38 @@ class ConsentRequest(APIView):
                             "info": destination,
                         }
                     )
+                matched_existing = check_contact_match_existing(
+                    cid, destination, channel
+                )
+                if not matched_existing:
+                    raise CustomErrorAsDict(
+                        {
+                            "error": "Mobile number does not match the existing contact.",
+                            "error_i18n": "mobileNotMatchExisting",
+                            "info": destination,
+                        }
+                    )
                 consent_type = "partner_sms"
             elif channel == "email":
-                is_unique = check_contact_uniqueness(destination, channel)
+                is_unique = check_contact_uniqueness(
+                    destination, channel, except_id=cid
+                )
                 if not is_unique:
                     raise CustomErrorAsDict(
                         {
                             "error": "Email already exists.",
                             "error_i18n": "emailAlreadyExists",
+                            "info": destination,
+                        }
+                    )
+                matched_existing = check_contact_match_existing(
+                    cid, destination, channel
+                )
+                if not matched_existing:
+                    raise CustomErrorAsDict(
+                        {
+                            "error": "Email does not match the existing contact.",
+                            "error_i18n": "emailNotMatchExisting",
                             "info": destination,
                         }
                     )
