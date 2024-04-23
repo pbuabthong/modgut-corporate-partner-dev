@@ -7,6 +7,7 @@ class partner(models.Model):
     TYPE_OF_PARTNERS = [
         ("Group of Hospitals", "Group of Hospitals"),
         ("Group of Wellness Centers", "Group of Wellness Centers"),
+        ("Group of Small Partners", "Group of Small Partners"),
         ("Single Hospital", "Single Hospital"),
         ("Single Wellness Center", "Single Wellness Center"),
         ("Single Clinic", "Single Clinic"),
@@ -24,10 +25,13 @@ class partner(models.Model):
     ]
 
     STATUS_OF_PARTNERS = [
-        ("active", "Active"),
-        ("inactive", "Inactive"),
+        # Activating
         ("pending_to_active", "Pending to Active"),
+        ("vm_created", "VM Created"),
+        ("active", "Active"),
+        # Deactivating
         ("pending_to_inactive", "Pending to Inactive"),
+        ("inactive", "Inactive"),
     ]
 
     name_en = models.CharField(max_length=256, unique=True)
@@ -50,7 +54,7 @@ class partner(models.Model):
     A1_1_is_order_noti_from_modgut_to_partner_customer_allowed = models.BooleanField(
         default=False
     )
-    A1_1_1_day2delay_send_report = models.IntegerField()
+    A1_1_1_day2delay_send_report = models.IntegerField(null=True)
 
     A1_2_is_market_noti_from_modgut_to_partner_customer_allowed = models.BooleanField(
         default=False
@@ -62,9 +66,8 @@ class partner(models.Model):
     B2_noti_recipient_org = models.CharField(
         max_length=30, choices=HIERARCHY, default="main_partner"
     )
-    B2_1_noti_from_modgut_to_partner_email = models.CharField(
-        max_length=256, null=True
-    )
+    B2_1_noti_from_modgut_to_partner_email = models.CharField(max_length=256, null=True)
+    B2_2_noti_from_modgut_to_partner_doctor = models.BooleanField(default=False)
     B3_noti_from_partner_to_affiliate_email = models.CharField(
         max_length=256, null=True
     )
@@ -78,5 +81,13 @@ class partner(models.Model):
     )
 
     accepted_test_kits = models.JSONField(null=True)
-    status = models.CharField(max_length=30, choices=STATUS_OF_PARTNERS, default="active")
+    status = models.CharField(
+        max_length=30, choices=STATUS_OF_PARTNERS, default="active"
+    )
     vm_name = models.CharField(max_length=64, null=True)
+
+    # bitbucket
+    app_ver = models.CharField(max_length=10, null=True)
+    int_ip = models.CharField(max_length=16, null=True)
+    ext_ip = models.CharField(max_length=16, null=True)
+    bb_knownhost_uuid = models.CharField(max_length=64, null=True)

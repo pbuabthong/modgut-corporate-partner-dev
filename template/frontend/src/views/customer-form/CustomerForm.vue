@@ -52,6 +52,7 @@
         icon="fa-solid fa-caret-right"
         rounded
         class="c-btn-pri"
+        :disabled="!isDirty"
       />
     </div>
     <InformSelfEditDialog ref="informSelfEditDialog" :visible="!isEditable" @close="handleCancel" />
@@ -115,17 +116,23 @@ const isEditable = computed(() => customer.value.allow_edit_by_third_party)
 import { useCustomer } from '@/composables/customer'
 const { getCustomerInfo } = useCustomer()
 
-const customer = ref<ICustomerProfile>({ ...CUSTOMER_PROFILE_FORM_INIT_STATE })
+const customer = ref<ICustomerProfile>(JSON.parse(JSON.stringify(CUSTOMER_PROFILE_FORM_INIT_STATE)))
+const customerBeforeChange = ref<ICustomerProfile>(
+  JSON.parse(JSON.stringify(CUSTOMER_PROFILE_FORM_INIT_STATE))
+)
 
 // Handle customer information update
 function handleCustomerUpdate(update: ICustomerProfile) {
   Object.assign(customer, update)
+  if ( isFirstChange.value ) isFirstChange.value = false
+  else setDirty()
 }
 
 // Get customer information from API
 async function initCustomerInfo() {
   const cid = parseInt(route.params.id as string)
   customer.value = await getCustomerInfo(cid)
+  customerBeforeChange.value = customer.value
 }
 initCustomerInfo()
 
@@ -146,12 +153,16 @@ initCurrentAffiliate()
 
 // ----------------------------------------------------------------
 
-// Unsaved changes ------------------------------------------------
+// Unsaved changes or nothing changes------------------------------------------------
 
 import { useDirty } from '@/composables/dirty'
-const { setDirty, clearDirty } = useDirty()
+const { setDirty, clearDirty, isDirty } = useDirty()
 
-watch(customer, () => setDirty())
+const isFirstChange = ref(true)
+
+watch(customer, () => {
+  if (!isFirstChange.value) setDirty()
+})
 
 function handleCancel() {
   clearDirty()

@@ -157,8 +157,7 @@ export default function () {
 
     var resizeClass = function () {
       var win = document.body.clientWidth
-      if (win < 992) {
-        // Custom from 1250 to 992
+      if (win < 1280) {
         $('.app-container').addClass('closed-sidebar-mobile closed-sidebar')
       } else {
         $('.app-container').removeClass('closed-sidebar-mobile closed-sidebar')

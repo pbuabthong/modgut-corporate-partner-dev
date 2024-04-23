@@ -113,8 +113,6 @@ const confirmSecond = ref(false)
 const consentFile = ref()
 const consent_giver = ref('')
 
-consentFile.value = '/consent/adult_th.pdf' // TODO: Change to dynamic
-
 const ws_token = ref('')
 const customer_id = ref('')
 const staff_id = ref('')
@@ -137,6 +135,7 @@ const success = ref(false)
 // Decrypt URL -------------------------------
 
 async function decryptURL() {
+  displayMessage.value.isShown = false
   try {
     const params = {
       params: {
@@ -154,8 +153,14 @@ async function decryptURL() {
     consent_type.value = result.data.consent_type
     staff_id.value = result.data.staff_id
     consent_giver.value = getFullname(result.data.customer_info)
+    consentFile.value =
+      result.data.customer_info.pref_lang == 'english'
+        ? '/consent/v2/adult_eng.pdf'
+        : '/consent/v2/adult_th.pdf'
     ws_token.value = result.data.ws_token
   } catch (error) {
+    console.error(error)
+    displayMessage.value.severity = 'error'
     if (error instanceof AxiosError) {
       const e = getResponseErrorMessage(error)
       if (e.key === 'alreadyHaveActiveConsent') {
@@ -165,7 +170,6 @@ async function decryptURL() {
       displayMessage.value.message = e.message
     } else {
       displayMessage.value.message = t('error.getConsentInfo')
-      console.error(error)
     }
     displayMessage.value.isShown = true
   }
@@ -201,6 +205,7 @@ function toggleConfirmConsent() {
 const responseMessage = ref('')
 
 async function createConsent() {
+  displayMessage.value.isShown = false
   try {
     const body = {
       customer_id: customer_id.value,
@@ -215,8 +220,13 @@ async function createConsent() {
     confirmSecond.value = true
     responseMessage.value = t(`${responseMessageI18n}`)
   } catch (error) {
-    // TODO: Handle error
-    console.log(`Error creating consent.`)
+    console.error(error)
+    displayMessage.value.severity = 'error'
+    if (error instanceof AxiosError) {
+      const e = getResponseErrorMessage(error)
+      displayMessage.value.message = e.message
+    }
+    displayMessage.value.isShown = true
   }
 }
 

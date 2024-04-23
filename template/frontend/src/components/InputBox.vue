@@ -52,6 +52,7 @@
         :disabled="disabled"
         :class="{ 'p-invalid': invalid }"
         class="tw-w-full"
+        :input-id="id"
       />
     </template>
     <template v-else-if="type === 'multiSelect'">
@@ -155,14 +156,15 @@
       </div>
     </template>
     <template v-else>
-      <label :for="id" class="tw-flex">
-        {{ label }}
-        <span v-if="required" class="tw-text-rose-500">*</span>
-
+      <label :for="id" class="tw-flex tw-gap-1">
+        <div class="tw-flex">
+          {{ label }}
+          <span v-if="required" class="tw-text-rose-500">*</span>
+        </div>
         <div
           v-if="badge"
           v-tooltip="{ value: badgeTooltip && t(badgeTooltip) }"
-          class="tw-ml-1 tw-text-xs tw-min-w-[1.5rem] tw-bg-slate-200 tw-rounded-lg tw-flex tw-items-center tw-justify-center"
+          class="tw-ml-1 tw-text-xs tw-min-w-[1.5rem] tw-max-h-[1.5rem] tw-bg-slate-200 tw-rounded-lg tw-flex tw-items-center tw-justify-center"
         >
           {{ badge }}
         </div>
@@ -181,7 +183,7 @@
         />
         <Calendar
           v-else-if="type === 'date'"
-          :id="id"
+          :input-id="id"
           :modelValue="formatDate(data)"
           @update:modelValue="(val:any) => (data = val)"
           :dateFormat="DEFAULT_DATE_PRIMEVUE_FORMAT"

@@ -1,18 +1,22 @@
 version: '3.9'
 services:
   partner_frontend:
+    user: "0:1010" # run as root user and tbi-dev group
     container_name: partner_frontend_container
     image: nginx:1.21.4
     restart: unless-stopped
     ports:
       - '8080:80'
+      - '443:443' # https
     volumes:
       - ./nginx_conf.d/:/etc/nginx/conf.d/
       - ./frontend/dist/:/var/www/partner/
+      - ./certs/:/etc/ssl/nginx/
     environment:
       - TZ=Asia/Bangkok
 
   partner_backend:
+    user: "9001:1010" # run as python (docker) user and tbi-dev group
     container_name: partner_backend_container
     image: partner_img
     restart: unless-stopped
@@ -23,14 +27,15 @@ services:
       - 8000:8000
     volumes:
       - ./backend/:/app/backend/
-      - ./data/:/app/backend/src/protected
       - ./logs/:/app/backend/src/logs
+      - /mnt/partner-filestore/:/app/backend/src/protected
     environment:
       - TZ=Asia/Bangkok
     env_file:
       - ./backend/src/.env
 
   websocket:
+    user: "9001:1010" # run as python (docker) user and tbi-dev group
     container_name: websocket_container
     image: partner_img
     restart: unless-stopped
@@ -52,6 +57,7 @@ services:
       - redis
 
   redis:
+    user: "0:1010" # run as root user and tbi-dev group
     container_name: redis_container
     image: "redis:latest"
     restart: unless-stopped

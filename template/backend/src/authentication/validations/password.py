@@ -41,8 +41,8 @@ def validate_changing_password(
     @return                             boolean     True if valid, otherwise raise `ValueError`
     """
 
-    # 1: Check if old password is correct
-    if not user.check_password(current_password):
+    # 1: Check if old password is correct for the user with usable password
+    if user.has_usable_password() and not user.check_password(current_password):
         raise CustomErrorAsDict(
             {"error": "Old password is incorrect", "error_i18n": "incorrectOldPassword"}
         )

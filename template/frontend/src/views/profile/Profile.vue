@@ -52,6 +52,7 @@
           v-if="isEditing"
           :maximumAccounts="maximumAccounts"
           :availableAccounts="availableAccounts"
+          :affiliateName="affiliateName"
         />
         <RolePermissions :roles="data.roles" :class="{ 'tw-col-span-2': !isEditing }" />
       </div>
@@ -71,6 +72,7 @@
           buttonType="rightSlash"
           rounded
           class="c-btn-pri"
+          :disabled="!isDirty"
         />
       </div>
     </Container>
@@ -121,6 +123,15 @@ import { useRoute, useRouter } from 'vue-router'
 const router = useRouter()
 const route = useRoute()
 
+import { useError } from '@/composables/error'
+const { getResponseErrorMessage } = useError()
+
+import { useToast } from '@/composables/toast'
+const { showToast } = useToast()
+
+import { useDisplayMessage } from '@/composables/displayMessage'
+const { displayMessage } = useDisplayMessage()
+
 // Page ----------------------------------------------------------
 
 import { accountAuthStore } from '@/stores/auth'
@@ -154,7 +165,7 @@ const hasRightToEdit = computed(() => {
 
 // Form ----------------------------------------------------------
 
-import { ACCOUNT_PROFILE_INIT_STATE, INITIAL_DISPLAY_STATE } from '@/assets/default'
+import { ACCOUNT_PROFILE_INIT_STATE } from '@/assets/default'
 import { ACCOUNT_STATUSES } from '@/defaults/account'
 
 import { useProfileForm } from './composables/form'
@@ -190,12 +201,16 @@ function checkDisabledField(_: string, field: IFormConfig) {
   if (field.disabled || !isEditing.value) return true
   // Check current route is 'editProfile' or not
   const isEditProfile = route.name === 'editProfile'
-  // 1: If they are Admin or Super Admin, enable editing their own profile
+  // 1: If they are [Admin, Super Admin, Super Super Admin], enable editing their own profile
   const systemRoles = getSystemRoles(accountAuthStore)
-  const isAdminOrSuperAdmin = systemRoles.includes('Admin') || systemRoles.includes('Super Admin')
+  const isAdminOrSuperAdmin =
+    systemRoles.includes('Admin') ||
+    systemRoles.includes('Super Admin') ||
+    systemRoles.includes('Super Super Admin')
   if (isAdminOrSuperAdmin && isEditProfile) return false
-  // 2: If they are Super Admin, enable editing other staff's profile
-  const isSuperAdmin = systemRoles.includes('Super Admin')
+  // 2: If they are [Super Admin, Super Super Admin], enable editing other staff's profile
+  const isSuperAdmin =
+    systemRoles.includes('Super Admin') || systemRoles.includes('Super Super Admin')
   if (isSuperAdmin && !isEditProfile) return false
   return true
 }
@@ -232,8 +247,17 @@ async function getSpecificStaff() {
     // Set data before change
     dataBeforeChange.value = { ...data }
   } catch (error) {
-    // TODO: Handle error
     console.error(error)
+    displayMessage.value.severity = 'error'
+    if (error instanceof AxiosError) {
+      const e = getResponseErrorMessage(error)
+      displayMessage.value.message = e.message
+    } else if (error instanceof Error) {
+      displayMessage.value.message = error.message
+    } else {
+      displayMessage.value.message = t('error.unknown')
+    }
+    displayMessage.value.isShown = true
   }
 }
 getSpecificStaff()
@@ -247,6 +271,9 @@ import { getSystemRoles } from '@/utils/profile'
 import { useAccount } from '@/composables/account'
 const { getRoleMaximumAccounts } = useAccount()
 
+import { useAffiliate } from '@/composables/affiliate'
+const { getAffiliateInfo } = useAffiliate()
+
 const maximumAccounts = ref<IMaximumAccounts>({})
 const initialAvailableAccounts = ref<IMaximumAccounts>({})
 
@@ -257,10 +284,19 @@ async function init() {
 }
 init()
 
+const affiliateName = ref('')
 watch(
   () => data.affiliate,
   async (affiliate) => {
     if (!affiliate) return
+    // Get affiliate name
+    const affiliateInfo = await getAffiliateInfo(affiliate)
+    affiliateName.value = affiliateInfo
+      ? t('template', {
+          th: affiliateInfo.name_th,
+          en: affiliateInfo.name_en,
+        })
+      : ''
     // Get maximum account of each role for affiliate
     const maximumAvailableAccounts = await getRoleMaximumAccounts(affiliate)
     maximumAccounts.value = maximumAvailableAccounts.role_limits
@@ -294,14 +330,7 @@ import { validateAccountProfile } from '@/views/account-form/validators/account'
 import { scrollToTop } from '@/utils/screen'
 import { getCSRFConfig } from '@/utils/auth'
 
-import { useError } from '@/composables/error'
-const { getResponseErrorMessage } = useError()
-
 const validationError = ref<ValidationError>()
-const displayMessage = reactive({ ...INITIAL_DISPLAY_STATE })
-
-import { useToast } from '@/composables/toast'
-const { showToast } = useToast()
 
 // Maximum Accounts without couting current staff's roles
 const maximumAccountsForValidation = computed(() => {
@@ -321,19 +350,19 @@ function submit() {
     // Validation
     const validation = validateAccountProfile(data, maximumAccountsForValidation.value)
     if (validation.error) throw validation.error
-    displayMessage.isShown = false
+    displayMessage.value.isShown = false
     saveSpecificStaff(staffId.value)
   } catch (error) {
-    displayMessage.severity = 'error'
+    console.error(error)
+    displayMessage.value.severity = 'error'
     if (error instanceof ValidationError) {
       validationError.value = error
       scrollToTop()
-      displayMessage.message = t('error.invalidStaffProfile')
+      displayMessage.value.message = t('error.invalidStaffProfile')
     } else {
-      //TODO: better handle
-      console.error(error)
+      displayMessage.value.message = t('error.unknown')
     }
-    displayMessage.isShown = true
+    displayMessage.value.isShown = true
   }
 }
 
@@ -358,12 +387,12 @@ async function saveSpecificStaff(staff_id: string) {
     if (!result.data.notified) return
     showToast('success', t('success.notifiedStaff'), t('instruction.notifyEditedAccount'))
   } catch (error) {
-    displayMessage.severity = 'error'
+    displayMessage.value.severity = 'error'
     if (error instanceof AxiosError) {
       const e = getResponseErrorMessage(error)
-      displayMessage.message = e.message
+      displayMessage.value.message = e.message
     }
-    displayMessage.isShown = true
+    displayMessage.value.isShown = true
   }
 }
 
@@ -406,12 +435,15 @@ watch(validationError, (ve: ValidationError | undefined) => {
 
 // ---------------------------------------------------------------
 
-// Handle unsave changes -----------------------------------------
+// Handle unsave changes or nothing changes -----------------------------------------
 
+import { isDiffer } from '@/utils/form'
 import { useDirty } from '@/composables/dirty'
-const { setDirty, clearDirty } = useDirty()
+const { setDirty, clearDirty, isDirty } = useDirty()
 
-watch(data, () => isEditing.value && setDirty())
+watch(data, () => {
+  if (isEditing.value && isDiffer(dataBeforeChange.value, data)) setDirty()
+})
 
 function handleSuccessfulLeave() {
   clearDirty()

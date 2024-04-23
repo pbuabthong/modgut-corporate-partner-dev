@@ -1,5 +1,5 @@
 from django.conf import settings
-from django.http import JsonResponse
+from django.http import Http404, JsonResponse
 from django.http.response import FileResponse, HttpResponse
 from django.shortcuts import get_object_or_404
 from django.contrib.auth import get_user_model
@@ -9,14 +9,22 @@ from rest_framework import status
 
 from pdf_viewer.models import pdf_report
 from mykits.models import lab_test
-import os, logging
+from test_order.models import test_order
 
-User = get_user_model()
+from app_utils.error import CustomErrorAsDict, get_custom_error_dict
+from mykits.utils import PARTNER_REPORT_READY_STATUSES
+
+from datetime import datetime
+
+import os, logging
 
 logging = logging.getLogger(__name__)
 
+User = get_user_model()
+
 PROJECT_DIR = settings.BASE_DIR
 LIST_PROTECTED_PDF_PWD = settings.LIST_PROTECTED_PDF_PWD
+
 
 class ReportResponse(APIView):
 
@@ -24,34 +32,148 @@ class ReportResponse(APIView):
         try:
             # Get parameters from url
             test_kit_code = request.query_params.get("test_kit_code", None)
-            lab_test_obj = lab_test.objects.filter(hash_code=test_kit_code)
-            pdf_report_obj = pdf_report.objects.filter(lab_test=lab_test_obj[0].id)
-            return JsonResponse({
-              'file_path': os.path.join(pdf_report_obj[0].hash_path, pdf_report_obj[0].real_path)
-            }, safe=False)
+            lab_test_obj = lab_test.objects.filter(hash_code=test_kit_code).first()
+            pdf_report_obj = pdf_report.objects.filter(lab_test=lab_test_obj.id).first()
+
+            # Check if the user is not belong to admin unit,
+            # the partner_report_status should be 'Partner Approved Report' before showing the report
+            if (
+                not request.user.belong_admin_unit
+                and lab_test_obj.partner_report_status != "Partner Approved Report"
+            ):
+                raise CustomErrorAsDict(
+                    {
+                        "error": "Test report is not ready to be shown",
+                        "error_i18n": "testReportNotReady",
+                    }
+                )
+
+            # Return the file path of the report
+            return JsonResponse(
+                {
+                    "file_path": os.path.join(
+                        pdf_report_obj.hash_path, pdf_report_obj.real_path
+                    )
+                },
+                safe=False,
+            )
+
+        except CustomErrorAsDict as e:
+            logging.error(f"Error occurred while getting report: {str(e)}")
+            return JsonResponse(
+                get_custom_error_dict(e),
+                status=status.HTTP_400_BAD_REQUEST,
+            )
 
         except Exception as error:
-            logging.error(f'Error occurred while decrypting report data: {error}')
-            return JsonResponse({
-                'error': 'Internal server error.',
-                'error_i18n': 'error500',
-                'info': str(error)
-            }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+            logging.error(f"Error occurred while decrypting report data: {error}")
+            return JsonResponse(
+                {
+                    "error": "Internal server error.",
+                    "error_i18n": "error500",
+                    "info": str(error),
+                },
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            )
+
+    def put(self, request):
+        """
+        Send test report to doctor (Update status in D3:lab_test to 'Partner Approved Report')
+        @params hash_code   REQUIRED    Hash code of the test kit
+        """
+        hash_code = request.data.get("hash_code", None)
+
+        try:
+            # Get test kit information
+            lab_test_obj = get_object_or_404(lab_test, hash_code=hash_code)
+
+            # [VALIDATION] Check if the user is belong to admin unit
+            if not request.user.belong_admin_unit:
+                raise CustomErrorAsDict(
+                    {
+                        "error": "You are not allowed to forward test report",
+                        "error_i18n": "notAllowedToForwardTestReport",
+                    }
+                )
+
+            # [VALIDATION] Check if the test report is already sent
+            if lab_test_obj.partner_report_status == "Partner Approved Report":
+                raise CustomErrorAsDict(
+                    {
+                        "error": "Test report is already sent to doctor",
+                        "error_i18n": "testReportAlreadySent",
+                    }
+                )
+
+            # [VALIDATION] Check if the test report is not ready to be sent
+            if lab_test_obj.partner_report_status not in PARTNER_REPORT_READY_STATUSES:
+                raise CustomErrorAsDict(
+                    {
+                        "error": "Test report is not ready to be sent",
+                        "error_i18n": "testReportNotReady",
+                    }
+                )
+
+            # Update status in lab_test
+            lab_test_obj.partner_report_status = "Partner Approved Report"
+
+            # Update the time of sending report to partner's doctor
+            test_order_obj = test_order.objects.filter(lab_test_id=lab_test_obj.id).first()
+            test_order_obj.show_report2partner_doctor_date = datetime.now()
+
+            # Save the changes
+            lab_test_obj.save()
+            test_order_obj.save()
+
+            logging.info(
+                f"user({request.user}) was sending test report to doctor for test kit (hash_code: {hash_code})."
+            )
+
+            # TODO: send notification email to Affiliate (G5-1)
+            return JsonResponse({"message": "OK"})
+
+        except Http404:
+            logging.error(f"Invalid hash code: {hash_code}")
+            return JsonResponse(
+                {"error": "Invalid hash code", "error_i18n": "invalidHashCode"},
+                status=status.HTTP_404_NOT_FOUND,
+            )
+
+        except CustomErrorAsDict as e:
+            logging.error(f"Error occured while forwarding test report: {str(e)}")
+            return JsonResponse(
+                {"error": e.error, "error_i18n": e.error_i18n},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        except Exception as e:
+            logging.error(f"Error occured while sending test report: {str(e)}")
+            return JsonResponse(
+                {
+                    "error": "Error occured while forwarding test report",
+                    "error_i18n": "forwardTestReport",
+                },
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            )
+
 
 def get_report(request, report_hash, report_name):
 
     if request.method == "GET":
-        pdf_obj = get_object_or_404(pdf_report, hash_path=report_hash, real_path=report_name)
+        pdf_obj = get_object_or_404(
+            pdf_report, hash_path=report_hash, real_path=report_name
+        )
         pdf_path = pdf_obj.real_path
-
 
         if settings.DEBUG:
             # Serve file directly
-            f = open(os.path.join(settings.BASE_DIR, 'protected/client/', pdf_path), 'rb')
+            f = open(
+                os.path.join(settings.BASE_DIR, "protected/client/", pdf_path), "rb"
+            )
             return FileResponse(f)
 
         # Tell NGINX to serve file
         response = HttpResponse()
-        response["X-Accel-Redirect"] = '/protected/client/' + pdf_path
-        response["Content-Type"] = 'application/pdf'
+        response["X-Accel-Redirect"] = "/protected/client/" + pdf_path
+        response["Content-Type"] = "application/pdf"
         return response

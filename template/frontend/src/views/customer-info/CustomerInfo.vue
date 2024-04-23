@@ -14,7 +14,7 @@
           </InlineDisplay>
         </div>
         <div class="tw-flex-initial lg:tw-border-l lg:tw-pl-6">
-          <SelectButton v-model="section" :options="sectionOptions" />
+          <SelectButton v-model="section" :options="sectionOptions" :selectOption="section=='consent'?'info':undefined"/>
         </div>
       </div>
     </Container>

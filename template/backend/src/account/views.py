@@ -23,7 +23,7 @@ from .utils import (
     SYSTEM_ROLES_PRIORITY,
     check_permission,
     format_roles_object,
-    generate_username,
+    generate_username_from_email,
     get_display_roles,
     get_role_maximum_accounts,
     get_system_roles,
@@ -158,9 +158,8 @@ class AccountInfo(APIView):
                 )
 
                 # Generated & Formatted data
-                username = generate_username(staff["first_name"], staff["last_name"])
+                username = generate_username_from_email(staff["email"])
                 account_mobile = staff["account_mobile"] or None
-                email = staff["email"] or None
                 is_active = staff["is_active"]
                 belong_admin_unit = any(
                     map(lambda r: r in ADMIN_UNIT_ROLES, get_system_roles(staff))
@@ -172,7 +171,7 @@ class AccountInfo(APIView):
                     first_name=staff["first_name"],
                     middle_name=staff["middle_name"],
                     last_name=staff["last_name"],
-                    email=email,
+                    email=staff["email"],
                     inter_call_code=staff["inter_call_code"],
                     account_mobile=account_mobile,
                     affiliate=affiliate_obj,
@@ -181,6 +180,7 @@ class AccountInfo(APIView):
                     is_active=is_active,
                     belong_admin_unit=belong_admin_unit,
                 )
+                new_user.set_unusable_password()
 
                 # Create new user_display_role relation
                 user_display_role_objs = []
@@ -350,13 +350,11 @@ class AccountInfo(APIView):
             )
             new_system_roles = list(map(lambda r: r["system_role"], roles))
             reached_maximum_accounts = False
+            new_affiliate_obj = affiliate.objects.filter(id=affiliate_id).first()
             for role in new_system_roles:
-                if role not in current_system_roles:
-                    if not validate_maximum_accounts(
-                        1, role, account_user_obj.affiliate
-                    ):
-                        reached_maximum_accounts = True
-                        break
+                if role not in current_system_roles and not validate_maximum_accounts(1, role, new_affiliate_obj):
+                    reached_maximum_accounts = True
+                    break
             if reached_maximum_accounts:
                 raise CustomErrorAsDict(
                     {
@@ -375,10 +373,7 @@ class AccountInfo(APIView):
             account_user_obj.is_active = is_active
 
             # Update affiliate
-            affiliate_objs = affiliate.objects.filter(id=affiliate_id)
-            affiliate_obj = (
-                affiliate_objs[0] if len(affiliate_objs) else request.user.affiliate
-            )
+            affiliate_obj = affiliate.objects.filter(id=affiliate_id).first() or request.user.affiliate
             account_user_obj.affiliate = affiliate_obj
 
             # Manage display role
@@ -474,34 +469,41 @@ class CurrentAccountInfo(APIView):
         """
         Get current account info
         """
-        # Get roles in form of {display_role: string, system_role: string}[]
-        roles = user_display_role.objects.filter(user=request.user).values_list(
-            "display_role__name", "display_role__role__name"
-        )
-        roles = format_roles_object(roles)
-        # Sort roles by system_role priority
-        roles = sorted(
-            roles, key=lambda role: SYSTEM_ROLES_PRIORITY.index(role["system_role"])
-        )
-        return JsonResponse(
-            {
-                "id": request.user.id,
-                "username": request.user.username,
-                "email": request.user.email,
-                "first_name": request.user.first_name,
-                "middle_name": request.user.middle_name,
-                "last_name": request.user.last_name,
-                "roles": json.loads(json.dumps(roles)),
-                "partner_id": request.user.partner.id,
-                "affiliate": (
-                    AffiliateSerializer(request.user.affiliate).data
-                    if request.user.affiliate
-                    else None
-                ),
-                "permissions": list(request.user.get_all_permissions()),
-            },
-            status=status.HTTP_200_OK,
-        )
+        try:
+            # Get roles in form of {display_role: string, system_role: string}[]
+            roles = user_display_role.objects.filter(user=request.user).values_list(
+                "display_role__name", "display_role__role__name"
+            )
+            roles = format_roles_object(roles)
+            # Sort roles by system_role priority
+            roles = sorted(
+                roles, key=lambda role: SYSTEM_ROLES_PRIORITY.index(role["system_role"])
+            )
+            
+            return JsonResponse(
+                {
+                    "id": request.user.id,
+                    "username": request.user.username,
+                    "email": request.user.email,
+                    "first_name": request.user.first_name,
+                    "middle_name": request.user.middle_name,
+                    "last_name": request.user.last_name,
+                    "roles": json.loads(json.dumps(roles)),
+                    "partner_id": request.user.partner.id,
+                    "affiliate": (
+                        AffiliateSerializer(request.user.affiliate).data
+                        if request.user.affiliate
+                        else None
+                    ),
+                    "permissions": list(request.user.get_all_permissions()),
+                    "has_password": request.user.has_usable_password(),
+                },
+                status=status.HTTP_200_OK,
+            )
+
+        except Exception as e:
+            logging.error(f'Cannot get current account info: {str(e)}')
+            return JsonResponse({}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
 
 
 class StaffList(APIView):

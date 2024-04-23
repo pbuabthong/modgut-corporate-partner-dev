@@ -1,3 +1,6 @@
+PARTNER_REPORT_READY_STATUSES = ["Complete Order", "Successful Report"]
+
+
 def get_accepted_biz_dis(partner, specific_business=None):
     """
     Get the accepted businesses and distributors of a partner.

@@ -32,7 +32,7 @@
         />
         <InputBox
           id="consent-advisor"
-          :modelValue="consentInfo.requester"
+          :modelValue="consentInfo.consent_requester"
           :label="t('title.consentRequester')"
           :disabled="true"
           readOnly
@@ -41,7 +41,7 @@
       <div class="tw-text-center tw-mt-5 tw-hidden">
         <Button
           @click="toggleWithdrawConsent"
-          :label="t('title.consentWithdraw')"
+          :label="t('action.consentWithdraw')"
           icon="fa-solid fa-times"
           size="large"
           class="c-btn-tri-light"

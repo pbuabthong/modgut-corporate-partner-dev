@@ -31,8 +31,9 @@ class consent(models.Model):
     updated_at = models.DateTimeField(auto_now=True, null=True)
     withdrawn_at = models.DateTimeField(null=True)
     protected_pwd = models.CharField(max_length=1, null=True)
-    type = models.CharField(max_length=15, choices=CONSENT_TYPE, default="client_app")
-    consent_destination = models.CharField(
-        max_length=254, null=True
-    )  # At Partner Sys: which email/mobile number do we sent consent to customer
-    requester = models.CharField(max_length=24, null=True)
+    consent_type = models.CharField(max_length=15, choices=CONSENT_TYPE, default='client_app')
+    consent_destination = models.CharField(max_length=254, null=True) # At Partner Sys: which email/mobile number do we sent consent to customer
+    consent_requester = models.CharField(max_length=24, null=True)
+    withdrawal_type = models.CharField(max_length=15, choices=CONSENT_TYPE, null=True)
+    withdrawal_destination = models.CharField(max_length=254, null=True)
+    withdrawal_requester = models.CharField(max_length=24, null=True)

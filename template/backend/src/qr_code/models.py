@@ -44,3 +44,15 @@ class qr_table(models.Model):
     url = models.URLField()
     created_at = models.DateTimeField(auto_now_add=True, null=True)
     updated_at = models.DateTimeField(auto_now=True, null=True)
+
+class master_qr_table(models.Model):
+    class Meta:
+        unique_together = ["business", "distributor", "package"]
+
+    business = models.CharField(max_length=2)
+    distributor = models.CharField(max_length=3)
+    package = models.CharField(max_length=3)
+    biz_desc = models.CharField(max_length=200, null=True)
+    deleteable = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True, null=True)
+    updated_at = models.DateTimeField(auto_now=True, null=True)

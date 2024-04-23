@@ -46,7 +46,7 @@
       </div>
       <div class="app-header__content rounded">
         <PartnerLogo />
-        <CurrentAffiliateTag class="tw-ml-3" />
+        <CurrentAffiliateTag class="tw-mx-3" />
         <div class="app-header-right">
           <LocaleSwitch :dark="true" />
           <NotificationCenter />
@@ -276,23 +276,28 @@ function checkPermissions(routeName: string) {
   } catch (error) {}
 }
 
-watch(route, () => {
-  let isActive
-  // Close sidebar
-  const navbarElement = document.querySelector('.mobile-toggle-nav') as HTMLButtonElement
-  isActive = navbarElement.classList.contains('is-active')
-  if (isActive) navbarElement.click()
-  // Close dropdown in mobile
-  const dropdownButtonElement = document.querySelector(
-    '.mobile-toggle-header-nav'
-  ) as HTMLButtonElement
-  isActive = dropdownButtonElement.classList.contains('active')
-  if (isActive) dropdownButtonElement.click()
-  // Close drodpown in desktop
-  const dropdownElement = document.querySelector('.rm-pointers') as HTMLElement
-  isActive = dropdownElement.classList.contains('show')
-  if (isActive) dropdownElement.classList.remove('show')
-})
+watch(
+  () => route.fullPath,
+  () => {
+    let isActive
+    // Close sidebar
+    const navbarElement = document.querySelector('.mobile-toggle-nav') as HTMLButtonElement
+    isActive = navbarElement.classList.contains('is-active')
+    if (isActive) navbarElement.click()
+    // Close dropdown in mobile
+    const dropdownButtonElement = document.querySelector(
+      '.mobile-toggle-header-nav'
+    ) as HTMLButtonElement
+    isActive = dropdownButtonElement.classList.contains('active')
+    if (isActive) dropdownButtonElement.click()
+    // Close drodpown in desktop
+    const dropdownElements = document.querySelectorAll('.rm-pointers')
+    dropdownElements.forEach(e => {
+      isActive = e.classList.contains('show')
+      if (isActive) e.classList.remove('show')
+    })
+  }
+)
 
 // ---------------------------------------------------------------
 
@@ -300,7 +305,6 @@ watch(route, () => {
 
 import { AFFILIATE_ROLES, PARTNER_ROLES } from '@/defaults/account'
 
-// TODO: Remove
 const rolesByType = computed(() => {
   const roles = accountAuthStore.roles
   const partnerRoles = roles.filter((role) => PARTNER_ROLES.includes(role.system_role))

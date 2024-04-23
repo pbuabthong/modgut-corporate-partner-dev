@@ -1,21 +1,21 @@
 <template>
-  <div class="tw-flex tw-font-medium tw-items-center tw-justify-center">
-    <div
-      :class="{ 'tw-flex-col tw-min-w-[16rem]': linebreak }"
-      class="tw-bg-red-100 tw-p-4 tw-rounded-lg tw-flex tw-gap-x-6 tw-gap-y-1"
-    >
-      <div v-for="value in data" class="tw-flex tw-items-end">
-        <div
-          :style="linebreak ? { width: width } : undefined"
+  <table
+    class="tw-font-medium tw-table-auto tw-border-separate tw-border-spacing-y-3 tw-border-spacing-x-5 tw-bg-red-100 tw-rounded-lg tw-p-1"
+  >
+    <tbody>
+      <tr v-for="value in data" :style="linebreak ? { width: width } : undefined">
+        <td
+          class="tw-text-left sm:tw-whitespace-nowrap tw-text-slate-500 tw-align-top"
           :class="{ 'tw-min-w-[6rem]': linebreak, 'tw-w-[6rem]': !width }"
-          class="tw-mr-3"
         >
           {{ value[0] }}:
-        </div>
-        {{ value[1] }}
-      </div>
-    </div>
-  </div>
+        </td>
+        <td>
+          {{ value[1] }}
+        </td>
+      </tr>
+    </tbody>
+  </table>
 </template>
 
 <script lang="ts" setup>

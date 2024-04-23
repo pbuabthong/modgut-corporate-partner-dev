@@ -1,5 +1,5 @@
 <template>
-  <BoxDisplay :data="data" width="8rem" :linebreak="linebreak" />
+  <BoxDisplay :data="data" width="6rem" :linebreak="linebreak" />
 </template>
 <script lang="ts" setup>
 import { computed, ref } from 'vue'

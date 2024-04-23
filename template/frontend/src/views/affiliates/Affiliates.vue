@@ -35,6 +35,9 @@
             <template #subtitle>{{ slotProps.datatable.data.location }}</template>
           </RichCell>
         </template>
+        <template #col(type)="slotProps">
+          {{ t(`affiliateType.${slotProps.datatable.data.type}`) }}
+        </template>
         <template #col(is_active)="slotProps">
           <div
             :class="getStatusClasses(slotProps.datatable.data.is_active)?.color"

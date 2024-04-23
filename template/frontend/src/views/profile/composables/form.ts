@@ -44,7 +44,7 @@ export function useProfileForm() {
       label: 'title.email',
       required: true,
       disabled: true,
-      span: 'sm:tw-col-span-5 tw-col-span-12',
+      span: 'xl:tw-col-span-5 tw-col-span-12',
     },
     inter_call_code: {
       dataKey: 'inter_call_code',
@@ -54,7 +54,7 @@ export function useProfileForm() {
       showFilter: true,
       required: false,
       disabled: true,
-      span: 'sm:tw-col-span-3 tw-col-span-12',
+      span: 'xl:tw-col-span-3 lg:tw-col-12 tw-col-span-6',
     },
     account_mobile: {
       dataKey: 'account_mobile',
@@ -62,7 +62,7 @@ export function useProfileForm() {
       required: false,
       disabled: true,
       helpText: t('instruction.mobileWithoutZero'),
-      span: 'sm:tw-col-span-4 tw-col-span-12',
+      span: 'xl:tw-col-span-4 lg:tw-col-12 tw-col-span-6',
     },
     affiliate: {
       dataKey: 'affiliate',

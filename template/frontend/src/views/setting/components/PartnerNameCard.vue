@@ -1,6 +1,6 @@
 <template>
   <div class="tw-relative tw-flex tw-flex-col tw-h-full tw-justify-center">
-    <div class="tw-grid tw-grid-cols-12 tw-gap-3 tw-items-center tw-justify-center tw-w-full">
+    <div class="tw-flex tw-justify-between tw-w-full">
       <div class="tw-text-lg tw-mb-3 lg:tw-col-span-7 tw-col-span-12">{{ t('title.logo') }}</div>
       <SwitchToggler
         v-model="hasLogo"

@@ -1,17 +1,19 @@
 <template>
   <div>
-    <Header :title="t('title.consent')" :icon="detail.icon">
-      <template #subtitle>
-        {{ t('instruction.fillInCosentChannel[0]') }}
-        <span class="tw-font-medium tw-underline tw-lowercase">{{ detail.channel }}</span>
-        {{ t('instruction.fillInCosentChannel[1]') }}
-      </template>
-      <template #right>
+    <div class="tw-flex tw-flex-col xl:tw-flex-row">
+      <Header :title="t('title.consent')" :icon="detail.icon">
+        <template #subtitle>
+          {{ t('instruction.fillInCosentChannel[0]') }}
+          <span class="tw-font-medium tw-underline tw-lowercase">{{ detail.channel }}</span>
+          {{ t('instruction.fillInCosentChannel[1]') }}
+        </template>
+      </Header>
+      <div class="tw-mr-0 tw-ml-auto tw-mt-6 xl:tw-mt-0">
         <CurrentRegistrationInfo linebreak />
-      </template>
-    </Header>
-
-    <div class="tw-my-12 sm:tw-w-1/3 tw-w-full tw-mx-auto">
+      </div>
+    </div>
+    <br />
+    <div class="xl:tw-my-16 tw-my-6 xl:tw-w-1/3 lg:tw-w-2/3 tw-w-full tw-mx-auto">
       <InputBox
         id="destination"
         v-model="destination"
@@ -247,7 +249,7 @@ function changeChannel() {
   Object.assign(displayMessage, { ...INITIAL_DISPLAY_STATE })
   destination.value = ''
   // Change route
-  router.push({ name: 'consentRequest', query: { channel: otherVia.value, ...route.query } })
+  router.push({ name: 'consentRequest', query: { ...route.query, channel: otherVia.value } })
 }
 
 // Validation Display
@@ -257,6 +259,7 @@ watch(destination, () => (state.invalid = false))
 async function sendConsentRequest() {
   try {
     const customerId = parseInt(route.query.cid as string)
+
     // Validation
     const validation = validateDestination(
       destination.value,
@@ -264,22 +267,29 @@ async function sendConsentRequest() {
       customerId
     )
     if (validation.error) throw validation.error
+
     // Start cooldown for 'Resend' button
     startResendCooldown()
+
     // Send Request
     state.sent = true
     const body = { destination: destination.value, channel: route.query.channel, cid: customerId }
     const result = await axios.post('/api/consent/request', body, getCSRFConfig())
+
     // Update states
     state.sentCount++
     displayMessage.value.severity = 'success'
     displayMessage.value.message = detail.value.success
     state.success = true
+
+    // Open consent page if exists
+    if (result.data.url) window.open(`/consent/give/${result.data.url}`, '_blank')
+
     // Create pipe to receive consent response
     const token = result.data.token
     createWSConnection(token)
-    window.open(`/consent/give/${result.data.url}`, '_blank') // TODO: Remove this bypass
     hiddenNextButton.value = false
+
     // Start cooldown for 'Next' button
     startNextCooldown()
   } catch (error) {
@@ -330,9 +340,7 @@ function createWSConnection(token: string) {
 
 // Handle incoming consent status from websockets
 const receivedNotify = ref(false)
-function handleWSMessage(/*event: MessageEvent*/) {
-  // const data: IConsentNotify = JSON.parse(event.data)
-  // TODO: Make use of data
+function handleWSMessage() {
   receivedNotify.value = true
 }
 

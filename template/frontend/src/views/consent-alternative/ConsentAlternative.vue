@@ -1,6 +1,6 @@
 <template>
   <div class="tw-relative">
-    <div class="tw-absolute tw-right-0">
+    <div class="tw-flex tw-flex-row-reverse">
       <CurrentRegistrationInfo linebreak />
     </div>
     <div class="tw-py-12">
@@ -19,7 +19,7 @@
     </div>
     <div class="tw-flex tw-justify-between tw-items-center">
       <Button
-        @click="router.push({ name: 'consentTypes', query: route.query })"
+        @click="goBack"
         buttonType="leftSlash"
         :label="t('common.previous')"
         icon="fa-solid fa-caret-left"
@@ -39,4 +39,11 @@ const { t } = useI18n()
 import { useRouter, useRoute } from 'vue-router'
 const router = useRouter()
 const route = useRoute()
+
+// Remove query channel from route path
+function goBack() {
+  const query = route.query
+  delete query['channel']
+  router.push({ name: 'consentTypes', query: query })
+}
 </script>

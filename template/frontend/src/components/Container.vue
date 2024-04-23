@@ -39,11 +39,19 @@
       <slot name="top"></slot>
       <div class="tw-grid tw-grid-cols-12">
         <div
-          class="sm:tw-col-span-6 tw-col-span-12 sm:tw-mb-0 tw-mb-12 sm:tw-border-r sm:tw-pl-6 sm:tw-pr-12"
+          :class='{
+            "lg:tw-col-span-6 tw-col-span-12 lg:tw-mb-0 tw-mb-5 lg:tw-border-r lg:tw-pb-0 tw-pb-5 tw-border-b lg:tw-border-b-0 lg:tw-pl-6 lg:tw-pr-12": showAsColOnMd,
+            "sm:tw-col-span-6 tw-col-span-12 sm:tw-mb-0 tw-mb-12 sm:tw-border-r sm:tw-pl-6 sm:tw-pr-12": !showAsColOnMd,
+          }'
         >
           <slot name="left"></slot>
         </div>
-        <div class="sm:tw-col-span-6 tw-col-span-12 sm:tw-pl-10">
+        <div 
+        :class='{
+            "lg:tw-col-span-6 tw-col-span-12 lg:tw-pl-10": showAsColOnMd,
+            "sm:tw-col-span-6 tw-col-span-12 sm:tw-pl-10": !showAsColOnMd,
+          }'
+        >
           <slot name="right"></slot>
         </div>
       </div>
@@ -66,5 +74,6 @@ defineProps({
   notitle: { type: Boolean, default: false },
   isLightTemplate: { type: Boolean, default: false },
   haveToggleHeader: { type: Boolean, default: false },
+  showAsColOnMd: { type: Boolean, default: false },
 })
 </script>

@@ -14,6 +14,7 @@ from app_utils.decorators import restrict_partner_type
 from app_utils.query_request import filter_by_parts, get_query_limit
 from app_utils.notifications import notify_users
 from affiliate.utils import get_site_admins
+from app_utils.folder_banner import main as make_dir
 
 from affiliate.serializers import AffiliateSerializer
 
@@ -44,7 +45,7 @@ class AffiliateList(APIView):
             # * If requester belong to admin (belong_admin_unit) then get all affiliates,
             # * otherwise get only affiliates that requester belong to
             if request.user.belong_admin_unit:
-                affiliates = affiliate.objects.all()
+                affiliates = affiliate.objects.filter(partner=settings.PARTNER_ID)
             else:
                 affiliates = [request.user.affiliate]
 
@@ -145,6 +146,9 @@ class Affiliate(APIView):
                     is_active=afl["is_active"],
                     partner=partner_obj,
                 )
+
+            # Create folder for affiliate
+            make_dir(partner_domain_slug=partner_obj.domain_slug, affiliates=[aff["name_en"] for aff in new_affiliates], only_affiliate=True)
 
             # Send notification to each new affiliate if created by user who `belong_admin_unit` is True
             notified_affiliate = False

@@ -73,6 +73,7 @@
     "affiliateCustomer": "Already an Affiliate's Customer",
     "kit": "Sample Collection Kit",
     "kits": "List of Sample Collection Kits",
+    "kitShort": "Collection Kit",
     "allKits": "All Sample Collection Kits",
     "kitsRegistered": "Registered Sample Collection Kits",
     "kitsRegisteredShort": "Registered Kits",
@@ -131,9 +132,14 @@
     "testReportApproval": "Test Report Approval",
     "customerName": "Customer Name",
     "customerAffiliates": "Customer Information with Affiliate",
+    "acknowledgedAndSendToDoctor": "Acknowledged and Send to Doctor",
     "notifications": "Notifications",
     "unreadNotifications": "New Notifications",
-    "readNotifications": "Earlier Notifications"
+    "readNotifications": "Earlier Notifications",
+    "masterCodeInfo": "Master Code Information",
+    "business": "Business",
+    "distributor": "Distributor",
+    "package": "Packages"
   },
   "id": {
     "account": "Account ID",
@@ -239,19 +245,33 @@
     "permissionDeniedViewProfile": "You do not have permission to view this profile. Please contact your administrator.",
     "permissionDeniedEditProfile": "You do not have permission to edit your profile. Please contact your administrator.",
     "editAccountDifferentPartnerOrAffiliate": "You do not have permission to edit an account of another partner or affiliate.",
-    "invalidChangingPassword": "Some of the password is invalid. Please check again. (Reason: {info})",
+    "invalidChangingPassword": "Some of the password is invalid. Please check again.",
     "incorrectOldPassword": "Incorrect current password.",
     "newPasswordSameAsOldPassword": "The new password must be different from the current password.",
     "newPasswordNotSameAsConfirmPassword": "The new password does not match the confirmed password.",
     "partnerTypeNotAllowed": "Cannot do this action. Modgut does not support this functionality for your organization.",
     "reachedRoleMaximumAccount": "Unable to proceed. Some roles have reached the maximum number of accounts.",
+    "registerNewTestKit": "Unable to register a new sample collection kit. Please contact Modgut's IT administrators for more information.",
+    "emailAlreadyExists": "There is already an account with this email address. Please check again or use another email address.",
+    "mobileAlreadyExists": "There is already an account with this phone number. Please check again or use another phone number.",
     "webConfig": {
       "C1_is_lifestyle_questionnaire_required": "The lifestyle questionnaire is disabled, so you cannot record the customer's lifestyle questionnaire."
     },
     "noActiveConsent": "The customer's active consent was not found in the system. Please ask your customer to provide consent.",
+    "testReportNotReady": "The test report is not ready for forwarding to the doctor. Please try again later.",
+    "testReportAlreadySent": "This test report has already been forwarded to the partner's doctor.",
+    "notAllowedToForwardTestReport": "You are not allowed to forward the test report.",
+    "forwardTestReport": "An error occurred. So, you are unable to forward the test report. Please try again later or contact admin.",
+    "emailNotMatchExisting": "The email address does not match the existing email address of the account. Please check again.",
+    "mobileNotMatchExisting": "The phone number does not match the existing phone number of the account. Please check again.",
     "error400": "Invalid input, please check again. (400) (Reason: {info})",
     "error500": "An unspecified error occurred. Please contact Modgut's IT administrators for more information. (500) (Reason: {info})",
-    "unknown": "An unknown error occurred. Please refresh the page and try again. If the problem persists, please contact Modgut's IT administrators for more information."
+    "unknown": "An unknown error occurred. Please refresh the page and try again. If the problem persists, please contact Modgut's IT administrators for more information.",
+    "pageNotFound": {
+      "title": "Page Not Found",
+      "description": "Please check the correctness of the URL or try again later.",
+      "backToHome": "Back to Home"
+    }
   },
   "validation": {
     "invalid": {
@@ -315,7 +335,9 @@
     "notifiedAffiliate": "Successfully notified the affiliate(s).",
     "notifiedStaff": "Successfully notified the staff(s).",
     "changePassword": "Successfully changed the password.",
-    "customerProfileEditing": "Successfully edited customer profile."
+    "customerProfileEditing": "Successfully edited customer profile.",
+    "forwardReportToDoctor": "The test report has been successfully forwarded to the doctor.",
+    "givenConsentFailedToNotify": "Consent has been given successfully, but failed to notify the nurse. Please show this screen to the nurse again to confirm the consent."
   },
   "action": {
     "addAccount": "Add new account",
@@ -435,6 +457,8 @@
       "Confirm to edit this affiliate?",
       "After completing the editing, you need to press the 'Add' button to return the affiliate to the new affiliate list again."
     ],
+    "confirmRemoveAccount": "Confirm to remove this account?",
+    "confirmRemoveAffiliate": "Confirm to remove this affiliate?",
     "requestConsent": [
       "Consent Request Process",
       "Enter customer's email/phone number and click 'Send'. The system will send an email/SMS to the customer.",
@@ -509,6 +533,10 @@
       "Confirm to edit this customer?",
       "After completing the editing, customer may need to re-consent to the system."
     ],
+    "acknowledgedAndSendToDoctor": [
+      "Test Report Receiving",
+      "Please press the button to acknowledge and send the test report to the doctor."
+    ],
     "printQuestionnaire": [
       "If the customer fills out the questionnaire on temporary paper,",
       "please enter the information from the questionnaire into the system again.",
@@ -569,7 +597,9 @@
     "verification": "Verification",
     "otp": "OTP Code",
     "or": "or",
-    "day": "day(s)"
+    "day": "day(s)",
+    "show": "Show",
+    "hide": "Hide"
   },
   "unit": {
     "account": "account(s)"
@@ -604,6 +634,7 @@
   "partnerType": {
     "Group of Hospitals": "Group of Hospitals",
     "Group of Wellness Centers": "Group of Wellness Centers",
+    "Group of Small Partners": "Group of Small Partners (Managed by Modgut)",
     "Single Hospital": "Single Hospital",
     "Single Wellness Center": "Single Wellness Center",
     "Single Clinic": "Single Clinic",
@@ -640,7 +671,7 @@
     "logoAndInfo": "Logo & Website Information",
     "logo": ["Logo", "No Logo"],
     "partnerCustomer": "A. Setting about Customers of Main Partner",
-    "notification": "B. Notification",
+    "notification": "B. Define Workflow and Notification",
     "questionnaire": "C. Lifestyle Questionnaire",
     "aQ1": "Allow Modgut to send notifications to customers.",
     "aQ1_1": "Notifications about received to lab and issuing successful reports.",
@@ -648,9 +679,10 @@
     "aQ1_2": "Notifications about marketing and recommended products.",
     "bQ1": "The language used for sending email notifications (sent to main partners and affiliates).",
     "bQ2": [
-      "Receive email notifications from other internal systems, i.e., Lab and Office systems.",
-      "e.g., Received to lab, Successful report."
+      "Assign recipients and receive notifications via email from other internal systems of Modgut, such as the Lab system and Office system.",
+      "For example, when test reports are issued by Modgut, when samples are received by the lab, and when sample collection kits are replaced."
     ],
+    "bQ2_2": "Only test report notifications, do you want to notify the referring doctor as well?",
     "bQ3": [
       "Receive notifications from the main partner to affiliates.",
       "e.g., When sending reports to doctors or nurses."

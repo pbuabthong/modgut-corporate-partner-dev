@@ -1,5 +1,5 @@
 <template>
-  <BoxDisplay v-if="data.length" :data="data" width="12rem" :linebreak="linebreak" />
+  <BoxDisplay v-if="data.length" :data="data" width="6rem" :linebreak="linebreak" />
 </template>
 <script lang="ts" setup>
 import { computed, ref } from 'vue'

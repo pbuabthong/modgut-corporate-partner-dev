@@ -16,6 +16,7 @@ import {
   IAccountRole,
   ITestKitAffiliateInfo,
   IPassword,
+  ITestKitCard
 } from '@/types/data'
 
 // DISPLAY MESSAGE ----------------------------------------------------------
@@ -62,6 +63,7 @@ export const AFFILIATE_TYPE_CHOICES: IChoice[] = [
 export const PARTNER_TYPE_CHOICES: IChoice[] = [
   { label: 'partnerType.Group of Hospitals', value: 'Group of Hospitals' },
   { label: 'partnerType.Group of Wellness Centers', value: 'Group of Wellness Centers' },
+  { label: 'partnerType.Group of Small Partners', value: 'Group of Small Partners' },
   { label: 'partnerType.Single Hospital', value: 'Single Hospital' },
   { label: 'partnerType.Single Wellness Center', value: 'Single Wellness Center' },
   { label: 'partnerType.Single Clinic', value: 'Single Clinic' },
@@ -207,6 +209,7 @@ export const ACCOUNT_AUTH_STORE_INIT_STATE: IAccountAuthStore = {
   partner_id: null,
   affiliate: null,
   permissions: [''],
+  has_password: true,
 }
 
 // CONSENT INFO -------------------------------------------------------------
@@ -216,7 +219,7 @@ export const CONSENT_INFO_INIT_STATE: IConsentInfo = {
   consent_date: '',
   consent_destination: '',
   consent_type: '',
-  requester: null,
+  consent_requester: null,
 }
 
 // KITS --------------------------------------------------------------------
@@ -234,6 +237,8 @@ export const TEST_KIT_INFO_INIT_STATE: ITestKitInfo = {
   consent_destination: '',
   consent_type: '',
   consent_requester: '',
+  status: '',
+  partner_report_status: null,
 }
 
 export const TEST_KIT_AFFILIATE_INFO_INIT_STATE: ITestKitAffiliateInfo = {
@@ -266,6 +271,15 @@ export const TEST_ORDER_INFO_INIT_STATE: ITestOrderInfo = {
   received_date: '',
   gen_report_date: '',
   show_report2partner_date: '',
+  show_report2partner_doctor_date: '',
+}
+
+export const TEST_KIT_CARD_INIT_STATE: ITestKitCard = {
+  hn: '',
+  customer: '',
+  lab_number: '',
+  doctor_partner: '',
+  affiliate: { th: '', en: '' }
 }
 
 // MOBILE -------------------------------------------------------------------

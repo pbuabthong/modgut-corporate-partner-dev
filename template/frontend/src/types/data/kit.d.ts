@@ -8,6 +8,7 @@ export interface ITestKit {
   consent: IConsentInfo
   doctor_partner: IAccountProfile
   status: string
+  partner_report_status: string | null
   estimate_date: string
   register_date: string
 }
@@ -49,6 +50,8 @@ export interface ITestKitRelatedInfo {
 
 export interface ITestKitInfo {
   hash_code: string
+  status: string
+  partner_report_status: string | null
   package: string
   doctor_partner: string
   affiliate: ILocaleLabel
@@ -71,6 +74,7 @@ export interface ITestOrder {
   received_date: string
   gen_report_date: string
   show_report2partner_date: string
+  show_report2partner_doctor_date: string
 }
 
 export interface ITestOrderInfo {
@@ -79,4 +83,13 @@ export interface ITestOrderInfo {
   received_date: string
   gen_report_date: string
   show_report2partner_date: string
+  show_report2partner_doctor_date: string
+}
+
+export interface ITestKitCard {
+  hn: string
+  customer: string
+  lab_number: string
+  doctor_partner: string
+  affiliate: ILocaleLabel
 }

@@ -8,7 +8,7 @@
     "type": {
       "titleKey": "title.type",
       "sortable": false,
-      "scale": 1
+      "scale": 1.5
     },
     "primary_email": {
       "titleKey": "title.email",

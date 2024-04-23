@@ -51,7 +51,7 @@ const router = createRouter({
           path: 'kit/info/:code',
           name: 'kitInfo',
           component: () => import('./views/kit-info/KitInfo.vue'),
-          meta: { title: 'Kit Information', permissions: ['view_test_kit'] },
+          meta: { title: 'Kit Information', permissions: ['view_test_kit'], section: 'kits' },
         },
         // Account Routes
         {
@@ -149,6 +149,12 @@ const router = createRouter({
             // permissions: ['view_web_config', 'edit_web_config', 'custom_view_display_role', 'edit_display_role'],
           },
         },
+        // Error Routes
+        {
+          path: '404',
+          name: '404',
+          component: () => import('./views/error/404.vue'),
+        }
       ],
     },
     // Login Routes
@@ -328,8 +334,7 @@ router.beforeEach(async (to, _, next) => {
   const requiredPermissions = (to.meta.permissions as string[]) || []
   const allowAccess = checkRightToAccess(requiredPermissions)
 
-  // TODO: Go to 403 page
-  allowAccess ? next() : next({ name: 'dashboard' })
+  allowAccess ? next() : next({ name: '404' })
 })
 
 export default router

@@ -24,6 +24,7 @@ class CustomPermission(Permission):
             # Test Kit
             ("view_test_kit", "View test kit"),
             ("create_test_kit", "Create test kit"),
+            ("forward_test_report", "Forward test report"),
             # Affiliate
             ("custom_view_affiliate", "Custom View affiliate"),
             ("create_affiliate", "Create affiliate"),
