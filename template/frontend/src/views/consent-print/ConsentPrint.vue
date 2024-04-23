@@ -160,7 +160,6 @@ async function getActiveConsent() {
     const result = await axios.get('/api/consent/info', params)
     consentInfo.value = result.data as IConsentInfo
     consentInfo.value.consent_date = dayjs(consentInfo.value.consent_date).format('DD/MM/YYYY')
-    // TODO: use env variable replace host:port
     successConsentFile.value = `${import.meta.env.VITE_WEB_URL}/api/consent/files/${
       result.data.file_path
     }`
@@ -210,10 +209,10 @@ async function getActiveConsentPreview() {
   }
 }
 
-if (route.name === 'consentPreview') {
-  getActiveConsentPreview()
-  // TODO: Retrieve consent info
-} else if (route.name === 'consentPrint') {
+// Get active consent preview on previewing consent
+if (route.name === 'consentPreview') getActiveConsentPreview()
+// On printing consent, set to the template consent file
+else if (route.name === 'consentPrint') {
   consentFile.value =
     customer.value.pref_lang == 'english' ? '/consent/v2/adult_eng.pdf' : '/consent/v2/adult_th.pdf'
 }

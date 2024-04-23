@@ -340,9 +340,7 @@ function createWSConnection(token: string) {
 
 // Handle incoming consent status from websockets
 const receivedNotify = ref(false)
-function handleWSMessage(/*event: MessageEvent*/) {
-  // const data: IConsentNotify = JSON.parse(event.data)
-  // TODO: Make use of data
+function handleWSMessage() {
   receivedNotify.value = true
 }
 
