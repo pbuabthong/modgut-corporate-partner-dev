@@ -78,7 +78,7 @@ def format_roles_object(role_qs):
     """
     return list(map(lambda r: { 'display_role': r[0],'system_role': r[1] }, list(role_qs)))
 
-def is_only_doctor(account_query):
+def is_exactly_doctor(account_query):
     """
     Check if account queryset is only doctor
     """
