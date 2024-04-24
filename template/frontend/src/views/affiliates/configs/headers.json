@@ -21,7 +21,7 @@
   },
   "primary_email": {
     "titleKey": "title.email",
-    "sortable": true,
+    "sortable": false,
     "scale": 1
   }
 }
