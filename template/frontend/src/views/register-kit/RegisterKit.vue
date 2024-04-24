@@ -30,7 +30,22 @@
       />
       <div class="tw-col-span-6 tw-flex tw-flex-col tw-justify-center sm:tw-order-3 tw-order-2">
         <div class="tw-text-slate-500 tw-mb-1">{{ t('title.kitPackage') }}</div>
-        <div>{{ kit.package_name || '—' }}</div>
+        <div class="tw-flex tw-gap-3 sm:tw-flex-row tw-flex-col">
+          <div
+            class="tw-cursor-pointer tw-flex tw-gap-3 tw-items-center"
+            :class="{ 'hover:tw-underline hover:tw-text-pri-800': kit.package_name }"
+            @click="showKitInfo = !showKitInfo"
+          >
+            <div>{{ kit.package_name || kit.package_id || '—' }}</div>
+            <i v-if="kit.package_name" class="fa-solid fa-circle-info tw-text-pri-900"></i>
+          </div>
+          <div class="tw-relative sm:tw-m-0 tw-m-2" v-if="showKitInfo && kit.package_name">
+            <i class="fa-solid fa-caret-left tw-absolute -tw-left-1 tw-text-pri-800"></i>
+            <span class="tw-bg-pri-800 tw-text-white tw-rounded-md tw-p-3 tw">{{
+              kit.package_fullname
+            }}</span>
+          </div>
+        </div>
       </div>
       <InputBox
         id="doctor_partner_id"
@@ -137,6 +152,9 @@ import { TEST_KIT_REGISTRATION_INIT_STATE } from '@/assets/default'
 const formData = reactive({ ...TEST_KIT_REGISTRATION_INIT_STATE })
 const dataKeys = Object.keys(TEST_KIT_REGISTRATION_INIT_STATE)
 
+// To toggle kit info
+const showKitInfo = ref(false)
+
 // Doctors ------------------------------------------------------
 
 import { getFullname } from '@/utils/profile'
@@ -145,7 +163,7 @@ const doctors = ref<IChoice[]>([])
 
 // Get list of doctors
 async function getDoctors() {
-  const params = { role_id: 5, affiliate_id: accountAuthStore.affiliate?.id }
+  const params = { role_id: 4, affiliate_id: accountAuthStore.affiliate?.id }
   try {
     const result = await axios.get('/api/staff_account/list', { params })
     doctors.value = result.data.map((doctor: IAccount) => ({
@@ -185,7 +203,12 @@ storeCustomerInfo()
 import { formatHashCode } from '@/utils/kit'
 import { validateHashCode, validateKitRegistration } from './validators/kit'
 
-const KIT_INIT_STATE = { package_name: '', package_account_type: '' }
+const KIT_INIT_STATE = {
+  package_name: '',
+  package_account_type: '',
+  package_id: '',
+  package_fullname: '',
+}
 
 const kit = reactive<ITestKitPackage>({ ...KIT_INIT_STATE })
 const isChecking = ref(false)
@@ -213,8 +236,10 @@ async function getKitPackage(hash_code: string) {
     displayMessage.value.isShown = false
     const params = { hash_code }
     const result = await axios.get('/api/kit/package', { params })
-    kit.package_name = result.data.package_name
+    kit.package_name = result.data.only_package_name
     kit.package_account_type = result.data.package_account_type
+    kit.package_id = result.data.package_id
+    kit.package_fullname = result.data.package_name
   } catch (error) {
     console.error(error)
     if (error instanceof AxiosError) {
