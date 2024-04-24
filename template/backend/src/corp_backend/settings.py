@@ -298,6 +298,8 @@ LOGGING = {
 }
 
 # CELERY
-
 CELERY_BROKER_URL = env("CELERY_BROKER")
 CELERY_RESULT_BACKEND = f"db+postgresql://{env('POSTGRES_USER')}:{env('POSTGRES_PASSWORD')}@{env('POSTGRES_HOST')}:5432/celery_backend"
+
+# filestore mounting path
+FILESTORE_PATH = env("FILESTORE_PATH")

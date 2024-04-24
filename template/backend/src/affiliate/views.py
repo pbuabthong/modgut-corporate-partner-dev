@@ -132,8 +132,9 @@ class Affiliate(APIView):
                 validate_affiliate(afl)
 
             # Create new affiliate
+            affiliate_obj_list = []
             for afl in new_affiliates:
-                affiliate.objects.create(
+                new_affiliate_obj = affiliate.objects.create(
                     id=generate_id(partner_obj.domain_slug.upper(), affiliate),
                     name_en=afl["name_en"],
                     name_th=afl["name_th"],
@@ -146,13 +147,10 @@ class Affiliate(APIView):
                     is_active=afl["is_active"],
                     partner=partner_obj,
                 )
+                affiliate_obj_list.append(new_affiliate_obj.id)
 
             # Create folder for affiliate
-            make_dir(
-                partner_domain_slug=partner_obj.domain_slug,
-                affiliates=[aff["name_en"] for aff in new_affiliates],
-                only_affiliate=True,
-            )
+            make_dir(partner_domain_slug=partner_obj.domain_slug, affiliates=affiliate_obj_list)
 
             # Send notification to each new affiliate if created by user who `belong_admin_unit` is True
             notified_affiliate = False
