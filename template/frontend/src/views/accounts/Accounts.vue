@@ -12,7 +12,12 @@
           class="c-btn-pri"
         />
       </template>
-      <FilterPanel @search="handleSearch" :isLoading="isLoading" class="tw-mb-3" />
+      <FilterPanel
+        @search="handleSearch"
+        :searchableFields="searchableFields"
+        :isLoading="isLoading"
+        class="tw-mb-3"
+      />
       <DataTable
         :data="accounts"
         :headers="headers"
@@ -90,6 +95,13 @@ const router = useRouter()
 import { useLoading } from '@/composables/loading'
 const { isLoading, setLoading } = useLoading()
 
+// Accounts Table -------------------------
+
+import { useAccountTable } from './composables/accountTable'
+const { headers, searchableFields } = useAccountTable()
+
+// ----------------------------------------
+
 // Filter ---------------------------------
 
 import { IFilters } from '@/types'
@@ -108,8 +120,6 @@ function handleSearch({ searches, limit }: IFilters) {
 
 import { useAccount } from '@/composables/account'
 const { getAccountList, insertAccountDT } = useAccount()
-
-import headers from './configs/headers.json'
 
 const accounts = ref<IAccountDT[]>([])
 
@@ -145,9 +155,11 @@ const sortKeysForValue = ref({
 // -----------------------------------------
 
 // Column 'Status' -------------------------
+
 function getStatusClasses(isActive: boolean) {
   if (isActive) return { color: 'tw-text-emerald-500', icon: 'fa-circle-check' }
   return { color: 'tw-text-rose-500', icon: 'fa-circle-xmark' }
 }
+
 // -----------------------------------------
 </script>

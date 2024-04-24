@@ -14,7 +14,12 @@
       <Message v-if="displayMessage.isShown" :severity="displayMessage.severity" :closable="false">
         {{ displayMessage.message }}
       </Message>
-      <FilterPanel @search="handleSearch" :isLoading="isLoading" class="tw-mb-3" />
+      <FilterPanel
+        @search="handleSearch"
+        :searchableFields="searchableFields"
+        :isLoading="isLoading"
+        class="tw-mb-3"
+      />
       <DataTable
         :data="affiliates"
         :headers="headers"
@@ -86,14 +91,14 @@ import DataTable from '@/components/DataTable.vue'
 import FilterPanel from '@/components/FilterPanel.vue'
 import Container from '@/components/Container.vue'
 
+import { IFilters } from '@/types'
+import { IAffiliate } from '@/types/data'
+
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
 
 import { useRouter } from 'vue-router'
 const router = useRouter()
-
-import { IAffiliate } from '@/types/data'
-import headers from './configs/headers.json'
 
 import { useLoading } from '@/composables/loading'
 const { isLoading, setLoading } = useLoading()
@@ -103,6 +108,13 @@ const { getResponseErrorMessage } = useError()
 
 import { useDisplayMessage } from '@/composables/displayMessage'
 const { displayMessage } = useDisplayMessage()
+
+// Affiliate Table ----------------------------------------
+
+import { useAffiliateTable } from './composables/affiliateTable'
+const { headers, searchableFields } = useAffiliateTable()
+
+// --------------------------------------------------------
 
 // Affiliates ---------------------------------------------
 
@@ -133,14 +145,19 @@ initAffiliateList()
 
 // --------------------------------------------------------
 
-// Handle filters
-import { IFilters } from '@/types'
+// Handle Filtering ---------------------------------------
+
 const filters = ref({ searches: [], limit: 0 } as IFilters)
 const handleSearch = ({ searches, limit }: IFilters) => (filters.value = { searches, limit })
 
-// Column 'Status'
+// --------------------------------------------------------
+
+// Column 'Status' ----------------------------------------
+
 function getStatusClasses(isActive: boolean) {
   if (isActive) return { color: 'tw-text-emerald-500', icon: 'fa-circle-check' }
   return { color: 'tw-text-rose-500', icon: 'fa-circle-xmark' }
 }
+
+// --------------------------------------------------------
 </script>
