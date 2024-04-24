@@ -35,6 +35,7 @@ export const PARTNER_INFO_INIT_STATE: IPartner = {
   C1_1_is_lifestyle_questionnaire_mandatory: false,
   status: 'active',
   vm_name: '',
+  ext_ip: '',
   // Master Code
   accepted_test_kits: [],
 }

@@ -134,7 +134,7 @@
   </Dialog>
 </template>
 <script lang="ts" setup>
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, computed } from 'vue'
 import axios, { AxiosError } from 'axios'
 import dayjs from 'dayjs'
 
@@ -175,6 +175,12 @@ const confirming_2 = ref(false)
 const confirmSent = ref(false)
 const success = ref(false)
 
+// Partner Config Data -----------------------------------
+
+import { usePartner } from '@/composables/partner'
+const { partnerInfo } = usePartner()
+const protocol = computed(() => location.protocol == 'https:' ? `https://${partnerInfo.value.ext_ip}:8080` : `http://${partnerInfo.value.ext_ip}:8080`)
+
 // Consent --------------------------------------------------------
 
 const consentWarningDialog = ref()
@@ -187,7 +193,7 @@ async function getConsentInfo() {
     // Set consent info
     consentInfo.value = result.data as IConsentInfo
     consentInfo.value.consent_date = dayjs(consentInfo.value.consent_date).format('DD/MM/YYYY')
-    consentFile.value = `${import.meta.env.VITE_WEB_URL}/api/consent/files/${result.data.file_path}`
+    consentFile.value = `${protocol}/api/consent/files/${result.data.file_path}`
   } catch (error) {
     console.error(error)
     displayMessage.value.severity = 'error'

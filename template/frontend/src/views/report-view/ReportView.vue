@@ -14,7 +14,7 @@
   </div>
 </template>
 <script lang="ts" setup>
-import { ref } from 'vue'
+import { ref, computed } from 'vue'
 import axios from 'axios'
 
 import LoadingScreen from '@/components/built-in/LoadingScreen.vue'
@@ -33,11 +33,17 @@ const route = useRoute()
 
 const reportFile = ref()
 
+// Partner Config Data -----------------------------------
+
+import { usePartner } from '@/composables/partner'
+const { partnerInfo } = usePartner()
+const protocol = computed(() => location.protocol == 'https:' ? `https://${partnerInfo.value.ext_ip}:8080` : `http://${partnerInfo.value.ext_ip}:8080`)
+
 async function getReport() {
   try {
     const params = { params: { test_kit_code: route.params.code } }
     const result = await axios.get(`/api/report/response`, params)
-    reportFile.value = `${import.meta.env.VITE_WEB_URL}/api/report/files/${result.data.file_path}`
+    reportFile.value = `${protocol}/api/report/files/${result.data.file_path}`
     emit('loaded', reportFile.value)
   } catch (error) {
     console.log(error)

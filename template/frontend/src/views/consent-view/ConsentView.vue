@@ -39,7 +39,7 @@
   </div>
 </template>
 <script lang="ts" setup>
-import { ref } from 'vue'
+import { ref, computed } from 'vue'
 import axios from 'axios'
 
 import { IConsentInfo } from '@/types/data'
@@ -58,6 +58,12 @@ const route = useRoute()
 const consentInfo = ref<IConsentInfo>({ ...CONSENT_INFO_INIT_STATE })
 const consentFile = ref()
 
+// Partner Config Data -----------------------------------
+
+import { usePartner } from '@/composables/partner'
+const { partnerInfo } = usePartner()
+const protocol = computed(() => location.protocol == 'https:' ? `https://${partnerInfo.value.ext_ip}:8080` : `http://${partnerInfo.value.ext_ip}:8080`)
+
 // Active Consent ------------------------------------
 
 async function getActiveConsent() {
@@ -69,7 +75,7 @@ async function getActiveConsent() {
     })
     consentInfo.value = result.data as IConsentInfo
     consentInfo.value.consent_date = dayjs(consentInfo.value.consent_date).format('DD/MM/YYYY')
-    consentFile.value = `${import.meta.env.VITE_WEB_URL}/api/consent/files/${result.data.file_path}`
+    consentFile.value = `${protocol}/api/consent/files/${result.data.file_path}`
   } catch (error) {
     console.log(error)
     console.log(`Error getting active consent.`)
