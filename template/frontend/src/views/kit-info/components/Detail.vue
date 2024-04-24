@@ -123,6 +123,7 @@ const displayName = computed(() => {
   const fullname = getFullname(props.customer)
   return title ? `${title} ${fullname}` : fullname
 })
+
 // Timeline -------------------------------------------
 
 import { orderProcesses } from '../configs/orderConfig'
