@@ -109,6 +109,8 @@ class KitPackage(APIView):
             result = {
                 "package_name": f"{package_id} - {package_name}",
                 "package_account_type": package_account_type,
+                "only_package_name": package_name,
+                "package_id": package_id,
             }
 
             logging.info(
