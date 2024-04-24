@@ -46,7 +46,6 @@ def filter_by_parts(serialized_data, request, fields):
         field_data = '&'.join([str(data[field] or '') for field in fields])
         for text in texts:
             matches.append(text in field_data)
-            print(text, field_data)
         if sum(matches) < len(texts):
             serialized_data.remove(data)
     return serialized_data

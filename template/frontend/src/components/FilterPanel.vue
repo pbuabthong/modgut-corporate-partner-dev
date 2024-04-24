@@ -6,7 +6,7 @@
         @onPressEnter="addSearchText"
         type="floatLabel"
         id="searchText"
-        :placeholder="t('template', { th: 'ค้นหา', en: 'Search' })"
+        :placeholder="placeholder"
         :disabled="isLoading"
         class="tw-col-span-12 sm:tw-col-span-6 xl:tw-col-span-8"
       />
@@ -14,7 +14,7 @@
         v-model="limit"
         type="floatLabelDropdown"
         id="limit"
-        :placeholder="t('template', { th: 'จำกัด', en: 'Limit' })"
+        :placeholder="t('common.limit')"
         :disabled="isLoading"
         class="tw-col-span-12 sm:tw-col-span-3 xl:tw-col-span-2"
       />
@@ -36,28 +36,34 @@
   </div>
 </template>
 <script lang="ts" setup>
-import { computed, ref, watch } from 'vue'
+import { PropType, computed, ref, watch } from 'vue'
+
 import Tags from './Tags.vue'
+
+import { DEFAULT_LIMIT_SELECTED } from '@/assets/default'
+import { IFilters } from '@/types'
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
 
-defineProps({
+const props = defineProps({
   isLoading: { type: Boolean, default: false },
+  searchableFields: { type: Array as PropType<string[]>, default: [] },
 })
+const emit = defineEmits<{ search: [search: IFilters] }>()
 
-import { DEFAULT_LIMIT_SELECTED } from '@/assets/default'
+// Search, filter and limit ---------------------------------
+
 const searches = ref([] as string[])
 const searchText = ref('')
 const limit = ref(DEFAULT_LIMIT_SELECTED)
 
 // Emit searches and limit on searches change
-import { IFilters } from '@/types'
-const emit = defineEmits<{ search: [search: IFilters] }>()
 const filters = computed(() => ({
   searches: searches.value,
   limit: limit.value,
 }))
+
 watch(searches, () => emit('search', filters.value))
 watch(limit, () => emit('search', filters.value))
 
@@ -80,4 +86,15 @@ function clearSearches() {
   searches.value.length = 0
   emit('search', filters.value)
 }
+
+// ----------------------------------------------------------
+
+// Placeholder ----------------------------------------------
+
+const placeholder = computed(() => {
+  if (!props.searchableFields.length) return t('common.search')
+  return `${t('common.searchBy')} ${props.searchableFields.join(', ')}`
+})
+
+// ----------------------------------------------------------
 </script>

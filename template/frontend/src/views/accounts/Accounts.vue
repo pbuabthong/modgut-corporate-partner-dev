@@ -12,11 +12,18 @@
           class="c-btn-pri"
         />
       </template>
-      <FilterPanel @search="handleSearch" :isLoading="isLoading" class="tw-mb-3" />
+      <FilterPanel
+        @search="handleSearch"
+        :searchableFields="searchableFields"
+        :isLoading="isLoading"
+        class="tw-mb-3"
+      />
       <DataTable
         :data="accounts"
         :headers="headers"
         :filters="filters"
+        :sortOrdering="sortOrderingMap"
+        :sortKeysForValue="sortKeysForValue"
         :isLoading="isLoading"
         fullscreen
       >
@@ -80,13 +87,20 @@ import { IAccountDT } from '@/types/data'
 import { checkRightToAccess } from '@/utils/auth'
 
 import { useI18n } from 'vue-i18n'
-const { t } = useI18n()
+const { t, locale: currentLocale } = useI18n()
 
 import { useRouter } from 'vue-router'
 const router = useRouter()
 
 import { useLoading } from '@/composables/loading'
 const { isLoading, setLoading } = useLoading()
+
+// Accounts Table -------------------------
+
+import { useAccountTable } from './composables/accountTable'
+const { headers, searchableFields } = useAccountTable()
+
+// ----------------------------------------
 
 // Filter ---------------------------------
 
@@ -107,8 +121,6 @@ function handleSearch({ searches, limit }: IFilters) {
 import { useAccount } from '@/composables/account'
 const { getAccountList, insertAccountDT } = useAccount()
 
-import headers from './configs/headers.json'
-
 const accounts = ref<IAccountDT[]>([])
 
 async function initAccountList() {
@@ -126,10 +138,28 @@ initAccountList()
 
 // -----------------------------------------
 
+// Data Table Sorting ----------------------
+
+import { systemRoleOrdering } from '@/defaults/sorting'
+
+const sortOrderingMap = ref({
+  roles: systemRoleOrdering,
+  affiliate: [],
+})
+
+const sortKeysForValue = ref({
+  roles: [0, 'system_role'],
+  affiliate: [currentLocale.value],
+})
+
+// -----------------------------------------
+
 // Column 'Status' -------------------------
+
 function getStatusClasses(isActive: boolean) {
   if (isActive) return { color: 'tw-text-emerald-500', icon: 'fa-circle-check' }
   return { color: 'tw-text-rose-500', icon: 'fa-circle-xmark' }
 }
+
 // -----------------------------------------
 </script>

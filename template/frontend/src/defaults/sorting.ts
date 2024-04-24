@@ -1,3 +1,5 @@
+export const systemRoleOrdering = ['Super Admin', 'Admin', 'Site Admin', 'Doctor', 'Nurse']
+
 export const statusOrdering = [
   'PREP',
   'SAMP',
@@ -16,4 +18,12 @@ export const statusOrdering = [
   'Closed w Send Replc',
   'Closed with Refund',
   'Canceled',
+]
+
+export const consentStatusOrdering = [
+  'Not Consented',
+  'client_app',
+  'partner_paper',
+  'partner_sms',
+  'partner_email',
 ]

@@ -17,7 +17,7 @@ from app_utils.formatter import format_fullname
 
 
 class TestKitSerializer(serializers.ModelSerializer):
-    status = serializers.CharField(source="get_status_display")
+    status = serializers.SerializerMethodField()
     affiliate = serializers.SerializerMethodField()
     consent = serializers.SerializerMethodField()
     doctor_partner = serializers.SerializerMethodField()
@@ -38,6 +38,9 @@ class TestKitSerializer(serializers.ModelSerializer):
             "consent",
         ]
 
+    def get_status(self, obj):
+        return obj.get_status_display()
+
     def get_affiliate(self, obj):
         affiliate_obj = affiliate.objects.filter(id=obj.affiliate_id).first()
         return AffiliateSerializer(affiliate_obj).data if affiliate_obj else None
@@ -57,6 +60,7 @@ class TestKitSerializer(serializers.ModelSerializer):
 
 
 class TestKitRegisteredListSerializer(serializers.ModelSerializer):
+    status = serializers.SerializerMethodField()
     show_report2partner_date = serializers.SerializerMethodField()
     hn = serializers.SerializerMethodField()
     customer = serializers.SerializerMethodField()
@@ -77,6 +81,9 @@ class TestKitRegisteredListSerializer(serializers.ModelSerializer):
             "affiliate",
             "location",
         ]
+
+    def get_status(self, obj):
+        return obj.get_status_display()
 
     def get_show_report2partner_date(self, obj):
         test_order_obj = (

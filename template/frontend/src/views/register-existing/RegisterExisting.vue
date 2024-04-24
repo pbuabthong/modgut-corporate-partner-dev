@@ -6,16 +6,23 @@
     <CurrentRegistrationInfo />
   </div>
   <div>
-    <FilterPanel @search="handleSearch" :isLoading="isLoading" class="tw-mb-3" />
+    <FilterPanel
+      @search="handleSearch"
+      :searchableFields="searchableFields"
+      :isLoading="isLoading"
+      class="tw-mb-3"
+    />
     <DataTable
+      v-model:selected="selected"
       :data="customers"
+      dataKey="hn"
       :headers="headers"
       :filters="filters"
-      v-model:selected="selected"
-      dataKey="hn"
-      selectable
+      :sortOrdering="sortOrderingMap"
+      :sortKeysForValue="sortKeysForValue"
       :isLoading="isLoading"
-      :action-header="t('action.action')"
+      :actionHeader="t('action.action')"
+      selectable
       fullscreen
     >
       <template #col(hn)="slotProps">
@@ -129,7 +136,7 @@ import RichCell from '@/components/RichCell.vue'
 import CurrentRegistrationInfo from '@/views/register/components/CurrentRegistrationInfo.vue'
 
 import { useI18n } from 'vue-i18n'
-const { t } = useI18n()
+const { t, locale: currentLocale } = useI18n()
 
 import { useRouter, useRoute } from 'vue-router'
 const router = useRouter()
@@ -137,6 +144,13 @@ const route = useRoute()
 
 import { useLoading } from '@/composables/loading'
 const { isLoading, setLoading } = useLoading()
+
+// Existing Customer Table --------------------------------
+
+import { useExistingCustomerTable } from './composables/existingCustomerTable'
+const { headers, searchableFields } = useExistingCustomerTable()
+
+// --------------------------------------------------------
 
 // Handle filters -----------------------------------------
 
@@ -151,9 +165,8 @@ function handleSearch({ searches, limit }: IFilters) {
 
 // --------------------------------------------------------
 
-// Customers ------------------------------------------------
+// Customers ----------------------------------------------
 
-import headers from './configs/headers.json'
 import { accountAuthStore } from '@/stores/auth'
 
 import { useCustomer } from '@/composables/customer'
@@ -218,6 +231,21 @@ const CONSENT_TYPE_DISPLAY = {
 function formatConsentType(consentType: string) {
   return CONSENT_TYPE_DISPLAY[consentType as keyof typeof CONSENT_TYPE_DISPLAY]
 }
+
+// ----------------------------------------------------------
+
+// Data Table Sorting ---------------------------------------
+
+import { consentStatusOrdering } from '@/defaults/sorting'
+
+const sortOrderingMap = ref({
+  status: consentStatusOrdering,
+  affiliate: [],
+})
+
+const sortKeysForValue = ref({
+  affiliate: [currentLocale.value],
+})
 
 // ----------------------------------------------------------
 </script>
