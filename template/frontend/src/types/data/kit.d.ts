@@ -40,6 +40,8 @@ export interface ITestKitRegistrationStore {
 export interface ITestKitPackage {
   package_name: string
   package_account_type: string
+  package_id?: string,
+  package_fullname?: string,
 }
 
 export interface ITestKitRelatedInfo {
