@@ -25,12 +25,12 @@ export const config = {
   consent_requester: {
     dataKey: 'consent_requester',
     label: 'title.consentRequester',
-    span: 'lg:tw-col-span-4 tw-col-span-6',
+    span: 'lg:tw-col-span-3 tw-col-span-6',
   },
   consent_type: {
     dataKey: 'consent_type',
     label: 'title.consentType',
-    span: 'lg:tw-col-span-2 tw-col-span-6',
+    span: 'lg:tw-col-span-3 tw-col-span-6',
   },
   consent_destination: {
     dataKey: 'consent_destination',

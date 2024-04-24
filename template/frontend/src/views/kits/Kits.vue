@@ -1,7 +1,12 @@
 <template>
   <div>
     <Container :title="t('title.kits')" icon="fa-solid fa-vial">
-      <FilterPanel @search="handleSearch" :isLoading="isLoading" class="tw-mb-3" />
+      <FilterPanel
+        @search="handleSearch"
+        :searchableFields="searchableFields"
+        :isLoading="isLoading"
+        class="tw-mb-3"
+      />
       <DataTable
         :data="kits"
         :headers="headers"
@@ -81,7 +86,6 @@ import StatusCell from './components/StatusCell.vue'
 
 import { IFilters } from '@/types'
 import { ITestKitDT } from '@/types/data'
-
 import { formatDate } from '@/utils/date'
 import { DEFAULT_LIMIT_SELECTED } from '@/assets/default'
 
@@ -94,7 +98,12 @@ const router = useRouter()
 import { useLoading } from '@/composables/loading'
 const { isLoading, setLoading } = useLoading()
 
-import headers from './configs/headers.json'
+// Kit Table -------------------------------------------------
+
+import { useKitTable } from './composables/kitTable'
+const { headers, searchableFields } = useKitTable()
+
+// -----------------------------------------------------------
 
 // Handle filters --------------------------------------------
 
