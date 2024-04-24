@@ -150,7 +150,7 @@ initCustomer()
 
 import { usePartner } from '@/composables/partner'
 const { partnerInfo } = usePartner()
-const protocol = computed(() => location.protocol == 'https:' ? `https://${partnerInfo.value.ext_ip}:8080` : `http://${partnerInfo.value.ext_ip}:8080`)
+const hostname = computed(() => location.protocol == 'https:' ? `https://${partnerInfo.value.ext_ip}:8080` : `http://${partnerInfo.value.ext_ip}:8080`)
 // Consent ------------------------------------------
 
 import axios, { AxiosError } from 'axios'
@@ -165,7 +165,7 @@ async function getActiveConsent() {
     const result = await axios.get('/api/consent/info', params)
     consentInfo.value = result.data as IConsentInfo
     consentInfo.value.consent_date = dayjs(consentInfo.value.consent_date).format('DD/MM/YYYY')
-    successConsentFile.value = `${protocol}/api/consent/files/${
+    successConsentFile.value = `${hostname}/api/consent/files/${
       result.data.file_path
     }`
   } catch (error) {

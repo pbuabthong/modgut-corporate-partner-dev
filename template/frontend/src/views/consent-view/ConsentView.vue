@@ -62,7 +62,7 @@ const consentFile = ref()
 
 import { usePartner } from '@/composables/partner'
 const { partnerInfo } = usePartner()
-const protocol = computed(() => location.protocol == 'https:' ? `https://${partnerInfo.value.ext_ip}:8080` : `http://${partnerInfo.value.ext_ip}:8080`)
+const hostname = computed(() => location.protocol == 'https:' ? `https://${partnerInfo.value.ext_ip}:8080` : `http://${partnerInfo.value.ext_ip}:8080`)
 
 // Active Consent ------------------------------------
 
@@ -75,7 +75,7 @@ async function getActiveConsent() {
     })
     consentInfo.value = result.data as IConsentInfo
     consentInfo.value.consent_date = dayjs(consentInfo.value.consent_date).format('DD/MM/YYYY')
-    consentFile.value = `${protocol}/api/consent/files/${result.data.file_path}`
+    consentFile.value = `${hostname}/api/consent/files/${result.data.file_path}`
   } catch (error) {
     console.log(error)
     console.log(`Error getting active consent.`)
