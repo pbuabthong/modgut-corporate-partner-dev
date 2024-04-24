@@ -22,13 +22,14 @@ const { t } = useI18n()
 const props = defineProps({
   modelValue: { type: String, required: true },
   options: { type: Array as PropType<ISelectButtonOption[]>, required: true, default: [] },
+  selectOption: { type: String }
 })
 const emit = defineEmits(['update:modelValue'])
 
-const selected = ref(props.modelValue)
+const selected = ref(props.selectOption?props.selectOption:props.modelValue)
 watch(selected, (value) => emit('update:modelValue', value))
 watch(
   () => props.modelValue,
-  (value) => (selected.value = value)
+  (value) => (selected.value = props.selectOption?props.selectOption:value)
 )
 </script>

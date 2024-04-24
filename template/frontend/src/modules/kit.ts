@@ -35,8 +35,8 @@ export function formatTestKitInfo(kit: ITestKit) {
     register_date: kit.register_date,
     consent_date: kit.consent.consent_date,
     consent_destination: kit.consent.consent_destination,
-    consent_type: kit.consent.type,
-    consent_requester: kit.consent.requester,
+    consent_type: kit.consent.consent_type,
+    consent_requester: kit.consent.consent_requester,
     status: kit.status,
     partner_report_status: kit.partner_report_status,
   } as ITestKitInfo

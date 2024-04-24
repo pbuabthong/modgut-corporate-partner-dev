@@ -264,6 +264,8 @@
     "testReportAlreadySent": "This test report has already been forwarded to the partner's doctor.",
     "notAllowedToForwardTestReport": "You are not allowed to forward the test report.",
     "forwardTestReport": "An error occurred. So, you are unable to forward the test report. Please try again later or contact admin.",
+    "emailNotMatchExisting": "The email address does not match the existing email address of the account. Please check again.",
+    "mobileNotMatchExisting": "The phone number does not match the existing phone number of the account. Please check again.",
     "error400": "Invalid input, please check again. (400) (Reason: {info})",
     "error500": "An unspecified error occurred. Please contact Modgut's IT administrators for more information. (500) (Reason: {info})",
     "unknown": "An unknown error occurred. Please refresh the page and try again. If the problem persists, please contact Modgut's IT administrators for more information.",
@@ -609,7 +611,9 @@
     "day": "day(s)",
     "show": "Show",
     "hide": "Hide",
-    "part": "Part"
+    "part": "Part",
+    "limit": "Limit",
+    "searchBy": "Search by"
   },
   "unit": {
     "account": "account(s)"
@@ -684,7 +688,7 @@
       "No Logo"
     ],
     "partnerCustomer": "A. Setting about Customers of Main Partner",
-    "notification": "B. Notification",
+    "notification": "B. Define Workflow and Notification",
     "questionnaire": "C. Lifestyle Questionnaire",
     "aQ1": "Allow Modgut to send notifications to customers.",
     "aQ1_1": "Notifications about received to lab and issuing successful reports.",
@@ -692,9 +696,10 @@
     "aQ1_2": "Notifications about marketing and recommended products.",
     "bQ1": "The language used for sending email notifications (sent to main partners and affiliates).",
     "bQ2": [
-      "Receive email notifications from other internal systems, i.e., Lab and Office systems.",
-      "e.g., Received to lab, Successful report."
+      "Assign recipients and receive notifications via email from other internal systems of Modgut, such as the Lab system and Office system.",
+      "For example, when test reports are issued by Modgut, when samples are received by the lab, and when sample collection kits are replaced."
     ],
+    "bQ2_2": "Only test report notifications, do you want to notify the referring doctor as well?",
     "bQ3": [
       "Receive notifications from the main partner to affiliates.",
       "e.g., When sending reports to doctors or nurses."

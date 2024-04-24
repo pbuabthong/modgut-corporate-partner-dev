@@ -128,6 +128,8 @@ class ReportResponse(APIView):
             logging.info(
                 f"user({request.user}) was sending test report to doctor for test kit (hash_code: {hash_code})."
             )
+
+            # TODO: send notification email to Affiliate (G5-1)
             return JsonResponse({"message": "OK"})
 
         except Http404:

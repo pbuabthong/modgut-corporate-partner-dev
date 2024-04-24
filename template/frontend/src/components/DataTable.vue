@@ -92,6 +92,7 @@ const props = defineProps({
   sortable: { type: Boolean, default: true },
   sortField: { type: String },
   sortOrdering: { type: Object as PropType<{ [key: string]: any[] }>, default: {} },
+  sortKeysForValue: { type: Object as PropType<{ [key: string]: any[] }>, default: {} }, // ex. role: [{ sr: 'a', dr: 'b' }] ->  role: ['sr']
   // Loading State
   isLoading: { type: Boolean, default: false },
   actionHeader: { type: String, default: '' },
@@ -135,7 +136,17 @@ function initSortOrdering() {
   if (!keys.length) return
   // Add sorter key to each row
   keys.forEach((key) => {
-    props.data.forEach((row) => (row[`$${key}`] = props.sortOrdering[key].indexOf(row[key])))
+    props.data.forEach((row) => {
+      let value = row[key]
+      if (Object.keys(props.sortKeysForValue).includes(key)) {
+        value = props.sortKeysForValue[key].reduce((obj, key) => obj[key], value)
+      }
+      // Add sort value to the row, if sortOrdering has no length, use the value itself
+      row[`$${key}`] = !props.sortOrdering[key].length
+        ? value
+        : props.sortOrdering[key].indexOf(value)
+    })
+    console.log(props.data)
   })
 }
 

@@ -9,11 +9,12 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.views import APIView
 
 from app_utils.id import generate_id
-from app_utils.error import CustomErrorAsDict
+from app_utils.error import CustomErrorAsDict, get_custom_error_dict
 from app_utils.decorators import restrict_partner_type
 from app_utils.query_request import filter_by_parts, get_query_limit
 from app_utils.notifications import notify_users
 from affiliate.utils import get_site_admins
+from app_utils.folder_banner import main as make_dir
 
 from affiliate.serializers import AffiliateSerializer
 
@@ -44,7 +45,7 @@ class AffiliateList(APIView):
             # * If requester belong to admin (belong_admin_unit) then get all affiliates,
             # * otherwise get only affiliates that requester belong to
             if request.user.belong_admin_unit:
-                affiliates = affiliate.objects.all()
+                affiliates = affiliate.objects.filter(partner=settings.PARTNER_ID)
             else:
                 affiliates = [request.user.affiliate]
 
@@ -131,8 +132,9 @@ class Affiliate(APIView):
                 validate_affiliate(afl)
 
             # Create new affiliate
+            affiliate_obj_list = []
             for afl in new_affiliates:
-                affiliate.objects.create(
+                new_affiliate_obj = affiliate.objects.create(
                     id=generate_id(partner_obj.domain_slug.upper(), affiliate),
                     name_en=afl["name_en"],
                     name_th=afl["name_th"],
@@ -145,6 +147,10 @@ class Affiliate(APIView):
                     is_active=afl["is_active"],
                     partner=partner_obj,
                 )
+                affiliate_obj_list.append(new_affiliate_obj.id)
+
+            # Create folder for affiliate
+            make_dir(partner_domain_slug=partner_obj.domain_slug, affiliates=affiliate_obj_list)
 
             # Send notification to each new affiliate if created by user who `belong_admin_unit` is True
             notified_affiliate = False
@@ -162,11 +168,7 @@ class Affiliate(APIView):
         except CustomErrorAsDict as e:
             logging.error(f"Invalid affiliate info to create: {str(e.error)}")
             return JsonResponse(
-                {
-                    "error": e.error,
-                    "error_i18n": e.error_i18n,
-                    "info": str(e.info) if "info" in e.error_dict.keys() else None,
-                },
+                get_custom_error_dict(e),
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
@@ -252,11 +254,7 @@ class Affiliate(APIView):
         except CustomErrorAsDict as e:
             logging.error(f"Invalid affiliate info to update: {str(e.error)}")
             return JsonResponse(
-                {
-                    "error": e.error,
-                    "error_i18n": e.error_i18n,
-                    "info": str(e.info) if "info" in e.error_dict.keys() else None,
-                },
+                get_custom_error_dict(e),
                 status=status.HTTP_400_BAD_REQUEST,
             )
 

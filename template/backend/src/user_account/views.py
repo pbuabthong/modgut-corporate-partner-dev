@@ -30,7 +30,7 @@ from app_utils.error import (
 )
 from app_utils.changes import check_changes
 from app_utils.query_request import filter_by_parts_single, get_limit
-from account.utils import is_only_doctor
+from account.utils import is_exactly_doctor
 from .utils import update_customer_data, exists_user
 
 from .validators import validate_customer_data
@@ -72,7 +72,7 @@ class UserList(APIView):
                 )
 
             # Filter by customer in-care for user with doctor role only
-            if is_only_doctor(request.user):
+            if is_exactly_doctor(request.user):
                 customer_ids = list(
                     set(
                         list(
@@ -251,6 +251,10 @@ class User(APIView):
                     id=related_customers.first().id
                 )
             else:
+
+                # Set None if empty for some fields
+                religion = religion if religion else None
+
                 # Create new d3:account_user
                 customer_account_user = customer(
                     username=username,

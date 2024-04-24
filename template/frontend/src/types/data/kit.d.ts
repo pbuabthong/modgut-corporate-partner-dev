@@ -1,4 +1,5 @@
 import { ILocaleLabel } from '..'
+import { IConsentInfo } from './consent'
 
 export interface ITestKit {
   lab_number: string

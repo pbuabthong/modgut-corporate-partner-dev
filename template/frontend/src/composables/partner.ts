@@ -12,7 +12,6 @@ export function usePartner() {
       const result = await axios.get('/api/partner/info')
       partnerInfo.value = result.data
     } catch (error) {
-      // TODO: Handle error
       console.error(error)
     }
   }

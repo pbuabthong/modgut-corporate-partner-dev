@@ -45,6 +45,24 @@
                   class="c-btn-pri tw-p-1"
                 ></Button>
               </div>
+              <div
+                v-if="
+                  qKey === 'B2_noti_recipient_org' &&
+                  choice.value === 'affiliate' &&
+                  partnerInfo.B2_noti_recipient_org === 'affiliate'
+                "
+                class="tw-flex tw-items-center tw-gap-2 tw-mt-2"
+              >
+                <Checkbox
+                  inputId="B2_2_noti_from_modgut_to_partner_doctor"
+                  v-model="partnerInfo.B2_2_noti_from_modgut_to_partner_doctor"
+                  binary
+                  disabled
+                />
+                <label for="B2_2_noti_from_modgut_to_partner_doctor" class="tw-text-xs tw-mb-0">
+                  {{ t('webSetting.bQ2_2') }}
+                </label>
+              </div>
             </div>
           </div>
           <ul v-if="question.subQuestions">
@@ -164,14 +182,15 @@
 import { computed, onMounted, ref } from 'vue'
 
 import RadioButton from 'primevue/radiobutton'
+import Checkbox from 'primevue/checkbox'
 import Container from '@/components/Container.vue'
 import PartnerInfo from './PartnerInfo.vue'
 import MasterCode from './MasterCode.vue'
 import Button from '@/components/Button.vue'
+import InputBox from '@/components/InputBox.vue'
 
 import { IChoice } from '@/types'
 import { IPartner } from '@/types/data'
-import InputBox from '@/components/InputBox.vue'
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
@@ -188,6 +207,7 @@ import { webConfigFormConfig as config } from '../configs/webConfig.ts'
 
 import { usePartner } from '@/composables/partner'
 const { partnerInfo } = usePartner()
+
 // -------------------------------------------------------
 
 // Logo --------------------------------------------------

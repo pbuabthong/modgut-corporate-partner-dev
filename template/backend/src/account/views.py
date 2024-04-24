@@ -13,7 +13,7 @@ from rest_framework.views import APIView
 
 from app_utils.id import generate_id
 from app_utils.query_request import filter_by_parts, get_query_limit
-from app_utils.error import CustomErrorAsDict
+from app_utils.error import CustomErrorAsDict, get_custom_error_dict
 from .utils import (
     ADMIN_ROLES,
     AFFILIATE_ROLES,
@@ -27,6 +27,7 @@ from .utils import (
     get_display_roles,
     get_role_maximum_accounts,
     get_system_roles,
+    is_exactly_ssa,
 )
 
 from authentication.decorators import permission_required
@@ -213,8 +214,7 @@ class AccountInfo(APIView):
         except CustomErrorAsDict as e:
             logging.error(f"Cannot create new staff: {e.error}")
             return JsonResponse(
-                {"error": e.error, "error_i18n": e.error_i18n, "info": str(e.info)},
-                status=status.HTTP_400_BAD_REQUEST,
+                get_custom_error_dict(e), status=status.HTTP_400_BAD_REQUEST
             )
 
         except Exception as e:
@@ -348,7 +348,9 @@ class AccountInfo(APIView):
             reached_maximum_accounts = False
             new_affiliate_obj = affiliate.objects.filter(id=affiliate_id).first()
             for role in new_system_roles:
-                if role not in current_system_roles and not validate_maximum_accounts(1, role, new_affiliate_obj):
+                if role not in current_system_roles and not validate_maximum_accounts(
+                    1, role, new_affiliate_obj
+                ):
                     reached_maximum_accounts = True
                     break
             if reached_maximum_accounts:
@@ -369,7 +371,10 @@ class AccountInfo(APIView):
             account_user_obj.is_active = is_active
 
             # Update affiliate
-            affiliate_obj = affiliate.objects.filter(id=affiliate_id).first() or request.user.affiliate
+            affiliate_obj = (
+                affiliate.objects.filter(id=affiliate_id).first()
+                or request.user.affiliate
+            )
             account_user_obj.affiliate = affiliate_obj
 
             # Manage display role
@@ -437,11 +442,7 @@ class AccountInfo(APIView):
         except CustomErrorAsDict as e:
             logging.error(f"Cannot update account info: {e.error}")
             return JsonResponse(
-                {
-                    "error": e.error,
-                    "error_i18n": e.error_i18n,
-                    "info": str(e.info) if "info" in e.error_dict.keys() else None,
-                },
+                get_custom_error_dict(e),
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
@@ -465,36 +466,41 @@ class CurrentAccountInfo(APIView):
         """
         Get current account info
         """
-        # Get roles in form of {display_role: string, system_role: string}[]
-        roles = user_display_role.objects.filter(user=request.user).values_list(
-            "display_role__name", "display_role__role__name"
-        )
-        roles = format_roles_object(roles)
-        # Sort roles by system_role priority
-        roles = sorted(
-            roles, key=lambda role: SYSTEM_ROLES_PRIORITY.index(role["system_role"])
-        )
-        
-        return JsonResponse(
-            {
-                "id": request.user.id,
-                "username": request.user.username,
-                "email": request.user.email,
-                "first_name": request.user.first_name,
-                "middle_name": request.user.middle_name,
-                "last_name": request.user.last_name,
-                "roles": json.loads(json.dumps(roles)),
-                "partner_id": request.user.partner.id,
-                "affiliate": (
-                    AffiliateSerializer(request.user.affiliate).data
-                    if request.user.affiliate
-                    else None
-                ),
-                "permissions": list(request.user.get_all_permissions()),
-                "has_password": request.user.has_usable_password(),
-            },
-            status=status.HTTP_200_OK,
-        )
+        try:
+            # Get roles in form of {display_role: string, system_role: string}[]
+            roles = user_display_role.objects.filter(user=request.user).values_list(
+                "display_role__name", "display_role__role__name"
+            )
+            roles = format_roles_object(roles)
+            # Sort roles by system_role priority
+            roles = sorted(
+                roles, key=lambda role: SYSTEM_ROLES_PRIORITY.index(role["system_role"])
+            )
+
+            return JsonResponse(
+                {
+                    "id": request.user.id,
+                    "username": request.user.username,
+                    "email": request.user.email,
+                    "first_name": request.user.first_name,
+                    "middle_name": request.user.middle_name,
+                    "last_name": request.user.last_name,
+                    "roles": json.loads(json.dumps(roles)),
+                    "partner_id": request.user.partner.id,
+                    "affiliate": (
+                        AffiliateSerializer(request.user.affiliate).data
+                        if request.user.affiliate
+                        else None
+                    ),
+                    "permissions": list(request.user.get_all_permissions()),
+                    "has_password": request.user.has_usable_password(),
+                },
+                status=status.HTTP_200_OK,
+            )
+
+        except Exception as e:
+            logging.error(f"Cannot get current account info: {str(e)}")
+            return JsonResponse({}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
 
 
 class StaffList(APIView):
@@ -547,6 +553,13 @@ class StaffList(APIView):
                 )
                 if role_str
                 else staffs_data
+            )
+
+            # ! Filter out the staff who is exactly "Super Super Admin"
+            staffs_data = list(
+                filter(
+                    lambda staff: not is_exactly_ssa(get_system_roles(staff)), staffs_data
+                )
             )
 
             # Sort staffs by system_role priority using his/her first system_role
