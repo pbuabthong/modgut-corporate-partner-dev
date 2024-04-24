@@ -201,7 +201,7 @@ async function getActiveConsentPreview() {
     const result = await axios.get('/api/consent/info', params)
     consentInfo.value = result.data as IConsentInfo
     consentInfo.value.consent_date = dayjs(consentInfo.value.consent_date).format('DD/MM/YYYY')
-    consentFile.value = `${protocol}/api/consent/files/${result.data.file_path}`
+    consentFile.value = `${hostname}/api/consent/files/${result.data.file_path}`
     foundActiveConsent.value = true
   } catch (error) {
     console.error(error)
