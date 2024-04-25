@@ -272,6 +272,12 @@ const router = createRouter({
           meta: { title: 'Customer Give Consent', cannotExit: true },
         },
         {
+          path: 'withdraw/:uidb64/:token/:contact/:consent_type/:staff_id/:ws_token',
+          name: 'customerWithdrawConsent',
+          component: () => import('./views/consent-withdraw/ConsentWithdraw.vue'),
+          meta: { title: 'Customer Withdraw Consent', cannotExit: true },
+        },
+        {
           path: 'view/:customer_id',
           name: 'viewCustomerConsent',
           component: () => import('./views/consent-view/ConsentView.vue'),
@@ -313,7 +319,7 @@ router.beforeEach(async (to, _, next) => {
    */
 
   // U1: For Page that not need to authenticate.
-  const noNeed2AuthenNameList = ['viewCustomerConsent', 'customerGiveConsent']
+  const noNeed2AuthenNameList = ['viewCustomerConsent', 'customerGiveConsent', 'customerWithdrawConsent']
   if (noNeed2AuthenNameList.includes(to.name as string)) {
     await getCSRFToken()
     return next()

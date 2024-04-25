@@ -43,7 +43,7 @@ async function getReport() {
   try {
     const params = { params: { test_kit_code: route.params.code } }
     const result = await axios.get(`/api/report/response`, params)
-    reportFile.value = `${hostname}/api/report/files/${result.data.file_path}`
+    reportFile.value = `${hostname.value}/api/report/files/${result.data.file_path}`
     emit('loaded', reportFile.value)
   } catch (error) {
     console.log(error)
