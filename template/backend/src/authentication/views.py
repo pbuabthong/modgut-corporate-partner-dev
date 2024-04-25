@@ -348,6 +348,16 @@ class Password(APIView):
             user.set_password(new_password)
             user.save()
 
+             # * BYPASS-ABLE FOR DEVELOPMENT
+            if not settings.BYPASS_EXTERNAL_SERVICE:
+                send_email_corp(
+                    mail_template_no        = 'G1-3',
+                    recipient_email_list    = [model_to_dict(user, fields=['id', 'first_name', 'last_name', 'email', 'partner'])],
+                    pref_lang               = user.partner.B1_email_notification_language,
+                    sender_id               = request.user.id if request.user.id else "",
+                    updated_at              = user.updated_at.strftime("%d/%m/%Y %X")
+                )
+
             logging.info(f"Password changed for {user.username}")
             return JsonResponse({"message": "OK"}, status=status.HTTP_200_OK)
 
