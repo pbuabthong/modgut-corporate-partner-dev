@@ -1,5 +1,5 @@
 <template>
-  <table class="tw-table-auto tw-border-separate tw-border-spacing-y-6 tw-border-spacing-x-3">
+  <table class="tw-table-fixed tw-border-separate tw-border-spacing-y-6 tw-border-spacing-x-3">
     <tbody>
       <tr v-for="(value, key) in data" width="12rem">
         <td class="tw-text-slate-500 sm:tw-min-w-[6rem] tw-text-left">
@@ -22,11 +22,19 @@
           {{ value }}
         </td>
       </tr>
+      <tr>
+        <td class="tw-text-slate-500 sm:tw-min-w-[6rem] tw-text-left">
+          {{ t('title.siteAdmin') }}
+        </td>
+        <td class="tw-w-auto"><SiteAdminButton></SiteAdminButton></td>
+      </tr>
     </tbody>
   </table>
 </template>
 
 <script setup lang="ts">
+import SiteAdminButton from './SiteAdminButton.vue'
+
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
 
