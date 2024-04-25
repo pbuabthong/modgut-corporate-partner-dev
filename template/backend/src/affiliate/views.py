@@ -15,6 +15,7 @@ from app_utils.query_request import filter_by_parts, get_query_limit
 from app_utils.notifications import notify_users
 from affiliate.utils import get_site_admins
 from app_utils.folder_banner import main as make_dir
+from app_utils.send_email_partner import send_email_corp
 
 from affiliate.serializers import AffiliateSerializer
 
@@ -157,6 +158,29 @@ class Affiliate(APIView):
             if request.user.belong_admin_unit:
                 # TODO: Send notification to each new affiliate
                 notified_affiliate = True
+            
+            # * BYPASS-ABLE FOR DEVELOPMENT
+            if not settings.BYPASS_EXTERNAL_SERVICE:
+                # prepare data
+                new_affiliate_list = []
+                for aff in new_affiliates:
+                    aff_dict = dict(
+                        id = None, 
+                        partner = partner_obj.id,
+                        affiliate_name = aff['name_en'] if partner_obj.B1_email_notification_language == "english" else aff['name_th'],
+                        email = aff['primary_email'],
+                        site_admin_email = None, 
+                    )
+                    new_affiliate_list.append(aff_dict)
+
+                send_email_corp(
+                    mail_template_no        = 'G5-2B',
+                    recipient_email_list    = new_affiliate_list,
+                    pref_lang               = partner_obj.B1_email_notification_language,
+                    sender_id               = request.user.id,
+                    partner_name            = partner_obj.name_en if partner_obj.B1_email_notification_language == "english" else partner_obj.name_th,
+                    partner_domain_slug     = partner_obj.domain_slug
+                )
 
             logging.info(
                 f"user '{request.user}' was creating {len(new_affiliates)} new affiliate(s)."
