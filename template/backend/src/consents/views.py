@@ -36,6 +36,7 @@ from mykits.models import lab_test
 from datetime import date, datetime
 import json
 import os, random, logging
+import time
 
 User = get_user_model()
 
@@ -221,6 +222,7 @@ class ConsentResponse(APIView):
             consent_type = request.query_params.get("consent_type")
             staff_id = request.query_params.get("staff_id")
             ws_token = request.query_params.get("ws_token")
+            is_withdraw = request.query_params.get("is_withdraw", None)
 
             # Decrypt parameters
             [uid, contact_val, cs_type, sid, ws_token] = decrypt_customer_info(
@@ -232,7 +234,7 @@ class ConsentResponse(APIView):
                 user_id=uid, status="active"
             ).exists()
 
-            if has_active_consent:
+            if not is_withdraw and has_active_consent:
                 logging.info(f"Customer (id:{uid}) already has active consent.")
                 return JsonResponse(
                     {
@@ -443,13 +445,21 @@ class ConsentResponse(APIView):
                 PROJECT_DIR,
                 f"protected/client/u_{format(customer_id, '08d')}/consent/{pdf_file_name}",
             )
+            
             os.rename(consent_file, renamed_consent_file)
             encrypt_pdf(renamed_consent_file, owner_pwd, protected_file)
-            os.remove(renamed_consent_file)
+
+            # Retry the file operation after a short delay if it fails due to a PermissionError
+            while True:
+                try:
+                    os.remove(renamed_consent_file)
+                    break
+                except PermissionError:
+                    time.sleep(0.1)
 
         except Exception as error:
             logging.error(
-                f"customer({customer_id}) failed to give consent while encrypting pdf: Error occured, {error}."
+                f"customer({customer_id}) failed to give consent while encrypting pdf: Error occurred, {error}."
             )
             return JsonResponse(
                 {
@@ -541,6 +551,190 @@ class Consent(APIView):
         return JsonResponse({"msg": "Withdraw consent failed."})
 
 
+class ConsentWithdraw(APIView):
+
+    @method_decorator(csrf_protect)
+    def put(self, request):
+        # Save consent data to the database
+        try:
+            cid = request.data.get("cid")
+            staff_id = request.data.get("staff_id")
+            consent_obj = (
+                consent.objects.filter(user_id=cid)
+                .filter(status="active")
+            )
+                
+            if len(consent_obj):
+                consent_obj[0].status = "archived"
+                consent_obj[0].withdrawn_at = datetime.now()
+                consent_obj[0].withdrawal_requester = staff_id
+                consent_obj[0].save()
+                logging.info(f"Customer (id: {cid}) consent are withdrawn by {request.user}.")
+
+        except Exception as error:
+            logging.error(
+                f"customer({cid}) failed to withdraw consent while saving consent data: Error occured, {error}."
+            )
+            return JsonResponse(
+                {
+                    "error": "Internal server error.",
+                    "error_i18n": "error500",
+                    "info": str(error),
+                },
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            )
+
+        # 😺 TODO: Send notification to nurse
+        try:
+            # connection = get_redis_connection("default")
+            # data = json.dumps({"id": cid, "token": ""})
+            # connection.publish("notify_consent_responsed", data)
+            # connection.close()
+
+            return JsonResponse(
+                {
+                    "message": "Withdraw consent success",
+                    "message_i18n": "success.withdrawenConsent",
+                }
+            )
+        except Exception as error:
+            # Success but failed to send notification to nurse, return 200 with message
+            logging.info(
+                f"customer({cid}) successfully withdraw consent but failed to send notification to nurse: {error}"
+            )
+            return JsonResponse(
+                {
+                    "message": "Withdraw consent success but failed to send notification to nurse.",
+                    "message_i18n": "success.withdrawenConsentFailedToNotify",
+                }
+            )
+
+    @method_decorator(csrf_protect)
+    def post(self, request):
+        """
+        Handle withdraw consent request from nurse and send a link to customer.
+        @param cid: customer's id
+        @param destination: customer's contact
+        @param channel: consent type (email or mobile)
+        """
+        try:
+            cid = request.data.get("cid")
+            destination = request.data.get("destination")
+            channel = request.data.get("channel")
+
+            customer_obj = customer.objects.get(pk=cid)
+            consent_obj = consent.objects.filter(user=customer_obj)
+
+            # Validation
+            try:
+                if channel == "mobile":
+                    consent_type = "partner_sms"
+                elif channel == "email":
+                    consent_type = "partner_email"
+                
+                # - Re-check ว่า consent_type และ destination ตรงกับที่เคยใช้ give consent ไหม
+                has_consent_type_and_destination_match = consent_obj.filter(consent_type=consent_type, consent_destination=destination).exists()
+
+                if not has_consent_type_and_destination_match:
+                    logging.info(f"Customer (id:{cid}) does not have a matching consent record with consent_type and destination.")
+                    
+                    if channel == "mobile":
+                        raise CustomErrorAsDict(
+                            {
+                                "error": "Mismatch mobile number.",
+                                "error_i18n": "mobileMismatched",
+                                "info": {
+                                    "consent_type": consent_type,
+                                    "destination": destination
+                                },
+                            }
+                        )
+                    elif channel == "email":
+                        raise CustomErrorAsDict(
+                            {
+                                "error": "Mismatch email.",
+                                "error_i18n": "emailMismatched",
+                                "info": {
+                                    "consent_type": consent_type,
+                                    "destination": destination
+                                },
+                            }
+                        )
+                # ----------------------------------------------------
+
+                # Check if customer has withdraw consent already
+                has_withdraw_consent = consent_obj.filter(status="archived").exists()
+
+                if has_withdraw_consent:
+                    logging.info(f"Customer (id:{cid}) already has withdraw consent.")
+                    return JsonResponse(
+                        {
+                            "error": "Customer already has withdraw consent.",
+                            "error_i18n": "alreadyHasWithdrawConsent",
+                        },
+                        status=status.HTTP_400_BAD_REQUEST,
+                    )
+                # ----------------------------------------------------
+            except CustomErrorAsDict as e:
+                logging.error(
+                    f"customer({cid}) failed to withdraw consent while checking if consent_type and destination match the existing consent: {e.error}"
+                )
+                return JsonResponse(
+                    get_custom_error_dict(e),
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+
+            # Create token for nurse
+            token = generate_token_from_uid(request.user.id)
+
+            # Generate url for customer
+            url = generate_url_consent_slug(
+                customer_obj, destination, consent_type, request.user.id, token
+            )
+
+            # 😺TODO: Send Email or SMS
+
+            response_body = {"token": token}
+            if settings.BYPASS_EXTERNAL_SERVICE:
+                response_body.update({"url": url})
+
+            logging.info(
+                f"Nurse {request.user} is requesting withdraw consent to customer (id:{cid}) on {channel} ({destination}). [{url}]"
+            )
+            return JsonResponse(response_body)
+
+        except (customer.DoesNotExist):
+            logging.error(
+                f"ser({request.user}) failed to request withdraw consent to customer({cid}) because customer does not exist."
+            )
+            return JsonResponse(
+                {
+                    "error": "Customer does not exist.",
+                    "error_i18n": "customerDoesNotExist",
+                },
+                status=status.HTTP_404_NOT_FOUND,
+            )
+
+        except CustomErrorAsDict as e:
+            logging.error(
+                f"user({request.user}) failed to request withdraw consent to customer({cid}) because {e.error}"
+            )
+            return JsonResponse(
+                get_custom_error_dict(e),
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        except Exception as error:
+            # logging.error(f"Error at consent request: {error}")
+            logging.error(
+                f"user({request.user}) failed to request withdraw consent to customer({cid}). Error occured, {error}."
+            )
+            return JsonResponse(
+                {"error": "Internal server error.", "error_i18n": "error500"},
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            )
+
+
 class ConsentInfo(APIView):
 
     def get(self, request):
@@ -569,6 +763,8 @@ class ConsentInfo(APIView):
             active_consent_obj = consent_objs.filter(status="active").first()
             customer_obj = customer.objects.get(id=user_id)
             custom_user_obj = custom_user.objects.get(user_id=customer_obj)
+
+            archived_consent_obj = consent_objs.filter(status="archived").first()
 
             # If customer has active consent, return consent info
             if active_consent_obj:
@@ -632,7 +828,14 @@ class ConsentInfo(APIView):
 
                     os.rename(consent_file, renamed_consent_file)
                     encrypt_pdf(renamed_consent_file, owner_pwd, protected_file)
-                    os.remove(renamed_consent_file)
+                    
+                    # Retry the file operation after a short delay if it fails due to a PermissionError
+                    while True:
+                        try:
+                            os.remove(renamed_consent_file)
+                            break
+                        except PermissionError:
+                            time.sleep(0.1)
 
                 if request.user:
                     logging.info(
@@ -647,6 +850,16 @@ class ConsentInfo(APIView):
                 consent_data["file_path"] = os.path.join(
                     active_consent_obj.hash_path, active_consent_obj.real_path
                 )
+
+                if archived_consent_obj:
+                    consent_data["is_archived"] = True
+
+                # ! Replace `\\` to `/` for Windows
+                if os.name == "nt":
+                    consent_data["file_path"] = consent_data["file_path"].replace(
+                        "\\", "/"
+                    )
+
                 return JsonResponse(consent_data)
 
             # If customer does not have active consent, return `None`
