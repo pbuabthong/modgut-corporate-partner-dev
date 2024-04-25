@@ -50,7 +50,7 @@ const isForceDisabled = ref(false)
 async function sendOTPRequest(dest: string) {
   try {
     // Prevent multiple submission
-    if (!isLoading.value) return
+    if (isLoading.value) return
     setLoading(true)
 
     // Send OTP request
