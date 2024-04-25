@@ -269,7 +269,7 @@
       :visible="isSelectExisting"
       @account="selectExisting"
       :unselect="isUnselectedExisting"
-      :selectedAccount="newAffiliates.map((aff) => aff.admin)"
+      :selectedAccount="newAffiliates.map((aff) => aff.site_admin)"
     ></SelectExistingModal>
   </div>
 </template>
@@ -464,7 +464,7 @@ function addAffiliateWithAccount() {
     const accountDataInstance = JSON.parse(JSON.stringify(accountData)) as IAccount
     newAffiliates.value.push({
       affiliate: dataInstance.value as IAffiliate,
-      admin: accountDataInstance as IAccount,
+      site_admin: accountDataInstance as IAccount,
     })
     displayMessage.value.isShown = false
     unselectExisting()
@@ -509,8 +509,8 @@ function confirmEditAffiliate() {
     // Assign to data
     data[key as keyof IAffiliate] = val as never
   })
-  Object.entries(affiliate.admin).forEach(([key, val]) => {
-    if (affiliate.admin.id != null) isSelectedExisting.value = true
+  Object.entries(affiliate.site_admin).forEach(([key, val]) => {
+    if (affiliate.site_admin.id != null) isSelectedExisting.value = true
     accountData[key as keyof IAccount] = val as never
   })
   isSiteAdminSection.value = false
@@ -674,16 +674,16 @@ async function saveNewAffiliate() {
         is_active: aff.affiliate.is_active,
         primary_email: aff.affiliate.primary_email,
       },
-      admin: {
-        id: aff.admin.id,
-        first_name: aff.admin.first_name,
-        middle_name: aff.admin.middle_name,
-        last_name: aff.admin.last_name,
-        email: aff.admin.email,
-        inter_call_code: aff.admin.inter_call_code,
-        account_mobile: aff.admin.account_mobile,
-        roles: aff.admin.roles,
-        is_active: aff.admin.is_active,
+      site_admin: {
+        id: aff.site_admin.id,
+        first_name: aff.site_admin.first_name,
+        middle_name: aff.site_admin.middle_name,
+        last_name: aff.site_admin.last_name,
+        email: aff.site_admin.email,
+        inter_call_code: aff.site_admin.inter_call_code,
+        account_mobile: aff.site_admin.account_mobile,
+        roles: aff.site_admin.roles,
+        is_active: aff.site_admin.is_active,
       },
     }))
     if (newAffiliatesList.length <= 0) return

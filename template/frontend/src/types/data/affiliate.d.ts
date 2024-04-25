@@ -26,5 +26,5 @@ export interface IRelatedAffiliate {
 
 export interface IAffilateWithAdmin {
   affiliate: IAffiliate
-  admin: IAccount
+  site_admin: IAccount
 }
