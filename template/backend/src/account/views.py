@@ -5,6 +5,7 @@ from django.utils.decorators import method_decorator
 from django.views.decorators.csrf import csrf_protect
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Group
+from django.forms.models import model_to_dict
 
 
 from rest_framework import status
@@ -14,6 +15,7 @@ from rest_framework.views import APIView
 from app_utils.id import generate_id
 from app_utils.query_request import filter_by_parts, get_query_limit
 from app_utils.error import CustomErrorAsDict, get_custom_error_dict
+from app_utils.send_email_partner import send_email_corp
 from .utils import (
     ADMIN_ROLES,
     AFFILIATE_ROLES,
@@ -151,6 +153,7 @@ class AccountInfo(APIView):
                     }
                 )
 
+            new_staff_list = []
             for staff in new_staffs:
                 # Related model objects
                 partner_obj = partner.objects.get(id=settings.PARTNER_ID)
@@ -183,6 +186,9 @@ class AccountInfo(APIView):
                 )
                 new_user.set_unusable_password()
 
+                # change obj type to dict for pass as parameter to RabbitMQ and Celery
+                new_staff_list.append(model_to_dict(new_user))
+
                 # Create new user_display_role relation
                 user_display_role_objs = []
                 for display_role_obj in display_role_objs:
@@ -199,6 +205,17 @@ class AccountInfo(APIView):
             notified_account = False
             # TODO: Send notification to each new account
             notified_account = True
+
+            # * BYPASS-ABLE FOR DEVELOPMENT
+            if not settings.BYPASS_EXTERNAL_SERVICE:
+                send_email_corp(
+                    mail_template_no        = 'G1-1B',
+                    recipient_email_list    = new_staff_list,
+                    pref_lang               = partner_obj.B1_email_notification_language,
+                    sender_id               = request.user.id,
+                    partner_name            = partner_obj.name_en if partner_obj.B1_email_notification_language == "english" else partner_obj.name_th,
+                    partner_domain_slug     = partner_obj.domain_slug
+                )
 
             logging.info(
                 f"user '{request.user}' was creating {len(new_staffs)} new staff(s)."
