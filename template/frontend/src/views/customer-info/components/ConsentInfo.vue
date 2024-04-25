@@ -193,7 +193,7 @@ async function getConsentInfo() {
     // Set consent info
     consentInfo.value = result.data as IConsentInfo
     consentInfo.value.consent_date = dayjs(consentInfo.value.consent_date).format('DD/MM/YYYY')
-    consentFile.value = `${hostname}/api/consent/files/${result.data.file_path}`
+    consentFile.value = `${hostname.value}/api/consent/files/${result.data.file_path}`
   } catch (error) {
     console.error(error)
     displayMessage.value.severity = 'error'
