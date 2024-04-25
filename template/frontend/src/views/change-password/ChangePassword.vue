@@ -61,6 +61,8 @@
           icon="fa-solid fa-floppy-disk"
           buttonType="rightSlash"
           rounded
+          :isLoading="isLoading"
+          :disabled="isLoading"
           class="c-btn-pri"
         ></Button>
       </div>
@@ -99,6 +101,9 @@ const { getResponseErrorMessage } = useError()
 
 import { useDisplayMessage } from '@/composables/displayMessage'
 const { displayMessage } = useDisplayMessage()
+
+import { useLoading } from '@/composables/loading'
+const { isLoading, setLoading } = useLoading(false)
 
 // Routing ------------------------------------------------------
 
@@ -151,16 +156,27 @@ const validationState = reactive<IFormValidationState>(setFormValidationStates(d
 const successful = ref(false)
 
 async function submit() {
-  displayMessage.value.isShown = false
   try {
+    // Reset display message
+    displayMessage.value.isShown = false
+
+    // Prevent multiple submission
+    if (isLoading.value) return
+    setLoading(true)
+
+    // Get data
     const body = data.value
+
     // Validate
     const validate = validateChangePassword(body, !accountAuthStore.has_password)
     if (validate.error) throw validate.error
+
     // Submit changing password
     await axios.put('/api/auth/password', body, getCSRFConfig())
+
     // Reset form
     data.value = { ...CHANGE_PASSWORD_INIT_STATE }
+
     // Display success message modal
     successful.value = true
   } catch (error) {
@@ -182,6 +198,8 @@ async function submit() {
       displayMessage.value.message = t('error.unknown')
     }
     displayMessage.value.isShown = true
+  } finally {
+    setLoading(false)
   }
 }
 </script>

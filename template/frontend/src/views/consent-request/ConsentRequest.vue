@@ -24,7 +24,7 @@
         :helpText="t('instruction.onlyForConsentSending')"
         :invalid="state.invalid"
         required
-        @onPressEnter="sendConsentRequest"
+        @onPressEnter="() => !isLoading && sendConsentRequest"
       />
       <div class="tw-text-right tw-mt-3">
         <Button
@@ -32,7 +32,8 @@
           :label="buttonConfig.label + (resendCounter ? ` [${resendCounter}]` : '')"
           :icon="buttonConfig.icon"
           size="large"
-          :disabled="!!resendCounter"
+          :isLoading="isLoading"
+          :disabled="isLoading || !!resendCounter"
           class="c-btn-pri c-btn-border-thick sm:tw-w-auto tw-w-full"
         />
       </div>
@@ -153,6 +154,9 @@ const { getResponseErrorMessage } = useError()
 import { useDisplayMessage } from '@/composables/displayMessage'
 const { displayMessage } = useDisplayMessage()
 
+import { useLoading } from '@/composables/loading'
+const { isLoading, setLoading } = useLoading(false)
+
 // Page detail ---------------------------------------------------------------
 
 // Detail on the page
@@ -260,6 +264,10 @@ async function sendConsentRequest() {
   try {
     const customerId = parseInt(route.query.cid as string)
 
+    // Prevent multiple submission
+    if (isLoading.value) return
+    setLoading(true)
+
     // Validation
     const validation = validateDestination(
       destination.value,
@@ -309,6 +317,7 @@ async function sendConsentRequest() {
     }
   } finally {
     displayMessage.value.isShown = true
+    setLoading(false)
   }
 }
 

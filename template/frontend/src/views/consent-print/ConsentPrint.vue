@@ -29,7 +29,8 @@
         :label="t('common.next')"
         icon="fa-solid fa-caret-right"
         rounded
-        :disabled="!getFoundActiveConsentStatus(false) || enableGoingNext"
+        :isLoading="isLoading"
+        :disabled="isLoading || !getFoundActiveConsentStatus(false) || enableGoingNext"
         class="c-btn-pri"
       />
     </div>
@@ -85,7 +86,7 @@
       type="warn"
       noLabel="common.cancel"
       yesLabel="common.save"
-      :disabled="!confirmSent"
+      :disabled="isLoading || !confirmSent"
       @confirm="createConsent"
     >
       <div class="tw-text-center">
@@ -130,6 +131,9 @@ const { getResponseErrorMessage } = useError()
 
 import { useDisplayMessage } from '@/composables/displayMessage'
 const { displayMessage } = useDisplayMessage()
+
+import { useLoading } from '@/composables/loading'
+const { isLoading, setLoading } = useLoading(false)
 
 // Customer -----------------------------------------
 
@@ -235,6 +239,11 @@ import { getCSRFConfig } from '@/utils/auth'
 const success = ref(false)
 async function createConsent() {
   try {
+    // Prevent multiple submission
+    if (isLoading.value) return
+    setLoading(true)
+
+    // Send consent response
     const body = {
       customer_id: route.query.cid,
       consent_type: 'partner_paper',
@@ -242,6 +251,7 @@ async function createConsent() {
       staff_id: accountAuthStore.id,
     }
     await axios.post('/api/consent/response', body, getCSRFConfig())
+
     // Preview
     router.push({ name: 'consentPreview', query: route.query })
     setTimeout(() => scrollToBottom(), 500)
@@ -254,6 +264,8 @@ async function createConsent() {
       displayMessage.value.message = e.message
     }
     displayMessage.value.isShown = true
+  } finally {
+    setLoading(false)
   }
 }
 

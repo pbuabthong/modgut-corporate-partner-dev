@@ -79,7 +79,7 @@
       {{ displayMessage.message }}
     </Message>
   </Dialog>
-  
+
   <!-- Delete Dialog -->
   <Dialog
     ref="removeDialog"
@@ -163,17 +163,24 @@ const displayRoleNames = computed(() => displayRoles.value.map((role) => role.na
 
 async function addDisplayRole() {
   try {
-    displayMessage.value.isShown = false
+    // Prevent multiple submission
+    if (isLoading.value) return
     setLoading(true)
+
+    // Reset display message
+    displayMessage.value.isShown = false
+
     // Validate role name
     const validation = validateRoleName(displayRole.value.name)
     if (validation.error) throw validation.error
+
     // Send request
     const body = {
       display_role: displayRole.value.name,
       system_role: props.systemRoleName,
     }
     await axios.post('/api/staff_account/role/display', body, getCSRFConfig())
+
     // On success, add new role to `displayRoles` and close dialog
     displayRoles.value.push(displayRole.value as IDisplayRole)
     displayRole.value = { ...DISPLAY_ROLE_INIT_STATE }
@@ -198,9 +205,14 @@ async function addDisplayRole() {
 
 async function editDisplayRole() {
   try {
+    // Prevent multiple submission
+    if (isLoading.value) return
+    setLoading(true)
+
     // Validate role name
     const validation = validateRoleName(displayRole.value.name)
     if (validation.error) throw validation.error
+
     // Send request
     const body = {
       new_display_role: displayRole.value.name,
@@ -208,6 +220,7 @@ async function editDisplayRole() {
       system_role: props.systemRoleName,
     }
     await axios.put('/api/staff_account/role/display', body, getCSRFConfig())
+
     // On success, update role name in `displayRoles` and close dialog
     displayRoles.value[tagIndex.value] = displayRole.value as IDisplayRole
     displayRole.value = { ...DISPLAY_ROLE_INIT_STATE }
@@ -232,6 +245,10 @@ async function editDisplayRole() {
 
 async function removeDisplayRole() {
   try {
+    // Prevent multiple submission
+    if (isLoading.value) return
+    setLoading(true)
+
     // Send request
     await axios.delete(`/api/staff_account/role/display`, {
       data: {
@@ -240,6 +257,7 @@ async function removeDisplayRole() {
       },
       ...getCSRFConfig(),
     })
+
     // On success, remove role name in `displayRoles`
     displayRoles.value.splice(tagIndex.value, 1)
   } catch (error) {
@@ -252,6 +270,8 @@ async function removeDisplayRole() {
       dialogMessage.value.message = t('error.unknown')
       dialogMessage.value.isShown = true
     }
+  } finally {
+    setLoading(false)
   }
 }
 

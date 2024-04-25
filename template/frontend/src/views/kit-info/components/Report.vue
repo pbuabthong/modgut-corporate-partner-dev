@@ -34,6 +34,8 @@
           buttonType="rightSlash"
           size="large"
           rounded
+          :isLoading="isLoading"
+          :disabled="isLoading || forwarded"
           class="c-btn-pri"
         ></Button>
       </div>
@@ -73,6 +75,9 @@ const { displayMessage } = useDisplayMessage()
 import { useError } from '@/composables/error'
 const { getResponseErrorMessage } = useError()
 
+import { useLoading } from '@/composables/loading'
+const { isLoading, setLoading } = useLoading(false)
+
 // PDF Viewer ----------------------------------------
 
 const viewer = ref()
@@ -108,10 +113,18 @@ import { getCSRFConfig } from '@/utils/auth'
 const successful = ref(false)
 const forwarded = ref(false)
 
+// Acknowledge and forward report to doctor
 async function send() {
   try {
+    // Prevent multiple submission
+    if (isLoading.value) return
+    setLoading(true)
+
+    // Acknowledge and forward report to doctor
     const body = { hash_code: props.kit.hash_code }
     await axios.put('/api/report/response', body, getCSRFConfig())
+
+    // Set successful
     successful.value = true
     forwarded.value = true
   } catch (error) {
@@ -122,6 +135,8 @@ async function send() {
       displayMessage.value.message = e.message
     }
     displayMessage.value.isShown = true
+  } finally {
+    setLoading(false)
   }
 }
 
