@@ -326,6 +326,9 @@ class AccountInfo(APIView):
                         "error_i18n": "editAccountDifferentPartnerOrAffiliate",
                     }
                 )
+            
+            # query old email (for validate changed of email)
+            previous_email = account_user_obj.email
 
             # Validate existing accounts by `email` and `account_mobile`
             existing_emails = (
@@ -434,6 +437,28 @@ class AccountInfo(APIView):
             if request.user.belong_admin_unit:
                 # TODO: Send notification to each new account
                 notified_account = True
+            
+            # * BYPASS-ABLE FOR DEVELOPMENT
+            if not settings.BYPASS_EXTERNAL_SERVICE:
+                send_email_corp(
+                    mail_template_no        = 'G1-4B',
+                    recipient_email_list    = [model_to_dict(account_user_obj)],
+                    pref_lang               = partner_obj.B1_email_notification_language,
+                    sender_id               = request.user.id,
+                    partner_name            = partner_obj.name_en if partner_obj.B1_email_notification_language == "english" else partner_obj.name_th,
+                    updated_at              = account_user_obj.updated_at.strftime("%d/%m/%Y %X")
+                )
+
+                if previous_email != email:
+                    send_email_corp(
+                        mail_template_no        = 'G1-5B',
+                        recipient_email_list    = [model_to_dict(account_user_obj)],
+                        pref_lang               = partner_obj.B1_email_notification_language,
+                        sender_id               = request.user.id,
+                        new_email               = email,
+                        partner_name            = partner_obj.name_en if partner_obj.B1_email_notification_language == "english" else partner_obj.name_th,
+                        updated_at              = account_user_obj.updated_at.strftime("%d/%m/%Y %X")
+                    )
 
             logging.info(
                 f"user '{request.user}' was editing staff ('id: {staff_id}') info."
