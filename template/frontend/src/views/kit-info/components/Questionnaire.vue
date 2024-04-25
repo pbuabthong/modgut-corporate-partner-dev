@@ -343,18 +343,23 @@ function checkCompletelyFilled(index: number | undefined = undefined) {
 // Submit questionnaire
 async function submit() {
   try {
-    // Submit answers
+    // Prevent multiple submission
+    if (isSubmitLoading.value) return
     setSubmitLoading(true)
+
+    // Submit answers
     const body = {
       questionnaire_id: questionnaireId.value,
       page: pageIndex.value + 1,
       answers: getCurrentAnswersByPageIndex(pageIndex.value),
     }
     await axios.put('/api/questionnaire/answer', body, getCSRFConfig())
+
+    // Update finish state
     finishState.value[`finish_p${pageIndex.value + 1}` as keyof typeof finishState.value] = true
     return true
   } catch (error) {
-    console.log(error)
+    console.error(error)
     displayMessage.value.severity = 'error'
     if (error instanceof AxiosError) {
       const e = getResponseErrorMessage(error)

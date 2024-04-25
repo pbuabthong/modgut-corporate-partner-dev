@@ -25,6 +25,8 @@
           :label="t('action.consentGive')"
           icon="fa-solid fa-check"
           size="large"
+          :isLoading="isLoading"
+          :disabled="isLoading"
           class="c-btn-emerald"
         />
       </div>
@@ -35,7 +37,7 @@
       type="warn"
       noLabel="common.cancel"
       yesLabel="common.confirm"
-      :disabled="!confirmSent"
+      :disabled="isLoading || !confirmSent"
       @confirm="createConsent"
     >
       <div class="tw-text-center">
@@ -105,6 +107,9 @@ const { getResponseErrorMessage } = useError()
 
 import { useDisplayMessage } from '@/composables/displayMessage'
 const { displayMessage } = useDisplayMessage()
+
+import { useLoading } from '@/composables/loading'
+const { isLoading, setLoading } = useLoading(false)
 
 // States ------------------------------------
 
@@ -205,8 +210,15 @@ function toggleConfirmConsent() {
 const responseMessage = ref('')
 
 async function createConsent() {
-  displayMessage.value.isShown = false
   try {
+    // Reset display message
+    displayMessage.value.isShown = false
+
+    // Prevent multiple submission
+    if (isLoading.value) return
+    setLoading(true)
+
+    // Send consent response
     const body = {
       customer_id: customer_id.value,
       consent_type: consent_type.value,
@@ -215,6 +227,8 @@ async function createConsent() {
       ws_token: ws_token.value,
     }
     const result = await axios.post('/api/consent/response', body, getCSRFConfig())
+
+    // Display success message
     let responseMessageI18n = result.data.message_i18n
     success.value = responseMessageI18n == 'success.givenConsent'
     confirmSecond.value = true
@@ -227,6 +241,8 @@ async function createConsent() {
       displayMessage.value.message = e.message
     }
     displayMessage.value.isShown = true
+  } finally {
+    setLoading(false)
   }
 }
 

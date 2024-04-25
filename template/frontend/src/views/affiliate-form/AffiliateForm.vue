@@ -203,6 +203,7 @@
               icon="fa-solid fa-floppy-disk"
               buttonType="rightSlash"
               rounded
+              :disabled="isSaveLoading"
               class="c-btn-pri"
             />
           </div>
@@ -383,8 +384,12 @@ async function initAffiliates() {
     const result = await getAffiliates()
     affiliates.value = result
   } catch (error) {
-    // TODO: Handle error
     console.error(error)
+    displayMessage.value.severity = 'error'
+    if (error instanceof AxiosError) {
+      const e = getResponseErrorMessage(error)
+      displayMessage.value.message = e.message
+    }
   } finally {
     setLoading(false)
   }
@@ -548,6 +553,13 @@ async function getSpecificAffiliate(affiliateId: string) {
     console.error(error)
     // TODO: Handle error
     console.error(`Error getting specific affiliate.`)
+    console.error(error)
+    displayMessage.value.severity = 'error'
+    if (error instanceof AxiosError) {
+      const e = getResponseErrorMessage(error)
+      displayMessage.value.message = e.message
+    }
+    displayMessage.value.isShown = true
   }
 }
 
@@ -604,8 +616,7 @@ import { validateAffiliate } from './validators/affiliate'
 import { validateAccount } from '../account-form/validators/account'
 import { scrollToTop } from '@/utils/screen'
 
-const { isLoading: isSaveLoading, setLoading: setSaveLoading } = useLoading()
-setSaveLoading(false)
+const { isLoading: isSaveLoading, setLoading: setSaveLoading } = useLoading(false)
 
 const dataKeys = Object.keys(AFFILIATE_FORM_INIT_STATE)
 const validationState = reactive<IFormValidationState>(setFormValidationStates(dataKeys))
@@ -665,6 +676,11 @@ const { showToast } = useToast()
 
 async function saveNewAffiliate() {
   try {
+    // Prevent multiple submission
+    if (isSaveLoading.value) return
+    setSaveLoading(true)
+
+    // Send submit request
     let newAffiliatesList = newAffiliates.value.map((aff) => ({
       affiliate: {
         name_th: aff.affiliate.name_th,
@@ -690,8 +706,11 @@ async function saveNewAffiliate() {
     const body = { affiliates: newAffiliatesList }
     //TODO:
     const result = await axios.post(`/api/affiliate/info`, body, getCSRFConfig())
+
+    // Set success message
     confirming.value = true
     successMessage.value = t('success.addAffiliate', { number: result.data.new_aff_length })
+
     // Show toast message
     if (!result.data.notified) return
     showToast('success', t('success.notifiedAffiliate'), t('instruction.notifyCreatedAffiliate'))
@@ -703,6 +722,8 @@ async function saveNewAffiliate() {
       displayMessage.value.message = e.message
     }
     displayMessage.value.isShown = true
+  } finally {
+    setSaveLoading(false)
   }
 }
 
