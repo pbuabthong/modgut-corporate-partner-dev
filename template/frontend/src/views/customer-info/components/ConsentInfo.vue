@@ -40,7 +40,7 @@
       </div>
       <div class="tw-text-right tw-mt-5">
         <Button
-          @click="router.push({ name: 'consentTypes', query: { isWithdraw: 1, cid: route.params.id } })"
+          @click="router.push({ name: 'consentTypes', query: { isWithdraw: 1, cid: route.params.id, consentType: consentInfo.consent_type } })"
           :label="t('action.consentWithdraw')"
           icon="fa-solid fa-times"
           size="large"
@@ -103,6 +103,7 @@ async function getConsentInfo() {
     // Get consent info
     const params = { user_id: route.params.id, test_kit_code: route.params.code }
     const result = await axios.get(`/api/consent/info`, { params })
+    
     // Set consent info
     consentInfo.value = result.data as IConsentInfo
     consentInfo.value.consent_date = dayjs(consentInfo.value.consent_date).format('DD/MM/YYYY')
