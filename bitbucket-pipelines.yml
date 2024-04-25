@@ -93,14 +93,14 @@ definitions:
             fi
 
           # Get the latest image version
-          - LATEST_IMAGE_VERSION=$(gcloud compute images list --project=$GCLOUD_PROJECT --filter="name~^partner-v[0-9]*$" --format="value(NAME)" | awk -F 'v' '{print $2}' | sort -n | tail -n 1)
+          - LATEST_IMAGE_VERSION=$(gcloud compute images list --project=$GCLOUD_PROJECT --filter="name~^image-v[0-9]*$" --format="value(NAME)" | awk -F 'v' '{print $2}' | sort -n | tail -n 1)
           - |
             if [ -z "$LATEST_IMAGE_VERSION" ]; then
               NEW_IMAGE_VERSION=1
             else
               NEW_IMAGE_VERSION=$((LATEST_IMAGE_VERSION + 1))
             fi
-          - NEW_IMAGE_NAME="partner-v$NEW_IMAGE_VERSION"
+          - NEW_IMAGE_NAME="image-v$NEW_IMAGE_VERSION"
           - gcloud compute images create "$NEW_IMAGE_NAME" --source-disk=$GCLOUD_SRC_DISK --source-disk-zone=$GCLOUD_SRC_DISK_ZONE --project=$GCLOUD_PROJECT
 
           # Get the latest instance template version
@@ -130,6 +130,12 @@ definitions:
         script:
           - rsync -ru --chmod=ugo=rwX --delete-after --exclude=.env --exclude=**/__pycache__/ $SOURCE_PATHS $REMOTE_USER@$REMOTE_IP:$REMOTE_PATH
           - ssh -A $REMOTE_USER@$REMOTE_IP "cd $REMOTE_PATH && $DEPLOY_COMMAND"
+    
+    - step: &rsync-update-new-template
+        name: Update files and run deploy commands
+        script:
+          - rsync -ru --chmod=ugo=rwX --delete-after --exclude=.env --exclude=**/__pycache__/ $SOURCE_PATHS $REMOTE_USER@$REMOTE_IP_MOCK:$REMOTE_PATH
+          - ssh -A $REMOTE_USER@$REMOTE_IP_MOCK "cd $REMOTE_PATH && $DEPLOY_COMMAND"
 
     - step: &get-vm-external-ip-address-and-update-all-vm
         name: Get IP address of VM from prefix and Update files and run deploy commands
@@ -137,7 +143,7 @@ definitions:
         script:
           - echo $GCLOUD_API_KEY > gcp-key.json
           - gcloud auth activate-service-account --key-file=gcp-key.json
-          - IP_LIST=$(gcloud compute instances list --project=$GCLOUD_PROJECT --filter="name~^partner-v AND status=RUNNING" --format="value(networkInterfaces[0].accessConfigs[0].natIP)")
+          - IP_LIST=$(gcloud compute instances list --project=$GCLOUD_PROJECT --filter="name~^modgut-s2-partner AND status=RUNNING" --format="value(networkInterfaces[0].accessConfigs[0].natIP)")
           - >
             IP_LIST="${REMOTE_IP}
             ${IP_LIST}"
@@ -243,5 +249,5 @@ pipelines:
               includePaths:
                 - "template/frontend/**"
       - step:
-          <<: *get-vm-external-ip-address-and-update-all-vm
+          <<: *rsync-update-new-template
           deployment: Test
