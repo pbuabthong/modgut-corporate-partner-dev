@@ -5,6 +5,7 @@ from django.utils.decorators import method_decorator
 from django.views.decorators.csrf import csrf_protect
 from django.middleware.csrf import get_token
 from django.contrib.auth import get_user_model, login, logout, authenticate
+from django.forms.models import model_to_dict
 
 from rest_framework import status
 from rest_framework.views import APIView
@@ -14,6 +15,7 @@ from authentication.validations.password import validate_changing_password
 
 from app_utils.helpers import get_visitor_ip_address
 from app_utils.error import CustomError, CustomErrorAsDict
+from app_utils.send_email_partner import send_email_corp
 from authentication.utils import check_active_user
 from otp.utils import is_otp_on_cooldown, is_otp_too_many
 
@@ -159,6 +161,20 @@ class LoginRequestOtp(APIView):
             response_body = {"ref_code": otp.ref_code}
             if settings.BYPASS_EXTERNAL_SERVICE:
                 response_body["otp_token"] = otp.otp_token
+
+            # * BYPASS-ABLE FOR DEVELOPMENT
+            if not settings.BYPASS_EXTERNAL_SERVICE:
+                send_email_corp(
+                    mail_template_no        = 'G1-2',
+                    recipient_email_list    = [model_to_dict(account_user_obj, fields=['id', 'first_name', 'last_name', 'email', 'partner'])],
+                    pref_lang               = account_user_obj.partner.B1_email_notification_language,
+                    sender_id               = request.user.id if request.user.id else "",
+                    partner_name            = account_user_obj.partner.name_en if account_user_obj.partner.B1_email_notification_language == "english" else account_user_obj.partner.name_th,
+                    partner_domain_slug     = account_user_obj.partner.domain_slug,
+                    otp_token               = otp.otp_token,
+                    otp_token_ref_code      = otp.ref_code,
+                    otp_token_created_at    = otp.created_at.strftime("%d/%m/%Y %X")
+                )
 
             logging.info(f"otp {channel} login request success, ref={otp.ref_code}")
             return JsonResponse(response_body)
