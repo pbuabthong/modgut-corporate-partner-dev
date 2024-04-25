@@ -475,9 +475,16 @@ class ConsentResponse(APIView):
             )
             
             os.rename(consent_file, renamed_consent_file)
-            encrypt_pdf(renamed_consent_file, owner_pwd, protected_file)
 
             # Retry the file operation after a short delay if it fails due to a PermissionError
+
+            while True:
+                try:
+                    encrypt_pdf(renamed_consent_file, owner_pwd, protected_file)
+                    break
+                except PermissionError:
+                    time.sleep(0.1)
+
             while True:
                 try:
                     os.remove(renamed_consent_file)
@@ -855,9 +862,16 @@ class ConsentInfo(APIView):
                     )
 
                     os.rename(consent_file, renamed_consent_file)
-                    encrypt_pdf(renamed_consent_file, owner_pwd, protected_file)
                     
                     # Retry the file operation after a short delay if it fails due to a PermissionError
+
+                    while True:
+                        try:
+                            encrypt_pdf(renamed_consent_file, owner_pwd, protected_file)
+                            break
+                        except PermissionError:
+                            time.sleep(0.1)
+
                     while True:
                         try:
                             os.remove(renamed_consent_file)
