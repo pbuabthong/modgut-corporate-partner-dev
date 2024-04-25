@@ -5,14 +5,14 @@
     :refCode="refCode"
     :isCounting="isCounting"
     v-model:displayMessage="displayMessage"
-    :disabled="isForceDisabled"
+    :disabled="isLoading || isForceDisabled"
     @resend="sendOTPRequest"
   />
   <FormOTP
     v-else
     v-model:destination="destination"
     v-model:displayMessage="displayMessage"
-    :disabled="isForceDisabled"
+    :disabled="isLoading || isForceDisabled"
     @send="sendOTPRequest"
   />
 </template>
@@ -31,6 +31,9 @@ const { getResponseErrorMessage } = useError()
 import { useDisplayMessage } from '@/composables/displayMessage'
 const { displayMessage } = useDisplayMessage()
 
+import { useLoading } from '@/composables/loading'
+const { isLoading, setLoading } = useLoading(false)
+
 const isRequestSent = ref(false)
 const isCounting = ref(false)
 const refCode = ref('')
@@ -46,6 +49,11 @@ const isForceDisabled = ref(false)
 
 async function sendOTPRequest(dest: string) {
   try {
+    // Prevent multiple submission
+    if (!isLoading.value) return
+    setLoading(true)
+
+    // Send OTP request
     const body = { destination: dest }
     const result = await axios.post('/api/auth/login/request-otp', body, getCSRFConfig())
 
@@ -68,6 +76,8 @@ async function sendOTPRequest(dest: string) {
       displayMessage.value.isShown = true
       isForceDisabled.value = !!error.response?.data.disable_form
     }
+  } finally {
+    setLoading(false)
   }
 }
 

@@ -93,9 +93,12 @@ const { t } = useI18n()
 
 import { useError } from '@/composables/error'
 const { getResponseErrorMessage } = useError()
-const { displayMessage } = useDisplayMessage()
 
 import { useDisplayMessage } from '@/composables/displayMessage'
+const { displayMessage } = useDisplayMessage()
+
+import { useLoading } from '@/composables/loading'
+const { isLoading, setLoading } = useLoading(false)
 
 // Editable -------------------------------------------------------
 
@@ -124,7 +127,7 @@ const customerBeforeChange = ref<ICustomerProfile>(
 // Handle customer information update
 function handleCustomerUpdate(update: ICustomerProfile) {
   Object.assign(customer, update)
-  if ( isFirstChange.value ) isFirstChange.value = false
+  if (isFirstChange.value) isFirstChange.value = false
   else setDirty()
 }
 
@@ -215,6 +218,10 @@ async function submit() {
 
 async function confirmSubmit() {
   try {
+    // Prevent multiple submission
+    if (isLoading.value) return
+    setLoading(true)
+
     // Request to create new customer
     const result = await axios.put('/api/customer_account/info', customer.value, getCSRFConfig())
     isConsentRequired.value = result.data.key === 'noActiveConsent'
@@ -233,6 +240,8 @@ async function confirmSubmit() {
       displayMessage.value.message = t('error.unknown')
     }
     displayMessage.value.isShown = true
+  } finally {
+    setLoading(false)
   }
 }
 

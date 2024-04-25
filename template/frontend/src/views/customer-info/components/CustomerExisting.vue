@@ -112,7 +112,7 @@
 </template>
 <script lang="ts" setup>
 import { PropType, ref, watch } from 'vue'
-import axios from 'axios'
+import axios, { AxiosError } from 'axios'
 
 import Dialog from 'primevue/dialog'
 import DataTable from '@/components/DataTable.vue'
@@ -143,6 +143,17 @@ const { t } = useI18n()
 import { useRouter, useRoute } from 'vue-router'
 const router = useRouter()
 const route = useRoute()
+
+import { useLoading } from '@/composables/loading'
+const { isLoading, setLoading } = useLoading(false)
+
+import { useError } from '@/composables/error'
+const { getResponseErrorMessage } = useError()
+
+import { useToast } from '@/composables/toast'
+const { showToast } = useToast()
+
+// Existing Customer -------------------------------------------------------------------------
 
 const selected = ref()
 const isPartnerCustomer = ref(false)
@@ -176,12 +187,23 @@ async function checkExistingCustomer() {
     last_name: props.formData.last_name,
   }
   try {
+    // Prevent multiple submission
+    if (isLoading.value) return
+    setLoading(true)
+
+    // Check existing customer
     const result = await axios.post('/api/customer_account/existing', body, getCSRFConfig())
     existings.value = result.data
+
+    // Check if existing customer found
     if (!existings.value.length) return
     isExisting.value = true
   } catch (error) {
     console.error(error)
+    if (error instanceof AxiosError) {
+      const e = getResponseErrorMessage(error)
+      showToast('error', t(e.message)) // Toast the error message instead. Because the component has no container to show error message
+    }
   } finally {
     isChecked.value = true
     setTimeout(() => (requireChecking.value = false), 1500)
@@ -222,8 +244,14 @@ function closeDialog() {
   isExisting.value = false
 }
 
+// -------------------------------------------------------------------------------------------
+
+// View Customer Profile ---------------------------------------------------------------------
+
 function viewCustomerInfo(id: number) {
   const routeData = router.resolve({ name: 'customerInfo', params: { id } })
   window.open(routeData.href, '_blank')
 }
+
+// -------------------------------------------------------------------------------------------
 </script>
