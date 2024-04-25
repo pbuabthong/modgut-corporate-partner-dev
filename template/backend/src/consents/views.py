@@ -478,12 +478,7 @@ class ConsentResponse(APIView):
 
             # Retry the file operation after a short delay if it fails due to a PermissionError
 
-            while True:
-                try:
-                    encrypt_pdf(renamed_consent_file, owner_pwd, protected_file)
-                    break
-                except PermissionError:
-                    time.sleep(0.1)
+            encrypt_pdf(renamed_consent_file, owner_pwd, protected_file)
 
             while True:
                 try:
@@ -698,9 +693,9 @@ class ConsentWithdraw(APIView):
                 # ----------------------------------------------------
 
                 # Check if customer has withdraw consent already
-                has_withdraw_consent = consent_obj.filter(status="archived").exists()
+                latest_consent = consent_obj.order_by("-created_at").first()
 
-                if has_withdraw_consent:
+                if latest_consent.status == "archived":
                     logging.info(f"Customer (id:{cid}) already has withdraw consent.")
                     return JsonResponse(
                         {
@@ -799,7 +794,13 @@ class ConsentInfo(APIView):
             customer_obj = customer.objects.get(id=user_id)
             custom_user_obj = custom_user.objects.get(user_id=customer_obj)
 
-            archived_consent_obj = consent_objs.filter(status="archived").first()
+            # lastest consent is archive already ?
+            try:
+                latest_conset_status_is_archive = consent_objs.first().status == "archive"
+            except AttributeError:
+                logging.info("Unable to retrieve the first object from consent_objs")
+            except Exception as e:
+                logging.info(f"An error occurred: {str(e)}")
 
             # If customer has active consent, return consent info
             if active_consent_obj:
@@ -893,7 +894,7 @@ class ConsentInfo(APIView):
                     active_consent_obj.hash_path, active_consent_obj.real_path
                 )
 
-                if archived_consent_obj:
+                if latest_conset_status_is_archive:
                     consent_data["is_archived"] = True
 
                 # ! Replace `\\` to `/` for Windows
