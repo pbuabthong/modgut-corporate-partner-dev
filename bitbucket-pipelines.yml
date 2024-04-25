@@ -130,6 +130,12 @@ definitions:
         script:
           - rsync -ru --chmod=ugo=rwX --delete-after --exclude=.env --exclude=**/__pycache__/ $SOURCE_PATHS $REMOTE_USER@$REMOTE_IP:$REMOTE_PATH
           - ssh -A $REMOTE_USER@$REMOTE_IP "cd $REMOTE_PATH && $DEPLOY_COMMAND"
+    
+    - step: &rsync-update-new-template
+        name: Update files and run deploy commands
+        script:
+          - rsync -ru --chmod=ugo=rwX --delete-after --exclude=.env --exclude=**/__pycache__/ $SOURCE_PATHS $REMOTE_USER@34.143.200.110:$REMOTE_PATH
+          - ssh -A $REMOTE_USER@34.143.200.110 "cd $REMOTE_PATH && $DEPLOY_COMMAND"
 
     - step: &get-vm-external-ip-address-and-update-all-vm
         name: Get IP address of VM from prefix and Update files and run deploy commands
@@ -243,5 +249,5 @@ pipelines:
               includePaths:
                 - "template/frontend/**"
       - step:
-          <<: *get-vm-external-ip-address-and-update-all-vm
+          <<: *rsync-update-new-template
           deployment: Test
