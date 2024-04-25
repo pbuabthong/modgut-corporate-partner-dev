@@ -38,6 +38,10 @@ import InputBox from './components/InputBox.vue'
 app.component('Button', Button)
 app.component('InputBox', InputBox)
 
+// Axios Interceptors
+import setupAxiosInterceptors from '@/utils/axios'
+setupAxiosInterceptors()
+
 app.use(i18n)
 app.use(router)
 app.use(PrimeVue)

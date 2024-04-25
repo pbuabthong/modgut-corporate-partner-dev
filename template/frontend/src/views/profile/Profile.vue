@@ -69,10 +69,11 @@
           @click="submit"
           :label="t('common.save')"
           icon="fa-solid fa-floppy-disk"
+          :isLoading="isLoading"
+          :disabled="!isDirty || isLoading"
           buttonType="rightSlash"
           rounded
           class="c-btn-pri"
-          :disabled="!isDirty"
         />
       </div>
     </Container>
@@ -123,6 +124,18 @@ import { useRoute, useRouter } from 'vue-router'
 const router = useRouter()
 const route = useRoute()
 
+import { useError } from '@/composables/error'
+const { getResponseErrorMessage } = useError()
+
+import { useToast } from '@/composables/toast'
+const { showToast } = useToast()
+
+import { useDisplayMessage } from '@/composables/displayMessage'
+const { displayMessage } = useDisplayMessage()
+
+import { useLoading } from '@/composables/loading'
+const { isLoading, setLoading } = useLoading(false)
+
 // Page ----------------------------------------------------------
 
 import { accountAuthStore } from '@/stores/auth'
@@ -156,7 +169,7 @@ const hasRightToEdit = computed(() => {
 
 // Form ----------------------------------------------------------
 
-import { ACCOUNT_PROFILE_INIT_STATE, INITIAL_DISPLAY_STATE } from '@/assets/default'
+import { ACCOUNT_PROFILE_INIT_STATE } from '@/assets/default'
 import { ACCOUNT_STATUSES } from '@/defaults/account'
 
 import { useProfileForm } from './composables/form'
@@ -238,8 +251,17 @@ async function getSpecificStaff() {
     // Set data before change
     dataBeforeChange.value = { ...data }
   } catch (error) {
-    // TODO: Handle error
     console.error(error)
+    displayMessage.value.severity = 'error'
+    if (error instanceof AxiosError) {
+      const e = getResponseErrorMessage(error)
+      displayMessage.value.message = e.message
+    } else if (error instanceof Error) {
+      displayMessage.value.message = error.message
+    } else {
+      displayMessage.value.message = t('error.unknown')
+    }
+    displayMessage.value.isShown = true
   }
 }
 getSpecificStaff()
@@ -312,14 +334,7 @@ import { validateAccountProfile } from '@/views/account-form/validators/account'
 import { scrollToTop } from '@/utils/screen'
 import { getCSRFConfig } from '@/utils/auth'
 
-import { useError } from '@/composables/error'
-const { getResponseErrorMessage } = useError()
-
 const validationError = ref<ValidationError>()
-const displayMessage = reactive({ ...INITIAL_DISPLAY_STATE })
-
-import { useToast } from '@/composables/toast'
-const { showToast } = useToast()
 
 // Maximum Accounts without couting current staff's roles
 const maximumAccountsForValidation = computed(() => {
@@ -339,24 +354,29 @@ function submit() {
     // Validation
     const validation = validateAccountProfile(data, maximumAccountsForValidation.value)
     if (validation.error) throw validation.error
-    displayMessage.isShown = false
+    displayMessage.value.isShown = false
     saveSpecificStaff(staffId.value)
   } catch (error) {
-    displayMessage.severity = 'error'
+    console.error(error)
+    displayMessage.value.severity = 'error'
     if (error instanceof ValidationError) {
       validationError.value = error
       scrollToTop()
-      displayMessage.message = t('error.invalidStaffProfile')
+      displayMessage.value.message = t('error.invalidStaffProfile')
     } else {
-      //TODO: better handle
-      console.error(error)
+      displayMessage.value.message = t('error.unknown')
     }
-    displayMessage.isShown = true
+    displayMessage.value.isShown = true
   }
 }
 
 async function saveSpecificStaff(staff_id: string) {
   try {
+    // Prevent multiple submission
+    if (isLoading.value) return
+    setLoading(true)
+
+    // Send request
     const body = {
       staff_id: staff_id,
       first_name: data.first_name,
@@ -372,16 +392,19 @@ async function saveSpecificStaff(staff_id: string) {
     const result = await axios.put(`/api/staff_account/info`, body, getCSRFConfig())
     successful.value = true
     successMessage.value = t('success.editStaffAccount')
+
     // Show toast message
     if (!result.data.notified) return
     showToast('success', t('success.notifiedStaff'), t('instruction.notifyEditedAccount'))
   } catch (error) {
-    displayMessage.severity = 'error'
+    displayMessage.value.severity = 'error'
     if (error instanceof AxiosError) {
       const e = getResponseErrorMessage(error)
-      displayMessage.message = e.message
+      displayMessage.value.message = e.message
     }
-    displayMessage.isShown = true
+    displayMessage.value.isShown = true
+  } finally {
+    setLoading(false)
   }
 }
 

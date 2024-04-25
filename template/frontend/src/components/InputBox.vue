@@ -52,6 +52,7 @@
         :disabled="disabled"
         :class="{ 'p-invalid': invalid }"
         class="tw-w-full"
+        :input-id="id"
       />
     </template>
     <template v-else-if="type === 'multiSelect'">
@@ -182,7 +183,7 @@
         />
         <Calendar
           v-else-if="type === 'date'"
-          :id="id"
+          :input-id="id"
           :modelValue="formatDate(data)"
           @update:modelValue="(val:any) => (data = val)"
           :dateFormat="DEFAULT_DATE_PRIMEVUE_FORMAT"

@@ -25,6 +25,8 @@
           :label="t('action.consentGive')"
           icon="fa-solid fa-check"
           size="large"
+          :isLoading="isLoading"
+          :disabled="isLoading"
           class="c-btn-emerald"
         />
       </div>
@@ -35,7 +37,7 @@
       type="warn"
       noLabel="common.cancel"
       yesLabel="common.confirm"
-      :disabled="!confirmSent"
+      :disabled="isLoading || !confirmSent"
       @confirm="createConsent"
     >
       <div class="tw-text-center">
@@ -106,6 +108,9 @@ const { getResponseErrorMessage } = useError()
 import { useDisplayMessage } from '@/composables/displayMessage'
 const { displayMessage } = useDisplayMessage()
 
+import { useLoading } from '@/composables/loading'
+const { isLoading, setLoading } = useLoading(false)
+
 // States ------------------------------------
 
 const confirm = ref(false)
@@ -135,6 +140,7 @@ const success = ref(false)
 // Decrypt URL -------------------------------
 
 async function decryptURL() {
+  displayMessage.value.isShown = false
   try {
     const params = {
       params: {
@@ -158,6 +164,8 @@ async function decryptURL() {
         : '/consent/v2/adult_th.pdf'
     ws_token.value = result.data.ws_token
   } catch (error) {
+    console.error(error)
+    displayMessage.value.severity = 'error'
     if (error instanceof AxiosError) {
       const e = getResponseErrorMessage(error)
       if (e.key === 'alreadyHaveActiveConsent') {
@@ -167,7 +175,6 @@ async function decryptURL() {
       displayMessage.value.message = e.message
     } else {
       displayMessage.value.message = t('error.getConsentInfo')
-      console.error(error)
     }
     displayMessage.value.isShown = true
   }
@@ -204,6 +211,14 @@ const responseMessage = ref('')
 
 async function createConsent() {
   try {
+    // Reset display message
+    displayMessage.value.isShown = false
+
+    // Prevent multiple submission
+    if (isLoading.value) return
+    setLoading(true)
+
+    // Send consent response
     const body = {
       customer_id: customer_id.value,
       consent_type: consent_type.value,
@@ -212,13 +227,22 @@ async function createConsent() {
       ws_token: ws_token.value,
     }
     const result = await axios.post('/api/consent/response', body, getCSRFConfig())
+
+    // Display success message
     let responseMessageI18n = result.data.message_i18n
     success.value = responseMessageI18n == 'success.givenConsent'
     confirmSecond.value = true
     responseMessage.value = t(`${responseMessageI18n}`)
   } catch (error) {
-    // TODO: Handle error
-    console.log(`Error creating consent.`)
+    console.error(error)
+    displayMessage.value.severity = 'error'
+    if (error instanceof AxiosError) {
+      const e = getResponseErrorMessage(error)
+      displayMessage.value.message = e.message
+    }
+    displayMessage.value.isShown = true
+  } finally {
+    setLoading(false)
   }
 }
 

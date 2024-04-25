@@ -1,11 +1,18 @@
 <template>
   <div>
     <Container :title="t('title.customers')" icon="fa-solid fa-users">
-      <FilterPanel @search="handleSearch" :isLoading="isLoading" class="tw-mb-3" />
+      <FilterPanel
+        @search="handleSearch"
+        :searchableFields="searchableFields"
+        :isLoading="isLoading"
+        class="tw-mb-3"
+      />
       <DataTable
         :data="customers"
         :headers="headers"
         :filters="filters"
+        :sortOrdering="sortOrderingMap"
+        :sortKeysForValue="sortKeysForValue"
         :isLoading="isLoading"
         fullscreen
       >
@@ -103,11 +110,11 @@ import Container from '@/components/Container.vue'
 import RichCell from '@/components/RichCell.vue'
 
 import { ICustomerDT } from '@/types/data'
-
-import headers from './configs/headers.json'
+import { IFilters } from '@/types'
+import { DEFAULT_FILTERS } from '@/assets/default'
 
 import { useI18n } from 'vue-i18n'
-const { t } = useI18n()
+const { t, locale: currentLocale } = useI18n()
 
 import { useRouter } from 'vue-router'
 const router = useRouter()
@@ -115,10 +122,14 @@ const router = useRouter()
 import { useLoading } from '@/composables/loading'
 const { isLoading, setLoading } = useLoading()
 
-// Filters --------------------------------------------------
+// Customer Table -------------------------------------------
 
-import { IFilters } from '@/types'
-import { DEFAULT_FILTERS } from '@/assets/default'
+import { useCustomerTable } from './composables/customerTable'
+const { headers, searchableFields } = useCustomerTable()
+
+// ----------------------------------------------------------
+
+// Filters --------------------------------------------------
 
 const filters = ref<IFilters>({ ...DEFAULT_FILTERS })
 
@@ -163,6 +174,21 @@ const CONSENT_TYPE_DISPLAY = {
 function formatConsentType(consentType: string) {
   return CONSENT_TYPE_DISPLAY[consentType as keyof typeof CONSENT_TYPE_DISPLAY]
 }
+
+// ----------------------------------------------------------
+
+// Data Table Sorting ---------------------------------------
+
+import { consentStatusOrdering } from '@/defaults/sorting'
+
+const sortOrderingMap = ref({
+  status: consentStatusOrdering,
+  affiliate: [],
+})
+
+const sortKeysForValue = ref({
+  affiliate: [currentLocale.value],
+})
 
 // ----------------------------------------------------------
 </script>

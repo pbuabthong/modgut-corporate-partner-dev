@@ -39,7 +39,7 @@
         "
         :invalid="state.invalid"
         required
-        @onPressEnter="handleConsentRequest"
+        @onPressEnter="() => !isLoading && handleConsentRequest"
       />
       <div class="tw-text-right tw-mt-3">
         <Button
@@ -47,7 +47,8 @@
           :label="buttonConfig.label + (resendCounter ? ` [${resendCounter}]` : '')"
           :icon="buttonConfig.icon"
           size="large"
-          :disabled="!!resendCounter"
+          :isLoading="isLoading"
+          :disabled="isLoading || !!resendCounter"
           class="c-btn-pri c-btn-border-thick sm:tw-w-auto tw-w-full"
         />
       </div>
@@ -186,6 +187,16 @@ const { getResponseErrorMessage } = useError()
 import { useDisplayMessage } from '@/composables/displayMessage'
 const { displayMessage } = useDisplayMessage()
 
+import { useLoading } from '@/composables/loading'
+const { isLoading, setLoading } = useLoading(false)
+
+// Partner Config Data -------------------------------------------------------
+
+import { usePartner } from '@/composables/partner'
+const { partnerInfo } = usePartner()
+
+// ---------------------------------------------------------------------------
+
 // Page detail ---------------------------------------------------------------
 
 // Detail on the page
@@ -293,6 +304,10 @@ async function sendConsentRequest() {
   try {
     const customerId = parseInt(route.query.cid as string)
 
+    // Prevent multiple submission
+    if (isLoading.value) return
+    setLoading(true)
+
     // Validation
     const validation = validateDestination(
       destination.value,
@@ -342,6 +357,7 @@ async function sendConsentRequest() {
     }
   } finally {
     displayMessage.value.isShown = true
+    setLoading(false)
   }
 }
 
@@ -425,16 +441,14 @@ async function sendWithdrawConsentRequest() {
 
 // Create websocket connection to receive consent response
 function createWSConnection(token: string) {
-  const websocket = new WebSocket(import.meta.env.VITE_WEBSOCKET_URL)
+  const websocket = new WebSocket(location.protocol == 'https:' ? `wss://${partnerInfo.value.ext_ip}:8100` : `ws://${partnerInfo.value.ext_ip}:8100`)
   websocket.onopen = () => websocket.send(token)
   websocket.onmessage = handleWSMessage
 }
 
 // Handle incoming consent status from websockets
 const receivedNotify = ref(false)
-function handleWSMessage(/*event: MessageEvent*/) {
-  // const data: IConsentNotify = JSON.parse(event.data)
-  // TODO: Make use of data
+function handleWSMessage() {
   receivedNotify.value = true
 }
 

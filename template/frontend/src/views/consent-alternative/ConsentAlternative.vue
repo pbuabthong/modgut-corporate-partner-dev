@@ -18,7 +18,6 @@
       </div>
     </div>
     <div class="tw-flex tw-justify-between tw-items-center">
-      {{ route.query }}
       <Button
         @click="goBack"
         buttonType="leftSlash"

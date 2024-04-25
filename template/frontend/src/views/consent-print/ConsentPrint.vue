@@ -1,8 +1,11 @@
 <template>
   <div>
-    <div class="tw-flex tw-justify-end tw-mb-10">
-      <CurrentRegistrationInfo linebreak/>
+    <div class="tw-flex tw-justify-end tw-mb-6">
+      <CurrentRegistrationInfo linebreak />
     </div>
+    <Message v-if="displayMessage.isShown" :severity="displayMessage.severity" :closable="false">
+      {{ displayMessage.message }}
+    </Message>
     <div class="tw-flex tw-justify-between tw-items-center tw-mb-6">
       <Button
         @click="handleBack"
@@ -17,6 +20,7 @@
         :label="t('common.print')"
         size="large"
         icon="fa-solid fa-print"
+        :disabled="!getFoundActiveConsentStatus(false)"
         class="c-btn-pri"
       />
       <Button
@@ -25,11 +29,17 @@
         :label="t('common.next')"
         icon="fa-solid fa-caret-right"
         rounded
-        :disabled="enableGoingNext"
+        :isLoading="isLoading"
+        :disabled="isLoading || !getFoundActiveConsentStatus(false) || enableGoingNext"
         class="c-btn-pri"
       />
     </div>
-    <iframe id="consent" :src="consentFile" class="tw-w-full tw-aspect-video"></iframe>
+    <iframe
+      v-if="getFoundActiveConsentStatus(true)"
+      id="consent"
+      :src="consentFile"
+      class="tw-w-full tw-aspect-video"
+    ></iframe>
     <div v-if="route.name === 'consentPreview'" class="tw-mt-6">
       <Message v-if="success" severity="success" :closable="false">
         {{ t('success.givenConsent') }}
@@ -62,6 +72,7 @@
       </div>
       <div class="tw-text-right tw-mt-6">
         <Button
+          v-if="getFoundActiveConsentStatus(false)"
           @click=""
           :label="t('action.consentWithdraw')"
           icon="fa-solid fa-times"
@@ -75,7 +86,7 @@
       type="warn"
       noLabel="common.cancel"
       yesLabel="common.save"
-      :disabled="!confirmSent"
+      :disabled="isLoading || !confirmSent"
       @confirm="createConsent"
     >
       <div class="tw-text-center">
@@ -115,6 +126,15 @@ import { useRouter, useRoute } from 'vue-router'
 const router = useRouter()
 const route = useRoute()
 
+import { useError } from '@/composables/error'
+const { getResponseErrorMessage } = useError()
+
+import { useDisplayMessage } from '@/composables/displayMessage'
+const { displayMessage } = useDisplayMessage()
+
+import { useLoading } from '@/composables/loading'
+const { isLoading, setLoading } = useLoading(false)
+
 // Customer -----------------------------------------
 
 import { useCustomer } from '@/composables/customer'
@@ -130,9 +150,14 @@ initCustomer()
 
 // --------------------------------------------------
 
+// Partner Config Data -----------------------------------
+
+import { usePartner } from '@/composables/partner'
+const { partnerInfo } = usePartner()
+const hostname = computed(() => location.protocol == 'https:' ? `https://${partnerInfo.value.ext_ip}:8080` : `http://${partnerInfo.value.ext_ip}:8080`)
 // Consent ------------------------------------------
 
-import axios from 'axios'
+import axios, { AxiosError } from 'axios'
 import dayjs from 'dayjs'
 
 const consentInfo = ref<IConsentInfo>({ ...CONSENT_INFO_INIT_STATE })
@@ -144,13 +169,11 @@ async function getActiveConsent() {
     const result = await axios.get('/api/consent/info', params)
     consentInfo.value = result.data as IConsentInfo
     consentInfo.value.consent_date = dayjs(consentInfo.value.consent_date).format('DD/MM/YYYY')
-    // TODO: use env variable replace host:port
-    successConsentFile.value = `${import.meta.env.VITE_WEB_URL}/api/consent/files/${
+    successConsentFile.value = `${hostname}/api/consent/files/${
       result.data.file_path
     }`
   } catch (error) {
-    console.log(error)
-    console.log(`Error getting active consent.`)
+    console.error(error)
   }
 }
 getActiveConsent()
@@ -168,23 +191,37 @@ const enableGoingNext = computed(() => route.name === 'consentPrint' && !printed
 
 const consentFile = ref()
 
+const foundActiveConsent = ref(false)
+
+function getFoundActiveConsentStatus(defaultStatus: boolean) {
+  // If the route is consentPreview, return the value of foundActiveConsent
+  if (route.name === 'consentPreview') return foundActiveConsent.value
+  return defaultStatus
+}
+
 async function getActiveConsentPreview() {
   try {
     const params = { params: { user_id: route.query.cid } }
     const result = await axios.get('/api/consent/info', params)
     consentInfo.value = result.data as IConsentInfo
     consentInfo.value.consent_date = dayjs(consentInfo.value.consent_date).format('DD/MM/YYYY')
-    consentFile.value = `${import.meta.env.VITE_WEB_URL}/api/consent/files/${result.data.file_path}`
+    consentFile.value = `${hostname}/api/consent/files/${result.data.file_path}`
+    foundActiveConsent.value = true
   } catch (error) {
-    console.log(error)
-    console.log(`Error getting active consent.`)
+    console.error(error)
+    displayMessage.value.severity = 'error'
+    if (error instanceof AxiosError) {
+      const e = getResponseErrorMessage(error)
+      displayMessage.value.message = e.message
+    }
+    displayMessage.value.isShown = true
   }
 }
 
-if (route.name === 'consentPreview') {
-  getActiveConsentPreview()
-  // TODO: Retrieve consent info
-} else if (route.name === 'consentPrint') {
+// Get active consent preview on previewing consent
+if (route.name === 'consentPreview') getActiveConsentPreview()
+// On printing consent, set to the template consent file
+else if (route.name === 'consentPrint') {
   consentFile.value =
     customer.value.pref_lang == 'english' ? '/consent/v2/adult_eng.pdf' : '/consent/v2/adult_th.pdf'
 }
@@ -207,6 +244,11 @@ import { getCSRFConfig } from '@/utils/auth'
 const success = ref(false)
 async function createConsent() {
   try {
+    // Prevent multiple submission
+    if (isLoading.value) return
+    setLoading(true)
+
+    // Send consent response
     const body = {
       customer_id: route.query.cid,
       consent_type: 'partner_paper',
@@ -214,13 +256,21 @@ async function createConsent() {
       staff_id: accountAuthStore.id,
     }
     await axios.post('/api/consent/response', body, getCSRFConfig())
+
     // Preview
     router.push({ name: 'consentPreview', query: route.query })
     setTimeout(() => scrollToBottom(), 500)
     getActiveConsent()
   } catch (error) {
-    // TODO: Handle error
-    console.log(`Error creating consent.`)
+    console.error(error)
+    displayMessage.value.severity = 'error'
+    if (error instanceof AxiosError) {
+      const e = getResponseErrorMessage(error)
+      displayMessage.value.message = e.message
+    }
+    displayMessage.value.isShown = true
+  } finally {
+    setLoading(false)
   }
 }
 
