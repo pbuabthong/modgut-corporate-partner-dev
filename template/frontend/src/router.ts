@@ -283,12 +283,6 @@ const router = createRouter({
           component: () => import('./views/consent-view/ConsentView.vue'),
           meta: { title: 'View Customer Consent', cannotExit: true },
         },
-        // {
-        //   path: 'withdraw',
-        //   name: 'customerWitdrawConsent',
-        //   component: () => import('./views/consent-withdraw/ConsentWithdraw.vue'),
-        //   meta: { title: 'Customer Give Consent', cannotExit: true },
-        // },
       ],
     },
     {
