@@ -18,7 +18,7 @@
       <div
         :class="[
           {
-            'tw-order-last': buttonType === 'leftSlash',
+            'tw-order-last': ['leftSlash', 'left'].includes(buttonType),
             'tw-bg-white tw-text-slate-700': ['rightSlash', 'leftSlash'].includes(buttonType),
             'tw-pl-4 tw-pr-2': buttonType === 'rightSlash',
             'tw-pl-2 tw-pr-4': buttonType === 'leftSlash',
@@ -49,13 +49,15 @@
       <div
         :class="[
           {
-            'tw-bg-white tw-text-slate-700': buttonType === 'default',
+            'tw-bg-white tw-text-slate-700': ['default', 'left'].includes(buttonType),
             'tw-ml-1': buttonType === 'rightSlash',
             'tw-mr-1': buttonType === 'leftSlash',
+            'tw-rounded-l': buttonType === 'left',
+            'tw-rounded-r': buttonType !== 'left',
           },
           heightClass[0],
         ]"
-        class="tw-flex tw-w-10 tw-rounded-r tw-items-center tw-justify-center"
+        class="tw-flex tw-w-10 tw-items-center tw-justify-center"
       >
         <span v-if="isLoading" class="tw-flex items-center tw-justify-center">
           <i class="fa-solid fa-circle-notch tw-text-lg tw-animate-spin"></i>
@@ -76,7 +78,7 @@ const props = defineProps({
   rounded: { type: Boolean, default: false },
   size: { type: String as PropType<'default' | 'large'>, default: 'default' },
   buttonType: {
-    type: String as PropType<'default' | 'rightSlash' | 'leftSlash' | 'circle'>,
+    type: String as PropType<'default' | 'left' | 'rightSlash' | 'leftSlash' | 'circle'>,
     default: 'default',
   },
   showTextOnSM: { type: Boolean, default: false },

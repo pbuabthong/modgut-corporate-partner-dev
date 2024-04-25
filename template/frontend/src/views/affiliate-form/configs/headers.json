@@ -43,5 +43,22 @@
     "is_active": {
       "titleKey": "title.status"
     }
+  },
+  "accountTable": {
+    "fullname": {
+      "titleKey": "title.fullname",
+      "sortable": true,
+      "scale": 3
+    },
+    "roles": {
+      "titleKey": "title.role",
+      "sortable": true,
+      "scale": 2
+    },
+    "email": {
+      "titleKey": "title.email",
+      "sortable": true,
+      "scale": 2
+    }
   }
 }
