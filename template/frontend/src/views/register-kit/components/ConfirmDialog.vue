@@ -15,9 +15,21 @@
         </div>
         <div>{{ t('instruction.confirmKitRegistration[1]') }}</div>
         <div
-          class="tw-font-medium tw-text-xl tw-my-3 tw-bg-slate-200 tw-text-pri-900 tw-rounded-lg tw-p-3"
+          class="tw-font-medium tw-text-xl tw-my-3 tw-bg-slate-200 tw-text-pri-900 tw-rounded-lg tw-p-3 tw-cursor-pointer tw-flex"
+          :class="{ 'hover:tw-underline hover:tw-text-pri-800': kit.package_name }"
+          @click="showKitInfo = !showKitInfo"
         >
-          {{ kit.package_name }}
+          <span class="tw-flex tw-items-center tw-justify-center tw-gap-3 tw-w-full">
+            <div>{{ kit.package_name || kit.package_id || '—' }}</div>
+
+            <span>
+              <i v-if="kit.package_name" class="fa-solid fa-circle-info tw-text-pri-900"></i>
+              <span class="tw-absolute tw-ml-3" v-if="showKitInfo && kit.package_name">
+                <i class="fa-solid fa-caret-left tw-absolute -tw-left-1 tw-text-pri-800"></i>
+                <span class="tw-bg-pri-800 tw-text-white tw-rounded-md tw-p-3 tw-text-sm tw-truncate"> {{ kit.package_fullname }} </span>
+              </span>
+            </span>
+          </span>
         </div>
         <div>
           {{ t('instruction.confirmKitRegistration[2]') }}
@@ -49,6 +61,9 @@ import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
 
 const visible = ref(false)
+
+// To toggle kit info
+const showKitInfo = ref(false)
 
 defineExpose({ visible })
 </script>

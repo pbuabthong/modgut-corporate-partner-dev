@@ -36,9 +36,10 @@ export async function getAccountInfo() {
     // Getting CSRF Token if not exist
     if (!Cookies.get(CSRF_KEY)) await getCSRFToken()
     // Getting account info
-    return (await axios.get('/api/staff_account/info/current', getCSRFConfig()))
-      .data as IAccountAuthStore
+    const result = await axios.get('/api/staff_account/info/current', getCSRFConfig())
+    return result.data as IAccountAuthStore
   } catch (error) {
+    console.error(error)
     return null
   }
 }

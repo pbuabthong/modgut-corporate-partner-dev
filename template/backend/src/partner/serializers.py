@@ -33,6 +33,7 @@ class PartnerSerializer(serializers.ModelSerializer):
             "C1_1_is_lifestyle_questionnaire_mandatory",
             # Accepted Businesses and Distributors
             "accepted_test_kits",
+            "ext_ip"
         ]
 
     def get_B3_1_noti_from_partner_to_affiliate_required(self, obj):
