@@ -134,8 +134,8 @@ definitions:
     - step: &rsync-update-new-template
         name: Update files and run deploy commands
         script:
-          # - rsync -ru --chmod=ugo=rwX --delete-after --exclude=.env --exclude=**/__pycache__/ $SOURCE_PATHS $REMOTE_USER@$REMOTE_IP_MOCK:$REMOTE_PATH
-          - ssh -i $BITBUCKET_SSH_KEY_FILE $REMOTE_USER@$REMOTE_IP_MOCK "cd $REMOTE_PATH && $DEPLOY_COMMAND"
+          - rsync -ru --chmod=ugo=rwX --delete-after --exclude=.env --exclude=**/__pycache__/ $SOURCE_PATHS $REMOTE_USER@$REMOTE_IP_MOCK:$REMOTE_PATH
+          # - ssh -A $REMOTE_USER@$REMOTE_IP_MOCK "cd $REMOTE_PATH && $DEPLOY_COMMAND"
 
     - step: &get-vm-external-ip-address-and-update-all-vm
         name: Get IP address of VM from prefix and Update files and run deploy commands
