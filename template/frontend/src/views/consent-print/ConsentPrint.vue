@@ -150,6 +150,11 @@ initCustomer()
 
 // --------------------------------------------------
 
+// Partner Config Data -----------------------------------
+
+import { usePartner } from '@/composables/partner'
+const { partnerInfo } = usePartner()
+const hostname = computed(() => location.protocol == 'https:' ? `https://${partnerInfo.value.ext_ip}:8080` : `http://${partnerInfo.value.ext_ip}:8080`)
 // Consent ------------------------------------------
 
 import axios, { AxiosError } from 'axios'
@@ -164,7 +169,7 @@ async function getActiveConsent() {
     const result = await axios.get('/api/consent/info', params)
     consentInfo.value = result.data as IConsentInfo
     consentInfo.value.consent_date = dayjs(consentInfo.value.consent_date).format('DD/MM/YYYY')
-    successConsentFile.value = `${import.meta.env.VITE_WEB_URL}/api/consent/files/${
+    successConsentFile.value = `${hostname}/api/consent/files/${
       result.data.file_path
     }`
   } catch (error) {
@@ -200,7 +205,7 @@ async function getActiveConsentPreview() {
     const result = await axios.get('/api/consent/info', params)
     consentInfo.value = result.data as IConsentInfo
     consentInfo.value.consent_date = dayjs(consentInfo.value.consent_date).format('DD/MM/YYYY')
-    consentFile.value = `${import.meta.env.VITE_WEB_URL}/api/consent/files/${result.data.file_path}`
+    consentFile.value = `${hostname}/api/consent/files/${result.data.file_path}`
     foundActiveConsent.value = true
   } catch (error) {
     console.error(error)

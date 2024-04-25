@@ -157,6 +157,13 @@ const { displayMessage } = useDisplayMessage()
 import { useLoading } from '@/composables/loading'
 const { isLoading, setLoading } = useLoading(false)
 
+// Partner Config Data -------------------------------------------------------
+
+import { usePartner } from '@/composables/partner'
+const { partnerInfo } = usePartner()
+
+// ---------------------------------------------------------------------------
+
 // Page detail ---------------------------------------------------------------
 
 // Detail on the page
@@ -342,7 +349,7 @@ function confirmConsented() {
 
 // Create websocket connection to receive consent response
 function createWSConnection(token: string) {
-  const websocket = new WebSocket(import.meta.env.VITE_WEBSOCKET_URL)
+  const websocket = new WebSocket(location.protocol == 'https:' ? `wss://${partnerInfo.value.ext_ip}:8100` : `ws://${partnerInfo.value.ext_ip}:8100`)
   websocket.onopen = () => websocket.send(token)
   websocket.onmessage = handleWSMessage
 }
