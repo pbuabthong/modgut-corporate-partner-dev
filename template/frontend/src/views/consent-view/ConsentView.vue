@@ -75,7 +75,7 @@ async function getActiveConsent() {
     })
     consentInfo.value = result.data as IConsentInfo
     consentInfo.value.consent_date = dayjs(consentInfo.value.consent_date).format('DD/MM/YYYY')
-    consentFile.value = `${hostname}/api/consent/files/${result.data.file_path}`
+    consentFile.value = `${hostname.value}/api/consent/files/${result.data.file_path}`
   } catch (error) {
     console.log(error)
     console.log(`Error getting active consent.`)

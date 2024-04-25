@@ -5,7 +5,11 @@
     </div>
     <div class="tw-py-12">
       <div class="sm:tw-text-2xl tw-text-xl tw-font-medium tw-text-center tw-mb-12">
-        {{ t('instruction.chooseconsentTypes') }}
+        {{
+          route.query.isWithdraw
+            ? t('instruction.chooseWithdrawConsentTypes')
+            : t('instruction.chooseconsentTypes')
+        }}
       </div>
       <div
         class="tw-flex sm:tw-flex-row tw-flex-col tw-items-center sm:tw-items-stretch tw-justify-center sm:tw-gap-12 tw-gap-6"
@@ -18,18 +22,17 @@
             })
           "
           :label="t('title.mobile')"
+          :disabled="route.query.consentType == 'Partner System via Email'"
         >
           <i class="fa-solid fa-comment-sms tw-text-6xl"></i>
         </JumboButton>
         <JumboButton
-          @click="
-            router.push({
-              name: 'consentRequest',
-              query: { channel: 'email', ...route.query },
-            })
+          @click.native="
+            router.push({ name: 'consentRequest', query: { channel: 'email', ...route.query } })
           "
           :label="t('title.email')"
           outlined
+          :disabled="route.query.consentType == 'Partner System via SMS'"
         >
           <i class="fa-solid fa-envelope tw-text-6xl"></i>
         </JumboButton>
