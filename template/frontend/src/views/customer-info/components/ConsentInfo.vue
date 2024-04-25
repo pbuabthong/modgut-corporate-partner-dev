@@ -38,9 +38,9 @@
           readOnly
         />
       </div>
-      <div class="tw-text-center tw-mt-5 tw-hidden">
+      <div class="tw-text-right tw-mt-5">
         <Button
-          @click="toggleWithdrawConsent"
+          @click="router.push({ name: 'consentTypes', query: { isWithdraw: 1, cid: route.params.id } })"
           :label="t('action.consentWithdraw')"
           icon="fa-solid fa-times"
           size="large"
@@ -53,7 +53,7 @@
     ref="consentWarningDialog"
     @giveConsent="router.push({ name: 'consentTypes', query: { cid: route.params.id } })"
   />
-  <Dialog
+  <!-- <Dialog
     v-model:visible="confirming"
     type="warn"
     noLabel="common.cancel"
@@ -131,7 +131,7 @@
         />
       </div>
     </template>
-  </Dialog>
+  </Dialog> -->
 </template>
 <script lang="ts" setup>
 import { ref, onMounted } from 'vue'
@@ -139,15 +139,15 @@ import axios, { AxiosError } from 'axios'
 import dayjs from 'dayjs'
 
 import Message from '@/components/Message.vue'
-import Checkbox from 'primevue/checkbox'
-import Dialog from '@/components/Dialog.vue'
+// import Checkbox from 'primevue/checkbox'
+// import Dialog from '@/components/Dialog.vue'
 import Button from '@/components/Button.vue'
 import InputBox from '@/components/InputBox.vue'
 import Container from '@/components/Container.vue'
 import ConsentWarningDialog from '../../register-kit/components/ConsentWarningDialog.vue'
 
-import { accountAuthStore } from '@/stores/auth'
-import { getCSRFConfig } from '@/utils/auth'
+// import { accountAuthStore } from '@/stores/auth'
+// import { getCSRFConfig } from '@/utils/auth'
 import { IConsentInfo } from '@/types/data'
 import { CONSENT_INFO_INIT_STATE } from '@/assets/default'
 
@@ -170,10 +170,10 @@ const { displayMessage } = useDisplayMessage()
 
 const consentInfo = ref<IConsentInfo>({ ...CONSENT_INFO_INIT_STATE })
 const consentFile = ref()
-const confirming = ref(false)
-const confirming_2 = ref(false)
-const confirmSent = ref(false)
-const success = ref(false)
+// const confirming = ref(false)
+// const confirming_2 = ref(false)
+// const confirmSent = ref(false)
+// const success = ref(false)
 
 // Consent --------------------------------------------------------
 
@@ -222,29 +222,29 @@ onMounted(() => {
 
 // Withdraw consent ----------------------------------------------
 
-const msgFromBackEnd = ref('')
+// const msgFromBackEnd = ref('')
 
-function toggleWithdrawConsent() {
-  confirming.value = true
-}
+// function toggleWithdrawConsent() {
+//   confirming.value = true
+// }
 
-async function withdrawConsent() {
-  try {
-    const body = {
-      customer_id: route.params.id,
-    }
-    const result = await axios.post('/api/consent/consent_withdrawal', body, getCSRFConfig())
-    let backEndMsg = result.data.msg_i18n
-    if (backEndMsg == 'success.succssSendingNoti2Customer2WithdrawnConsent') {
-      success.value = true
-    }
-    confirming_2.value = true
-    msgFromBackEnd.value = t(`${backEndMsg}`)
-  } catch (error) {
-    // TODO: Handle error
-    console.log(`Error withdraw consent.`)
-  }
-}
+// async function withdrawConsent() {
+//   try {
+//     const body = {
+//       customer_id: route.params.id,
+//     }
+//     const result = await axios.post('/api/consent/consent_withdraw', body, getCSRFConfig())
+//     let backEndMsg = result.data.msg_i18n
+//     if (backEndMsg == 'success.succssSendingNoti2Customer2WithdrawnConsent') {
+//       success.value = true
+//     }
+//     confirming_2.value = true
+//     msgFromBackEnd.value = t(`${backEndMsg}`)
+//   } catch (error) {
+//     // TODO: Handle error
+//     console.log(`Error withdraw consent.`)
+//   }
+// }
 
 // ---------------------------------------------------------------
 </script>
