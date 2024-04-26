@@ -24,7 +24,7 @@
           </InlineDisplay>
           <DataTable
             :data="affiliates"
-            :frozenData="newAffiliates.map((item) => item.affiliate)"
+            :frozenData="newAffiliates"
             :headers="headers.addTable"
             size="sm"
             :rows="5"
@@ -135,30 +135,34 @@
             v-model:errorMessage="validationState[field.dataKey].message"
           />
           <div v-else class="tw-flex tw-flex-col">
-            <InputBox
-              v-for="(field, key) in accountForm"
-              v-model="accountData[field.dataKey]"
-              :id="(key as string)"
-              :label="t(field.label)"
-              :type="key === 'affiliate' ? 'text' : field.type"
-              :options="field.options"
-              :isI18n="field.isI18n"
-              :groupOptions="field.groupOptions"
-              :showFilter="field.showFilter"
-              :required="field.required"
-              :helpText="field.helpText"
-              :disabled="isLoading || key === 'affiliate' || isSelectedExisting"
-              v-model:invalid="accountValidationState[field.dataKey].state"
-              v-model:errorMessage="accountValidationState[field.dataKey].message"
-              :class="
-                (field.span,
-                {
-                  'tw-order-first': key === 'affiliate',
-                  'tw-order-last': key !== 'affiliate',
-                })
-              "
-              class="tw-w-full tw-mb-6"
-            />
+            <template v-for="(field, key) in accountForm">
+              <InputBox
+                v-if="key === 'affiliate'"
+                id="affiliate"
+                :modelValue="t('template', { th: data.name_th || data.name_en, en: data.name_en })"
+                :label="t('title.affiliate')"
+                disabled
+                class="tw-order-first tw-mb-6"
+              />
+              <InputBox
+                v-else
+                v-model="accountData[field.dataKey]"
+                :id="(key as string)"
+                :label="t(field.label)"
+                :type="key === 'affiliate' ? 'text' : field.type"
+                :options="field.options"
+                :isI18n="field.isI18n"
+                :groupOptions="field.groupOptions"
+                :showFilter="field.showFilter"
+                :required="field.required"
+                :helpText="field.helpText"
+                :disabled="isLoading || isSelectedExisting"
+                v-model:invalid="accountValidationState[field.dataKey].state"
+                v-model:errorMessage="accountValidationState[field.dataKey].message"
+                :class="field.span"
+                class="tw-w-full tw-mb-6"
+              />
+            </template>
           </div>
           <div v-if="route.name === 'addAffiliate'" class="tw-mt-6 tw-pt-6 tw-border-t">
             <Button
@@ -270,15 +274,13 @@
       :visible="isSelectExisting"
       @account="selectExisting"
       :unselect="isUnselectedExisting"
-      :selectedAccount="newAffiliates.map((aff) => aff.site_admin)"
+      :selectedAccount="newSiteAdmins"
     ></SelectExistingModal>
   </div>
 </template>
 <script lang="ts" setup>
 import { computed, reactive, ref, watch } from 'vue'
 import axios, { AxiosError } from 'axios'
-import type { IAffiliate } from '@/types/data'
-import { AFFILIATE_FORM_INIT_STATE, AFFILIATE_STATUSES } from '@/assets/default'
 
 import Container from '@/components/Container.vue'
 import InlineDisplay from '@/components/InlineDisplay.vue'
@@ -294,6 +296,13 @@ import NamingInstruction from './components/NamingInstruction.vue'
 import ConfirmUpdateStatusDialog from './components/ConfirmUpdateStatusDialog.vue'
 import DataBeforeChange from './components/DataBeforeChange.vue'
 import SelectExistingModal from './components/SelectExistingModal.vue'
+import SwitchToggler from '@/components/SwitchToggler.vue'
+
+import type { IAffiliate } from '@/types/data'
+import { AFFILIATE_FORM_INIT_STATE, AFFILIATE_STATUSES } from '@/assets/default'
+import { IAccount } from '@/types/data'
+import { ACCOUNT_FORM_INIT_STATE } from '@/assets/default'
+import { IAffiliateForm } from '@/types/form'
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
@@ -311,7 +320,7 @@ const { getResponseErrorMessage } = useError()
 import { useDisplayMessage } from '@/composables/displayMessage'
 const { displayMessage } = useDisplayMessage()
 
-// Page Route -----------------------------------------
+// Page Route ------------------------------------------------------------------------------------
 
 const EDITING_ROUTES = ['editAffiliate']
 const isEditing = computed(() => EDITING_ROUTES.includes(route.name as string))
@@ -321,23 +330,20 @@ const pageTitle = computed(() => {
   if (route.name === 'editAffiliate') return t('action.editAffiliate')
 })
 
-// -----------------------------------------------------
+// -----------------------------------------------------------------------------------------------
 
-// Form -----------------------------------------------
+// Form ------------------------------------------------------------------------------------------
 
-import { IAffiliateForm } from '@/types/form'
 import { config } from './configs/formConfig'
-import SwitchToggler from '@/components/SwitchToggler.vue'
 
 // Data of affiliate form
 const affiliateForm = reactive<IAffiliateForm>(config)
 
-import { IAccount, IAffilateWithAdmin } from '@/types/data'
-import { ACCOUNT_FORM_INIT_STATE } from '@/assets/default'
 import { useAccountForm } from '../account-form/composables/form'
-
 const { fields } = useAccountForm()
+
 const accountForm = fields
+
 // Data of account form
 const accountData = reactive<IAccount>({ ...ACCOUNT_FORM_INIT_STATE })
 
@@ -360,9 +366,9 @@ function unselectExisting() {
   isUnselectedExisting.value = !isUnselectedExisting.value
 }
 
-// -----------------------------------------------------
+// -----------------------------------------------------------------------------------------------
 
-// Data of the table ----------------------------------
+// Data of the table -----------------------------------------------------------------------------
 
 import headers from './configs/headers.json'
 
@@ -370,13 +376,13 @@ import { useAffiliate } from '@/composables/affiliate'
 const { getAffiliates } = useAffiliate()
 
 const affiliates = ref<IAffiliate[]>([])
-const newAffiliates = ref<IAffilateWithAdmin[]>([])
+const newAffiliates = ref<IAffiliate[]>([])
 const amount = computed(() => affiliates.value.length)
 const additional = computed(() => newAffiliates.value.length)
 
 // Remove new affiliate from the table (unsave)
 function removeNewAffiliate(id: string) {
-  newAffiliates.value = newAffiliates.value.filter((affiliate) => affiliate.affiliate.id !== id)
+  newAffiliates.value = newAffiliates.value.filter((affiliate) => affiliate.id !== id)
 }
 
 async function initAffiliates() {
@@ -397,9 +403,9 @@ async function initAffiliates() {
 
 if (route.name === 'addAffiliate') initAffiliates()
 
-// -----------------------------------------------------
+// ------------------------------------------------------------------------------------------------
 
-// Adding ---------------------------------------------
+// Adding -----------------------------------------------------------------------------------------
 
 import dayjs from 'dayjs'
 
@@ -407,11 +413,17 @@ import dayjs from 'dayjs'
 const confirming = ref(false)
 const successMessage = ref<string>('')
 
+// Section of the form
+const isSiteAdminSection = ref(false)
+
+// Existing Account
 const isSelectExisting = ref(false)
 const isSelectedExisting = ref(false)
 
 // Data of the form
 const data = reactive<IAffiliate>({ ...AFFILIATE_FORM_INIT_STATE })
+const tempAffiliateInstance = ref<IAffiliate>()
+const newSiteAdmins = ref<IAccount[]>([])
 
 // Reset data of the form to initial state
 function resetAffiliateFormData() {
@@ -429,27 +441,25 @@ function resetAccountFormData(clearAffilateName: Boolean) {
   })
 }
 
-// Add new affiliate (unsave)
-const isSiteAdminSection = ref(false)
-const dataInstance = ref()
-
+// [1/2] Go to site admin section
 function addAffiliate() {
   displayMessage.value.isShown = false
   try {
     // Generate temporary id with timestamp
     data.id = `TEMP_${dayjs().unix()}`
+
     // Validation
     const validation = validateAffiliate(data)
     if (validation.error) throw validation.error
-    dataInstance.value = JSON.parse(JSON.stringify(data)) as IAffiliate
+
     // Check localized name, if not exist, duplicate English name
-    if (!dataInstance.value.name_th) dataInstance.value.name_th = dataInstance.value.name_en
+    tempAffiliateInstance.value = JSON.parse(JSON.stringify(data))
+
+    // Set affiliate of the account
+    accountData.affiliate = data
+
+    // Switch to site admin section
     isSiteAdminSection.value = true
-    // Set affiliate name for account form
-    accountData.affiliate = t('template', {
-      en: data.name_en,
-      th: data.name_th ? data.name_th : data.name_en,
-    })
   } catch (error) {
     console.error(error)
     if (error instanceof ValidationError) {
@@ -460,17 +470,18 @@ function addAffiliate() {
   }
 }
 
-// Add new affiliate with account to the table (unsave)
+// [2/2] Add new affiliate with account to the table (unsave)
 function addAffiliateWithAccount() {
   try {
     // Validation
     const validation = validateAccount(accountData, {})
     if (validation.error) throw validation.error
-    const accountDataInstance = JSON.parse(JSON.stringify(accountData)) as IAccount
-    newAffiliates.value.push({
-      affiliate: dataInstance.value as IAffiliate,
-      site_admin: accountDataInstance as IAccount,
-    })
+
+    // Push affiliate and account to the list
+    if (tempAffiliateInstance.value) newAffiliates.value.push(tempAffiliateInstance.value)
+    newSiteAdmins.value.push(JSON.parse(JSON.stringify(accountData)))
+
+    // Reset form
     displayMessage.value.isShown = false
     unselectExisting()
     resetAffiliateFormData()
@@ -490,9 +501,9 @@ function addAffiliateWithAccount() {
   }
 }
 
-// -----------------------------------------------------
+// ------------------------------------------------------------------------------------------------
 
-// Edit added affiliate --------------------------------
+// Edit added affiliate ---------------------------------------------------------------------------
 
 const affiliateToEdit = ref<IAffiliate>()
 const confirmEditDialog = ref()
@@ -506,16 +517,17 @@ function confirmEditAffiliate() {
   const id = affiliateToEdit.value?.id
   if (!id) return
   // Apply specific affiliate and admin account to the form
-  const affiliate = newAffiliates.value.find((affiliate) => affiliate.affiliate.id === id)
-  if (!affiliate) return
-  Object.entries(affiliate.affiliate).forEach(([key, val]) => {
+  const affiliate = newAffiliates.value.find((affiliate) => affiliate.id === id)
+  const account = newSiteAdmins.value.find((account) => account.affiliate === id)
+  if (!affiliate || !account) return
+  Object.entries(affiliate).forEach(([key, val]) => {
     // Prevent adding TH name if it's the same as EN name
-    if (key === 'name_th' && val === affiliate.affiliate.name_en) return
+    if (key === 'name_th' && val === affiliate.name_en) return
     // Assign to data
     data[key as keyof IAffiliate] = val as never
   })
-  Object.entries(affiliate.site_admin).forEach(([key, val]) => {
-    if (affiliate.site_admin.id != null) isSelectedExisting.value = true
+  Object.entries(account).forEach(([key, val]) => {
+    if (account.id != null) isSelectedExisting.value = true
     accountData[key as keyof IAccount] = val as never
   })
   isSiteAdminSection.value = false
@@ -523,9 +535,9 @@ function confirmEditAffiliate() {
   removeNewAffiliate(id)
 }
 
-// -----------------------------------------------------
+// ------------------------------------------------------------------------------------------------
 
-// Remove added affiliate --------------------------------
+// Remove added affiliate -------------------------------------------------------------------------
 
 const affiliateToRemove = ref<IAffiliate>()
 const confirmRemoveDialog = ref()
@@ -535,9 +547,9 @@ function removeAddedAffiliate(affiliate: IAffiliate) {
   confirmRemoveDialog.value.visible = true
 }
 
-// -----------------------------------------------------
+// ------------------------------------------------------------------------------------------------
 
-// Edting page -----------------------------------------
+// Edting page ------------------------------------------------------------------------------------
 
 const dataBeforeChange = ref<IAffiliate>()
 const id = ref<string>()
@@ -551,9 +563,6 @@ async function getSpecificAffiliate(affiliateId: string) {
     dataBeforeChange.value = JSON.parse(JSON.stringify(data))
   } catch (error) {
     console.error(error)
-    // TODO: Handle error
-    console.error(`Error getting specific affiliate.`)
-    console.error(error)
     displayMessage.value.severity = 'error'
     if (error instanceof AxiosError) {
       const e = getResponseErrorMessage(error)
@@ -565,14 +574,13 @@ async function getSpecificAffiliate(affiliateId: string) {
 
 // On editing page
 if (route.name === 'editAffiliate') {
-  // TODO: Getting current affiliate data from API
   id.value = route.params.id as string
   getSpecificAffiliate(id.value)
 }
 
-// ------------------------------------------------------
+// -------------------------------------------------------------------------------------------------
 
-// Confirm update status --------------------------------
+// Confirm update status ---------------------------------------------------------------------------
 
 const confirmUpdateStatusDialog = ref()
 
@@ -587,9 +595,9 @@ function confirmUpdateStatus() {
   confirmUpdateStatusDialog.value.visible = false
 }
 
-// ------------------------------------------------------
+// -------------------------------------------------------------------------------------------------
 
-// Handle unsave changes or nothing changes --------------------------------
+// Handle unsave changes or nothing changes --------------------------------------------------------
 
 import { getInvalidKeys, setFormValidationStates, isDiffer } from '@/utils/form'
 
@@ -606,12 +614,12 @@ function handleSuccessfulClose() {
   router.push({ name: 'affiliates' })
 }
 
-// -----------------------------------------------------
+// ------------------------------------------------------------------------------------------------
 
-// Validation ------------------------------------------
+// Validation -------------------------------------------------------------------------------------
 
-import { IFormValidationState } from '@/types/form'
 import { ValidationError } from 'joi'
+import { IFormValidationState } from '@/types/form'
 import { validateAffiliate } from './validators/affiliate'
 import { validateAccount } from '../account-form/validators/account'
 import { scrollToTop } from '@/utils/screen'
@@ -665,9 +673,9 @@ watch(validationError, (ve: ValidationError) => {
   })
 })
 
-// -----------------------------------------------------
+// ------------------------------------------------------------------------------------------------
 
-// Submit ----------------------------------------------
+// Submit -----------------------------------------------------------------------------------------
 
 import { getCSRFConfig } from '@/utils/auth'
 
@@ -682,29 +690,27 @@ async function saveNewAffiliate() {
 
     // Send submit request
     let newAffiliatesList = newAffiliates.value.map((aff) => ({
-      affiliate: {
-        name_th: aff.affiliate.name_th,
-        name_en: aff.affiliate.name_en,
-        location: aff.affiliate.location,
-        type: aff.affiliate.type,
-        is_active: aff.affiliate.is_active,
-        primary_email: aff.affiliate.primary_email,
-      },
-      site_admin: {
-        id: aff.site_admin.id,
-        first_name: aff.site_admin.first_name,
-        middle_name: aff.site_admin.middle_name,
-        last_name: aff.site_admin.last_name,
-        email: aff.site_admin.email,
-        inter_call_code: aff.site_admin.inter_call_code,
-        account_mobile: aff.site_admin.account_mobile,
-        roles: aff.site_admin.roles,
-        is_active: aff.site_admin.is_active,
-      },
+      name_th: aff.name_th,
+      name_en: aff.name_en,
+      location: aff.location,
+      type: aff.type,
+      is_active: aff.is_active,
+      primary_email: aff.primary_email,
+    }))
+    let newSiteAdminsList = newSiteAdmins.value.map((sa) => ({
+      id: sa.id,
+      first_name: sa.first_name,
+      middle_name: sa.middle_name,
+      last_name: sa.last_name,
+      email: sa.email,
+      inter_call_code: sa.inter_call_code,
+      account_mobile: sa.account_mobile,
+      roles: sa.roles,
+      is_active: sa.is_active,
+      affiliate: sa.affiliate.name_en,
     }))
     if (newAffiliatesList.length <= 0) return
-    const body = { affiliates: newAffiliatesList }
-    //TODO:
+    const body = { affiliates: newAffiliatesList, site_admins: newSiteAdminsList }
     const result = await axios.post(`/api/affiliate/info`, body, getCSRFConfig())
 
     // Set success message
@@ -755,5 +761,5 @@ async function saveSpecificAffiliate(affiliateId: string) {
   }
 }
 
-// -----------------------------------------------------
+// ------------------------------------------------------------------------------------------------
 </script>
