@@ -195,7 +195,7 @@ const foundActiveConsent = ref(false)
 
 function getFoundActiveConsentStatus(defaultStatus: boolean) {
   // If the route is consentPreview, return the value of foundActiveConsent
-  if (route.name === 'consentPreview') return foundActiveConsent.value
+  if (route.name === 'consentPreview') return !foundActiveConsent.value
   return defaultStatus
 }
 
