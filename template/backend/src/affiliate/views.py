@@ -2,6 +2,7 @@ from django.conf import settings
 from django.http import JsonResponse
 from django.utils.decorators import method_decorator
 from django.views.decorators.csrf import csrf_protect
+from django.forms.models import model_to_dict
 from authentication.decorators import permission_required
 
 from rest_framework import status
@@ -15,6 +16,7 @@ from app_utils.query_request import filter_by_parts, get_query_limit
 from app_utils.notifications import notify_users
 from affiliate.utils import get_site_admins
 from app_utils.folder_banner import main as make_dir
+from app_utils.send_email_partner import send_email_corp
 
 from affiliate.serializers import AffiliateSerializer
 
@@ -157,6 +159,29 @@ class Affiliate(APIView):
             if request.user.belong_admin_unit:
                 # TODO: Send notification to each new affiliate
                 notified_affiliate = True
+            
+            # * BYPASS-ABLE FOR DEVELOPMENT
+            if not settings.BYPASS_EXTERNAL_SERVICE:
+                # prepare data
+                new_affiliate_list = []
+                for aff in new_affiliates:
+                    aff_dict = dict(
+                        id = None, 
+                        partner = partner_obj.id,
+                        affiliate_name = aff['name_en'] if partner_obj.B1_email_notification_language == "english" else aff['name_th'],
+                        email = aff['primary_email'],
+                        site_admin_email = None, 
+                    )
+                    new_affiliate_list.append(aff_dict)
+
+                send_email_corp(
+                    mail_template_no        = 'G5-2B',
+                    recipient_email_list    = new_affiliate_list,
+                    pref_lang               = partner_obj.B1_email_notification_language,
+                    sender_id               = request.user.id,
+                    partner_name            = partner_obj.name_en if partner_obj.B1_email_notification_language == "english" else partner_obj.name_th,
+                    partner_domain_slug     = partner_obj.domain_slug
+                )
 
             logging.info(
                 f"user '{request.user}' was creating {len(new_affiliates)} new affiliate(s)."
@@ -209,6 +234,10 @@ class Affiliate(APIView):
 
             # Update affiliate info
             affiliate_obj = affiliate.objects.get(id=data["id"])
+
+            # Get previous name
+            previous_name = affiliate_obj.name_en if affiliate_obj.partner.B1_email_notification_language == "english" else affiliate_obj.name_th
+
             affiliate_obj.name_en = data["name_en"]
             affiliate_obj.name_th = data["name_th"]
             affiliate_obj.location = data["location"]
@@ -231,6 +260,22 @@ class Affiliate(APIView):
                     )
                     # TODO: Send email
                     notified_affiliate = True
+                
+                # * BYPASS-ABLE FOR DEVELOPMENT
+                if not settings.BYPASS_EXTERNAL_SERVICE:
+                    # prepare data for G5-3B
+                    affiliate_dict = model_to_dict(affiliate_obj, fields=["partner", "name_en", "name_th", "primary_email"])
+                    affiliate_dict = dict(id=None, partner=affiliate_dict['partner'], affiliate_name=previous_name, email=affiliate_dict['primary_email'])
+
+                    send_email_corp(
+                        mail_template_no        = 'G5-3B',
+                        recipient_email_list    = [affiliate_dict],
+                        pref_lang               = affiliate_obj.partner.B1_email_notification_language,
+                        sender_id               = request.user.id,
+                        partner_name            = affiliate_obj.partner.name_en if affiliate_obj.partner.B1_email_notification_language == "english" else affiliate_obj.partner.name_th,
+                        new_affiliate_name      = data["name_en"] if affiliate_obj.partner.B1_email_notification_language == "english" else data["name_th"],
+                        updated_at              = affiliate_obj.updated_at.strftime("%d/%m/%Y %X")
+                    )
 
             except Exception as e:
                 logging.error(f"Cannot send notification or email: {str(e)}")
