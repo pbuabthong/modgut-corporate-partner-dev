@@ -62,7 +62,7 @@ const consentFile = ref()
 
 import { usePartner } from '@/composables/partner'
 const { partnerInfo } = usePartner()
-const hostname = computed(() => location.protocol == 'https:' ? `https://${partnerInfo.value.ext_ip}:8080` : `http://${partnerInfo.value.ext_ip}:8080`)
+const hostname = computed(() => location.protocol == 'https:' ? `https://${partnerInfo.value.domain_slug}:8080` : `http://${partnerInfo.value.ext_ip}:8080`)
 
 // Active Consent ------------------------------------
 
