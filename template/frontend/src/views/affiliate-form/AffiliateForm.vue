@@ -708,7 +708,6 @@ async function saveNewAffiliate() {
       is_active: sa.is_active,
       affiliate: sa.affiliate.name_en,
     }))
-    console.log(newSiteAdminsList)
     if (newAffiliatesList.length <= 0) return
     const body = { affiliates: newAffiliatesList, site_admins: newSiteAdminsList }
     const result = await axios.post(`/api/affiliate/info`, body, getCSRFConfig())

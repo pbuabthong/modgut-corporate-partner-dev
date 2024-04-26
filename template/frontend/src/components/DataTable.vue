@@ -146,7 +146,6 @@ function initSortOrdering() {
         ? value
         : props.sortOrdering[key].indexOf(value)
     })
-    console.log(props.data)
   })
 }
 
