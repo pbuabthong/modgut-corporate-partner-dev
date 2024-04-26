@@ -24,7 +24,7 @@ export interface IRelatedAffiliate {
   number_of_registered_kit: number
 }
 
-export interface IAffilateWithAdmin {
+export interface IAffilateWithSiteAdmin {
   affiliate: IAffiliate
   site_admin: IAccount
 }
