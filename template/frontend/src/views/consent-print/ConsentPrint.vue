@@ -20,7 +20,7 @@
         :label="t('common.print')"
         size="large"
         icon="fa-solid fa-print"
-        :disabled="!getFoundActiveConsentStatus(false)"
+        :disabled="getFoundActiveConsentStatus(false)"
         class="c-btn-pri"
       />
       <Button
@@ -30,7 +30,7 @@
         icon="fa-solid fa-caret-right"
         rounded
         :isLoading="isLoading"
-        :disabled="isLoading || !getFoundActiveConsentStatus(false) || enableGoingNext"
+        :disabled="isLoading || getFoundActiveConsentStatus(false) || enableGoingNext"
         class="c-btn-pri"
       />
     </div>
