@@ -138,6 +138,7 @@
             <template v-for="(field, key) in accountForm">
               <InputBox
                 v-if="key === 'affiliate'"
+                id="affiliate"
                 :modelValue="t('template', { th: data.name_th || data.name_en, en: data.name_en })"
                 :label="t('title.affiliate')"
                 disabled
