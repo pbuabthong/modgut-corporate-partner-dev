@@ -137,6 +137,7 @@
       :formData="formData"
       @check="$emit('checkExisting')"
       @selectExisting="handleSelectedExisting"
+      class="tw-z-50 tw-fixed"
     />
   </div>
 </template>

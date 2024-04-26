@@ -14,8 +14,8 @@
             :class="{ 'p-invalid': invalid }"
             class="p-outline-none tw-border-0 tw-w-full tw-p-0 tw-pl-3"
           />
-          <label :for="id" class="tw-leading-6">
-            {{ placeholder }}
+          <label :for="id" class="tw-leading-6 tw-w-11/12 tw-flex tw-gap-1">
+            <div class="tw-truncate">{{ placeholder }}</div>
             <span v-if="required" class="tw-text-rose-500">*</span>
           </label>
         </div>
@@ -255,6 +255,7 @@
     </div>
   </div>
 </template>
+
 <script lang="ts" setup>
 import { PropType, computed, onMounted, ref } from 'vue'
 import { formatDate } from '@/utils/date'
