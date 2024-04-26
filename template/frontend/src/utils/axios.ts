@@ -38,6 +38,7 @@ function setup() {
       return response
     },
     (error) => {
+      if (!error.config) return Promise.reject(error)
       const requestKey = getRequestKey(error.config)
       // Remove this request from the pending requests
       pendingRequests.delete(requestKey)
