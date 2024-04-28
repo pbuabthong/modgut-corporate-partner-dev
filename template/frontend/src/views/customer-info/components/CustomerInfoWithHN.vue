@@ -12,9 +12,6 @@ defineProps({
   linebreak: { type: Boolean, default: false },
 })
 
-import { useRoute } from 'vue-router'
-const route = useRoute()
-
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
 
@@ -28,18 +25,22 @@ const data = computed(() => [
 // ----------------------------------------------------------------
 
 // Customer Info --------------------------------------------------
+import { useRoute } from 'vue-router'
+const route = useRoute()
+
+import { getPersistCustomer, setPersistCustomer, clearPersistCustomer } from '@/stores/customer'
 
 import { ICustomerIdentifier } from '@/types/data'
-import { getFullname } from '@/utils/profile'
-
-import { useCustomer } from '@/composables/customer'
-const { getCustomerInfo } = useCustomer()
 
 const identifier = ref<ICustomerIdentifier>({ ...CUSTOMER_IDENTIFIER_INIT_STATE })
 
 async function initCustomerInfo() {
-  const result = await getCustomerInfo(parseInt(route.query.cid as string))
-  identifier.value = { hn: result.hn, fullname: getFullname(result) }
+  if (!getPersistCustomer() || getPersistCustomer().id != route.query.cid) {
+    clearPersistCustomer()
+    setPersistCustomer()
+  }
+  const result = getPersistCustomer()
+  identifier.value = { hn: result.hn, fullname: result.fullname }
 }
 initCustomerInfo()
 

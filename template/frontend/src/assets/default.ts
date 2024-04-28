@@ -10,6 +10,7 @@ import {
   ITestKitRegistration,
   IAccountAuthStore,
   ICustomerIdentifier,
+  ICustomerRegistrationStore,
   ITestKitDT,
   ITestKitInfo,
   ITestOrderInfo,
@@ -125,6 +126,12 @@ export const CUSTOMER_PROFILE_FORM_INIT_STATE: ICustomerProfile = {
 }
 
 export const CUSTOMER_IDENTIFIER_INIT_STATE: ICustomerIdentifier = {
+  hn: '',
+  fullname: '',
+}
+
+export const CUSTOMER_REGISTRATION_STORE_INIT_STATE: ICustomerRegistrationStore = {
+  id: undefined,
   hn: '',
   fullname: '',
 }
