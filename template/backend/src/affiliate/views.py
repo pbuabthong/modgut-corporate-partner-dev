@@ -236,13 +236,13 @@ class Affiliate(APIView):
             if not settings.BYPASS_EXTERNAL_SERVICE:
                 # prepare data
                 new_affiliate_list = []
-                for aff in new_affiliates:
+                for i, aff in enumerate(new_affiliates):
                     aff_dict = dict(
                         id = None, 
                         partner = partner_obj.id,
                         affiliate_name = aff['name_en'] if partner_obj.B1_email_notification_language == "english" else aff['name_th'],
                         email = aff['primary_email'],
-                        site_admin_email = None, 
+                        site_admin_email = new_site_admin_list[i]['email'], 
                     )
                     new_affiliate_list.append(aff_dict)
 
