@@ -181,6 +181,7 @@ class Affiliate(APIView):
                 )
 
                 # Check if staff is new or existing
+                new_site_admin_list = []
                 if staff['id'] == None:
                     # Generated & Formatted data
                     username = generate_username_from_email(staff["email"])
@@ -205,6 +206,7 @@ class Affiliate(APIView):
                         belong_admin_unit=belong_admin_unit,
                     )
                     new_site_admin_obj.set_unusable_password()
+                    new_site_admin_list.append(model_to_dict(new_site_admin_obj))
 
                     # Create new user_display_role relation
                     user_display_role_objs = []
@@ -245,6 +247,7 @@ class Affiliate(APIView):
                     )
                     new_affiliate_list.append(aff_dict)
 
+                # G5-2B: Send email when admin create new Affiliate
                 send_email_corp(
                     mail_template_no        = 'G5-2B',
                     recipient_email_list    = new_affiliate_list,
@@ -253,6 +256,17 @@ class Affiliate(APIView):
                     partner_name            = partner_obj.name_en if partner_obj.B1_email_notification_language == "english" else partner_obj.name_th,
                     partner_domain_slug     = partner_obj.domain_slug
                 )
+
+                # G1-1B: Send email when admin create new Affiliate and add new side admin
+                if staff['id'] == None:
+                    send_email_corp(
+                        mail_template_no        = 'G1-1B',
+                        recipient_email_list    = new_site_admin_list,
+                        pref_lang               = partner_obj.B1_email_notification_language,
+                        sender_id               = request.user.id,
+                        partner_name            = partner_obj.name_en if partner_obj.B1_email_notification_language == "english" else partner_obj.name_th,
+                        partner_domain_slug     = partner_obj.domain_slug
+                    )
 
             logging.info(
                 f"user '{request.user}' was creating {len(new_affiliates)} new affiliate(s)."
