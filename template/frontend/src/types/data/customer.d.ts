@@ -76,3 +76,9 @@ export interface ICustomerIdentifier {
   hn: string
   fullname: string
 }
+
+export interface ICustomerRegistrationStore {
+  id: number | undefined
+  hn: string
+  fullname: string
+}
