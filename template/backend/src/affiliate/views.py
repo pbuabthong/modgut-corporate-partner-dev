@@ -138,7 +138,6 @@ class Affiliate(APIView):
 
             # [VALIDATION] Validate existing accounts by email for new staffs
             exactly_new_site_admins = list(filter(lambda sa: sa['id'] == None, new_site_admins))
-            print(exactly_new_site_admins)
             existing_emails = User.objects.filter(
                 email__in=list(map(lambda s: s["email"], exactly_new_site_admins))
             )
@@ -159,7 +158,7 @@ class Affiliate(APIView):
                 
                 # * Create new affiliate
                 new_affiliate_obj = affiliate.objects.create(
-                    id=generate_id(partner_obj.domain_slug.upper(), affiliate),
+                    id=generate_id(f"{partner_obj.domain_slug.upper()}_A", affiliate),
                     name_en=aff["name_en"],
                     name_th=aff["name_th"],
                     location=aff["location"],
