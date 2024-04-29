@@ -441,7 +441,7 @@ async function sendWithdrawConsentRequest() {
 
 // Create websocket connection to receive consent response
 function createWSConnection(token: string) {
-  const websocket = new WebSocket(location.protocol == 'https:' ? `wss://${partnerInfo.value.domain_slug}.modgut.com:8100` : `ws://${partnerInfo.value.ext_ip}:8100`)
+  const websocket = new WebSocket(location.protocol == 'https:' ? `wss://${partnerInfo.value.domain_slug}.modgut.com` : `ws://${partnerInfo.value.ext_ip}:8100`)
   websocket.onopen = () => websocket.send(token)
   websocket.onmessage = handleWSMessage
 }
