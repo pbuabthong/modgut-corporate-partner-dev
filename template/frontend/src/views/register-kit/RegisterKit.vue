@@ -37,7 +37,10 @@
             @click="showKitInfo = !showKitInfo"
           >
             <div>{{ kit.package_name || kit.package_id || '—' }}</div>
-            <i v-if="kit.package_name" class="fa-solid fa-circle-info tw-text-pri-900"></i>
+            <i
+              class="fa-solid fa-circle-info"
+              :class="{ 'tw-text-white': !kit.package_name, ' tw-text-pri-900': kit.package_name }"
+            ></i>
           </div>
           <div class="tw-relative sm:tw-m-0 tw-m-2" v-if="showKitInfo && kit.package_name">
             <i class="fa-solid fa-caret-left tw-absolute -tw-left-1 tw-text-pri-800"></i>
