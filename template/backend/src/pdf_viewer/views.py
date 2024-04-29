@@ -174,6 +174,6 @@ def get_report(request, report_hash, report_name):
 
         # Tell NGINX to serve file
         response = HttpResponse()
-        response["X-Accel-Redirect"] = "/protected/client/" + pdf_path
+        response["X-Accel-Redirect"] = "/protected/" + pdf_path
         response["Content-Type"] = "application/pdf"
         return response
