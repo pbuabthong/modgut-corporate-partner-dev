@@ -47,6 +47,7 @@ class ReportResponse(APIView):
                         "error_i18n": "testReportNotReady",
                     }
                 )
+            logging.info("file_path: " + os.path.join(pdf_report_obj.hash_path_on_partner, pdf_report_obj.real_path_on_partner))
 
             # Return the file path of the report
             return JsonResponse(
@@ -170,9 +171,12 @@ def get_report(request, report_hash, report_name):
             f = open(
                 os.path.join(settings.BASE_DIR, "protected/", pdf_path), "rb"
             )
+            logging.info(f"File path DEBUG T: {pdf_path}")
+            return JsonResponse({"file_path": pdf_path})
             return FileResponse(f)
 
         # Tell NGINX to serve file
+        logging.info(f"File path DEBUG F: {pdf_path}")
         response = HttpResponse()
         response["X-Accel-Redirect"] = "/protected/" + pdf_path
         response["Content-Type"] = "application/pdf"
