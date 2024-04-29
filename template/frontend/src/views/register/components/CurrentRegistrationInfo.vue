@@ -42,7 +42,7 @@ async function initCustomerInfo() {
   if (!cid) return
   if (!getPersistCustomer() || getPersistCustomer().id != cid ) {
     clearPersistCustomer()
-    await setPersistCustomer()
+    await setPersistCustomer(cid)
   }
   const result = await getPersistCustomer()
   identifier.value = { hn: result.hn, fullname: result.fullname }

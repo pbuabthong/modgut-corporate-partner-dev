@@ -34,10 +34,11 @@ import { ICustomerIdentifier } from '@/types/data'
 
 const identifier = ref<ICustomerIdentifier>({ ...CUSTOMER_IDENTIFIER_INIT_STATE })
 
+const cid = route.query.cid
 async function initCustomerInfo() {
-  if (!getPersistCustomer() || getPersistCustomer().id != route.query.cid) {
+  if (!getPersistCustomer() || getPersistCustomer().id != cid) {
     clearPersistCustomer()
-    setPersistCustomer()
+    setPersistCustomer(parseInt(cid as string))
   }
   const result = getPersistCustomer()
   identifier.value = { hn: result.hn, fullname: result.fullname }
