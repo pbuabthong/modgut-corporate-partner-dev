@@ -159,7 +159,7 @@ class ReportResponse(APIView):
 
 
 def get_report(request, report_hash, report_name):
-
+    logging.info(f"report_hash: {report_hash}, report_name: {report_name}")
     if request.method == "GET":
         pdf_obj = get_object_or_404(
             pdf_report, hash_path_on_partner=report_hash, real_path_on_partner=report_name
