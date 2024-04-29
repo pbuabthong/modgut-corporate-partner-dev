@@ -52,7 +52,7 @@ class ReportResponse(APIView):
             return JsonResponse(
                 {
                     "file_path": os.path.join(
-                        pdf_report_obj.hash_path, pdf_report_obj.real_path
+                        pdf_report_obj.hash_path_on_partner, pdf_report_obj.real_path_on_partner
                     )
                 },
                 safe=False,
@@ -161,14 +161,14 @@ def get_report(request, report_hash, report_name):
 
     if request.method == "GET":
         pdf_obj = get_object_or_404(
-            pdf_report, hash_path=report_hash, real_path=report_name
+            pdf_report, hash_path_on_partner=report_hash, real_path_on_partner=report_name
         )
-        pdf_path = pdf_obj.real_path
+        pdf_path = pdf_obj.real_path_on_partner
 
         if settings.DEBUG:
             # Serve file directly
             f = open(
-                os.path.join(settings.BASE_DIR, "protected/client/", pdf_path), "rb"
+                os.path.join(settings.BASE_DIR, "protected/", pdf_path), "rb"
             )
             return FileResponse(f)
 
