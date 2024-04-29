@@ -154,6 +154,7 @@ class Affiliate(APIView):
 
             # Create new affiliate(s) and site admin(s)
             affiliate_obj_list = []
+            new_site_admin_list = []
             for index, aff in enumerate(new_affiliates):
                 
                 # * Create new affiliate
@@ -180,7 +181,6 @@ class Affiliate(APIView):
                 )
 
                 # Check if staff is new or existing
-                new_site_admin_list = []
                 if staff['id'] == None:
                     # Generated & Formatted data
                     username = generate_username_from_email(staff["email"])
