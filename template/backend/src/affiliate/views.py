@@ -153,8 +153,7 @@ class Affiliate(APIView):
                 )
 
             # Create new affiliate(s) and site admin(s)
-            affiliate_obj_list = []
-            new_site_admin_list = []
+            affiliate_obj_list, new_site_admin_list = [], []
             for index, aff in enumerate(new_affiliates):
                 
                 # * Create new affiliate
