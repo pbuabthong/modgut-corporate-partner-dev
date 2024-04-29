@@ -12,7 +12,7 @@ class affiliate(models.Model):
         ("Laboratory", "Laboratory"),
     ]
 
-    id = models.CharField(max_length=24, primary_key=True)
+    id = models.CharField(max_length=70, primary_key=True)
     partner = models.ForeignKey(partner, on_delete=models.CASCADE)
     name_en = models.CharField(max_length=256, unique=True)
     name_th = models.CharField(max_length=256, unique=True)
