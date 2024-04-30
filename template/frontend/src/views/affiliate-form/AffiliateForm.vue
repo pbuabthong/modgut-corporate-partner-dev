@@ -156,7 +156,7 @@
                 :showFilter="field.showFilter"
                 :required="field.required"
                 :helpText="field.helpText"
-                :disabled="isLoading || isSelectedExisting"
+                :disabled="isLoading || checkDisabledAccountFields(key as string)"
                 v-model:invalid="accountValidationState[field.dataKey].state"
                 v-model:errorMessage="accountValidationState[field.dataKey].message"
                 :class="field.span"
@@ -339,14 +339,6 @@ import { config } from './configs/formConfig'
 // Data of affiliate form
 const affiliateForm = reactive<IAffiliateForm>(config)
 
-import { useAccountForm } from '../account-form/composables/form'
-const { fields } = useAccountForm()
-
-const accountForm = fields
-
-// Data of account form
-const accountData = reactive<IAccount>({ ...ACCOUNT_FORM_INIT_STATE })
-
 // Select Existing Account
 function selectExisting(account: IAccount) {
   if (!account) return
@@ -405,7 +397,7 @@ if (route.name === 'addAffiliate') initAffiliates()
 
 // ------------------------------------------------------------------------------------------------
 
-// Adding -----------------------------------------------------------------------------------------
+// Adding Affiliate -------------------------------------------------------------------------------
 
 import dayjs from 'dayjs'
 
@@ -413,31 +405,15 @@ import dayjs from 'dayjs'
 const confirming = ref(false)
 const successMessage = ref<string>('')
 
-// Section of the form
-const isSiteAdminSection = ref(false)
-
-// Existing Account
-const isSelectExisting = ref(false)
-const isSelectedExisting = ref(false)
-
 // Data of the form
 const data = reactive<IAffiliate>({ ...AFFILIATE_FORM_INIT_STATE })
 const tempAffiliateInstance = ref<IAffiliate>()
-const newSiteAdmins = ref<IAccount[]>([])
 
 // Reset data of the form to initial state
 function resetAffiliateFormData() {
   isSiteAdminSection.value = false
   Object.entries(AFFILIATE_FORM_INIT_STATE).forEach(([key, val]) => {
     data[key as keyof IAffiliate] = val as never
-  })
-}
-
-// Reset data of the form to initial state
-function resetAccountFormData(clearAffilateName: Boolean) {
-  Object.entries(ACCOUNT_FORM_INIT_STATE).forEach(([key, val]) => {
-    if (!clearAffilateName && key == 'affiliate') return
-    accountData[key as keyof IAccount] = val as never
   })
 }
 
@@ -455,8 +431,8 @@ function addAffiliate() {
     // Check localized name, if not exist, duplicate English name
     tempAffiliateInstance.value = JSON.parse(JSON.stringify(data))
 
-    // Set affiliate of the account
-    accountData.affiliate = data
+    // Set affiliate of the account (Clone to prevent reactivity after reset)
+    accountData.affiliate = JSON.parse(JSON.stringify(data))
 
     // Switch to site admin section
     isSiteAdminSection.value = true
@@ -470,11 +446,38 @@ function addAffiliate() {
   }
 }
 
+// ------------------------------------------------------------------------------------------------
+
+// Adding Account ---------------------------------------------------------------------------------
+
+import { useSiteAdminForm } from './composables/siteAdminForm'
+const { fields: accountForm } = useSiteAdminForm()
+
+// Section of the form
+const isSiteAdminSection = ref(false)
+
+// Data of account form
+const accountData = reactive<IAccount>({ ...ACCOUNT_FORM_INIT_STATE })
+
+// Existing Account
+const isSelectExisting = ref(false)
+const isSelectedExisting = ref(false)
+
+const newSiteAdmins = ref<IAccount[]>([])
+
+// Reset data of the form to initial state
+function resetAccountFormData(clearAffilateName: Boolean) {
+  Object.entries(ACCOUNT_FORM_INIT_STATE).forEach(([key, val]) => {
+    if (!clearAffilateName && key == 'affiliate') return
+    accountData[key as keyof IAccount] = val as never
+  })
+}
+
 // [2/2] Add new affiliate with account to the table (unsave)
 function addAffiliateWithAccount() {
   try {
     // Validation
-    const validation = validateAccount(accountData, {})
+    const validation = validateAccount(accountData, {}, 'Site Admin')
     if (validation.error) throw validation.error
 
     // Push affiliate and account to the list
@@ -494,11 +497,19 @@ function addAffiliateWithAccount() {
         accountValidationState[k as string].state = true
         const message = ve.details.find((d) => d.context?.label === k)?.message
         accountValidationState[k as string].message = message as string
-        displayMessage.value.message = t('error.invalidStaffProfile')
+      })
+      displayMessage.value.message = t('error.invalidStaffProfile', {
+        info: t('instruction.checkFormValidity'),
       })
     }
     displayMessage.value.isShown = true
   }
+}
+
+// Check disabled fields
+function checkDisabledAccountFields(key: string) {
+  if (key === 'roles') return false
+  return isSelectedExisting.value
 }
 
 // ------------------------------------------------------------------------------------------------
@@ -518,7 +529,7 @@ function confirmEditAffiliate() {
   if (!id) return
   // Apply specific affiliate and admin account to the form
   const affiliate = newAffiliates.value.find((affiliate) => affiliate.id === id)
-  const account = newSiteAdmins.value.find((account) => account.affiliate === id)
+  const account = newSiteAdmins.value.find((account) => account.affiliate.id === id)
   if (!affiliate || !account) return
   Object.entries(affiliate).forEach(([key, val]) => {
     // Prevent adding TH name if it's the same as EN name
