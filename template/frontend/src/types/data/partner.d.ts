@@ -25,6 +25,7 @@ export interface IPartner {
   status: string
   vm_name: string
   ext_ip: string
+  app_ver: string
   // Master Code
   accepted_test_kits: IMasterCode[]
 }
