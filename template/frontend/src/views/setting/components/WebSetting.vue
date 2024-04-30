@@ -1,6 +1,5 @@
 <template>
   <PartnerInfo :partnerInfo="partnerInfo" :logoFile="logoFile" />
-  <MasterCode :partnerInfo="partnerInfo" />
   <Container :title="''">
     <Container v-for="configGroup in config" :title="t(configGroup.title)" bordered>
       <ul class="tw-ml-3 sm:tw-ml-6">
@@ -185,7 +184,6 @@ import RadioButton from 'primevue/radiobutton'
 import Checkbox from 'primevue/checkbox'
 import Container from '@/components/Container.vue'
 import PartnerInfo from './PartnerInfo.vue'
-import MasterCode from './MasterCode.vue'
 import Button from '@/components/Button.vue'
 import InputBox from '@/components/InputBox.vue'
 
