@@ -67,7 +67,7 @@ export const customerSchema = Joi.object({
     'date.base': 'validation.empty.any',
     'custom.invalid.age': 'validation.invalid.age',
   }),
-  religion: Joi.string().allow(...PROFILE_RELIGION_CHOICES.map((option) => option.value), ''),
+  religion: Joi.string().allow(...PROFILE_RELIGION_CHOICES.map((option) => option.value), '', null),
   weight: Joi.number().positive().messages({ 'number.positive': 'validation.number.positive' }),
   height: Joi.number().positive().messages({ 'number.positive': 'validation.number.positive' }),
   inter_call_code: Joi.string().allow(''),
