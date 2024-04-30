@@ -2,6 +2,7 @@ from rest_framework import serializers
 from partner.models import partner
 from qr_code.models import master_qr_table
 
+
 class PartnerSerializer(serializers.ModelSerializer):
     B3_1_noti_from_partner_to_affiliate_required = serializers.SerializerMethodField()
     accepted_test_kits = serializers.SerializerMethodField()
@@ -14,10 +15,11 @@ class PartnerSerializer(serializers.ModelSerializer):
             "name_en",
             "type",
             "location",
-            "domain_slug",
             "primary_email",
             "inter_call_code",
             "primary_mobile",
+            # Accepted Businesses and Distributors
+            "accepted_test_kits",
             # Workflow Configuration
             "A1_1_is_order_noti_from_modgut_to_partner_customer_allowed",
             "A1_1_1_day2delay_send_report",
@@ -31,9 +33,10 @@ class PartnerSerializer(serializers.ModelSerializer):
             "B4_2_noti_from_affiliate_to_partner_email",
             "C1_is_lifestyle_questionnaire_required",
             "C1_1_is_lifestyle_questionnaire_mandatory",
-            # Accepted Businesses and Distributors
-            "accepted_test_kits",
-            "ext_ip"
+            # Web Configuration
+            "domain_slug",
+            "ext_ip",
+            "app_ver",
         ]
 
     def get_B3_1_noti_from_partner_to_affiliate_required(self, obj):

@@ -1,5 +1,10 @@
 from account.models import User, display_role, user_display_role
-from account.utils import ADMIN_UNIT_ROLES, generate_username_from_email, get_display_roles, get_system_roles
+from account.utils import (
+    ADMIN_UNIT_ROLES,
+    generate_username_from_email,
+    get_display_roles,
+    get_system_roles,
+)
 from django.conf import settings
 from django.http import JsonResponse
 from django.utils.decorators import method_decorator
@@ -136,8 +141,20 @@ class Affiliate(APIView):
             for aff in new_affiliates:
                 validate_affiliate(aff)
 
+            # [VALIDATION] Validate new site admin(s) should not belong to admin unit
+            exactly_new_site_admins = list(
+                filter(lambda sa: sa["id"] == None, new_site_admins)
+            )
+            for staff in exactly_new_site_admins:
+                if any(map(lambda r: r in ADMIN_UNIT_ROLES, get_system_roles(staff))):
+                    raise CustomErrorAsDict(
+                        {
+                            "error": "Staff should not belong to admin unit.",
+                            "error_i18n": "newStaffBelongAdminUnit",
+                        }
+                    )
+
             # [VALIDATION] Validate existing accounts by email for new staffs
-            exactly_new_site_admins = list(filter(lambda sa: sa['id'] == None, new_site_admins))
             existing_emails = User.objects.filter(
                 email__in=list(map(lambda s: s["email"], exactly_new_site_admins))
             )
@@ -155,7 +172,7 @@ class Affiliate(APIView):
             # Create new affiliate(s) and site admin(s)
             affiliate_obj_list, new_site_admin_list = [], []
             for index, aff in enumerate(new_affiliates):
-                
+
                 # * Create new affiliate
                 new_affiliate_obj = affiliate.objects.create(
                     id=generate_id(f"{partner_obj.domain_slug.upper()}_A", affiliate),
@@ -174,13 +191,13 @@ class Affiliate(APIView):
 
                 # * Create new site admin
                 staff = new_site_admins[index]
-                
+
                 display_role_objs = display_role.objects.filter(
                     partner=partner_obj, name__in=get_display_roles(staff)
                 )
 
                 # Check if staff is new or existing
-                if staff['id'] == None:
+                if staff["id"] == None:
                     # Generated & Formatted data
                     username = generate_username_from_email(staff["email"])
                     account_mobile = staff["account_mobile"] or None
@@ -188,7 +205,7 @@ class Affiliate(APIView):
                     belong_admin_unit = any(
                         map(lambda r: r in ADMIN_UNIT_ROLES, get_system_roles(staff))
                     )
-                    
+
                     new_site_admin_obj = User.objects.create(
                         id=generate_id(f"{partner_obj.domain_slug.upper()}_U", User),
                         first_name=staff["first_name"],
@@ -210,7 +227,9 @@ class Affiliate(APIView):
                     user_display_role_objs = []
                     for display_role_obj in display_role_objs:
                         user_display_role_objs.append(
-                            user_display_role(user=new_site_admin_obj, display_role=display_role_obj)
+                            user_display_role(
+                                user=new_site_admin_obj, display_role=display_role_obj
+                            )
                         )
 
                     # Save all created objects
@@ -219,29 +238,74 @@ class Affiliate(APIView):
                         user_display_role_obj.save()
 
                 else:
+
+                    # Get existing staff
+                    account_user_obj = User.objects.get(id=staff["id"])
+
                     # Update affiliate of the existing staff
-                    User.objects.filter(id=staff['id']).update(affiliate=new_affiliate_obj)
+                    account_user_obj.affiliate = new_affiliate_obj
+
+                    # Manage display role
+                    partner_obj = partner.objects.get(id=int(settings.PARTNER_ID))
+                    old_display_role_objs = user_display_role.objects.filter(
+                        user=account_user_obj
+                    )
+                    new_display_role_objs = display_role.objects.filter(
+                        partner=partner_obj, name__in=get_display_roles(staff)
+                    )
+
+                    # Add new display role that not in old display role
+                    exactly_new_display_role_objs = new_display_role_objs.exclude(
+                        id__in=old_display_role_objs.values_list("display_role", flat=True)
+                    )
+                    for new_obj in exactly_new_display_role_objs:
+                        user_display_role.objects.create(
+                            user=account_user_obj, display_role=new_obj
+                        )
+
+                    # Remove old display role that not in new display role
+                    no_longer_display_role_objs = user_display_role.objects.filter(
+                        user=account_user_obj
+                    ).exclude(display_role__in=new_display_role_objs)
+                    for no_longer_obj in no_longer_display_role_objs:
+                        no_longer_obj.delete()
+
+                    # Create new user_display_role relation if not exists
+                    for display_role_obj in display_role_objs:
+                        if not user_display_role.objects.filter(
+                            user_id=staff["id"], display_role=display_role_obj
+                        ).exists():
+                            user_display_role.objects.create(
+                                user_id=staff["id"], display_role_id=display_role_obj.id
+                            )
 
             # Create folder for affiliate
-            make_dir(partner_domain_slug=partner_obj.domain_slug, affiliates=affiliate_obj_list)
+            make_dir(
+                partner_domain_slug=partner_obj.domain_slug,
+                affiliates=affiliate_obj_list,
+            )
 
             # Send notification to each new affiliate if created by user who `belong_admin_unit` is True
             notified_affiliate = False
             if request.user.belong_admin_unit:
                 # TODO: Send notification to each new affiliate
                 notified_affiliate = True
-            
+
             # * BYPASS-ABLE FOR DEVELOPMENT
             if not settings.BYPASS_EXTERNAL_SERVICE:
                 # prepare data
                 new_affiliate_list = []
                 for i, aff in enumerate(new_affiliates):
                     aff_dict = dict(
-                        id = None, 
-                        partner = partner_obj.id,
-                        affiliate_name = aff['name_en'] if partner_obj.B1_email_notification_language == "english" else aff['name_th'],
-                        email = aff['primary_email'],
-                        site_admin_email = new_site_admin_list[i]['email'], 
+                        id=None,
+                        partner=partner_obj.id,
+                        affiliate_name=(
+                            aff["name_en"]
+                            if partner_obj.B1_email_notification_language == "english"
+                            else aff["name_th"]
+                        ),
+                        email=aff["primary_email"],
+                        site_admin_email=new_site_admin_list[i]['email'],
                     )
                     new_affiliate_list.append(aff_dict)
 
@@ -319,7 +383,11 @@ class Affiliate(APIView):
             affiliate_obj = affiliate.objects.get(id=data["id"])
 
             # Get previous name
-            previous_name = affiliate_obj.name_en if affiliate_obj.partner.B1_email_notification_language == "english" else affiliate_obj.name_th
+            previous_name = (
+                affiliate_obj.name_en
+                if affiliate_obj.partner.B1_email_notification_language == "english"
+                else affiliate_obj.name_th
+            )
 
             affiliate_obj.name_en = data["name_en"]
             affiliate_obj.name_th = data["name_th"]
@@ -343,21 +411,39 @@ class Affiliate(APIView):
                     )
                     # TODO: Send email
                     notified_affiliate = True
-                
+
                 # * BYPASS-ABLE FOR DEVELOPMENT
                 if not settings.BYPASS_EXTERNAL_SERVICE:
                     # prepare data for G5-3B
-                    affiliate_dict = model_to_dict(affiliate_obj, fields=["partner", "name_en", "name_th", "primary_email"])
-                    affiliate_dict = dict(id=None, partner=affiliate_dict['partner'], affiliate_name=previous_name, email=affiliate_dict['primary_email'])
+                    affiliate_dict = model_to_dict(
+                        affiliate_obj,
+                        fields=["partner", "name_en", "name_th", "primary_email"],
+                    )
+                    affiliate_dict = dict(
+                        id=None,
+                        partner=affiliate_dict["partner"],
+                        affiliate_name=previous_name,
+                        email=affiliate_dict["primary_email"],
+                    )
 
                     send_email_corp(
-                        mail_template_no        = 'G5-3B',
-                        recipient_email_list    = [affiliate_dict],
-                        pref_lang               = affiliate_obj.partner.B1_email_notification_language,
-                        sender_id               = request.user.id,
-                        partner_name            = affiliate_obj.partner.name_en if affiliate_obj.partner.B1_email_notification_language == "english" else affiliate_obj.partner.name_th,
-                        new_affiliate_name      = data["name_en"] if affiliate_obj.partner.B1_email_notification_language == "english" else data["name_th"],
-                        updated_at              = affiliate_obj.updated_at.strftime("%d/%m/%Y %X")
+                        mail_template_no="G5-3B",
+                        recipient_email_list=[affiliate_dict],
+                        pref_lang=affiliate_obj.partner.B1_email_notification_language,
+                        sender_id=request.user.id,
+                        partner_name=(
+                            affiliate_obj.partner.name_en
+                            if affiliate_obj.partner.B1_email_notification_language
+                            == "english"
+                            else affiliate_obj.partner.name_th
+                        ),
+                        new_affiliate_name=(
+                            data["name_en"]
+                            if affiliate_obj.partner.B1_email_notification_language
+                            == "english"
+                            else data["name_th"]
+                        ),
+                        updated_at=affiliate_obj.updated_at.strftime("%d/%m/%Y %X"),
                     )
 
             except Exception as e:

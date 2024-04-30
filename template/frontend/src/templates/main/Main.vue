@@ -146,7 +146,7 @@
             </button>
           </span>
         </div>
-        <div class="scrollbar-sidebar overflow-auto">
+        <div class="scrollbar-sidebar overflow-auto tw-flex tw-flex-col">
           <div class="app-sidebar__inner">
             <ul class="vertical-nav-menu metismenu">
               <div v-for="(category, cindex) in sidebarMenus" :key="`c${cindex}`">
@@ -198,6 +198,12 @@
                 </template>
               </div>
             </ul>
+          </div>
+          <div
+            class="app-version tw-mt-auto tw-mx-6 tw-mb-3 theme-lg:tw-pb-16 xl:tw-pb-0 tw-text-center tw-text-pri-100 tw-text-xs"
+          >
+            Modgut Corporate Partner System<br />
+            App Version: {{ partnerConfigStore.app_ver }}
           </div>
         </div>
       </div>
@@ -276,6 +282,7 @@ function checkPermissions(routeName: string) {
   } catch (error) {}
 }
 
+// On route change, close sidebar and dropdowns
 watch(
   () => route.fullPath,
   () => {
@@ -292,7 +299,7 @@ watch(
     if (isActive) dropdownButtonElement.click()
     // Close drodpown in desktop
     const dropdownElements = document.querySelectorAll('.rm-pointers')
-    dropdownElements.forEach(e => {
+    dropdownElements.forEach((e) => {
       isActive = e.classList.contains('show')
       if (isActive) e.classList.remove('show')
     })

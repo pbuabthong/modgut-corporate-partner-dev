@@ -8,6 +8,9 @@ import { getSystemRoles } from '@/utils/profile'
 // Maximum accounts vary by number of added account's roles
 const maximumAccounts: IMaximumAccounts = { ...MAXIMUM_ACCOUNTS_INIT_STATE }
 
+// Set a system role to validate
+let specificSystemRole: string | undefined
+
 export function setMaximumAccounts(setter: any) {
   Object.assign(maximumAccounts, setter)
 }
@@ -59,6 +62,10 @@ export const accountSchema = Joi.object({
   roles: Joi.custom(validateRole).messages({
     'custom.invalid.maximumAccounts': 'validation.number.maximumAccounts',
     'custom.invalid.empty': 'validation.empty.any',
+    'custom.invalid.role.Admin': 'validation.invalid.role.Admin',
+    'custom.invalid.role.Site Admin': 'validation.invalid.role.Site Admin',
+    'custom.invalid.role.Nurse': 'validation.invalid.role.Nurse',
+    'custom.invalid.role.Doctor': 'validation.invalid.role.Doctor',
   }),
 })
   .unknown(true)
@@ -76,6 +83,11 @@ const accountBatchSchema = Joi.object({
 function validateRole(value: string[], helpers: Joi.CustomHelpers) {
   // Check no role selected
   if (!value.length) return helpers.error('custom.invalid.empty')
+
+  // Check matching specific system role
+  if (specificSystemRole && !value.includes(specificSystemRole))
+    return helpers.error(`custom.invalid.role.${specificSystemRole}`)
+
   // If account has affiliate role and affiliate doesn't selected yet, skip maximum accounts validation
   const data = helpers.state.ancestors[0]
   const affiliate = data?.affiliate as string
@@ -103,7 +115,12 @@ function validateRequiredAffiliate(value: string, helpers: Joi.CustomHelpers) {
 
 // --------------------------------------------------------------------------------------------
 
-export function validateAccount(account: IAccount, availableAccounts: IMaximumAccounts) {
+export function validateAccount(
+  account: IAccount,
+  availableAccounts: IMaximumAccounts,
+  specificRole: string | undefined = undefined
+) {
+  specificSystemRole = specificRole
   setMaximumAccounts(availableAccounts)
   const dataForValidation = {
     ...account,
