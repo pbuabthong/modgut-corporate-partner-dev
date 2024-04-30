@@ -196,7 +196,7 @@ const router = createRouter({
           path: 'new',
           name: 'registerNew',
           component: () => import('./views/register-new/RegisterNew.vue'),
-          meta: { title: 'Register New Customer' },
+          meta: { title: 'Register New Customer', permissions: ['create_customer'] },
         },
         {
           path: 'existing',
@@ -319,7 +319,11 @@ router.beforeEach(async (to, _, next) => {
    */
 
   // U1: For Page that not need to authenticate.
-  const noNeed2AuthenNameList = ['viewCustomerConsent', 'customerGiveConsent', 'customerWithdrawConsent']
+  const noNeed2AuthenNameList = [
+    'viewCustomerConsent',
+    'customerGiveConsent',
+    'customerWithdrawConsent',
+  ]
   if (noNeed2AuthenNameList.includes(to.name as string)) {
     await getCSRFToken()
     return next()

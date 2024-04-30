@@ -10,6 +10,7 @@
       class="tw-flex tw-items-center tw-justify-center sm:tw-flex-row tw-flex-col sm:tw-gap-12 tw-gap-6"
     >
       <JumboButton
+        v-if="checkRightToAccess(['create_customer'])"
         @click="router.push({ name: 'registerNew', query: { ...route.query } })"
         :label="t('title.customerNew')"
         :disabled="!currentAffiliate"
@@ -45,9 +46,10 @@ import { useRouter, useRoute } from 'vue-router'
 const router = useRouter()
 const route = useRoute()
 
-// Current Affiliate --------------------------------------
+// Current Account ----------------------------------------
 
 import { accountAuthStore } from '@/stores/auth'
+import { checkRightToAccess } from '@/utils/auth'
 
 const currentAffiliate = computed(() => accountAuthStore.affiliate?.id)
 
