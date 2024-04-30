@@ -78,6 +78,10 @@
               @click="
                 router.push({ name: 'consentTypes', query: { cid: slotProps.datatable.data.id } })
               "
+              :disabled="!checkRightToAccess(['create_test_kit'])"
+              v-tooltip="
+                !checkRightToAccess(['create_test_kit']) && t('instruction.noRightToAccess')
+              "
               class="c-btn-slate-light c-btn-square tw-rounded-lg tw-shadow"
             >
               <i class="fa-solid fa-file-pdf"></i>
@@ -112,6 +116,7 @@ import RichCell from '@/components/RichCell.vue'
 import { ICustomerDT } from '@/types/data'
 import { IFilters } from '@/types'
 import { DEFAULT_FILTERS } from '@/assets/default'
+import { checkRightToAccess } from '@/utils/auth'
 
 import { useI18n } from 'vue-i18n'
 const { t, locale: currentLocale } = useI18n()
