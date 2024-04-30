@@ -339,14 +339,6 @@ import { config } from './configs/formConfig'
 // Data of affiliate form
 const affiliateForm = reactive<IAffiliateForm>(config)
 
-import { useAccountForm } from '../account-form/composables/form'
-const { fields } = useAccountForm()
-
-const accountForm = fields
-
-// Data of account form
-const accountData = reactive<IAccount>({ ...ACCOUNT_FORM_INIT_STATE })
-
 // Select Existing Account
 function selectExisting(account: IAccount) {
   if (!account) return
@@ -405,7 +397,7 @@ if (route.name === 'addAffiliate') initAffiliates()
 
 // ------------------------------------------------------------------------------------------------
 
-// Adding -----------------------------------------------------------------------------------------
+// Adding Affiliate -------------------------------------------------------------------------------
 
 import dayjs from 'dayjs'
 
@@ -413,31 +405,15 @@ import dayjs from 'dayjs'
 const confirming = ref(false)
 const successMessage = ref<string>('')
 
-// Section of the form
-const isSiteAdminSection = ref(false)
-
-// Existing Account
-const isSelectExisting = ref(false)
-const isSelectedExisting = ref(false)
-
 // Data of the form
 const data = reactive<IAffiliate>({ ...AFFILIATE_FORM_INIT_STATE })
 const tempAffiliateInstance = ref<IAffiliate>()
-const newSiteAdmins = ref<IAccount[]>([])
 
 // Reset data of the form to initial state
 function resetAffiliateFormData() {
   isSiteAdminSection.value = false
   Object.entries(AFFILIATE_FORM_INIT_STATE).forEach(([key, val]) => {
     data[key as keyof IAffiliate] = val as never
-  })
-}
-
-// Reset data of the form to initial state
-function resetAccountFormData(clearAffilateName: Boolean) {
-  Object.entries(ACCOUNT_FORM_INIT_STATE).forEach(([key, val]) => {
-    if (!clearAffilateName && key == 'affiliate') return
-    accountData[key as keyof IAccount] = val as never
   })
 }
 
@@ -470,12 +446,41 @@ function addAffiliate() {
   }
 }
 
+// ------------------------------------------------------------------------------------------------
+
+// Adding Account ---------------------------------------------------------------------------------
+
+import { useAccountForm } from '../account-form/composables/form'
+const { fields: accountForm } = useAccountForm()
+
+// Section of the form
+const isSiteAdminSection = ref(false)
+
+// Data of account form
+const accountData = reactive<IAccount>({ ...ACCOUNT_FORM_INIT_STATE })
+
+// Existing Account
+const isSelectExisting = ref(false)
+const isSelectedExisting = ref(false)
+
+const newSiteAdmins = ref<IAccount[]>([])
+
+// Reset data of the form to initial state
+function resetAccountFormData(clearAffilateName: Boolean) {
+  Object.entries(ACCOUNT_FORM_INIT_STATE).forEach(([key, val]) => {
+    if (!clearAffilateName && key == 'affiliate') return
+    accountData[key as keyof IAccount] = val as never
+  })
+}
+
 // [2/2] Add new affiliate with account to the table (unsave)
 function addAffiliateWithAccount() {
   try {
     // Validation
-    const validation = validateAccount(accountData, {})
+    const validation = validateAccount(accountData, {}, 'Site Admin')
     if (validation.error) throw validation.error
+
+    // Check if the account is Site Admin
 
     // Push affiliate and account to the list
     if (tempAffiliateInstance.value) newAffiliates.value.push(tempAffiliateInstance.value)
