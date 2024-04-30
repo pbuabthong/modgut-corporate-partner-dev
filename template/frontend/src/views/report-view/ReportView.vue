@@ -14,11 +14,13 @@
   </div>
 </template>
 <script lang="ts" setup>
-import { ref, computed } from 'vue'
+import { ref, watch } from 'vue'
 import axios from 'axios'
 
 import LoadingScreen from '@/components/built-in/LoadingScreen.vue'
 import NoReportAvailable from './components/NoReportAvailable.vue'
+
+import { getPartnerHostname } from '@/utils/partner';
 
 defineProps({
   filledHeight: { type: String, default: '' },
@@ -37,19 +39,29 @@ const reportFile = ref()
 
 import { usePartner } from '@/composables/partner'
 const { partnerInfo } = usePartner()
-const hostname = computed(() => location.protocol == 'https:' ? `https://${partnerInfo.value.domain_slug}.modgut.com` : `http://${partnerInfo.value.ext_ip}:8080`)
+
+const filePath = ref('')
 
 async function getReport() {
   try {
     const params = { params: { test_kit_code: route.params.code } }
     const result = await axios.get(`/api/report/response`, params)
-    reportFile.value = `${hostname.value}/api/report/files/${result.data.file_path}`
-    emit('loaded', reportFile.value)
+    filePath.value = result.data.file_path
   } catch (error) {
     console.log(error)
   } finally {
     setLoading(false)
   }
 }
+
+watch(
+  () => filePath.value,
+  (newVal) => {
+    const hostname = getPartnerHostname(partnerInfo.value)
+    reportFile.value = `${hostname}/api/report/files/${newVal}`
+    emit('loaded', reportFile.value)
+  }
+)
+
 getReport()
 </script>

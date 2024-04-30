@@ -55,7 +55,7 @@
   />
 </template>
 <script lang="ts" setup>
-import { ref, onMounted, computed } from 'vue'
+import { ref, onMounted, watch } from 'vue'
 import axios, { AxiosError } from 'axios'
 import dayjs from 'dayjs'
 
@@ -67,6 +67,7 @@ import ConsentWarningDialog from '../../register-kit/components/ConsentWarningDi
 
 import { IConsentInfo } from '@/types/data'
 import { CONSENT_INFO_INIT_STATE } from '@/assets/default'
+import { getPartnerHostname } from '@/utils/partner'
 
 defineProps({
   customer_name: { type: String, default: '' },
@@ -92,11 +93,12 @@ const consentFile = ref()
 
 import { usePartner } from '@/composables/partner'
 const { partnerInfo } = usePartner()
-const hostname = computed(() => location.protocol == 'https:' ? `https://${partnerInfo.value.domain_slug}.modgut.com` : `http://${partnerInfo.value.ext_ip}:8080`)
 
 // Consent --------------------------------------------------------
 
 const consentWarningDialog = ref()
+
+const filePath = ref('')
 
 async function getConsentInfo() {
   try {
@@ -107,7 +109,7 @@ async function getConsentInfo() {
     // Set consent info
     consentInfo.value = result.data as IConsentInfo
     consentInfo.value.consent_date = dayjs(consentInfo.value.consent_date).format('DD/MM/YYYY')
-    consentFile.value = `${hostname.value}/api/consent/files/${result.data.file_path}`
+    filePath.value = result.data.file_path
   } catch (error) {
     console.error(error)
     displayMessage.value.severity = 'error'
@@ -132,6 +134,14 @@ async function getActiveConsent() {
     console.error(`Error getting active consent: ${error}`)
   }
 }
+
+watch(
+  () => filePath.value,
+  (newVal) => {
+    const hostname = getPartnerHostname(partnerInfo.value)
+    consentFile.value = `${hostname}/api/consent/files/${newVal}`
+  }
+)
 
 onMounted(() => {
   getConsentInfo()

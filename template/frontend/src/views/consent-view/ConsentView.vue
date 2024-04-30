@@ -89,7 +89,7 @@ watch(
   () => filePath.value,
   (newVal) => {
     const hostname = getPartnerHostname(partnerInfo.value)
-    consentFile.value = `${hostname}/api/consent/file/${newVal}`
+    consentFile.value = `${hostname}/api/consent/files/${newVal}`
   }
 )
 
