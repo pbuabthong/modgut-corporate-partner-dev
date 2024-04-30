@@ -47,7 +47,6 @@ class ReportResponse(APIView):
                         "error_i18n": "testReportNotReady",
                     }
                 )
-            logging.info("file_path: " + os.path.join(pdf_report_obj.hash_path_on_partner, pdf_report_obj.real_path_on_partner))
 
             # Return the file path of the report
             return JsonResponse(
