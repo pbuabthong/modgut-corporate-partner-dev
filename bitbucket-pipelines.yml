@@ -130,12 +130,6 @@ definitions:
         script:
           - rsync -ru --chmod=ugo=rwX --delete-after --exclude=.env --exclude=**/__pycache__/ $SOURCE_PATHS $REMOTE_USER@$REMOTE_IP:$REMOTE_PATH
           - ssh -A $REMOTE_USER@$REMOTE_IP "cd $REMOTE_PATH && $DEPLOY_COMMAND"
-    
-    - step: &rsync-update-new-template
-        name: Update files and run deploy commands
-        script:
-          - rsync -ru --chmod=ugo=rwX --delete-after --exclude=.env --exclude=**/__pycache__/ $SOURCE_PATHS $REMOTE_USER@$REMOTE_IP_MOCK:$REMOTE_PATH
-          - ssh -A $REMOTE_USER@$REMOTE_IP_MOCK "cd $REMOTE_PATH && $DEPLOY_COMMAND"
 
     - step: &get-vm-external-ip-address-and-update-all-vm
         name: Get IP address of VM from prefix and Update files and run deploy commands
@@ -146,16 +140,15 @@ definitions:
           - IP_LIST=$(gcloud compute instances list --project=$GCLOUD_PROJECT --filter="name~^modgut-s2-partner AND status=RUNNING" --format="value(networkInterfaces[0].accessConfigs[0].natIP)")
           - >
             IP_LIST="${REMOTE_IP}
-            ${REMOTE_IP_MOCK}
             ${IP_LIST}"
           - echo $IP_LIST
-          # - apt-get update && apt-get install -y rsync
-          # - |
-          #   for IP in $IP_LIST; do
-          #     echo "Deploying to $IP"
-          #     rsync -ru --chmod=ugo=rwX --delete-after --exclude=.env --exclude=**/__pycache__/ $SOURCE_PATHS $REMOTE_USER@$IP:$REMOTE_PATH
-          #     ssh -A $REMOTE_USER@$IP "cd $REMOTE_PATH && $DEPLOY_COMMAND"
-          #   done
+          - apt-get update && apt-get install -y rsync
+          - |
+            for IP in $IP_LIST; do
+              echo "Deploying to $IP"
+              rsync -ru --chmod=ugo=rwX --delete-after --exclude=.env --exclude=**/__pycache__/ $SOURCE_PATHS $REMOTE_USER@$IP:$REMOTE_PATH
+              ssh -A $REMOTE_USER@$IP "cd $REMOTE_PATH && $DEPLOY_COMMAND"
+            done
 
     - step: &bump-and-tag-app-ver
         name: Bump app version and tag commit for main branch
@@ -206,7 +199,7 @@ pipelines:
                 - "template/frontend/**"
 
       - step:
-          <<: *rsync-update-and-ssh-run
+          <<: *get-vm-external-ip-address-and-update-all-vm
           deployment: Test
 
   custom:
@@ -231,24 +224,24 @@ pipelines:
       - step:
           <<: *rsync-update-and-ssh-run
           deployment: Test
-    rsync-update-multilple-vm-dev:
-      # - step:
-      #     <<: *build-vue-app
-      #     deployment: Build Vue app
-      #     artifacts:
-      #       - ".git/**"
-      #       - ".gitignore"
-      #       - "template/frontend/**"
-      #     condition:
-      #       changesets:
-      #         includePaths:
-      #           - "template/frontend/**"
-      # - step: 
-      #     <<: *pushback
-      #     condition:
-      #       changesets:
-      #         includePaths:
-      #           - "template/frontend/**"
+    manual-update-multilple--partner-vms-dev:
+      - step:
+          <<: *build-vue-app
+          deployment: Build Vue app
+          artifacts:
+            - ".git/**"
+            - ".gitignore"
+            - "template/frontend/**"
+          condition:
+            changesets:
+              includePaths:
+                - "template/frontend/**"
+      - step: 
+          <<: *pushback
+          condition:
+            changesets:
+              includePaths:
+                - "template/frontend/**"
       - step:
           <<: *get-vm-external-ip-address-and-update-all-vm
           deployment: Test
