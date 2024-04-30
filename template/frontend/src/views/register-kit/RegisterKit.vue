@@ -37,7 +37,7 @@
             @click="showKitInfo = !showKitInfo"
           >
             <div>{{ kit.package_name || kit.package_id || '—' }}</div>
-            <i v-if="kit.package_name" class="fa-solid fa-circle-info tw-text-pri-900"></i>
+            <i v-if="havePackageName" class="fa-solid fa-circle-info tw-text-pri-900"></i>
           </div>
           <div class="tw-relative sm:tw-m-0 tw-m-2" v-if="showKitInfo && kit.package_name">
             <i class="fa-solid fa-caret-left tw-absolute -tw-left-1 tw-text-pri-800"></i>
@@ -163,7 +163,7 @@ const doctors = ref<IChoice[]>([])
 
 // Get list of doctors
 async function getDoctors() {
-  const params = { role_id: 4, affiliate_id: accountAuthStore.affiliate?.id }
+  const params = { role_id: 5, affiliate_id: accountAuthStore.affiliate?.id }
   try {
     const result = await axios.get('/api/staff_account/list', { params })
     doctors.value = result.data.map((doctor: IAccount) => ({
@@ -212,6 +212,7 @@ const KIT_INIT_STATE = {
 
 const kit = reactive<ITestKitPackage>({ ...KIT_INIT_STATE })
 const isChecking = ref(false)
+const havePackageName = ref(false)
 
 watch(
   () => formData.hash_code,
@@ -236,6 +237,7 @@ async function getKitPackage(hash_code: string) {
     displayMessage.value.isShown = false
     const params = { hash_code }
     const result = await axios.get('/api/kit/package', { params })
+    havePackageName.value = result.data.only_package_name ? true : false
     kit.package_name = result.data.only_package_name
     kit.package_account_type = result.data.package_account_type
     kit.package_id = result.data.package_id

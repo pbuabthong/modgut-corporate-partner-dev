@@ -1,3 +1,5 @@
+import { IAccount } from './account'
+
 export type AffiliateStatus = 'active' | 'inactive'
 
 export interface IAffiliate {
@@ -20,4 +22,9 @@ export interface IRelatedAffiliate {
   affiliate: IAffiliate
   hn: string
   number_of_registered_kit: number
+}
+
+export interface IAffilateWithSiteAdmin {
+  affiliate: IAffiliate
+  site_admin: IAccount
 }

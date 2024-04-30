@@ -20,7 +20,7 @@
         :label="t('common.print')"
         size="large"
         icon="fa-solid fa-print"
-        :disabled="!getFoundActiveConsentStatus(false)"
+        :disabled="getFoundActiveConsentStatus(false)"
         class="c-btn-pri"
       />
       <Button
@@ -29,7 +29,8 @@
         :label="t('common.next')"
         icon="fa-solid fa-caret-right"
         rounded
-        :disabled="!getFoundActiveConsentStatus(false) || enableGoingNext"
+        :isLoading="isLoading"
+        :disabled="isLoading || getFoundActiveConsentStatus(false) || enableGoingNext"
         class="c-btn-pri"
       />
     </div>
@@ -85,7 +86,7 @@
       type="warn"
       noLabel="common.cancel"
       yesLabel="common.save"
-      :disabled="!confirmSent"
+      :disabled="isLoading || !confirmSent"
       @confirm="createConsent"
     >
       <div class="tw-text-center">
@@ -131,6 +132,9 @@ const { getResponseErrorMessage } = useError()
 import { useDisplayMessage } from '@/composables/displayMessage'
 const { displayMessage } = useDisplayMessage()
 
+import { useLoading } from '@/composables/loading'
+const { isLoading, setLoading } = useLoading(false)
+
 // Customer -----------------------------------------
 
 import { useCustomer } from '@/composables/customer'
@@ -150,7 +154,7 @@ initCustomer()
 
 import { usePartner } from '@/composables/partner'
 const { partnerInfo } = usePartner()
-const hostname = computed(() => location.protocol == 'https:' ? `https://${partnerInfo.value.ext_ip}:8080` : `http://${partnerInfo.value.ext_ip}:8080`)
+const hostname = computed(() => location.protocol == 'https:' ? `https://${partnerInfo.value.domain_slug}.modgut.com` : `http://${partnerInfo.value.ext_ip}:8080`)
 // Consent ------------------------------------------
 
 import axios, { AxiosError } from 'axios'
@@ -165,7 +169,7 @@ async function getActiveConsent() {
     const result = await axios.get('/api/consent/info', params)
     consentInfo.value = result.data as IConsentInfo
     consentInfo.value.consent_date = dayjs(consentInfo.value.consent_date).format('DD/MM/YYYY')
-    successConsentFile.value = `${hostname}/api/consent/files/${
+    successConsentFile.value = `${hostname.value}/api/consent/files/${
       result.data.file_path
     }`
   } catch (error) {
@@ -191,7 +195,7 @@ const foundActiveConsent = ref(false)
 
 function getFoundActiveConsentStatus(defaultStatus: boolean) {
   // If the route is consentPreview, return the value of foundActiveConsent
-  if (route.name === 'consentPreview') return foundActiveConsent.value
+  if (route.name === 'consentPreview') return !foundActiveConsent.value
   return defaultStatus
 }
 
@@ -201,7 +205,7 @@ async function getActiveConsentPreview() {
     const result = await axios.get('/api/consent/info', params)
     consentInfo.value = result.data as IConsentInfo
     consentInfo.value.consent_date = dayjs(consentInfo.value.consent_date).format('DD/MM/YYYY')
-    consentFile.value = `${hostname}/api/consent/files/${result.data.file_path}`
+    consentFile.value = `${hostname.value}/api/consent/files/${result.data.file_path}`
     foundActiveConsent.value = true
   } catch (error) {
     console.error(error)
@@ -240,6 +244,11 @@ import { getCSRFConfig } from '@/utils/auth'
 const success = ref(false)
 async function createConsent() {
   try {
+    // Prevent multiple submission
+    if (isLoading.value) return
+    setLoading(true)
+
+    // Send consent response
     const body = {
       customer_id: route.query.cid,
       consent_type: 'partner_paper',
@@ -247,6 +256,7 @@ async function createConsent() {
       staff_id: accountAuthStore.id,
     }
     await axios.post('/api/consent/response', body, getCSRFConfig())
+
     // Preview
     router.push({ name: 'consentPreview', query: route.query })
     setTimeout(() => scrollToBottom(), 500)
@@ -259,6 +269,8 @@ async function createConsent() {
       displayMessage.value.message = e.message
     }
     displayMessage.value.isShown = true
+  } finally {
+    setLoading(false)
   }
 }
 

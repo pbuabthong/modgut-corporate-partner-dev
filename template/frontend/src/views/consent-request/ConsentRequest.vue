@@ -1,11 +1,22 @@
 <template>
   <div>
     <div class="tw-flex tw-flex-col xl:tw-flex-row">
-      <Header :title="t('title.consent')" :icon="detail.icon">
+      <Header
+        :title="route.query.isWithdraw ? t('title.withdrawConsent') : t('title.consent')"
+        :icon="detail.icon"
+      >
         <template #subtitle>
-          {{ t('instruction.fillInCosentChannel[0]') }}
+          {{
+            route.query.isWithdraw
+              ? t('instruction.fillInWithdrawCosentChannel[0]')
+              : t('instruction.fillInCosentChannel[0]')
+          }}
           <span class="tw-font-medium tw-underline tw-lowercase">{{ detail.channel }}</span>
-          {{ t('instruction.fillInCosentChannel[1]') }}
+          {{
+            route.query.isWithdraw
+              ? t('instruction.fillInWithdrawCosentChannel[1]')
+              : t('instruction.fillInCosentChannel[1]')
+          }}
         </template>
       </Header>
       <div class="tw-mr-0 tw-ml-auto tw-mt-6 xl:tw-mt-0">
@@ -21,18 +32,23 @@
         :type="detail.type"
         :mask="detail.mask"
         :placeholder="detail.placeholder"
-        :helpText="t('instruction.onlyForConsentSending')"
+        :helpText="
+          route.query.isWithdraw
+            ? t('instruction.onlyForWithdrawConsentSending')
+            : t('instruction.onlyForConsentSending')
+        "
         :invalid="state.invalid"
         required
-        @onPressEnter="sendConsentRequest"
+        @onPressEnter="() => !isLoading && handleConsentRequest"
       />
       <div class="tw-text-right tw-mt-3">
         <Button
-          @click="sendConsentRequest"
+          @click="handleConsentRequest"
           :label="buttonConfig.label + (resendCounter ? ` [${resendCounter}]` : '')"
           :icon="buttonConfig.icon"
           size="large"
-          :disabled="!!resendCounter"
+          :isLoading="isLoading"
+          :disabled="isLoading || !!resendCounter"
           class="c-btn-pri c-btn-border-thick sm:tw-w-auto tw-w-full"
         />
       </div>
@@ -93,15 +109,29 @@
       </div>
       <!-- Instruction -->
       <div class="tw-mt-12 tw-bg-slate-100 tw-p-6 tw-rounded-lg">
-        <div class="tw-font-medium tw-mb-3">{{ t('instruction.requestConsent[0]') }}</div>
+        <div class="tw-font-medium tw-mb-3">
+          {{
+            route.query.isWithdraw
+              ? t('instruction.requestWithdrawConsent[0]')
+              : t('instruction.requestConsent[0]')
+          }}
+        </div>
         <ol class="tw-list-decimal tw-pl-6">
           <li v-for="index in 3" class="tw-py-1">
-            {{ t(`instruction.requestConsent[${index}]`) }}
+            {{
+              route.query.isWithdraw
+                ? t(`instruction.requestWithdrawConsent[${index}]`)
+                : t(`instruction.requestConsent[${index}]`)
+            }}
           </li>
         </ol>
         <div class="tw-text-slate-500 tw-mt-3 tw-flex tw-items-center tw-gap-3">
           <i class="fa-solid fa-info-circle"></i>
-          {{ t('instruction.requestConsent[4]') }}
+          {{
+            route.query.isWithdraw
+              ? t('instruction.requestWithdrawConsent[4]')
+              : t('instruction.requestConsent[4]')
+          }}
         </div>
       </div>
     </div>
@@ -147,16 +177,25 @@ import { useRoute, useRouter } from 'vue-router'
 const route = useRoute()
 const router = useRouter()
 
+const handleConsentRequest = computed(() => {
+  return route.query.isWithdraw ? sendWithdrawConsentRequest : sendConsentRequest
+})
+
 import { useError } from '@/composables/error'
 const { getResponseErrorMessage } = useError()
 
 import { useDisplayMessage } from '@/composables/displayMessage'
 const { displayMessage } = useDisplayMessage()
 
-// Partner Config Data -----------------------------------
+import { useLoading } from '@/composables/loading'
+const { isLoading, setLoading } = useLoading(false)
+
+// Partner Config Data -------------------------------------------------------
 
 import { usePartner } from '@/composables/partner'
 const { partnerInfo } = usePartner()
+
+// ---------------------------------------------------------------------------
 
 // Page detail ---------------------------------------------------------------
 
@@ -265,6 +304,10 @@ async function sendConsentRequest() {
   try {
     const customerId = parseInt(route.query.cid as string)
 
+    // Prevent multiple submission
+    if (isLoading.value) return
+    setLoading(true)
+
     // Validation
     const validation = validateDestination(
       destination.value,
@@ -314,6 +357,7 @@ async function sendConsentRequest() {
     }
   } finally {
     displayMessage.value.isShown = true
+    setLoading(false)
   }
 }
 
@@ -334,11 +378,70 @@ function confirmConsented() {
 
 // ---------------------------------------------------------------------------
 
+// Send withdraw consent
+async function sendWithdrawConsentRequest() {
+  try {
+    const customerId = parseInt(route.query.cid as string)
+
+    // Validation
+    const validation = validateDestination(
+      destination.value,
+      route.query.channel as ConsentChannel,
+      customerId
+    )
+    if (validation.error) throw validation.error
+
+    // Start cooldown for 'Resend' button
+    // startResendCooldown()
+
+    // Send Request
+    state.sent = true
+    const body = { destination: destination.value, channel: route.query.channel, cid: customerId }
+    const result = await axios.post('/api/consent/withdraw', body, getCSRFConfig())
+
+    // Update states
+    state.sentCount++
+    displayMessage.value.severity = 'success'
+    displayMessage.value.message = detail.value.success
+    state.success = true
+
+    // Open consent page if exists
+    if (result.data.url) window.open(`/consent/withdraw/${result.data.url}`, '_blank')
+
+    // Create pipe to receive consent response
+    const token = result.data.token
+    createWSConnection(token)
+    hiddenNextButton.value = false
+
+    // Start cooldown for 'Next' button
+    // startNextCooldown()
+  } catch (error) {
+    displayMessage.value.severity = 'error'
+    // Handle Error by type
+    if (error instanceof ValidationError) {
+      state.invalid = true
+      displayMessage.value.message = t(error.message)
+    } else if (error instanceof AxiosError) {
+      const e = getResponseErrorMessage(error)
+      state.failCount++
+      displayMessage.value.message = e.message
+    } else {
+      state.failCount++
+      console.error(error)
+      displayMessage.value.message = detail.value.error
+    }
+  } finally {
+    displayMessage.value.isShown = true
+  }
+}
+
+// ---------------------------------------------------------------------------
+
 // Web Socket ----------------------------------------------------------------
 
 // Create websocket connection to receive consent response
 function createWSConnection(token: string) {
-  const websocket = new WebSocket(location.protocol == 'https:' ? `wss://${partnerInfo.value.ext_ip}:8100` : `ws://${partnerInfo.value.ext_ip}:8100`)
+  const websocket = new WebSocket(location.protocol == 'https:' ? `wss://${partnerInfo.value.domain_slug}.modgut.com` : `ws://${partnerInfo.value.ext_ip}:8100`)
   websocket.onopen = () => websocket.send(token)
   websocket.onmessage = handleWSMessage
 }

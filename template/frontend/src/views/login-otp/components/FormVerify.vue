@@ -143,8 +143,9 @@ countCooldown()
 // Submit OTP Request ----------------------------------------------------------
 
 import axios, { AxiosError } from 'axios'
-import { getCSRFConfig } from '@/utils/auth'
 import { ValidationError } from 'joi'
+
+import { getCSRFConfig } from '@/utils/auth'
 import { VALIDATION_STATE_INIT_STATE } from '@/defaults/form'
 import { IValidationState } from '@/types/form'
 import { validateOTPToken } from '../validators/otp'
@@ -156,10 +157,14 @@ const validationState = ref<IValidationState>({ ...VALIDATION_STATE_INIT_STATE }
 
 async function verifyOTP() {
   try {
+    // Prevent multiple submission
+    if (isLoading.value) return
     setLoading(true)
+
     // Validate OTP code
     const validation = validateOTPToken(otpToken.value)
     if (validation.error) throw validation.error
+
     // Verify OTP code
     const body = {
       otp_token: otpToken.value,
@@ -168,6 +173,8 @@ async function verifyOTP() {
     }
     route.meta.bypass = true
     await axios.post('/api/auth/login/otp', body, getCSRFConfig())
+
+    // Redirect to dashboard
     await router.push({ name: 'dashboard' })
   } catch (error) {
     if (error instanceof ValidationError) {

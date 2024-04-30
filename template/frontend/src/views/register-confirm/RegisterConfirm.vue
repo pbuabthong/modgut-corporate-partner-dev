@@ -58,6 +58,9 @@ const { getResponseErrorMessage } = useError()
 import { useDisplayMessage } from '@/composables/displayMessage'
 const { displayMessage } = useDisplayMessage()
 
+import { useLoading } from '@/composables/loading'
+const { isLoading, setLoading } = useLoading(false)
+
 // Customer Data -------------------------------------------
 
 import { clearPersist, testKitRegistrationStore, restore } from '@/stores/kit'
@@ -94,23 +97,29 @@ const validationError = ref<ValidationError>()
 const confirmDialog = ref()
 const completeDialog = ref()
 
-// function handlePrevious() {
-//   if (!customer.id) return router.push({ name: 'register' })
-//   router.push({ name: 'registerKit', query: { cid: customer.id } })
-// }
-
 function handleConfirm() {
   confirmDialog.value.visible = true
 }
 
 async function submit() {
-  const body = JSON.parse(JSON.stringify({ ...registration.value, ...customer.value }))
-  validationError.value = undefined
   try {
+    // Prevent multiple submission
+    if (isLoading.value) return
+    setLoading(true)
+
+    // Clear validation error
+    displayMessage.value.isShown = false
+    validationError.value = undefined
+
+    // Validate customer data
     const validation = validateCustomer(customer.value)
     if (validation.error) throw validation.error
-    displayMessage.value.isShown = false
+
+    // Send registration request
+    const body = JSON.parse(JSON.stringify({ ...registration.value, ...customer.value }))
     await axios.post('/api/kit/register', body, getCSRFConfig())
+
+    // Show complete dialog and clear persisted data
     completeDialog.value.visible = true
     clearPersist()
   } catch (error) {
@@ -129,6 +138,8 @@ async function submit() {
       console.error(error)
     }
     displayMessage.value.isShown = true
+  } finally {
+    setLoading(false)
   }
 }
 

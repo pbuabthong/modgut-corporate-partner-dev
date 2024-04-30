@@ -69,10 +69,11 @@
           @click="submit"
           :label="t('common.save')"
           icon="fa-solid fa-floppy-disk"
+          :isLoading="isLoading"
+          :disabled="!isDirty || isLoading"
           buttonType="rightSlash"
           rounded
           class="c-btn-pri"
-          :disabled="!isDirty"
         />
       </div>
     </Container>
@@ -131,6 +132,9 @@ const { showToast } = useToast()
 
 import { useDisplayMessage } from '@/composables/displayMessage'
 const { displayMessage } = useDisplayMessage()
+
+import { useLoading } from '@/composables/loading'
+const { isLoading, setLoading } = useLoading(false)
 
 // Page ----------------------------------------------------------
 
@@ -368,6 +372,11 @@ function submit() {
 
 async function saveSpecificStaff(staff_id: string) {
   try {
+    // Prevent multiple submission
+    if (isLoading.value) return
+    setLoading(true)
+
+    // Send request
     const body = {
       staff_id: staff_id,
       first_name: data.first_name,
@@ -383,6 +392,7 @@ async function saveSpecificStaff(staff_id: string) {
     const result = await axios.put(`/api/staff_account/info`, body, getCSRFConfig())
     successful.value = true
     successMessage.value = t('success.editStaffAccount')
+
     // Show toast message
     if (!result.data.notified) return
     showToast('success', t('success.notifiedStaff'), t('instruction.notifyEditedAccount'))
@@ -393,6 +403,8 @@ async function saveSpecificStaff(staff_id: string) {
       displayMessage.value.message = e.message
     }
     displayMessage.value.isShown = true
+  } finally {
+    setLoading(false)
   }
 }
 

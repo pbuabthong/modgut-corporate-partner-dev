@@ -39,7 +39,8 @@
         buttonType="rightSlash"
         :label="t('common.save')"
         icon="fa-solid fa-caret-right"
-        :disabled="!existingChecked"
+        :isLoading="isLoading"
+        :disabled="isLoading || !existingChecked"
         rounded
         class="c-btn-pri"
       />
@@ -79,6 +80,9 @@ const { getResponseErrorMessage } = useError()
 import { useDisplayMessage } from '@/composables/displayMessage'
 const { displayMessage } = useDisplayMessage()
 
+import { useLoading } from '@/composables/loading'
+const { isLoading, setLoading } = useLoading(false)
+
 // Customer -------------------------------------------------------------
 
 const customer = reactive<ICustomerProfile>(
@@ -109,13 +113,17 @@ initCurrentAffiliate()
 
 // Unsaved changes ------------------------------------------------------
 
+import { setPersistCustomer, clearPersistCustomer } from '@/stores/customer'
 import { useDirty } from '@/composables/dirty'
 const { setDirty, clearDirty } = useDirty()
 
 watch(customer, () => setDirty())
 
-function handleSuccessfulLeave(cid: number) {
+async function handleSuccessfulLeave(cid: number) {
   clearDirty()
+  clearPersistCustomer()
+  // Set persistantly store the `customerIdentifierStore` in localStorage
+  await setPersistCustomer(cid)
   router.push({ name: 'consentTypes', query: { cid, ...route.query } })
 }
 
@@ -158,6 +166,10 @@ async function submit() {
 
 async function confirmSubmit() {
   try {
+    // Prevent multiple submission
+    if (isLoading.value) return
+    setLoading(true)
+
     // Request to create new customer
     const result = await axios.post('/api/customer_account/info', customer, getCSRFConfig())
     handleSuccessfulLeave(result.data.id)
@@ -175,6 +187,8 @@ async function confirmSubmit() {
       displayMessage.value.message = t('error.unknown')
     }
     displayMessage.value.isShown = true
+  } finally {
+    setLoading(false)
   }
 }
 

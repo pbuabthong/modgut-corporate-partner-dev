@@ -27,7 +27,7 @@ def send_sms_corp(mail_template_no, recipient, pref_lang, affiliate_name, url, s
     try:
         # create shorten url
         shorten_url = Urls().create_db_url(url)
-        shorten_url = f"http://{settings.ALLOWED_HOSTS[-1]}:8000/api/tiny_url{shorten_url}/"
+        shorten_url = f"https://{settings.ALLOWED_HOSTS[0]}/api/tiny_url{shorten_url}/"
 
 
         # send sms
