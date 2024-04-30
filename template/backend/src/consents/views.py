@@ -168,6 +168,7 @@ class ConsentRequest(APIView):
                                 else affiliate.affiliate.name_en
                             ),
                             url=f"{settings.CSRF_TRUSTED_ORIGINS[0]}/consent/give/{url}",
+                            partner_domain_slug=f"{settings.CSRF_TRUSTED_ORIGINS[0]}",
                             destination=destination,
                         )
 
