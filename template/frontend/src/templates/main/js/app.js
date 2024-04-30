@@ -171,10 +171,16 @@ export default function () {
     function toggleAppVersion() {
       const win = document.body.clientWidth
       const sidebar = $('.app-sidebar')
+
       // Get the width from previous sidebar state
       const sidebarWidth = sidebar.width()
-      if (win > 992 && sidebarWidth === 280) $('.app-version').hide()
-      else $('.app-version').show()
+      if (
+        (win > 992 && win < 1280) ||
+        (win >= 1280 && $('.close-sidebar-btn').hasClass('is-active'))
+      ) {
+        if (sidebarWidth === 280) $('.app-version').hide()
+        else $('.app-version').show()
+      }
     }
 
     $(window).on('resize', function () {
