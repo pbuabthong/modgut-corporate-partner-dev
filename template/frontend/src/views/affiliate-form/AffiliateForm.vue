@@ -431,8 +431,8 @@ function addAffiliate() {
     // Check localized name, if not exist, duplicate English name
     tempAffiliateInstance.value = JSON.parse(JSON.stringify(data))
 
-    // Set affiliate of the account
-    accountData.affiliate = data
+    // Set affiliate of the account (Clone to prevent reactivity after reset)
+    accountData.affiliate = JSON.parse(JSON.stringify(data))
 
     // Switch to site admin section
     isSiteAdminSection.value = true
@@ -480,8 +480,6 @@ function addAffiliateWithAccount() {
     const validation = validateAccount(accountData, {}, 'Site Admin')
     if (validation.error) throw validation.error
 
-    // Check if the account is Site Admin
-
     // Push affiliate and account to the list
     if (tempAffiliateInstance.value) newAffiliates.value.push(tempAffiliateInstance.value)
     newSiteAdmins.value.push(JSON.parse(JSON.stringify(accountData)))
@@ -523,7 +521,7 @@ function confirmEditAffiliate() {
   if (!id) return
   // Apply specific affiliate and admin account to the form
   const affiliate = newAffiliates.value.find((affiliate) => affiliate.id === id)
-  const account = newSiteAdmins.value.find((account) => account.affiliate === id)
+  const account = newSiteAdmins.value.find((account) => account.affiliate.id === id)
   if (!affiliate || !account) return
   Object.entries(affiliate).forEach(([key, val]) => {
     // Prevent adding TH name if it's the same as EN name
