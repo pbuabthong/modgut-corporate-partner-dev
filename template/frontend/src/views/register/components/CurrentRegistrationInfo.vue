@@ -31,22 +31,21 @@ const data = computed(() =>
 // ----------------------------------------------------------------
 
 // Customer Info --------------------------------------------------
+import { getPersistCustomer, setPersistCustomer, clearPersistCustomer } from '@/stores/customer'
 
 import { ICustomerIdentifier } from '@/types/data'
-import { getFullname } from '@/utils/profile'
-
-import { useCustomer } from '@/composables/customer'
-const { getCustomerInfo } = useCustomer()
 
 const identifier = ref<ICustomerIdentifier>({ ...CUSTOMER_IDENTIFIER_INIT_STATE })
 
 async function initCustomerInfo() {
-  // Get customer ID from route, do nothing if not found
   const cid = parseInt(route.query.cid as string)
   if (!cid) return
-  // Get customer info from API
-  const result = await getCustomerInfo(cid)
-  identifier.value = { hn: result.hn, fullname: getFullname(result) }
+  if (!getPersistCustomer() || getPersistCustomer().id != cid ) {
+    clearPersistCustomer()
+    await setPersistCustomer(cid)
+  }
+  const result = await getPersistCustomer()
+  identifier.value = { hn: result.hn, fullname: result.fullname }
 }
 initCustomerInfo()
 
