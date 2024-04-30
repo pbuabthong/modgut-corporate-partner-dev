@@ -40,7 +40,6 @@
     "view_staff_account",
     "custom_view_affiliate",
     "custom_view_customer",
-    "create_customer",
     "edit_customer",
     "view_test_kit",
     "forward_test_report",
