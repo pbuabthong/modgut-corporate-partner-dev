@@ -156,18 +156,33 @@ export default function () {
     // Responsive
 
     var resizeClass = function () {
+      // Add class on resize window
       var win = document.body.clientWidth
-      if (win < 1280) {
-        $('.app-container').addClass('closed-sidebar-mobile closed-sidebar')
-      } else {
-        $('.app-container').removeClass('closed-sidebar-mobile closed-sidebar')
-      }
+
+      if (win <= 992) $('.app-version').show()
+      else if (win < 1280) $('.app-version').hide()
+      else $('.app-version').show()
+
+      if (win < 1280) $('.app-container').addClass('closed-sidebar-mobile closed-sidebar')
+      else $('.app-container').removeClass('closed-sidebar-mobile closed-sidebar')
+    }
+
+    // Toggle the app version showing inside the navigation panel
+    function toggleAppVersion() {
+      const win = document.body.clientWidth
+      const sidebar = $('.app-sidebar')
+      // Get the width from previous sidebar state
+      const sidebarWidth = sidebar.width()
+      if (win > 992 && sidebarWidth === 280) $('.app-version').hide()
+      else $('.app-version').show()
     }
 
     $(window).on('resize', function () {
       resizeClass()
     })
+    $('.app-sidebar').hover(() => toggleAppVersion())
 
+    toggleAppVersion()
     resizeClass()
   })
 }
