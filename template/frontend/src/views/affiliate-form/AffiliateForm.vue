@@ -156,7 +156,7 @@
                 :showFilter="field.showFilter"
                 :required="field.required"
                 :helpText="field.helpText"
-                :disabled="isLoading || isSelectedExisting"
+                :disabled="isLoading || checkDisabledAccountFields(key as string)"
                 v-model:invalid="accountValidationState[field.dataKey].state"
                 v-model:errorMessage="accountValidationState[field.dataKey].message"
                 :class="field.span"
@@ -498,10 +498,18 @@ function addAffiliateWithAccount() {
         const message = ve.details.find((d) => d.context?.label === k)?.message
         accountValidationState[k as string].message = message as string
       })
-      displayMessage.value.message = t('error.invalidStaffProfile', { info: t('instruction.checkFormValidity') })
+      displayMessage.value.message = t('error.invalidStaffProfile', {
+        info: t('instruction.checkFormValidity'),
+      })
     }
     displayMessage.value.isShown = true
   }
+}
+
+// Check disabled fields
+function checkDisabledAccountFields(key: string) {
+  if (key === 'roles') return false
+  return isSelectedExisting.value
 }
 
 // ------------------------------------------------------------------------------------------------
