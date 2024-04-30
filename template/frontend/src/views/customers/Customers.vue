@@ -78,6 +78,8 @@
               @click="
                 router.push({ name: 'consentTypes', query: { cid: slotProps.datatable.data.id } })
               "
+              :disabled="checkDisabledConsentRequest(slotProps.datatable.data.affiliate.en)"
+              v-tooltip="getNoRightTooltipMessage(slotProps.datatable.data.affiliate.en)"
               class="c-btn-slate-light c-btn-square tw-rounded-lg tw-shadow"
             >
               <i class="fa-solid fa-file-pdf"></i>
@@ -102,7 +104,7 @@
   </div>
 </template>
 <script lang="ts" setup>
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 
 import DataTable from '@/components/DataTable.vue'
 import FilterPanel from '@/components/FilterPanel.vue'
@@ -112,6 +114,7 @@ import RichCell from '@/components/RichCell.vue'
 import { ICustomerDT } from '@/types/data'
 import { IFilters } from '@/types'
 import { DEFAULT_FILTERS } from '@/assets/default'
+import { checkRightToAccess } from '@/utils/auth'
 
 import { useI18n } from 'vue-i18n'
 const { t, locale: currentLocale } = useI18n()
@@ -164,6 +167,8 @@ initCustomers()
 
 // Consent --------------------------------------------------
 
+import { accountAuthStore } from '@/stores/auth'
+
 const CONSENT_TYPE_DISPLAY = {
   client_app: t('title.consentClientApp'),
   partner_sms: t('title.consentPartnerSMS'),
@@ -171,8 +176,23 @@ const CONSENT_TYPE_DISPLAY = {
   partner_paper: t('title.consentPartnerPaper'),
 }
 
+const hasRightToRequestConsent = computed(() => checkRightToAccess(['create_test_kit']))
+
 function formatConsentType(consentType: string) {
   return CONSENT_TYPE_DISPLAY[consentType as keyof typeof CONSENT_TYPE_DISPLAY]
+}
+
+function checkDisabledConsentRequest(customerAffiliateEN: string) {
+  if (!hasRightToRequestConsent.value) return true
+  // Check if the customer's affiliate and the user's affiliate are different
+  return customerAffiliateEN !== accountAuthStore.affiliate?.name_en
+}
+
+function getNoRightTooltipMessage(customerAffiliateEN: string) {
+  if (!accountAuthStore.affiliate) return t('instruction.noRightToAccess')
+  if (hasRightToRequestConsent.value && customerAffiliateEN !== accountAuthStore.affiliate?.name_en)
+    return t('instruction.noRightToRequestConsent')
+  return
 }
 
 // ----------------------------------------------------------
