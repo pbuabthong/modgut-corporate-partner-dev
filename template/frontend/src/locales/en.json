@@ -566,7 +566,8 @@
     "alreadyGivenConsent": "You have already given consent. If you want to re-give consent, please contact the nurse to withdraw the previous consent before giving a new one.",
     "canSelectOnlySuperAdminAndAdmin": "You can select only accounts with roles as Super Admin or Admin, and that do not have affiliate under their supervision.",
     "checkFormValidity": "Check the details in each field that are highlighted in red.",
-    "noRightToAccess": "You do not have the right to access this page."
+    "noRightToAccess": "You do not have the right to access this page.",
+    "noRightToRequestConsent": "You do not have the right to request consent from customers outside the affiliate under your supervision."
   },
   "common": {
     "removeAll": "Remove All",
