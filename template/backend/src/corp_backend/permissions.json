@@ -51,10 +51,12 @@
     "view_staff_account",
     "create_staff_account",
     "edit_staff_account",
-    "custom_view_affiliate",
-    "create_affiliate",
-    "view_profile",
-    "edit_affiliate"
+    "view_test_kit",
+    "create_test_kit",
+    "custom_view_customer",
+    "create_customer",
+    "edit_customer",
+    "view_profile"
   ],
   "Doctor": ["view_test_kit", "create_test_kit", "custom_view_customer", "view_profile"],
   "Nurse": [
