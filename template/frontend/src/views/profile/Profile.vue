@@ -362,7 +362,9 @@ function submit() {
     if (error instanceof ValidationError) {
       validationError.value = error
       scrollToTop()
-      displayMessage.value.message = t('error.invalidStaffProfile')
+      displayMessage.value.message = t('error.invalidStaffProfile', {
+        info: t('instruction.checkFormValidity'),
+      })
     } else {
       displayMessage.value.message = t('error.unknown')
     }

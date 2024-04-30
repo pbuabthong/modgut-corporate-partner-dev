@@ -497,8 +497,8 @@ function addAffiliateWithAccount() {
         accountValidationState[k as string].state = true
         const message = ve.details.find((d) => d.context?.label === k)?.message
         accountValidationState[k as string].message = message as string
-        displayMessage.value.message = t('error.invalidStaffProfile')
       })
+      displayMessage.value.message = t('error.invalidStaffProfile', { info: t('instruction.checkFormValidity') })
     }
     displayMessage.value.isShown = true
   }
