@@ -39,11 +39,12 @@
   </div>
 </template>
 <script lang="ts" setup>
-import { ref, computed } from 'vue'
+import { ref, watch } from 'vue'
 import axios from 'axios'
 
 import { IConsentInfo } from '@/types/data'
 import { CONSENT_INFO_INIT_STATE } from '@/assets/default'
+import { getPartnerHostname } from '@/utils/partner'
 
 import InputBox from '@/components/InputBox.vue'
 import Message from 'primevue/message'
@@ -62,9 +63,10 @@ const consentFile = ref()
 
 import { usePartner } from '@/composables/partner'
 const { partnerInfo } = usePartner()
-const hostname = computed(() => location.protocol == 'https:' ? `https://${partnerInfo.value.domain_slug}.modgut.com` : `http://${partnerInfo.value.ext_ip}:8080`)
 
 // Active Consent ------------------------------------
+
+const filePath = ref('')
 
 async function getActiveConsent() {
   try {
@@ -75,12 +77,22 @@ async function getActiveConsent() {
     })
     consentInfo.value = result.data as IConsentInfo
     consentInfo.value.consent_date = dayjs(consentInfo.value.consent_date).format('DD/MM/YYYY')
-    consentFile.value = `${hostname.value}/api/consent/files/${result.data.file_path}`
+    // Temporary store file path
+    filePath.value = result.data.file_path
   } catch (error) {
     console.log(error)
     console.log(`Error getting active consent.`)
   }
 }
+
+watch(
+  () => filePath.value,
+  (newVal) => {
+    const hostname = getPartnerHostname(partnerInfo.value)
+    consentFile.value = `${hostname}/api/consent/file/${newVal}`
+  }
+)
+
 getActiveConsent()
 
 // ---------------------------------------------------
