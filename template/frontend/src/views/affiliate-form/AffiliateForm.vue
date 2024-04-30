@@ -450,8 +450,8 @@ function addAffiliate() {
 
 // Adding Account ---------------------------------------------------------------------------------
 
-import { useAccountForm } from '../account-form/composables/form'
-const { fields: accountForm } = useAccountForm()
+import { useSiteAdminForm } from './composables/siteAdminForm'
+const { fields: accountForm } = useSiteAdminForm()
 
 // Section of the form
 const isSiteAdminSection = ref(false)

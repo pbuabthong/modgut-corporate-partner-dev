@@ -141,10 +141,20 @@ class Affiliate(APIView):
             for aff in new_affiliates:
                 validate_affiliate(aff)
 
-            # [VALIDATION] Validate existing accounts by email for new staffs
+            # [VALIDATION] Validate new site admin(s) should not belong to admin unit
             exactly_new_site_admins = list(
                 filter(lambda sa: sa["id"] == None, new_site_admins)
             )
+            for staff in exactly_new_site_admins:
+                if any(map(lambda r: r in ADMIN_UNIT_ROLES, get_system_roles(staff))):
+                    raise CustomErrorAsDict(
+                        {
+                            "error": "Staff should not belong to admin unit.",
+                            "error_i18n": "newStaffBelongAdminUnit",
+                        }
+                    )
+
+            # [VALIDATION] Validate existing accounts by email for new staffs
             existing_emails = User.objects.filter(
                 email__in=list(map(lambda s: s["email"], exactly_new_site_admins))
             )
@@ -228,10 +238,37 @@ class Affiliate(APIView):
                         user_display_role_obj.save()
 
                 else:
+
+                    # Get existing staff
+                    account_user_obj = User.objects.get(id=staff["id"])
+
                     # Update affiliate of the existing staff
-                    User.objects.filter(id=staff["id"]).update(
-                        affiliate=new_affiliate_obj
+                    account_user_obj.affiliate = new_affiliate_obj
+
+                    # Manage display role
+                    partner_obj = partner.objects.get(id=int(settings.PARTNER_ID))
+                    old_display_role_objs = user_display_role.objects.filter(
+                        user=account_user_obj
                     )
+                    new_display_role_objs = display_role.objects.filter(
+                        partner=partner_obj, name__in=get_display_roles(staff)
+                    )
+
+                    # Add new display role that not in old display role
+                    exactly_new_display_role_objs = new_display_role_objs.exclude(
+                        id__in=old_display_role_objs.values_list("display_role", flat=True)
+                    )
+                    for new_obj in exactly_new_display_role_objs:
+                        user_display_role.objects.create(
+                            user=account_user_obj, display_role=new_obj
+                        )
+
+                    # Remove old display role that not in new display role
+                    no_longer_display_role_objs = user_display_role.objects.filter(
+                        user=account_user_obj
+                    ).exclude(display_role__in=new_display_role_objs)
+                    for no_longer_obj in no_longer_display_role_objs:
+                        no_longer_obj.delete()
 
                     # Create new user_display_role relation if not exists
                     for display_role_obj in display_role_objs:
