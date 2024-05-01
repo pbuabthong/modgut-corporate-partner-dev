@@ -336,6 +336,8 @@ class KitRegistration(APIView):
             qrcode_obj.status = "REG"
             qrcode_obj.save()
 
+            # TODO: send email G7-1
+
             logging.info(
                 f"user({request.user}) was successfully registering new test kit with hash_code({qrcode_obj.hash_code}) for customer({data['id']})."
             )
