@@ -114,7 +114,7 @@ async function getConsentInfo() {
     consentInfo.value.consent_date = dayjs(consentInfo.value.consent_date).format('DD/MM/YYYY')
     // Get partner info
     const partnerInfo = await getPartnerInfo()
-    if (!partnerInfo) throw new Error('Partner info not found.') // TODO: localize error message
+    if (!partnerInfo) throw new Error(t('error.getPartner'))
     const hostname = getPartnerHostname(partnerInfo)
     consentFile.value = `${hostname}/api/consent/files/${result.data.file_path}`
   } catch (error) {

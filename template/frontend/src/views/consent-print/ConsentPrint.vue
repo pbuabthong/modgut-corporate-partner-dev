@@ -194,7 +194,7 @@ async function getActiveConsentPreview() {
     consentInfo.value.consent_date = dayjs(consentInfo.value.consent_date).format('DD/MM/YYYY')
     // Get partner info
     const partnerInfo = await getPartnerInfo()
-    if (!partnerInfo) throw new Error('Partner info not found.') // TODO: localize error message
+    if (!partnerInfo) throw new Error(t('error.getPartner'))
     const hostname = getPartnerHostname(partnerInfo)
     consentFile.value = `${hostname}/api/consent/files/${result.data.file_path}`
     filePath.value = result.data.file_path
@@ -205,6 +205,10 @@ async function getActiveConsentPreview() {
     if (error instanceof AxiosError) {
       const e = getResponseErrorMessage(error)
       displayMessage.value.message = e.message
+    } else if (error instanceof Error) {
+      displayMessage.value.message = error.message
+    } else {
+      displayMessage.value.message = t('error.unknown')
     }
     displayMessage.value.isShown = true
   }
