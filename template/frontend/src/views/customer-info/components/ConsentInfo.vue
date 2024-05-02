@@ -40,7 +40,12 @@
       </div>
       <div class="tw-text-right tw-mt-5">
         <Button
-          @click="router.push({ name: 'consentTypes', query: { isWithdraw: 1, cid: route.params.id, consentType: consentInfo.consent_type } })"
+          @click="
+            router.push({
+              name: 'consentTypes',
+              query: { isWithdraw: 1, cid: route.params.id, consentType: consentInfo.consent_type },
+            })
+          "
           :label="t('action.consentWithdraw')"
           icon="fa-solid fa-times"
           size="large"
@@ -55,7 +60,7 @@
   />
 </template>
 <script lang="ts" setup>
-import { ref, onMounted, watch } from 'vue'
+import { ref, onMounted } from 'vue'
 import axios, { AxiosError } from 'axios'
 import dayjs from 'dayjs'
 
@@ -92,24 +97,26 @@ const consentFile = ref()
 // Partner Config Data -----------------------------------
 
 import { usePartner } from '@/composables/partner'
-const { partnerInfo } = usePartner()
+const { getPartnerInfo } = usePartner()
 
 // Consent --------------------------------------------------------
 
 const consentWarningDialog = ref()
-
-const filePath = ref('')
 
 async function getConsentInfo() {
   try {
     // Get consent info
     const params = { user_id: route.params.id, test_kit_code: route.params.code }
     const result = await axios.get(`/api/consent/info`, { params })
-    
+
     // Set consent info
     consentInfo.value = result.data as IConsentInfo
     consentInfo.value.consent_date = dayjs(consentInfo.value.consent_date).format('DD/MM/YYYY')
-    filePath.value = result.data.file_path
+    // Get partner info
+    const partnerInfo = await getPartnerInfo()
+    if (!partnerInfo) throw new Error('Partner info not found.') // TODO: localize error message
+    const hostname = getPartnerHostname(partnerInfo)
+    consentFile.value = `${hostname}/api/consent/files/${result.data.file_path}`
   } catch (error) {
     console.error(error)
     displayMessage.value.severity = 'error'
@@ -134,14 +141,6 @@ async function getActiveConsent() {
     console.error(`Error getting active consent: ${error}`)
   }
 }
-
-watch(
-  () => filePath.value,
-  (newVal) => {
-    const hostname = getPartnerHostname(partnerInfo.value)
-    consentFile.value = `${hostname}/api/consent/files/${newVal}`
-  }
-)
 
 onMounted(() => {
   getConsentInfo()

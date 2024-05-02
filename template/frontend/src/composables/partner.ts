@@ -11,6 +11,7 @@ export function usePartner() {
     try {
       const result = await axios.get('/api/partner/info')
       partnerInfo.value = result.data
+      return result.data as IPartner
     } catch (error) {
       console.error(error)
     }
@@ -21,5 +22,5 @@ export function usePartner() {
   }
   init()
 
-  return { partnerInfo }
+  return { partnerInfo, getPartnerInfo }
 }

@@ -108,7 +108,7 @@
   </div>
 </template>
 <script lang="ts" setup>
-import { computed, ref, watch } from 'vue'
+import { computed, ref } from 'vue'
 
 import Message from 'primevue/message'
 import Checkbox from 'primevue/checkbox'
@@ -159,7 +159,7 @@ initCustomer()
 // Partner Config Data ------------------------------
 
 import { usePartner } from '@/composables/partner'
-const { partnerInfo } = usePartner()
+const { getPartnerInfo } = usePartner()
 
 // --------------------------------------------------
 
@@ -192,6 +192,11 @@ async function getActiveConsentPreview() {
     const result = await axios.get('/api/consent/info', params)
     consentInfo.value = result.data as IConsentInfo
     consentInfo.value.consent_date = dayjs(consentInfo.value.consent_date).format('DD/MM/YYYY')
+    // Get partner info
+    const partnerInfo = await getPartnerInfo()
+    if (!partnerInfo) throw new Error('Partner info not found.') // TODO: localize error message
+    const hostname = getPartnerHostname(partnerInfo)
+    consentFile.value = `${hostname}/api/consent/files/${result.data.file_path}`
     filePath.value = result.data.file_path
     foundActiveConsent.value = true
   } catch (error) {
@@ -210,14 +215,6 @@ function print() {
   iframeElement.contentWindow?.print()
   printed.value = true
 }
-
-watch(
-  () => filePath.value,
-  (newVal) => {
-    const hostname = getPartnerHostname(partnerInfo.value)
-    consentFile.value = `${hostname}/api/consent/files/${newVal}`
-  }
-)
 
 // Get active consent preview on previewing consent
 if (route.name === 'consentPreview') getActiveConsentPreview()

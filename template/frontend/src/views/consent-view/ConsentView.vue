@@ -39,7 +39,7 @@
   </div>
 </template>
 <script lang="ts" setup>
-import { ref, watch } from 'vue'
+import { ref } from 'vue'
 import axios from 'axios'
 
 import { IConsentInfo } from '@/types/data'
@@ -62,11 +62,9 @@ const consentFile = ref()
 // Partner Config Data -----------------------------------
 
 import { usePartner } from '@/composables/partner'
-const { partnerInfo } = usePartner()
+const { getPartnerInfo } = usePartner()
 
 // Active Consent ------------------------------------
-
-const filePath = ref('')
 
 async function getActiveConsent() {
   try {
@@ -77,21 +75,16 @@ async function getActiveConsent() {
     })
     consentInfo.value = result.data as IConsentInfo
     consentInfo.value.consent_date = dayjs(consentInfo.value.consent_date).format('DD/MM/YYYY')
-    // Temporary store file path
-    filePath.value = result.data.file_path
+    // Get partner info
+    const partnerInfo = await getPartnerInfo()
+    if (!partnerInfo) throw new Error('Partner info not found.') // TODO: localize error message
+    const hostname = getPartnerHostname(partnerInfo)
+    consentFile.value = `${hostname}/api/consent/files/${result.data.file_path}`
   } catch (error) {
     console.log(error)
     console.log(`Error getting active consent.`)
   }
 }
-
-watch(
-  () => filePath.value,
-  (newVal) => {
-    const hostname = getPartnerHostname(partnerInfo.value)
-    consentFile.value = `${hostname}/api/consent/files/${newVal}`
-  }
-)
 
 getActiveConsent()
 
