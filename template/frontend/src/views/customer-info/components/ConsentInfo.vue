@@ -40,7 +40,12 @@
       </div>
       <div class="tw-text-right tw-mt-5">
         <Button
-          @click="router.push({ name: 'consentTypes', query: { isWithdraw: 1, cid: route.params.id, consentType: consentInfo.consent_type } })"
+          @click="
+            router.push({
+              name: 'consentTypes',
+              query: { isWithdraw: 1, cid: route.params.id, consentType: consentInfo.consent_type },
+            })
+          "
           :label="t('action.consentWithdraw')"
           icon="fa-solid fa-times"
           size="large"
@@ -55,7 +60,7 @@
   />
 </template>
 <script lang="ts" setup>
-import { ref, onMounted, computed } from 'vue'
+import { ref, onMounted } from 'vue'
 import axios, { AxiosError } from 'axios'
 import dayjs from 'dayjs'
 
@@ -67,6 +72,7 @@ import ConsentWarningDialog from '../../register-kit/components/ConsentWarningDi
 
 import { IConsentInfo } from '@/types/data'
 import { CONSENT_INFO_INIT_STATE } from '@/assets/default'
+import { getPartnerHostname } from '@/utils/partner'
 
 defineProps({
   customer_name: { type: String, default: '' },
@@ -91,8 +97,7 @@ const consentFile = ref()
 // Partner Config Data -----------------------------------
 
 import { usePartner } from '@/composables/partner'
-const { partnerInfo } = usePartner()
-const hostname = computed(() => location.protocol == 'https:' ? `https://${partnerInfo.value.domain_slug}.modgut.com` : `http://${partnerInfo.value.ext_ip}:8080`)
+const { getPartnerInfo } = usePartner()
 
 // Consent --------------------------------------------------------
 
@@ -103,11 +108,15 @@ async function getConsentInfo() {
     // Get consent info
     const params = { user_id: route.params.id, test_kit_code: route.params.code }
     const result = await axios.get(`/api/consent/info`, { params })
-    
+
     // Set consent info
     consentInfo.value = result.data as IConsentInfo
     consentInfo.value.consent_date = dayjs(consentInfo.value.consent_date).format('DD/MM/YYYY')
-    consentFile.value = `${hostname.value}/api/consent/files/${result.data.file_path}`
+    // Get partner info
+    const partnerInfo = await getPartnerInfo()
+    if (!partnerInfo) throw new Error(t('error.getPartner'))
+    const hostname = getPartnerHostname(partnerInfo)
+    consentFile.value = `${hostname}/api/consent/files/${result.data.file_path}`
   } catch (error) {
     console.error(error)
     displayMessage.value.severity = 'error'
