@@ -72,7 +72,6 @@ import ConsentWarningDialog from '../../register-kit/components/ConsentWarningDi
 
 import { IConsentInfo } from '@/types/data'
 import { CONSENT_INFO_INIT_STATE } from '@/assets/default'
-import { getPartnerHostname } from '@/utils/partner'
 
 defineProps({
   customer_name: { type: String, default: '' },
@@ -94,11 +93,6 @@ const { displayMessage } = useDisplayMessage()
 const consentInfo = ref<IConsentInfo>({ ...CONSENT_INFO_INIT_STATE })
 const consentFile = ref()
 
-// Partner Config Data -----------------------------------
-
-import { usePartner } from '@/composables/partner'
-const { getPartnerInfo } = usePartner()
-
 // Consent --------------------------------------------------------
 
 const consentWarningDialog = ref()
@@ -112,11 +106,7 @@ async function getConsentInfo() {
     // Set consent info
     consentInfo.value = result.data as IConsentInfo
     consentInfo.value.consent_date = dayjs(consentInfo.value.consent_date).format('DD/MM/YYYY')
-    // Get partner info
-    const partnerInfo = await getPartnerInfo()
-    if (!partnerInfo) throw new Error(t('error.getPartner'))
-    const hostname = getPartnerHostname(partnerInfo)
-    consentFile.value = `${hostname}/api/consent/files/${result.data.file_path}`
+    consentFile.value = `${window.location.origin}/api/consent/files/${result.data.file_path}`
   } catch (error) {
     console.error(error)
     displayMessage.value.severity = 'error'
