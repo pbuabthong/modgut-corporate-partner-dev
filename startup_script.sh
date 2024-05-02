@@ -31,44 +31,84 @@ else
     cd /opt/partner-template-web/template && docker-compose down && docker-compose up -d
 fi
 
-# Mounting Filestore step 1: Install related packages
+# ---------------------------------- Mounting ----------------------------------
+# Install related packages
 sudo apt-get -y update && sudo apt-get install -y nfs-common
 
-# partner name
+# Declare partner name
 host_name=$(hostname)
 partner_name=$(echo $host_name | grep -oP 'modgut-s2-partner-\K\S+')
 
 # Check if the GID 9999 is already used
 if getent group 9999 &>/dev/null; then
-    echo "[error] A group with GID 9999 already exists. Exiting to avoid conflicts."
-    exit 1
-else
-    # Check if the partner_name group already exists
-    if getent group "$partner_name" &>/dev/null; then
-        echo "[error] Group $partner_name already exists."
-        exit 1
+    echo "[warning] A group with GID '9999' already exists."
+
+    # remove GID 9999
+    sudo groupdel $(getent group "9999" | awk -F: '{print $1}')
+    echo "[info] Group with GID '9999' has been deleted."
+
+fi
+
+# Check if the partner_name group already exists (maybe different group ID)
+if getent group "$partner_name" &>/dev/null; then
+    echo "[warning] Group name '$partner_name' already exists."
+
+    # remove the exists partner_name group
+    sudo groupdel $partner_name
+    echo "[info] Group name '$partner_name' has been deleted."
+fi
+
+# Create group with GID 9999
+sudo groupadd -g 9999 "$partner_name"
+echo "[info] Group name '$partner_name' with GID '9999' created."
+
+# Declare 2 variables containing remote path to mount
+file_store_share="10.185.59.178:/mg_partner_fs/partner-share"
+file_store_partner="10.185.59.178:/mg_partner_fs/$partner_name"
+
+# Loop through the directories and create them if they don't exist
+directories=("/mnt/partner-filestore/partner-share" "/mnt/partner-filestore/$partner_name")
+for dir in "${directories[@]}"; do
+    if [ ! -d "$dir" ]; then
+        mkdir -p "$dir"
+        echo "[info] Directory '$dir' created."
     else
-        # Create group with GID 9999
-        sudo groupadd -g 9999 "$partner_name"
-        echo "[info] Group $partner_name with GID 9999 created."
+        echo "[info] Directory '$dir' already exists."
+    fi
+done
 
-        # Make 2 directories named partner-share, $partner_name
-        sudo mkdir -p /mnt/partner-filestore/partner-share /mnt/partner-filestore/$partner_name
+# Check if any directory is not mounted
+directories=("partner-share" "$partner_name")
+is_not_mounted=false
+for dir in "${directories[@]}"; do
+    if ! mountpoint -q "/mnt/partner-filestore/$dir"; then
+        is_not_mounted=true
+        echo "[info] Directory '/mnt/partner-filestore/$dir' is not mounted."
+    else
+        echo "[warning] Directory '/mnt/partner-filestore/$dir' has been mounted."
+    fi
+done
 
-        # Declare 2 variables containing remote path to mount 
-        file_store_share="10.185.59.178:/mg_partner_fs/partner-share"
-        file_store_partner="10.185.59.178:/mg_partner_fs/$partner_name"
-        
-        # write /etc/fstab to mount Filestore by mapping remote paths with local paths
-        sudo sh -c 'echo "\n# Mounting Filestore" >> /etc/fstab'
-        sudo sh -c "echo '$file_store_share /mnt/partner-filestore/partner-share nfs defaults,_netdev 0 0' >> /etc/fstab"
-        sudo sh -c "echo '$file_store_partner /mnt/partner-filestore/$partner_name nfs defaults,_netdev 0 0' >> /etc/fstab"
-        sudo mount -a
+# If any directory is not mounted, remove corresponding rows in /etc/fstab
+if "$is_not_mounted"; then
+    # remove all mounting command in /etc/fstab
+    sudo sed -i "/^10.185.59.178:\/mg_partner_fs\//d" /etc/fstab
+    sudo umount -q /mnt/partner-filestore/*
+    echo "[info] Mounting rows has been removed from /etc/fstab"
 
-        echo "[info] Mounting Filestore for $partner_name has been successful."
+    # write mounting rows command into /etc/fstab
+    sudo sh -c "echo '$file_store_share /mnt/partner-filestore/partner-share nfs defaults,_netdev 0 0' >> /etc/fstab"
+    sudo sh -c "echo '$file_store_partner /mnt/partner-filestore/$partner_name nfs defaults,_netdev 0 0' >> /etc/fstab"
+    echo "[info] Writed mounting rows into /etc/fstab"
 
-        # Consider NFS server-side permissions; this command may not be effective for NFS mounts
-        sudo chgrp -R 9999 "/mnt/partner-filestore/"
-        sudo chmod -R 775 "/mnt/partner-filestore/"
-    fi # end partner-name checking
-fi # end group id checking
+    # mount
+    sudo mount -a
+    echo "[info] Mounting Filestore for $partner_name has been successful."
+
+else
+    echo "[info] Filestore for $partner_name are mounted"
+fi
+
+# Consider NFS server-side permissions; this command may not be effective for NFS mounts
+sudo chgrp -R 9999 "/mnt/partner-filestore/"
+sudo chmod -R 775 "/mnt/partner-filestore/"
