@@ -122,7 +122,6 @@ import { scrollToBottom } from '@/utils/screen'
 import { IConsentInfo, ICustomerProfile } from '@/types/data'
 import { getFullname } from '@/utils/profile'
 import { getCSRFConfig } from '@/utils/auth'
-import { getPartnerHostname } from '@/utils/partner'
 import { CONSENT_INFO_INIT_STATE, CUSTOMER_PROFILE_FORM_INIT_STATE } from '@/assets/default'
 
 import { useI18n } from 'vue-i18n'
@@ -156,13 +155,6 @@ initCustomer()
 
 // --------------------------------------------------
 
-// Partner Config Data ------------------------------
-
-import { usePartner } from '@/composables/partner'
-const { getPartnerInfo } = usePartner()
-
-// --------------------------------------------------
-
 // Consent ------------------------------------------
 
 import axios, { AxiosError } from 'axios'
@@ -193,10 +185,7 @@ async function getActiveConsentPreview() {
     consentInfo.value = result.data as IConsentInfo
     consentInfo.value.consent_date = dayjs(consentInfo.value.consent_date).format('DD/MM/YYYY')
     // Get partner info
-    const partnerInfo = await getPartnerInfo()
-    if (!partnerInfo) throw new Error(t('error.getPartner'))
-    const hostname = getPartnerHostname(partnerInfo)
-    consentFile.value = `${hostname}/api/consent/files/${result.data.file_path}`
+    consentFile.value = `${window.location.origin}/api/consent/files/${result.data.file_path}`
     filePath.value = result.data.file_path
     foundActiveConsent.value = true
   } catch (error) {

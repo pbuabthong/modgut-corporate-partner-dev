@@ -10,14 +10,3 @@ export function checkSinglePartner(partner: IPartner): boolean {
    */
   return SINGLE_PARTNER_TYPES.includes(partner.type)
 }
-
-export function getPartnerHostname(partnerInfo: IPartner): string {
-  /**
-   * Get the partner hostname
-   * @params partner: IPartner
-   * @returns string
-   */
-  return location.protocol == 'https:'
-    ? `https://${partnerInfo.domain_slug}.modgut.com`
-    : `http://${partnerInfo.ext_ip}:8080`
-}
