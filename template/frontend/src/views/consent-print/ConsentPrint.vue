@@ -20,7 +20,7 @@
         :label="t('common.print')"
         size="large"
         icon="fa-solid fa-print"
-        :disabled="getFoundActiveConsentStatus(false)"
+        :disabled="!getFoundActiveConsentStatus(true)"
         class="c-btn-pri"
       />
       <Button
@@ -30,7 +30,7 @@
         icon="fa-solid fa-caret-right"
         rounded
         :isLoading="isLoading"
-        :disabled="isLoading || getFoundActiveConsentStatus(false) || enableGoingNext"
+        :disabled="isLoading || !getFoundActiveConsentStatus(true) || enableGoingNext"
         class="c-btn-pri"
       />
     </div>
@@ -123,6 +123,7 @@ import { IConsentInfo, ICustomerProfile } from '@/types/data'
 import { getFullname } from '@/utils/profile'
 import { getCSRFConfig } from '@/utils/auth'
 import { getPartnerHostname } from '@/utils/partner'
+import { CONSENT_INFO_INIT_STATE, CUSTOMER_PROFILE_FORM_INIT_STATE } from '@/assets/default'
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
@@ -155,10 +156,12 @@ initCustomer()
 
 // --------------------------------------------------
 
-// Partner Config Data -----------------------------------
+// Partner Config Data ------------------------------
 
 import { usePartner } from '@/composables/partner'
 const { partnerInfo } = usePartner()
+
+// --------------------------------------------------
 
 // Consent ------------------------------------------
 
@@ -166,51 +169,20 @@ import axios, { AxiosError } from 'axios'
 import dayjs from 'dayjs'
 
 const consentInfo = ref<IConsentInfo>({ ...CONSENT_INFO_INIT_STATE })
-
-const successConsentFile = ref()
-const successFilePath = ref('')
-
-async function getActiveConsent() {
-  try {
-    const params = { params: { user_id: route.query.cid } }
-    const result = await axios.get('/api/consent/info', params)
-    consentInfo.value = result.data as IConsentInfo
-    consentInfo.value.consent_date = dayjs(consentInfo.value.consent_date).format('DD/MM/YYYY')
-    successFilePath.value = result.data.file_path
-  } catch (error) {
-    console.error(error)
-  }
-}
-
-watch(
-  () => successFilePath.value,
-  (newVal) => {
-    const hostname = getPartnerHostname(partnerInfo.value)
-    successConsentFile.value = `${hostname}/api/consent/files/${newVal}`
-  }
-)
-
-getActiveConsent()
-
-// --------------------------------------------------
-
-// Print consent ------------------------------------
-
-import { CONSENT_INFO_INIT_STATE, CUSTOMER_PROFILE_FORM_INIT_STATE } from '@/assets/default'
-
-const confirming = ref(false)
-const printed = ref(false)
-const confirmSent = ref(false)
-const enableGoingNext = computed(() => route.name === 'consentPrint' && !printed.value)
-
 const consentFile = ref()
 const filePath = ref('')
 
+// States
+const confirming = ref(false)
+const printed = ref(false)
+const confirmSent = ref(false)
 const foundActiveConsent = ref(false)
+
+const enableGoingNext = computed(() => route.name === 'consentPrint' && !printed.value)
 
 function getFoundActiveConsentStatus(defaultStatus: boolean) {
   // If the route is consentPreview, return the value of foundActiveConsent
-  if (route.name === 'consentPreview') return !foundActiveConsent.value
+  if (route.name === 'consentPreview') return foundActiveConsent.value
   return defaultStatus
 }
 
@@ -279,7 +251,7 @@ async function createConsent() {
     // Preview
     router.push({ name: 'consentPreview', query: route.query })
     setTimeout(() => scrollToBottom(), 500)
-    getActiveConsent()
+    getActiveConsentPreview()
   } catch (error) {
     console.error(error)
     displayMessage.value.severity = 'error'
