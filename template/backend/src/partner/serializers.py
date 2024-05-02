@@ -35,7 +35,6 @@ class PartnerSerializer(serializers.ModelSerializer):
             "C1_1_is_lifestyle_questionnaire_mandatory",
             # Web Configuration
             "domain_slug",
-            "ext_ip",
             "app_ver",
         ]
 

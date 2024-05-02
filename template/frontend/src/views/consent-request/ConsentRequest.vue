@@ -190,13 +190,6 @@ const { displayMessage } = useDisplayMessage()
 import { useLoading } from '@/composables/loading'
 const { isLoading, setLoading } = useLoading(false)
 
-// Partner Config Data -------------------------------------------------------
-
-import { usePartner } from '@/composables/partner'
-const { partnerInfo } = usePartner()
-
-// ---------------------------------------------------------------------------
-
 // Page detail ---------------------------------------------------------------
 
 // Detail on the page
@@ -441,7 +434,12 @@ async function sendWithdrawConsentRequest() {
 
 // Create websocket connection to receive consent response
 function createWSConnection(token: string) {
-  const websocket = new WebSocket(location.protocol == 'https:' ? `wss://${partnerInfo.value.domain_slug}.modgut.com/ws` : `ws://${partnerInfo.value.ext_ip}:8100/ws`)
+  // Define target
+  let target
+  if (location.protocol == 'https:') target = `wss://${window.location.hostname}/ws`
+  else target = `ws://${window.location.hostname}:8100/ws`
+  // Create websocket
+  const websocket = new WebSocket(target)
   websocket.onopen = () => websocket.send(token)
   websocket.onmessage = handleWSMessage
 }

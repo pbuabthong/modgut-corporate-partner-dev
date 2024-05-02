@@ -24,7 +24,6 @@ export interface IPartner {
   C1_1_is_lifestyle_questionnaire_mandatory: boolean | null
   status: string
   vm_name: string
-  ext_ip: string
   app_ver: string
   // Master Code
   accepted_test_kits: IMasterCode[]
