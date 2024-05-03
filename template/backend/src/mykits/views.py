@@ -368,6 +368,7 @@ class KitRegistration(APIView):
                         customer_title          = lab_test_obj.title,
                         customer_first_name     = lab_test_obj.first_name,
                         customer_middle_name    = lab_test_obj.middle_name,
+                        customer_last_name      = lab_test_obj.last_name,
                     )
 
             logging.info(
