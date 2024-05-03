@@ -43,7 +43,7 @@
         <template #col(is_active)="slotProps">
           <div
             :class="getStatusClasses(slotProps.datatable.data.is_active)?.color"
-            class="tw-flex tw-items-center tw-capitalize"
+            class="tw-flex tw-items-center"
           >
             <i
               :class="getStatusClasses(slotProps.datatable.data.is_active)?.icon"

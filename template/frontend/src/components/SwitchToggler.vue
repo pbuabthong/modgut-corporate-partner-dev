@@ -5,27 +5,27 @@
       @click="toggle"
       class="tw-relative tw-min-w-[6rem] tw-flex tw-items-center tw-justify-evenly tw-rounded-full tw-bg-slate-300 tw-text-white tw-font-medium tw-cursor-pointer tw-p-3 tw-text-xs"
     >
-      <div class="tw-px-2 tw-capitalize">{{ offLabel }}</div>
-      <div class="tw-px-2 tw-capitalize">{{ onLabel }}</div>
+      <div class="tw-px-2">{{ convertToAPATitleCase(offLabel) }}</div>
+      <div class="tw-px-2">{{ convertToAPATitleCase(onLabel) }}</div>
       <div
         :class="{
           'tw-translate-x-1/2 tw-ml-2 tw-bg-pri-800 tw-text-white': isOn,
           'tw-left-1 tw-bg-white tw-text-slate-400': !isOn,
         }"
-        class="tw-absolute tw-min-w-[2rem] tw-min-h-[2rem] tw-px-3 tw-py-1 tw-rounded-full tw-flex tw-items-center tw-justify-center tw-font-medium tw-text-xs tw-duration-500 tw-shadow tw-capitalize"
+        class="tw-absolute tw-min-w-[2rem] tw-min-h-[2rem] tw-px-3 tw-py-1 tw-rounded-full tw-flex tw-items-center tw-justify-center tw-font-medium tw-text-xs tw-duration-500 tw-shadow"
       >
-        {{ currentLabel }}
+        {{ convertToAPATitleCase(currentLabel) }}
       </div>
     </div>
     <div
       v-else
       :class="[{ 'tw-text-emerald-500 tw-bg-emerald-100': isOn }, !isOn && disabledOffColor]"
-      class="tw-py-2 tw-px-5 tw-flex tw-justify-center tw-item-center tw-rounded-full tw-font-medium tw-text-xs tw-capitalize tw-shadow"
+      class="tw-py-2 tw-px-5 tw-flex tw-justify-center tw-item-center tw-rounded-full tw-font-medium tw-text-xs tw-shadow"
     >
       <span class="tw-inline-flex">
         <span class="tw-hidden lg:tw-inline tw-pr-1">{{ t(disabledLabel) }}:</span>
         <span class="tw-flex">
-          {{ currentLabel }}
+          {{ convertToAPATitleCase(currentLabel) }}
           <span :key="isOn.toString()"
             ><i
               class="fa-solid tw-pl-2"
@@ -42,8 +42,8 @@
 </template>
 <script lang="ts" setup>
 import { PropType, computed } from 'vue'
-import { useI18n } from 'vue-i18n'
-const { t } = useI18n()
+
+import { convertToAPATitleCase } from '@/utils/string'
 
 const props = defineProps({
   modelValue: { type: Boolean as PropType<boolean | string>, required: true, default: false },
@@ -57,6 +57,9 @@ const props = defineProps({
   requiredConfirmation: { type: Boolean, default: false },
 })
 const emit = defineEmits(['update:modelValue', 'askConfirmation'])
+
+import { useI18n } from 'vue-i18n'
+const { t } = useI18n()
 
 const isOn = computed(() => props.modelValue === props.onValue)
 const currentLabel = computed(() => (isOn.value ? props.onLabel : props.offLabel))

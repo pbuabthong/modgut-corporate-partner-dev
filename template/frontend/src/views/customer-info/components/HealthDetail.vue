@@ -52,9 +52,9 @@
               name="underlyingDiseases"
               :disabled="!editable"
             />
-            <label :for="en" class="tw-mb-0 tw-ml-3 tw-capitalize">{{
-              t('template', { en, th })
-            }}</label>
+            <label :for="en" class="tw-mb-0 tw-ml-3">
+              {{ convertToAPATitleCase(t('template', { en, th })) }}
+            </label>
           </div>
           <div class="sm:tw-mb-2">
             <Checkbox
@@ -63,8 +63,8 @@
               :binary="true"
               :disabled="!editable"
             />
-            <label for="disease-other" class="tw-mb-0 tw-ml-3 tw-capitalize">
-              {{ t('common.other') }}
+            <label for="disease-other" class="tw-mb-0 tw-ml-3">
+              {{ convertToAPATitleCase(t('common.other')) }}
             </label>
             <InputBox
               v-if="havingOther.underlyingDiseases"
@@ -134,9 +134,9 @@
               name="abnormalities"
               :disabled="!editable"
             />
-            <label :for="en" class="tw-mb-0 tw-ml-3 tw-capitalize">{{
-              t('template', { en, th })
-            }}</label>
+            <label :for="en" class="tw-mb-0 tw-ml-3">
+              {{ convertToAPATitleCase(t('template', { en, th })) }}
+            </label>
           </div>
           <div class="tw-mb-2">
             <Checkbox
@@ -145,8 +145,8 @@
               :binary="true"
               :disabled="!editable"
             />
-            <label for="abnormal-other" class="tw-mb-0 tw-ml-3 tw-capitalize">
-              {{ t('common.other') }}
+            <label for="abnormal-other" class="tw-mb-0 tw-ml-3">
+              {{ convertToAPATitleCase(t('common.other')) }}
             </label>
             <InputBox
               v-if="havingOther.abnormalities"
@@ -173,18 +173,17 @@ import { PropType, computed, reactive, watch, ref, nextTick } from 'vue'
 import { ValidationError } from 'joi'
 import { ICustomerProfile } from '@/types/data'
 
-interface ICustomerHealth {
-  underlyingDiseases: string[]
-  abnormalities: string[]
-}
-
 import Checkbox from 'primevue/checkbox'
 import RadioButton from 'primevue/radiobutton'
 import Container from '@/components/Container.vue'
 import InputBox from '@/components/InputBox.vue'
 
-import { useI18n } from 'vue-i18n'
-const { t } = useI18n()
+import { convertToAPATitleCase } from '@/utils/string'
+
+interface ICustomerHealth {
+  underlyingDiseases: string[]
+  abnormalities: string[]
+}
 
 const props = defineProps({
   data: { type: Object as PropType<ICustomerProfile>, required: true },
@@ -192,6 +191,9 @@ const props = defineProps({
   editable: { type: Boolean, default: false },
 })
 const emit = defineEmits(['update:data', 'update:validationError'])
+
+import { useI18n } from 'vue-i18n'
+const { t } = useI18n()
 
 // Health data
 

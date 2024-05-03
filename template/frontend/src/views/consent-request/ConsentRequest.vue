@@ -80,29 +80,29 @@
           v-if="!state.alternative"
           @click="state.alternative = true"
           buttonType="rightSlash"
-          :label="t('title.consentCantReceive')"
+          :label="convertToAPATitleCase(t('title.consentCantReceive'))"
           icon="fa-solid fa-circle-exclamation"
           rounded
-          class="c-btn-amber tw-capitalize"
+          class="c-btn-amber"
           showTextOnSM
         />
         <template v-else>
           <Button
             @click="changeChannel"
             buttonType="leftSlash"
-            :label="detail.change"
+            :label="convertToAPATitleCase(detail.change)"
             :icon="detail.changeIcon"
             rounded
-            class="c-btn-pri tw-capitalize"
+            class="c-btn-pri"
             showTextOnSM
           />
           <Button
             @click="router.push({ name: 'consentAlternative', query: route.query })"
             buttonType="rightSlash"
-            :label="detail.cant"
+            :label="convertToAPATitleCase(detail.cant)"
             icon="fa-solid fa-circle-exclamation"
             rounded
-            class="c-btn-amber tw-capitalize"
+            class="c-btn-amber"
             showTextOnSM
           />
         </template>
@@ -161,7 +161,6 @@ import ConfirmConsentedDialog from './components/ConfirmConsentedDialog.vue'
 import CurrentRegistrationInfo from '@/views/register/components/CurrentRegistrationInfo.vue'
 
 import { ConsentChannel, InputBoxType } from '@/types'
-// import { IConsentNotify } from '@/types/data'
 
 import {
   EMAIL_PLACEHOLDER,
@@ -169,6 +168,8 @@ import {
   MOBILE_PLACEHOLDER,
   INITIAL_DISPLAY_STATE,
 } from '@/assets/default'
+
+import { convertToAPATitleCase} from '@/utils/string'
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
