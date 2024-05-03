@@ -108,7 +108,7 @@
   </div>
 </template>
 <script lang="ts" setup>
-import { computed, ref, watch } from 'vue'
+import { computed, ref } from 'vue'
 
 import Message from 'primevue/message'
 import Checkbox from 'primevue/checkbox'
@@ -122,7 +122,6 @@ import { scrollToBottom } from '@/utils/screen'
 import { IConsentInfo, ICustomerProfile } from '@/types/data'
 import { getFullname } from '@/utils/profile'
 import { getCSRFConfig } from '@/utils/auth'
-import { getPartnerHostname } from '@/utils/partner'
 import { CONSENT_INFO_INIT_STATE, CUSTOMER_PROFILE_FORM_INIT_STATE } from '@/assets/default'
 
 import { useI18n } from 'vue-i18n'
@@ -156,13 +155,6 @@ initCustomer()
 
 // --------------------------------------------------
 
-// Partner Config Data ------------------------------
-
-import { usePartner } from '@/composables/partner'
-const { partnerInfo } = usePartner()
-
-// --------------------------------------------------
-
 // Consent ------------------------------------------
 
 import axios, { AxiosError } from 'axios'
@@ -192,6 +184,8 @@ async function getActiveConsentPreview() {
     const result = await axios.get('/api/consent/info', params)
     consentInfo.value = result.data as IConsentInfo
     consentInfo.value.consent_date = dayjs(consentInfo.value.consent_date).format('DD/MM/YYYY')
+    // Get partner info
+    consentFile.value = `${window.location.origin}/api/consent/files/${result.data.file_path}`
     filePath.value = result.data.file_path
     foundActiveConsent.value = true
   } catch (error) {
@@ -200,6 +194,10 @@ async function getActiveConsentPreview() {
     if (error instanceof AxiosError) {
       const e = getResponseErrorMessage(error)
       displayMessage.value.message = e.message
+    } else if (error instanceof Error) {
+      displayMessage.value.message = error.message
+    } else {
+      displayMessage.value.message = t('error.unknown')
     }
     displayMessage.value.isShown = true
   }
@@ -210,14 +208,6 @@ function print() {
   iframeElement.contentWindow?.print()
   printed.value = true
 }
-
-watch(
-  () => filePath.value,
-  (newVal) => {
-    const hostname = getPartnerHostname(partnerInfo.value)
-    consentFile.value = `${hostname}/api/consent/files/${newVal}`
-  }
-)
 
 // Get active consent preview on previewing consent
 if (route.name === 'consentPreview') getActiveConsentPreview()

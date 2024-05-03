@@ -22,7 +22,7 @@ class PartnerInfo(APIView):
     @method_decorator(csrf_protect)
     def get(self, request):
         """
-        Get information about the partner
+        Get information about the partner via partner id
         """
         try:
             partner_obj = partner.objects.get(id=settings.PARTNER_ID)
