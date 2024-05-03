@@ -70,7 +70,7 @@ file_store_partner="10.185.59.178:/mg_partner_fs/$partner_name"
 directories=("/mnt/partner-filestore/partner-share" "/mnt/partner-filestore/$partner_name")
 for dir in "${directories[@]}"; do
     if [ ! -d "$dir" ]; then
-        mkdir -p "$dir"
+        sudo mkdir -p "$dir"
         echo "[info] Directory '$dir' created."
     else
         echo "[info] Directory '$dir' already exists."
@@ -78,14 +78,14 @@ for dir in "${directories[@]}"; do
 done
 
 # Check if any directory is not mounted
-directories=("partner-share" "$partner_name")
+subdirectories=$(find "/mnt/partner-filestore" -mindepth 1 -maxdepth 1 -type d)
 is_not_mounted=false
-for dir in "${directories[@]}"; do
-    if ! mountpoint -q "/mnt/partner-filestore/$dir"; then
+for dir in $subdirectories; do
+    if ! mountpoint -q "$dir"; then
         is_not_mounted=true
-        echo "[info] Directory '/mnt/partner-filestore/$dir' is not mounted."
+        echo "[info] Directory '$dir' is not mounted."
     else
-        echo "[warning] Directory '/mnt/partner-filestore/$dir' has been mounted."
+        echo "[warning] Directory '$dir' has been mounted."
     fi
 done
 
@@ -94,12 +94,12 @@ if "$is_not_mounted"; then
     # remove all mounting command in /etc/fstab
     sudo sed -i "/^10.185.59.178:\/mg_partner_fs\//d" /etc/fstab
     sudo umount -q /mnt/partner-filestore/*
-    echo "[info] Mounting rows has been removed from /etc/fstab"
+    echo "[info] Mounting rows has been removed from '/etc/fstab'"
 
     # write mounting rows command into /etc/fstab
     sudo sh -c "echo '$file_store_share /mnt/partner-filestore/partner-share nfs defaults,_netdev 0 0' >> /etc/fstab"
     sudo sh -c "echo '$file_store_partner /mnt/partner-filestore/$partner_name nfs defaults,_netdev 0 0' >> /etc/fstab"
-    echo "[info] Writed mounting rows into /etc/fstab"
+    echo "[info] Writed mounting rows into '/etc/fstab'"
 
     # mount
     sudo mount -a
