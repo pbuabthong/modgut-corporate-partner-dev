@@ -2,7 +2,7 @@
   <TabView :activeIndex="Object.keys(tabs).indexOf(active)" @tabClick="changeTab">
     <TabPanel v-for="(tab, key) in tabs">
       <template #header>
-        <div class="tw-flex tw-flex-col sm:tw-w-32 tw-max-w-[8rem] tw-text-center">
+        <div class="tw-flex tw-flex-col sm:tw-w-32 tw-max-w-[8rem] tw-text-center tw-mx-1">
           <i :class="tab.icon" class="fa-2x tw-mb-3"></i>
           <div class="tw-text-sm tw-font-normal">{{ t(tab.label) }}</div>
           <div
