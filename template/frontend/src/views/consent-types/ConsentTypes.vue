@@ -22,7 +22,6 @@
             })
           "
           :label="t('title.mobile')"
-          :disabled="route.query.consentType == 'Partner System via Email'"
         >
           <i class="fa-solid fa-comment-sms tw-text-6xl"></i>
         </JumboButton>
@@ -32,7 +31,6 @@
           "
           :label="t('title.email')"
           outlined
-          :disabled="route.query.consentType == 'Partner System via SMS'"
         >
           <i class="fa-solid fa-envelope tw-text-6xl"></i>
         </JumboButton>

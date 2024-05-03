@@ -39,11 +39,11 @@
         "
         :invalid="state.invalid"
         required
-        @onPressEnter="() => !isLoading && handleConsentRequest"
+        @onPressEnter="() => !isLoading && validation"
       />
       <div class="tw-text-right tw-mt-3">
         <Button
-          @click="handleConsentRequest"
+          @click="validation"
           :label="buttonConfig.label + (resendCounter ? ` [${resendCounter}]` : '')"
           :icon="buttonConfig.icon"
           size="large"
@@ -59,7 +59,11 @@
       </div>
       <div class="tw-mt-6 tw-text-center">
         <span v-if="nextCounter" class="tw-text-slate-500">
-          {{ t('instruction.waitForConsentResponse', { counter: nextCounter }) }}
+          {{
+            route.query.isWithdraw
+              ? t('instruction.waitForConsentWithdrawalResponse', { counter: nextCounter })
+              : t('instruction.waitForConsentResponse', { counter: nextCounter })
+          }}
         </span>
         <span
           v-else
@@ -145,6 +149,13 @@
         class="c-btn-slate"
       />
     </div>
+    <ConfirmSendConsentRequestDialog
+      ref="confirmSendConsentRequestDialog"
+      @confirm="sendConsentRequest"
+      :destination="destination"
+      :hn="identifier.hn"
+      :fullname="identifier.fullname"
+    />
     <ReceivedDialog :receivedNotify="receivedNotify" />
     <ConfirmConsentedDialog ref="confirmConsentedDialog" @confirm="confirmConsented" />
   </div>
@@ -156,6 +167,7 @@ import Header from '@/components/Header.vue'
 import Button from '@/components/Button.vue'
 import InputBox from '@/components/InputBox.vue'
 import Message from 'primevue/message'
+import ConfirmSendConsentRequestDialog from './components/ConfirmSendConsentRequestDialog.vue'
 import ReceivedDialog from './components/ReceivedDialog.vue'
 import ConfirmConsentedDialog from './components/ConfirmConsentedDialog.vue'
 import CurrentRegistrationInfo from '@/views/register/components/CurrentRegistrationInfo.vue'
@@ -176,10 +188,6 @@ const { t } = useI18n()
 import { useRoute, useRouter } from 'vue-router'
 const route = useRoute()
 const router = useRouter()
-
-const handleConsentRequest = computed(() => {
-  return route.query.isWithdraw ? sendWithdrawConsentRequest : sendConsentRequest
-})
 
 import { useError } from '@/composables/error'
 const { getResponseErrorMessage } = useError()
@@ -292,14 +300,9 @@ function changeChannel() {
 // Validation Display
 watch(destination, () => (state.invalid = false))
 
-// Send consent request
-async function sendConsentRequest() {
+const validation = (() => {
   try {
     const customerId = parseInt(route.query.cid as string)
-
-    // Prevent multiple submission
-    if (isLoading.value) return
-    setLoading(true)
 
     // Validation
     const validation = validateDestination(
@@ -308,14 +311,41 @@ async function sendConsentRequest() {
       customerId
     )
     if (validation.error) throw validation.error
+    openConfirmSendConsentRequestDialog()
+  } catch (error) {
+    if (error instanceof ValidationError) {
+      state.invalid = true
+      displayMessage.value.message = t(error.message)
+    }
+  }
+})
+
+// Send consent request
+async function sendConsentRequest() {
+  try {
+    const customerId = parseInt(route.query.cid as string)
+    let requestConsentAPI
+    let resultPage
+
+    // Prevent multiple submission
+    if (isLoading.value) return
+    setLoading(true)
 
     // Start cooldown for 'Resend' button
     startResendCooldown()
 
     // Send Request
     state.sent = true
+    if (route.query.isWithdraw) {
+      requestConsentAPI = "/api/consent/withdraw"
+      resultPage = "/consent/withdraw/"
+    } else {
+      requestConsentAPI = "/api/consent/request"
+      resultPage = "/consent/give/"
+    }
+
     const body = { destination: destination.value, channel: route.query.channel, cid: customerId }
-    const result = await axios.post('/api/consent/request', body, getCSRFConfig())
+    const result = await axios.post(requestConsentAPI, body, getCSRFConfig())
 
     // Update states
     state.sentCount++
@@ -324,7 +354,7 @@ async function sendConsentRequest() {
     state.success = true
 
     // Open consent page if exists
-    if (result.data.url) window.open(`/consent/give/${result.data.url}`, '_blank')
+    if (result.data.url) window.open(`${resultPage}${result.data.url}`, '_blank')
 
     // Create pipe to receive consent response
     const token = result.data.token
@@ -336,10 +366,7 @@ async function sendConsentRequest() {
   } catch (error) {
     displayMessage.value.severity = 'error'
     // Handle Error by type
-    if (error instanceof ValidationError) {
-      state.invalid = true
-      displayMessage.value.message = t(error.message)
-    } else if (error instanceof AxiosError) {
+    if (error instanceof AxiosError) {
       const e = getResponseErrorMessage(error)
       state.failCount++
       displayMessage.value.message = e.message
@@ -358,6 +385,12 @@ async function sendConsentRequest() {
 
 // Confirm consented ---------------------------------------------------------
 
+const confirmSendConsentRequestDialog = ref()
+
+function openConfirmSendConsentRequestDialog() {
+  confirmSendConsentRequestDialog.value.visible = true
+}
+
 const confirmConsentedDialog = ref()
 
 function openConfirmConsentedDialog() {
@@ -367,65 +400,6 @@ function openConfirmConsentedDialog() {
 
 function confirmConsented() {
   router.push({ name: 'registerKit', query: { cid: route.query.cid, consented: 1 } })
-}
-
-// ---------------------------------------------------------------------------
-
-// Send withdraw consent
-async function sendWithdrawConsentRequest() {
-  try {
-    const customerId = parseInt(route.query.cid as string)
-
-    // Validation
-    const validation = validateDestination(
-      destination.value,
-      route.query.channel as ConsentChannel,
-      customerId
-    )
-    if (validation.error) throw validation.error
-
-    // Start cooldown for 'Resend' button
-    // startResendCooldown()
-
-    // Send Request
-    state.sent = true
-    const body = { destination: destination.value, channel: route.query.channel, cid: customerId }
-    const result = await axios.post('/api/consent/withdraw', body, getCSRFConfig())
-
-    // Update states
-    state.sentCount++
-    displayMessage.value.severity = 'success'
-    displayMessage.value.message = detail.value.success
-    state.success = true
-
-    // Open consent page if exists
-    if (result.data.url) window.open(`/consent/withdraw/${result.data.url}`, '_blank')
-
-    // Create pipe to receive consent response
-    const token = result.data.token
-    createWSConnection(token)
-    hiddenNextButton.value = false
-
-    // Start cooldown for 'Next' button
-    // startNextCooldown()
-  } catch (error) {
-    displayMessage.value.severity = 'error'
-    // Handle Error by type
-    if (error instanceof ValidationError) {
-      state.invalid = true
-      displayMessage.value.message = t(error.message)
-    } else if (error instanceof AxiosError) {
-      const e = getResponseErrorMessage(error)
-      state.failCount++
-      displayMessage.value.message = e.message
-    } else {
-      state.failCount++
-      console.error(error)
-      displayMessage.value.message = detail.value.error
-    }
-  } finally {
-    displayMessage.value.isShown = true
-  }
 }
 
 // ---------------------------------------------------------------------------
@@ -451,4 +425,22 @@ function handleWSMessage() {
 }
 
 // ---------------------------------------------------------------------------
+
+// Customer Info ------------------------------------------------------------
+import { ICustomerIdentifier, ICustomerProfile } from '@/types/data'
+import { CUSTOMER_IDENTIFIER_INIT_STATE, CUSTOMER_PROFILE_FORM_INIT_STATE } from '@/assets/default'
+import { getFullname, getTitleI18N } from '@/utils/profile'
+import { useCustomer } from '@/composables/customer'
+const { getCustomerInfo } = useCustomer()
+const customer = ref<ICustomerProfile>({ ...CUSTOMER_PROFILE_FORM_INIT_STATE })
+const identifier = ref<ICustomerIdentifier>({ ...CUSTOMER_IDENTIFIER_INIT_STATE })
+async function initCustomerInfo() {
+  const result = await getCustomerInfo(parseInt(route.query.cid as string))
+  customer.value = result
+  identifier.value = {
+    hn: result.hn,
+    fullname: t(`${getTitleI18N(result)}`) + ' ' + getFullname(result),
+  }
+}
+initCustomerInfo()
 </script>

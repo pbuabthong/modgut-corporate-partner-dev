@@ -43,7 +43,7 @@
           @click="
             router.push({
               name: 'consentTypes',
-              query: { isWithdraw: 1, cid: route.params.id, consentType: consentInfo.consent_type },
+              query: { isWithdraw: 1, cid: route.params.id },
             })
           "
           :label="t('action.consentWithdraw')"
