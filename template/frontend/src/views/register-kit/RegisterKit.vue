@@ -117,6 +117,8 @@
     <UndergoingKitWarningDialog ref="undergoingKitWarningDialog" />
     <!-- Confirm register with existing lab number -->
     <ExistingLabNumberConfirmDialog ref="existingLabNumberConfirmDialog" @confirm="confirm" />
+    <!-- Warning if customer already have test kit progress in system -->
+    <AlreadyHavePendingKitDialog />
   </div>
 </template>
 <script lang="ts" setup>
@@ -133,6 +135,7 @@ import ConfirmDialog from './components/ConfirmDialog.vue'
 import ConsentWarningDialog from './components/ConsentWarningDialog.vue'
 import UndergoingKitWarningDialog from './components/UndergoingKitWarningDialog.vue'
 import ExistingLabNumberConfirmDialog from './components/ExistingLabNumberConfirmDialog.vue'
+import AlreadyHavePendingKitDialog from './components/AlreadyHavePendingKitDialog.vue'
 import CustomerInfoWithHN from '@/views/customer-info/components/CustomerInfoWithHN.vue'
 
 import { useI18n } from 'vue-i18n'
@@ -350,6 +353,7 @@ onMounted(() => getActiveConsent())
 
 const undergoingKitWarningDialog = ref()
 const existingLabNumberConfirmDialog = ref()
+const alreadyHavePendingKitDialog = ref()
 
 async function checkRegisterAllowance() {
   try {
@@ -357,6 +361,7 @@ async function checkRegisterAllowance() {
     const result = await axios.get('/api/kit/register', { params })
     if (result.data.has_undergoing) undergoingKitWarningDialog.value.visible = true
     else if (result.data.existing_lab_number) existingLabNumberConfirmDialog.value.visible = true
+    else if (result.data.already_have_pending_kit) alreadyHavePendingKitDialog.value.visible = true
     else confirm()
   } catch (error) {
     console.error(`Error getting allowance of register new test kit: ${error}`)
