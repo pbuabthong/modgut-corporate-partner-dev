@@ -662,36 +662,6 @@ class ConsentWithdraw(APIView):
                     consent_type = "partner_sms"
                 elif channel == "email":
                     consent_type = "partner_email"
-                
-                # - Re-check ว่า consent_type และ destination ตรงกับที่เคยใช้ give consent ไหม
-                has_consent_type_and_destination_match = consent_obj.filter(consent_type=consent_type, consent_destination=destination).exists()
-
-                if not has_consent_type_and_destination_match:
-                    logging.info(f"Customer (id:{cid}) does not have a matching consent record with consent_type and destination.")
-                    
-                    if channel == "mobile":
-                        raise CustomErrorAsDict(
-                            {
-                                "error": "Mismatch mobile number.",
-                                "error_i18n": "mobileMismatched",
-                                "info": {
-                                    "consent_type": consent_type,
-                                    "destination": destination
-                                },
-                            }
-                        )
-                    elif channel == "email":
-                        raise CustomErrorAsDict(
-                            {
-                                "error": "Mismatch email.",
-                                "error_i18n": "emailMismatched",
-                                "info": {
-                                    "consent_type": consent_type,
-                                    "destination": destination
-                                },
-                            }
-                        )
-                # ----------------------------------------------------
 
                 # Check if customer has withdraw consent already
                 latest_consent = consent_obj.order_by("-created_at").first()
