@@ -133,10 +133,10 @@ class ReportResponse(APIView):
                 f"user({request.user}) was sending test report to doctor for test kit (hash_code: {hash_code})."
             )
 
-            # TODO: send notification email to Affiliate (G5-1)
+            # TODO: send notification email to Affiliate doctor (G5-1)
             if not settings.BYPASS_EXTERNAL_SERVICE:
                 partner_obj         = partner.objects.get(id=lab_test_obj.partner_id)
-                doctor_partner_obj  = customer.objects.get(id=lab_test_obj.doctor_partner_id)
+                doctor_partner_obj  = User.objects.get(id=lab_test_obj.doctor_partner_id)
                 recipient = dict(id=doctor_partner_obj.id, partner=partner_obj.id, email=doctor_partner_obj.email)
 
                 send_email_corp(
