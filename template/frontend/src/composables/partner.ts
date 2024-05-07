@@ -6,6 +6,7 @@ import { IPartner } from '@/types/data'
 
 export function usePartner() {
   const partnerInfo = ref<IPartner>({ ...PARTNER_INFO_INIT_STATE })
+  const partnerLogoUrl = ref<string>('')
 
   async function getPartnerInfo() {
     try {
@@ -17,10 +18,21 @@ export function usePartner() {
     }
   }
 
+  async function getPartnerLogoImage() {
+    /**
+     * Get partner logo image
+     * @params partner: IPartner
+     * @returns string (url)
+     */
+    const result = await axios.get('/api/partner/logo', { responseType: 'blob' })
+    partnerLogoUrl.value = URL.createObjectURL(result.data)
+  }
+
   async function init() {
     await getPartnerInfo()
+    await getPartnerLogoImage()
   }
   init()
 
-  return { partnerInfo, getPartnerInfo }
+  return { partnerInfo, partnerLogoUrl, getPartnerInfo }
 }
