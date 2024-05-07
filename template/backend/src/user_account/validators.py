@@ -17,7 +17,7 @@ def validate_customer_data(data, affiliate_id, customer_id=None):
 
     # Check if identification_card_number is valid
     if not check_existing_identification_card_number(
-        data["identification_card_number"], customer_id
+        data["identification_card_number"], exclude_id=customer_id
     ):
         raise ValidationError("Identification card number is already used")
 

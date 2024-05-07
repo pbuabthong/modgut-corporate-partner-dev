@@ -237,20 +237,35 @@ class User(APIView):
                     }
                 )
 
-            # Validate incoming data
-            validate_customer_data(
-                data=request.data, affiliate_id=request.user.affiliate_id
-            )
-
             # Check if user exists
             related_customers = exists_user(
                 first_name, last_name, identification_card_number
             )
+
+            # ลูกค้าเก่า
             if len(related_customers) > 0:
+                # Validate incoming data
+                validate_customer_data(
+                    data=request.data, affiliate_id=request.user.affiliate_id, customer_id=related_customers.first().id
+                )
+
+                if (related_customers.first().first_name != first_name & related_customers.first().last_name != last_name):
+                    raise ValidationError(
+                        {
+                            "error": "Identification card number is already used",
+                        }
+                    )
+                
                 customer_account_user = customer.objects.get(
                     id=related_customers.first().id
                 )
+
+            # ลูกค้าใหม่
             else:
+                # Validate incoming data
+                validate_customer_data(
+                    data=request.data, affiliate_id=request.user.affiliate_id
+                )
 
                 # Set None if empty for some fields
                 religion = religion if religion else None
