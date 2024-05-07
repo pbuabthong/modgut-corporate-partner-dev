@@ -145,6 +145,7 @@ countCooldown()
 import axios, { AxiosError } from 'axios'
 import { ValidationError } from 'joi'
 
+import { refreshPartnerStore } from '@/stores/partner'
 import { getCSRFConfig } from '@/utils/auth'
 import { VALIDATION_STATE_INIT_STATE } from '@/defaults/form'
 import { IValidationState } from '@/types/form'
@@ -174,8 +175,12 @@ async function verifyOTP() {
     route.meta.bypass = true
     await axios.post('/api/auth/login/otp', body, getCSRFConfig())
 
-    // Redirect to dashboard
-    await router.push({ name: 'dashboard' })
+    // Refresh partner data in the store
+    await refreshPartnerStore()
+
+    // Go to the next page (dashboard or the page before login)
+    const redirectPath = route.query.next as string
+    redirectPath ? router.push(redirectPath) : router.push({ name: 'dashboard' })
   } catch (error) {
     if (error instanceof ValidationError) {
       validationState.value.state = true

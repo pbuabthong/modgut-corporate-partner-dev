@@ -57,12 +57,15 @@
 </template>
 <script lang="ts" setup>
 import { ref } from 'vue'
+
 import BoxContainer from '@/components/BoxContainer.vue'
 import InputBox from '@/components/InputBox.vue'
 import Button from '@/components/Button.vue'
 import BothLogo from '@/components/built-in/BothLogo.vue'
 import Message from 'primevue/message'
 import LocaleSwitch from '@/components/built-in/LocaleSwitch.vue'
+
+import { refreshPartnerStore } from '@/stores/partner'
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
@@ -102,6 +105,9 @@ async function login() {
     // Send login request
     const body = { identifier: identifier.value, password: password.value }
     await axios.post('/api/auth/login/username', body, getCSRFConfig())
+
+    // Refresh partner data in the store
+    await refreshPartnerStore()
 
     // Go to the next page (dashboard or the page before login)
     const redirectPath = route.query.next as string
