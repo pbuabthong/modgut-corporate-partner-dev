@@ -350,7 +350,6 @@ onMounted(() => getActiveConsent())
 
 const undergoingKitWarningDialog = ref()
 const existingLabNumberConfirmDialog = ref()
-const alreadyHavePendingKitDialog = ref()
 
 async function checkRegisterAllowance() {
   try {
@@ -358,7 +357,6 @@ async function checkRegisterAllowance() {
     const result = await axios.get('/api/kit/register', { params })
     if (result.data.has_undergoing) undergoingKitWarningDialog.value.visible = true
     else if (result.data.existing_lab_number) existingLabNumberConfirmDialog.value.visible = true
-    else if (result.data.already_have_pending_kit) alreadyHavePendingKitDialog.value.visible = true
     else confirm()
   } catch (error) {
     console.error(`Error getting allowance of register new test kit: ${error}`)
