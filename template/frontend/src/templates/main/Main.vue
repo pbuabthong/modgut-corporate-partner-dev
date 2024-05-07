@@ -204,7 +204,7 @@
             class="app-version tw-mt-auto tw-mx-6 tw-mb-3 theme-lg:tw-pb-16 xl:tw-pb-0 tw-text-center tw-text-pri-100 tw-text-xs"
           >
             Modgut Corporate Partner System<br />
-            App Version: {{ partnerConfigStore.app_ver }}
+            App Version: {{ partnerStore.app_ver }}
           </div>
         </div>
       </div>
@@ -259,7 +259,7 @@ const router = useRouter()
 
 // Sidebar Menu --------------------------------------------------
 
-import { partnerConfigStore } from '@/stores/partner'
+import { partnerStore } from '@/stores/partner'
 import { checkSinglePartner } from '@/utils/partner'
 
 function checkPermissions(routeName: string) {
@@ -271,9 +271,9 @@ function checkPermissions(routeName: string) {
   try {
     const destination = router.getRoutes().find((route) => route.name === routeName)
     // 1: Check partner configuration, disable group-type menu(s) for single-type partner
-    if (!partnerConfigStore) throw new Error()
+    if (!partnerStore) throw new Error()
     const isGroupRoute = destination?.meta?.isGroup as boolean
-    if (checkSinglePartner(partnerConfigStore) && isGroupRoute) return false
+    if (checkSinglePartner(partnerStore.value) && isGroupRoute) return false
     // 2: Check permission list
     const permissionList = destination?.meta?.permissions as string[]
     if (!permissionList) return true
