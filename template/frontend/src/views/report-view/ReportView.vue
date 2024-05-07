@@ -4,13 +4,7 @@
     <Message v-if="displayMessage.isShown" :severity="displayMessage.severity" :closable="false">
       {{ displayMessage.message }}
     </Message>
-    <iframe
-      id="report"
-      :src="reportFile"
-      :height="filledHeight"
-      :class="{ 'tw-aspect-video': !filledHeight }"
-      class="tw-w-full"
-    ></iframe>
+    <iframe id="report" :src="reportFile" class="tw-w-full tw-aspect-a4 lg:tw-aspect-video"></iframe>
   </div>
   <div v-else>
     <NoReportAvailable />
@@ -21,13 +15,11 @@ import { ref } from 'vue'
 import axios from 'axios'
 
 import Message from 'primevue/message'
-
 import LoadingScreen from '@/components/built-in/LoadingScreen.vue'
 import NoReportAvailable from './components/NoReportAvailable.vue'
 
-defineProps({
-  filledHeight: { type: String, default: '' },
-})
+import { scrollToBottom } from '@/utils/screen'
+
 const emit = defineEmits(['loaded'])
 
 import { useLoading } from '@/composables/loading'
@@ -49,6 +41,7 @@ async function getReport() {
     const params = { params: { test_kit_code: route.params.code } }
     const result = await axios.get(`/api/report/response`, params)
     reportFile.value = `${window.location.origin}/api/report/files/${result.data.file_path}`
+    scrollToBottom()
     emit('loaded', reportFile.value)
   } catch (error) {
     console.error(error)

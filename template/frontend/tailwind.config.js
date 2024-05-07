@@ -15,6 +15,9 @@ export default {
         body: ['Bai Jamjuree', 'sans-serif'],
         header: ['Chonburi'],
       },
+      aspectRatio: {
+        'a4': '1 / 1.414'
+      }
     },
     screens: {
       ...defaultScreens,

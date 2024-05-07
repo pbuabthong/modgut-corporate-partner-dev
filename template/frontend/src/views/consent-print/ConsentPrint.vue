@@ -38,7 +38,7 @@
       v-if="getFoundActiveConsentStatus(true)"
       id="consent"
       :src="consentFile"
-      class="tw-w-full tw-aspect-video"
+      class="tw-w-full tw-aspect-a4 lg:tw-aspect-video"
     ></iframe>
     <div v-if="route.name === 'consentPreview'" class="tw-mt-6">
       <Message v-if="success" severity="success" :closable="false">

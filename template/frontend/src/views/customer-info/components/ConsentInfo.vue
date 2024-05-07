@@ -5,7 +5,7 @@
       v-if="consentFile"
       id="consent"
       :src="`${consentFile}#view=fit`"
-      class="tw-w-full tw-h-fit tw-aspect-video"
+      class="tw-w-full tw-h-fit tw-aspect-a4 lg:tw-aspect-video"
     ></iframe>
     <div class="tw-mt-6">
       <div class="tw-grid tw-grid-cols-2 tw-gap-6 tw-items-end">

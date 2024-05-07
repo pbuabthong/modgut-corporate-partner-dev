@@ -5,7 +5,10 @@ export function scrollToTop() {
 
 // Smoothly scroll to element
 export function scrollToBottom() {
-  window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' })
+  window.scrollTo({
+    top: document.body.scrollHeight || document.documentElement.scrollHeight,
+    behavior: 'smooth',
+  })
 }
 
 // Refresh page
