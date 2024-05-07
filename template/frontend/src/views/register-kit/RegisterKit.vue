@@ -114,11 +114,9 @@
       @giveConsent="router.push({ name: 'consentTypes', query: { ...route.query } })"
     />
     <!-- Undergoing Test Kit Warning Modal -->
-    <UndergoingKitWarningDialog ref="undergoingKitWarningDialog" />
+    <UndergoingKitWarningDialog ref="undergoingKitWarningDialog" @confirm="confirm"/>
     <!-- Confirm register with existing lab number -->
     <ExistingLabNumberConfirmDialog ref="existingLabNumberConfirmDialog" @confirm="confirm" />
-    <!-- Warning if customer already have test kit progress in system -->
-    <AlreadyHavePendingKitDialog />
   </div>
 </template>
 <script lang="ts" setup>
@@ -135,7 +133,6 @@ import ConfirmDialog from './components/ConfirmDialog.vue'
 import ConsentWarningDialog from './components/ConsentWarningDialog.vue'
 import UndergoingKitWarningDialog from './components/UndergoingKitWarningDialog.vue'
 import ExistingLabNumberConfirmDialog from './components/ExistingLabNumberConfirmDialog.vue'
-import AlreadyHavePendingKitDialog from './components/AlreadyHavePendingKitDialog.vue'
 import CustomerInfoWithHN from '@/views/customer-info/components/CustomerInfoWithHN.vue'
 
 import { useI18n } from 'vue-i18n'

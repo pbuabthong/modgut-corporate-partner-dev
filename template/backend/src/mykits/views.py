@@ -185,18 +185,10 @@ class KitRegistration(APIView):
                 lab_number=lab_number, affiliate_id=request.user.affiliate_id
             ).exists()
 
-            # Check customer pending test on registration
-            latest_pending_kit = lab_test.objects.filter(custom_user_obj).order_by("-created_at").first()
-            already_have_pending_kit = False
-            if latest_pending_kit:
-                if latest_pending_kit.status not in ["Successful Report", "Successful Report & To See Doctor"]:
-                    already_have_pending_kit = True
-
             return JsonResponse(
                 {
                     "has_undergoing": some_lab_test_in_undergoing_status,
                     "existing_lab_number": existing_lab_number,
-                    "already_have_pending_kit": already_have_pending_kit
                 },
                 status=status.HTTP_200_OK,
             )
