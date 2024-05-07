@@ -446,9 +446,9 @@
     "mobileWithoutZero": "Don't include the leading 0. (For example, 912345678)",
     "maximumAccounts": "The number of accounts that can be created for each role",
     "undergoingTestKit": {
-      "title": "A new sample collection kit cannot be registered with the account of this customer because this customer still has a test order being tested.",
-      "subtitle": "For any inquiry, please contact customer service."
-    },
+      "title": "Customer has sample collection kits in testing process",
+      "subtitle": "Do you confirm to register more?"
+    },    
     "cannotAddDisplayRole": "{role} can have only one display role.",
     "slug": "Used for website URL. (Ex: https://[sub-domain].modgut.com)",
     "pressEnterAfterTypingUnderlyingDisease": "Please press Enter after typing various underlying disease.",
