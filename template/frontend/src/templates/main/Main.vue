@@ -79,6 +79,7 @@
                     :model="roleListItems"
                     :popup="true"
                     class="tw-mt-3 tw-px-1"
+                    style="position: fixed; top: 50.5px;"
                     :pt="{ 'submenu-header': 'tw-px-3 tw-py-0 tw-mt-3' }"
                   >
                     <template #start>
