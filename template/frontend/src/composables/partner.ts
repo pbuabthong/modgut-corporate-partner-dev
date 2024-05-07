@@ -24,8 +24,13 @@ export function usePartner() {
      * @params partner: IPartner
      * @returns string (url)
      */
-    const result = await axios.get('/api/partner/logo', { responseType: 'blob' })
-    partnerLogoUrl.value = URL.createObjectURL(result.data)
+    try {
+      const result = await axios.get('/api/partner/logo', { responseType: 'blob' })
+      partnerLogoUrl.value = URL.createObjectURL(result.data)
+      return partnerLogoUrl.value
+    } catch (error) {
+      console.error(error)
+    }
   }
 
   async function init() {
