@@ -141,7 +141,7 @@ class ReportResponse(APIView):
 
                 send_email_corp(
                     mail_template_no        = 'G5-1',
-                    recipient_email_list    = recipient,
+                    recipient_email_list    = [recipient],
                     pref_lang               = partner_obj.B1_email_notification_language,
                     affiliate_customer_hn   = affiliate_customer.objects.get(customer_id=lab_test_obj.custom_user.user_id_id).hn,
                     sender_id               = request.user.id,
