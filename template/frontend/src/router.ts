@@ -340,6 +340,11 @@ router.beforeEach(async (to, _, next) => {
     return next({ name: 'dashboard' })
   }
 
+  // U3: Check partner type for group-based page
+  if (to.meta.isGroup && !checkSinglePartner(partnerStore.value)) {
+    return next({ name: '404' })
+  }
+
   // U3: Check if the user has the required permission
   const requiredPermissions = (to.meta.permissions as string[]) || []
   const allowAccess = checkRightToAccess(requiredPermissions)
