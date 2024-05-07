@@ -1,0 +1,2 @@
+import{m as r,aH as s,a2 as o}from"./index-e361aea6.js";const e=r({registration:{...s},customer:{...o}});function a(){localStorage.setItem("testKitRegistrationStore",JSON.stringify(e))}function n(){localStorage.removeItem("testKitRegistrationStore")}function S(){const t=localStorage.getItem("testKitRegistrationStore");if(t)return JSON.parse(t)}function c(){const t=localStorage.getItem("testKitRegistrationStore");t&&Object.assign(e,JSON.parse(t))}export{n as c,S as g,c as r,a as s,e as t};
+//# sourceMappingURL=kit-b14c539f.js.map
