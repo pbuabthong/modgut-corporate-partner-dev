@@ -11,6 +11,7 @@ from app_utils.query_request import (
     get_limit,
 )
 from app_utils.error import CustomErrorAsDict, get_custom_error_dict
+from app_utils.send_email_partner import send_email_corp
 
 from mykits.utils import get_accepted_biz_dis
 from user_account.utils import update_customer_data
@@ -22,6 +23,7 @@ from qr_code.models import qr_table, MINOR_PACKAGES
 from mykits.models import lab_test
 from user_profile.models import custom_user
 from questionnaire.models import questionnaire_v2
+from affiliate.models import affiliate, affiliate_customer
 from consents.models import consent
 from partner.models import partner
 from mykits.serializers import (
@@ -335,6 +337,39 @@ class KitRegistration(APIView):
             # Update status in qr_table
             qrcode_obj.status = "REG"
             qrcode_obj.save()
+
+            # TODO: send email G7-1
+            if not settings.BYPASS_EXTERNAL_SERVICE:
+
+                # check, does the partner receive notification from affiliate
+                if partner_obj.B4_1_noti_from_affiliate_to_partner_required:
+
+                    # partner recipient eamil
+                    recipient_email = partner_obj.B4_2_noti_from_affiliate_to_partner_email
+                    if (recipient_email == " ") or (recipient_email is None) or (recipient_email == ""):
+                        recipient_email = partner_obj.primary_email
+
+                    # assign recipient eamil
+                    recipient = dict(id=None, partner=partner_obj.id, email=recipient_email)
+
+                    # query affiliate object  
+                    affiliate_obj = affiliate.objects.get(id=lab_test_obj.affiliate_id)
+                    
+                    # send notification email to Partner (G7-1)
+                    send_email_corp(
+                        mail_template_no        = 'G7-1',
+                        recipient_email_list    = [recipient],
+                        pref_lang               = partner_obj.B1_email_notification_language,
+                        sender_id               = request.user.id,
+                        affiliate_customer_hn   = affiliate_customer.objects.get(customer_id=lab_test_obj.custom_user.user_id_id).hn,
+                        affiliate_name          = affiliate_obj.name_en if partner_obj.B1_email_notification_language == "english" else affiliate_obj.name_th,
+                        partner_name            = partner_obj.name_en if partner_obj.B1_email_notification_language == "english" else partner_obj.name_th,
+                        lab_test_kit_code       = lab_test_obj.hash_code,
+                        customer_title          = lab_test_obj.title,
+                        customer_first_name     = lab_test_obj.first_name,
+                        customer_middle_name    = lab_test_obj.middle_name,
+                        customer_last_name      = lab_test_obj.last_name,
+                    )
 
             logging.info(
                 f"user({request.user}) was successfully registering new test kit with hash_code({qrcode_obj.hash_code}) for customer({data['id']})."
