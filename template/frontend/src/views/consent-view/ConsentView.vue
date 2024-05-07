@@ -6,7 +6,7 @@
     <Message v-if="displayMessage.isShown" :severity="displayMessage.severity" :closable="false">
       {{ displayMessage.message }}
     </Message>
-    <iframe id="consent" :src="consentFile" class="tw-w-full tw-aspect-video"></iframe>
+    <iframe id="consent" :src="consentFile" class="tw-w-full tw-aspect-a4 lg:tw-aspect-video"></iframe>
     <div class="tw-mt-6">
       <div class="tw-grid tw-grid-cols-2 tw-gap-6">
         <InputBox

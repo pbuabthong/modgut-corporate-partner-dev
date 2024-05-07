@@ -3,7 +3,7 @@
     <Message v-if="displayMessage.isShown" :severity="displayMessage.severity" :closable="false">
       {{ displayMessage.message }}
     </Message>
-    <ReportView ref="viewer" :filledHeight="filledHeight" />
+    <ReportView />
     <div
       v-if="isAbleToForward && !forwarded"
       class="tw-absolute -tw-left-8 -tw-right-8 -tw-bottom-7 tw-bg-white"
@@ -52,7 +52,7 @@
   </div>
 </template>
 <script lang="ts" setup>
-import { ref, onMounted, PropType, watch, computed } from 'vue'
+import { ref, PropType, watch, computed } from 'vue'
 
 import ReportView from '@/views/report-view/ReportView.vue'
 import Button from '@/components/Button.vue'
@@ -77,23 +77,6 @@ const { getResponseErrorMessage } = useError()
 
 import { useLoading } from '@/composables/loading'
 const { isLoading, setLoading } = useLoading(false)
-
-// PDF Viewer ----------------------------------------
-
-const viewer = ref()
-const filledHeight = ref()
-
-function getFilledHeight() {
-  const viewerElement = viewer.value
-  if (!viewerElement) filledHeight.value = '100%'
-  const viewerVPosition = viewerElement.$el.getBoundingClientRect().top
-  const padding = 60 // TODO: Better way to get padding
-  filledHeight.value = `${window.innerHeight - viewerVPosition - padding}px`
-}
-
-onMounted(() => getFilledHeight())
-
-// ---------------------------------------------------
 
 // Expandable ----------------------------------------
 

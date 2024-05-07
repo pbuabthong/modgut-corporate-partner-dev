@@ -1,6 +1,6 @@
 <template>
   <div>
-    <iframe v-if="consentFile" id="consent" :src="consentFile" class="tw-w-full tw-aspect-video"></iframe>
+    <iframe v-if="consentFile" id="consent" :src="consentFile" class="tw-w-full tw-aspect-a4 lg:tw-aspect-video"></iframe>
     <div class="tw-mt-6">
       <Message v-if="displayMessage.isShown" :severity="displayMessage.severity" :closable="false">
         {{ displayMessage.message }}

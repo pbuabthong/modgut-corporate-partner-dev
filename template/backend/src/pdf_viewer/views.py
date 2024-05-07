@@ -10,8 +10,12 @@ from rest_framework import status
 from pdf_viewer.models import pdf_report
 from mykits.models import lab_test
 from test_order.models import test_order
+from user_account.models import customer
+from partner.models import partner
+from affiliate.models import affiliate, affiliate_customer
 
 from app_utils.error import CustomErrorAsDict, get_custom_error_dict
+from app_utils.send_email_partner import send_email_corp
 from mykits.utils import PARTNER_REPORT_READY_STATUSES
 
 from datetime import datetime
@@ -129,7 +133,34 @@ class ReportResponse(APIView):
                 f"user({request.user}) was sending test report to doctor for test kit (hash_code: {hash_code})."
             )
 
-            # TODO: send notification email to Affiliate (G5-1)
+            # TODO: send notification email to Affiliate doctor (G5-1)
+            if not settings.BYPASS_EXTERNAL_SERVICE:
+                partner_obj         = partner.objects.get(id=lab_test_obj.partner_id)
+                doctor_partner_obj  = User.objects.get(id=lab_test_obj.doctor_partner_id)
+                recipient = dict(id=doctor_partner_obj.id, partner=partner_obj.id, email=doctor_partner_obj.email)
+
+                send_email_corp(
+                    mail_template_no        = 'G5-1',
+                    recipient_email_list    = [recipient],
+                    pref_lang               = partner_obj.B1_email_notification_language,
+                    affiliate_customer_hn   = affiliate_customer.objects.get(customer_id=lab_test_obj.custom_user.user_id_id).hn,
+                    sender_id               = request.user.id,
+                    partner_name            = partner_obj.name_en if partner_obj.B1_email_notification_language == "english" else partner_obj.name_th,
+                    test_order_id           = test_order_obj.order_id,
+                    test_order_recived_date = test_order_obj.received_date.strftime("%d/%m/%Y"),
+                    test_order_recived_time = test_order_obj.received_date.strftime("%X"),
+                    test_order_report_date  = test_order_obj.gen_report_date.strftime("%d/%m/%Y"),
+                    test_order_cs_approve_date = test_order_obj.cs_approve_date.strftime("%d/%m/%Y") if test_order_obj.cs_approve_date else test_order_obj.updated_at.strftime("%d/%m/%Y"),
+                    lab_test_kit_code       = lab_test_obj.hash_code,
+                    affiliate_name          = affiliate.objects.get(id=lab_test_obj.affiliate_id).name_en if partner_obj.B1_email_notification_language == "english" else affiliate.objects.get(id=lab_test_obj.affiliate_id).name_th,
+                    lab_test_number         = lab_test_obj.lab_number,
+                    customer_title          = lab_test_obj.title,
+                    customer_first_name     = lab_test_obj.first_name,
+                    customer_middle_name    = lab_test_obj.middle_name,
+                    customer_last_name      = lab_test_obj.last_name,
+                    partner_domain_slug     = partner_obj.domain_slug
+                )
+
             return JsonResponse({"message": "OK"})
 
         except Http404:

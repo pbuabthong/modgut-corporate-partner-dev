@@ -7,7 +7,7 @@
       }"
       class="tw-h-14 tw-flex tw-items-center tw-overflow-hidden tw-border-r"
     >
-      <img src="/images/logo.webp" alt="Partner Logo" />
+      <img src="/images/logo.webp" alt="Modgut Logo" />
     </div>
     <PartnerLogo light class="tw-ml-3" />
   </div>

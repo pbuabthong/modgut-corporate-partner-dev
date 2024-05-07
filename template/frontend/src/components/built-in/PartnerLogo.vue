@@ -8,20 +8,46 @@
   >
     <div :style="{ width: `${width}px` }" class="tw-max-h-[3rem]">&nbsp;</div>
     <img
-      src="/images/logo-partner.webp"
+      ref="logoImage"
+      :src="partnerLogoUrl"
       class="tw-absolute tw-px-3 tw-py-2 tw-max-h-[3rem] -tw-top-1"
     />
   </div>
 </template>
 <script lang="ts" setup>
-import { ref } from 'vue'
+import { ref, watch } from 'vue'
 
 defineProps({
   light: { type: Boolean, default: false },
 })
 
+// Logo ---------------------------------------------------
+
+import { partnerLogoUrl } from '@/stores/partner'
+
+const logoImage = ref<HTMLImageElement>()
 const width = ref(0)
-const image = new Image()
-image.onload = () => (width.value = image.width)
-image.src = '/images/logo-partner.webp'
+
+function loadImage() {
+  // Do nothing if partner logo URL is not set
+  if (!partnerLogoUrl.value) return
+
+  // Load image to get its width
+  const image = new Image()
+  image.onload = () => (width.value = image.width)
+  image.src = partnerLogoUrl.value
+
+  // Set image source
+  if (!logoImage.value) return
+  logoImage.value.src = partnerLogoUrl.value
+}
+
+watch(
+  () => partnerLogoUrl.value,
+  () => loadImage()
+)
+
+loadImage()
+
+// --------------------------------------------------------
 </script>

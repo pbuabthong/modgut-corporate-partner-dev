@@ -11,8 +11,8 @@
           >
             <i class="fa-solid fa-print"></i>
           </button>
-          <InlineMessage v-if="completed" severity="success" class="tw-capitalize">
-            {{ t('success.completedQuestionnaire') }}
+          <InlineMessage v-if="completed" severity="success">
+            {{ convertToAPATitleCase(t('success.completedQuestionnaire')) }}
           </InlineMessage>
         </div>
       </template>
@@ -136,6 +136,7 @@ import PrintQuestionnaireDialog from './PrintQuestionnaireDialog.vue'
 import { IQuestion, ICustomerProfile } from '@/types/data'
 import { CUSTOMER_PROFILE_FORM_INIT_STATE } from '@/assets/default'
 import { IChoice, ILocaleChoice, ILocaleLabel } from '@/types'
+import { convertToAPATitleCase } from '@/utils/string'
 
 const props = defineProps({
   customer: {
