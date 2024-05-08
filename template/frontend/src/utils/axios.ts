@@ -11,7 +11,7 @@ function getRequestKey(config: InternalAxiosRequestConfig) {
   let data = JSON.stringify(config.data)
   if (data) {
     data = data.replaceAll('\\', '')
-    data = (data[0] === '"', data[data.length - 1] === '"') ? data.slice(1, -1) : data
+    data = (data[0] === '"' && data[data.length - 1] === '"') ? data.slice(1, -1) : data
     data = createHash(data)
   }
   return `${config.url}&${config.method}&${data}`
