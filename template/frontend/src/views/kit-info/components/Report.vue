@@ -61,6 +61,8 @@ import Dialog from '@/components/Dialog.vue'
 
 import { ITestKitInfo, ITestOrder } from '@/types/data'
 
+defineOptions({ inheritAttrs: false })
+
 const props = defineProps({
   kit: { type: Object as PropType<ITestKitInfo>, required: true },
   order: { type: Object as PropType<ITestOrder>, required: true },

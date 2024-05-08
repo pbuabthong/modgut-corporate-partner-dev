@@ -102,6 +102,8 @@ import Container from '@/components/Container.vue'
 import { ITestKitInfo, ITestOrderInfo, ICustomerProfile, ITestKitAffiliateInfo } from '@/types/data'
 import { getFullname, getTitleI18N } from '@/utils/profile'
 
+defineOptions({ inheritAttrs: false })
+
 const props = defineProps({
   order: { type: Object as PropType<ITestOrderInfo>, required: true },
   kit: { type: Object as PropType<ITestKitInfo>, required: true },

@@ -138,6 +138,8 @@ import { CUSTOMER_PROFILE_FORM_INIT_STATE } from '@/assets/default'
 import { IChoice, ILocaleChoice, ILocaleLabel } from '@/types'
 import { convertToAPATitleCase } from '@/utils/string'
 
+defineOptions({ inheritAttrs: false })
+
 const props = defineProps({
   customer: {
     type: Object as PropType<ICustomerProfile>,
