@@ -1,7 +1,7 @@
 import { NavigationGuardNext, RouteLocationNormalized } from 'vue-router'
 
 import { accountAuthStore } from '@/stores/auth'
-import { partnerStore } from '@/stores/partner'
+import { partnerStore, refreshPartnerStore } from '@/stores/partner'
 
 export async function kitRegistrationRouteGuard(
   to: RouteLocationNormalized,
@@ -38,7 +38,7 @@ export async function setWebConfig(to: RouteLocationNormalized) {
    * @params to: RouteLocationNormalized
    * @returns void
    */
-  if (!partnerStore) return
+  if (!partnerStore.value.id) await refreshPartnerStore()
   setWebTitle(to, partnerStore.value.domain_slug)
 }
 
