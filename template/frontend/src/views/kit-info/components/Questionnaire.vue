@@ -6,7 +6,7 @@
           <button
             v-if="!completed"
             @click="openPrintDialog"
-            v-tooltip="t('action.printQtn')"
+            v-tooltip:left="t('action.printQtn')"
             class="c-btn-square c-btn-slate tw-rounded-full"
           >
             <i class="fa-solid fa-print"></i>
