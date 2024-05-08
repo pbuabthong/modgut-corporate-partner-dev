@@ -5,7 +5,7 @@ import { accountAuthStore } from './stores/auth'
 import { checkRightToAccess, getAccountInfo, getCSRFToken } from './utils/auth'
 import { kitRegistrationRouteGuard, setWebConfig } from './utils/route'
 import { checkSinglePartner } from './utils/partner'
-import { partnerStore } from './stores/partner'
+import { partnerStore, refreshPartnerStore } from './stores/partner'
 
 const router = createRouter({
   history: createWebHistory(),
@@ -311,8 +311,9 @@ router.beforeEach(async (to, _, next) => {
    */
 
   // P1: Check if the partner is a single partner and try to access group page
+  if (partnerStore.value.id === null) await refreshPartnerStore()
   const isSinglePartner = checkSinglePartner(partnerStore.value)
-  if (isSinglePartner && to.meta.isGroup) return next({ name: 'dashboard' })
+  if (isSinglePartner && to.meta.isGroup) return next({ name: '404' })
 
   /**
    * Check user authentication and permissions
