@@ -1,11 +1,14 @@
 import { createRouter, createWebHistory } from 'vue-router'
 
 import i18n from './i18n'
-import { accountAuthStore } from './stores/auth'
 import { checkRightToAccess, getAccountInfo, getCSRFToken } from './utils/auth'
 import { kitRegistrationRouteGuard, setWebConfig } from './utils/route'
 import { checkSinglePartner } from './utils/partner'
+
+import { accountAuthStore } from './stores/auth'
 import { partnerStore, refreshPartnerStore } from './stores/partner'
+import { clearRegistrationStoreAndPersist } from './stores/kit'
+import { clearCustomerStore } from './stores/customer'
 
 const router = createRouter({
   history: createWebHistory(),
@@ -180,7 +183,7 @@ const router = createRouter({
     {
       path: '/register/',
       component: () => import('./templates/light/Light.vue'),
-      meta: { permissions: ['create_test_kit'] },
+      meta: { permissions: ['create_test_kit'], storeToClear: ['kit', 'customer'] },
       beforeEnter: kitRegistrationRouteGuard,
       children: [
         {
@@ -292,8 +295,16 @@ const router = createRouter({
   ],
 })
 
+// Constants
+const SUPPORTED_LOCALES = ['en', 'th']
+const NO_AUTH_ROUTE_NAMES = [
+  'viewCustomerConsent',
+  'customerGiveConsent',
+  'customerWithdrawConsent',
+]
+
 // Before the route is resolved (Global)
-router.beforeEach(async (to, _, next) => {
+router.beforeEach(async (to, from, next) => {
   /**
    * Setup web configuration
    */
@@ -301,10 +312,27 @@ router.beforeEach(async (to, _, next) => {
   await setWebConfig(to)
 
   // Set localization
-  const SUPPORTED_LOCALES = ['en', 'th']
   let locale = localStorage.getItem('locale') || 'en'
   if (!SUPPORTED_LOCALES.includes(locale)) locale = 'en'
   i18n.global.locale.value = locale as 'en' | 'th'
+
+  /**
+   * Clear the stored or persisted data from specific routes
+   */
+
+  const fromToClear = from.meta.storeToClear as string[] || []
+  const toToClear = to.meta.storeToClear as string[] || []
+
+  // Find the difference between the two arrays
+  const toClear = fromToClear.filter((value) => !toToClear.includes(value))
+
+  // Clear the store if the route is different
+  if (toClear.length) {
+    toClear.forEach((storeName: string) => {
+      if (storeName === 'kit') return clearRegistrationStoreAndPersist()
+      if (storeName === 'customer') return clearCustomerStore()
+    })
+  }
 
   /**
    * Check partner access right
@@ -320,12 +348,7 @@ router.beforeEach(async (to, _, next) => {
    */
 
   // U1: For Page that not need to authenticate.
-  const noNeed2AuthenNameList = [
-    'viewCustomerConsent',
-    'customerGiveConsent',
-    'customerWithdrawConsent',
-  ]
-  if (noNeed2AuthenNameList.includes(to.name as string)) {
+  if (NO_AUTH_ROUTE_NAMES.includes(to.name as string)) {
     await getCSRFToken()
     return next()
   }

@@ -73,6 +73,8 @@ import ConsentWarningDialog from '../../register-kit/components/ConsentWarningDi
 import { IConsentInfo } from '@/types/data'
 import { CONSENT_INFO_INIT_STATE } from '@/assets/default'
 
+defineOptions({ inheritAttrs: false })
+
 defineProps({
   customer_name: { type: String, default: '' },
 })

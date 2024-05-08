@@ -1,4 +1,5 @@
 import Joi from 'joi'
+import { SHA256 } from 'crypto-js'
 
 import minorWords from './minors.json'
 
@@ -43,4 +44,8 @@ export function convertToAPATitleCase(inputString: string) {
 export function validateAPATitleCase(value: string, helpers: Joi.CustomHelpers) {
   if (value === convertToAPATitleCase(value)) return value
   return helpers.error('custom.invalid.titleCaseAPA')
+}
+
+export function createHash(message: string) {
+  return SHA256(message).toString()
 }
