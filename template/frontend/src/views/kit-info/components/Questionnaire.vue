@@ -114,7 +114,7 @@
       v-model:confirming="confirming"
       @confirm="handleFinishQuestionnaire"
     />
-    <SuccessQuestionnaireDialog v-model:success="success" @close="handleLeaveFromModal" />
+    <SuccessQuestionnaireDialog v-model:success="success" @close="handleSuccessfulLeave" />
     <PrintQuestionnaireDialog ref="printQuestionnaireDialog" @confirm="print" />
   </div>
 </template>
@@ -274,8 +274,8 @@ async function handleFinishQuestionnaire() {
   success.value = true
 }
 
-function handleLeaveFromModal() {
-  router.push({ name: 'dashboard' })
+function handleSuccessfulLeave() {
+  router.push({ name: 'kits' })
 }
 
 function handleJumpToPage(index: number) {
