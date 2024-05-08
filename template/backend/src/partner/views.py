@@ -54,7 +54,7 @@ class WebConfig(APIView):
             partner_obj = partner.objects.get(id=settings.PARTNER_ID)
             return JsonResponse({
                 'C1_is_lifestyle_questionnaire_required': partner_obj.C1_is_lifestyle_questionnaire_required,
-                'C2_is_lifestyle_questionnaire_mandatory': partner_obj.C2_is_lifestyle_questionnaire_mandatory
+                'C1_1_is_lifestyle_questionnaire_mandatory': partner_obj.C1_1_is_lifestyle_questionnaire_mandatory
             })
         
         except partner.DoesNotExist:

@@ -40,7 +40,7 @@ export interface IPartnerDT {
 
 export interface IWebConfig {
   C1_is_lifestyle_questionnaire_required: boolean
-  C2_is_lifestyle_questionnaire_mandatory: boolean
+  C1_1_is_lifestyle_questionnaire_mandatory: boolean
 }
 
 export interface IMasterCode {
