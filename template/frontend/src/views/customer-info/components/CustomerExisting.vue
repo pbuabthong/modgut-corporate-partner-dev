@@ -98,7 +98,7 @@
           class="c-btn-slate"
         />
         <Button
-          @click="handleSelectExisting"
+          @click="checkAlreadyHavePendingTestKit"
           :label="t('common.submit')"
           icon="fa-solid fa-user-check"
           buttonType="rightSlash"
@@ -108,6 +108,7 @@
         />
       </div>
     </Dialog>
+    <AlreadyHavePendingTestKitDialog ref="alreadyHavePendingTestKit" @confirm="handleSelectExisting"/>
   </div>
 </template>
 <script lang="ts" setup>
@@ -117,6 +118,7 @@ import axios, { AxiosError } from 'axios'
 import Dialog from 'primevue/dialog'
 import DataTable from '@/components/DataTable.vue'
 import Button from '@/components/Button.vue'
+import AlreadyHavePendingTestKitDialog from './AlreadyHavePendingTestKitDialog.vue'
 
 import { ICustomerProfile } from '@/types/data'
 import { getCSRFConfig } from '@/utils/auth'
@@ -225,6 +227,22 @@ function toggleSelect(id: number, is_partner_customer: boolean, is_affiliate_cus
     selected.value = existings.value.find((existing) => existing.id === id)
     isPartnerCustomer.value = is_partner_customer
     isAffiliateCustomer.value = is_affiliate_customer
+  }
+}
+
+// Already Have Pending Test Kit
+const alreadyHavePendingTestKit = ref()
+
+async function checkAlreadyHavePendingTestKit() {
+  try {
+    const params = { user_id: selected.value.id }
+    const result = await axios.get('/api/kit/register', { params })
+    if (result.data.has_undergoing) alreadyHavePendingTestKit.value.visible = true
+    else {
+      handleSelectExisting()
+    }
+  } catch (error) {
+    console.error(`Error getting allowance of register new test kit: ${error}`)
   }
 }
 
