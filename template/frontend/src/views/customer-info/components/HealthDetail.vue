@@ -13,7 +13,7 @@
                 :value="true"
                 :disabled="!editable"
               />
-              <label for="disease-true" class="tw-mb-0 tw-ml-2">{{ t('common.have') }}</label>
+              <label for="disease-true" class="tw-mb-0 tw-ml-2">{{ t('common.yes') }}</label>
             </div>
             <div>
               <RadioButton
@@ -23,7 +23,7 @@
                 :value="false"
                 :disabled="!editable"
               />
-              <label for="disease-false" class="tw-mb-0 tw-ml-2">{{ t('common.notHave') }}</label>
+              <label for="disease-false" class="tw-mb-0 tw-ml-2">{{ t('common.no') }}</label>
             </div>
             <div>
               <RadioButton
@@ -79,6 +79,8 @@
               @onTagRemove="handleOtherRemove"
               :disabled="!editable"
               :helpText="editable ? t('instruction.pressEnterAfterTypingUnderlyingDisease') : ''"
+              :label="t('title.healthOtherUnderlyingDiseases')"
+              class="tw-mt-5"
             />
           </div>
         </template>
@@ -95,7 +97,7 @@
                 :value="true"
                 :disabled="!editable"
               />
-              <label for="abnormal-true" class="tw-mb-0 tw-ml-2">{{ t('common.have') }}</label>
+              <label for="abnormal-true" class="tw-mb-0 tw-ml-2">{{ t('common.yes') }}</label>
             </div>
             <div>
               <RadioButton
@@ -105,7 +107,7 @@
                 :value="false"
                 :disabled="!editable"
               />
-              <label for="abnormal-false" class="tw-mb-0 tw-ml-2">{{ t('common.notHave') }}</label>
+              <label for="abnormal-false" class="tw-mb-0 tw-ml-2">{{ t('common.no') }}</label>
             </div>
             <div>
               <RadioButton
@@ -161,6 +163,8 @@
               @onTagRemove="handleOtherRemove"
               :disabled="!editable"
               :helpText="editable ? t('instruction.pressEnterAfterTypingAbnormalities') : ''"
+              :label="t('title.healthOtherAbnormalities')"
+              class="tw-mt-5"
             />
           </div>
         </template>
