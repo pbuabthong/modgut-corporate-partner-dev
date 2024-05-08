@@ -176,29 +176,7 @@ getDoctors()
 
 // --------------------------------------------------------------
 
-// Customer -----------------------------------------------------
-
-import { testKitRegistrationStore, storePersist, restore, getPersist } from '@/stores/kit'
-
-import { useCustomer } from '@/composables/customer'
-const { getCustomerInfo } = useCustomer()
-
-const customer = ref(testKitRegistrationStore.customer)
-
-// Get customer info and set to store
-async function storeCustomerInfo() {
-  try {
-    const result = await getCustomerInfo(parseInt(route.query.cid as string))
-    Object.assign(testKitRegistrationStore.customer, result)
-  } catch (error) {
-    // TODO: Handle error on getting customer info
-  }
-}
-storeCustomerInfo()
-
-// --------------------------------------------------------------
-
-// Check kit and show info -----------------------------------
+// Check kit and show info --------------------------------------
 
 import { formatHashCode } from '@/utils/kit'
 import { validateHashCode, validateKitRegistration } from './validators/kit'
@@ -257,6 +235,41 @@ async function getKitPackage(hash_code: string) {
 
 // –-------------------------------------------------------------
 
+// Stored kit and customer --------------------------------------
+
+import {
+  registrationStore,
+  storeRegistrationPersist,
+  getRegistrationPersist,
+  restoreRegistrationStore,
+} from '@/stores/kit'
+import { customerStore, refreshCustomerStore } from '@/stores/customer'
+
+const cid = ref(parseInt(route.query.cid as string))
+const customer = ref(registrationStore.customer)
+
+// Get customer info and set to store
+async function storeCustomerInfo() {
+  try {
+    if (!customerStore.value.id) await refreshCustomerStore(cid.value)
+    Object.assign(registrationStore.customer, customerStore.value)
+  } catch (error) {
+    // TODO: Handle error on getting customer info
+  }
+}
+
+storeCustomerInfo()
+
+// Initialize form data from persisted data on same customer id
+const persistedKitRegistration = getRegistrationPersist()
+if (persistedKitRegistration && cid.value === persistedKitRegistration.customer.id) {
+  restoreRegistrationStore()
+  Object.assign(formData, { ...registrationStore.registration })
+  customer.value = registrationStore.customer
+}
+
+// --------------------------------------------------------------
+
 // Test kit registration ----------------------------------------
 
 import { ValidationError } from 'joi'
@@ -296,8 +309,8 @@ function confirm() {
 
 async function submit() {
   // Set test kit registration into a store
-  Object.assign(testKitRegistrationStore.registration, formData)
-  storePersist()
+  Object.assign(registrationStore.registration, formData)
+  storeRegistrationPersist()
   // Check if `hash_code` is available to register
   try {
     const params = { params: { hash_code: formData.hash_code } }
@@ -311,13 +324,6 @@ async function submit() {
     }
     displayMessage.value.isShown = true
   }
-}
-
-// Initialize form data from persisted data on same customer id
-if (parseInt(route.query.cid as string) === getPersist()) {
-  restore()
-  Object.assign(formData, { ...testKitRegistrationStore.registration })
-  customer.value = testKitRegistrationStore.customer
 }
 
 // --------------------------------------------------------------

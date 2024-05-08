@@ -2,11 +2,11 @@
   <BoxDisplay v-if="data.length" :data="data" width="6rem" :linebreak="linebreak" />
 </template>
 <script lang="ts" setup>
-import { computed, ref } from 'vue'
+import { computed } from 'vue'
 
 import BoxDisplay from '@/components/BoxDisplay.vue'
 
-import { CUSTOMER_IDENTIFIER_INIT_STATE } from '@/assets/default'
+import { ICustomerIdentifier } from '@/types/data'
 
 defineProps({
   linebreak: { type: Boolean, default: false },
@@ -31,23 +31,21 @@ const data = computed(() =>
 // ----------------------------------------------------------------
 
 // Customer Info --------------------------------------------------
-import { getPersistCustomer, setPersistCustomer, clearPersistCustomer } from '@/stores/customer'
 
-import { ICustomerIdentifier } from '@/types/data'
+import { customerRegistrationIdentifier, refreshCustomerStore } from '@/stores/customer'
 
-const identifier = ref<ICustomerIdentifier>({ ...CUSTOMER_IDENTIFIER_INIT_STATE })
+const identifier = computed<ICustomerIdentifier>(() => ({
+  hn: customerRegistrationIdentifier.value.hn,
+  fullname: customerRegistrationIdentifier.value.fullname,
+}))
 
-async function initCustomerInfo() {
-  const cid = parseInt(route.query.cid as string)
-  if (!cid) return
-  if (!getPersistCustomer() || getPersistCustomer().id != cid ) {
-    clearPersistCustomer()
-    await setPersistCustomer(cid)
+async function initCustomer() {
+  if (!identifier.value.hn && route.query.cid) {
+    await refreshCustomerStore(parseInt(route.query.cid as string))
   }
-  const result = await getPersistCustomer()
-  identifier.value = { hn: result.hn, fullname: result.fullname }
 }
-initCustomerInfo()
+
+initCustomer()
 
 // -----------------------------------------------------------------
 </script>

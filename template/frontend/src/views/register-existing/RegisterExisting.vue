@@ -206,18 +206,21 @@ function toggleSelect(id: number) {
 // --------------------------------------------------------
 
 // Unsaved changes -----------------------------------------
-import { setPersistCustomer, clearPersistCustomer } from '@/stores/customer'
+
 import { useDirty } from '@/composables/dirty'
 const { setDirty, clearDirty } = useDirty()
+
+import { refreshCustomerStore } from '@/stores/customer'
 
 watch(selected, () => setDirty())
 
 async function handleSuccessfulLeave() {
   clearDirty()
-  clearPersistCustomer()
   // Set persistantly store the `customerIdentifierStore` in localStorage
-  await setPersistCustomer(selected.value?.id)
-  router.push({ name: 'registerKit', query: { cid: selected.value?.id, ...route.query } })
+  const cid = selected.value?.id
+  if (!cid) return
+  await refreshCustomerStore(cid)
+  router.push({ name: 'registerKit', query: { cid, ...route.query } })
 }
 
 // --------------------------------------------------------

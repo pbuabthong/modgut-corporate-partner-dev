@@ -31,7 +31,7 @@
     @next="
       router.push({
         name: 'registerKitComplete',
-        query: { htid: testKitRegistrationStore.registration.hash_code },
+        query: { htid: registrationStore.registration.hash_code },
       })
     "
   />
@@ -63,8 +63,8 @@ const { isLoading, setLoading } = useLoading(false)
 
 // Customer Data -------------------------------------------
 
-import { clearPersist, testKitRegistrationStore, restore } from '@/stores/kit'
-const registration = ref<ITestKitRegistration>({ ...testKitRegistrationStore.registration })
+import { clearRegistrationStoreAndPersist, registrationStore, restoreRegistrationStore } from '@/stores/kit'
+const registration = ref<ITestKitRegistration>({ ...registrationStore.registration })
 const customer = ref<ICustomerProfile>(JSON.parse(JSON.stringify(CUSTOMER_PROFILE_FORM_INIT_STATE)))
 
 // Update the customer data from emits
@@ -75,9 +75,9 @@ function updateCustomerData(data: ICustomerProfile) {
 
 // Initialize form data from persisted data
 onMounted(() => {
-  restore()
-  registration.value = { ...testKitRegistrationStore.registration }
-  customer.value = JSON.parse(JSON.stringify(testKitRegistrationStore.customer))
+  restoreRegistrationStore()
+  registration.value = { ...registrationStore.registration }
+  customer.value = JSON.parse(JSON.stringify(registrationStore.customer))
 })
 
 // ---------------------------------------------------------
@@ -121,7 +121,7 @@ async function submit() {
 
     // Show complete dialog and clear persisted data
     completeDialog.value.visible = true
-    clearPersist()
+    clearRegistrationStoreAndPersist()
   } catch (error) {
     displayMessage.value.severity = 'error'
     if (error instanceof ValidationError) {

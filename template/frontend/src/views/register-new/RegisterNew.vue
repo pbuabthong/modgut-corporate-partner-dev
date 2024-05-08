@@ -113,17 +113,17 @@ initCurrentAffiliate()
 
 // Unsaved changes ------------------------------------------------------
 
-import { setPersistCustomer, clearPersistCustomer } from '@/stores/customer'
 import { useDirty } from '@/composables/dirty'
 const { setDirty, clearDirty } = useDirty()
+
+import { refreshCustomerStore } from '@/stores/customer'
 
 watch(customer, () => setDirty())
 
 async function handleSuccessfulLeave(cid: number) {
   clearDirty()
-  clearPersistCustomer()
-  // Set persistantly store the `customerIdentifierStore` in localStorage
-  await setPersistCustomer(cid)
+  // Store the customer information
+  await refreshCustomerStore(cid)
   router.push({ name: 'consentTypes', query: { cid, ...route.query } })
 }
 

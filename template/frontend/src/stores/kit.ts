@@ -5,28 +5,30 @@ import {
 } from '@/assets/default'
 import { ITestKitRegistrationStore } from '@/types/data'
 
-export const testKitRegistrationStore: ITestKitRegistrationStore = reactive({
+export const registrationStore: ITestKitRegistrationStore = reactive({
   registration: { ...TEST_KIT_REGISTRATION_INIT_STATE },
   customer: { ...CUSTOMER_PROFILE_FORM_INIT_STATE },
 })
 
-// Persistantly store the `testKitRegistrationStore` in localStorage
-export function storePersist() {
-  localStorage.setItem('testKitRegistrationStore', JSON.stringify(testKitRegistrationStore))
+// Persistantly store the `registrationStore` in sessionStorage
+export function storeRegistrationPersist() {
+  sessionStorage.setItem('registrationStore', JSON.stringify(registrationStore))
 }
 
-export function clearPersist() {
-  localStorage.removeItem('testKitRegistrationStore')
+export function clearRegistrationStoreAndPersist() {
+  sessionStorage.removeItem('registrationStore')
+  registrationStore.registration = { ...TEST_KIT_REGISTRATION_INIT_STATE }
+  registrationStore.customer = { ...CUSTOMER_PROFILE_FORM_INIT_STATE }
 }
 
-export function getPersist() {
-  const store = localStorage.getItem('testKitRegistrationStore')
+export function getRegistrationPersist() {
+  const store = sessionStorage.getItem('registrationStore')
   if (!store) return
-  return JSON.parse(store)
+  return JSON.parse(store) as ITestKitRegistrationStore
 }
 
-export function restore() {
-  const store = localStorage.getItem('testKitRegistrationStore')
+export function restoreRegistrationStore() {
+  const store = sessionStorage.getItem('registrationStore')
   if (!store) return
-  Object.assign(testKitRegistrationStore, JSON.parse(store))
+  Object.assign(registrationStore, JSON.parse(store))
 }

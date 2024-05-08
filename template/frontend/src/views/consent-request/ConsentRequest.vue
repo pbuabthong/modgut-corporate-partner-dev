@@ -153,8 +153,8 @@
       ref="confirmSendConsentRequestDialog"
       @confirm="sendConsentRequest"
       :destination="destination"
-      :hn="identifier.hn"
-      :fullname="identifier.fullname"
+      :hn="customerRegistrationIdentifier.hn"
+      :fullname="customerRegistrationIdentifier.fullname"
     />
     <ReceivedDialog :receivedNotify="receivedNotify" />
     <ConfirmConsentedDialog ref="confirmConsentedDialog" @confirm="confirmConsented" />
@@ -181,7 +181,7 @@ import {
   INITIAL_DISPLAY_STATE,
 } from '@/assets/default'
 
-import { convertToAPATitleCase} from '@/utils/string'
+import { convertToAPATitleCase } from '@/utils/string'
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
@@ -301,7 +301,7 @@ function changeChannel() {
 // Validation Display
 watch(destination, () => (state.invalid = false))
 
-const validation = (() => {
+const validation = () => {
   try {
     const customerId = parseInt(route.query.cid as string)
 
@@ -319,7 +319,7 @@ const validation = (() => {
       displayMessage.value.message = t(error.message)
     }
   }
-})
+}
 
 // Send consent request
 async function sendConsentRequest() {
@@ -338,11 +338,11 @@ async function sendConsentRequest() {
     // Send Request
     state.sent = true
     if (route.query.isWithdraw) {
-      requestConsentAPI = "/api/consent/withdraw"
-      resultPage = "/consent/withdraw/"
+      requestConsentAPI = '/api/consent/withdraw'
+      resultPage = '/consent/withdraw/'
     } else {
-      requestConsentAPI = "/api/consent/request"
-      resultPage = "/consent/give/"
+      requestConsentAPI = '/api/consent/request'
+      resultPage = '/consent/give/'
     }
 
     const body = { destination: destination.value, channel: route.query.channel, cid: customerId }
@@ -400,7 +400,7 @@ function openConfirmConsentedDialog() {
 }
 
 function confirmConsented() {
-  router.push({ name: 'registerKit', query: { cid: route.query.cid, consented: 1 } })
+  router.push({ name: 'registerKit', query: { cid: route.query.cid, consented: 1, htid: route.query.htid } })
 }
 
 // ---------------------------------------------------------------------------
@@ -425,23 +425,18 @@ function handleWSMessage() {
   receivedNotify.value = true
 }
 
-// ---------------------------------------------------------------------------
+// --------------------------------------------------------------------------
 
 // Customer Info ------------------------------------------------------------
-import { ICustomerIdentifier, ICustomerProfile } from '@/types/data'
-import { CUSTOMER_IDENTIFIER_INIT_STATE, CUSTOMER_PROFILE_FORM_INIT_STATE } from '@/assets/default'
-import { getFullname, getTitleI18N } from '@/utils/profile'
-import { useCustomer } from '@/composables/customer'
-const { getCustomerInfo } = useCustomer()
-const customer = ref<ICustomerProfile>({ ...CUSTOMER_PROFILE_FORM_INIT_STATE })
-const identifier = ref<ICustomerIdentifier>({ ...CUSTOMER_IDENTIFIER_INIT_STATE })
+
+import { customerRegistrationIdentifier, refreshCustomerStore } from '@/stores/customer'
+
 async function initCustomerInfo() {
-  const result = await getCustomerInfo(parseInt(route.query.cid as string))
-  customer.value = result
-  identifier.value = {
-    hn: result.hn,
-    fullname: t(`${getTitleI18N(result)}`) + ' ' + getFullname(result),
+  if (!customerRegistrationIdentifier.value.hn) {
+    await refreshCustomerStore(parseInt(route.query.cid as string))
   }
 }
 initCustomerInfo()
+
+// --------------------------------------------------------------------------
 </script>

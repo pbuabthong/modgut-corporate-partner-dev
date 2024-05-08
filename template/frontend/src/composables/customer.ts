@@ -1,16 +1,27 @@
+import { CUSTOMER_PROFILE_FORM_INIT_STATE } from '@/assets/default'
 import { IFilters } from '@/types'
 import {
   ICustomer,
   ICustomerDT,
   ICustomerExistingDT,
   ICustomerProfile,
+  ICustomerRegistrationIdentifier,
   IRelatedAffiliate,
   IRelatedAffiliateDT,
 } from '@/types/data'
 import { getFullname } from '@/utils/profile'
 import axios from 'axios'
+import { computed, ref } from 'vue'
 
 export function useCustomer() {
+  const customerProfile = ref<ICustomerProfile>({ ...CUSTOMER_PROFILE_FORM_INIT_STATE })
+
+  const customerRegistrationIdentifier = computed<ICustomerRegistrationIdentifier>(() => ({
+    id: customerProfile.value.id,
+    fullname: customerProfile.value.id && getFullname(customerProfile.value) || '',
+    hn: customerProfile.value.hn,
+  }))
+
   async function getCustomers(
     filters: IFilters,
     affiliateId: string | null | undefined = undefined
@@ -25,7 +36,12 @@ export function useCustomer() {
   async function getCustomerInfo(id: number) {
     const params = { id }
     const result = await axios.get('/api/customer_account/info', { params })
+    customerProfile.value = result.data as ICustomerProfile
     return result.data as ICustomerProfile
+  }
+
+  function clearCustomerProfile() {
+    customerProfile.value = { ...CUSTOMER_PROFILE_FORM_INIT_STATE }
   }
 
   function formatCustomerDT(customers: ICustomer[]) {
@@ -63,8 +79,11 @@ export function useCustomer() {
   }
 
   return {
+    customerProfile,
+    customerRegistrationIdentifier,
     getCustomers,
     getCustomerInfo,
+    clearCustomerProfile,
     formatCustomerDT,
     formatRelatedAffiliatesDT,
     formatExistingCustomerDT,
