@@ -3,11 +3,18 @@
  */
 
 import axios, { InternalAxiosRequestConfig } from 'axios'
+import { createHash } from '@/utils/string'
 
 const pendingRequests = new Map()
 
 function getRequestKey(config: InternalAxiosRequestConfig) {
-  return `${config.url}&${config.method}&${JSON.stringify(config.data)}`
+  let data = JSON.stringify(config.data)
+  if (data) {
+    data = data.replaceAll('\\', '')
+    data = (data[0] === '"', data[data.length - 1] === '"') ? data.slice(1, -1) : data
+    data = createHash(data)
+  }
+  return `${config.url}&${config.method}&${data}`
 }
 
 function setup() {

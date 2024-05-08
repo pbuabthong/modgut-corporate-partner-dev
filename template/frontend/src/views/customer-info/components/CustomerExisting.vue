@@ -207,6 +207,7 @@ async function checkExistingCustomer() {
       showToast('error', t(e.message)) // Toast the error message instead. Because the component has no container to show error message
     }
   } finally {
+    setLoading(false)
     isChecked.value = true
     setTimeout(() => (requireChecking.value = false), 1500)
   }
