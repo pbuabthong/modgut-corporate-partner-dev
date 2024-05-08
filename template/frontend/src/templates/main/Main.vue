@@ -79,7 +79,7 @@
                     :model="roleListItems"
                     :popup="true"
                     class="tw-mt-3 tw-px-1"
-                    style="position: fixed; top: 50.5px;"
+                    style="position: fixed; top: 50.5px"
                     :pt="{ 'submenu-header': 'tw-px-3 tw-py-0 tw-mt-3' }"
                   >
                     <template #start>
@@ -271,7 +271,6 @@ function checkPermissions(routeName: string) {
   try {
     const destination = router.getRoutes().find((route) => route.name === routeName)
     // 1: Check partner configuration, disable group-type menu(s) for single-type partner
-    if (!partnerStore) throw new Error()
     const isGroupRoute = destination?.meta?.isGroup as boolean
     if (checkSinglePartner(partnerStore.value) && isGroupRoute) return false
     // 2: Check permission list
