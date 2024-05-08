@@ -44,7 +44,6 @@ class AffiliateList(APIView):
     permission_classes = [IsAuthenticated]
 
     @method_decorator(csrf_protect)
-    @method_decorator(restrict_partner_type(is_group=True))
     def get(self, request):
         """
         Get list of affiliates
