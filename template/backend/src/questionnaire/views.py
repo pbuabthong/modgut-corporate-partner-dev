@@ -74,6 +74,12 @@ class Questionnaire(APIView):
             setattr(questionnaire, f"finish_p{page}", datetime.now())
             questionnaire.save()
 
+            if page == 3:
+                # Update finished_questionnaire flag
+                lab_test_obj = lab_test.objects.get(questionnaire_v2=questionnaire)
+                lab_test_obj.finished_questionnaire = True
+                lab_test_obj.save()
+
             logging.info(f"Questionnaire({questionnaire_id}) updated")
             return JsonResponse({"message": "Questionnaire updated"}, status=200)
 
