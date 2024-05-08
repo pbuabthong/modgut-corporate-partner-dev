@@ -114,7 +114,7 @@
       @giveConsent="router.push({ name: 'consentTypes', query: { ...route.query } })"
     />
     <!-- Undergoing Test Kit Warning Modal -->
-    <UndergoingKitWarningDialog ref="undergoingKitWarningDialog" @confirm="confirm"/>
+    <UndergoingKitWarningDialog ref="undergoingKitWarningDialog" />
     <!-- Confirm register with existing lab number -->
     <ExistingLabNumberConfirmDialog ref="existingLabNumberConfirmDialog" @confirm="confirm" />
   </div>
