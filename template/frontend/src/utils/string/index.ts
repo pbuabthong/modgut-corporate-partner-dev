@@ -1,5 +1,5 @@
 import Joi from 'joi'
-import { MD5, SHA256 } from 'crypto-js'
+import { SHA256 } from 'crypto-js'
 
 import minorWords from './minors.json'
 
