@@ -44,6 +44,8 @@ class qr_table(models.Model):
     url = models.URLField()
     created_at = models.DateTimeField(auto_now_add=True, null=True)
     updated_at = models.DateTimeField(auto_now=True, null=True)
+    registered_custom_user_id = models.IntegerField(null=True)
+    registered_at = models.DateTimeField(null=True)
 
 class master_qr_table(models.Model):
     class Meta:
