@@ -296,6 +296,9 @@ async function initAnswers() {
     displayMessage.value.severity = 'error'
     displayMessage.value.message = t('error.getQuestionnaire')
     displayMessage.value.isShown = true
+    if (error instanceof AxiosError) {
+      if (error.response?.status === 404) router.replace({ name: '404' })
+    }
   } finally {
     setLoading(false)
   }

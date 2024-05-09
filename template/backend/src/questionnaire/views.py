@@ -1,4 +1,4 @@
-from django.http import FileResponse, JsonResponse
+from django.http import FileResponse, JsonResponse, Http404
 from django.conf.urls.static import static
 from django.utils.decorators import method_decorator
 from django.views.decorators.csrf import csrf_protect
@@ -34,8 +34,8 @@ class Questionnaire(APIView):
         hash_code = request.GET.get("hash_code")
         try:
             partner_obj = partner.objects.get(id=settings.PARTNER_ID)
-            if (not partner_obj.C1_is_lifestyle_questionnaire_required):
-                return JsonResponse(status=status.HTTP_404_NOT_FOUND)
+            if not partner_obj.C1_is_lifestyle_questionnaire_required:
+                raise Http404
 
             questionnaire = lab_test.objects.get(hash_code=hash_code).questionnaire_v2
             if not questionnaire:
@@ -43,7 +43,11 @@ class Questionnaire(APIView):
             return JsonResponse(
                 QuestionnaireV2Serailizer(questionnaire).data, status=200
             )
-
+        
+        except Http404:
+            logging.error(f"C1_is_lifestyle_questionnaire_required is False")
+            return JsonResponse({"message": "Lifestyle questionnaire not required."}, status=404)
+        
         except questionnaire_v2.DoesNotExist:
             logging.error(f"Questionnaire of hash_code({hash_code}) not found")
             return JsonResponse({"message": "Questionnaire not found"}, status=404)
