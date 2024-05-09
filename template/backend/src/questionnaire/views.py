@@ -3,8 +3,7 @@ from django.conf.urls.static import static
 from django.utils.decorators import method_decorator
 from django.views.decorators.csrf import csrf_protect
 
-from django.conf import settings
-from rest_framework.views import APIView, status
+from rest_framework.views import APIView
 from rest_framework.permissions import IsAuthenticated
 
 from questionnaire.models import questionnaire_v2
