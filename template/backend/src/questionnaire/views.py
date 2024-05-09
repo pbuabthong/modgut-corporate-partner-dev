@@ -3,11 +3,13 @@ from django.conf.urls.static import static
 from django.utils.decorators import method_decorator
 from django.views.decorators.csrf import csrf_protect
 
-from rest_framework.views import APIView
+from django.conf import settings
+from rest_framework.views import APIView, status
 from rest_framework.permissions import IsAuthenticated
 
 from questionnaire.models import questionnaire_v2
 from mykits.models import lab_test
+from partner.models import partner
 
 from app_utils.decorators import enabled_web_config
 
@@ -31,6 +33,10 @@ class Questionnaire(APIView):
         # Find questionnaire from hash_code
         hash_code = request.GET.get("hash_code")
         try:
+            partner_obj = partner.objects.get(id=settings.PARTNER_ID)
+            if (not partner_obj.C1_is_lifestyle_questionnaire_required):
+                return JsonResponse(status=status.HTTP_404_NOT_FOUND)
+
             questionnaire = lab_test.objects.get(hash_code=hash_code).questionnaire_v2
             if not questionnaire:
                 raise questionnaire_v2.DoesNotExist
