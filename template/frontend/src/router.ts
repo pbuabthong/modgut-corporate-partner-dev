@@ -343,7 +343,7 @@ router.beforeEach(async (to, from, next) => {
   const isSinglePartner = checkSinglePartner(partnerStore.value)
   if (isSinglePartner && to.meta.isGroup) return next({ name: '404' })
 
-  // make this line complete if having destination to kit/info/:code?section=questionnaire&page=1 and C1 False
+  // Disable Qusetionnaire
   const isQuestionnairePage =
     to.name === 'kitInfo' &&
     to.query.section === 'questionnaire'
