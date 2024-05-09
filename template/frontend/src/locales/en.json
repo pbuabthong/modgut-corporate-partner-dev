@@ -696,7 +696,7 @@
     "notification": "B. Define Workflow and Notification",
     "questionnaire": "C. Lifestyle Questionnaire",
     "aQ1": "Allow Modgut to send notifications to customers.",
-    "aQ1_1": "Notifications about received to lab and issuing successful reports.",
+    "aQ1_1": "Notifications about issuing successful reports.",
     "aQ1_1_1": "Schedule a time to send reports to customers.",
     "aQ1_2": "Notifications about marketing and recommended products.",
     "bQ1": "The language used for sending email notifications (sent to main partners and affiliates).",
