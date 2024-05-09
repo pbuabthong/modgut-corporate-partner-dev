@@ -1,7 +1,7 @@
 <template>
   <div>
     <Container :title="t('title.customerAffiliates')">
-      <DataTable :data="customers" :headers="headers" :isLoading="isLoading" fullscreen>
+      <DataTable :data="affiliates" :headers="headers" fullscreen>
         <template #col(hn)="slotProps">
           {{ slotProps.datatable.data.hn }}
         </template>
@@ -28,7 +28,7 @@
   </div>
 </template>
 <script lang="ts" setup>
-import { ref } from 'vue'
+import { ref, watch } from 'vue'
 
 import DataTable from '@/components/DataTable.vue'
 import Container from '@/components/Container.vue'
@@ -40,31 +40,19 @@ import headers from './configs/headers.json'
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
 
-import { useRoute } from 'vue-router'
-const route = useRoute()
-
-import { useLoading } from '@/composables/loading'
-const { isLoading, setLoading } = useLoading()
-
 // Customer Data --------------------------------------------
 
 import { useCustomer } from '@/composables/customer'
-const { getCustomerInfo, formatRelatedAffiliatesDT } = useCustomer()
+const { formatRelatedAffiliatesDT } = useCustomer()
 
-const customers = ref<IRelatedAffiliateDT[]>([])
+import { customerStore } from '@/stores/customer'
 
-async function initCustomers() {
-  try {
-    const result = await getCustomerInfo(parseInt(route.params.id as string))
-    customers.value = formatRelatedAffiliatesDT(result.affiliates)
-  } catch (error) {
-    // TODO: handle error
-    console.error(error)
-  } finally {
-    setLoading(false)
-  }
-}
-initCustomers()
+const affiliates = ref<IRelatedAffiliateDT[]>([])
+
+watch(
+  () => customerStore.value.id,
+  () => (affiliates.value = formatRelatedAffiliatesDT(customerStore.value.affiliates))
+)
 
 // ----------------------------------------------------------
 

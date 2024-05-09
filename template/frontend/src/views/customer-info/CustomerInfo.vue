@@ -14,7 +14,11 @@
           </InlineDisplay>
         </div>
         <div class="tw-flex-initial lg:tw-border-l lg:tw-pl-6">
-          <SelectButton v-model="section" :options="sectionOptions" :selectOption="section=='consent'?'info':undefined"/>
+          <SelectButton
+            v-model="section"
+            :options="sectionOptions"
+            :selectOption="section == 'consent' ? 'info' : undefined"
+          />
         </div>
       </div>
     </Container>
@@ -33,6 +37,7 @@
 </template>
 <script lang="ts" setup>
 import { ref } from 'vue'
+
 import ConsentInfo from './components/ConsentInfo.vue'
 import RegisteredKits from './components/RegisteredKits.vue'
 import Container from '@/components/Container.vue'
@@ -43,32 +48,32 @@ import InlineDisplay from '@/components/InlineDisplay.vue'
 import SelectButton from '@/components/SelectButton.vue'
 
 import { ICustomerIdentifier, ICustomerProfile } from '@/types/data'
-
 import { CUSTOMER_IDENTIFIER_INIT_STATE, CUSTOMER_PROFILE_FORM_INIT_STATE } from '@/assets/default'
+import { getFullname, getTitleI18N } from '@/utils/profile'
 
-import { useRoute } from 'vue-router'
+import { onBeforeRouteLeave, useRoute } from 'vue-router'
 const route = useRoute()
+
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
 
 // Customer Info --------------------------------------------------
 
-import { getFullname, getTitleI18N } from '@/utils/profile'
-
-import { useCustomer } from '@/composables/customer'
-const { getCustomerInfo } = useCustomer()
+import { refreshCustomerStore, clearCustomerStore } from '@/stores/customer'
 
 const customer = ref<ICustomerProfile>({ ...CUSTOMER_PROFILE_FORM_INIT_STATE })
 const identifier = ref<ICustomerIdentifier>({ ...CUSTOMER_IDENTIFIER_INIT_STATE })
 
 async function initCustomerInfo() {
-  const result = await getCustomerInfo(parseInt(route.params.id as string))
-  customer.value = result
+  customer.value = await refreshCustomerStore(parseInt(route.params.id as string))
   identifier.value = {
-    hn: result.hn,
-    fullname: t(`${getTitleI18N(result)}`) + ' ' + getFullname(result),
+    hn: customer.value.hn,
+    fullname: `${t(`${getTitleI18N(customer.value)}`)} ${getFullname(customer.value)}`,
   }
 }
+
+onBeforeRouteLeave(() => clearCustomerStore())
+
 initCustomerInfo()
 
 // ------------------------------------------------------------------
