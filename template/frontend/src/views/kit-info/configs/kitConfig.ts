@@ -48,17 +48,15 @@ export const config = {
 import { usePartner } from '@/composables/partner'
 const { partnerInfo } = usePartner()
 
-export const tabConfig = {
+const baseTabConfig = {
   detail: {
     label: 'title.kitShort',
     icon: 'fa-solid fa-vial',
   },
-  ...(partnerInfo.value.C1_is_lifestyle_questionnaire_required && {
-    questionnaire: {
-      label: 'title.questionnaire',
-      icon: 'fa-solid fa-clipboard-question',
-    },
-  }),
+  questionnaire: {
+    label: 'title.questionnaire',
+    icon: 'fa-solid fa-clipboard-question',
+  },
   report: {
     label: 'title.testReport',
     icon: 'fa-solid fa-file-contract',
@@ -67,4 +65,10 @@ export const tabConfig = {
     label: 'title.consent',
     icon: 'fa-solid fa-file-pdf',
   },
-}
+};
+
+export const tabConfig = !partnerInfo.value.C1_is_lifestyle_questionnaire_required
+  ? Object.fromEntries(
+    Object.entries(baseTabConfig).filter(([key]) => key !== 'questionnaire')
+  )
+  : baseTabConfig;
