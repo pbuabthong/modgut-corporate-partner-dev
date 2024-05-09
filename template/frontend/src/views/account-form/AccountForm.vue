@@ -263,7 +263,7 @@ function checkDisableField(dataKey: string) {
 // Affiliate --------------------------------------------------------------
 
 import { useAffiliate } from '@/composables/affiliate'
-const { getAffiliateInfo, getAffiliates, setAffiliateOptions } = useAffiliate()
+const { getAffiliateInfo } = useAffiliate()
 
 const affiliates = ref<IAffiliate[]>([])
 const currentAffiliate = ref<string>()
@@ -282,17 +282,11 @@ async function initCurrentAffiliate() {
   )?.value
 }
 
-async function initAffiliates() {
-  try {
-    affiliates.value = await getAffiliates()
-    setAffiliateOptions(affiliates.value)
-    // Preselect affiliate if there is only one
-    if (affiliates.value.length === 1) data.affiliate = AFFILIATE_OPTIONS.value[0].value
-  } catch (error) {
-    // TODO: Handle error
-    console.error(error)
-  }
-}
+// Preselect affiliate if there is only one
+watch(
+  () => AFFILIATE_OPTIONS.value.length,
+  (length) => (length === 1 ? (data.affiliate = AFFILIATE_OPTIONS.value[0].value) : null)
+)
 
 // ------------------------------------------------------------------------
 
@@ -527,7 +521,6 @@ function handleSuccessfulLeave() {
 async function init() {
   try {
     await initAccounts()
-    if (route.name === 'addAccount') await initAffiliates()
     if (route.query.affiliate) await initCurrentAffiliate()
   } catch (error) {
     console.error(error)
