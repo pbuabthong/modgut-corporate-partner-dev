@@ -53,6 +53,12 @@ export const tabConfig = {
     label: 'title.kitShort',
     icon: 'fa-solid fa-vial',
   },
+  ...(partnerInfo.value.C1_is_lifestyle_questionnaire_required && {
+    questionnaire: {
+      label: 'title.questionnaire',
+      icon: 'fa-solid fa-clipboard-question',
+    },
+  }),
   report: {
     label: 'title.testReport',
     icon: 'fa-solid fa-file-contract',
@@ -61,10 +67,4 @@ export const tabConfig = {
     label: 'title.consent',
     icon: 'fa-solid fa-file-pdf',
   },
-  ...(partnerInfo.value.C1_is_lifestyle_questionnaire_required && {
-    questionnaire: {
-      label: 'title.questionnaire',
-      icon: 'fa-solid fa-clipboard-question',
-    },
-  }),
 }
