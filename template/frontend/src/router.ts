@@ -343,6 +343,14 @@ router.beforeEach(async (to, from, next) => {
   const isSinglePartner = checkSinglePartner(partnerStore.value)
   if (isSinglePartner && to.meta.isGroup) return next({ name: '404' })
 
+  // Disable Qusetionnaire
+  const isQuestionnairePage =
+    to.name === 'kitInfo' &&
+    to.query.section === 'questionnaire'
+  if (isQuestionnairePage && !partnerStore.value.C1_is_lifestyle_questionnaire_required) {
+    return next({ name: '404' });
+  }
+
   /**
    * Check user authentication and permissions
    */
@@ -369,6 +377,7 @@ router.beforeEach(async (to, from, next) => {
   const allowAccess = checkRightToAccess(requiredPermissions)
 
   allowAccess ? next() : next({ name: '404' })
+
 })
 
 export default router
