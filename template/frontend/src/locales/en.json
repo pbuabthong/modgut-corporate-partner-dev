@@ -81,6 +81,7 @@
     "kitsRegisteredShort": "Registered Kits",
     "kitRegisteredInfo": "Registered Sample Collection Kit Information",
     "kitRegister": "Register Sample Collection Kit",
+    "kitInfo": "Kit Information",
     "kitPackage": "Test Package",
     "kitRegisteredNumber": "No. of Registered Kits",
     "kitRegisterableAccountType": "Types of Registrable Accounts",
@@ -155,6 +156,7 @@
   },
   "date": {
     "consent": "Consent Date",
+    "withdrawConsent": "Consent Withdrawal Date",
     "kitRegister": "Registration Date",
     "received": "Received Date",
     "genReport": "Report Issue Date",
@@ -236,6 +238,7 @@
     "customerDoesNotExist": "This customer does not exist.",
     "cannotApproveTestReport": "Unable to approve the test report. Please contact Modgut's IT administrators for more information.",
     "getConsentInfo": "An error occurred. So, you are unable to retrieve consent information. Please try again later or contact admin.",
+    "alreadyHasWithdrawConsent": "Cannot do this action because the customer has already withdrawn the consent.",
     "hashCodeAlreadyRegistered": "This sample collection kit code has already been registered.",
     "permissionDenied": "You do not have permission to do this action.",
     "notFoundTubeId": "This sample collection kit code cannot be found in our system.",
@@ -258,7 +261,9 @@
     "reachedRoleMaximumAccount": "Unable to do this action. This role has reached the maximum number of accounts.",
     "registerNewTestKit": "Unable to register a new sample collection kit. Please contact Modgut's IT administrators for more information.",
     "emailAlreadyExists": "There is already an account with this email address. Please check again or use another email address.",
-    "mobileAlreadyExists": "There is already an account with this phone number. Please check again or use another phone number.",
+    "emailMismatched": "The email does not match the one provided for consent. Please double-check.",
+    "mobileAlreadyExists": "There is already an account with this mobile number. Please check again or use another mobile number.",
+    "mobileMismatched": "The mobile number does not match the one provided for consent. Please double-check.",
     "webConfig": {
       "C1_is_lifestyle_questionnaire_required": "The lifestyle questionnaire is disabled. So, you cannot record the customer's lifestyle questionnaire."
     },
@@ -285,6 +290,7 @@
       "mobile": "Invalid phone number.",
       "thaiCitizenId": "Invalid Thai citizen ID number.",
       "healthData": "Please choose at least one option.",
+      "hashCode": "Invalid sample collection kit code.",
       "age": "Age must be more than 18.",
       "role": {
         "Site Admin": "Must have the role of Site Admin"
@@ -330,6 +336,7 @@
     "sentMobile": "Our system has already sent an SMS to the mobile number above.",
     "sentEmail": "Our system has already sent an email to this email address.",
     "givenConsent": "Consent has been given successfully.",
+    "withdrawenConsent": "Consent has been withdrawn successfully.",
     "consentAcceptedByCustomer": "This customer has already given consent.",
     "consentNoResponseByCustomer": "This customer has not given consent in a specified time.",
     "addStaffAccount": "Add {number} new staff account(s) successfully.",
@@ -346,7 +353,8 @@
     "changePassword": "Successfully changed the password.",
     "customerProfileEditing": "Successfully edited customer profile.",
     "forwardReportToDoctor": "The test report has been successfully forwarded to the doctor.",
-    "givenConsentFailedToNotify": "Consent has been given successfully, but failed to notify the nurse. Please show this screen to the nurse again to confirm the consent."
+    "givenConsentFailedToNotify": "Consent has been given successfully, but failed to notify the nurse. Please show this screen to the nurse again to confirm the consent.",
+    "withdrawenConsentFailedToNotify": "Consent has been withdrawn successfully, but failed to notify the nurse. Please show this screen to the nurse again to confirm the consent."
   },
   "action": {
     "addAccount": "Add new account",
@@ -638,6 +646,7 @@
     "register": "Register",
     "ordering": "Order",
     "setting": "Setting",
+    "open": "Open",
     "close": "Close",
     "ps": "Note",
     "clearAll": "Clear All",
