@@ -26,15 +26,7 @@
     />
   </div>
   <ConfirmDialog ref="confirmDialog" @confirm="submit" />
-  <CompleteDialog
-    ref="completeDialog"
-    @next="
-      router.push({
-        name: 'registerKitComplete',
-        query: { htid: registrationStore.registration.hash_code },
-      })
-    "
-  />
+  <CompleteDialog ref="completeDialog" @next="handleComplete" />
 </template>
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
@@ -63,7 +55,11 @@ const { isLoading, setLoading } = useLoading(false)
 
 // Customer Data -------------------------------------------
 
-import { clearRegistrationStoreAndPersist, registrationStore, restoreRegistrationStore } from '@/stores/kit'
+import {
+  clearRegistrationStoreAndPersist,
+  registrationStore,
+  restoreRegistrationStore,
+} from '@/stores/kit'
 const registration = ref<ITestKitRegistration>({ ...registrationStore.registration })
 const customer = ref<ICustomerProfile>(JSON.parse(JSON.stringify(CUSTOMER_PROFILE_FORM_INIT_STATE)))
 
@@ -101,6 +97,14 @@ function handleConfirm() {
   confirmDialog.value.visible = true
 }
 
+function handleComplete() {
+  router.push({
+    name: 'registerKitComplete',
+    query: { htid: registrationStore.registration.hash_code },
+  })
+  clearRegistrationStoreAndPersist()
+}
+
 async function submit() {
   try {
     // Prevent multiple submission
@@ -121,7 +125,6 @@ async function submit() {
 
     // Show complete dialog and clear persisted data
     completeDialog.value.visible = true
-    clearRegistrationStoreAndPersist()
   } catch (error) {
     displayMessage.value.severity = 'error'
     if (error instanceof ValidationError) {

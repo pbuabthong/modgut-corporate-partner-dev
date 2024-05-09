@@ -64,7 +64,7 @@
                 })
               "
               v-tooltip.bottom="t('action.viewReport')"
-              :disabled="!slotProps.datatable.data.show_report2partner_date"
+              :disabled="checkDisabledReportButton(slotProps.datatable.data)"
               class="c-btn-slate-light c-btn-square tw-rounded-lg tw-shadow"
             >
               <i class="fa-solid fa-file-waveform"></i>
@@ -139,4 +139,18 @@ async function initTestKits() {
 initTestKits()
 
 // -----------------------------------------------------------
+
+// Report Button ---------------------------------------------
+
+import { accountAuthStore } from '@/stores/auth'
+
+function checkDisabledReportButton(data: ITestKitDT) {
+  const hasRightToForward = accountAuthStore.permissions.includes('forward_test_report')
+  if (hasRightToForward) return !data.show_report2partner_date
+  // Disabled for user that's not have 'forward_test_report' permission until show_report2partner_doctor_date is available
+  return !data.show_report2partner_doctor_date
+}
+
+// -----------------------------------------------------------
+
 </script>

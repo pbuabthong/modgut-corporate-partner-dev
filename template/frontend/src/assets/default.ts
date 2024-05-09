@@ -270,6 +270,8 @@ export const TEST_KIT_DT_INIT_STATE: ITestKitDT = {
   status: '',
   estimate_date: '',
   register_date: '',
+  show_report2partner_date: '',
+  show_report2partner_doctor_date: '',
 }
 
 export const TEST_ORDER_INFO_INIT_STATE: ITestOrderInfo = {
