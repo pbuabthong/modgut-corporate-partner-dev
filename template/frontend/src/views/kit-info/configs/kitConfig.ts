@@ -45,14 +45,13 @@ export const config = {
   },
 } as ITestKitForm
 
+import { usePartner } from '@/composables/partner'
+const { partnerInfo } = usePartner()
+
 export const tabConfig = {
   detail: {
     label: 'title.kitShort',
     icon: 'fa-solid fa-vial',
-  },
-  questionnaire: {
-    label: 'title.questionnaire',
-    icon: 'fa-solid fa-clipboard-question',
   },
   report: {
     label: 'title.testReport',
@@ -62,4 +61,10 @@ export const tabConfig = {
     label: 'title.consent',
     icon: 'fa-solid fa-file-pdf',
   },
+  ...(partnerInfo.value.C1_is_lifestyle_questionnaire_required && {
+    questionnaire: {
+      label: 'title.questionnaire',
+      icon: 'fa-solid fa-clipboard-question',
+    },
+  }),
 }
