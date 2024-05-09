@@ -45,8 +45,7 @@ export const config = {
   },
 } as ITestKitForm
 
-import { usePartner } from '@/composables/partner'
-const { partnerInfo } = usePartner()
+import { partnerStore } from '@/stores/partner'
 
 const baseTabConfig = {
   detail: {
@@ -67,7 +66,7 @@ const baseTabConfig = {
   },
 };
 
-export const tabConfig = !partnerInfo.value.C1_is_lifestyle_questionnaire_required
+export const tabConfig = !partnerStore.value.C1_is_lifestyle_questionnaire_required
   ? Object.fromEntries(
     Object.entries(baseTabConfig).filter(([key]) => key !== 'questionnaire')
   )
