@@ -24,6 +24,8 @@ export interface ITestKitDT {
   status: string
   estimate_date: string
   register_date: string
+  show_report2partner_date: string
+  show_report2partner_doctor_date: string
 }
 
 export interface ITestKitRegistration {

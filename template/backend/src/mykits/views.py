@@ -36,7 +36,7 @@ from rest_framework.permissions import IsAuthenticated
 
 from datetime import date
 import logging
-
+import datetime
 logging = logging.getLogger(__name__)
 
 
@@ -336,6 +336,8 @@ class KitRegistration(APIView):
 
             # Update status in qr_table
             qrcode_obj.status = "REG"
+            qrcode_obj.registered_custom_user_id = custom_user_obj.id
+            qrcode_obj.registered_at = datetime.datetime.now()
             qrcode_obj.save()
 
             # TODO: send email G7-1
