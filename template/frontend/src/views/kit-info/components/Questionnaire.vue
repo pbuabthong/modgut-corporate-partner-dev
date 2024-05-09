@@ -119,7 +119,7 @@
   </div>
 </template>
 <script lang="ts" setup>
-import { PropType, computed, ref, watch } from 'vue'
+import { PropType, computed, nextTick, ref, watch } from 'vue'
 
 import Message from 'primevue/message'
 import InlineMessage from 'primevue/inlinemessage'
@@ -392,7 +392,13 @@ function handlePreviousPage() {
 }
 
 // Scroll to top when page changes
-watch(pageIndex, () => scrollToTop())
+watch(
+  () => pageIndex.value,
+  async () => {
+    await nextTick()
+    scrollToTop()
+  }
+)
 
 // ---------------------------------------------
 
