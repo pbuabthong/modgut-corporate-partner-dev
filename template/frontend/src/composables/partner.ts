@@ -29,7 +29,7 @@ export function usePartner() {
       partnerLogoUrl.value = URL.createObjectURL(result.data)
       return partnerLogoUrl.value
     } catch (error) {
-      console.error(error)
+      console.error("Error: Can't get partner logo image")
     }
   }
 
