@@ -60,20 +60,17 @@
                 v-if="slotProps.datatable.data.roles.length > 1"
                 :value="`+${slotProps.datatable.data.roles.length - 1}`"
                 class="hover:tw-bg-slate-300 tw-bg-slate-200 tw-text-inherit tw-cursor-pointer mx-1"
-                @click="toggleRoleList($event, slotProps.datatable.index)"
+                @click="toggleRoleList($event, slotProps.datatable.data.id)"
               />
-              <Menu
-                ref="roleList"
-                :model="accounts[onIndex].roles.slice(1)"
-                :popup="true"
-                disabled="True"
-              >
+              <Menu ref="roleList" :model="onAccount" :popup="true" disabled="True">
                 <template #item="account">
                   <div class="tw-bg-white tw-rounded-lg tw-px-2">
-                    <div class="hover:tw-bg-slate-200 tw-bg-slate-100 tw-my-2 tw-px-2 tw-rounded-lg">
-                      <div>{{ account.item.system_role }}</div>
+                    <div
+                      class="hover:tw-bg-slate-200 tw-bg-slate-100 tw-my-2 tw-px-2 tw-rounded-lg"
+                    >
+                      <div>{{ account.item.display_role }}</div>
                       <div class="tw-font-bold tw-text-pri-800">
-                        {{ account.item.display_role }}
+                        {{ account.item.system_role }}
                       </div>
                     </div>
                   </div>
@@ -340,12 +337,19 @@ const newAccounts = ref<IAccount[]>([])
 const amount = computed(() => accounts.value.length)
 const additional = computed(() => newAccounts.value.length)
 
-const onIndex = ref(0)
+// Display Addition Roles
+
+const onAccount = ref()
 const roleList = ref()
 
-function toggleRoleList(event: any, index: any) {
+function toggleRoleList(event: any, accountID: Number) {
   roleList.value.toggle(event)
-  onIndex.value = index
+  onAccount.value = getAdditionalRoles(accountID)
+}
+
+function getAdditionalRoles(accountID: any) {
+  const additionalRoles = accounts.value.filter((obj) => accountID.includes(obj.id))
+  return additionalRoles[0].roles.slice(1)
 }
 
 async function initAccounts() {

@@ -28,10 +28,40 @@
         fullscreen
       >
         <template #col(roles)="slotProps">
-          <RichCell>
-            <template #title>{{ slotProps.datatable.data.roles[0].display_role }}</template>
-            <template #subtitle>{{ slotProps.datatable.data.roles[0].system_role }}</template>
-          </RichCell>
+          <div class="tw-flex tw-items-center">
+            <div class="tw-w-3/5">
+              <RichCell>
+                <template #title
+                  ><p class="tw-text-ellipsis tw-overflow-hidden">
+                    {{ slotProps.datatable.data.roles[0].display_role }}
+                  </p></template
+                >
+                <template #subtitle
+                  ><p class="tw-text-ellipsis tw-overflow-hidden">
+                    {{ slotProps.datatable.data.roles[0].system_role }}
+                  </p></template
+                >
+              </RichCell>
+            </div>
+            <Badge
+              v-if="slotProps.datatable.data.roles.length > 1"
+              :value="`+${slotProps.datatable.data.roles.length - 1}`"
+              class="hover:tw-bg-slate-300 tw-bg-slate-200 tw-text-inherit tw-cursor-pointer mx-1"
+              @click="toggleRoleList($event, slotProps.datatable.data.id)"
+            />
+            <Menu ref="roleList" :model="onAccount" :popup="true" disabled="True">
+              <template #item="account">
+                <div class="tw-bg-white tw-rounded-lg tw-px-2">
+                  <div class="hover:tw-bg-slate-200 tw-bg-slate-100 tw-my-2 tw-px-2 tw-rounded-lg">
+                    <div>{{ account.item.display_role }}</div>
+                    <div class="tw-font-bold tw-text-pri-800">
+                      {{ account.item.system_role }}
+                    </div>
+                  </div>
+                </div>
+              </template>
+            </Menu>
+          </div>
         </template>
         <template #col(affiliate)="slotProps">
           <RichCell v-if="slotProps.datatable.data.affiliate">
@@ -78,6 +108,8 @@
 <script lang="ts" setup>
 import { ref } from 'vue'
 
+import Menu from 'primevue/menu'
+import Badge from 'primevue/badge'
 import Container from '@/components/Container.vue'
 import RichCell from '@/components/RichCell.vue'
 import DataTable from '@/components/DataTable.vue'
@@ -115,6 +147,21 @@ function handleSearch({ searches, limit }: IFilters) {
 }
 
 // ----------------------------------------
+
+// Display Addition Roles
+
+const onAccount = ref()
+const roleList = ref()
+
+function toggleRoleList(event: any, accountID: Number) {
+  roleList.value.toggle(event)
+  onAccount.value = getAdditionalRoles(accountID)
+}
+
+function getAdditionalRoles(accountID: any) {
+  const additionalRoles = accounts.value.filter((obj) => accountID.includes(obj.id))
+  return additionalRoles[0].roles.slice(1)
+}
 
 // Accounts -------------------------------
 
