@@ -33,6 +33,7 @@ const fullName = ref('')
 const siteAdmin = ref<IAccount>()
 
 async function getSiteAdmin() {
+  //TODO: get role id from backend
   const params = { role_id: 6, affiliate_id: route.params.id }
   try {
     const result = await axios.get('/api/staff_account/list', { params })
