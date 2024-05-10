@@ -111,5 +111,6 @@ if [[ $output == *"Already up to date."* ]]; then
 else
     echo "[info] Changes pulled from remote repository."
     cp -r /opt/git-for-pull/modgut_corporate_partner/template/* /opt/partner-template-web/template/ && chmod -R ugo=rwX /opt/partner-template-web/template/
-    cd /opt/partner-template-web/template && docker-compose down && docker-compose up -d
 fi
+
+cd /opt/partner-template-web/template && docker-compose down && docker-compose up -d
