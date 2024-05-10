@@ -5,7 +5,7 @@ from app_utils.partner_sms import get_sms_content
 from app_utils.partner_email import get_email_content
 from tiny_url.models import Urls
 
-import requests, base64, urllib.parse
+import logging
 
 
 def send_sms_research(email_id, data=[]):
@@ -23,21 +23,24 @@ def send_sms_research(email_id, data=[]):
         # requests.post(f'{settings.PARTNER_S1_HOSTNAME}/api/notification/inform_sms', data=payload)
         raise error
 
-def send_sms_corp(mail_template_no, recipient, pref_lang, affiliate_name, url, sender_id, destination):
+# send sms task to queue
+def send_sms_corp(mail_template_no, recipient, pref_lang, sender_id, destination, **kwargs):
+
+    # defind celery task
+    task_name       = "celery_worker.task.celery_send_sms"
+    queue_name      = "send_message_queue"
+    
+    # prepare sending parameters
+    kwargs.update({'mail_template_no':mail_template_no, 'recipient':recipient, 'pref_lang':pref_lang, 'sender_id':sender_id, 'destination':destination})
+
     try:
         # create shorten url
-        shorten_url = Urls().create_db_url(url)
-        shorten_url = f"https://{settings.ALLOWED_HOSTS[0]}/api/tiny_url{shorten_url}/"
-
+        shorten_url     = Urls().create_db_url(kwargs['url'])
+        kwargs['url']   = f"https://{settings.ALLOWED_HOSTS[0]}/api/tiny_url{shorten_url}/"
 
         # send sms
-        task_name       = "celery_worker.task.celery_send_sms"
-        queue_name      = "send_message_queue"
-        parameters      = {'mail_template_no':mail_template_no, 'recipient':recipient, 'pref_lang':pref_lang, 'affiliate_name':affiliate_name, 'shorten_url':shorten_url, 'sender_id':sender_id, 'destination':destination}
-        send_to_queue   = app.send_task(task_name, queue=queue_name, kwargs=parameters)
+        app.send_task(task_name, queue=queue_name, kwargs=kwargs)
+        logging.info(f"Successfully delivered message {mail_template_no} (SMS) to queue.")
 
     except Exception as e:
-        raise e
-    
-    # short IP:8000/key
-    # real http://localhost:8080/consent/give/MjEzMA/c35xr9-95f3aa33403aba9a8c786df2e7d62166/d2VlcmF2YXQuYkB0aGFpYmlvZ2VuaXguY29t/cGFydG5lcl9lbWFpbA/VEJJX1UwMTE/Q0ZSQ1NWOVZNREV4QjlSU05ldHNHbkJyeUcyUnVpTQ
+        logging.error("Can't connect to RabbitMQ", str(e))
