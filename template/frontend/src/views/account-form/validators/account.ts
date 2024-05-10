@@ -127,7 +127,9 @@ export function validateAccount(
     affiliate: account.affiliate?.id || null,
     roles: getSystemRoles(account),
   }
-  return accountSchema.validate(dataForValidation, { abortEarly: false })
+  const validation = accountSchema.validate(dataForValidation, { abortEarly: false })
+  specificSystemRole = undefined
+  return validation
 }
 
 export function validateAccountProfile(
