@@ -17,7 +17,8 @@ import {
   IAccountRole,
   ITestKitAffiliateInfo,
   IPassword,
-  ITestKitCard
+  ITestKitCard,
+  ITestKitPackage
 } from '@/types/data'
 
 // DISPLAY MESSAGE ----------------------------------------------------------
@@ -290,6 +291,13 @@ export const TEST_KIT_CARD_INIT_STATE: ITestKitCard = {
   doctor_partner: '',
   affiliate: { th: '', en: '' }
 }
+
+export const TEST_KIT_PACKAGE_INIT_STATE:ITestKitPackage = {
+  package_name: '',
+  package_account_type: '',
+  package_id: ''
+}
+
 
 // MOBILE -------------------------------------------------------------------
 

@@ -452,6 +452,10 @@
       "Confirm that the given customer information is correct",
       "This customer information will be part of the sample collection kit information and cannot be changed later."
     ],
+    "confirmKitAndProfileOnKitRegister": [
+      "Confirm that the above information and the given customer information is correct",
+      "This registration and customer information will be part of the sample collection kit information and cannot be changed later."
+    ],
     "confirmSubmitQuestionnaire": [
       "You are submitting the questionnaire.",
       "Please confirm that the given customer information is correct. You will no longer edit it later."

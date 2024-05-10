@@ -39,11 +39,14 @@
             <div>{{ kit.package_name || kit.package_id || '—' }}</div>
             <i v-if="havePackageName" class="fa-solid fa-circle-info tw-text-pri-900"></i>
           </div>
-          <div class="tw-relative sm:tw-m-0 tw-m-2" v-if="showKitInfo && kit.package_name">
+          <div
+            class="tw-relative sm:tw-m-0 tw-m-2"
+            v-if="showKitInfo && kit.package_name && kit.package_id"
+          >
             <i class="fa-solid fa-caret-left tw-absolute -tw-left-1 tw-text-pri-800"></i>
-            <span class="tw-bg-pri-800 tw-text-white tw-rounded-md tw-p-3 tw">{{
-              kit.package_fullname
-            }}</span>
+            <span class="tw-bg-pri-800 tw-text-white tw-rounded-md tw-p-3 tw">
+              {{ kit.package_id }} - {{ kit.package_name }}</span
+            >
           </div>
         </div>
       </div>
@@ -82,7 +85,7 @@
     </div>
     <div class="tw-flex tw-justify-between tw-items-center tw-mt-6">
       <Button
-        @click="router.go(-1)"
+        @click="router.push({ name: 'registerExisting' })"
         buttonType="leftSlash"
         :label="t('common.previous')"
         icon="fa-solid fa-caret-left"
@@ -92,20 +95,13 @@
       <Button
         @click="checkRegisterAllowance"
         buttonType="rightSlash"
-        :label="t('common.submit')"
+        :label="t('common.next')"
         icon="fa-solid fa-caret-right"
         rounded
         :disabled="!kit.package_name"
         class="c-btn-pri"
       />
     </div>
-    <ConfirmDialog
-      ref="confirmDialog"
-      :registration="formData"
-      :kit="kit"
-      :customer="customer"
-      @confirm="submit"
-    />
     <!-- No Active Consent Warning Modal -->
     <ConsentWarningDialog
       ref="consentWarningDialog"
@@ -129,7 +125,6 @@ import { IAccount, ITestKitPackage } from '@/types/data'
 import Message from 'primevue/message'
 import Header from '@/components/Header.vue'
 import InputBox from '@/components/InputBox.vue'
-import ConfirmDialog from './components/ConfirmDialog.vue'
 import ConsentWarningDialog from './components/ConsentWarningDialog.vue'
 import UndergoingKitWarningDialog from './components/UndergoingKitWarningDialog.vue'
 import ExistingLabNumberConfirmDialog from './components/ExistingLabNumberConfirmDialog.vue'
@@ -148,7 +143,7 @@ const { getResponseErrorMessage } = useError()
 import { useDisplayMessage } from '@/composables/displayMessage'
 const { displayMessage } = useDisplayMessage()
 
-import { TEST_KIT_REGISTRATION_INIT_STATE } from '@/assets/default'
+import { TEST_KIT_REGISTRATION_INIT_STATE, TEST_KIT_PACKAGE_INIT_STATE } from '@/assets/default'
 const formData = reactive({ ...TEST_KIT_REGISTRATION_INIT_STATE })
 const dataKeys = Object.keys(TEST_KIT_REGISTRATION_INIT_STATE)
 
@@ -181,14 +176,7 @@ getDoctors()
 import { formatHashCode } from '@/utils/kit'
 import { validateHashCode, validateKitRegistration } from './validators/kit'
 
-const KIT_INIT_STATE = {
-  package_name: '',
-  package_account_type: '',
-  package_id: '',
-  package_fullname: '',
-}
-
-const kit = reactive<ITestKitPackage>({ ...KIT_INIT_STATE })
+const kit = reactive<ITestKitPackage>({ ...TEST_KIT_PACKAGE_INIT_STATE })
 const isChecking = ref(false)
 const havePackageName = ref(false)
 
@@ -196,7 +184,7 @@ watch(
   () => formData.hash_code,
   async (codeOrURL) => {
     // Reset old kit info
-    Object.assign(kit, { ...KIT_INIT_STATE })
+    Object.assign(kit, { ...TEST_KIT_PACKAGE_INIT_STATE })
 
     // Get hash code and check if it's a valid one
     const code = formatHashCode(codeOrURL)
@@ -215,11 +203,10 @@ async function getKitPackage(hash_code: string) {
     displayMessage.value.isShown = false
     const params = { hash_code }
     const result = await axios.get('/api/kit/package', { params })
-    havePackageName.value = result.data.only_package_name ? true : false
-    kit.package_name = result.data.only_package_name
+    havePackageName.value = result.data.package_name ? true : false
+    kit.package_name = result.data.package_name
     kit.package_account_type = result.data.package_account_type
     kit.package_id = result.data.package_id
-    kit.package_fullname = result.data.package_name
   } catch (error) {
     console.error(error)
     if (error instanceof AxiosError) {
@@ -278,8 +265,6 @@ import { IFormValidationState } from '@/types/form'
 import { getInvalidKeys, setFormValidationStates } from '@/utils/form'
 import { accountAuthStore } from '@/stores/auth'
 
-const confirmDialog = ref()
-
 const validationError = ref() // TODO: Assign type 'ValidationError' and fix type error on watching
 const validationState = reactive<IFormValidationState>(setFormValidationStates(dataKeys))
 
@@ -298,7 +283,7 @@ function confirm() {
   try {
     const validation = validateKitRegistration(formData)
     if (validation.error) throw validation.error
-    confirmDialog.value.visible = true
+    submit()
   } catch (error) {
     if (error instanceof ValidationError) {
       validationError.value = error
@@ -310,6 +295,7 @@ function confirm() {
 async function submit() {
   // Set test kit registration into a store
   Object.assign(registrationStore.registration, formData)
+  Object.assign(registrationStore.kit_package, kit)
   storeRegistrationPersist()
   // Check if `hash_code` is available to register
   try {
@@ -348,7 +334,10 @@ async function getActiveConsent() {
   }
 }
 
-onMounted(() => getActiveConsent())
+onMounted(() => {
+  if (!route.query.cid) router.push({name: 'registerExisting'})
+  else getActiveConsent()
+})
 
 // –-------------------------------------------------------------
 

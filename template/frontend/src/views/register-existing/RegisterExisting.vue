@@ -100,7 +100,7 @@
     </DataTable>
     <div class="tw-flex tw-justify-between tw-items-center tw-mt-6">
       <Button
-        @click="router.go(-1)"
+        @click="router.push({name: 'register'})"
         buttonType="leftSlash"
         :label="t('common.previous')"
         icon="fa-solid fa-caret-left"
@@ -125,7 +125,7 @@
   </div>
 </template>
 <script lang="ts" setup>
-import { ref, watch } from 'vue'
+import { onMounted, ref, watch } from 'vue'
 
 import { ICustomerExistingDT } from '@/types/data'
 import { DEFAULT_FILTERS } from '@/assets/default'
@@ -191,6 +191,16 @@ getExistingCustomers()
 // --------------------------------------------------------
 
 // Select Customer ----------------------------------------
+
+// Check store customer
+import { customerStore } from '@/stores/customer'
+
+onMounted(() => {
+  let selectedId = customerStore.value.id
+  if (selectedId) {
+    toggleSelect(selectedId)
+  }
+})
 
 // Check if customer is selected
 function checkSelected(id: number) {

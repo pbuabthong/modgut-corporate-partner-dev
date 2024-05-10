@@ -15,7 +15,15 @@
     :validationError="validationError"
     editable
   />
-  <div class="tw-flex tw-justify-end tw-items-center">
+  <div class="tw-flex tw-justify-between tw-items-center">
+    <Button
+        @click="router.go(-1)"
+        buttonType="leftSlash"
+        :label="t('common.previous')"
+        icon="fa-solid fa-caret-left"
+        rounded
+        class="c-btn-slate"
+      />
     <Button
       @click="handleConfirm"
       buttonType="rightSlash"
@@ -25,8 +33,17 @@
       class="c-btn-pri"
     />
   </div>
-  <ConfirmDialog ref="confirmDialog" @confirm="submit" />
   <CompleteDialog ref="completeDialog" @next="handleComplete" />
+  <ConfirmDialog
+      ref="confirmDialog"
+      :registration="registration"
+      :kit="kit_package"
+      :customer="customer"
+      @confirm="submit"
+    />
+    <!-- <ConfirmDialog1 ref="confirmDialog" @confirm="submit" /> -->
+
+
 </template>
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
@@ -61,8 +78,8 @@ import {
   restoreRegistrationStore,
 } from '@/stores/kit'
 const registration = ref<ITestKitRegistration>({ ...registrationStore.registration })
+const kit_package = ref<ITestKitPackage>({ ...registrationStore.kit_package }) 
 const customer = ref<ICustomerProfile>(JSON.parse(JSON.stringify(CUSTOMER_PROFILE_FORM_INIT_STATE)))
-
 // Update the customer data from emits
 // TODO: use v-model instead, but it's not working for now
 function updateCustomerData(data: ICustomerProfile) {
@@ -73,6 +90,7 @@ function updateCustomerData(data: ICustomerProfile) {
 onMounted(() => {
   restoreRegistrationStore()
   registration.value = { ...registrationStore.registration }
+  kit_package.value = { ...registrationStore.kit_package }
   customer.value = JSON.parse(JSON.stringify(registrationStore.customer))
 })
 
@@ -82,7 +100,7 @@ onMounted(() => {
 
 import axios, { AxiosError } from 'axios'
 import { getCSRFConfig } from '@/utils/auth'
-import { ICustomerProfile, ITestKitRegistration } from '@/types/data'
+import { ICustomerProfile, ITestKitPackage, ITestKitRegistration } from '@/types/data'
 import { ValidationError } from 'joi'
 import { validateCustomer } from '@/views/customer-info/validators/customer'
 import { scrollToTop } from '@/utils/screen'
@@ -147,4 +165,5 @@ async function submit() {
 }
 
 // ---------------------------------------------------------
+
 </script>
