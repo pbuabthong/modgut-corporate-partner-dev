@@ -35,8 +35,9 @@ def send_sms_corp(mail_template_no, recipient, pref_lang, sender_id, destination
 
     try:
         # create shorten url
+        domain_name     = settings.CSRF_TRUSTED_ORIGINS[0]
         shorten_url     = Urls().create_db_url(kwargs['url'])
-        kwargs['url']   = f"https://{settings.CSRF_TRUSTED_ORIGINS}/api/tiny_url{shorten_url}/"
+        kwargs['url']   = f"{domain_name}/api/tiny_url{shorten_url}/"
 
         # send sms
         app.send_task(task_name, queue=queue_name, kwargs=kwargs)
