@@ -7,7 +7,7 @@ import { useI18n } from 'vue-i18n'
 
 export function useAccountForm() {
   const { hasAffiliate, ACCOUNT_ROLE_CHOICES, getAllRoleOptions } = useAccount()
-  const { AFFILIATE_OPTIONS, getAffiliates, setAffiliateOptions } = useAffiliate()
+  const { affiliates, AFFILIATE_OPTIONS, getAffiliates, setAffiliateOptions } = useAffiliate()
   const { t } = useI18n()
 
   const fields = reactive<IAccountForm>({
@@ -81,5 +81,5 @@ export function useAccountForm() {
 
   watch(ACCOUNT_ROLE_CHOICES, () => (fields.roles.groupOptions = ACCOUNT_ROLE_CHOICES.value))
 
-  return { fields, hasAffiliate, AFFILIATE_OPTIONS }
+  return { fields, hasAffiliate, affiliates, AFFILIATE_OPTIONS }
 }

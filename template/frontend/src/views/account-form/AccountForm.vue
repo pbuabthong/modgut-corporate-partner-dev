@@ -195,7 +195,7 @@ import ConfirmEditDialog from './components/ConfirmEditDialog.vue'
 import ConfirmRemoveDialog from './components/ConfirmRemoveDialog.vue'
 import RolePermissions from './components/RolePermissions.vue'
 
-import { IAffiliate, IAccount, IAccountDT, IMaximumAccounts } from '@/types/data'
+import { IAccount, IAccountDT, IMaximumAccounts } from '@/types/data'
 import { ACCOUNT_FORM_INIT_STATE, DEFAULT_FILTERS } from '@/assets/default'
 import { ACCOUNT_STATUSES } from '@/defaults/account'
 
@@ -220,7 +220,7 @@ const { displayMessage } = useDisplayMessage()
 import { getInvalidKeys, setFormValidationStates } from '@/utils/form'
 
 import { useAccountForm } from './composables/form'
-const { fields, AFFILIATE_OPTIONS } = useAccountForm()
+const { fields, affiliates, AFFILIATE_OPTIONS } = useAccountForm()
 
 // Data of the form
 const data = reactive<IAccount>({ ...ACCOUNT_FORM_INIT_STATE })
@@ -265,7 +265,6 @@ function checkDisableField(dataKey: string) {
 import { useAffiliate } from '@/composables/affiliate'
 const { getAffiliateInfo } = useAffiliate()
 
-const affiliates = ref<IAffiliate[]>([])
 const currentAffiliate = ref<string>()
 
 async function initCurrentAffiliate() {
