@@ -148,7 +148,7 @@ class lab_test(models.Model):
     recent_residential_country = models.CharField(max_length=50, null=True)
 
     allow_notify_subject = models.BooleanField(null=True)
-    delayed_day2notify_subject = models.IntegerField(default=0)
+    delayed_day2notify_subject = models.IntegerField(default=0, null=True)
     
     # Research Data
     research_label = models.CharField(max_length=100, null=True)
