@@ -68,8 +68,10 @@
                     <div
                       class="hover:tw-bg-slate-200 tw-bg-slate-100 tw-my-2 tw-px-2 tw-rounded-lg"
                     >
-                      <div>{{ account.item.display_role }}</div>
                       <div class="tw-font-bold tw-text-pri-800">
+                        {{ account.item.display_role }}
+                      </div>
+                      <div class="tw-text-sm">
                         {{ account.item.system_role }}
                       </div>
                     </div>
