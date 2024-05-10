@@ -207,6 +207,7 @@ async function getNoAffAccountList(roleId: number) {
 }
 
 async function getNoAffAccount() {
+  //TODO: get role id from backend
   await getNoAffAccountList(role_id.Admin)
   await getNoAffAccountList(role_id.superAdmin)
 }
