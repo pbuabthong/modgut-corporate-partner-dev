@@ -6,7 +6,7 @@
           <button
             v-if="!completed"
             @click="openPrintDialog"
-            v-tooltip="t('action.printQtn')"
+            v-tooltip:left="t('action.printQtn')"
             class="c-btn-square c-btn-slate tw-rounded-full"
           >
             <i class="fa-solid fa-print"></i>
@@ -114,12 +114,12 @@
       v-model:confirming="confirming"
       @confirm="handleFinishQuestionnaire"
     />
-    <SuccessQuestionnaireDialog v-model:success="success" @close="handleLeaveFromModal" />
+    <SuccessQuestionnaireDialog v-model:success="success" @close="handleSuccessfulLeave" />
     <PrintQuestionnaireDialog ref="printQuestionnaireDialog" @confirm="print" />
   </div>
 </template>
 <script lang="ts" setup>
-import { PropType, computed, ref, watch } from 'vue'
+import { PropType, computed, nextTick, ref, watch } from 'vue'
 
 import Message from 'primevue/message'
 import InlineMessage from 'primevue/inlinemessage'
@@ -274,8 +274,8 @@ async function handleFinishQuestionnaire() {
   success.value = true
 }
 
-function handleLeaveFromModal() {
-  router.push({ name: 'dashboard' })
+function handleSuccessfulLeave() {
+  router.push({ name: 'kits' })
 }
 
 function handleJumpToPage(index: number) {
@@ -392,7 +392,13 @@ function handlePreviousPage() {
 }
 
 // Scroll to top when page changes
-watch(pageIndex, () => scrollToTop())
+watch(
+  () => pageIndex.value,
+  async () => {
+    await nextTick()
+    scrollToTop()
+  }
+)
 
 // ---------------------------------------------
 

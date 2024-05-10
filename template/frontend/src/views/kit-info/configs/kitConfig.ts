@@ -45,7 +45,9 @@ export const config = {
   },
 } as ITestKitForm
 
-export const tabConfig = {
+import { partnerStore } from '@/stores/partner'
+
+const baseTabConfig = {
   detail: {
     label: 'title.kitShort',
     icon: 'fa-solid fa-vial',
@@ -62,4 +64,10 @@ export const tabConfig = {
     label: 'title.consent',
     icon: 'fa-solid fa-file-pdf',
   },
-}
+};
+
+export const tabConfig = !partnerStore.value.C1_is_lifestyle_questionnaire_required
+  ? Object.fromEntries(
+    Object.entries(baseTabConfig).filter(([key]) => key !== 'questionnaire')
+  )
+  : baseTabConfig;

@@ -4,10 +4,12 @@ import axios from 'axios'
 import { ref } from 'vue'
 
 export function useAffiliate() {
+  const affiliates = ref<IAffiliate[]>([])
   const AFFILIATE_OPTIONS = ref<IChoice[]>([])
 
   async function getAffiliates() {
     const result = await axios.get(`/api/affiliate/list`)
+    affiliates.value = result.data as IAffiliate[]
     return result.data as IAffiliate[]
   }
 
@@ -47,6 +49,7 @@ export function useAffiliate() {
   }
 
   return {
+    affiliates,
     AFFILIATE_OPTIONS,
     getAffiliates,
     getAffiliateInfo,

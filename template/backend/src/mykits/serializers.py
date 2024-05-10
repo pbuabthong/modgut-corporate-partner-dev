@@ -62,6 +62,7 @@ class TestKitSerializer(serializers.ModelSerializer):
 class TestKitRegisteredListSerializer(serializers.ModelSerializer):
     status = serializers.SerializerMethodField()
     show_report2partner_date = serializers.SerializerMethodField()
+    show_report2partner_doctor_date= serializers.SerializerMethodField()
     hn = serializers.SerializerMethodField()
     customer = serializers.SerializerMethodField()
     affiliate = serializers.SerializerMethodField()
@@ -76,6 +77,7 @@ class TestKitRegisteredListSerializer(serializers.ModelSerializer):
             "partner_report_status",
             "register_date",
             "show_report2partner_date",
+            "show_report2partner_doctor_date",
             "hn",
             "customer",
             "affiliate",
@@ -90,6 +92,12 @@ class TestKitRegisteredListSerializer(serializers.ModelSerializer):
             self.context["test_order_obj"] if "test_order_obj" in self.context else None
         )
         return test_order_obj.show_report2partner_date if test_order_obj else None
+    
+    def get_show_report2partner_doctor_date(self, obj):
+        test_order_obj = (
+            self.context["test_order_obj"] if "test_order_obj" in self.context else None
+        )
+        return test_order_obj.show_report2partner_doctor_date if test_order_obj else None
 
     def get_hn(self, obj):
         affiliate_customer_obj = (

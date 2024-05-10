@@ -71,8 +71,8 @@
     "confirmNewPassword": "Confirm New Password",
     "preferLanguage": "Language for Test Report",
     "notifyLanguage": "Language in Notification and E-Mail",
-    "partnerCustomer": "Already a Partner's Customer",
-    "affiliateCustomer": "Already an Affiliate's Customer",
+    "partnerCustomer": "Already be a Partner's Customer",
+    "affiliateCustomer": "Already be an Affiliate's Customer",
     "kit": "Sample Collection Kit",
     "kits": "List of Sample Collection Kits",
     "kitShort": "Collection Kit",
@@ -81,6 +81,7 @@
     "kitsRegisteredShort": "Registered Kits",
     "kitRegisteredInfo": "Registered Sample Collection Kit Information",
     "kitRegister": "Register Sample Collection Kit",
+    "kitInfo": "Registered Sampling Kit Information",
     "kitPackage": "Test Package",
     "kitRegisteredNumber": "No. of Registered Kits",
     "kitRegisterableAccountType": "Types of Registrable Accounts",
@@ -103,6 +104,7 @@
     "role": "Role",
     "status": "Status",
     "consent": "Consent",
+    "withdrawConsent": "Consent Withdrawal",
     "consented": "Consented",
     "consentNumber": "Number of Consents",
     "notConsented": "Not Consented",
@@ -113,10 +115,10 @@
     "consentCantReceive": "Cannot receive document",
     "consentChangeToEmail": "Change to email",
     "consentChangeToMobile": "Change to mobile",
-    "consentCantEmail": "Cannot use email",
-    "consentCantMobile": "Cannot use mobile",
+    "consentCantEmail": "Don't have email",
+    "consentCantMobile": "Don't have mobile number",
     "consentPaper": "Paper Document",
-    "consentNumberGiven": "Number of Given Consent",
+    "consentNumberGiven": "Number of Given Consents",
     "consentType": "Consent Method",
     "consentRequester": "Consent Requester",
     "consentDestination": "E-Mail/Tel. Destination",
@@ -133,7 +135,7 @@
     "otherEmail": "Other E-Mail",
     "testReportApproval": "Test Report Approval",
     "customerName": "Customer Name",
-    "customerAffiliates": "Customer Information with Affiliate",
+    "customerAffiliates": "Customer Information With Affiliate",
     "acknowledgedAndSendToDoctor": "Acknowledged and Send to Doctor",
     "notifications": "Notifications",
     "unreadNotifications": "New Notifications",
@@ -154,6 +156,7 @@
   },
   "date": {
     "consent": "Consent Date",
+    "withdrawConsent": "Consent Withdrawal Date",
     "kitRegister": "Registration Date",
     "received": "Received Date",
     "genReport": "Report Issue Date",
@@ -183,7 +186,7 @@
   },
   "empty": {
     "default": "No data available",
-    "report": "There is no report available for this test kit."
+    "report": "No report available for this test kit."
   },
   "error": {
     "cannotSendMobile": "Our system cannot send an SMS to the mobile number above. Please try again.",
@@ -191,7 +194,7 @@
     "wrongCredential": "Invalid username or password.",
     "invalidOtpToken": "Invalid OTP code.",
     "emailOrMobileNotFound": "This email or mobile number is not registered in the system.",
-    "userNotActive": "This user account is not active.",
+    "userNotActive": "This user account is inactive.",
     "otpOnCooldown": "The OTP has been sent. Please try again in 30 seconds.",
     "tooManyRequest": "You have exceeded the daily SMS request limit. Please try again tomorrow.",
     "invalidCustomerProfile": "There is some invalid data in customer profile. Please check again.",
@@ -199,7 +202,7 @@
     "missingCustomerId": "Our system cannot find a given customer ID.",
     "createCustomer": "Our system cannot create a new customer.",
     "getCustomerInfo": "Our system cannot retrieve the information of a given customer(s).",
-    "invalidTubeId": "Invalid Tube ID format.",
+    "invalidTubeId": "Invalid tube ID format.",
     "getTubePackageType": "Our system cannot get a list of tube package types.",
     "getQuestionnaire": "Our system cannot get questionnaire information.",
     "invalidStaffProfile": "There is some invalid data in staff profile. Please check again. (Reason: {info})",
@@ -224,7 +227,7 @@
     "createAffliate": "An error occurred. So, you are unable to create a new affiliate(s).",
     "editAffliate": "An error occurred. So, you are unable to edit this affiliate.",
     "duplicateAffiliateName": "These affiliate names already exist in the system. Please check again or change to a new name that is not already in the system (duplicate names: {info})",
-    "duplicateAffiliateNameInList": "There is a duplicate affiliate name in the list. Please check again.",
+    "duplicateAffiliateNameInList": "There is a duplicate affiliate(s) name in the list. Please check again.",
     "tooLongAffiliateName": "The affiliate name is longer than 256 characters. Please check again.",
     "invalidAffiliateType": "The affiliate type \"{info}\" does not exist in the system. Please check again.",
     "getPartner": "An error occurred. So, you are unable to retrieve a main partner's information.",
@@ -235,9 +238,10 @@
     "customerDoesNotExist": "This customer does not exist.",
     "cannotApproveTestReport": "Unable to approve the test report. Please contact Modgut's IT administrators for more information.",
     "getConsentInfo": "An error occurred. So, you are unable to retrieve consent information. Please try again later or contact admin.",
+    "alreadyHasWithdrawConsent": "Cannot do this action because the customer has already withdrawn consent.",
     "hashCodeAlreadyRegistered": "This sample collection kit code has already been registered.",
     "permissionDenied": "You do not have permission to do this action.",
-    "notFoundTubeId": "This Sample Collection Kit Code cannot be found in our system.",
+    "notFoundTubeId": "This sample collection kit code cannot be found in our system.",
     "currentUserHasNoAffiliate": "Cannot do this action because you are not assigned to any affiliate.",
     "businessNotAllowed": "Unable to register this sample collection kit because it has a Business code of {info}, which does not match the Business code specified for this partner's website.",
     "distributorNotAllowed": "Unable to register this sample collection kit because it has a Distributor code of {info}, which does not match the Distributor code specified for this partner's website.",
@@ -249,26 +253,28 @@
     "permissionDeniedViewProfile": "You do not have permission to view this profile. Please contact your administrator.",
     "permissionDeniedEditProfile": "You do not have permission to edit your profile. Please contact your administrator.",
     "editAccountDifferentPartnerOrAffiliate": "You do not have permission to edit an account of another partner or affiliate.",
-    "invalidChangingPassword": "Some of the password is invalid. Please check again.",
+    "invalidChangingPassword": "An old or new password is invalid or the new password you changed does not comply with the password setting conditions. Please check again.",
     "incorrectOldPassword": "Incorrect current password.",
     "newPasswordSameAsOldPassword": "The new password must be different from the current password.",
     "newPasswordNotSameAsConfirmPassword": "The new password does not match the confirmed password.",
-    "partnerTypeNotAllowed": "Cannot do this action. Modgut does not support this functionality for your organization.",
-    "reachedRoleMaximumAccount": "Unable to proceed. Some roles have reached the maximum number of accounts.",
+    "partnerTypeNotAllowed": "Unable to do this action. Modgut does not enable this functionality for your organization.",
+    "reachedRoleMaximumAccount": "Unable to do this action. This role has reached the maximum number of accounts.",
     "registerNewTestKit": "Unable to register a new sample collection kit. Please contact Modgut's IT administrators for more information.",
     "emailAlreadyExists": "There is already an account with this email address. Please check again or use another email address.",
-    "mobileAlreadyExists": "There is already an account with this phone number. Please check again or use another phone number.",
+    "emailMismatched": "A given email does not match the email used to give consent. Please check and try again.",
+    "mobileAlreadyExists": "There is already an account with this mobile number. Please check again or use another mobile number.",
+    "mobileMismatched": "A given mobile number does not match the number used to give consent. Please check and try again.",
     "webConfig": {
-      "C1_is_lifestyle_questionnaire_required": "The lifestyle questionnaire is disabled, so you cannot record the customer's lifestyle questionnaire."
+      "C1_is_lifestyle_questionnaire_required": "The lifestyle questionnaire is disabled. So, you cannot record the customer's lifestyle questionnaire."
     },
     "noActiveConsent": "The customer's active consent was not found in the system. Please ask your customer to provide consent.",
-    "testReportNotReady": "The test report is not ready for forwarding to the doctor. Please try again later.",
+    "testReportNotReady": "The test report is not ready to forward to the doctor. Please try again later.",
     "testReportAlreadySent": "This test report has already been forwarded to the partner's doctor.",
     "notAllowedToForwardTestReport": "You are not allowed to forward the test report.",
     "forwardTestReport": "An error occurred. So, you are unable to forward the test report. Please try again later or contact admin.",
     "emailNotMatchExisting": "The email address does not match the existing email address of the account. Please check again.",
     "mobileNotMatchExisting": "The phone number does not match the existing phone number of the account. Please check again.",
-    "newStaffBelongAdminUnit": "Newly created staff must not belong to the admin unit. (Shouldn't have the role of Super Admin or Admin)",
+    "newStaffBelongAdminUnit": "A newly created staff must not belong to the admin unit (i.e., not having the role of Super Admin or Admin.)",
     "error400": "Invalid input, please check again. (400) (Reason: {info})",
     "error500": "An unspecified error occurred. Please contact Modgut's IT administrators for more information. (500) (Reason: {info})",
     "unknown": "An unknown error occurred. Please refresh the page and try again. If the problem persists, please contact Modgut's IT administrators for more information.",
@@ -284,15 +290,16 @@
       "mobile": "Invalid phone number.",
       "thaiCitizenId": "Invalid Thai citizen ID number.",
       "healthData": "Please choose at least one option.",
+      "hashCode": "Format of a given sampling kit code is invalid.",
       "age": "Age must be more than 18.",
       "role": {
         "Site Admin": "Must have the role of Site Admin"
       },
       "roleAdmins": "Must be the role of an Admin only",
-      "roleAffiliates": "Must be the roles of Site Admin, Doctor, or Nurse only",
+      "roleAffiliates": "Must be the role of Site Admin, Doctor, or Nurse only",
       "requiredAffiliate": "Please choose an affiliate due to the role of Site Admin, Doctor, or Nurse.",
-      "uniqueEmail": "Duplicate email found in the list of staffs to be added. Please check again.",
-      "uniqueMobile": "Duplicate phone number found in the list of staffs to be added. Please check again.",
+      "uniqueEmail": "Duplicate email found in the list of staff to be added. Please check again.",
+      "uniqueMobile": "Duplicate phone number found in the list of staff to be added. Please check again.",
       "englishAffiliateOrPartnerName": "Invalid English name. Please check the requirement below and try again.",
       "confirmPassword": "The password you confirmed does not match your new password."
     },
@@ -301,7 +308,7 @@
       "name": "Please enter name.",
       "email": "Please enter email address.",
       "mobile": "Please enter phone number.",
-      "doctorPartnerId": "Please choose the doctor.",
+      "doctorPartnerId": "Please choose a doctor.",
       "currentPassword": "Please enter current password",
       "newPassword": "Please enter new password",
       "confirmPassword": "Please enter to confirm password"
@@ -329,6 +336,7 @@
     "sentMobile": "Our system has already sent an SMS to the mobile number above.",
     "sentEmail": "Our system has already sent an email to this email address.",
     "givenConsent": "Consent has been given successfully.",
+    "withdrawenConsent": "Consent was withdrawn successfully.",
     "consentAcceptedByCustomer": "This customer has already given consent.",
     "consentNoResponseByCustomer": "This customer has not given consent in a specified time.",
     "addStaffAccount": "Add {number} new staff account(s) successfully.",
@@ -345,7 +353,8 @@
     "changePassword": "Successfully changed the password.",
     "customerProfileEditing": "Successfully edited customer profile.",
     "forwardReportToDoctor": "The test report has been successfully forwarded to the doctor.",
-    "givenConsentFailedToNotify": "Consent has been given successfully, but failed to notify the nurse. Please show this screen to the nurse again to confirm the consent."
+    "givenConsentFailedToNotify": "Consent has been given successfully, but failed to notify the nurse. Please show this screen to the nurse again to confirm the consent.",
+    "withdrawenConsentFailedToNotify": "Consent was withdrawn successfully, but the system failed to notify the nurse. Please show this screen to the nurse again to confirm the withdrawal."
   },
   "action": {
     "addAccount": "Add new account",
@@ -398,57 +407,69 @@
     "willNotSaveChange": "If you leave this page, your changes will not be saved.",
     "inputAbnormalities": "Please specify abnormalities.",
     "inputUnderlying": "Please specify underlying diseases.",
-    "fillInCosentChannel": ["Please fill in", "of a customer to send a consent document."],
-    "onlyForConsentSending": "Used for sending the consent document this time only.",
+    "fillInCosentChannel": [
+      "Please fill in", 
+      "of a customer to send a consent document."],
+    "fillInWithdrawCosentChannel": [
+      "Please fill in", 
+      "of a customer to send a consent withdrawal document."
+    ],
+    "onlyForConsentSending": "Use for sending the consent document this time only.",
+    "onlyForWithdrawConsentSending": "Use for sending the consent withdrawal document this time only.",
     "paperConsent": "Use paper consent",
     "chooseconsentTypes": "Choose methods to send consent document",
+    "chooseWithdrawConsentTypes": "Choose methods to send consent withdrawal document",
     "chooseConsentAlternativeMethods": "Choose alternative methods to send a consent document",
     "thaiName": "Name must be in Thai",
     "englishName": "Name must be in English",
     "confirmConsent": [
       "Name: ",
-      "would like to confirm that I have printed the consent letter and has delivered",
-      "had already signed the paper consent form.",
+      "confirm that I have printed the consent letter and given it to",
+      ", who had already signed the paper consent form.",
       "Please print out this consent document for a customer to sign and press the button to confirm after the customer signs it."
     ],
     "confirmConsentByCustomer": [
       "Name: ",
-      "would like to confirm that I press the button to confirm."
+      "confirms to provide the consent."
     ],
-    "findExistingIDCard": "Used to search for an existing customer from an ID card number",
-    "findExistingName": "Used to search for an existing customer from first name and last name",
-    "chooseExistingCustomer": "Already have an account that matches the given information. Please select the account for which you want to import data.",
+    "confirmWithdrawConsentByCustomer": [
+      "Name: ",
+      "confirms to withdraw the consent."
+    ],
+    "findExistingIDCard": "Use to search for an existing customer from an ID card number.",
+    "findExistingName": "Use to search for an existing customer from first name and last name.",
+    "chooseExistingCustomer": "The user account corresponding to the above information already exists. Please select the account you want to import data from.",
     "alreadyHaveActiveConsent": "Consent has already been given.",
-    "noActiveConsent": "The customer's active consent was not found in the system. Please ask your customer to provide consent.",
+    "noActiveConsent": "No customer consent found in the system. Please ask your customer to provide their consent.",
     "confirmKitRegistration": [
-      "You are registering sample collection kit number",
-      "which test package is",
-      "to the customer with",
-      "Please confirm the correctness of the above information.",
-      "If you have confirmed this registration, you cannot go back and edit it any longer."
+      "You are registering a sample collection kit number",
+      "whose test package is",
+      "With the customer",
+      "Please confirm the above information is correct.",
+      "Should you confirm the registration, you will no longer edit the information later."
     ],
     "confirmCustomerProfileOnKitRegister": [
-      "Confirm the correctness of the customer information?",
+      "Confirm that the given customer information is correct",
       "This customer information will be part of the sample collection kit information and cannot be changed later."
     ],
     "confirmSubmitQuestionnaire": [
       "You are submitting the questionnaire.",
-      "Please confirm the correctness of the questionnaire information. You cannot go back and edit it any longer."
+      "Please confirm that the given customer information is correct. You will no longer edit it later."
     ],
     "enterLoginUser": "Enter E-Mail / Phone Number",
     "enterOTPUser": "Enter E-Mail / Phone Number",
     "enterPassword": "Enter Password",
     "dashboard30DaysDiff": "Compare with the data from 30 days ago.",
     "isLoading": "The system is loading data. Please wait.",
-    "giveKitToCustomer": "Able to give sample collection kit to customer",
+    "giveKitToCustomer": "You can now give a sampling kit to the customer for sample collection.",
     "confirmDeleteDisplayRole": [
-      "Confirm deleting this display role?",
+      "Confirm to delete this display role?",
       "The deleted data cannot be recovered."
     ],
     "mobileWithoutZero": "Don't include the leading 0. (For example, 912345678)",
     "maximumAccounts": "The number of accounts that can be created for each role",
     "undergoingTestKit": {
-      "title": "A new sample collection kit cannot be registered with the account of this customer because this customer still has a test order being tested.",
+      "title": "A new sample collection kit cannot be registered with the account of this customer because this customer still has a test order that is undergoing testing.",
       "subtitle": "For any inquiry, please contact customer service."
     },
     "alreadyHavePendingTestKit": {
@@ -481,7 +502,14 @@
       "A notification will appear when the customer has successfully given consent.",
       "If the customer has already given consent but the notification does not appear, please click 'Confirm that the customer has given consent and proceed' to continue."
     ],
-    "testReportApproval": "Please review the accuracy of the test report and approve to send the test report to the doctor.",
+    "requestWithdrawConsent": [
+      "Consent Withdrawal Request Process",
+      "Enter customer's email/phone number and click 'Send'. The system will send an email/SMS to the customer.",
+      "The customer must click the link in the email/SMS and confirm their withdrawal of consent.",
+      "A notification will appear when the customer has successfully withdrawn their consent.",
+      "If the customer has already withdrawn their consent but the notification does not appear, please click 'Confirm that the customer has withdrawn their consent and proceed' to continue."
+    ],
+    "testReportApproval": "Please review the accuracy of the test report and approve sending the test report to the doctor.",
     "hnLength": "HN can be a combination of numbers (0-9), English letters (A-Z, a-z), or a combination of both with a maximum length of 32 characters.",
     "affiliateRequiredToRegisterKit": "Unable to register customer account or sample collection kit because you are not assigned to any affiliate.",
     "confirmNewCustomer": [
@@ -491,7 +519,19 @@
     "notRequiredQuestionnaire": "The lifestyle questionnaire is not required.",
     "confirmConsented": "Confirm that the customer has given consent and proceed.",
     "confirmCustomerGivenConsent": "Confirm that the customer has given consent.",
+    "confirmSendConsentRequest": {
+      "confirm": "Please confirm that the information is correct.",
+      "give": {
+        "mobile": "Send the consent document to a phone number.",
+        "email": "Send the consent document to an email."
+      },
+      "withdraw": {
+        "mobile": "Send the consent withdrawal document to a phone number.",
+        "email": "Send the consent withdrawal document to an email."
+      }
+    },
     "waitForConsentResponse": "Please wait for {counter} seconds after the customer has received and accepted their consent.",
+    "waitForConsentWithdrawalResponse": "Please wait for {counter} seconds after the customer has received and withdrawn their consent.",
     "checkingConsentStatus": "Refreshing Consent Status",
     "notifyCreatedAffiliate": "New affiliate creation notification has been sent to each affiliate's primary email.",
     "notifyEditedAffiliate": "Affiliate information editing notification has been sent to each affiliate's primary email.",
@@ -546,7 +586,7 @@
     ],
     "confirmEditCustomer": [
       "Confirm to edit this customer?",
-      "After completing the editing, customer may need to re-consent to the system."
+      "After completing the editing, a customer may need to re-consent to the system."
     ],
     "acknowledgedAndSendToDoctor": [
       "Test Report Receiving",
@@ -606,6 +646,7 @@
     "register": "Register",
     "ordering": "Order",
     "setting": "Setting",
+    "open": "Open",
     "close": "Close",
     "ps": "Note",
     "clearAll": "Clear All",
@@ -696,7 +737,7 @@
     "notification": "B. Define Workflow and Notification",
     "questionnaire": "C. Lifestyle Questionnaire",
     "aQ1": "Allow Modgut to send notifications to customers.",
-    "aQ1_1": "Notifications about received to lab and issuing successful reports.",
+    "aQ1_1": "Notifications about issuing successful reports.",
     "aQ1_1_1": "Schedule a time to send reports to customers.",
     "aQ1_2": "Notifications about marketing and recommended products.",
     "bQ1": "The language used for sending email notifications (sent to main partners and affiliates).",

@@ -19,6 +19,7 @@
               icon="fa-solid fa-edit"
               buttonType="rightSlash"
               rounded
+              :disabled="disabledEditButton"
               :class="{ 'tw-hidden': isHiddenButton }"
               class="c-btn-pri"
             ></Button>
@@ -176,12 +177,18 @@ const router = useRouter()
 const route = useRoute()
 
 // Set initial data
-const formData = computed(() => props.data || JSON.parse(JSON.stringify(CUSTOMER_PROFILE_FORM_INIT_STATE)))
+const formData = computed(
+  () => props.data || JSON.parse(JSON.stringify(CUSTOMER_PROFILE_FORM_INIT_STATE))
+)
 
 // Watch for changes in formData and emit update event on props change
-watch(formData, (newValue) => {
-  emit('update:data', newValue)
-}, { deep: true })
+watch(
+  formData,
+  (newValue) => {
+    emit('update:data', newValue)
+  },
+  { deep: true }
+)
 
 // Form Config ----------------------------------------------
 
@@ -338,6 +345,14 @@ function formatType(field: any) {
   }
   return field.type
 }
+
+// -----------------------------------------------------------
+
+// Report Button ---------------------------------------------
+
+import { accountAuthStore } from '@/stores/auth'
+
+const disabledEditButton = computed(() => !accountAuthStore.permissions.includes('edit_customer'))
 
 // -----------------------------------------------------------
 </script>
