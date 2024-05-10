@@ -105,10 +105,20 @@ const props = defineProps({
 
 // Confirmation Modal
 const confirming = ref(false)
-watch(() => props.visible, () => { confirming.value = true })
+watch(
+  () => props.visible,
+  () => {
+    confirming.value = true
+  }
+)
 
 // Unselect
-watch( () => props.unselect, () => { selected.value = undefined })
+watch(
+  () => props.unselect,
+  () => {
+    selected.value = undefined
+  }
+)
 
 // When user delete or edit account list
 watch(
@@ -144,7 +154,9 @@ function toggleSelect(id: string) {
 const emit = defineEmits(['account'])
 function chooseAccount() {
   const selectedId = selected.value?.id
-  const selectedAccount = accountsWithoutAffiliate.value.find(account => account.id === selectedId)
+  const selectedAccount = accountsWithoutAffiliate.value.find(
+    (account) => account.id === selectedId
+  )
   if (selectedAccount) {
     emit('account', selectedAccount)
   }
@@ -194,8 +206,12 @@ async function getNoAffAccountList(roleId: number) {
   }
 }
 
-getNoAffAccountList(role_id.Admin)
-getNoAffAccountList(role_id.superAdmin)
+async function getNoAffAccount() {
+  await getNoAffAccountList(role_id.Admin)
+  await getNoAffAccountList(role_id.superAdmin)
+}
+
+getNoAffAccount()
 
 // -----------------------------------------
 
