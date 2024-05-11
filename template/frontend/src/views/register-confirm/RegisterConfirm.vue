@@ -17,13 +17,13 @@
   />
   <div class="tw-flex tw-justify-between tw-items-center">
     <Button
-        @click="router.go(-1)"
-        buttonType="leftSlash"
-        :label="t('common.previous')"
-        icon="fa-solid fa-caret-left"
-        rounded
-        class="c-btn-slate"
-      />
+      @click="handleGoBack"
+      buttonType="leftSlash"
+      :label="t('common.previous')"
+      icon="fa-solid fa-caret-left"
+      rounded
+      class="c-btn-slate"
+    />
     <Button
       @click="handleConfirm"
       buttonType="rightSlash"
@@ -35,15 +35,13 @@
   </div>
   <CompleteDialog ref="completeDialog" @next="handleComplete" />
   <ConfirmDialog
-      ref="confirmDialog"
-      :registration="registration"
-      :kit="kit_package"
-      :customer="customer"
-      @confirm="submit"
-    />
-    <!-- <ConfirmDialog1 ref="confirmDialog" @confirm="submit" /> -->
-
-
+    ref="confirmDialog"
+    :registration="registration"
+    :kit="kit_package"
+    :customer="customer"
+    @confirm="submit"
+  />
+  <!-- <ConfirmDialog1 ref="confirmDialog" @confirm="submit" /> -->
 </template>
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
@@ -76,9 +74,10 @@ import {
   clearRegistrationStoreAndPersist,
   registrationStore,
   restoreRegistrationStore,
+  storeRegistrationPersist,
 } from '@/stores/kit'
 const registration = ref<ITestKitRegistration>({ ...registrationStore.registration })
-const kit_package = ref<ITestKitPackage>({ ...registrationStore.kit_package }) 
+const kit_package = ref<ITestKitPackage>({ ...registrationStore.kit_package })
 const customer = ref<ICustomerProfile>(JSON.parse(JSON.stringify(CUSTOMER_PROFILE_FORM_INIT_STATE)))
 // Update the customer data from emits
 // TODO: use v-model instead, but it's not working for now
@@ -105,6 +104,7 @@ import { ValidationError } from 'joi'
 import { validateCustomer } from '@/views/customer-info/validators/customer'
 import { scrollToTop } from '@/utils/screen'
 import { CUSTOMER_PROFILE_FORM_INIT_STATE } from '@/assets/default'
+import { refreshCustomerStore } from '@/stores/customer'
 
 const validationError = ref<ValidationError>()
 
@@ -152,8 +152,10 @@ async function submit() {
     } else if (error instanceof AxiosError) {
       const e = getResponseErrorMessage(error)
       // Handle no active consent, route to consent page
-      if (e.key === 'noActiveConsent')
-        return router.push({ name: 'consentTypes', query: { cid: customer.value.id } })
+      if (e.key === 'noActiveConsent') {
+      storeCustomerProfile()
+      if (customer.value.id) refreshCustomerStore(customer.value.id)
+      return router.push({ name: 'consentTypes', query: { cid: customer.value.id } })}
       displayMessage.value.message = e.message
     } else {
       console.error(error)
@@ -166,4 +168,14 @@ async function submit() {
 
 // ---------------------------------------------------------
 
+// Store edited customer profile
+function storeCustomerProfile() {
+  Object.assign(registrationStore.customer, customer.value)
+  storeRegistrationPersist()
+}
+
+function handleGoBack() {
+  storeCustomerProfile()
+  router.go(-1)
+}
 </script>

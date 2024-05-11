@@ -100,7 +100,7 @@
     </DataTable>
     <div class="tw-flex tw-justify-between tw-items-center tw-mt-6">
       <Button
-        @click="router.push({name: 'register'})"
+        @click="handleGoBack()"
         buttonType="leftSlash"
         :label="t('common.previous')"
         icon="fa-solid fa-caret-left"
@@ -125,7 +125,7 @@
   </div>
 </template>
 <script lang="ts" setup>
-import { onMounted, ref, watch } from 'vue'
+import { ref, watch } from 'vue'
 
 import { ICustomerExistingDT } from '@/types/data'
 import { DEFAULT_FILTERS } from '@/assets/default'
@@ -168,6 +168,7 @@ function handleSearch({ searches, limit }: IFilters) {
 // Customers ----------------------------------------------
 
 import { accountAuthStore } from '@/stores/auth'
+import { customerStore } from '@/stores/customer'
 
 import { useCustomer } from '@/composables/customer'
 const { formatExistingCustomerDT, getCustomers } = useCustomer()
@@ -179,6 +180,9 @@ async function getExistingCustomers() {
   try {
     const result = await getCustomers(filters.value, accountAuthStore.affiliate?.id)
     customers.value = formatExistingCustomerDT(result)
+    // Check store customer
+    if (customerStore.value.id) toggleSelect(customerStore.value.id)
+
   } catch (error) {
     // TODO: Handle error
     console.error(error)
@@ -191,16 +195,6 @@ getExistingCustomers()
 // --------------------------------------------------------
 
 // Select Customer ----------------------------------------
-
-// Check store customer
-import { customerStore } from '@/stores/customer'
-
-onMounted(() => {
-  let selectedId = customerStore.value.id
-  if (selectedId) {
-    toggleSelect(selectedId)
-  }
-})
 
 // Check if customer is selected
 function checkSelected(id: number) {
@@ -220,7 +214,7 @@ function toggleSelect(id: number) {
 import { useDirty } from '@/composables/dirty'
 const { setDirty, clearDirty } = useDirty()
 
-import { refreshCustomerStore } from '@/stores/customer'
+import { refreshCustomerStore, clearCustomerStore } from '@/stores/customer'
 
 watch(selected, () => setDirty())
 
@@ -231,6 +225,18 @@ async function handleSuccessfulLeave() {
   if (!cid) return
   await refreshCustomerStore(cid)
   router.push({ name: 'registerKit', query: { cid, ...route.query } })
+}
+
+// --------------------------------------------------------
+
+// Go back to choose type of registration -----------------
+import {clearRegistrationStoreAndPersist } from '@/stores/kit'
+
+function handleGoBack(){
+  //Clear store data
+  clearCustomerStore()
+  clearRegistrationStoreAndPersist()
+  router.push({name: 'register'})
 }
 
 // --------------------------------------------------------

@@ -85,7 +85,7 @@
     </div>
     <div class="tw-flex tw-justify-between tw-items-center tw-mt-6">
       <Button
-        @click="router.push({ name: 'registerExisting' })"
+        @click="handleGoBack()"
         buttonType="leftSlash"
         :label="t('common.previous')"
         icon="fa-solid fa-caret-left"
@@ -293,11 +293,20 @@ function confirm() {
   }
 }
 
-async function submit() {
-  // Set test kit registration into a store
+function handleGoBack(){
+  storeRegistration()
+  router.push({ name: 'registerExisting' })
+}
+
+// Set test kit registration into a store
+function storeRegistration() {
   Object.assign(registrationStore.registration, formData)
   Object.assign(registrationStore.kit_package, kit)
   storeRegistrationPersist()
+}
+
+async function submit() {
+  storeRegistration()
   // Check if `hash_code` is available to register
   try {
     const params = { params: { hash_code: formData.hash_code } }
@@ -336,7 +345,7 @@ async function getActiveConsent() {
 }
 
 onMounted(() => {
-  if (!route.query.cid) router.push({name: 'registerExisting'})
+  if (!route.query.cid) router.push({ name: 'registerExisting' })
   else getActiveConsent()
 })
 

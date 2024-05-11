@@ -35,8 +35,8 @@ const data = computed(() =>
 import { customerRegistrationIdentifier, refreshCustomerStore } from '@/stores/customer'
 
 const identifier = computed<ICustomerIdentifier>(() => ({
-  hn: customerRegistrationIdentifier.value.hn,
-  fullname: customerRegistrationIdentifier.value.fullname,
+  hn: route.name!='registerExisting'?customerRegistrationIdentifier.value.hn:'',
+  fullname: route.name!='registerExisting'?customerRegistrationIdentifier.value.fullname:'',
 }))
 
 async function initCustomer() {
