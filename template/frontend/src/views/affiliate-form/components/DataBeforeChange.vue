@@ -22,19 +22,12 @@
           {{ value }}
         </td>
       </tr>
-      <tr>
-        <td class="tw-text-slate-500 sm:tw-min-w-[6rem] tw-text-left">
-          {{ t('title.siteAdmin') }}
-        </td>
-        <td class="tw-w-auto"><SiteAdminButton></SiteAdminButton></td>
-      </tr>
+      <slot></slot>
     </tbody>
   </table>
 </template>
 
 <script setup lang="ts">
-import SiteAdminButton from './SiteAdminButton.vue'
-
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
 
