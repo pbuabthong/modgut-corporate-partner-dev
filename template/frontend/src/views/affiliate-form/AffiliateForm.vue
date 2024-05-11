@@ -87,7 +87,7 @@
             class="tw-mb-6"
           />
           <DataBeforeChange class="tw-w-full" :data="dataBeforeChange">
-            <tr>
+            <tr  v-if="siteAdmin">
               <td class="tw-text-slate-500 sm:tw-min-w-[6rem] tw-text-left">
                 {{ t('title.siteAdmin') }}
               </td>
@@ -597,19 +597,20 @@ const siteAdmin = ref<IAccount>()
 
 async function getSiteAdmin() {
   //TODO: get role id from backend
-  const params = { role_id: 6, affiliate_id: route.params.id }
+  const params = { role_id: 4, affiliate_id: route.params.id }
   try {
     const result = await axios.get('/api/staff_account/list', { params })
     siteAdmin.value = { ...result.data[0] }
-  } catch (error) {}
+  } catch (error) {console.error('Error: Fail to get site admin')}
 }
-getSiteAdmin()
 
 // On editing page
 if (route.name === 'editAffiliate') {
-  id.value = route.params.id as string
-  getSpecificAffiliate(id.value)
-  getSiteAdmin()
+  ;(async () => {
+    id.value = route.params.id as string
+    await getSpecificAffiliate(id.value)
+    await getSiteAdmin()
+  })()
 }
 
 // -------------------------------------------------------------------------------------------------
