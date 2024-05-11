@@ -15,7 +15,15 @@
     :validationError="validationError"
     editable
   />
-  <div class="tw-flex tw-justify-end tw-items-center">
+  <div class="tw-flex tw-justify-between tw-items-center">
+    <Button
+      @click="handleGoBack"
+      buttonType="leftSlash"
+      :label="t('common.previous')"
+      icon="fa-solid fa-caret-left"
+      rounded
+      class="c-btn-slate"
+    />
     <Button
       @click="handleConfirm"
       buttonType="rightSlash"
@@ -25,11 +33,17 @@
       class="c-btn-pri"
     />
   </div>
-  <ConfirmDialog ref="confirmDialog" @confirm="submit" />
   <CompleteDialog ref="completeDialog" @next="handleComplete" />
+  <ConfirmDialog
+    ref="confirmDialog"
+    :registration="registration"
+    :kit="kit_package"
+    :customer="customer"
+    @confirm="submit"
+  />
 </template>
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 
 import CustomerDetail from '../customer-info/components/CustomerDetail.vue'
 import HealthDetail from '../customer-info/components/HealthDetail.vue'
@@ -59,21 +73,31 @@ import {
   clearRegistrationStoreAndPersist,
   registrationStore,
   restoreRegistrationStore,
+  storeRegistrationPersist,
 } from '@/stores/kit'
 const registration = ref<ITestKitRegistration>({ ...registrationStore.registration })
+const kit_package = ref<ITestKitPackage>({ ...registrationStore.kit_package })
 const customer = ref<ICustomerProfile>(JSON.parse(JSON.stringify(CUSTOMER_PROFILE_FORM_INIT_STATE)))
-
 // Update the customer data from emits
 // TODO: use v-model instead, but it's not working for now
 function updateCustomerData(data: ICustomerProfile) {
   Object.assign(customer, data)
 }
 
+// get last route name
+const lastRoute = computed(() => {
+  const backUrl = router.options.history.state.back
+  const route = router.resolve({ path: `${backUrl}` })
+  return route.name
+})
+
 // Initialize form data from persisted data
 onMounted(() => {
   restoreRegistrationStore()
   registration.value = { ...registrationStore.registration }
+  kit_package.value = { ...registrationStore.kit_package }
   customer.value = JSON.parse(JSON.stringify(registrationStore.customer))
+  if(lastRoute.value!='registerKit') submit()
 })
 
 // ---------------------------------------------------------
@@ -82,11 +106,16 @@ onMounted(() => {
 
 import axios, { AxiosError } from 'axios'
 import { getCSRFConfig } from '@/utils/auth'
-import { ICustomerProfile, ITestKitRegistration } from '@/types/data'
+import { ICustomerProfile, ITestKitPackage, ITestKitRegistration } from '@/types/data'
 import { ValidationError } from 'joi'
 import { validateCustomer } from '@/views/customer-info/validators/customer'
 import { scrollToTop } from '@/utils/screen'
 import { CUSTOMER_PROFILE_FORM_INIT_STATE } from '@/assets/default'
+import { refreshCustomerStore } from '@/stores/customer'
+
+import { useDirty } from '@/composables/dirty'
+const { setDirty, clearDirty } = useDirty()
+setDirty()
 
 const validationError = ref<ValidationError>()
 
@@ -98,6 +127,7 @@ function handleConfirm() {
 }
 
 function handleComplete() {
+  clearDirty()
   router.push({
     name: 'registerKitComplete',
     query: { htid: registrationStore.registration.hash_code },
@@ -134,8 +164,13 @@ async function submit() {
     } else if (error instanceof AxiosError) {
       const e = getResponseErrorMessage(error)
       // Handle no active consent, route to consent page
-      if (e.key === 'noActiveConsent')
+      if (e.key === 'noActiveConsent') {
+        //TODO: go to give consent modal
+        storeCustomerProfile()
+        if (customer.value.id) refreshCustomerStore(customer.value.id)
+        clearDirty()
         return router.push({ name: 'consentTypes', query: { cid: customer.value.id } })
+      }
       displayMessage.value.message = e.message
     } else {
       console.error(error)
@@ -147,4 +182,16 @@ async function submit() {
 }
 
 // ---------------------------------------------------------
+
+// Store edited customer profile
+function storeCustomerProfile() {
+  Object.assign(registrationStore.customer, customer.value)
+  storeRegistrationPersist()
+}
+
+function handleGoBack() {
+  storeCustomerProfile()
+  clearDirty()
+  router.go(-1)
+}
 </script>

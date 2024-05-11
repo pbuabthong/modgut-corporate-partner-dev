@@ -100,7 +100,7 @@
     </DataTable>
     <div class="tw-flex tw-justify-between tw-items-center tw-mt-6">
       <Button
-        @click="router.go(-1)"
+        @click="handleGoBack()"
         buttonType="leftSlash"
         :label="t('common.previous')"
         icon="fa-solid fa-caret-left"
@@ -168,6 +168,8 @@ function handleSearch({ searches, limit }: IFilters) {
 // Customers ----------------------------------------------
 
 import { accountAuthStore } from '@/stores/auth'
+import { clearCustomerStore } from '@/stores/customer'
+import { clearRegistrationStoreAndPersist } from '@/stores/kit'
 
 import { useCustomer } from '@/composables/customer'
 const { formatExistingCustomerDT, getCustomers } = useCustomer()
@@ -176,6 +178,8 @@ const customers = ref<ICustomerExistingDT[]>([])
 const selected = ref<ICustomerExistingDT | undefined>(undefined)
 
 async function getExistingCustomers() {
+  clearCustomerStore()
+  clearRegistrationStoreAndPersist()
   try {
     const result = await getCustomers(filters.value, accountAuthStore.affiliate?.id)
     customers.value = formatExistingCustomerDT(result)
@@ -221,6 +225,15 @@ async function handleSuccessfulLeave() {
   if (!cid) return
   await refreshCustomerStore(cid)
   router.push({ name: 'registerKit', query: { cid, ...route.query } })
+}
+
+// --------------------------------------------------------
+
+// Go back to choose type of registration -----------------
+function handleGoBack(){
+  //Clear store data
+  clearDirty
+  router.push({name: 'register'})
 }
 
 // --------------------------------------------------------

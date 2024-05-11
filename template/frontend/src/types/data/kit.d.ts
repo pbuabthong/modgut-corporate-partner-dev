@@ -37,13 +37,13 @@ export interface ITestKitRegistration {
 export interface ITestKitRegistrationStore {
   registration: ITestKitRegistration
   customer: ICustomerProfile
+  kit_package: ITestKitPackage
 }
 
 export interface ITestKitPackage {
   package_name: string
   package_account_type: string
-  package_id?: string,
-  package_fullname?: string,
+  package_id: string
 }
 
 export interface ITestKitRelatedInfo {

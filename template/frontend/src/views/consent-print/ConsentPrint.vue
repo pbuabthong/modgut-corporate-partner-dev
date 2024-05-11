@@ -258,6 +258,7 @@ async function createConsent() {
 // -------------------------------------------------
 
 // Handle going to previous page
+
 function handleBack() {
   switch (route.name) {
     case 'consentPrint':
@@ -268,6 +269,8 @@ function handleBack() {
 }
 
 // Handle going to next page
+import { getRegistrationPersist } from '@/stores/kit'
+
 function handleNext() {
   switch (route.name) {
     case 'consentPrint':
@@ -275,7 +278,9 @@ function handleNext() {
       success.value = true
       break
     case 'consentPreview':
-      router.push({ name: 'registerKit', query: route.query })
+      // check user already fill kit form
+      if (getRegistrationPersist()) return router.push({ name: 'registerKitConfirmProfile' })
+      else router.push({ name: 'registerKit', query: route.query })
   }
 }
 </script>
