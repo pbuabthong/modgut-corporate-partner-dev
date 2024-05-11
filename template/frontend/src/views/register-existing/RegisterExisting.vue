@@ -168,7 +168,8 @@ function handleSearch({ searches, limit }: IFilters) {
 // Customers ----------------------------------------------
 
 import { accountAuthStore } from '@/stores/auth'
-import { customerStore } from '@/stores/customer'
+import { clearCustomerStore } from '@/stores/customer'
+import { clearRegistrationStoreAndPersist } from '@/stores/kit'
 
 import { useCustomer } from '@/composables/customer'
 const { formatExistingCustomerDT, getCustomers } = useCustomer()
@@ -177,12 +178,11 @@ const customers = ref<ICustomerExistingDT[]>([])
 const selected = ref<ICustomerExistingDT | undefined>(undefined)
 
 async function getExistingCustomers() {
+  clearCustomerStore()
+  clearRegistrationStoreAndPersist()
   try {
     const result = await getCustomers(filters.value, accountAuthStore.affiliate?.id)
     customers.value = formatExistingCustomerDT(result)
-    // Check store customer
-    if (customerStore.value.id) toggleSelect(customerStore.value.id)
-
   } catch (error) {
     // TODO: Handle error
     console.error(error)
@@ -214,7 +214,7 @@ function toggleSelect(id: number) {
 import { useDirty } from '@/composables/dirty'
 const { setDirty, clearDirty } = useDirty()
 
-import { refreshCustomerStore, clearCustomerStore } from '@/stores/customer'
+import { refreshCustomerStore } from '@/stores/customer'
 
 watch(selected, () => setDirty())
 
@@ -230,12 +230,9 @@ async function handleSuccessfulLeave() {
 // --------------------------------------------------------
 
 // Go back to choose type of registration -----------------
-import {clearRegistrationStoreAndPersist } from '@/stores/kit'
-
 function handleGoBack(){
   //Clear store data
-  clearCustomerStore()
-  clearRegistrationStoreAndPersist()
+  clearDirty
   router.push({name: 'register'})
 }
 

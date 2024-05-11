@@ -297,9 +297,7 @@ function confirm() {
   }
 }
 
-function handleGoBack(){
-  storeRegistration()
-  clearDirty()
+function handleGoBack() {
   router.push({ name: 'registerExisting' })
 }
 
