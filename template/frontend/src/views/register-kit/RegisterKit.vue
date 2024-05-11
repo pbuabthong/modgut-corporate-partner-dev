@@ -147,6 +147,10 @@ import { TEST_KIT_REGISTRATION_INIT_STATE, TEST_KIT_PACKAGE_INIT_STATE } from '@
 const formData = reactive({ ...TEST_KIT_REGISTRATION_INIT_STATE })
 const dataKeys = Object.keys(TEST_KIT_REGISTRATION_INIT_STATE)
 
+import { useDirty } from '@/composables/dirty'
+const { setDirty, clearDirty } = useDirty()
+setDirty()
+
 // To toggle kit info
 const showKitInfo = ref(false)
 
@@ -295,6 +299,7 @@ function confirm() {
 
 function handleGoBack(){
   storeRegistration()
+  clearDirty()
   router.push({ name: 'registerExisting' })
 }
 
@@ -311,6 +316,7 @@ async function submit() {
   try {
     const params = { params: { hash_code: formData.hash_code } }
     await axios.get('/api/kit/registered', params)
+    clearDirty()
     router.push({ name: 'registerKitConfirmProfile' })
   } catch (error) {
     displayMessage.value.severity = 'error'

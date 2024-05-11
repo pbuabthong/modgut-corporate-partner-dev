@@ -106,6 +106,10 @@ import { scrollToTop } from '@/utils/screen'
 import { CUSTOMER_PROFILE_FORM_INIT_STATE } from '@/assets/default'
 import { refreshCustomerStore } from '@/stores/customer'
 
+import { useDirty } from '@/composables/dirty'
+const { setDirty, clearDirty } = useDirty()
+setDirty()
+
 const validationError = ref<ValidationError>()
 
 const confirmDialog = ref()
@@ -116,6 +120,7 @@ function handleConfirm() {
 }
 
 function handleComplete() {
+  clearDirty()
   router.push({
     name: 'registerKitComplete',
     query: { htid: registrationStore.registration.hash_code },
@@ -155,6 +160,7 @@ async function submit() {
       if (e.key === 'noActiveConsent') {
       storeCustomerProfile()
       if (customer.value.id) refreshCustomerStore(customer.value.id)
+      clearDirty()
       return router.push({ name: 'consentTypes', query: { cid: customer.value.id } })}
       displayMessage.value.message = e.message
     } else {
@@ -176,6 +182,7 @@ function storeCustomerProfile() {
 
 function handleGoBack() {
   storeCustomerProfile()
+  clearDirty()
   router.go(-1)
 }
 </script>
