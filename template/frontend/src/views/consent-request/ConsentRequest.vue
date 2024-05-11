@@ -399,8 +399,12 @@ function openConfirmConsentedDialog() {
   confirmConsentedDialog.value.visible = true
 }
 
+import { getRegistrationPersist } from '@/stores/kit'
+
 function confirmConsented() {
-  router.push({ name: 'registerKit', query: { cid: route.query.cid, consented: 1, htid: route.query.htid } })
+  // check user already fill kit form
+  if (getRegistrationPersist()) router.push({ name: 'registerKitConfirmProfile' })
+  else router.push({ name: 'registerKit', query: { cid: route.query.cid, consented: 1, htid: route.query.htid } })
 }
 
 // ---------------------------------------------------------------------------

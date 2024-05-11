@@ -41,10 +41,9 @@
     :customer="customer"
     @confirm="submit"
   />
-  <!-- <ConfirmDialog1 ref="confirmDialog" @confirm="submit" /> -->
 </template>
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 
 import CustomerDetail from '../customer-info/components/CustomerDetail.vue'
 import HealthDetail from '../customer-info/components/HealthDetail.vue'
@@ -85,12 +84,20 @@ function updateCustomerData(data: ICustomerProfile) {
   Object.assign(customer, data)
 }
 
+// get last route name
+const lastRoute = computed(() => {
+  const backUrl = router.options.history.state.back
+  const route = router.resolve({ path: `${backUrl}` })
+  return route.name
+})
+
 // Initialize form data from persisted data
 onMounted(() => {
   restoreRegistrationStore()
   registration.value = { ...registrationStore.registration }
   kit_package.value = { ...registrationStore.kit_package }
   customer.value = JSON.parse(JSON.stringify(registrationStore.customer))
+  if(lastRoute.value!='registerKit') submit()
 })
 
 // ---------------------------------------------------------
@@ -158,10 +165,11 @@ async function submit() {
       const e = getResponseErrorMessage(error)
       // Handle no active consent, route to consent page
       if (e.key === 'noActiveConsent') {
-      storeCustomerProfile()
-      if (customer.value.id) refreshCustomerStore(customer.value.id)
-      clearDirty()
-      return router.push({ name: 'consentTypes', query: { cid: customer.value.id } })}
+        storeCustomerProfile()
+        if (customer.value.id) refreshCustomerStore(customer.value.id)
+        clearDirty()
+        return router.push({ name: 'consentTypes', query: { cid: customer.value.id } })
+      }
       displayMessage.value.message = e.message
     } else {
       console.error(error)
