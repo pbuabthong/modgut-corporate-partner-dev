@@ -97,6 +97,9 @@ const { t } = useI18n()
 import { useLoading } from '@/composables/loading'
 const { setLoading } = useLoading()
 
+import { useRoute } from 'vue-router'
+const route = useRoute()
+
 const props = defineProps({
   visible: { type: Boolean, default: false },
   unselect: { type: Boolean, default: false },
@@ -208,8 +211,10 @@ async function getNoAffAccountList(roleId: number) {
 
 async function getNoAffAccount() {
   //TODO: get role id from backend
-  await getNoAffAccountList(role_id.Admin)
-  await getNoAffAccountList(role_id.superAdmin)
+  if (route.name === 'addAffiliate') {
+    await getNoAffAccountList(role_id.Admin)
+    await getNoAffAccountList(role_id.superAdmin)
+  }
 }
 
 getNoAffAccount()

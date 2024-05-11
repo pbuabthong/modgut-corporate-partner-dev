@@ -86,7 +86,14 @@
             backgroundClass="tw-bg-pri-900 tw-text-white"
             class="tw-mb-6"
           />
-          <DataBeforeChange class="tw-w-full" :data="dataBeforeChange"></DataBeforeChange>
+          <DataBeforeChange class="tw-w-full" :data="dataBeforeChange">
+            <tr v-if="siteAdmin">
+              <td class="tw-text-slate-500 sm:tw-min-w-[6rem] tw-text-left">
+                {{ t('title.siteAdmin') }}
+              </td>
+              <td class="tw-w-auto"><SiteAdminButton :data="siteAdmin"></SiteAdminButton></td>
+            </tr>
+          </DataBeforeChange>
         </template>
       </template>
       <template #right>
@@ -297,6 +304,7 @@ import ConfirmUpdateStatusDialog from './components/ConfirmUpdateStatusDialog.vu
 import DataBeforeChange from './components/DataBeforeChange.vue'
 import SelectExistingModal from './components/SelectExistingModal.vue'
 import SwitchToggler from '@/components/SwitchToggler.vue'
+import SiteAdminButton from './components/SiteAdminButton.vue'
 
 import type { IAffiliate } from '@/types/data'
 import { AFFILIATE_FORM_INIT_STATE, AFFILIATE_STATUSES } from '@/assets/default'
@@ -583,10 +591,28 @@ async function getSpecificAffiliate(affiliateId: string) {
   }
 }
 
+// Get Site Admin
+
+const siteAdmin = ref<IAccount>()
+
+async function getSiteAdmin() {
+  //TODO: get role id from backend
+  const params = { role_id: 4, affiliate_id: route.params.id }
+  try {
+    const result = await axios.get('/api/staff_account/list', { params })
+    siteAdmin.value = { ...result.data[0] }
+  } catch (error) {
+    console.error('Error: Fail to get site admin')
+  }
+}
+
 // On editing page
 if (route.name === 'editAffiliate') {
-  id.value = route.params.id as string
-  getSpecificAffiliate(id.value)
+  ;(async () => {
+    id.value = route.params.id as string
+    await getSpecificAffiliate(id.value)
+    await getSiteAdmin()
+  })()
 }
 
 // -------------------------------------------------------------------------------------------------
