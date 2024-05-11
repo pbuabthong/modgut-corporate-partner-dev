@@ -165,6 +165,7 @@ async function submit() {
       const e = getResponseErrorMessage(error)
       // Handle no active consent, route to consent page
       if (e.key === 'noActiveConsent') {
+        //TODO: go to give consent modal
         storeCustomerProfile()
         if (customer.value.id) refreshCustomerStore(customer.value.id)
         clearDirty()
