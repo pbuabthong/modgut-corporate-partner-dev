@@ -87,7 +87,7 @@
             class="tw-mb-6"
           />
           <DataBeforeChange class="tw-w-full" :data="dataBeforeChange">
-            <tr  v-if="siteAdmin">
+            <tr v-if="siteAdmin">
               <td class="tw-text-slate-500 sm:tw-min-w-[6rem] tw-text-left">
                 {{ t('title.siteAdmin') }}
               </td>
@@ -601,7 +601,9 @@ async function getSiteAdmin() {
   try {
     const result = await axios.get('/api/staff_account/list', { params })
     siteAdmin.value = { ...result.data[0] }
-  } catch (error) {console.error('Error: Fail to get site admin')}
+  } catch (error) {
+    console.error('Error: Fail to get site admin')
+  }
 }
 
 // On editing page
