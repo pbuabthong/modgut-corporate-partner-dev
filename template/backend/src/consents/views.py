@@ -148,6 +148,7 @@ class ConsentRequest(APIView):
             if not settings.BYPASS_EXTERNAL_SERVICE:
                 # create client notification log
                 pref_lang = customer_obj.custom_user.notify_lang[:2].upper()
+                affiliate_name = affiliate.affiliate.name_th if pref_lang == "TH" else affiliate.affiliate.name_en
                 recipient = model_to_dict(
                     customer_obj.custom_user,
                     fields=["id", "title", "first_name", "middle_name", "last_name"],
@@ -162,13 +163,9 @@ class ConsentRequest(APIView):
                             recipient_email_list=[recipient],
                             pref_lang=pref_lang,
                             sender_id=request.user.id,
-                            affiliate_name=(
-                                affiliate.affiliate.name_th
-                                if pref_lang == "TH"
-                                else affiliate.affiliate.name_en
-                            ),
+                            affiliate_name=affiliate_name,
                             url=f"{settings.CSRF_TRUSTED_ORIGINS[0]}/consent/give/{url}",
-                            partner_domain_slug=f"{settings.CSRF_TRUSTED_ORIGINS[0]}",
+                            partner_domain_slug=affiliate.affiliate.partner.domain_slug,
                             destination=destination,
                         )
 
@@ -185,11 +182,7 @@ class ConsentRequest(APIView):
                             recipient=sms_recipient,
                             pref_lang=pref_lang,
                             sender_id=request.user.id,
-                            affiliate_name=(
-                                affiliate.affiliate.name_th
-                                if pref_lang == "TH"
-                                else affiliate.affiliate.name_en
-                            ),
+                            affiliate_name=affiliate_name,
                             url=f"{settings.CSRF_TRUSTED_ORIGINS[0]}/consent/give/{url}",
                             destination=destination,
                         )
