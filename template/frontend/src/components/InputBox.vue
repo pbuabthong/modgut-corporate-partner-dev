@@ -78,6 +78,29 @@
         class="tw-w-full"
       />
     </template>
+    <template v-else-if="type === 'doctorsMultiSelect'">
+      <label>
+        {{ label }}
+        <span v-if="required" class="tw-text-rose-500">*</span>
+      </label>
+      <MultiSelect
+        v-model="data"
+        :options="options"
+        optionLabel="label"
+        optionValue="value"
+        optionGroupChildren="items"
+        optionDisabled="disabled"
+        :showToggleAll="false"
+        :placeholder="placeholder"
+        :filter="showFilter"
+        :disabled="disabled"
+        panelClass="c-multiselect-radio"
+        scrollHeight="50vh"
+        :selectionLimit="selectionLimit"
+        :class="{ 'p-invalid': invalid }"
+        class="tw-w-full"
+      />
+    </template>
     <template v-else-if="type === 'tags'">
       <label class="tw-font-medium tw-mb-3">
         {{ label }}
@@ -313,6 +336,7 @@ const props = defineProps({
     type: Array as PropType<IGroupChoice[] | undefined>,
     default: undefined,
   },
+  selectionLimit: { type: Number, default: undefined },
   // Calendar
   lqPresent: { type: Boolean, default: false },
   // Mask

@@ -54,12 +54,13 @@
         id="doctor_partner_id"
         v-model="formData.doctor_partner_id"
         :label="t('title.kitDoctorPartner')"
-        type="dropdown"
+        type="doctorsMultiSelect"
         :options="doctors"
         v-model:invalid="validationState.doctor_partner_id.state"
         v-model:errorMessage="validationState.doctor_partner_id.message"
         showFilter
-        required
+        :selection-limit="1"
+        :help-text="t('instruction.pleaseSpecifyDoctor')"
         class="sm:tw-col-span-6 tw-col-span-12 sm:tw-order-4 tw-order-7"
       />
       <div
@@ -98,7 +99,7 @@
         :label="t('common.next')"
         icon="fa-solid fa-caret-right"
         rounded
-        :disabled="!kit.package_name"
+        :disabled="!formData.hash_code || !formData.lab_number"
         class="c-btn-pri"
       />
     </div>
@@ -286,6 +287,8 @@ watch(validationError, (ve: ValidationError) => {
 function confirm() {
   validationError.value = undefined
   try {
+    console.log(formData);
+    
     const validation = validateKitRegistration(formData)
     if (validation.error) throw validation.error
     submit()
