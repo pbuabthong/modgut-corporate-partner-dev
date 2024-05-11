@@ -18,7 +18,7 @@
           <template v-if="route.query.consented">
             <Button
               @click="emit('recheckConsent')"
-              :label="t('title.consentRefresh')"
+              :label="t('action.consentRefresh')"
               icon="fa-solid fa-file-circle-check"
               rounded
               size="large"
