@@ -284,12 +284,18 @@ watch(validationError, (ve: ValidationError) => {
   })
 })
 
+const formatFormData = ref()
+
 function confirm() {
   validationError.value = undefined
   try {
-    console.log(formData);
-    
-    const validation = validateKitRegistration(formData)
+    formatFormData.value = { ...formData }
+    if (formData.doctor_partner_id && formData.doctor_partner_id.length > 0) {
+      formatFormData.value.doctor_partner_id = formData.doctor_partner_id[0]
+    } else {
+      formatFormData.value.doctor_partner_id = null
+    }
+    const validation = validateKitRegistration(formatFormData.value)
     if (validation.error) throw validation.error
     submit()
   } catch (error) {
@@ -306,7 +312,7 @@ function handleGoBack() {
 
 // Set test kit registration into a store
 function storeRegistration() {
-  Object.assign(registrationStore.registration, formData)
+  Object.assign(registrationStore.registration, formatFormData.value)
   Object.assign(registrationStore.kit_package, kit)
   storeRegistrationPersist()
 }

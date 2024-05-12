@@ -151,6 +151,7 @@ async function submit() {
 
     // Send registration request
     const body = JSON.parse(JSON.stringify({ ...registration.value, ...customer.value }))
+    console.log(body);
     await axios.post('/api/kit/register', body, getCSRFConfig())
 
     // Show complete dialog and clear persisted data
