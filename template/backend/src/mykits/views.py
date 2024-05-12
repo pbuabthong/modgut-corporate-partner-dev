@@ -286,7 +286,7 @@ class KitRegistration(APIView):
             )
             questionnaire_obj = questionnaire_v2(pk=running_id)
 
-            # Forrmat doctor_partner_id_ from Array MultiSelect to String at index 0
+            # Format doctor_partner_id_ from Array MultiSelect to String at index 0
             doctor_partner_id_list = data["doctor_partner_id"]
             if doctor_partner_id_list and len(doctor_partner_id_list) > 0:
                 doctor_partner_id = doctor_partner_id_list[0]

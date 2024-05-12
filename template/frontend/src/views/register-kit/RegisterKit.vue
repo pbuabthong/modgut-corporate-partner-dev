@@ -25,7 +25,6 @@
         type="text"
         v-model:invalid="validationState.lab_number.state"
         v-model:errorMessage="validationState.lab_number.message"
-        required
         class="sm:tw-col-span-6 tw-col-span-12 sm:tw-order-2 tw-order-6"
       />
       <div class="tw-col-span-6 tw-flex tw-flex-col tw-justify-center sm:tw-order-3 tw-order-2">
@@ -101,7 +100,7 @@
         :label="t('common.next')"
         icon="fa-solid fa-caret-right"
         rounded
-        :disabled="!formData.hash_code || !formData.lab_number"
+        :disabled="!formData.hash_code"
         class="c-btn-pri"
       />
     </div>
@@ -368,7 +367,7 @@ async function checkRegisterAllowance() {
     const params = { user_id: route.query.cid, lab_number: formData.lab_number }
     const result = await axios.get('/api/kit/register', { params })
     if (result.data.has_undergoing) undergoingKitWarningDialog.value.visible = true
-    else if (result.data.existing_lab_number) existingLabNumberConfirmDialog.value.visible = true
+    else if (formData.lab_number.length > 0 && result.data.existing_lab_number) existingLabNumberConfirmDialog.value.visible = true
     else confirm()
   } catch (error) {
     console.error(`Error getting allowance of register new test kit: ${error}`)
