@@ -286,6 +286,13 @@ class KitRegistration(APIView):
             )
             questionnaire_obj = questionnaire_v2(pk=running_id)
 
+            # Forrmat doctor_partner_id_ from Array MultiSelect to String at index 0
+            doctor_partner_id_list = data["doctor_partner_id"]
+            if doctor_partner_id_list and len(doctor_partner_id_list) > 0:
+                doctor_partner_id = doctor_partner_id_list[0]
+            else:
+                doctor_partner_id = None
+
             # Create new lab_test object
             lab_test_obj = lab_test(
                 # Data from qr_table, batch
@@ -320,7 +327,7 @@ class KitRegistration(APIView):
                 affiliate_id=affiliate_id,
                 partner_id=partner_obj.id,
                 lab_number=data["lab_number"],
-                doctor_partner_id=data["doctor_partner_id"],
+                doctor_partner_id=doctor_partner_id,
                 allow_notify_subject=partner_obj.A1_1_is_order_noti_from_modgut_to_partner_customer_allowed,
                 delayed_day2notify_subject=partner_obj.A1_1_1_day2delay_send_report,
                 # Etc.
