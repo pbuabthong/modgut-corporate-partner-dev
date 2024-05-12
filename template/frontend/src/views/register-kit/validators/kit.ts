@@ -18,7 +18,7 @@ const testKitRegistrationSchema = Joi.object({
     .messages({
       'string.pattern.base': 'validation.format.labNumber',
     }),
-  doctor_partner_id: Joi.string().allow(null).messages({
+  doctor_partner_id: Joi.array().items(Joi.string()).allow(null).messages({
     'number.base': 'validation.empty.doctorPartnerId',
   }),
 }).messages({
