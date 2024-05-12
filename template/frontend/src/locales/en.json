@@ -617,7 +617,8 @@
     "canSelectOnlySuperAdminAndAdmin": "You can select only accounts with roles as Super Admin or Admin, and that do not have affiliate under their supervision.",
     "checkFormValidity": "Check the details in each field that are highlighted in red.",
     "noRightToAccess": "You do not have the right to access this page.",
-    "noRightToRequestConsent": "You do not have the right to request consent from customers outside the affiliate under your supervision."
+    "noRightToRequestConsent": "You do not have the right to request consent from customers outside the affiliate under your supervision.",
+    "pleaseSpecifyDoctor": "Please choose the doctor's name for convenient access to the test result report."
   },
   "common": {
     "removeAll": "Remove All",

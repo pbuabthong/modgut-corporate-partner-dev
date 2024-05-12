@@ -11,7 +11,7 @@
         <div>{{ t('instruction.confirmKitRegistration[0]') }}</div>
         <div class="tw-font-medium tw-my-3">
           <div class="tw-mb-1">{{ registration.hash_code }}</div>
-          <div class="tw-text-sm">({{ t('title.labNumber') }}: {{ registration.lab_number }})</div>
+          <div v-if="registration.lab_number.length > 0" class="tw-text-sm">({{ t('title.labNumber') }}: {{ registration.lab_number }})</div>
         </div>
         <div>{{ t('instruction.confirmKitRegistration[1]') }}</div>
         <div

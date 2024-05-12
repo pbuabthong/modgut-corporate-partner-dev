@@ -65,8 +65,8 @@
         :options="filteredGroupOptions"
         optionLabel="label"
         optionValue="value"
-        optionGroupLabel="groupLabel"
-        optionGroupChildren="items"
+        :optionGroupLabel="optionGroupLabel"
+        :optionGroupChildren="optionGroupChildren"
         optionDisabled="disabled"
         :showToggleAll="false"
         :placeholder="placeholder"
@@ -76,6 +76,7 @@
         scrollHeight="50vh"
         :class="{ 'p-invalid': invalid }"
         class="tw-w-full"
+        :selection-limit="selectionLimit"
       />
     </template>
     <template v-else-if="type === 'tags'">
@@ -309,10 +310,13 @@ const props = defineProps({
     type: Array as PropType<IChoice[] | undefined>,
     default: DEFAULT_LIMIT_CHOICES,
   },
+  optionGroupLabel: { type: String, default: "groupLabel" },
+  optionGroupChildren: { type: String, default: "items" },
   groupOptions: {
     type: Array as PropType<IGroupChoice[] | undefined>,
     default: undefined,
   },
+  selectionLimit: { type: Number, default: undefined },
   // Calendar
   lqPresent: { type: Boolean, default: false },
   // Mask
@@ -349,7 +353,11 @@ const data = computed({
 
 // Filter group options
 const filteredGroupOptions = computed(() => {
-  return props.groupOptions?.filter((group) => group.items.length)
+  if (props.groupOptions) {
+    return props.groupOptions?.filter((group) => group.items.length)
+  } else {
+    return props.options
+  }
 })
 
 // Listen to 'ENTER' keypress and emit to parent
