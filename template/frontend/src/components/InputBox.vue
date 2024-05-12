@@ -76,6 +76,7 @@
         scrollHeight="50vh"
         :class="{ 'p-invalid': invalid }"
         class="tw-w-full"
+        :selection-limit="selectionLimit"
       />
     </template>
     <template v-else-if="type === 'tags'">
