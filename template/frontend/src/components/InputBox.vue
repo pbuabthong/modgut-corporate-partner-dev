@@ -65,8 +65,8 @@
         :options="filteredGroupOptions"
         optionLabel="label"
         optionValue="value"
-        optionGroupLabel="groupLabel"
-        optionGroupChildren="items"
+        :optionGroupLabel="optionGroupLabel"
+        :optionGroupChildren="optionGroupChildren"
         optionDisabled="disabled"
         :showToggleAll="false"
         :placeholder="placeholder"
@@ -74,29 +74,6 @@
         :disabled="disabled"
         panelClass="c-multiselect-radio"
         scrollHeight="50vh"
-        :class="{ 'p-invalid': invalid }"
-        class="tw-w-full"
-      />
-    </template>
-    <template v-else-if="type === 'doctorsMultiSelect'">
-      <label>
-        {{ label }}
-        <span v-if="required" class="tw-text-rose-500">*</span>
-      </label>
-      <MultiSelect
-        v-model="data"
-        :options="options"
-        optionLabel="label"
-        optionValue="value"
-        optionGroupChildren="items"
-        optionDisabled="disabled"
-        :showToggleAll="false"
-        :placeholder="placeholder"
-        :filter="showFilter"
-        :disabled="disabled"
-        panelClass="c-multiselect-radio"
-        scrollHeight="50vh"
-        :selectionLimit="selectionLimit"
         :class="{ 'p-invalid': invalid }"
         class="tw-w-full"
       />
@@ -332,6 +309,8 @@ const props = defineProps({
     type: Array as PropType<IChoice[] | undefined>,
     default: DEFAULT_LIMIT_CHOICES,
   },
+  optionGroupLabel: { type: String, default: "groupLabel" },
+  optionGroupChildren: { type: String, default: "items" },
   groupOptions: {
     type: Array as PropType<IGroupChoice[] | undefined>,
     default: undefined,
@@ -373,7 +352,11 @@ const data = computed({
 
 // Filter group options
 const filteredGroupOptions = computed(() => {
-  return props.groupOptions?.filter((group) => group.items.length)
+  if (props.groupOptions) {
+    return props.groupOptions?.filter((group) => group.items.length)
+  } else {
+    return props.options
+  }
 })
 
 // Listen to 'ENTER' keypress and emit to parent

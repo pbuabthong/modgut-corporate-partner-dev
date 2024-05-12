@@ -12,7 +12,6 @@ export type InputBoxType =
   | 'floatLabel'
   | 'password'
   | 'multiSelect'
-  | 'doctorsMultiSelect'
 
 export type LabelCaseType = 'upper' | 'lower' | 'capitalize' | 'apa'
 
