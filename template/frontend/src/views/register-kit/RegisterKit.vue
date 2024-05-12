@@ -54,8 +54,10 @@
         id="doctor_partner_id"
         v-model="formData.doctor_partner_id"
         :label="t('title.kitDoctorPartner')"
-        type="doctorsMultiSelect"
+        type="multiSelect"
         :options="doctors"
+        optionGroupChildren="label"
+        option-group-label=""
         v-model:invalid="validationState.doctor_partner_id.state"
         v-model:errorMessage="validationState.doctor_partner_id.message"
         showFilter
@@ -284,18 +286,10 @@ watch(validationError, (ve: ValidationError) => {
   })
 })
 
-const formatFormData = ref()
-
 function confirm() {
   validationError.value = undefined
   try {
-    formatFormData.value = { ...formData }
-    if (formData.doctor_partner_id && formData.doctor_partner_id.length > 0) {
-      formatFormData.value.doctor_partner_id = formData.doctor_partner_id[0]
-    } else {
-      formatFormData.value.doctor_partner_id = null
-    }
-    const validation = validateKitRegistration(formatFormData.value)
+    const validation = validateKitRegistration(formData)
     if (validation.error) throw validation.error
     submit()
   } catch (error) {
@@ -312,7 +306,7 @@ function handleGoBack() {
 
 // Set test kit registration into a store
 function storeRegistration() {
-  Object.assign(registrationStore.registration, formatFormData.value)
+  Object.assign(registrationStore.registration, formData)
   Object.assign(registrationStore.kit_package, kit)
   storeRegistrationPersist()
 }
