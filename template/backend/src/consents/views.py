@@ -165,7 +165,7 @@ class ConsentRequest(APIView):
                             sender_id=request.user.id,
                             affiliate_name=affiliate_name,
                             url=f"{settings.CSRF_TRUSTED_ORIGINS[0]}/consent/give/{url}",
-                            partner_domain_slug=f"https://{affiliate.affiliate.partner.domain_slug}",
+                            partner_domain_slug=f"{settings.CSRF_TRUSTED_ORIGINS[0]}",
                             destination=destination,
                         )
 
