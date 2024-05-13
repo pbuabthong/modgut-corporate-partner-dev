@@ -173,7 +173,7 @@ import { accountAuthStore } from '@/stores/auth'
 import { PARTNER_ROLES } from '@/defaults/account'
 const isPartnerRole = ref(false)
 const accountRoles = ref(accountAuthStore.roles)
-// Check is partner role
-isPartnerRole.value = accountRoles.value.some(role => PARTNER_ROLES.includes(role.system_role));
-
+// Check if any account system_role role is included in partner role
+isPartnerRole.value = accountRoles.value.some((role) => PARTNER_ROLES.includes(role.system_role))
+// ----------------------------------------------------
 </script>
