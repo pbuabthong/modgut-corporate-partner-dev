@@ -96,7 +96,13 @@
         <template #action="slotProps">
           <div class="tw-flex tw-justify-end tw-gap-2">
             <button
-              @click="router.push({ name: 'account', params: { id: slotProps.datatable.data.id } })"
+              :key="accountAuthStore.id || 0"
+              @click="handleViewProfile(slotProps.datatable.data.id)"
+              v-tooltip:left="
+                checkDisabledViewProfile(slotProps.datatable.data) &&
+                t('instruction.noRightToAccess')
+              "
+              :disabled="checkDisabledViewProfile(slotProps.datatable.data)"
               class="c-btn-slate-light c-btn-square tw-rounded-lg tw-shadow"
             >
               <i class="fa-solid fa-address-card"></i>
@@ -119,6 +125,8 @@ import FilterPanel from '@/components/FilterPanel.vue'
 
 import { IAccountDT } from '@/types/data'
 import { checkRightToAccess } from '@/utils/auth'
+import { getSystemRoles } from '@/utils/profile'
+import { AFFILIATE_ROLES, PARTNER_ROLES } from '@/defaults/account'
 
 import { useI18n } from 'vue-i18n'
 const { t, locale: currentLocale } = useI18n()
@@ -150,7 +158,7 @@ function handleSearch({ searches, limit }: IFilters) {
 
 // ----------------------------------------
 
-// Display Addition Roles
+// Display Addition Roles -----------------
 
 const onAccount = ref()
 const roleList = ref()
@@ -164,6 +172,8 @@ function getAdditionalRoles(accountID: any) {
   const additionalRoles = accounts.value.filter((obj) => accountID.includes(obj.id))
   return additionalRoles[0].roles.slice(1)
 }
+
+// ----------------------------------------
 
 // Accounts -------------------------------
 
@@ -186,6 +196,26 @@ async function initAccountList() {
 initAccountList()
 
 // -----------------------------------------
+
+// View Profile ----------------------------
+
+import { accountAuthStore } from '@/stores/auth'
+
+function handleViewProfile(id: string) {
+  // On matching current account ID, redirect to profile route
+  if (id === accountAuthStore.id) return router.push({ name: 'profile' })
+  // Otherwise, redirect to account route
+  router.push({ name: 'account', params: { id } })
+}
+
+function checkDisabledViewProfile(account: IAccountDT) {
+  const currentSystemRoles = getSystemRoles(accountAuthStore)
+  const accountSystemRoles = getSystemRoles(account)
+  const isExactlyAffiliateRole = currentSystemRoles.every((role) => AFFILIATE_ROLES.includes(role))
+  const hasPartnerRole = accountSystemRoles.some((role) => PARTNER_ROLES.includes(role))
+  if (isExactlyAffiliateRole && hasPartnerRole) return true
+  return false
+}
 
 // Data Table Sorting ----------------------
 
