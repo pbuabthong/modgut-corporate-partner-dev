@@ -1,10 +1,23 @@
 <template>
   <div>
-    <iframe id="consent" :src="consentFile" class="tw-w-full tw-aspect-a4 lg:tw-aspect-video"></iframe>
+    <iframe
+      id="consent"
+      :src="consentFile"
+      class="tw-w-full tw-aspect-a4 lg:tw-aspect-video tw-hidden md:tw-block"
+    ></iframe>
+    <ConsentPlainText />
     <div class="tw-mt-6">
       <Message v-if="displayMessage.isShown" :severity="displayMessage.severity" :closable="false">
         {{ displayMessage.message }}
       </Message>
+      <div class="tw-my-6 tw-flex">
+        <Checkbox inputId="confirm-sent" v-model="confirmSent" :binary="true" class="tw-mr-2" />
+        <label :class="{ 'tw-font-bold': confirmSent }" for="confirm-sent" class="tw-mb-0">
+          {{ t('instruction.confirmConsentByCustomer[0]') }}
+          {{ preFillConsent.consent_giver }}
+          {{ t('instruction.confirmConsentByCustomer[1]') }}</label
+        >
+      </div>
       <div class="tw-grid sm:tw-grid-cols-2 tw-grid-cols-1 tw-gap-6">
         <InputBox
           id="consent-date"
@@ -21,18 +34,18 @@
       </div>
       <div class="tw-text-right tw-mt-6">
         <Button
-          @click="toggleConfirmConsent"
+          @click="createConsent"
           :label="t('action.consentGive')"
           icon="fa-solid fa-check"
           size="large"
           :isLoading="isLoading"
-          :disabled="isLoading"
-          class="c-btn-emerald"
+          :disabled="isLoading || !confirmSent"
+          class="c-btn-emerald tw-w-full md:tw-w-fit"
         />
       </div>
     </div>
     <!-- Dialiog #1: Confirm to give consent -->
-    <Dialog
+    <!-- <Dialog
       v-model:visible="confirm"
       type="warn"
       noLabel="common.cancel"
@@ -52,15 +65,14 @@
           <label for="confirm-sent" class="tw-mb-0">{{ t('common.confirm') }}</label>
         </div>
       </div>
-    </Dialog>
+    </Dialog> -->
     <!-- Dialiog #2: Close Success or already have consent messgage then redirect to view consent -->
-    <Dialog
+    <!-- <Dialog
       v-model:visible="confirmSecond"
       type="success"
       noLabel="common.cancel"
       yesLabel="common.save"
       :disabled="!confirmSent"
-      @confirm="viewConsent"
     >
       <div class="tw-text-center">
         <div class="tw-mb-6">
@@ -70,7 +82,7 @@
       <template #action>
         <div class="tw-flex tw-items-center tw-justify-center tw-gap-2 tw-mt-6">
           <Button
-            @click="viewConsent"
+            @click="viewConsent(false)"
             :label="t('common.close')"
             icon="fa-solid fa-xmark"
             rounded
@@ -79,7 +91,7 @@
           />
         </div>
       </template>
-    </Dialog>
+    </Dialog> -->
   </div>
 </template>
 <script lang="ts" setup>
@@ -88,9 +100,10 @@ import axios, { AxiosError } from 'axios'
 
 import Message from 'primevue/message'
 import Checkbox from 'primevue/checkbox'
-import Dialog from '@/components/Dialog.vue'
+// import Dialog from '@/components/Dialog.vue'
 import Button from '@/components/Button.vue'
 import InputBox from '@/components/InputBox.vue'
+import ConsentPlainText from '../consent-give/components/ConsentPlainText.vue'
 
 import { getCSRFConfig } from '@/utils/auth'
 import { getFullname } from '@/utils/profile'
@@ -113,9 +126,10 @@ const { isLoading, setLoading } = useLoading(false)
 
 // States ------------------------------------
 
-const confirm = ref(false)
-const confirmSecond = ref(false)
+// const confirm = ref(false)
+// const confirmSecond = ref(false)
 const consentFile = ref()
+const consentPlainText = ref()
 const consent_giver = ref('')
 
 const ws_token = ref('')
@@ -162,6 +176,7 @@ async function decryptURL() {
       result.data.customer_info.pref_lang == 'english'
         ? '/consent/v2/adult_eng.pdf'
         : '/consent/v2/adult_th.pdf'
+    consentPlainText.value = result.data.customer_info.pref_lang == 'english' ? 'ENG' : 'THAI'
     ws_token.value = result.data.ws_token
   } catch (error) {
     console.error(error)
@@ -189,7 +204,7 @@ function viewConsent(given: boolean) {
   router.push({
     name: 'viewCustomerConsent',
     params: { customer_id: customer_id.value },
-    query: { given: given ? 1 : undefined },
+    query: { given: given ? 1 : undefined, responseMessage: responseMessage.value },
   })
 }
 
@@ -199,9 +214,9 @@ function viewConsent(given: boolean) {
 
 const confirmSent = ref(false)
 
-function toggleConfirmConsent() {
-  confirm.value = true
-}
+// function toggleConfirmConsent() {
+//   confirm.value = true
+// }
 
 // -------------------------------------------
 
@@ -231,8 +246,11 @@ async function createConsent() {
     // Display success message
     let responseMessageI18n = result.data.message_i18n
     success.value = responseMessageI18n == 'success.givenConsent'
-    confirmSecond.value = true
+    // confirmSecond.value = true
     responseMessage.value = t(`${responseMessageI18n}`)
+    if (success.value) {
+      viewConsent(false)
+    }
   } catch (error) {
     console.error(error)
     displayMessage.value.severity = 'error'

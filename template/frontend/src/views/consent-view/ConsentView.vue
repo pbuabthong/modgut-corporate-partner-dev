@@ -3,12 +3,31 @@
     <Message v-if="alreadyGiven" severity="warn" :closable="false">
       {{ t('instruction.alreadyGivenConsent') }}
     </Message>
+    <Message v-else severity="success" :closable="false">
+      {{ route.query.responseMessage }}
+    </Message>
     <Message v-if="displayMessage.isShown" :severity="displayMessage.severity" :closable="false">
       {{ displayMessage.message }}
     </Message>
-    <iframe id="consent" :src="consentFile" class="tw-w-full tw-aspect-a4 lg:tw-aspect-video"></iframe>
+    <div class="tw-relative sm:tw-block md:tw-hidden">
+      <div
+        class="tw-w-full tw-aspect-a4 lg:tw-aspect-video tw-bg-black tw-absolute tw-bg-opacity-50 tw-flex tw-items-center tw-justify-center"
+      >
+        <Button label="ดาวน์โหลด" icon="fa-solid fa-download" size="large" class="c-btn-emerald" />
+      </div>
+      <iframe
+        id="consent"
+        :src="consentFile"
+        class="tw-w-full tw-aspect-a4 lg:tw-aspect-video"
+      ></iframe>
+    </div>
+    <iframe
+      id="consent"
+      :src="consentFile"
+      class="tw-w-full tw-aspect-a4 lg:tw-aspect-video tw-hidden md:tw-block"
+    ></iframe>
     <div class="tw-mt-6">
-      <div class="tw-grid tw-grid-cols-2 tw-gap-6">
+      <div class="tw-grid sm:tw-grid-cols-2 tw-gap-6">
         <InputBox
           id="consent-number-given"
           :modelValue="consentInfo.amount"
@@ -50,6 +69,7 @@ import { CONSENT_INFO_INIT_STATE } from '@/assets/default'
 
 import InputBox from '@/components/InputBox.vue'
 import Message from 'primevue/message'
+import Button from '@/components/Button.vue'
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
