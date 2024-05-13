@@ -67,7 +67,7 @@
       </div>
     </Dialog> -->
     <!-- Dialiog #2: Close Success or already have consent messgage then redirect to view consent -->
-    <!-- <Dialog
+    <Dialog
       v-model:visible="confirmSecond"
       type="success"
       noLabel="common.cancel"
@@ -91,7 +91,7 @@
           />
         </div>
       </template>
-    </Dialog> -->
+    </Dialog>
   </div>
 </template>
 <script lang="ts" setup>
@@ -127,7 +127,7 @@ const { isLoading, setLoading } = useLoading(false)
 // States ------------------------------------
 
 // const confirm = ref(false)
-// const confirmSecond = ref(false)
+const confirmSecond = ref(false)
 const consentFile = ref()
 const consentPlainText = ref()
 const consent_giver = ref('')
@@ -246,11 +246,8 @@ async function createConsent() {
     // Display success message
     let responseMessageI18n = result.data.message_i18n
     success.value = responseMessageI18n == 'success.givenConsent'
-    // confirmSecond.value = true
+    confirmSecond.value = true
     responseMessage.value = t(`${responseMessageI18n}`)
-    if (success.value) {
-      viewConsent(false)
-    }
   } catch (error) {
     console.error(error)
     displayMessage.value.severity = 'error'
