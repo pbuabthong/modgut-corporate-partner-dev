@@ -4,7 +4,7 @@
       {{ t('instruction.alreadyGivenConsent') }}
     </Message>
     <Message v-else severity="success" :closable="false">
-      {{ route.query.responseMessage }}
+      {{ t('instruction.givenConsentSuccessful') }}
     </Message>
     <Message v-if="displayMessage.isShown" :severity="displayMessage.severity" :closable="false">
       {{ displayMessage.message }}
@@ -13,7 +13,13 @@
       <div
         class="tw-w-full tw-aspect-a4 lg:tw-aspect-video tw-bg-black tw-absolute tw-bg-opacity-50 tw-flex tw-items-center tw-justify-center"
       >
-        <Button label="ดาวน์โหลด" icon="fa-solid fa-download" size="large" class="c-btn-emerald" />
+        <Button
+          label="ดาวน์โหลด"
+          icon="fa-solid fa-download"
+          size="large"
+          class="c-btn-emerald"
+          @click="downloadPDF"
+        />
       </div>
       <iframe
         id="consent"
@@ -123,4 +129,8 @@ getActiveConsent()
 const alreadyGiven = ref(!!(route.query.given as string))
 
 // ---------------------------------------------------
+
+function downloadPDF() {
+  window.open(consentFile.value, '_blank')
+}
 </script>

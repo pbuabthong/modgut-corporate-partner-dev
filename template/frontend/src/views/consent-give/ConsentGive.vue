@@ -13,9 +13,8 @@
       <div class="tw-my-6 tw-flex">
         <Checkbox inputId="confirm-sent" v-model="confirmSent" :binary="true" class="tw-mr-2" />
         <label :class="{ 'tw-font-bold': confirmSent }" for="confirm-sent" class="tw-mb-0">
-          {{ t('instruction.confirmConsentByCustomer[0]') }}
-          {{ preFillConsent.consent_giver }}
-          {{ t('instruction.confirmConsentByCustomer[1]') }}</label
+          {{ t('instruction.confirmConsentByCustomer[0]')
+          }}{{ t('instruction.confirmConsentByCustomer[1]') }}</label
         >
       </div>
       <div class="tw-grid sm:tw-grid-cols-2 tw-grid-cols-1 tw-gap-6">
@@ -100,7 +99,7 @@ import axios, { AxiosError } from 'axios'
 
 import Message from 'primevue/message'
 import Checkbox from 'primevue/checkbox'
-// import Dialog from '@/components/Dialog.vue'
+import Dialog from '@/components/Dialog.vue'
 import Button from '@/components/Button.vue'
 import InputBox from '@/components/InputBox.vue'
 import ConsentPlainText from '../consent-give/components/ConsentPlainText.vue'
@@ -126,7 +125,7 @@ const { isLoading, setLoading } = useLoading(false)
 
 // States ------------------------------------
 
-// const confirm = ref(false)
+const confirm = ref(false)
 const confirmSecond = ref(false)
 const consentFile = ref()
 const consentPlainText = ref()
@@ -204,7 +203,7 @@ function viewConsent(given: boolean) {
   router.push({
     name: 'viewCustomerConsent',
     params: { customer_id: customer_id.value },
-    query: { given: given ? 1 : undefined, responseMessage: responseMessage.value },
+    query: { given: given ? 1 : undefined },
   })
 }
 
@@ -214,9 +213,9 @@ function viewConsent(given: boolean) {
 
 const confirmSent = ref(false)
 
-// function toggleConfirmConsent() {
-//   confirm.value = true
-// }
+function toggleConfirmConsent() {
+  confirm.value = true
+}
 
 // -------------------------------------------
 
