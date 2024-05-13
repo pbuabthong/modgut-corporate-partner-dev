@@ -230,10 +230,10 @@ async function handleSuccessfulLeave() {
 // --------------------------------------------------------
 
 // Go back to choose type of registration -----------------
-function handleGoBack(){
+function handleGoBack() {
   //Clear store data
   clearDirty
-  router.push({name: 'register'})
+  router.push({ name: 'register', query: { htid: route.query.htid } })
 }
 
 // --------------------------------------------------------
