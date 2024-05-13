@@ -25,6 +25,7 @@
       :currentIndex="timeline.currentIndex"
       :lineLabels="timeline.lineLabels"
       class="tw-my-16 lg:tw-mx-16 tw-mx-10"
+      v-if="isPartnerRole"
     />
     <OrderDetail
       :key="order.lab_number"
@@ -87,7 +88,7 @@
   </div>
 </template>
 <script lang="ts" setup>
-import { PropType, computed } from 'vue'
+import { PropType, computed, ref } from 'vue'
 
 import Button from '@/components/Button.vue'
 import Timeline from '@/components/Timeline.vue'
@@ -166,4 +167,13 @@ const timeline = computed(() => {
 })
 
 // ----------------------------------------------------
+
+// Check Account Role -----------------------------------
+import { accountAuthStore } from '@/stores/auth'
+import { PARTNER_ROLES } from '@/defaults/account'
+const isPartnerRole = ref(false)
+const accountRoles = ref(accountAuthStore.roles)
+// Check is partner role
+isPartnerRole.value = accountRoles.value.some(role => PARTNER_ROLES.includes(role.system_role));
+
 </script>
