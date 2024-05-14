@@ -75,7 +75,7 @@ class AccountInfo(APIView):
                         "error_i18n": "permissionDeniedViewAccount",
                     }
                 )
-            # * If requester not has get_profile permission and try to get his/her profile
+            # * If requester not has get_profile permission and try to get their profile
             elif (
                 not check_permission(request.user, ["view_profile"])
                 and staff_id == request.user.id
@@ -87,15 +87,58 @@ class AccountInfo(APIView):
                     }
                 )
 
-            staff_obj = User.objects.get(id=staff_id)
+            # Get staff info
+            if request.user.belong_admin_unit:
+                staff_obj = User.objects.get(id=staff_id, partner=settings.PARTNER_ID)
+            else:
+                staff_obj = User.objects.get(
+                    id=staff_id,
+                    partner=settings.PARTNER_ID,
+                    affiliate=request.user.affiliate,
+                )
+
+            # Validate getting admin's profile
+            # * If requester is not admin and try to get admin's profile
+            if not request.user.belong_admin_unit and staff_obj.belong_admin_unit:
+                raise CustomErrorAsDict(
+                    {
+                        "error": "Cannot view admin's profile",
+                        "error_i18n": "permissionDeniedViewAdminProfile",
+                    }
+                )
+
+            # Serialize data
             staff_info = AccountSerializer(staff_obj).data
+
             logging.info(
                 f"user '{request.user}' was searching for info of staff `{staff_info['first_name']} {staff_info['last_name']}`."
             )
             return JsonResponse(staff_info, status=status.HTTP_200_OK)
+
         except PermissionError as e:
             logging.error(f"Permission Denied: {str(e)}")
             return JsonResponse({"message": str(e)}, status=status.HTTP_403_FORBIDDEN)
+
+        except User.DoesNotExist:
+            logging.error(
+                f"user({request.user}) was searching for info of staff(id: {staff_id}) but not found."
+            )
+            return JsonResponse(
+                {
+                    "error": "Staff not found",
+                    "error_i18n": "staffNotFound",
+                },
+                status=status.HTTP_404_NOT_FOUND,
+            )
+
+        except CustomErrorAsDict as e:
+            logging.error(
+                f"user({request.user}) was searching for info of staff(id: {staff_id}) but: {e.error}."
+            )
+            return JsonResponse(
+                get_custom_error_dict(e), status=status.HTTP_400_BAD_REQUEST
+            )
+
         except Exception as e:
             logging.error(e)
             return JsonResponse(
@@ -209,12 +252,16 @@ class AccountInfo(APIView):
             # * BYPASS-ABLE FOR DEVELOPMENT
             if not settings.BYPASS_EXTERNAL_SERVICE:
                 send_email_corp(
-                    mail_template_no        = 'G1-1B',
-                    recipient_email_list    = new_staff_list,
-                    pref_lang               = partner_obj.B1_email_notification_language,
-                    sender_id               = request.user.id,
-                    partner_name            = partner_obj.name_en if partner_obj.B1_email_notification_language == "english" else partner_obj.name_th,
-                    partner_domain_slug     = partner_obj.domain_slug
+                    mail_template_no="G1-1B",
+                    recipient_email_list=new_staff_list,
+                    pref_lang=partner_obj.B1_email_notification_language,
+                    sender_id=request.user.id,
+                    partner_name=(
+                        partner_obj.name_en
+                        if partner_obj.B1_email_notification_language == "english"
+                        else partner_obj.name_th
+                    ),
+                    partner_domain_slug=partner_obj.domain_slug,
                 )
 
             logging.info(
@@ -326,7 +373,7 @@ class AccountInfo(APIView):
                         "error_i18n": "editAccountDifferentPartnerOrAffiliate",
                     }
                 )
-            
+
             # query old email (for validate changed of email)
             previous_email = account_user_obj.email
 
@@ -437,27 +484,35 @@ class AccountInfo(APIView):
             if request.user.belong_admin_unit:
                 # TODO: Send notification to each new account
                 notified_account = True
-            
+
             # * BYPASS-ABLE FOR DEVELOPMENT
             if not settings.BYPASS_EXTERNAL_SERVICE:
                 send_email_corp(
-                    mail_template_no        = 'G1-4B',
-                    recipient_email_list    = [model_to_dict(account_user_obj)],
-                    pref_lang               = partner_obj.B1_email_notification_language,
-                    sender_id               = request.user.id,
-                    partner_name            = partner_obj.name_en if partner_obj.B1_email_notification_language == "english" else partner_obj.name_th,
-                    updated_at              = account_user_obj.updated_at.strftime("%d/%m/%Y %X")
+                    mail_template_no="G1-4B",
+                    recipient_email_list=[model_to_dict(account_user_obj)],
+                    pref_lang=partner_obj.B1_email_notification_language,
+                    sender_id=request.user.id,
+                    partner_name=(
+                        partner_obj.name_en
+                        if partner_obj.B1_email_notification_language == "english"
+                        else partner_obj.name_th
+                    ),
+                    updated_at=account_user_obj.updated_at.strftime("%d/%m/%Y %X"),
                 )
 
                 if previous_email != email:
                     send_email_corp(
-                        mail_template_no        = 'G1-5B',
-                        recipient_email_list    = [model_to_dict(account_user_obj)],
-                        pref_lang               = partner_obj.B1_email_notification_language,
-                        sender_id               = request.user.id,
-                        new_email               = email,
-                        partner_name            = partner_obj.name_en if partner_obj.B1_email_notification_language == "english" else partner_obj.name_th,
-                        updated_at              = account_user_obj.updated_at.strftime("%d/%m/%Y %X")
+                        mail_template_no="G1-5B",
+                        recipient_email_list=[model_to_dict(account_user_obj)],
+                        pref_lang=partner_obj.B1_email_notification_language,
+                        sender_id=request.user.id,
+                        new_email=email,
+                        partner_name=(
+                            partner_obj.name_en
+                            if partner_obj.B1_email_notification_language == "english"
+                            else partner_obj.name_th
+                        ),
+                        updated_at=account_user_obj.updated_at.strftime("%d/%m/%Y %X"),
                     )
 
             logging.info(
@@ -600,7 +655,8 @@ class StaffList(APIView):
             # ! Filter out the staff who is exactly "Super Super Admin"
             staffs_data = list(
                 filter(
-                    lambda staff: not is_exactly_ssa(get_system_roles(staff)), staffs_data
+                    lambda staff: not is_exactly_ssa(get_system_roles(staff)),
+                    staffs_data,
                 )
             )
 

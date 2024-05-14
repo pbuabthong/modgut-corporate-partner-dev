@@ -275,6 +275,8 @@
     "emailNotMatchExisting": "The email address does not match the existing email address of the account. Please check again.",
     "mobileNotMatchExisting": "The phone number does not match the existing phone number of the account. Please check again.",
     "newStaffBelongAdminUnit": "A newly created staff must not belong to the admin unit (i.e., not having the role of Super Admin or Admin.)",
+    "staffNotFound": "This staff account cannot be found in the system.",
+    "permissionDeniedViewAdminProfile": "You do not have permission to view this profile.",
     "error400": "Invalid input, please check again. (400) (Reason: {info})",
     "error500": "An unspecified error occurred. Please contact Modgut's IT administrators for more information. (500) (Reason: {info})",
     "unknown": "An unknown error occurred. Please refresh the page and try again. If the problem persists, please contact Modgut's IT administrators for more information.",
