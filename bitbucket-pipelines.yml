@@ -167,6 +167,13 @@ definitions:
           - git add template/version.txt
           - git commit -m "[skip ci] Bump version" && git push || true
           - git tag $APP_VERSION && git push origin refs/tags/${APP_VERSION} || true
+    
+    - step: &run-python
+        name: Run Python script
+        image: python:3.9
+        script:
+          - pip install -r ./requirements.txt
+          - python3 ./update_app_version.py
 
 pipelines:
   pull-requests:
@@ -205,11 +212,8 @@ pipelines:
   custom:
     test-python:
       - step:
-          name: Test Python
-          image: python:3.9
-          script:
-            - pip install -r ./requirements.txt
-            - python3 ./update_app_version.py
+          <<: *run-python
+          deployment: Test
     deploy-dev:
       - step:
           <<: *rsync-update-and-ssh-run
