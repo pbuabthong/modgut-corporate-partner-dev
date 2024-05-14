@@ -203,6 +203,13 @@ pipelines:
           deployment: Test
 
   custom:
+    test-python:
+      - step:
+          name: Test Python
+          image: python:3.9
+          script:
+            - pip install -r ./requirements.txt
+            - python3 ./update_app_version.py
     deploy-dev:
       - step:
           <<: *rsync-update-and-ssh-run
