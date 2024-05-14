@@ -24,6 +24,7 @@ def update_app_version(dbConnection):
         result = dbConnection.execute(select_sql)
         current_version = result.fetchone()[0]
         print(f"Current app version: {current_version}")
+        dbConnection.close()
         # Update the app version
     except Exception as error:
         print(f"Error updating data: {error}")
