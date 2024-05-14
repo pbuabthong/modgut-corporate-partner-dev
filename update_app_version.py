@@ -20,11 +20,10 @@ def get_db_connection():
 def update_app_version(dbConnection):
     try:
         # Get the current app version
-        select_sql = "SELECT app_ver FROM public.partner_partner WHERE id = 1"
+        select_sql = "SELECT app_ver FROM partner_partner WHERE id = 1"
         result = dbConnection.execute(select_sql)
         current_version = result.fetchone()[0]
         print(f"Current app version: {current_version}")
-        dbConnection.close()
         # Update the app version
     except Exception as error:
         print(f"Error updating data: {error}")
