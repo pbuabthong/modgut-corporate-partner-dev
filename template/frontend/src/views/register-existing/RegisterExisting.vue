@@ -6,12 +6,7 @@
     <CurrentRegistrationInfo />
   </div>
   <div>
-    <FilterPanel
-      @search="handleSearch"
-      :searchableFields="searchableFields"
-      :isLoading="isLoading"
-      class="tw-mb-3"
-    />
+    <FilterPanel @search="handleSearch" :isLoading="isLoading" class="tw-mb-3" />
     <DataTable
       v-model:selected="selected"
       :data="customers"
@@ -148,19 +143,24 @@ const { isLoading, setLoading } = useLoading()
 // Existing Customer Table --------------------------------
 
 import { useExistingCustomerTable } from './composables/existingCustomerTable'
-const { headers, searchableFields } = useExistingCustomerTable()
+const { headers } = useExistingCustomerTable()
 
 // --------------------------------------------------------
 
 // Handle filters -----------------------------------------
 
-import { IFilters } from '@/types'
-
 const filters = ref<IFilters>({ ...DEFAULT_FILTERS })
 
+const replacedValues = [
+  ['Client Application', 'client_app'],
+  ['SMS', 'partner_sms'],
+  ['E-Mail', 'partner_email'],
+  ['Paper-based', 'partner_paper'],
+]
+
 function handleSearch({ searches, limit }: IFilters) {
-  filters.value = { searches, limit }
-  getExistingCustomers()
+  filters.value = { searches: replaceSearchTexts(searches, replacedValues), limit }
+  initExistingCustomers()
 }
 
 // --------------------------------------------------------
@@ -177,7 +177,7 @@ const { formatExistingCustomerDT, getCustomers } = useCustomer()
 const customers = ref<ICustomerExistingDT[]>([])
 const selected = ref<ICustomerExistingDT | undefined>(undefined)
 
-async function getExistingCustomers() {
+async function initExistingCustomers() {
   clearCustomerStore()
   clearRegistrationStoreAndPersist()
   try {
@@ -190,7 +190,7 @@ async function getExistingCustomers() {
     setLoading(false)
   }
 }
-getExistingCustomers()
+initExistingCustomers()
 
 // --------------------------------------------------------
 
@@ -256,6 +256,8 @@ function formatConsentType(consentType: string) {
 // Data Table Sorting ---------------------------------------
 
 import { consentStatusOrdering } from '@/defaults/sorting'
+import { IFilters } from '@/types'
+import { replaceSearchTexts } from '@/utils/filtering'
 
 const sortOrderingMap = ref({
   status: consentStatusOrdering,
