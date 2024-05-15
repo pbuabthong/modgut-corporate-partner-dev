@@ -67,6 +67,7 @@ import { formatDate } from '@/utils/date'
 import { DEFAULT_LIMIT_SELECTED } from '@/defaults/filtering'
 import { IFilters } from '@/types'
 import { ITestKitDT } from '@/types/data'
+import { replaceSearchTexts } from '@/utils/filtering'
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
@@ -84,7 +85,7 @@ const kits = ref<ITestKitDT[]>([])
 const filters = ref<IFilters>({ searches: [], limit: DEFAULT_LIMIT_SELECTED })
 
 function handleSearch({ searches, limit }: IFilters) {
-  filters.value = { searches, limit }
+  filters.value = { searches: replaceSearchTexts(searches, []), limit }
   getRegisteredTestKits()
 }
 
