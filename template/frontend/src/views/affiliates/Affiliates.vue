@@ -14,12 +14,7 @@
       <Message v-if="displayMessage.isShown" :severity="displayMessage.severity" :closable="false">
         {{ displayMessage.message }}
       </Message>
-      <FilterPanel
-        @search="handleSearch"
-        :searchableFields="searchableFields"
-        :isLoading="isLoading"
-        class="tw-mb-3"
-      />
+      <FilterPanel @search="handleSearch" :isLoading="isLoading" class="tw-mb-3" />
       <DataTable
         :data="affiliates"
         :headers="headers"
@@ -114,7 +109,7 @@ const { displayMessage } = useDisplayMessage()
 // Affiliate Table ----------------------------------------
 
 import { useAffiliateTable } from './composables/affiliateTable'
-const { headers, searchableFields } = useAffiliateTable()
+const { headers } = useAffiliateTable()
 
 // --------------------------------------------------------
 

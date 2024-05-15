@@ -1,15 +1,4 @@
-import { useI18n } from 'vue-i18n'
-
 export function useAffiliateTable() {
-  const { t } = useI18n()
-
-  const searchableFields = [
-    t('id.affiliate'),
-    t('title.affiliateName'),
-    t('title.type'),
-    t('title.email'),
-  ]
-
   const headers = {
     id: {
       titleKey: 'id.affiliate',
@@ -38,5 +27,5 @@ export function useAffiliateTable() {
     },
   }
 
-  return { searchableFields, headers }
+  return { headers }
 }

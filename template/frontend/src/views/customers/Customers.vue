@@ -1,12 +1,7 @@
 <template>
   <div>
     <Container :title="t('title.customers')" icon="fa-solid fa-users">
-      <FilterPanel
-        @search="handleSearch"
-        :searchableFields="searchableFields"
-        :isLoading="isLoading"
-        class="tw-mb-3"
-      />
+      <FilterPanel @search="handleSearch" :isLoading="isLoading" class="tw-mb-3" />
       <DataTable
         :data="customers"
         :headers="headers"
@@ -115,6 +110,8 @@ import { ICustomerDT } from '@/types/data'
 import { IFilters } from '@/types'
 import { DEFAULT_FILTERS } from '@/defaults/filtering'
 import { checkRightToAccess } from '@/utils/auth'
+import { consentStatusOrdering } from '@/defaults/sorting'
+import { replaceSearchTexts } from '@/utils/filtering'
 
 import { useI18n } from 'vue-i18n'
 const { t, locale: currentLocale } = useI18n()
@@ -128,7 +125,7 @@ const { isLoading, setLoading } = useLoading()
 // Customer Table -------------------------------------------
 
 import { useCustomerTable } from './composables/customerTable'
-const { headers, searchableFields } = useCustomerTable()
+const { headers } = useCustomerTable()
 
 // ----------------------------------------------------------
 
@@ -136,8 +133,15 @@ const { headers, searchableFields } = useCustomerTable()
 
 const filters = ref<IFilters>({ ...DEFAULT_FILTERS })
 
+const replacedValues = [
+  ['Client Application', 'client_app'],
+  ['SMS', 'partner_sms'],
+  ['E-Mail', 'partner_email'],
+  ['Paper-based', 'partner_paper'],
+]
+
 function handleSearch({ searches, limit }: IFilters) {
-  filters.value = { searches, limit }
+  filters.value = { searches: replaceSearchTexts(searches, replacedValues), limit }
   initCustomers()
 }
 
@@ -198,8 +202,6 @@ function getNoRightTooltipMessage(customerAffiliateEN: string) {
 // ----------------------------------------------------------
 
 // Data Table Sorting ---------------------------------------
-
-import { consentStatusOrdering } from '@/defaults/sorting'
 
 const sortOrderingMap = ref({
   status: consentStatusOrdering,
