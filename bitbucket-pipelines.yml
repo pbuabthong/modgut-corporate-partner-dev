@@ -153,8 +153,7 @@ definitions:
     - step: &bump-and-tag-app-ver
         name: Bump app version and tag commit for main branch
         script:
-          - cat $BITBUCKET_PR_DESTINATION_BRANCH
-          - echo "$BITBUCKET_PR_DESTINATION_BRANCH"
+          - echo "The destination branch is $BITBUCKET_PR_DESTINATION_BRANCH"
           - if [ "$BITBUCKET_PR_DESTINATION_BRANCH" != abc ]; then exit 0 ; fi
           # This will only run on PRs to main branch (main)
           - apt-get update && apt-get -y install jq
