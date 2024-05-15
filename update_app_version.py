@@ -40,8 +40,9 @@ def update_partner_status():
             session.commit()
             print("Partner updated successfully with app version 0.0.0")
         else:
-            partner_to_update.app_ver[-1] = str(int(partner_to_update.app_ver[-1]) + 1)
-            partner_to_update.app_ver = partner_to_update
+            patch_version_digits = partner_to_update.app_ver.split('.')
+            patch_version_digits[-1] = str(int(patch_version_digits[-1]) + 1)
+            partner_to_update.app_ver = '.'.join(patch_version_digits)
             session.commit()
             print(f"Partner updated successfully with app version {partner_to_update.app_ver}")
     else:
