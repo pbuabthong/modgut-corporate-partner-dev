@@ -679,6 +679,7 @@ class StaffList(APIView):
                 "email",
                 "inter_call_code",
                 "account_mobile",
+                "is_active"
             ]
             staffs_data = filter_by_parts(staffs_data, request, fields)
             staffs_data = get_query_limit(staffs_data, request)

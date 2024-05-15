@@ -6,10 +6,10 @@ from partner.models import partner
 class affiliate(models.Model):
 
     TYPE_OF_AFFILIATES = [
-        ("Hospital", "Hospital"),
-        ("Clinic", "Clinic"),
-        ("Wellness Center", "Wellness Center"),
-        ("Laboratory", "Laboratory"),
+        ("Hospital", "โรงพยาบาล"),
+        ("Clinic", "คลินิก"),
+        ("Wellness Center", "ศูนย์สุขภาพ"),
+        ("Laboratory", "ห้องปฏิบัติการ"),
     ]
 
     id = models.CharField(max_length=70, primary_key=True)

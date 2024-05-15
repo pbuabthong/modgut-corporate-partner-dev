@@ -1,10 +1,4 @@
-import { useI18n } from 'vue-i18n'
-
 export function useKitTable() {
-  const { t } = useI18n()
-
-  const searchableFields = [t('title.labNumber'), t('id.kit'), t('title.hn'), t('title.status')]
-
   const headers = {
     lab_number: {
       titleKey: 'title.labNumber',
@@ -33,5 +27,5 @@ export function useKitTable() {
     },
   }
 
-  return { searchableFields, headers }
+  return { headers }
 }

@@ -92,6 +92,7 @@ import SunBurstVisualizer from './components/SunBurstVisualizer.vue'
 import TimeSeriesVisualizer from './components/TimeSeriesVisualizer.vue'
 
 import { IAffiliate } from '@/types/data'
+import { DEFAULT_FILTERS_ALL } from '@/defaults/filtering'
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
@@ -117,7 +118,7 @@ watch(currentAffiliate, (id: number) => {
 })
 
 async function initAffiliates() {
-  affiliates.value = await getAffiliates()
+  affiliates.value = await getAffiliates(DEFAULT_FILTERS_ALL)
   setAffiliateOptions(affiliates.value, 'id')
   currentAffiliate.value = parseInt(route.query.affiliate as string) || -1
 }

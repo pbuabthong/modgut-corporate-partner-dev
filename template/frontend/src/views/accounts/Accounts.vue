@@ -12,12 +12,7 @@
           class="c-btn-pri"
         />
       </template>
-      <FilterPanel
-        @search="handleSearch"
-        :searchableFields="searchableFields"
-        :isLoading="isLoading"
-        class="tw-mb-3"
-      />
+      <FilterPanel @search="handleSearch" :isLoading="isLoading" class="tw-mb-3" />
       <DataTable
         :data="accounts"
         :headers="headers"
@@ -84,7 +79,7 @@
             <span>{{ slotProps.datatable.data.is_active ? 'Active' : 'Inactive' }}</span>
           </div>
         </template>
-        <template #col(contact)="slotProps">
+        <template #col(email)="slotProps">
           <RichCell
             v-if="slotProps.datatable.data.email || slotProps.datatable.data.account_mobile"
           >
@@ -127,6 +122,9 @@ import { IAccountDT } from '@/types/data'
 import { checkRightToAccess } from '@/utils/auth'
 import { getSystemRoles } from '@/utils/profile'
 import { AFFILIATE_ROLES, PARTNER_ROLES } from '@/defaults/account'
+import { DEFAULT_FILTERS, DEFAULT_STATUS_REPLACE_VALUES } from '@/defaults/filtering'
+import { IFilters } from '@/types'
+import { replaceSearchTexts } from '@/utils/filtering'
 
 import { useI18n } from 'vue-i18n'
 const { t, locale: currentLocale } = useI18n()
@@ -140,19 +138,16 @@ const { isLoading, setLoading } = useLoading()
 // Accounts Table -------------------------
 
 import { useAccountTable } from './composables/accountTable'
-const { headers, searchableFields } = useAccountTable()
+const { headers } = useAccountTable()
 
 // ----------------------------------------
 
 // Filter ---------------------------------
 
-import { IFilters } from '@/types'
-import { DEFAULT_LIMIT_SELECTED } from '@/assets/default'
-
-const filters = ref<IFilters>({ searches: [], limit: DEFAULT_LIMIT_SELECTED })
+const filters = ref<IFilters>({ ...DEFAULT_FILTERS })
 
 function handleSearch({ searches, limit }: IFilters) {
-  filters.value = { searches, limit }
+  filters.value = { searches: replaceSearchTexts(searches, DEFAULT_STATUS_REPLACE_VALUES), limit }
   initAccountList()
 }
 

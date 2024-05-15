@@ -9,6 +9,7 @@ import { IAccountRole } from '@/types/data'
 import { PARTNER_ROLES, S1_RESERVED_ROLES } from '@/defaults/account'
 import { createRoleChoice } from '@/utils/form'
 import { IChoice } from '@/types'
+import { DEFAULT_FILTERS_ALL } from '@/defaults/filtering'
 
 export function useProfileForm() {
   const { t } = useI18n()
@@ -87,7 +88,7 @@ export function useProfileForm() {
 
   async function init() {
     await getAllRoleOptions(undefined, true)
-    const result = await getAffiliates()
+    const result = await getAffiliates(DEFAULT_FILTERS_ALL)
     setAffiliateOptions(result, 'id', true)
     fields.affiliate.options = AFFILIATE_OPTIONS.value
   }

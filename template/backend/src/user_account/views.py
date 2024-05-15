@@ -98,7 +98,8 @@ class UserList(APIView):
             customers = {obj.id: obj for obj in customer_objs}
 
             # Serialize data and filter serialized data by search query and limit
-            data_fields = ["hn", "first_name", "middle_name", "last_name"]
+            data_fields = ["hn", "first_name", "middle_name", "last_name", "affiliate", "number_of_registered_kit", "status"]
+
             limit = get_limit(request)
             affiliate_customer_serialized_data = []
             for affiliate_customer_obj in affiliate_customer_objs:
