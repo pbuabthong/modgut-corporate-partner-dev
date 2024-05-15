@@ -87,7 +87,7 @@ import StatusCell from './components/StatusCell.vue'
 import { IFilters } from '@/types'
 import { ITestKitDT } from '@/types/data'
 import { formatDate } from '@/utils/date'
-import { DEFAULT_LIMIT_SELECTED } from '@/assets/default'
+import { DEFAULT_LIMIT_SELECTED } from '@/defaults/filtering'
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()

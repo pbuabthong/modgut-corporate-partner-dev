@@ -33,7 +33,7 @@ export function useAffiliateTable() {
     },
     primary_email: {
       titleKey: 'title.email',
-      sortable: false,
+      sortable: true,
       scale: 1,
     },
   }

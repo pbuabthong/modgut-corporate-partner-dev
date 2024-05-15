@@ -128,7 +128,7 @@
 import { ref, watch } from 'vue'
 
 import { ICustomerExistingDT } from '@/types/data'
-import { DEFAULT_FILTERS } from '@/assets/default'
+import { DEFAULT_FILTERS } from '@/defaults/filtering'
 
 import FilterPanel from '@/components/FilterPanel.vue'
 import DataTable from '@/components/DataTable.vue'

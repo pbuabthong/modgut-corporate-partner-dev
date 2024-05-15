@@ -36,7 +36,7 @@
           <div class="tw-bg-white tw-text-black tw-text-sm tw-rounded-b-3xl">
             <div
               v-for="(menu, index) in menus"
-              @click="$router.push({ name: menu.pathName })"
+              @click="router.push({ name: menu.pathName })"
               :key="`m${index}`"
               :class="{ 'tw-rounded-b-3xl': index + 1 === menus.length }"
               class="tw-p-6 tw-flex tw-items-center hover:tw-bg-slate-100 tw-duration-150 tw-cursor-pointer"
@@ -61,6 +61,9 @@ import { getFullname, getDisplayRoles } from '@/utils/profile'
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
+
+import { useRouter } from 'vue-router'
+const router = useRouter()
 
 const menus = reactive([
   { title: 'navbar.dropdown.profile', icon: 'fa-solid fa-id-card-clip', pathName: 'profile' },

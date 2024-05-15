@@ -65,8 +65,7 @@ class AffiliateList(APIView):
                 else affiliates_data
             )
 
-            # Filter by search query and limit
-            fields = ["id", "name", "location", "primary_email"]
+            fields = ["id", "name_en", "name_th", "type", "type_th", "location", "primary_email", "is_active"]
             affiliates_data = filter_by_parts(affiliates_data, request, fields)
             affiliates_data = get_query_limit(affiliates_data, request)
 

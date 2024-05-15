@@ -93,6 +93,8 @@ import Container from '@/components/Container.vue'
 
 import { IFilters } from '@/types'
 import { IAffiliate } from '@/types/data'
+import { replaceSearchTexts } from '@/utils/filtering'
+import { DEFAULT_FILTERS, DEFAULT_STATUS_REPLACE_VALUES } from '@/defaults/filtering'
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
@@ -116,6 +118,17 @@ const { headers, searchableFields } = useAffiliateTable()
 
 // --------------------------------------------------------
 
+// Handle Filtering ---------------------------------------
+
+const filters = ref<IFilters>({ ...DEFAULT_FILTERS })
+
+function handleSearch({ searches, limit }: IFilters) {
+  filters.value = { searches: replaceSearchTexts(searches, DEFAULT_STATUS_REPLACE_VALUES), limit }
+  initAffiliateList()
+}
+
+// --------------------------------------------------------
+
 // Affiliates ---------------------------------------------
 
 import { AxiosError } from 'axios'
@@ -127,7 +140,7 @@ const affiliates = ref<IAffiliate[]>([])
 
 async function initAffiliateList() {
   try {
-    affiliates.value = await getAffiliates()
+    affiliates.value = await getAffiliates(filters.value)
     setAffiliateOptions(affiliates.value)
   } catch (error) {
     console.error(error)
@@ -142,13 +155,6 @@ async function initAffiliateList() {
   }
 }
 initAffiliateList()
-
-// --------------------------------------------------------
-
-// Handle Filtering ---------------------------------------
-
-const filters = ref({ searches: [], limit: 0 } as IFilters)
-const handleSearch = ({ searches, limit }: IFilters) => (filters.value = { searches, limit })
 
 // --------------------------------------------------------
 

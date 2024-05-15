@@ -1,4 +1,4 @@
-import { IChoice, IDisplayMessage, IFilters } from '@/types'
+import { IChoice, IDisplayMessage } from '@/types'
 import {
   AffiliateStatus,
   IAccount,
@@ -18,7 +18,7 @@ import {
   ITestKitAffiliateInfo,
   IPassword,
   ITestKitCard,
-  ITestKitPackage
+  ITestKitPackage,
 } from '@/types/data'
 
 // DISPLAY MESSAGE ----------------------------------------------------------
@@ -40,20 +40,6 @@ export const DEFAULT_DATE_DISPLAY_FORMAT = 'DD/MM/YYYY'
 export const DEFAULT_DATE_PRIMEVUE_FORMAT = 'dd/mm/yy'
 
 // LIMIT --------------------------------------------------------------------
-
-export const DEFAULT_LIMIT_SELECTED = 50
-
-export const DEFAULT_FILTERS: IFilters = {
-  limit: DEFAULT_LIMIT_SELECTED,
-  searches: [],
-}
-
-export const DEFAULT_LIMIT_CHOICES: IChoice[] = [
-  { label: '50', value: 50 },
-  { label: '100', value: 100 },
-  { label: '150', value: 150 },
-  { label: 'ALL', value: -1 },
-]
 
 export const AFFILIATE_TYPE_CHOICES: IChoice[] = [
   { label: 'affiliateType.Hospital', value: 'Hospital' },
@@ -289,15 +275,14 @@ export const TEST_KIT_CARD_INIT_STATE: ITestKitCard = {
   customer: '',
   lab_number: '',
   doctor_partner: '',
-  affiliate: { th: '', en: '' }
+  affiliate: { th: '', en: '' },
 }
 
-export const TEST_KIT_PACKAGE_INIT_STATE:ITestKitPackage = {
+export const TEST_KIT_PACKAGE_INIT_STATE: ITestKitPackage = {
   package_name: '',
   package_account_type: '',
-  package_id: ''
+  package_id: '',
 }
-
 
 // MOBILE -------------------------------------------------------------------
 

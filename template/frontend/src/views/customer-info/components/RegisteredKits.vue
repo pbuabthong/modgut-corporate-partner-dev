@@ -64,7 +64,7 @@ import RichCell from '@/components/RichCell.vue'
 import StatusCell from '@/views/kits/components/StatusCell.vue'
 
 import { formatDate } from '@/utils/date'
-import { DEFAULT_LIMIT_SELECTED } from '@/assets/default'
+import { DEFAULT_LIMIT_SELECTED } from '@/defaults/filtering'
 import { IFilters } from '@/types'
 import { ITestKitDT } from '@/types/data'
 

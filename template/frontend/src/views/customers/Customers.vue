@@ -113,7 +113,7 @@ import RichCell from '@/components/RichCell.vue'
 
 import { ICustomerDT } from '@/types/data'
 import { IFilters } from '@/types'
-import { DEFAULT_FILTERS } from '@/assets/default'
+import { DEFAULT_FILTERS } from '@/defaults/filtering'
 import { checkRightToAccess } from '@/utils/auth'
 
 import { useI18n } from 'vue-i18n'

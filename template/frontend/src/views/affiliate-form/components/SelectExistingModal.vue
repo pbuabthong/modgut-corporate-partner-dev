@@ -171,7 +171,7 @@ function chooseAccount() {
 // Filter ---------------------------------
 
 import { IFilters } from '@/types'
-import { DEFAULT_LIMIT_SELECTED } from '@/assets/default'
+import { DEFAULT_LIMIT_SELECTED } from '@/defaults/filtering'
 
 const filters = ref<IFilters>({ searches: [], limit: DEFAULT_LIMIT_SELECTED })
 
