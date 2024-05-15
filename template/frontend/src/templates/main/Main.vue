@@ -241,7 +241,7 @@ import sidebar from './js/sidebar'
 import { registerPersistMetisMenu } from './modules/persistMenu'
 
 import { IMainNavigation } from '@/types'
-import { APP_VERSION } from '@/utils/system'
+import { APP_VERSION } from '@/stores/system'
 import sidebarMenus from './configs/sidebarMenus.json'
 
 // Route Watcher

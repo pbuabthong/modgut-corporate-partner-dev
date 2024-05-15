@@ -25,7 +25,7 @@ import './assets/custom-primevue.css'
 import './assets/custom.css'
 
 // Load Application Version
-import { readAppVersion } from '@/utils/system'
+import { readAppVersion } from '@/stores/system'
 readAppVersion()
 
 const app = createApp(App)
