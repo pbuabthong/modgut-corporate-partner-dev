@@ -572,7 +572,7 @@ function removeAddedAffiliate(affiliate: IAffiliate) {
 
 // Edting page ------------------------------------------------------------------------------------
 
-const dataBeforeChange = ref<IAffiliate>()
+const dataBeforeChange = ref<IAffiliate>({...AFFILIATE_FORM_INIT_STATE})
 const id = ref<string>()
 
 async function getSpecificAffiliate(affiliateId: string) {
