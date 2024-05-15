@@ -206,7 +206,7 @@ pipelines:
             changesets:
               includePaths:
                 - "template/frontend/**" 
-    'abc':
+    abc:
       - step:
           <<: *bump-and-tag-app-ver
   branches:
