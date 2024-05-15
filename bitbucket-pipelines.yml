@@ -235,9 +235,9 @@ pipelines:
     update-app-version:
       - step:
           <<: *run-python
+          deployment: Test
       - step:
           <<: *get-vm-label-and-update-version
-          deployment: Test
     deploy-dev:
       - step:
           <<: *rsync-update-and-ssh-run
