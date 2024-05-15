@@ -187,7 +187,7 @@
                     class="tw-py-1"
                   >
                     <a
-                      @click="$router.push({ name: menu.routeName })"
+                      @click="router.push({ name: menu.routeName })"
                       class="tw-flex tw-items-center tw-pl-0 tw-cursor-pointer"
                     >
                       <div class="tw-w-8 tw-flex tw-items-center tw-justify-center tw-pl-6">
@@ -242,12 +242,6 @@ import { registerPersistMetisMenu } from './modules/persistMenu'
 import { IMainNavigation } from '@/types'
 import sidebarMenus from './configs/sidebarMenus.json'
 
-onMounted(() => {
-  app()
-  sidebar()
-  registerPersistMetisMenu('data-nav-group')
-})
-
 // Route Watcher
 
 import { useI18n } from 'vue-i18n'
@@ -256,6 +250,12 @@ const { t } = useI18n()
 import { useRoute, useRouter } from 'vue-router'
 const route = useRoute()
 const router = useRouter()
+
+onMounted(() => {
+  app()
+  sidebar()
+  registerPersistMetisMenu('data-nav-group')
+})
 
 // Sidebar Menu --------------------------------------------------
 

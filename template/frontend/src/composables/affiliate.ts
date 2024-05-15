@@ -1,4 +1,4 @@
-import { IChoice } from '@/types'
+import { IChoice, IFilters } from '@/types'
 import { IAffiliate } from '@/types/data'
 import axios from 'axios'
 import { ref } from 'vue'
@@ -7,8 +7,9 @@ export function useAffiliate() {
   const affiliates = ref<IAffiliate[]>([])
   const AFFILIATE_OPTIONS = ref<IChoice[]>([])
 
-  async function getAffiliates() {
-    const result = await axios.get(`/api/affiliate/list`)
+  async function getAffiliates(filters: IFilters) {
+    const params = { params: { limit: filters.limit, texts: filters.searches } }
+    const result = await axios.get(`/api/affiliate/list`, params)
     affiliates.value = result.data as IAffiliate[]
     return result.data as IAffiliate[]
   }

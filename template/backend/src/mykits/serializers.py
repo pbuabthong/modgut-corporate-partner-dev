@@ -62,11 +62,16 @@ class TestKitSerializer(serializers.ModelSerializer):
 class TestKitRegisteredListSerializer(serializers.ModelSerializer):
     status = serializers.SerializerMethodField()
     show_report2partner_date = serializers.SerializerMethodField()
-    show_report2partner_doctor_date= serializers.SerializerMethodField()
+    show_report2partner_doctor_date = serializers.SerializerMethodField()
     hn = serializers.SerializerMethodField()
     customer = serializers.SerializerMethodField()
     affiliate = serializers.SerializerMethodField()
     location = serializers.SerializerMethodField()
+
+    f_first_name = serializers.CharField(source="first_name", read_only=True)
+    f_middle_name = serializers.CharField(source="middle_name", read_only=True)
+    f_last_name = serializers.CharField(source="last_name", read_only=True)
+    f_register_date = serializers.SerializerMethodField()
 
     class Meta:
         model = lab_test
@@ -82,6 +87,11 @@ class TestKitRegisteredListSerializer(serializers.ModelSerializer):
             "customer",
             "affiliate",
             "location",
+            # For filtering
+            "f_first_name",
+            "f_middle_name",
+            "f_last_name",
+            "f_register_date",
         ]
 
     def get_status(self, obj):
@@ -92,12 +102,14 @@ class TestKitRegisteredListSerializer(serializers.ModelSerializer):
             self.context["test_order_obj"] if "test_order_obj" in self.context else None
         )
         return test_order_obj.show_report2partner_date if test_order_obj else None
-    
+
     def get_show_report2partner_doctor_date(self, obj):
         test_order_obj = (
             self.context["test_order_obj"] if "test_order_obj" in self.context else None
         )
-        return test_order_obj.show_report2partner_doctor_date if test_order_obj else None
+        return (
+            test_order_obj.show_report2partner_doctor_date if test_order_obj else None
+        )
 
     def get_hn(self, obj):
         affiliate_customer_obj = (
@@ -137,6 +149,9 @@ class TestKitRegisteredListSerializer(serializers.ModelSerializer):
             if affiliate_customer_obj
             else None
         )
+    
+    def get_f_register_date(self, obj):
+        return obj.register_date.strftime("%d/%m/%Y")
 
 
 class TestKitRelatedInfoSerializer(serializers.ModelSerializer):

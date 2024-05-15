@@ -311,6 +311,8 @@ import { AFFILIATE_FORM_INIT_STATE, AFFILIATE_STATUSES } from '@/assets/default'
 import { IAccount } from '@/types/data'
 import { ACCOUNT_FORM_INIT_STATE } from '@/assets/default'
 import { IAffiliateForm } from '@/types/form'
+import { getCSRFConfig } from '@/utils/auth'
+import { DEFAULT_FILTERS_ALL } from '@/defaults/filtering'
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
@@ -387,7 +389,7 @@ function removeNewAffiliate(id: string) {
 
 async function initAffiliates() {
   try {
-    const result = await getAffiliates()
+    const result = await getAffiliates(DEFAULT_FILTERS_ALL)
     affiliates.value = result
   } catch (error) {
     console.error(error)
@@ -713,8 +715,6 @@ watch(validationError, (ve: ValidationError) => {
 // ------------------------------------------------------------------------------------------------
 
 // Submit -----------------------------------------------------------------------------------------
-
-import { getCSRFConfig } from '@/utils/auth'
 
 import { useToast } from '@/composables/toast'
 const { showToast } = useToast()

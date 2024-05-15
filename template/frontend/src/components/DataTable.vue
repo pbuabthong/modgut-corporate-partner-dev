@@ -114,11 +114,13 @@ function getTitle(header: IHeaders[keyof IHeaders]) {
 const filteredData = computed(() => {
   const searches = props.filters?.searches
   if (!searches?.length) return props.data
-  return props.data.filter((row) =>
-    searches.some((searchText) =>
-      Object.values(row).join(',').toUpperCase().includes(searchText.toUpperCase())
-    )
-  )
+  return props.data.filter((row) => {
+    return searches.some((searchText) => {
+      // Format to string and remove the object keys
+      const stringified = JSON.stringify(Object.values(row)).replaceAll(/"\w+":/g, '')
+      return stringified.toUpperCase().includes(searchText.toUpperCase())
+    })
+  })
 })
 
 // -----------------------------------------

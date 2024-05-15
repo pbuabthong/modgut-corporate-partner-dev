@@ -14,12 +14,7 @@
       <Message v-if="displayMessage.isShown" :severity="displayMessage.severity" :closable="false">
         {{ displayMessage.message }}
       </Message>
-      <FilterPanel
-        @search="handleSearch"
-        :searchableFields="searchableFields"
-        :isLoading="isLoading"
-        class="tw-mb-3"
-      />
+      <FilterPanel @search="handleSearch" :isLoading="isLoading" class="tw-mb-3" />
       <DataTable
         :data="affiliates"
         :headers="headers"
@@ -93,6 +88,8 @@ import Container from '@/components/Container.vue'
 
 import { IFilters } from '@/types'
 import { IAffiliate } from '@/types/data'
+import { replaceSearchTexts } from '@/utils/filtering'
+import { DEFAULT_FILTERS, DEFAULT_STATUS_REPLACE_VALUES } from '@/defaults/filtering'
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
@@ -112,7 +109,18 @@ const { displayMessage } = useDisplayMessage()
 // Affiliate Table ----------------------------------------
 
 import { useAffiliateTable } from './composables/affiliateTable'
-const { headers, searchableFields } = useAffiliateTable()
+const { headers } = useAffiliateTable()
+
+// --------------------------------------------------------
+
+// Handle Filtering ---------------------------------------
+
+const filters = ref<IFilters>({ ...DEFAULT_FILTERS })
+
+function handleSearch({ searches, limit }: IFilters) {
+  filters.value = { searches: replaceSearchTexts(searches, DEFAULT_STATUS_REPLACE_VALUES), limit }
+  initAffiliateList()
+}
 
 // --------------------------------------------------------
 
@@ -127,7 +135,7 @@ const affiliates = ref<IAffiliate[]>([])
 
 async function initAffiliateList() {
   try {
-    affiliates.value = await getAffiliates()
+    affiliates.value = await getAffiliates(filters.value)
     setAffiliateOptions(affiliates.value)
   } catch (error) {
     console.error(error)
@@ -142,13 +150,6 @@ async function initAffiliateList() {
   }
 }
 initAffiliateList()
-
-// --------------------------------------------------------
-
-// Handle Filtering ---------------------------------------
-
-const filters = ref({ searches: [], limit: 0 } as IFilters)
-const handleSearch = ({ searches, limit }: IFilters) => (filters.value = { searches, limit })
 
 // --------------------------------------------------------
 

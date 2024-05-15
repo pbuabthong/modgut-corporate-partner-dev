@@ -275,7 +275,9 @@ import MultiSelect from 'primevue/multiselect'
 import Button from 'primevue/button'
 
 import { IChoice, IGroupChoice, InputBoxType, LabelCaseType } from '@/types'
-import { DEFAULT_DATE_PRIMEVUE_FORMAT, DEFAULT_LIMIT_CHOICES } from '@/assets/default'
+import { DEFAULT_DATE_PRIMEVUE_FORMAT } from '@/assets/default'
+import { convertToAPATitleCase } from '@/utils/string'
+import { DEFAULT_LIMIT_CHOICES } from '@/defaults/filtering'
 
 const TYPES = {
   INPUT_TEXT: ['floatLabel'],
@@ -310,8 +312,8 @@ const props = defineProps({
     type: Array as PropType<IChoice[] | undefined>,
     default: DEFAULT_LIMIT_CHOICES,
   },
-  optionGroupLabel: { type: String, default: "groupLabel" },
-  optionGroupChildren: { type: String, default: "items" },
+  optionGroupLabel: { type: String, default: 'groupLabel' },
+  optionGroupChildren: { type: String, default: 'items' },
   groupOptions: {
     type: Array as PropType<IGroupChoice[] | undefined>,
     default: undefined,
@@ -395,8 +397,6 @@ function getSuperscriptNumber(option: IChoice) {
 // -----------------------------------------------
 
 // Handle Convert Case ---------------------------
-
-import { convertToAPATitleCase } from '@/utils/string'
 
 function handleConvertCase() {
   if (!props.caseConverter) return

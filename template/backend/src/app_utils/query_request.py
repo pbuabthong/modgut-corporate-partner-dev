@@ -43,7 +43,8 @@ def filter_by_parts(serialized_data, request, fields):
         return serialized_data
     for data in list(serialized_data):
         matches = []
-        field_data = '&'.join([str(data[field] or '') for field in fields])
+        # Get the data from the fields and join them with '&' (Replace None with '' and convert to uppercase)
+        field_data = '&'.join([str(data[field] if data[field] != None else '').upper() for field in fields])
         for text in texts:
             matches.append(text in field_data)
         if sum(matches) < len(texts):
@@ -68,7 +69,8 @@ def filter_by_parts_single(serialized_data, request, fields):
     if not len(texts):
         return True
     matches = []
-    field_data = '&'.join([str(serialized_data[field] or '') for field in fields])
+    # Get the data from the fields and join them with '&' (Replace None with '' and convert to uppercase)
+    field_data = '&'.join([str(serialized_data[field] if serialized_data[field] != None else '').upper() for field in fields])
     for text in texts:
         matches.append(text in field_data)
     if sum(matches) < len(texts):
