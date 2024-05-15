@@ -234,10 +234,34 @@ pipelines:
   custom:
     update-app-version:
       - step:
-          <<: *run-python
+          name: Run Python script
+          image: python:3.9
+          script:
+            - pip install -r ./requirements.txt
+            - python3 ./update_app_version.py
           deployment: Test
       - step:
-          <<: *get-vm-label-and-update-version
+          name: Get VM label
+          image: google/cloud-sdk
+          script:
+            - echo $GCLOUD_API_KEY > gcp-key.json
+            - gcloud auth activate-service-account --key-file=gcp-key.json
+            - VM_LABEL=$(gcloud compute instances describe modgut-s2-partner-main-cat-a --project=$GCLOUD_PROJECT --zone=$GCLOUD_SRC_DISK_ZONE --format="value(labels['app_version'])")
+            - echo "VM_LABEL=$VM_LABEL"
+            - |
+              if [ -z "$VM_LABEL" ]; then
+                echo "VM_LABEL is empty"
+                NEW_VM_LABEL="0-0-0"
+                echo "${NEW_VM_LABEL}
+              else
+                IFS='-' read -r -a version <<< "${VM_LABEL}"
+                major="${version[0]}"
+                minor="${version[1]}"
+                patch="$(( ${version[2]} + 1 ))"
+                NEW_VM_LABEL="${major}-${minor}-${patch}"
+                echo "${NEW_VM_LABEL}"
+              fi
+            - gcloud compute instances add-labels modgut-s2-partner-main-cat-a --labels=app_version=$NEW_VM_LABEL --zone=$GCLOUD_SRC_DISK_ZONE --project=$GCLOUD_PROJECT
           deployment: Test
     deploy-dev:
       - step:
