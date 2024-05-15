@@ -604,7 +604,7 @@ async function getSiteAdmin() {
   const params = { role_id: 4, affiliate_id: route.params.id }
   try {
     const result = await axios.get('/api/staff_account/list', { params })
-    siteAdminBeforeChange.value = JSON.parse(JSON.stringify(result.data[0]))
+    if (result.data[0]) siteAdminBeforeChange.value = JSON.parse(JSON.stringify(result.data[0]))
   } catch (error) {
     console.error(error)
     displayMessage.value.severity = 'error'

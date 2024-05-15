@@ -19,7 +19,7 @@
           </td>
         </span>
         <td v-else-if="key == 'type'">
-          {{ t(`affiliateType.${data[key as keyof IAffiliate]}`) }}
+          {{ data[key as keyof IAffiliate] && t(`affiliateType.${data[key as keyof IAffiliate]}`) }}
         </td>
         <td v-else>
           {{ data[key as keyof IAffiliate] }}
