@@ -1,12 +1,7 @@
 <template>
   <div>
     <Container :title="t('title.kits')" icon="fa-solid fa-vial">
-      <FilterPanel
-        @search="handleSearch"
-        :searchableFields="searchableFields"
-        :isLoading="isLoading"
-        class="tw-mb-3"
-      />
+      <FilterPanel @search="handleSearch" :isLoading="isLoading" class="tw-mb-3" />
       <DataTable
         :data="kits"
         :headers="headers"
@@ -87,6 +82,7 @@ import StatusCell from './components/StatusCell.vue'
 import { IFilters } from '@/types'
 import { ITestKitDT } from '@/types/data'
 import { formatDate } from '@/utils/date'
+import { replaceSearchTexts } from '@/utils/filtering'
 import { DEFAULT_LIMIT_SELECTED } from '@/defaults/filtering'
 
 import { useI18n } from 'vue-i18n'
@@ -101,7 +97,7 @@ const { isLoading, setLoading } = useLoading()
 // Kit Table -------------------------------------------------
 
 import { useKitTable } from './composables/kitTable'
-const { headers, searchableFields } = useKitTable()
+const { headers } = useKitTable()
 
 // -----------------------------------------------------------
 
@@ -110,7 +106,7 @@ const { headers, searchableFields } = useKitTable()
 const filters = ref<IFilters>({ searches: [], limit: DEFAULT_LIMIT_SELECTED })
 
 function handleSearch({ searches, limit }: IFilters) {
-  filters.value = { searches, limit }
+  filters.value = { searches: replaceSearchTexts(searches, []), limit }
   initTestKits()
 }
 
@@ -152,5 +148,4 @@ function checkDisabledReportButton(data: ITestKitDT) {
 }
 
 // -----------------------------------------------------------
-
 </script>
