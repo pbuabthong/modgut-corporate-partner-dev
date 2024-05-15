@@ -124,18 +124,11 @@ class LoginRequestOtp(APIView):
         destination = request.data.get("destination")
 
         try:
-            if "@" in destination:
-                type_login = "login-email"
-                channel = "email"
-                account_user_obj = get_object_or_404(
-                    User, email=destination, partner=settings.PARTNER_ID
-                )
-            else:
-                type_login = "login-mobile"
-                channel = "mobile"
-                account_user_obj = get_object_or_404(
-                    User, account_mobile=destination, partner=settings.PARTNER_ID
-                )
+            type_login = "login-email"
+            channel = "email"
+            account_user_obj = get_object_or_404(
+                User, email=destination, partner=settings.PARTNER_ID
+            )
 
             # Check if user is active
             if not check_active_user(account_user_obj):
@@ -190,8 +183,8 @@ class LoginRequestOtp(APIView):
 
             if type(error) == Http404:
                 response_status = status.HTTP_404_NOT_FOUND
-                error = "This email or mobile number is not registered in the system"
-                error_i18n = "emailOrMobileNotFound"
+                error = "This email is not registered in the system."
+                error_i18n = "emailNotFound"
             elif type(error) == RequestOnCooldownError:
                 response_status = status.HTTP_429_TOO_MANY_REQUESTS
                 error = "The OTP has been sent. Please try again in 30 seconds."
