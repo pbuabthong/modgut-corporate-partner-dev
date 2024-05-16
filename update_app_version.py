@@ -16,8 +16,10 @@ connection = psycopg.connect(
 # Creating a cursor
 cursor = connection.cursor()
 
+
+
 # Executing SQL queries
-cursor.execute("SELECT * FROM partner_partner")
+cursor.execute("INSERT INTO partner_template (app_ver, gcp_instance_template_name) VALUES ('', '')")
 datasets = cursor.fetchall()
 
 for data in datasets:
