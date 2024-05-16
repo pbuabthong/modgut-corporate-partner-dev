@@ -40,10 +40,10 @@
       >
         <div class="tw-text-center">
           <div class="tw-mb-6">
-            {{ t('instruction.confirmWithdrawConsentByCustomer[0]') }}
+            <!-- {{ t('instruction.confirmWithdrawConsentByCustomer[0]') }} -->
             <span class="tw-font-medium">{{ preFillConsent.consent_giver }}</span
             ><br />
-            {{ t('instruction.confirmWithdrawConsentByCustomer[1]') }}<br />
+            <!-- {{ t('instruction.confirmWithdrawConsentByCustomer[1]') }}<br /> -->
           </div>
           <div class="tw-mt-6">
             <Checkbox inputId="confirm-sent" v-model="confirmSent" :binary="true" class="tw-mr-2" />

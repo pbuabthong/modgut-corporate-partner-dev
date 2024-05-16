@@ -5,7 +5,7 @@
       :src="consentFile"
       class="tw-w-full tw-aspect-a4 lg:tw-aspect-video tw-hidden md:tw-block"
     ></iframe>
-    <ConsentPlainText />
+    <ConsentPlainText :consentPlainText="consentPlainText" />
     <div class="tw-mt-6">
       <Message v-if="displayMessage.isShown" :severity="displayMessage.severity" :closable="false">
         {{ displayMessage.message }}
@@ -13,9 +13,8 @@
       <div class="tw-my-6 tw-flex">
         <Checkbox inputId="confirm-sent" v-model="confirmSent" :binary="true" class="tw-mr-2" />
         <label :class="{ 'tw-font-bold': confirmSent }" for="confirm-sent" class="tw-mb-0">
-          {{ t('instruction.confirmConsentByCustomer[0]')
-          }}{{ t('instruction.confirmConsentByCustomer[1]') }}</label
-        >
+          {{ t('instruction.confirmConsentByCustomer') }}
+        </label>
       </div>
       <div class="tw-grid sm:tw-grid-cols-2 tw-grid-cols-1 tw-gap-6">
         <InputBox
@@ -43,29 +42,7 @@
         />
       </div>
     </div>
-    <!-- Dialiog #1: Confirm to give consent -->
-    <!-- <Dialog
-      v-model:visible="confirm"
-      type="warn"
-      noLabel="common.cancel"
-      yesLabel="common.confirm"
-      :disabled="isLoading || !confirmSent"
-      @confirm="createConsent"
-    >
-      <div class="tw-text-center">
-        <div class="tw-mb-6">
-          {{ t('instruction.confirmConsentByCustomer[0]') }}
-          <span class="tw-font-medium">{{ preFillConsent.consent_giver }}</span
-          ><br />
-          {{ t('instruction.confirmConsentByCustomer[1]') }}<br />
-        </div>
-        <div class="tw-mt-6">
-          <Checkbox inputId="confirm-sent" v-model="confirmSent" :binary="true" class="tw-mr-2" />
-          <label for="confirm-sent" class="tw-mb-0">{{ t('common.confirm') }}</label>
-        </div>
-      </div>
-    </Dialog> -->
-    <!-- Dialiog #2: Close Success or already have consent messgage then redirect to view consent -->
+    <!-- Dialiog: Close Success or already have consent messgage then redirect to view consent -->
     <Dialog
       v-model:visible="confirmSecond"
       type="success"
@@ -125,7 +102,7 @@ const { isLoading, setLoading } = useLoading(false)
 
 // States ------------------------------------
 
-const confirm = ref(false)
+// const confirm = ref(false)
 const confirmSecond = ref(false)
 const consentFile = ref()
 const consentPlainText = ref()
@@ -213,9 +190,9 @@ function viewConsent(given: boolean) {
 
 const confirmSent = ref(false)
 
-function toggleConfirmConsent() {
-  confirm.value = true
-}
+// function toggleConfirmConsent() {
+//   confirm.value = true
+// }
 
 // -------------------------------------------
 

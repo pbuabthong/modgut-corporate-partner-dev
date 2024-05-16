@@ -1,18 +1,119 @@
 <template>
-  <div class="tw-leading-relaxed tw-block md:tw-hidden">
+  <div v-if="props.consentPlainText != 'ENG'" class="tw-leading-relaxed tw-block md:tw-hidden">
+    <p class="tw-font-bold tw-text-center tw-my-3 tw-text-lg">
+      Letter of Consent to Collect, Use, and Disclose Personal Information of Mod Gut’s Gut
+      Microbiome Test Service
+    </p>
+
+    <p class="tw-text-right tw-my-3 tw-overflow-hidden tw-whitespace-nowrap">Date______________</p>
+
+    <div class="tw-flex">
+      <p class="tw-indent-4 tw-whitespace-nowrap tw-w-fit">I am</p>
+      <p class="tw-overflow-hidden tw-whitespace-nowrap">
+        __________________________________________
+      </p>
+      <p>&nbsp;.</p>
+    </div>
+
+    <div class="tw-my-3 tw-overflow-hidden">
+      <p class="tw-w-fit tw-inline">with the identity card number/passport number</p>
+      <p class="tw-whitespace-nowrap tw-inline">__________________________________________</p>
+    </div>
+
+    <p class="tw-my-3">
+      as the owner of personal data. I hereby have given my consent to Mod Gut Co., Ltd. (hereafter
+      called “the company”) to collect, use, and disclose my personal information under the terms,
+      conditions, and objectives as follows:
+    </p>
+
+    <p class="tw-my-3">
+      1. The personal data collected and utilized by the company include: (1) general information,
+      which pertains to details about an individual enabling the identification of that personal
+      data, whether directly or indirectly, such as name, surname, date of birth, age, address,
+      gender, telephone number, national ID, passport number, email, LINE ID, Facebook username, and
+      pictures; and (2) sensitive personal data, which may include biological data, health
+      information, criminal history, and information contained in identity documents, etc. Only data
+      that are complete, accurate, current, and of high quality will be utilized in accordance with
+      the purposes set forth in this letter of consent. The company will take strict measures in
+      security as well as in preventing the use of personal data without prior permission from the
+      owner.
+    </p>
+
+    <p class="tw-my-3">
+      2. Regarding the consent for the collection, use, and disclosure of personal data, I agree
+      that the company may collect, use, and disclose my personal data for the purpose of utilizing
+      gut microbiome testing services to detect microbial community in the gut and compare them to
+      microbial communities of Mod Gut’s anonymously collected gut microbiome database. This will
+      lead to product development and recommendations to improve health-related quality of life. I
+      consent to the company transmitting, transferring, using, and/or disclosing my personal data
+      to individuals within the company, other affiliated companies, information processors, any
+      legal entity, or any person involved in contracts or business partnerships or alliances with
+      the company, including service providers involved in information technology, data analysis,
+      statistics, research and product development, etc.
+    </p>
+
+    <p class="tw-my-3">
+      3. Regarding the revocation of consent and the results thereof, I, as the owner of personal
+      data, may revoke my consent in whole or in part to this letter of consent at any time by
+      notifying the company in writing of my intention to do so, and the company may request to know
+      reason for it. However, withdrawing my consent will not affect the legal effectiveness or
+      validity of the collection, use, and disclosure of my personal data while my consent was in
+      effect. In the event that the revocation of consent has an effect on any of my rights or
+      duties, I will be responsible for the consequences and the results thereof. Additionally, in
+      the event that the Personal Data Protection Committee determines any future rules and
+      procedures that necessitate changes, modifications, or amendments to this letter of consent, I
+      am willing to provide the company with new consent.
+    </p>
+
+    <p class="tw-my-3">
+      4. The company undertakes to comply with the requirements set forth in this letter of consent,
+      and any information relating to me will be kept confidential. Only a summary of the findings,
+      without disclosing my identification, may be revealed. If I am not treated exactly as stated
+      in this letter of consent, I will have the right to make a complaint through Customer Service
+      at Mod Gut Co., Ltd., Knowledge Xchange (KX) 110/1 Room 1423, 14th floor, Krung Thonburi Road,
+      Bang Lam Phu Lang, Khlong San, Bangkok 10600 Thailand, Email: customerservice@modgut.com,
+      Telephone: +66 64-045-9994.
+    </p>
+
+    <p class="tw-my-3 tw-indent-4">
+      I have read the above statements and have a good understanding of all aspects before agreeing
+      to this letter of consent. I am not waiving any rights I should have under the law.
+    </p>
+
+    <p class="tw-text-right tw-my-3 tw-overflow-hidden tw-whitespace-nowrap">
+      Signature______________
+    </p>
+  </div>
+
+  <div v-else class="tw-leading-relaxed tw-block md:tw-hidden">
     <p class="tw-font-bold tw-text-center tw-my-3 tw-text-lg">
       หนังสือยินยอมให้เก็บรวบรวม ใช้ และเปิดเผยข้อมูลส่วนบุคคล
     </p>
-    <p class="tw-my-3 tw-text-right tw-my-3">วันที่______________</p>
-    <p class="tw-indent-4 tw-overflow-hidden tw-my-3">
-      ข้าพเจ้า__________________________________________
+
+    <p class="tw-text-right tw-my-3 tw-overflow-hidden tw-whitespace-nowrap">
+      วันที่______________
     </p>
-    <p class="tw-my-3">เลขประจำตัวประชาชน_____________________</p>
+
+    <div class="tw-flex">
+      <p class="tw-indent-4 tw-whitespace-nowrap tw-w-fit">ข้าพเจ้า</p>
+      <p class="tw-overflow-hidden tw-whitespace-nowrap">
+        __________________________________________
+      </p>
+    </div>
+
+    <div class="tw-flex tw-my-3">
+      <p class="tw-whitespace-nowrap tw-w-fit">เลขประจำตัวประชาชน</p>
+      <p class="tw-overflow-hidden tw-whitespace-nowrap">
+        __________________________________________
+      </p>
+    </div>
+
     <p class="tw-my-3">
       ในฐานะเจ้าของข้อมูลส่วนบุคคลขอให้ความยินยอมแก่ บริษัท มด กัต จำกัด (ซึ่งต่อไปนี้จะเรียกว่า
       "บริษัท") ในการเก็บรวบรวม ใช้หรือเปิดเผยข้อมูลส่วนบุคคลของข้าพเจ้า
       ที่มีอยู่กับบริษัทได้ภายใต้ข้อกำหนด เงื่อนไข และวัตถุประสงค์ ดังต่อไปนี้
     </p>
+
     <p class="tw-my-3">
       ข้อ 1. ข้อมูลที่จัดเก็บและใช้โดยบริษัท
       ข้อมูลส่วนบุคคลของเจ้าของข้อมูลส่วนบุคคลที่บริษัทได้รับมา ได้แก่ (1) ข้อมูลทั่วไป หมายความว่า
@@ -26,6 +127,7 @@
       และบริษัทจะดำเนินมาตรการที่เข้มงวดในการรักษาความมั่นคงปลอดภัย
       ตลอดจนการป้องกันมิให้มีการนำข้อมูลส่วนบุคคลไปใช้โดยมิได้รับอนุญาตจากเจ้าของข้อมูลส่วนบุคคลก่อน
     </p>
+
     <p class="tw-my-3">
       ข้อ 2. ความยินยอมให้เก็บรวบรวม ใช้ และเปิดเผยข้อมูลส่วนบุคคล
       ข้าพเจ้าตกลงยินยอมให้บริษัทเก็บรวบรวม ใช้ และ
@@ -41,6 +143,7 @@
       หรือผู้ให้บริการที่เป็นบุคคลภายนอก เช่น ผู้ให้บริการเกี่ยวกับเทคโนโลยีสารสนเทศ
       การวิเคราะห์ข้อมูล สถิติ การวิจัย และพัฒนาผลิตภัณฑ์ เป็นต้น
     </p>
+
     <p class="tw-my-3">
       ข้อ 3. วิธีการเพิกถอนความยินยอมและผลการเพิกถอนความยินยอม
       ข้าพเจ้าในฐานะเจ้าของข้อมูลส่วนบุคคลอาจเพิกถอนความยินยอมทั้งหมดหรือส่วนใดส่วนหนึ่งตามหนังสือยินยอมฉบับนี้โดยข้าพเจ้าจะแจ้งให้บริษัททราบเป็นหนังสือ
@@ -48,14 +151,13 @@
       จะไม่ส่งผลกระทบต่อการเก็บ รวบรวม ใช้ หรือเปิดเผย ข้อมูลส่วนบุคคล
       ที่ข้าพเจ้าได้ยินยอมแก่บริษัทไปแล้วก่อนหน้านั้น
       ในกรณีที่การเพิกถอนความยินยอมเกิดผลกระทบต่อสิทธิ หรือหน้าที่ใด ๆ ของข้าพเจ้า
-      ข้าพเจ้ายอมรับผลกระทบที่เกิดจากการนั้นได้
-    </p>
-    <p class="tw-my-3">
-      อนึ่ง ในกรณีที่คณะกรรมการคุ้มครองข้อมูลส่วนบุคคลกำหนดหลักเกณฑ์วิธีการใด ๆ
+      ข้าพเจ้ายอมรับผลกระทบที่เกิดจากการนั้นได้ อนึ่ง
+      ในกรณีที่คณะกรรมการคุ้มครองข้อมูลส่วนบุคคลกำหนดหลักเกณฑ์วิธีการใด ๆ
       ในอนาคตที่มีผลทำให้การให้ความยินยอมตามหนังสือยินยอมฉบับนี้จะต้องเปลี่ยนแปลง ปรับปรุง หรือแก้ไข
       เพื่อให้สอดคล้องกับหลักเกณฑ์และวิธีการดังกล่าว
       ข้าพเจ้ายินดีที่จะให้บริษัทดำเนินการจัดทำหนังสือขึ้นใหม่
     </p>
+
     <p class="tw-my-3">
       ข้อ 4. บริษัทรับรองว่าจะปฏิบัติตามสิ่งที่ได้ระบุไว้ในหนังสือยินยอมนี้ และข้อมูลใด ๆ
       ที่เกี่ยวข้องกับข้าพเจ้า จะเก็บรักษาเป็นความลับ และเปิดเผยได้เฉพาะในรูปแบบบทสรุปผลการวิจัย
@@ -65,10 +167,19 @@
       แขวงบางลำภูล่าง เขตคลองสาน กรุงเทพมหานคร 10600 อีเมล์ customerservice@modgut.com โทรศัพท์
       064-045-9994
     </p>
+
     <p class="tw-my-3 tw-indent-4">
-      ข้าพเจ้าได้อ่านข้อความข้างต้นแล้วมีความเข้าใจดีทุกประการก่อนตกลงยินยอม โดยการยินยอมนี้
-      ข้าพเจ้าไม่ได้สละสิทธิ์ใด ๆ ที่ข้าพเจ้าพึงมีตามกฎหมาย
+      ข้าพเจ้าได้อ่านข้อความข้างต้นแล้วมีความเข้าใจดีทุกประการก่อนตกลงยินยอม โดยการยินยอมนี้ ข้าพเจ้าไม่ได้สละสิทธิ์ใด ๆ ที่ข้าพเจ้าพึงมีตามกฎหมาย
     </p>
-    <p class="tw-my-3 tw-text-right tw-my-3">ลงชื่อ______________</p>
+
+    <p class="tw-text-right tw-my-3 tw-overflow-hidden tw-whitespace-nowrap">
+      ลงชื่อ______________
+    </p>
   </div>
 </template>
+
+<script setup lang="ts">
+const props = defineProps({
+  consentPlainText: { type: String, required: true },
+})
+</script>
