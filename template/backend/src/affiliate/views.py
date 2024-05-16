@@ -196,6 +196,7 @@ class Affiliate(APIView):
 
                 # Check if staff is new or existing
                 if staff["id"] == None:
+
                     # Generated & Formatted data
                     username = generate_username_from_email(staff["email"])
                     account_mobile = staff["account_mobile"] or None
@@ -242,6 +243,7 @@ class Affiliate(APIView):
 
                     # Update affiliate of the existing staff
                     account_user_obj.affiliate = new_affiliate_obj
+                    account_user_obj.save()
 
                     # Manage display role
                     partner_obj = partner.objects.get(id=int(settings.PARTNER_ID))
