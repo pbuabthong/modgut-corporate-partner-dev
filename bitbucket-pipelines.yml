@@ -104,13 +104,6 @@ definitions:
           - gcloud compute images create "$NEW_IMAGE_NAME" --source-disk=$GCLOUD_SRC_DISK --source-disk-zone=$GCLOUD_SRC_DISK_ZONE --project=$GCLOUD_PROJECT
 
           # Get the latest instance template version
-          # - LATEST_TEMPLATE_VERSION=$(gcloud compute instance-templates list --project=$GCLOUD_PROJECT --filter="name~^template-v[0-9]*$" --format="value(NAME)" | awk -F 'v' '{print $2}' | sort -n | tail -n 1)
-          # - |
-          #   if [ -z "$LATEST_TEMPLATE_VERSION" ]; then
-          #     NEW_TEMPLATE_VERSION=1
-          #   else
-          #     NEW_TEMPLATE_VERSION=$((LATEST_TEMPLATE_VERSION + 1))
-          #   fi
           - NEW_TEMPLATE_VERSION=$(cat template/frontend/public/version.txt)
           - |
               IFS='.' read -r -a version <<< "${NEW_TEMPLATE_VERSION}"
@@ -131,7 +124,12 @@ definitions:
               --network-tier="premium" \
               --tags="http-server,https-server,test-web,test-8100,web" \
               --metadata "ansible-public-key=$DECODED_PUBLIC_KEY" \
-              --metadata-from-file startup-script=./startup_script.sh       
+              --metadata-from-file startup-script=./startup_script.sh
+          - IP_LIST=$(gcloud compute instances list --project=$GCLOUD_PROJECT --filter="name~^modgut-s2-partner AND status=RUNNING" --format="value(networkInterfaces[0].accessConfigs[0].natIP)")
+          - >
+            IP_LIST="${REMOTE_IP}
+            ${IP_LIST}"
+          - echo $IP_LIST       
 
     - step: &rsync-update-and-ssh-run
         name: Update files and run deploy commands
@@ -158,11 +156,11 @@ definitions:
               ssh -A $REMOTE_USER@$IP "cd $REMOTE_PATH && $DEPLOY_COMMAND"
             done
 
-    - step: &bump-and-tag-app-ver-b4
-        name: Bump app version and tag commit for main branch
+    - step: &bump-and-tag-app-ver
+        name: Bump app version and tag commit for master branch
         script:
           - echo "The destination branch is $BITBUCKET_PR_DESTINATION_BRANCH"
-          - if [ "$BITBUCKET_PR_DESTINATION_BRANCH" != abc ]; then exit 0 ; fi
+          - if [ "$BITBUCKET_PR_DESTINATION_BRANCH" != master ]; then exit 0 ; fi
           # This will only run on PRs to main branch (main)
           - apt-get update && apt-get -y install jq
           # REPO_ACCESS_TOKEN from Repository Settings > Access tokens
@@ -175,33 +173,28 @@ definitions:
           - echo "${APP_VERSION}" > template/frontend/public/version.txt
           - git add template/frontend/public/version.txt
           - git commit -m "[skip ci] Bump version" && git push || true
-          # - git tag $APP_VERSION && git push origin refs/tags/${APP_VERSION} || true
-    
-
-    # - step: &get-vm-label-and-update-version
-    #     name: Get VM label
-    #     image: google/cloud-sdk
-    #     script:
-    #       - echo $GCLOUD_API_KEY > gcp-key.json
-    #       - gcloud auth activate-service-account --key-file=gcp-key.json
-    #       - VM_LABEL=$(gcloud compute instances describe modgut-s2-partner-main-cat-a --project=$GCLOUD_PROJECT --zone=$GCLOUD_SRC_DISK_ZONE --format="value(labels['app_version'])")
-    #       - echo "VM_LABEL=$VM_LABEL"
-    #       - |
-    #         if [ -z "$VM_LABEL" ]; then
-    #           echo "VM_LABEL is empty"
-    #           NEW_VM_LABEL="0-0-0"
-    #           echo "${NEW_VM_LABEL}
-    #         else
-    #           IFS='-' read -r -a version <<< "${VM_LABEL}"
-    #           major="${version[0]}"
-    #           minor="${version[1]}"
-    #           patch="$(( ${version[2]} + 1 ))"
-    #           NEW_VM_LABEL="${major}-${minor}-${patch}"
-    #           echo "${NEW_VM_LABEL}"
-    #         fi
-    #       - gcloud compute instances add-labels modgut-s2-partner-main-cat-a --labels=app_version=$NEW_VM_LABEL --zone=$GCLOUD_SRC_DISK_ZONE --project=$GCLOUD_PROJECT
+          - git tag $APP_VERSION && git push origin refs/tags/${APP_VERSION} || true
+ 
 pipelines:
   pull-requests:
+    develop:
+      - step:
+          <<: *check-ts-build
+          condition:
+            changesets:
+              includePaths:
+                - "template/frontend/**"
+      - step:
+          <<: *bump-and-tag-app-ver
+    'hotfix/*':
+      - step:
+          <<: *check-ts-build
+          condition:
+            changesets:
+              includePaths:
+                - "template/frontend/**"
+      - step:
+          <<: *bump-and-tag-app-ver
     '**':
       - step:
           <<: *check-ts-build
@@ -209,8 +202,6 @@ pipelines:
             changesets:
               includePaths:
                 - "template/frontend/**" 
-      - step:
-          <<: *bump-and-tag-app-ver-b4
   branches:
     develop:
       - step:
@@ -263,10 +254,10 @@ pipelines:
       - step:
           <<: *rsync-update-and-ssh-run
           deployment: Test
-    manual-update-s2-instance-template-dev:
-      - step:
-          <<: *update-s2-instance-template
-          deployment: Test
+    # manual-update-s2-instance-template-dev:
+    #   - step:
+    #       <<: *update-s2-instance-template
+    #       deployment: Test
     re-build-and-deploy-dev:
       - step:
           <<: *build-vue-app
