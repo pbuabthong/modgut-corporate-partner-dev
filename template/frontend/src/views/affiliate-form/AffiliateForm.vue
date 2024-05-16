@@ -541,6 +541,17 @@ function checkDisabledAccountFields(key: string) {
   return isSelectedExisting.value
 }
 
+// Watch role change, undo if try to add same system_role
+watch(
+  () => accountData.roles,
+  (newVal, oldVal) => {
+    const systemRoleList = newVal.map((role) => role.system_role)
+    const systemRoleSet = new Set(systemRoleList)
+    if (systemRoleList.length === systemRoleSet.size) return
+    accountData.roles = oldVal
+  }
+)
+
 // ------------------------------------------------------------------------------------------------
 
 // Edit added affiliate ---------------------------------------------------------------------------
