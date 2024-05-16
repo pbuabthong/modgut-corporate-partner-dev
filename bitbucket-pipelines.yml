@@ -134,9 +134,8 @@ definitions:
               templates_array+=("$line")
             done <<< "$instance_templates"
           - echo "${templates_array[@]}"
-    
-          #     # Calculate the number of templates to delete
-          # - num_templates_to_delete=$((${#templates_array[@]} - 5))
+          - num_templates_to_delete=$((${#templates_array[@]} - 5))
+          - echo "$num_templates_to_delete"
 
           # # If there are more than 5 templates, delete the older ones
           # - |
