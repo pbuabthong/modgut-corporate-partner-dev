@@ -150,11 +150,11 @@ definitions:
             fi
 
     - step: &run-python
-      name: Run Python script
-      image: python:3.9
-      script:
-          - pip install -r ./requirements.txt
-          - python3 ./update_app_version.py
+        name: Run Python script
+        image: python:3.9
+        script:
+            - pip install -r ./requirements.txt
+            - python3 ./update_app_version.py
 
     - step: &rsync-update-and-ssh-run
         name: Update files and run deploy commands
