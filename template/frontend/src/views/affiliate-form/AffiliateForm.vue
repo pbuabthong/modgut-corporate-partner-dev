@@ -353,12 +353,29 @@ const affiliateForm = reactive<IAffiliateForm>(config)
 
 // Select Existing Account
 function selectExisting(account: IAccount) {
+  // If account is not selected, return
   if (!account) return
+
+  // Assign reserved roles to the ACCOUNT_ROLE_CHOICES if it's not exist
+  const roleGroups = ROLE_GROUP_TEMPLATE.map((t) => t.groupLabel)
+  let reservedRoles: IChoice[] = []
+  account.roles.forEach((role) => {
+    if (!roleGroups.includes(role.system_role)) reservedRoles.push(createRoleChoice(role, true))
+  })
+  if (reservedRoles.length > 0) {
+    ACCOUNT_ROLE_CHOICES.value = [
+      { groupLabel: 'Reserved', items: reservedRoles },
+      ...ACCOUNT_ROLE_CHOICES.value,
+    ]
+  }
+
+  // Assign account data to the form except the affiliate field
   Object.entries(account).forEach(([key, val]) => {
-    // Assign to data
     if (key == 'affiliate') return
     accountData[key as keyof IAccount] = val as never
   })
+
+  // Set selected state
   isSelectedExisting.value = true
 }
 
@@ -463,7 +480,7 @@ function addAffiliate() {
 // Adding Account ---------------------------------------------------------------------------------
 
 import { useSiteAdminForm } from './composables/siteAdminForm'
-const { fields: accountForm } = useSiteAdminForm()
+const { fields: accountForm, ACCOUNT_ROLE_CHOICES } = useSiteAdminForm()
 
 // Section of the form
 const isSiteAdminSection = ref(false)
@@ -648,7 +665,7 @@ function confirmUpdateStatus() {
 
 // Handle unsave changes or nothing changes --------------------------------------------------------
 
-import { getInvalidKeys, setFormValidationStates, isDiffer } from '@/utils/form'
+import { getInvalidKeys, setFormValidationStates, isDiffer, createRoleChoice } from '@/utils/form'
 
 import { useDirty } from '@/composables/dirty'
 const { setDirty, clearDirty, isDirty } = useDirty()
@@ -727,6 +744,8 @@ watch(validationError, (ve: ValidationError) => {
 // Submit -----------------------------------------------------------------------------------------
 
 import { useToast } from '@/composables/toast'
+import { ROLE_GROUP_TEMPLATE } from '@/defaults/account'
+import { IChoice } from '@/types'
 const { showToast } = useToast()
 
 async function saveNewAffiliate() {
