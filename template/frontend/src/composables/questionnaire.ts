@@ -7,7 +7,7 @@ import { IQuestion, IQuestionnaire, IQuestionnaireAnswer } from '@/types/data'
 export function useQuestionnaire() {
   const id = ref<number>()
   const questionnaires = ref<IQuestionnaire[]>(questionnaire as unknown as IQuestionnaire[])
-  const finishState = ref({ finish_p1: false, finish_p2: false, finish_p3: false })
+  const finishState = ref({ finish_p1: false, finish_p2: false, finish_p3: false, finished_questionnaire: false })
 
   const listOfQuestions = computed<{ [key: string]: IQuestion }>(() => {
     const object: { [key: string]: any } = {}
@@ -42,6 +42,8 @@ export function useQuestionnaire() {
     Object.entries(finishState.value).forEach(([key, _]) => {
       finishState.value[key as keyof typeof finishState.value] = result.data[key]
     })
+    // Stored finish state
+    finishState.value.finished_questionnaire = result.data.finished_questionnaire
     return result.data as IQuestionnaireAnswer
   }
 
