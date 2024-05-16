@@ -1,12 +1,15 @@
 <template>
   <table class="tw-table-fixed tw-border-separate tw-border-spacing-y-6 tw-border-spacing-x-3">
     <tbody>
-      <tr v-for="(value, key) in data" width="12rem">
+      <tr v-for="(config, key) in headers.editDisplay" width="12rem">
         <td class="tw-text-slate-500 sm:tw-min-w-[6rem] tw-text-left">
-          {{ t((headers.editDisplay as any)[key].titleKey) }}
+          {{ t(config.titleKey) }}
         </td>
         <span v-if="key == 'is_active'">
-          <td v-if="value" class="tw-flex tw-items-center tw-text-emerald-500">
+          <td
+            v-if="data[key as keyof IAffiliate]"
+            class="tw-flex tw-items-center tw-text-emerald-500"
+          >
             <i class="fa-solid fa-check-circle fa-lg tw-mr-2"></i>
             Active
           </td>
@@ -16,24 +19,26 @@
           </td>
         </span>
         <td v-else-if="key == 'type'">
-          {{ t(`affiliateType.${value}`) }}
+          {{ data[key as keyof IAffiliate] && t(`affiliateType.${data[key as keyof IAffiliate]}`) }}
         </td>
         <td v-else>
-          {{ value }}
+          {{ data[key as keyof IAffiliate] }}
         </td>
       </tr>
       <slot></slot>
     </tbody>
   </table>
 </template>
-
 <script setup lang="ts">
+import { PropType } from 'vue'
+
+import headers from '../configs/headers.json'
+import { IAffiliate } from '@/types/data'
+
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
 
-import headers from '../configs/headers.json'
-
 defineProps({
-  data: { type: Object },
+  data: { type: Object as PropType<IAffiliate>, required: true },
 })
 </script>
