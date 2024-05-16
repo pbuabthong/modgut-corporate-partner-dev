@@ -34,7 +34,7 @@ from account.utils import is_exactly_doctor
 from .utils import (
     check_unique_identification_card_number,
     update_customer_data,
-    check_existing_customer,
+    get_existing_customers,
 )
 
 from .validators import validate_customer_data
@@ -155,7 +155,7 @@ class ExistingUser(APIView):
         last_name = request.data.get("last_name")
 
         # Get all customers that is not minor and have some identifier field
-        related_customers = check_existing_customer(
+        related_customers = get_existing_customers(
             identification_card_number, first_name, last_name
         )
 
@@ -254,8 +254,8 @@ class User(APIView):
             # * If exists, validate incoming data and update customer information
             if not check_unique_identification_card_number(identification_card_number):
 
-                # Get existing customer account
-                related_customer = check_existing_customer(
+                # Get existing customer account perfectly matched with identification_card_number
+                related_customer = get_existing_customers(
                     identification_card_number, first_name, last_name
                 ).first()
 
@@ -264,13 +264,13 @@ class User(APIView):
                     related_customer.first_name != first_name
                     or related_customer.last_name != last_name
                 ):
-                    raise ValidationError("Identication card number is already used")
+                    raise ValidationError("Identification card number is already used")
 
                 # Validate incoming data
                 validate_customer_data(
                     data=request.data,
                     affiliate_id=request.user.affiliate_id,
-                    customer_id=related_customer.id,
+                    exclude_id=related_customer.id,
                 )
 
                 customer_account_user = customer.objects.get(id=related_customer.id)
@@ -360,21 +360,21 @@ class User(APIView):
             return JsonResponse(customer_obj.data, safe=False)
 
         except ValidationError as e:
-            logging.error(f"Cannot creat enew customer account, invalid data: {e}")
+            logging.error(f"Cannot create a new customer account, invalid data: {e}")
             return JsonResponse(
                 {"error": str(e), "error_i18n": make_i18n_keyword(str(e))},
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
         except CustomErrorAsDict as e:
-            logging.error(f"Error occured on create new customer account: {e}")
+            logging.error(f"Error occured on create a new customer account: {e}")
             return JsonResponse(
                 {"error": e.error, "error_i18n": e.error_i18n},
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
         except Exception as e:
-            logging.error(f"Cannot create new customer account: {e}")
+            logging.error(f"Cannot create a new customer account: {e}")
             return JsonResponse(
                 {
                     "error": "Error occured while creating new customer",
@@ -424,7 +424,7 @@ class User(APIView):
 
             # Validate incoming data
             validate_customer_data(
-                data=data, affiliate_id=request.user.affiliate_id, customer_id=id
+                data=data, affiliate_id=request.user.affiliate_id, exclude_id=id
             )
 
             # If changes are found, update customer data and unconsent, otherwise go to next step

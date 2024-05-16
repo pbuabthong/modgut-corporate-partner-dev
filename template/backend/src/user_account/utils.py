@@ -122,28 +122,29 @@ def check_unique_identification_card_number(
     return True
 
 
-def check_existing_customer(identification_card_number, first_name, last_name):
+def get_existing_customers(identification_card_number, first_name, last_name):
     """
-    Check if user exists
+    Get existing customers that match the identification_card_number, first_name, and last_name
     """
 
     # Get all customers that is not minor and have some identifier field
     related_customers = customer.objects.filter(
         (
-            # Matched by first_name and last_name
+            # Matched by first_name and last_name or identification_card_number
             (
                 (~Q(first_name="") & ~Q(first_name=None) & Q(first_name=first_name))
                 & (~Q(last_name="") & ~Q(last_name=None) & Q(last_name=last_name))
             )
-            |
-            # Matched by identification_card_number
-            (
+            | (
                 ~Q(custom_user__identification_card_number="")
                 & Q(custom_user__identification_card_number=identification_card_number)
             )
         )
         & Q(parent_id=None)
     ).distinct()
+
+    if identification_card_number:
+        related_customers = related_customers.filter(custom_user__identification_card_number=identification_card_number)
 
     return related_customers
 
