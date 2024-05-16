@@ -204,7 +204,7 @@
             class="app-version tw-mt-auto tw-mx-6 tw-mb-3 theme-lg:tw-pb-16 xl:tw-pb-0 tw-text-center tw-text-pri-100 tw-text-xs"
           >
             Modgut Corporate Partner System<br />
-            App Version: {{ partnerStore.app_ver }}
+            App Version: {{ APP_VERSION }}
           </div>
         </div>
       </div>
@@ -239,7 +239,9 @@ import app from './js/app'
 import sidebar from './js/sidebar'
 // @ts-ignore
 import { registerPersistMetisMenu } from './modules/persistMenu'
+
 import { IMainNavigation } from '@/types'
+import { APP_VERSION } from '@/stores/system'
 import sidebarMenus from './configs/sidebarMenus.json'
 
 // Route Watcher

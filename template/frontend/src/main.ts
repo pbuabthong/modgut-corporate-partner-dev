@@ -24,6 +24,10 @@ import './assets/custom-primevue.css'
 // Custom CSS
 import './assets/custom.css'
 
+// Load Application Version
+import { readAppVersion } from '@/stores/system'
+readAppVersion()
+
 const app = createApp(App)
 
 // PrimeVue Components
