@@ -104,14 +104,22 @@ definitions:
           - gcloud compute images create "$NEW_IMAGE_NAME" --source-disk=$GCLOUD_SRC_DISK --source-disk-zone=$GCLOUD_SRC_DISK_ZONE --project=$GCLOUD_PROJECT
 
           # Get the latest instance template version
-          - LATEST_TEMPLATE_VERSION=$(gcloud compute instance-templates list --project=$GCLOUD_PROJECT --filter="name~^template-v[0-9]*$" --format="value(NAME)" | awk -F 'v' '{print $2}' | sort -n | tail -n 1)
+          # - LATEST_TEMPLATE_VERSION=$(gcloud compute instance-templates list --project=$GCLOUD_PROJECT --filter="name~^template-v[0-9]*$" --format="value(NAME)" | awk -F 'v' '{print $2}' | sort -n | tail -n 1)
+          # - |
+          #   if [ -z "$LATEST_TEMPLATE_VERSION" ]; then
+          #     NEW_TEMPLATE_VERSION=1
+          #   else
+          #     NEW_TEMPLATE_VERSION=$((LATEST_TEMPLATE_VERSION + 1))
+          #   fi
+          - NEW_TEMPLATE_VERSION=$(cat template/frontend/public/version.txt)
           - |
-            if [ -z "$LATEST_TEMPLATE_VERSION" ]; then
-              NEW_TEMPLATE_VERSION=1
-            else
-              NEW_TEMPLATE_VERSION=$((LATEST_TEMPLATE_VERSION + 1))
-            fi
-          - NEW_TEMPLATE_NAME="template-v$NEW_TEMPLATE_VERSION"
+              IFS='-' read -r -a version <<< "${NEW_TEMPLATE_VERSION}"
+              major="${version[0]}"
+              minor="${version[1]}"
+              patch="${version[2]}"
+              NEW_VM_LABEL="${major}-${minor}-${patch}"
+              echo "${NEW_VM_LABEL}"
+          - NEW_TEMPLATE_NAME="template-v$NEW_VM_LABEL"
           - |-
             gcloud compute instance-templates create "$NEW_TEMPLATE_NAME" \
               --image="$NEW_IMAGE_NAME" \
@@ -150,7 +158,7 @@ definitions:
               ssh -A $REMOTE_USER@$IP "cd $REMOTE_PATH && $DEPLOY_COMMAND"
             done
 
-    - step: &bump-and-tag-app-ver
+    - step: &bump-and-tag-app-ver-b4
         name: Bump app version and tag commit for main branch
         script:
           - echo "The destination branch is $BITBUCKET_PR_DESTINATION_BRANCH"
@@ -164,40 +172,34 @@ definitions:
             | jq -r '.title' | cut -d" " -f1)
           - echo "App version=${APP_VERSION}"
           - echo "v${APP_VERSION}_$(date +%d%m%Y)"
-          # - echo "v${APP_VERSION}_$(date +%d%m%Y)" > template/version.txt
-          # - git add template/version.txt
-          # - git commit -m "[skip ci] Bump version" && git push || true
+          - echo "v${APP_VERSION}_$(date +%d%m%Y)" > template/frontend/public/version.txt
+          - git add template/frontend/public/version.txt
+          - git commit -m "[skip ci] Bump version" && git push || true
           # - git tag $APP_VERSION && git push origin refs/tags/${APP_VERSION} || true
     
-    - step: &run-python
-        name: Run Python script
-        image: python:3.9
-        script:
-          - pip install -r ./requirements.txt
-          - python3 ./update_app_version.py
 
-    - step: &get-vm-label-and-update-version
-        name: Get VM label
-        image: google/cloud-sdk
-        script:
-          - echo $GCLOUD_API_KEY > gcp-key.json
-          - gcloud auth activate-service-account --key-file=gcp-key.json
-          - VM_LABEL=$(gcloud compute instances describe modgut-s2-partner-main-cat-a --project=$GCLOUD_PROJECT --zone=$GCLOUD_SRC_DISK_ZONE --format="value(labels['app_version'])")
-          - echo "VM_LABEL=$VM_LABEL"
-          - |
-            if [ -z "$VM_LABEL" ]; then
-              echo "VM_LABEL is empty"
-              NEW_VM_LABEL="0-0-0"
-              echo "${NEW_VM_LABEL}
-            else
-              IFS='-' read -r -a version <<< "${VM_LABEL}"
-              major="${version[0]}"
-              minor="${version[1]}"
-              patch="$(( ${version[2]} + 1 ))"
-              NEW_VM_LABEL="${major}-${minor}-${patch}"
-              echo "${NEW_VM_LABEL}"
-            fi
-          - gcloud compute instances add-labels modgut-s2-partner-main-cat-a --labels=app_version=$NEW_VM_LABEL --zone=$GCLOUD_SRC_DISK_ZONE --project=$GCLOUD_PROJECT
+    # - step: &get-vm-label-and-update-version
+    #     name: Get VM label
+    #     image: google/cloud-sdk
+    #     script:
+    #       - echo $GCLOUD_API_KEY > gcp-key.json
+    #       - gcloud auth activate-service-account --key-file=gcp-key.json
+    #       - VM_LABEL=$(gcloud compute instances describe modgut-s2-partner-main-cat-a --project=$GCLOUD_PROJECT --zone=$GCLOUD_SRC_DISK_ZONE --format="value(labels['app_version'])")
+    #       - echo "VM_LABEL=$VM_LABEL"
+    #       - |
+    #         if [ -z "$VM_LABEL" ]; then
+    #           echo "VM_LABEL is empty"
+    #           NEW_VM_LABEL="0-0-0"
+    #           echo "${NEW_VM_LABEL}
+    #         else
+    #           IFS='-' read -r -a version <<< "${VM_LABEL}"
+    #           major="${version[0]}"
+    #           minor="${version[1]}"
+    #           patch="$(( ${version[2]} + 1 ))"
+    #           NEW_VM_LABEL="${major}-${minor}-${patch}"
+    #           echo "${NEW_VM_LABEL}"
+    #         fi
+    #       - gcloud compute instances add-labels modgut-s2-partner-main-cat-a --labels=app_version=$NEW_VM_LABEL --zone=$GCLOUD_SRC_DISK_ZONE --project=$GCLOUD_PROJECT
 pipelines:
   pull-requests:
     '**':
@@ -206,16 +208,9 @@ pipelines:
           condition:
             changesets:
               includePaths:
-                - "template/frontend/**"
-    'MCP-478-fe-be/*':
+                - "template/frontend/**" 
       - step:
-          <<: *check-ts-build
-          condition:
-            changesets:
-              includePaths:
-                - "template/frontend/**"
-      - step:
-          <<: *bump-and-tag-app-ver
+          <<: *bump-and-tag-app-ver-b4
   branches:
     develop:
       - step:
@@ -240,14 +235,30 @@ pipelines:
       - step:
           <<: *get-vm-external-ip-address-and-update-all-vm
           deployment: Test
+    'abc':
+      - step:
+          <<: *build-vue-app
+          deployment: Build Vue app
+          artifacts:
+            - ".git/**"
+            - ".gitignore"
+            - "template/frontend/**"
+          condition:
+            changesets:
+              includePaths:
+                - "template/frontend/**"
+
+      - step: 
+          <<: *pushback
+          condition:
+            changesets:
+              includePaths:
+                - "template/frontend/**"
+      - step:
+          <<: *update-s2-instance-template
+          deployment: Test
 
   custom:
-    update-app-version:
-      - step:
-          <<: *run-python
-          deployment: Test
-      - step:
-          <<: *get-vm-label-and-update-version
     deploy-dev:
       - step:
           <<: *rsync-update-and-ssh-run
