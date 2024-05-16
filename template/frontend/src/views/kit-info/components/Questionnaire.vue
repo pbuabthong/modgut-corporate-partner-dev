@@ -179,6 +179,9 @@ function openPrintDialog() {
 // Print questionnaire
 async function print() {
   try {
+    // Clear display message
+    displayMessage.value.isShown = false
+
     // Get questionnaire file
     const result = await axios.get(
       '/api/questionnaire/file',
@@ -284,6 +287,10 @@ function handleJumpToPage(index: number) {
 
 async function initAnswers() {
   try {
+    // Clear display message
+    displayMessage.value.isShown = false
+
+    // Get questionnaire answers
     await getQuestionnaireAnswers(props.hashCode)
     if (!route.query.page) {
       route.meta.bypass = true
@@ -300,6 +307,12 @@ async function initAnswers() {
     setLoading(false)
   }
 }
+
+watch(
+  () => pageIndex.value,
+  () => (displayMessage.value.isShown = false)
+)
+
 initAnswers()
 
 // ---------------------------------------------
@@ -346,6 +359,9 @@ function checkCompletelyFilled(index: number | undefined = undefined) {
 // Submit questionnaire
 async function submit() {
   try {
+    // Clear display message
+    displayMessage.value.isShown = false
+
     // Prevent multiple submission
     if (isSubmitLoading.value) return
     setSubmitLoading(true)
