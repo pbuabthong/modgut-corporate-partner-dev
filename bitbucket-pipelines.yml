@@ -207,6 +207,13 @@ definitions:
     #       - gcloud compute instances add-labels modgut-s2-partner-main-cat-a --labels=app_version=$NEW_VM_LABEL --zone=$GCLOUD_SRC_DISK_ZONE --project=$GCLOUD_PROJECT
 pipelines:
   pull-requests:
+    develop:
+      - step:
+          <<: *check-ts-build
+          condition:
+            changesets:
+              includePaths:
+                - "template/frontend/**"
     '**':
       - step:
           <<: *check-ts-build
