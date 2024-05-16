@@ -187,7 +187,7 @@
                     class="tw-py-1"
                   >
                     <a
-                      @click="$router.push({ name: menu.routeName })"
+                      @click="router.push({ name: menu.routeName })"
                       class="tw-flex tw-items-center tw-pl-0 tw-cursor-pointer"
                     >
                       <div class="tw-w-8 tw-flex tw-items-center tw-justify-center tw-pl-6">
@@ -204,7 +204,7 @@
             class="app-version tw-mt-auto tw-mx-6 tw-mb-3 theme-lg:tw-pb-16 xl:tw-pb-0 tw-text-center tw-text-pri-100 tw-text-xs"
           >
             Modgut Corporate Partner System<br />
-            App Version: {{ partnerStore.app_ver }}
+            App Version: {{ APP_VERSION }}
           </div>
         </div>
       </div>
@@ -239,14 +239,10 @@ import app from './js/app'
 import sidebar from './js/sidebar'
 // @ts-ignore
 import { registerPersistMetisMenu } from './modules/persistMenu'
-import { IMainNavigation } from '@/types'
-import sidebarMenus from './configs/sidebarMenus.json'
 
-onMounted(() => {
-  app()
-  sidebar()
-  registerPersistMetisMenu('data-nav-group')
-})
+import { IMainNavigation } from '@/types'
+import { APP_VERSION } from '@/stores/system'
+import sidebarMenus from './configs/sidebarMenus.json'
 
 // Route Watcher
 
@@ -256,6 +252,12 @@ const { t } = useI18n()
 import { useRoute, useRouter } from 'vue-router'
 const route = useRoute()
 const router = useRouter()
+
+onMounted(() => {
+  app()
+  sidebar()
+  registerPersistMetisMenu('data-nav-group')
+})
 
 // Sidebar Menu --------------------------------------------------
 

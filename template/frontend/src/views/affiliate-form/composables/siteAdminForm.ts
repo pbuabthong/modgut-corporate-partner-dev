@@ -4,6 +4,7 @@ import { useAccount } from '@/composables/account'
 import { useAffiliate } from '@/composables/affiliate'
 import { INTER_CALL_CODE_CHOICES } from '@/assets/default'
 import { useI18n } from 'vue-i18n'
+import { DEFAULT_FILTERS_ALL } from '@/defaults/filtering'
 
 export function useSiteAdminForm() {
   const { hasAffiliate, ACCOUNT_ROLE_CHOICES, getAllRoleOptions } = useAccount()
@@ -74,18 +75,18 @@ export function useSiteAdminForm() {
 
   async function init() {
     await getAllRoleOptions(undefined, true)
-    const result = await getAffiliates()
+    const result = await getAffiliates(DEFAULT_FILTERS_ALL)
     setAffiliateOptions(result)
   }
   init()
 
-  watch(ACCOUNT_ROLE_CHOICES, () => {
+  watch(() => ACCOUNT_ROLE_CHOICES.value, () => {
     fields.roles.groupOptions = ACCOUNT_ROLE_CHOICES.value
     // Disable selection for 'Admin' role
     fields.roles.groupOptions.forEach((option) => {
-      option.items.forEach((item) => item.label === 'Admin' && (item.disabled = true))
+      option.items.forEach((item) => option.groupLabel === 'Admin' && (item.disabled = true))
     })
   })
 
-  return { fields, hasAffiliate, AFFILIATE_OPTIONS }
+  return { fields, hasAffiliate, AFFILIATE_OPTIONS, ACCOUNT_ROLE_CHOICES }
 }

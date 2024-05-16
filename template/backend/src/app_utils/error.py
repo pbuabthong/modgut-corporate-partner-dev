@@ -33,7 +33,7 @@ def make_i18n_keyword(message):
     """
     capitalized_messages = list(map(lambda m: m.capitalize(), message.split(" ")))
     capitalized_messages[0] = capitalized_messages[0].lower()
-    return f"error.{''.join(capitalized_messages)}"
+    return f"{''.join(capitalized_messages)}"
 
 
 def get_custom_error_dict(custom_error_as_dict):

@@ -1,15 +1,4 @@
-import { useI18n } from 'vue-i18n'
-
 export function useExistingCustomerTable() {
-  const { t } = useI18n()
-
-  const searchableFields = [
-    t('title.hn'),
-    t('title.first_name'),
-    t('title.middle_name'),
-    t('title.last_name'),
-  ]
-
   const headers = {
     hn: {
       titleKey: 'title.hn',
@@ -38,5 +27,5 @@ export function useExistingCustomerTable() {
     },
   }
 
-  return { searchableFields, headers }
+  return { headers }
 }

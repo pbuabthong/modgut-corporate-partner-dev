@@ -4,6 +4,7 @@ import { useAccount } from '@/composables/account'
 import { useAffiliate } from '@/composables/affiliate'
 import { INTER_CALL_CODE_CHOICES } from '@/assets/default'
 import { useI18n } from 'vue-i18n'
+import { DEFAULT_FILTERS_ALL } from '@/defaults/filtering'
 
 export function useAccountForm() {
   const { hasAffiliate, ACCOUNT_ROLE_CHOICES, getAllRoleOptions } = useAccount()
@@ -74,7 +75,7 @@ export function useAccountForm() {
 
   async function init() {
     await getAllRoleOptions(undefined, true)
-    const result = await getAffiliates()
+    const result = await getAffiliates(DEFAULT_FILTERS_ALL)
     setAffiliateOptions(result)
   }
   init()

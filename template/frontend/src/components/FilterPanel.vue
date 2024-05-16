@@ -40,7 +40,7 @@ import { PropType, computed, ref, watch } from 'vue'
 
 import Tags from './Tags.vue'
 
-import { DEFAULT_LIMIT_SELECTED } from '@/assets/default'
+import { DEFAULT_LIMIT_SELECTED } from '@/defaults/filtering'
 import { IFilters } from '@/types'
 
 import { useI18n } from 'vue-i18n'

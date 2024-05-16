@@ -300,7 +300,7 @@ function confirm() {
 }
 
 function handleGoBack() {
-  router.push({ name: 'registerExisting' })
+  router.push({ name: 'registerExisting', query: { htid: route.query.htid } })
 }
 
 // Set test kit registration into a store
@@ -367,7 +367,8 @@ async function checkRegisterAllowance() {
     const params = { user_id: route.query.cid, lab_number: formData.lab_number }
     const result = await axios.get('/api/kit/register', { params })
     if (result.data.has_undergoing) undergoingKitWarningDialog.value.visible = true
-    else if (formData.lab_number.length > 0 && result.data.existing_lab_number) existingLabNumberConfirmDialog.value.visible = true
+    else if (formData.lab_number.length > 0 && result.data.existing_lab_number)
+      existingLabNumberConfirmDialog.value.visible = true
     else confirm()
   } catch (error) {
     console.error(`Error getting allowance of register new test kit: ${error}`)

@@ -87,11 +87,13 @@
             class="tw-mb-6"
           />
           <DataBeforeChange class="tw-w-full" :data="dataBeforeChange">
-            <tr v-if="siteAdmin">
+            <tr v-if="siteAdminBeforeChange.id">
               <td class="tw-text-slate-500 sm:tw-min-w-[6rem] tw-text-left">
                 {{ t('title.siteAdmin') }}
               </td>
-              <td class="tw-w-auto"><SiteAdminButton :data="siteAdmin"></SiteAdminButton></td>
+              <td class="tw-w-auto">
+                <SiteAdminButton :data="siteAdminBeforeChange" />
+              </td>
             </tr>
           </DataBeforeChange>
         </template>
@@ -311,6 +313,8 @@ import { AFFILIATE_FORM_INIT_STATE, AFFILIATE_STATUSES } from '@/assets/default'
 import { IAccount } from '@/types/data'
 import { ACCOUNT_FORM_INIT_STATE } from '@/assets/default'
 import { IAffiliateForm } from '@/types/form'
+import { getCSRFConfig } from '@/utils/auth'
+import { DEFAULT_FILTERS_ALL } from '@/defaults/filtering'
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
@@ -349,12 +353,29 @@ const affiliateForm = reactive<IAffiliateForm>(config)
 
 // Select Existing Account
 function selectExisting(account: IAccount) {
+  // If account is not selected, return
   if (!account) return
+
+  // Assign reserved roles to the ACCOUNT_ROLE_CHOICES if it's not exist
+  const roleGroups = ROLE_GROUP_TEMPLATE.map((t) => t.groupLabel)
+  let reservedRoles: IChoice[] = []
+  account.roles.forEach((role) => {
+    if (!roleGroups.includes(role.system_role)) reservedRoles.push(createRoleChoice(role, true))
+  })
+  if (reservedRoles.length > 0) {
+    ACCOUNT_ROLE_CHOICES.value = [
+      { groupLabel: 'Reserved', items: reservedRoles },
+      ...ACCOUNT_ROLE_CHOICES.value,
+    ]
+  }
+
+  // Assign account data to the form except the affiliate field
   Object.entries(account).forEach(([key, val]) => {
-    // Assign to data
     if (key == 'affiliate') return
     accountData[key as keyof IAccount] = val as never
   })
+
+  // Set selected state
   isSelectedExisting.value = true
 }
 
@@ -387,7 +408,7 @@ function removeNewAffiliate(id: string) {
 
 async function initAffiliates() {
   try {
-    const result = await getAffiliates()
+    const result = await getAffiliates(DEFAULT_FILTERS_ALL)
     affiliates.value = result
   } catch (error) {
     console.error(error)
@@ -459,7 +480,7 @@ function addAffiliate() {
 // Adding Account ---------------------------------------------------------------------------------
 
 import { useSiteAdminForm } from './composables/siteAdminForm'
-const { fields: accountForm } = useSiteAdminForm()
+const { fields: accountForm, ACCOUNT_ROLE_CHOICES } = useSiteAdminForm()
 
 // Section of the form
 const isSiteAdminSection = ref(false)
@@ -570,7 +591,7 @@ function removeAddedAffiliate(affiliate: IAffiliate) {
 
 // Edting page ------------------------------------------------------------------------------------
 
-const dataBeforeChange = ref<IAffiliate>()
+const dataBeforeChange = ref<IAffiliate>({ ...AFFILIATE_FORM_INIT_STATE })
 const id = ref<string>()
 
 async function getSpecificAffiliate(affiliateId: string) {
@@ -593,16 +614,24 @@ async function getSpecificAffiliate(affiliateId: string) {
 
 // Get Site Admin
 
-const siteAdmin = ref<IAccount>()
+const siteAdminBeforeChange = ref<IAccount>({ ...ACCOUNT_FORM_INIT_STATE })
 
 async function getSiteAdmin() {
   //TODO: get role id from backend
   const params = { role_id: 4, affiliate_id: route.params.id }
   try {
     const result = await axios.get('/api/staff_account/list', { params })
-    siteAdmin.value = { ...result.data[0] }
+    if (result.data[0]) siteAdminBeforeChange.value = JSON.parse(JSON.stringify(result.data[0]))
   } catch (error) {
-    console.error('Error: Fail to get site admin')
+    console.error(error)
+    displayMessage.value.severity = 'error'
+    if (error instanceof AxiosError) {
+      const e = getResponseErrorMessage(error)
+      displayMessage.value.message = e.message
+    } else {
+      displayMessage.value.message = t('error.unknown')
+    }
+    displayMessage.value.isShown = true
   }
 }
 
@@ -636,7 +665,7 @@ function confirmUpdateStatus() {
 
 // Handle unsave changes or nothing changes --------------------------------------------------------
 
-import { getInvalidKeys, setFormValidationStates, isDiffer } from '@/utils/form'
+import { getInvalidKeys, setFormValidationStates, isDiffer, createRoleChoice } from '@/utils/form'
 
 import { useDirty } from '@/composables/dirty'
 const { setDirty, clearDirty, isDirty } = useDirty()
@@ -714,9 +743,9 @@ watch(validationError, (ve: ValidationError) => {
 
 // Submit -----------------------------------------------------------------------------------------
 
-import { getCSRFConfig } from '@/utils/auth'
-
 import { useToast } from '@/composables/toast'
+import { ROLE_GROUP_TEMPLATE } from '@/defaults/account'
+import { IChoice } from '@/types'
 const { showToast } = useToast()
 
 async function saveNewAffiliate() {

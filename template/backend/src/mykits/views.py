@@ -484,7 +484,7 @@ class RegisteredKitList(APIView):
             #################################
 
             # Serialize data and filter serialized data by search query and limit
-            data_fields = ["lab_number", "status", "hash_code", "register_date", "hn"]
+            data_fields = ["lab_number", "hash_code", "hn", "f_first_name", "f_middle_name", "f_last_name", "affiliate", "location", "status", "f_register_date"]
             limit = get_limit(request)
             lab_test_serialized_data = []
             for lab_test_obj in lab_test_objs:

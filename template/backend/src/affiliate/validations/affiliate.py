@@ -84,7 +84,7 @@ def validate_duplicate_in_list(affiliates):
 
 
 def validate_type(affiliate_type):
-    if affiliate_type not in [item[1] for item in affiliate.TYPE_OF_AFFILIATES]:
+    if affiliate_type not in [item[0] for item in affiliate.TYPE_OF_AFFILIATES]:
         raise CustomErrorAsDict(
             {
                 "error": "Invalid affiliate type",

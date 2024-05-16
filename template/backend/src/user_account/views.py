@@ -31,7 +31,11 @@ from app_utils.error import (
 from app_utils.changes import check_changes
 from app_utils.query_request import filter_by_parts_single, get_limit
 from account.utils import is_exactly_doctor
-from .utils import update_customer_data, exists_user
+from .utils import (
+    check_unique_identification_card_number,
+    update_customer_data,
+    get_existing_customers,
+)
 
 from .validators import validate_customer_data
 
@@ -98,7 +102,16 @@ class UserList(APIView):
             customers = {obj.id: obj for obj in customer_objs}
 
             # Serialize data and filter serialized data by search query and limit
-            data_fields = ["hn", "first_name", "middle_name", "last_name"]
+            data_fields = [
+                "hn",
+                "first_name",
+                "middle_name",
+                "last_name",
+                "affiliate",
+                "number_of_registered_kit",
+                "status",
+            ]
+
             limit = get_limit(request)
             affiliate_customer_serialized_data = []
             for affiliate_customer_obj in affiliate_customer_objs:
@@ -142,8 +155,8 @@ class ExistingUser(APIView):
         last_name = request.data.get("last_name")
 
         # Get all customers that is not minor and have some identifier field
-        related_customers = exists_user(
-            first_name, last_name, identification_card_number
+        related_customers = get_existing_customers(
+            identification_card_number, first_name, last_name
         )
 
         related_customers = ExistingUserSerializer(
@@ -237,30 +250,32 @@ class User(APIView):
                     }
                 )
 
-            # Check if user exists
-            related_customers = exists_user(
-                first_name, last_name, identification_card_number
-            )
+            # Check if identification card number is already used
+            # * If exists, validate incoming data and update customer information
+            if not check_unique_identification_card_number(identification_card_number):
 
-            # ลูกค้าเก่า
-            if len(related_customers) > 0:
+                # Get existing customer account perfectly matched with identification_card_number
+                related_customer = get_existing_customers(
+                    identification_card_number, first_name, last_name
+                ).first()
+
+                # Check the first name and last name of the existing customer to be perfectly matched
+                if (
+                    related_customer.first_name != first_name
+                    or related_customer.last_name != last_name
+                ):
+                    raise ValidationError("Identification card number is already used")
+
                 # Validate incoming data
                 validate_customer_data(
-                    data=request.data, affiliate_id=request.user.affiliate_id, customer_id=related_customers.first().id
+                    data=request.data,
+                    affiliate_id=request.user.affiliate_id,
+                    exclude_id=related_customer.id,
                 )
 
-                if (related_customers.first().first_name != first_name & related_customers.first().last_name != last_name):
-                    raise ValidationError(
-                        {
-                            "error": "Identification card number is already used",
-                        }
-                    )
-                
-                customer_account_user = customer.objects.get(
-                    id=related_customers.first().id
-                )
+                customer_account_user = customer.objects.get(id=related_customer.id)
 
-            # ลูกค้าใหม่
+            # * Otherwise, create new customer account
             else:
                 # Validate incoming data
                 validate_customer_data(
@@ -313,10 +328,12 @@ class User(APIView):
 
                 # Create new empty d3:address & d3:account_setting
                 customer_address = address(custom_user_id=customer_custom_user)
-                partner_config_A1_2 = request.user.partner.A1_2_is_market_noti_from_modgut_to_partner_customer_allowed
+                partner_config_A1_2 = (
+                    request.user.partner.A1_2_is_market_noti_from_modgut_to_partner_customer_allowed
+                )
                 customer_account_setting = account_setting(
                     account_user=customer_account_user,
-                    is_market_noti_subscribed=partner_config_A1_2
+                    is_market_noti_subscribed=partner_config_A1_2,
                 )
 
                 # Save all data
@@ -343,21 +360,21 @@ class User(APIView):
             return JsonResponse(customer_obj.data, safe=False)
 
         except ValidationError as e:
-            logging.error(e)
+            logging.error(f"Cannot create a new customer account, invalid data: {e}")
             return JsonResponse(
                 {"error": str(e), "error_i18n": make_i18n_keyword(str(e))},
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
         except CustomErrorAsDict as e:
-            logging.error(f"Error occured on create new customer account: {e}")
+            logging.error(f"Error occured on create a new customer account: {e}")
             return JsonResponse(
                 {"error": e.error, "error_i18n": e.error_i18n},
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
         except Exception as e:
-            logging.error(f"Cannot create new customer account: {e}")
+            logging.error(f"Cannot create a new customer account: {e}")
             return JsonResponse(
                 {
                     "error": "Error occured while creating new customer",
@@ -407,7 +424,7 @@ class User(APIView):
 
             # Validate incoming data
             validate_customer_data(
-                data=data, affiliate_id=request.user.affiliate_id, customer_id=id
+                data=data, affiliate_id=request.user.affiliate_id, exclude_id=id
             )
 
             # If changes are found, update customer data and unconsent, otherwise go to next step

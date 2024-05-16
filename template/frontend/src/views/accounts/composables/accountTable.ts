@@ -1,17 +1,4 @@
-import { useI18n } from 'vue-i18n'
-
 export function useAccountTable() {
-  const { t } = useI18n()
-
-  const searchableFields = [
-    t('id.account'),
-    t('title.first_name'),
-    t('title.middle_name'),
-    t('title.last_name'),
-    t('title.affiliate'),
-    t('title.contactChannel'),
-  ]
-
   const headers = {
     id: {
       titleKey: 'id.account',
@@ -33,9 +20,9 @@ export function useAccountTable() {
       sortable: true,
       scale: 3,
     },
-    contact: {
+    email: {
       titleKey: 'title.contactChannel',
-      sortable: false,
+      sortable: true,
       scale: 2,
     },
     is_active: {
@@ -45,5 +32,5 @@ export function useAccountTable() {
     },
   }
 
-  return { searchableFields, headers }
+  return { headers }
 }
