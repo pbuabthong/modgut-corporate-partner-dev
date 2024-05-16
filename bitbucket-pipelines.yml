@@ -141,12 +141,20 @@ definitions:
           - |
             if [ "$num_templates_to_delete" -gt 0 ]; then
               for ((i = 0; i < num_templates_to_delete; i++)); do
-                template_name=${templates_array[i]}
-                echo "Instance template that should be delete: $template_name"     
+                template_name=${templates_array[i]} 
+                echo "Instance template that should be delete: $template_name"
+                gcloud compute instance-templates delete $template_name --project="$GCLOUD_PROJECT" --quiet
               done
             else
               echo "There are 5 or fewer instance templates. No deletion needed."
             fi
+
+    - step: &run-python
+      name: Run Python script
+      image: python:3.9
+      script:
+          - pip install -r ./requirements.txt
+          - python3 ./update_app_version.py
 
     - step: &rsync-update-and-ssh-run
         name: Update files and run deploy commands
@@ -216,6 +224,9 @@ pipelines:
       - step:
           <<: *update-s2-instance-template
           deployment: Test
+      - step:
+          <<: *run-python
+          deployment: Database
   branches:
     develop:
       - step:
