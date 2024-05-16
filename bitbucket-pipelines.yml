@@ -131,7 +131,12 @@ definitions:
               --network-tier="premium" \
               --tags="http-server,https-server,test-web,test-8100,web" \
               --metadata "ansible-public-key=$DECODED_PUBLIC_KEY" \
-              --metadata-from-file startup-script=./startup_script.sh       
+              --metadata-from-file startup-script=./startup_script.sh
+          - IP_LIST=$(gcloud compute instances list --project=$GCLOUD_PROJECT --filter="name~^modgut-s2-partner AND status=RUNNING" --format="value(networkInterfaces[0].accessConfigs[0].natIP)")
+          - >
+            IP_LIST="${REMOTE_IP}
+            ${IP_LIST}"
+          - echo $IP_LIST       
 
     - step: &rsync-update-and-ssh-run
         name: Update files and run deploy commands
