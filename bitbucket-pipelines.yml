@@ -214,7 +214,7 @@ pipelines:
             changesets:
               includePaths:
                 - "template/frontend/**"
-    '**':
+    main:
       - step:
           <<: *check-ts-build
           condition:
