@@ -206,7 +206,14 @@ pipelines:
           condition:
             changesets:
               includePaths:
-                - "template/frontend/**" 
+                - "template/frontend/**"
+    'MCP-478-fe-be/*':
+      - step:
+          <<: *check-ts-build
+          condition:
+            changesets:
+              includePaths:
+                - "template/frontend/**"
       - step:
           <<: *bump-and-tag-app-ver
   branches:
