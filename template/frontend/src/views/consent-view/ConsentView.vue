@@ -21,17 +21,14 @@
           @click="downloadPDF"
         />
       </div>
-      <iframe
-        id="consent"
-        :src="consentFile"
-        class="tw-w-full tw-aspect-a4 lg:tw-aspect-video"
-      ></iframe>
+      <object :data="consentFile" type="application/pdf" width="100%"></object>
     </div>
     <iframe
       id="consent"
-      :src="consentFile"
+      :src="`${consentFile}`"
       class="tw-w-full tw-aspect-a4 lg:tw-aspect-video tw-hidden md:tw-block"
     ></iframe>
+    <PDFViewer />
     <div class="tw-mt-6">
       <div class="tw-grid sm:tw-grid-cols-2 tw-gap-6">
         <InputBox
@@ -66,6 +63,7 @@
     </div>
   </div>
 </template>
+
 <script lang="ts" setup>
 import { ref } from 'vue'
 import axios, { AxiosError } from 'axios'
