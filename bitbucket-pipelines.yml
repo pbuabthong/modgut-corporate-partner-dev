@@ -129,8 +129,13 @@ definitions:
           - instance_templates=$(gcloud compute instance-templates list --project="$GCLOUD_PROJECT" --format="value(name)" --sort-by=creationTimestamp)
           - echo "$instance_templates"
               # Convert the list into an array
-          # - IFS=$'\n' read -rd '' -a templates_array <<< "$instance_templates"
+          - |
+            templates_array=()
+            while IFS= read -r line; do
+              templates_array+=("$line")
+            done <<< "$instance_templates"
 
+          - echo "${templates_array[@]}"
           #     # Calculate the number of templates to delete
           # - num_templates_to_delete=$((${#templates_array[@]} - 5))
 
