@@ -104,7 +104,7 @@ def check_existing_hn(hn, affiliate_id, exclude_id=None):
     return True
 
 
-def check_existing_identification_card_number(
+def check_unique_identification_card_number(
     identification_card_number, exclude_id=None
 ):
     """
@@ -122,7 +122,7 @@ def check_existing_identification_card_number(
     return True
 
 
-def exists_user(first_name, last_name, identification_card_number):
+def check_existing_customer(identification_card_number, first_name, last_name):
     """
     Check if user exists
     """

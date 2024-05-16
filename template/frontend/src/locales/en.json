@@ -232,6 +232,7 @@
     "invalidAffiliateType": "The affiliate type \"{info}\" does not exist in the system. Please check again.",
     "getPartner": "An error occurred. So, you are unable to retrieve a main partner's information.",
     "hnIsAlreadyUsed": "This HN is already used.",
+    "identificationCardNumberIsAlreadyUsed": "This identification card number or passport number is already used.",
     "invalidHnFormat": "Invalid HN format.",
     "cannotLoadData": "An error occurred. So, you are unable to load data. Please try again later or contact admin.",
     "alreadyHasActiveConsent": "This customer has already given consent.",

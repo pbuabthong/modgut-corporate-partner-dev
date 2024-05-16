@@ -1,5 +1,5 @@
 from app_utils.error import ValidationError
-from .utils import check_existing_hn, check_existing_identification_card_number
+from .utils import check_existing_hn, check_unique_identification_card_number
 import re
 
 
@@ -16,7 +16,7 @@ def validate_customer_data(data, affiliate_id, customer_id=None):
         raise ValidationError("HN is already used")
 
     # Check if identification_card_number is valid
-    if not check_existing_identification_card_number(
+    if not check_unique_identification_card_number(
         data["identification_card_number"], exclude_id=customer_id
     ):
         raise ValidationError("Identification card number is already used")
