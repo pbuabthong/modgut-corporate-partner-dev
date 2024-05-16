@@ -428,14 +428,7 @@
       ", who had already signed the paper consent form.",
       "Please print out this consent document for a customer to sign and press the button to confirm after the customer signs it."
     ],
-    "confirmConsentByCustomer": [
-      "Name: ",
-      "confirms to provide the consent."
-    ],
-    "confirmWithdrawConsentByCustomer": [
-      "Name: ",
-      "confirms to withdraw the consent."
-    ],
+    "confirmConsentByCustomer": "I confirm to provide the consent.",
     "findExistingIDCard": "Use to search for an existing customer from an ID card number.",
     "findExistingName": "Use to search for an existing customer from first name and last name.",
     "chooseExistingCustomer": "The user account corresponding to the above information already exists. Please select the account you want to import data from.",
@@ -614,6 +607,7 @@
     "newNotifications": "You have {count} new notifications.",
     "emptyUnreadNotification": "You have no new notifications.",
     "alreadyGivenConsent": "You have already given consent. If you want to re-give consent, please contact the nurse to withdraw the previous consent before giving a new one.",
+    "givenConsentSuccessful": "You have successfully given consent",
     "canSelectOnlySuperAdminAndAdmin": "You can select only accounts with roles as Super Admin or Admin, and that do not have affiliate under their supervision.",
     "checkFormValidity": "Check the details in each field that are highlighted in red.",
     "noRightToAccess": "You do not have the right to access this page.",
