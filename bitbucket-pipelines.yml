@@ -77,7 +77,8 @@ definitions:
         name: Clone S2 VM Image and Update Instance Template
         image: google/cloud-sdk
         script:
-          - apt-get update && apt-get install -y --no-cache python3 python3-pip
+          - apt-get update
+          - apt-get install -y python3 python3-pip
           - echo $GCLOUD_API_KEY > gcp-key.json
           - gcloud auth activate-service-account --key-file=gcp-key.json
 
