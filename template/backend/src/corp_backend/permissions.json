@@ -38,6 +38,7 @@
   ],
   "Admin": [
     "view_staff_account",
+    "edit_staff_account",
     "custom_view_affiliate",
     "custom_view_customer",
     "edit_customer",

@@ -173,7 +173,7 @@ import { ACCOUNT_PROFILE_INIT_STATE } from '@/assets/default'
 import { ACCOUNT_STATUSES } from '@/defaults/account'
 
 import { useProfileForm } from './composables/form'
-const { fields, hasAffiliate, roles } = useProfileForm()
+const { fields, hasAffiliate, roles, EDITABLE_FIELD } = useProfileForm()
 
 const data = reactive<IAccountProfile>({ ...ACCOUNT_PROFILE_INIT_STATE })
 const dataBeforeChange = ref<IAccountProfile>({ ...ACCOUNT_PROFILE_INIT_STATE })
@@ -181,6 +181,18 @@ const dataBeforeChange = ref<IAccountProfile>({ ...ACCOUNT_PROFILE_INIT_STATE })
 // Successful Modal
 const successful = ref(false)
 const successMessage = ref<string>('')
+
+const editableFields = computed(() => {
+  // Check if user has right to edit profile or other staff's account
+  const editingType = route.name === 'editProfile' ? 'self' : 'other'
+  const systemRoles = getSystemRoles(accountAuthStore)
+  const currentEditableFields = new Set()
+  systemRoles.forEach((sr) => {
+    const editableFields = EDITABLE_FIELD[sr as keyof typeof EDITABLE_FIELD][editingType]
+    editableFields.forEach((ef) => currentEditableFields.add(ef))
+  })
+  return [...currentEditableFields.values()] as string[]
+})
 
 // Update `hasAffiliate` when `data.affiliate` is changed, for dynamic role choices
 watch(
@@ -203,19 +215,8 @@ watch(
 function checkDisabledField(_: string, field: IFormConfig) {
   // If field is disabled or not in editing mode, just disable it
   if (field.disabled || !isEditing.value) return true
-  // Check current route is 'editProfile' or not
-  const isEditProfile = route.name === 'editProfile'
-  // 1: If they are [Admin, Super Admin, Super Super Admin], enable editing their own profile
-  const systemRoles = getSystemRoles(accountAuthStore)
-  const isAdminOrSuperAdmin =
-    systemRoles.includes('Admin') ||
-    systemRoles.includes('Super Admin') ||
-    systemRoles.includes('Super Super Admin')
-  if (isAdminOrSuperAdmin && isEditProfile) return false
-  // 2: If they are [Super Admin, Super Super Admin], enable editing other staff's profile
-  const isSuperAdmin =
-    systemRoles.includes('Super Admin') || systemRoles.includes('Super Super Admin')
-  if (isSuperAdmin && !isEditProfile) return false
+  // If field is in editableFields, enable it
+  if (editableFields.value.includes(field.dataKey as string)) return false
   return true
 }
 

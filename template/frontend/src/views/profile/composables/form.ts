@@ -23,28 +23,24 @@ export function useProfileForm() {
       dataKey: 'first_name',
       label: 'title.first_name',
       required: true,
-      disabled: true,
       span: 'sm:tw-col-span-4 tw-col-span-12',
     },
     middle_name: {
       dataKey: 'middle_name',
       label: 'title.middle_name',
       required: false,
-      disabled: true,
       span: 'sm:tw-col-span-4 tw-col-span-12',
     },
     last_name: {
       dataKey: 'last_name',
       label: 'title.last_name',
       required: true,
-      disabled: true,
       span: 'sm:tw-col-span-4 tw-col-span-12',
     },
     email: {
       dataKey: 'email',
       label: 'title.email',
       required: true,
-      disabled: true,
       span: 'xl:tw-col-span-5 tw-col-span-12',
     },
     inter_call_code: {
@@ -54,14 +50,12 @@ export function useProfileForm() {
       options: INTER_CALL_CODE_CHOICES,
       showFilter: true,
       required: false,
-      disabled: true,
       span: 'xl:tw-col-span-3 lg:tw-col-12 tw-col-span-6',
     },
     account_mobile: {
       dataKey: 'account_mobile',
       label: 'title.mobile',
       required: false,
-      disabled: true,
       helpText: t('instruction.mobileWithoutZero'),
       span: 'xl:tw-col-span-4 lg:tw-col-12 tw-col-span-6',
     },
@@ -85,6 +79,72 @@ export function useProfileForm() {
       span: 'sm:tw-col-span-4 tw-col-span-12',
     },
   })
+
+  const EDITABLE_FIELD = {
+    'Super Super Admin': {
+      self: [
+        'first_name',
+        'middle_name',
+        'last_name',
+        'email',
+        'inter_call_code',
+        'account_mobile',
+        'affiliate',
+        'roles',
+        'is_active',
+      ],
+      other: [
+        'first_name',
+        'middle_name',
+        'last_name',
+        'email',
+        'inter_call_code',
+        'account_mobile',
+        'affiliate',
+        'roles',
+        'is_active',
+      ],
+    },
+    'Super Admin': {
+      self: ['affiliate', 'roles'],
+      other: [
+        'first_name',
+        'middle_name',
+        'last_name',
+        'email',
+        'inter_call_code',
+        'account_mobile',
+        'affiliate',
+        'roles',
+        'is_active',
+      ],
+    },
+    'Admin': {
+      self: ['affiliate'],
+      other: ['affiliate'],
+    },
+    'Site Admin': {
+      self: [],
+      other: [
+        'first_name',
+        'middle_name',
+        'last_name',
+        'email',
+        'inter_call_code',
+        'account_mobile',
+        'roles',
+        'is_active',
+      ],
+    },
+    'Nurse': {
+      self: [],
+      other: [],
+    },
+    'Doctor': {
+      self: [],
+      other: [],
+    },
+  }
 
   async function init() {
     await getAllRoleOptions(undefined, true)
@@ -126,5 +186,5 @@ export function useProfileForm() {
     }
   )
 
-  return { fields, hasAffiliate, roles }
+  return { fields, hasAffiliate, roles, EDITABLE_FIELD }
 }
