@@ -1,5 +1,5 @@
 <template>
-  <div v-if="props.consentPlainText == 'ENG'" class="tw-leading-relaxed tw-block md:tw-hidden">
+  <div v-if="props.consentPlainText == 'ENG'" class="tw-leading-relaxed">
     <p class="tw-font-bold tw-text-center tw-my-3 tw-text-lg">
       Letter of Consent to Collect, Use, and Disclose Personal Information of Mod Gut’s Gut
       Microbiome Test Service
@@ -7,17 +7,21 @@
 
     <p class="tw-text-right tw-my-3 tw-overflow-hidden tw-whitespace-nowrap">Date______________</p>
 
-    <div class="tw-flex">
-      <p class="tw-indent-4 tw-whitespace-nowrap tw-w-fit">I am</p>
-      <p class="tw-overflow-hidden tw-whitespace-nowrap">
-        __________________________________________
-      </p>
-      <p>&nbsp;.</p>
-    </div>
+    <div class="sm:tw-flex-col md:tw-flex md:tw-flex-row ">
+      <div class="tw-flex">
+        <p class="tw-whitespace-nowrap tw-w-fit tw-indent-4 md:tw-indent-12">I am</p>
+        <p class="tw-overflow-hidden tw-whitespace-nowrap">
+          _________________________________________________________________________________________________
+        </p>
+        <p>&nbsp;,&nbsp;</p>
+      </div>
 
-    <div class="tw-my-3 tw-overflow-hidden">
-      <p class="tw-w-fit tw-inline">with the identity card number/passport number</p>
-      <p class="tw-whitespace-nowrap tw-inline">__________________________________________</p>
+      <div class="tw-overflow-hidden tw-my-3 md:tw-my-0">
+        <p class="tw-w-fit tw-inline tw-whitespace-normal md:tw-whitespace-nowrap">with the identity card number/passport number</p>
+        <p class="tw-whitespace-nowrap tw-inline">
+          _________________________________________________________________________________________________
+        </p>
+      </div>
     </div>
 
     <p class="tw-my-3">
@@ -75,7 +79,7 @@
       Telephone: +66 64-045-9994.
     </p>
 
-    <p class="tw-my-3 tw-indent-4">
+    <p class="tw-my-3 tw-indent-4 md:tw-indent-12">
       I have read the above statements and have a good understanding of all aspects before agreeing
       to this letter of consent. I am not waiving any rights I should have under the law.
     </p>
@@ -85,7 +89,7 @@
     </p>
   </div>
 
-  <div v-else class="tw-leading-relaxed tw-block md:tw-hidden">
+  <div v-else class="tw-leading-relaxed">
     <p class="tw-font-bold tw-text-center tw-my-3 tw-text-lg">
       หนังสือยินยอมให้เก็บรวบรวม ใช้ และเปิดเผยข้อมูลส่วนบุคคล
     </p>
@@ -94,18 +98,21 @@
       วันที่______________
     </p>
 
-    <div class="tw-flex">
-      <p class="tw-indent-4 tw-whitespace-nowrap tw-w-fit">ข้าพเจ้า</p>
-      <p class="tw-overflow-hidden tw-whitespace-nowrap">
-        __________________________________________
-      </p>
-    </div>
-
-    <div class="tw-flex tw-my-3">
-      <p class="tw-whitespace-nowrap tw-w-fit">เลขประจำตัวประชาชน</p>
-      <p class="tw-overflow-hidden tw-whitespace-nowrap">
-        __________________________________________
-      </p>
+    <div class="sm:tw-flex-col md:tw-flex md:tw-flex-row">
+      <div class="tw-flex tw-w-full md:tw-w-1/2">
+        <p class="tw-indent-4 md:tw-indent-12 tw-w-fit">ข้าพเจ้า</p>
+        <p class="tw-overflow-hidden tw-whitespace-nowrap">
+          _________________________________________________________________________________________________
+        </p>
+      </div>
+      <div class="tw-flex tw-w-full tw-mt-3 md:tw-mt-0 md:tw-w-1/2">
+        <p class="tw-whitespace-nowrap tw-w-fit">
+          <span class="tw-hidden md:tw-inline">&nbsp;</span>เลขประจำตัวประชาชน
+        </p>
+        <p class="tw-overflow-hidden tw-whitespace-nowrap">
+          _________________________________________________________________________________________________
+        </p>
+      </div>
     </div>
 
     <p class="tw-my-3">
@@ -168,8 +175,9 @@
       064-045-9994
     </p>
 
-    <p class="tw-my-3 tw-indent-4">
-      ข้าพเจ้าได้อ่านข้อความข้างต้นแล้วมีความเข้าใจดีทุกประการก่อนตกลงยินยอม โดยการยินยอมนี้ ข้าพเจ้าไม่ได้สละสิทธิ์ใด ๆ ที่ข้าพเจ้าพึงมีตามกฎหมาย
+    <p class="tw-my-3 tw-indent-4 md:tw-indent-12">
+      ข้าพเจ้าได้อ่านข้อความข้างต้นแล้วมีความเข้าใจดีทุกประการก่อนตกลงยินยอม โดยการยินยอมนี้
+      ข้าพเจ้าไม่ได้สละสิทธิ์ใด ๆ ที่ข้าพเจ้าพึงมีตามกฎหมาย
     </p>
 
     <p class="tw-text-right tw-my-3 tw-overflow-hidden tw-whitespace-nowrap">
