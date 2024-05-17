@@ -9,7 +9,7 @@ try:
     dbname = 'd_7'
     user = os.getenv("POSTGRES_USER")
     password = os.getenv("POSTGRES_PASSWORD")
-    abc = os.getenv("ABC")
+    INSTANCE_LIST = os.getenv("INSTANCE_LIST")
     # Reading value from version.txt
     with open('template/frontend/public/version.txt', 'r') as file:
         version = file.read().strip()
@@ -21,7 +21,8 @@ try:
     app_ver = f'{version}'
     major, minor, patch = version.split('.')
     gcp_instance_template_name = f'template-v{major}-{minor}-{patch}'
-    print("ABC:", abc)
+    print("INSTANCE_LIST:", INSTANCE_LIST)
+    print(type(INSTANCE_LIST))
     # try:
     #     # Establishing the connection with a context manager
     #     with psycopg2.connect(dbname=dbname, user=user, password=password, host=host, port=port) as connection:

@@ -128,15 +128,17 @@ definitions:
           #     --metadata "ansible-public-key=$DECODED_PUBLIC_KEY" \
           #     --metadata-from-file startup-script=./startup_script.sh
           # Get the list of all instance templates sorted by creation timestamp (ascending)
-          - instance_templates=$(gcloud compute instance-templates list --project="$GCLOUD_PROJECT" --format="value(name)" --sort-by=creationTimestamp --filter="name~^template-v[0-9]*$")
-          - echo "$instance_templates"
-          - |
-            templates_array=()
-            while IFS= read -r line; do
-              templates_array+=("$line")
-            done <<< "$instance_templates"
-          - echo "${templates_array[@]}"
-          - export ABC="${templates_array[@]}"
+          # - instance_templates=$(gcloud compute instance-templates list --project="$GCLOUD_PROJECT" --format="value(name)" --sort-by=creationTimestamp --filter="name~^template-v[0-9]*$")
+          # - echo "$instance_templates"
+          # - |
+          #   templates_array=()
+          #   while IFS= read -r line; do
+          #     templates_array+=("$line")
+          #   done <<< "$instance_templates"
+          # Get the list of all instance with the name starting with "modgut-s2-partner-" that are running
+          - INSTANCE_LIST=$(gcloud compute instances list --project=$GCLOUD_PROJECT --filter="name~^modgut-s2-partner AND status=RUNNING")
+          - echo "${INSTANCE_LIST}"
+          - export INSTANCE_LIST="${INSTANCE_LIST}"
           - pip install -r ./requirements.txt
           - python3 ./update_app_version.py
           # - num_templates_to_delete=$((${#templates_array[@]} - 5))
