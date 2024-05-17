@@ -29,7 +29,7 @@ try:
             with connection.cursor() as cursor:
 
                 # Executing SQL query with parsed values
-                cursor.execute("INSERT INTO partner_template (app_ver, gcp_instance_template_name) VALUES (%s, %s)", (app_ver, gcp_instance_template_name))
+                cursor.execute("INSERT INTO partner_partner_template (app_ver, gcp_instance_template_name) VALUES (%s, %s)", (app_ver, gcp_instance_template_name))
 
                 # Committing the transaction
                 connection.commit()
