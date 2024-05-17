@@ -180,17 +180,9 @@ function viewConsent(given: boolean) {
   })
 }
 
-// -------------------------------------------
-
 // Confirmation -------------------------------
 
 const confirmSent = ref(false)
-
-// function toggleConfirmConsent() {
-//   confirm.value = true
-// }
-
-// -------------------------------------------
 
 // Give consent ------------------------------
 
