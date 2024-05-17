@@ -140,7 +140,12 @@ definitions:
           # Get the list of all instance with the name starting with "modgut-s2-partner-" that are running
           - INSTANCE_LIST=$(gcloud compute instances list --project=$GCLOUD_PROJECT --filter="name~^modgut-s2-partner AND status=RUNNING" --format="value(name)")
           - echo "${INSTANCE_LIST}"
-          - export INSTANCE_LIST="${INSTANCE_LIST}"
+          - |
+            format_instance_list=()
+            while IFS= read -r line; do
+              format_instance_list+=("$line")
+            done <<< "$INSTANCE_LIST"
+          - export INSTANCE_LIST="${format_instance_list}"
           - pip install -r ./requirements.txt
           - python3 ./update_app_version.py
           # - num_templates_to_delete=$((${#templates_array[@]} - 5))

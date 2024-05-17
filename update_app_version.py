@@ -24,6 +24,7 @@ try:
     major, minor, patch = version.split('.')
     gcp_instance_template_name = f'template-v{major}-{minor}-{patch}'
     print("INSTANCE_LIST:", INSTANCE_LIST)
+    print(INSTANCE_LIST.split(' '))
     print(type(INSTANCE_LIST))
     # try:
     #     # Establishing the connection with a context manager
