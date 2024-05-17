@@ -14,7 +14,7 @@
         class="tw-w-full tw-aspect-a4 lg:tw-aspect-video tw-bg-black tw-absolute tw-bg-opacity-50 tw-flex tw-items-center tw-justify-center"
       >
         <Button
-          label="ดาวน์โหลด"
+          :label="t('title.download')"
           icon="fa-solid fa-download"
           size="large"
           class="c-btn-emerald"
@@ -119,8 +119,6 @@ async function getActiveConsent() {
 }
 
 getActiveConsent()
-
-// ---------------------------------------------------
 
 // Already Given Consent -----------------------------
 
