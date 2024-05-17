@@ -11,11 +11,13 @@ try:
     password = os.getenv("POSTGRES_PASSWORD")
     INSTANCE_LIST = os.getenv("INSTANCE_LIST")
     # Reading value from version.txt
-    with open('template/frontend/public/version.txt', 'r') as file:
-        version = file.read().strip()
+    # with open('template/frontend/public/version.txt', 'r') as file:
+    version = os.getenv("APP_VERSION")
+    template = os.getenv("NEW_TEMPLATE_NAME")
 
     # Printing the version
     print("Version from version.txt:", version)
+    print("Version in gcp:", template)
 
     # Parsing the values
     app_ver = f'{version}'

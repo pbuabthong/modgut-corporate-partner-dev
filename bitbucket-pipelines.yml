@@ -106,15 +106,17 @@ definitions:
           # - gcloud compute images create "$NEW_IMAGE_NAME" --source-disk=$GCLOUD_SRC_DISK --source-disk-zone=$GCLOUD_SRC_DISK_ZONE --project=$GCLOUD_PROJECT
 
           # # Get the latest instance template version from version.txt
-          # - NEW_TEMPLATE_VERSION=$(cat template/frontend/public/version.txt)
-          # - |
-          #     IFS='.' read -r -a version <<< "${NEW_TEMPLATE_VERSION}"
-          #     major="${version[0]}"
-          #     minor="${version[1]}"
-          #     patch="${version[2]}"
-          #     NEW_VM_LABEL="${major}-${minor}-${patch}"
-          #     echo "${NEW_VM_LABEL}"
-          # - NEW_TEMPLATE_NAME="template-v$NEW_VM_LABEL"
+          - APP_VERSION=$(cat template/frontend/public/version.txt)
+          - export APP_VERSION="${APP_VERSION}"
+          - |
+              IFS='.' read -r -a version <<< "${APP_VERSION}"
+              major="${version[0]}"
+              minor="${version[1]}"
+              patch="${version[2]}"
+              NEW_VM_LABEL="${major}-${minor}-${patch}"
+              echo "${NEW_VM_LABEL}"
+          - NEW_TEMPLATE_NAME="template-v$NEW_VM_LABEL"
+          - export NEW_TEMPLATE_NAME="${NEW_TEMPLATE_NAME}"
           # - |-
           #   gcloud compute instance-templates create "$NEW_TEMPLATE_NAME" \
           #     --image="$NEW_IMAGE_NAME" \
@@ -136,7 +138,7 @@ definitions:
           #     templates_array+=("$line")
           #   done <<< "$instance_templates"
           # Get the list of all instance with the name starting with "modgut-s2-partner-" that are running
-          - INSTANCE_LIST=$(gcloud compute instances list --project=$GCLOUD_PROJECT --filter="name~^modgut-s2-partner AND status=RUNNING")
+          - INSTANCE_LIST=$(gcloud compute instances list --project=$GCLOUD_PROJECT --filter="name~^modgut-s2-partner AND status=RUNNING" --format="value(name)"
           - echo "${INSTANCE_LIST}"
           - export INSTANCE_LIST="${INSTANCE_LIST}"
           - pip install -r ./requirements.txt
