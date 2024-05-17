@@ -145,7 +145,8 @@
     "distributor": "Distributor",
     "package": "Packages",
     "siteAdmin": "Site Admin",
-    "affiliateInfo": "Affiliate Information"
+    "affiliateInfo": "Affiliate Information",
+    "download": "Download"
   },
   "id": {
     "account": "Account ID",
@@ -434,6 +435,7 @@
       "Please print out this consent document for a customer to sign and press the button to confirm after the customer signs it."
     ],
     "confirmConsentByCustomer": "I confirm to provide the consent.",
+    "confirmWithdrawConsentByCustomer": "I confirm to withdraw the consent.",
     "findExistingIDCard": "Use to search for an existing customer from an ID card number.",
     "findExistingName": "Use to search for an existing customer from first name and last name.",
     "chooseExistingCustomer": "The user account corresponding to the above information already exists. Please select the account you want to import data from.",
