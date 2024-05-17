@@ -1,0 +1,107 @@
+<template>
+  <div>
+    <Container :title="t('title.basicCustomerInfo')" bordered>
+      <div class="tw-grid tw-grid-cols-12 tw-gap-3">
+        <template v-for="(field, key) in form">
+          <div v-if="key === 'nationality'" :class="field.span" class="tw-my-3">
+            <label>
+              {{ t(field.label) }}
+              <span class="tw-text-rose-500"> *</span>
+            </label>
+            <div class="tw-flex tw-items-center tw-gap-6">
+              <div>
+                <RadioButton
+                  v-model="formData[field.dataKey]"
+                  inputId="nation-thai"
+                  name="nation"
+                  value="Thai"
+                  disabled
+                />
+                <label for="nation-thai" class="tw-mb-0 tw-ml-2">{{ t('common.thai') }}</label>
+              </div>
+              <div>
+                <RadioButton
+                  v-model="formData[field.dataKey]"
+                  inputId="nation-other"
+                  name="nation"
+                  :value="otherNationalityValue"
+                  disabled
+                />
+                <label for="nation-other" class="tw-mb-0 tw-ml-2">{{ t('common.other') }}</label>
+              </div>
+            </div>
+          </div>
+          <InputBox
+            v-else-if="!['pref_lang', 'notify_lang', 'weight', 'height', 'bmi', 'inter_call_code', 'mobile'].includes(key as string)"
+            v-model="formData[field.dataKey]"
+            :id="key"
+            :label="formatLabel(field)"
+            :type="formatType(field)"
+            :options="field.options"
+            :showFilter="field.showFilter"
+            :isI18n="field.isI18n"
+            :lqPresent="field.lqPresent"
+            :mask="field.mask"
+            :required="field.required"
+            disabled
+            :class="field.span"
+          />
+        </template>
+      </div>
+    </Container>
+  </div>
+</template>
+
+<script lang="ts" setup>
+import { computed, ref, watch } from 'vue'
+import Container from '@/components/Container.vue'
+import RadioButton from 'primevue/radiobutton'
+
+import { useRoute } from 'vue-router'
+const route = useRoute()
+
+import { useI18n } from 'vue-i18n'
+const { t } = useI18n()
+
+// Customer Data
+import { useCustomer } from '@/composables/customer'
+const { getCustomerInfo } = useCustomer()
+import { CUSTOMER_PROFILE_FORM_INIT_STATE } from '@/assets/default'
+
+const formData = ref<ICustomerProfile>(JSON.parse(JSON.stringify(CUSTOMER_PROFILE_FORM_INIT_STATE)))
+
+// Get customer information from API
+async function initCustomerInfo() {
+  const cid = parseInt(route.params.id)
+  formData.value = await getCustomerInfo(cid)
+}
+initCustomerInfo()
+
+// Form Config ----------------------------------------------
+
+import { config } from '../customer-info/configs/customerConfig'
+
+const form = ref(config)
+
+const otherNationalityValue = computed(() => {
+  if (formData.value.nationality === 'Thai') return ''
+  return formData.value.nationality
+})
+
+// Formatter
+function formatLabel(field: any) {
+  if (field.dataKey === 'identification_card_number') {
+    return formData.value.nationality === 'Thai' ? t('title.citizenId') : t('title.passportNumber')
+  }
+  return t(field.label)
+}
+
+function formatType(field: any) {
+  if (field.dataKey === 'identification_card_number') {
+    return formData.value.nationality === 'Thai' ? field.type : 'text'
+  }
+  return field.type
+}
+
+console.log(form.value)
+</script>

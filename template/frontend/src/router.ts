@@ -208,6 +208,12 @@ const router = createRouter({
           meta: { title: 'Choose Existing Customer' },
         },
         {
+          path: 'existing/customer/basic-info/:id',
+          name: 'customerBasicInfo',
+          component: () => import('./views/customer-basic-info/CustomerBasicInfo.vue'),
+          meta: { title: 'Customer Basic Info' },
+        },
+        {
           path: 'consent',
           name: 'consentTypes',
           component: () => import('./views/consent-types/ConsentTypes.vue'),

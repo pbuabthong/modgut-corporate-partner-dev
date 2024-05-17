@@ -268,7 +268,7 @@ function closeDialog() {
 // View Customer Profile ---------------------------------------------------------------------
 
 function viewCustomerInfo(id: number) {
-  const routeData = router.resolve({ name: 'customerInfo', params: { id } })
+  const routeData = router.resolve({ name: 'customerBasicInfo', params: { id } })
   window.open(routeData.href, '_blank')
 }
 
