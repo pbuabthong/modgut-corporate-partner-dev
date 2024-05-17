@@ -689,7 +689,7 @@ class ConsentWithdraw(APIView):
             # 😺TODO: Send Email or SMS
 
             response_body = {"token": token}
-            if not settings.BYPASS_EXTERNAL_SERVICE:
+            if settings.BYPASS_EXTERNAL_SERVICE:
                 response_body.update({"url": url})
 
             logging.info(
