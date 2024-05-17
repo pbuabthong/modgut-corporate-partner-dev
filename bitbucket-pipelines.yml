@@ -75,7 +75,7 @@ definitions:
     
     - step: &update-s2-instance-template
         name: Clone S2 VM Image and Update Instance Template
-        image: google/cloud-sdk
+        image: gcr.io/cloud-builders/gcloud
         script:
           - echo $GCLOUD_API_KEY > gcp-key.json
           - gcloud auth activate-service-account --key-file=gcp-key.json
@@ -126,28 +126,31 @@ definitions:
           #     --metadata "ansible-public-key=$DECODED_PUBLIC_KEY" \
           #     --metadata-from-file startup-script=./startup_script.sh
           # Get the list of all instance templates sorted by creation timestamp (ascending)
-          - instance_templates=$(gcloud compute instance-templates list --project="$GCLOUD_PROJECT" --format="value(name)" --sort-by=creationTimestamp)
+          - instance_templates=$(gcloud compute instance-templates list --project="$GCLOUD_PROJECT" --format="value(name)" --sort-by=creationTimestamp --filter="name~^template-v[0-9]*$")
           - echo "$instance_templates"
-          - |
-            templates_array=()
-            while IFS= read -r line; do
-              templates_array+=("$line")
-            done <<< "$instance_templates"
-          - echo "${templates_array[@]}"
-          - num_templates_to_delete=$((${#templates_array[@]} - 5))
-          - echo "$num_templates_to_delete"
+          - export ABC="$instance_templates"
+          - pip install -r ./requirements.txt
+          - python3 ./update_app_version.py
+          # - |
+          #   templates_array=()
+          #   while IFS= read -r line; do
+          #     templates_array+=("$line")
+          #   done <<< "$instance_templates"
+          # - echo "${templates_array[@]}"
+          # - num_templates_to_delete=$((${#templates_array[@]} - 5))
+          # - echo "$num_templates_to_delete"
 
           # If there are more than 5 templates, delete the older ones
-          - |
-            if [ "$num_templates_to_delete" -gt 0 ]; then
-              for ((i = 0; i < num_templates_to_delete; i++)); do
-                template_name=${templates_array[i]} 
-                echo "Instance template that should be delete: $template_name"
-                gcloud compute instance-templates delete $template_name --project="$GCLOUD_PROJECT" --quiet
-              done
-            else
-              echo "There are 5 or fewer instance templates. No deletion needed."
-            fi
+          # - |
+          #   if [ "$num_templates_to_delete" -gt 0 ]; then
+          #     for ((i = 0; i < num_templates_to_delete; i++)); do
+          #       template_name=${templates_array[i]} 
+          #       echo "Instance template that should be delete: $template_name"
+          #       gcloud compute instance-templates delete $template_name --project="$GCLOUD_PROJECT" --quiet
+          #     done
+          #   else
+          #     echo "There are 5 or fewer instance templates. No deletion needed."
+          #   fi
 
     - step: &python-update-app-ver
         name: Run Python script
@@ -221,12 +224,12 @@ pipelines:
       - step:
           <<: *bump-and-tag-app-ver
     '**':
-      # - step:
-      #     <<: *update-s2-instance-template
-      #     deployment: Test
       - step:
-          <<: *python-update-app-ver
-          deployment: Database
+          <<: *update-s2-instance-template
+          deployment: Test
+      # - step:
+      #     <<: *python-update-app-ver
+      #     deployment: Database
   branches:
     develop:
       - step:

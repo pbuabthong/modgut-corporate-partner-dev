@@ -9,7 +9,7 @@ try:
     dbname = 'd_7'
     user = os.getenv("POSTGRES_USER")
     password = os.getenv("POSTGRES_PASSWORD")
-
+    abc = os.getenv("ABC")
     # Reading value from version.txt
     with open('template/frontend/public/version.txt', 'r') as file:
         version = file.read().strip()
@@ -21,30 +21,30 @@ try:
     app_ver = f'{version}'
     major, minor, patch = version.split('.')
     gcp_instance_template_name = f'template-v{major}-{minor}-{patch}'
+    print("ABC:", abc)
+    # try:
+    #     # Establishing the connection with a context manager
+    #     with psycopg2.connect(dbname=dbname, user=user, password=password, host=host, port=port) as connection:
+    #         # Creating a cursor with a context manager
+    #         with connection.cursor() as cursor:
 
-    try:
-        # Establishing the connection with a context manager
-        with psycopg2.connect(dbname=dbname, user=user, password=password, host=host, port=port) as connection:
-            # Creating a cursor with a context manager
-            with connection.cursor() as cursor:
+    #             # Executing SQL query with parsed values
+    #             cursor.execute("INSERT INTO partner_partner_template (app_ver, gcp_instance_template_name, created_at, updated_at) VALUES (%s, %s, NOW(), NOW())", (app_ver, gcp_instance_template_name))
 
-                # Executing SQL query with parsed values
-                cursor.execute("INSERT INTO partner_partner_template (app_ver, gcp_instance_template_name, created_at, updated_at) VALUES (%s, %s, NOW(), NOW())", (app_ver, gcp_instance_template_name))
+    #             # Committing the transaction
+    #             connection.commit()
 
-                # Committing the transaction
-                connection.commit()
+    #             # Checking if the data is inserted properly
+    #             if cursor.rowcount > 0:
+    #                 print("Data inserted successfully")
+    #             else:
+    #                 print("Data insertion failed")
 
-                # Checking if the data is inserted properly
-                if cursor.rowcount > 0:
-                    print("Data inserted successfully")
-                else:
-                    print("Data insertion failed")
+    # except OperationalError as e:
+    #     print(f"Operational error occurred: {e}")
 
-    except OperationalError as e:
-        print(f"Operational error occurred: {e}")
-
-    except DatabaseError as e:
-        print(f"Database error occurred: {e}")
+    # except DatabaseError as e:
+    #     print(f"Database error occurred: {e}")
 
 except Exception as e:
     print("An error occurred:", str(e))
