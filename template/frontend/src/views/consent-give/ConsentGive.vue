@@ -49,6 +49,7 @@
       noLabel="common.cancel"
       yesLabel="common.save"
       :disabled="!confirmSent"
+      @confirm="viewConsent"
     >
       <div class="tw-text-center">
         <div class="tw-mb-6">
