@@ -1,29 +1,50 @@
-# Importing library
-import psycopg
+import psycopg2
+from psycopg2 import OperationalError, DatabaseError
 import os
 
-# Building the database connection
+try:
+    # Parsing the environment variables
+    host = os.getenv("POSTGRES_HOST")
+    port = 5432
+    dbname = 'd_7'
+    user = os.getenv("POSTGRES_USER")
+    password = os.getenv("POSTGRES_PASSWORD")
 
-connection = psycopg.connect(
-        dbname="d_7",
-        host = os.getenv('POSTGRES_HOST'),
-        user = os.getenv('POSTGRES_USER'),
-        password = os.getenv('DB_PASSWORD'),
-        port="5432"
-)
-# Successfully connected to database
+    # Reading value from version.txt
+    with open('template/frontend/public/version.txt', 'r') as file:
+        version = file.read().strip()
 
-# Creating a cursor
-cursor = connection.cursor()
+    # Printing the version
+    print("Version from version.txt:", version)
 
+    # Parsing the values
+    app_ver = f'{version}'
+    major, minor, patch = version.split('.')
+    gcp_instance_template_name = f'template-v{major}-{minor}-{patch}'
 
+    try:
+        # Establishing the connection with a context manager
+        with psycopg2.connect(dbname=dbname, user=user, password=password, host=host, port=port) as connection:
+            # Creating a cursor with a context manager
+            with connection.cursor() as cursor:
 
-# Executing SQL queries
-cursor.execute("INSERT INTO partner_template (app_ver, gcp_instance_template_name) VALUES ('', '')")
-datasets = cursor.fetchall()
+                # Executing SQL query with parsed values
+                cursor.execute("INSERT INTO partner_template (app_ver, gcp_instance_template_name) VALUES (%s, %s)", (app_ver, gcp_instance_template_name))
 
-for data in datasets:
-    print(data)
+                # Committing the transaction
+                connection.commit()
 
-# Closing the cursor
-cursor.close()
+                # Checking if the data is inserted properly
+                if cursor.rowcount > 0:
+                    print("Data inserted successfully")
+                else:
+                    print("Data insertion failed")
+
+    except OperationalError as e:
+        print(f"Operational error occurred: {e}")
+
+    except DatabaseError as e:
+        print(f"Database error occurred: {e}")
+
+except Exception as e:
+    print("An error occurred:", str(e))

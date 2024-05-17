@@ -125,7 +125,7 @@ definitions:
           #     --tags="http-server,https-server,test-web,test-8100,web" \
           #     --metadata "ansible-public-key=$DECODED_PUBLIC_KEY" \
           #     --metadata-from-file startup-script=./startup_script.sh
-            # Get the list of all instance templates sorted by creation timestamp (ascending)
+          # Get the list of all instance templates sorted by creation timestamp (ascending)
           - instance_templates=$(gcloud compute instance-templates list --project="$GCLOUD_PROJECT" --format="value(name)" --sort-by=creationTimestamp)
           - echo "$instance_templates"
           - |
@@ -149,7 +149,7 @@ definitions:
               echo "There are 5 or fewer instance templates. No deletion needed."
             fi
 
-    - step: &run-python
+    - step: &python-update-app-ver
         name: Run Python script
         image: python:3.9
         script:
@@ -221,11 +221,11 @@ pipelines:
       - step:
           <<: *bump-and-tag-app-ver
     '**':
+      # - step:
+      #     <<: *update-s2-instance-template
+      #     deployment: Test
       - step:
-          <<: *update-s2-instance-template
-          deployment: Test
-      - step:
-          <<: *run-python
+          <<: *python-update-app-ver
           deployment: Database
   branches:
     develop:
