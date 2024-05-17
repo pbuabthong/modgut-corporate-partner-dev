@@ -3,26 +3,23 @@ from psycopg2 import OperationalError, DatabaseError
 import os
 
 try:
-    # Parsing the environment variables
+    # Reading value from environment variables
     host = os.getenv("POSTGRES_HOST")
     port = 5432
     dbname = 'd_7'
     user = os.getenv("POSTGRES_USER")
     password = os.getenv("POSTGRES_PASSWORD")
+    
+    # Reading value from the previous step that we exported
     INSTANCE_LIST = os.getenv("INSTANCE_LIST")
-    # Reading value from version.txt
-    # with open('template/frontend/public/version.txt', 'r') as file:
-    version = os.getenv("APP_VERSION")
-    template = os.getenv("NEW_TEMPLATE_NAME")
+    app_ver = os.getenv("APP_VERSION")
+    gcp_instance_template_name = os.getenv("NEW_TEMPLATE_NAME")
 
-    # Printing the version
-    print("Version from version.txt:", version)
-    print("Version in gcp:", template)
+    # Printing the version from version.txt and the version in gcp
+    print("Version from version.txt:", app_ver)
+    print("Version in gcp:", gcp_instance_template_name)
 
-    # Parsing the values
-    app_ver = f'{version}'
-    major, minor, patch = version.split('.')
-    gcp_instance_template_name = f'template-v{major}-{minor}-{patch}'
+    # Formatting the instance list
     format_instance_list = [instance for instance in INSTANCE_LIST.split(' ') if instance]
     print("Instance List that will be updated:", format_instance_list)
     try:
@@ -38,7 +35,7 @@ try:
                 )
 
                 # 2. Updating app_ver in partner_partner table using a loop
-                for instance_name in INSTANCE_LIST:
+                for instance_name in format_instance_list:
 
                     # Constructing UPDATE query for partner_partner table
                     update_query = """
