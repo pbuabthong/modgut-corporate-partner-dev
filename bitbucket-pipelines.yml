@@ -138,7 +138,7 @@ definitions:
           #     templates_array+=("$line")
           #   done <<< "$instance_templates"
           # Get the list of all instance with the name starting with "modgut-s2-partner-" that are running
-          - INSTANCE_LIST=$(gcloud compute instances list --project=$GCLOUD_PROJECT --filter="name~^modgut-s2-partner AND status=RUNNING" --format="value(name)"
+          - INSTANCE_LIST=$(gcloud compute instances list --project=$GCLOUD_PROJECT --filter="name~^modgut-s2-partner AND status=RUNNING" --format="value(name)")
           - echo "${INSTANCE_LIST}"
           - export INSTANCE_LIST="${INSTANCE_LIST}"
           - pip install -r ./requirements.txt
