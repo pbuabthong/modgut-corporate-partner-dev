@@ -296,6 +296,7 @@ async function initAnswers() {
       route.meta.bypass = true
       router.replace({ query: { ...route.query, page: incompletePage.value } })
     }
+
     // Trigger auto-fill
     fill_q3_3()
   } catch (error) {
