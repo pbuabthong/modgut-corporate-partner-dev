@@ -62,7 +62,7 @@
 </template>
 
 <script lang="ts" setup>
-import { ref, PropType, computed, watch } from 'vue'
+import { ref, PropType, computed } from 'vue'
 import axios, { AxiosError } from 'axios'
 
 import Dialog from '@/components/Dialog.vue'
@@ -104,7 +104,6 @@ const { getCustomerInfo } = useCustomer()
 
 // Validate
 const hnValue = ref()
-const isActive = ref()
 
 import { ValidationError } from 'joi'
 import { validateCustomer } from '@/views/customer-info/validators/customer'
