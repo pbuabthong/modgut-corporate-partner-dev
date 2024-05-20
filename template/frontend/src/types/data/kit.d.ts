@@ -26,6 +26,7 @@ export interface ITestKitDT {
   register_date: string
   show_report2partner_date: string
   show_report2partner_doctor_date: string
+  questionnaire_status: string
 }
 
 export interface ITestKitRegistration {

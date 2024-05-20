@@ -280,6 +280,7 @@
     "staffNotFound": "This staff account cannot be found in the system.",
     "permissionDeniedViewAdminProfile": "You do not have permission to view this profile.",
     "cannotUpdateQuestionnaire": "Unable to save the questionnaire. Please check the completeness of the questionnaire and try again. If the error persists, please contact Modgut's IT administrators for further assistance.",
+    "previousPageNotCompleted": "Unable to save the questionnaire because the questionnaire on page {info} is not yet completed.",
     "questionnaireNotFinished": "Unable to submit the questionnaire because it is not yet completed. Please check again.",
     "error400": "Invalid input, please check again. (400) (Reason: {info})",
     "error500": "An unspecified error occurred. Please contact Modgut's IT administrators for more information. (500) (Reason: {info})",
@@ -401,7 +402,9 @@
     "sendReportRange": "The range can be set between 1 and 30 days.",
     "addSiteAdmin": "Add Site Admin",
     "selectExistingAccount": "Select Existing Account",
-    "unselect": "Unselect"
+    "unselect": "Unselect",
+    "viewQuestionnaire": "View questionnaire",
+    "continueQuestionnaire": "Continue taking questionnaire"
   },
   "instruction": {
     "reportDateDiff": "Report will be sent in {diff} day(s).",
@@ -624,7 +627,7 @@
     "noRightToRequestConsent": "You do not have the right to request consent from customers outside the affiliate under your supervision.",
     "pleaseSpecifyDoctor": "Please choose the doctor's name for convenient access to the test result report.",
     "hasUsablePassword": "Your user account already has a password for login. If you proceed, the password will be reset and you will need to set a new password."
-    },
+  },
   "common": {
     "removeAll": "Remove All",
     "search": "Search",
