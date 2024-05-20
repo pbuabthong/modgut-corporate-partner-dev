@@ -90,7 +90,6 @@ export function useProfileForm() {
         'inter_call_code',
         'account_mobile',
         'affiliate',
-        'roles',
         'is_active',
       ],
       other: [
