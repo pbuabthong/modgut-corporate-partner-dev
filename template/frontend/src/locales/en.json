@@ -414,10 +414,11 @@
     "inputAbnormalities": "Please specify abnormalities.",
     "inputUnderlying": "Please specify underlying diseases.",
     "fillInCosentChannel": [
-      "Please fill in", 
-      "of a customer to send a consent document."],
+      "Please fill in",
+      "of a customer to send a consent document."
+    ],
     "fillInWithdrawCosentChannel": [
-      "Please fill in", 
+      "Please fill in",
       "of a customer to send a consent withdrawal document."
     ],
     "onlyForConsentSending": "Use for sending the consent document this time only.",
@@ -580,7 +581,9 @@
           "The location/branch will be displayed in tables for filtering/searching purposes, so it is recommended to enter it in the same format.",
           "(This information will not be used in email display)"
         ],
-        "list": ["Both Thai and English languages can be used, but it is recommended to use Thai."]
+        "list": [
+          "Both Thai and English languages can be used, but it is recommended to use Thai."
+        ]
       }
     },
     "notAllowThirdPartyToEditCustomerData": "Please inform the customer to edit their own data in the Modgut Retail system (client.modgut.com)",
@@ -619,8 +622,9 @@
     "checkFormValidity": "Check the details in each field that are highlighted in red.",
     "noRightToAccess": "You do not have the right to access this page.",
     "noRightToRequestConsent": "You do not have the right to request consent from customers outside the affiliate under your supervision.",
-    "pleaseSpecifyDoctor": "Please choose the doctor's name for convenient access to the test result report."
-  },
+    "pleaseSpecifyDoctor": "Please choose the doctor's name for convenient access to the test result report.",
+    "hasUsablePassword": "Your user account already has a password for login. If you proceed, the password will be reset and you will need to set a new password."
+    },
   "common": {
     "removeAll": "Remove All",
     "search": "Search",
@@ -738,7 +742,10 @@
   "webSetting": {
     "webSetting": "Website Setting",
     "logoAndInfo": "Logo & Website Information",
-    "logo": ["Logo", "No Logo"],
+    "logo": [
+      "Logo",
+      "No Logo"
+    ],
     "partnerCustomer": "A. Setting about Customers of Main Partner",
     "notification": "B. Define Workflow and Notification",
     "questionnaire": "C. Lifestyle Questionnaire",
