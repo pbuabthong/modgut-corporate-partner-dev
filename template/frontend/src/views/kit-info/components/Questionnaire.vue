@@ -34,7 +34,6 @@
                   :events="timeline.processes"
                   :passedEvents="completedPageState"
                   :currentIndex="timeline.currentIndex"
-                  @click="handleJumpToPage"
                 />
               </div>
             </div>
@@ -281,18 +280,17 @@ function handleSuccessfulLeave() {
   router.push({ name: 'kits' })
 }
 
-function handleJumpToPage(index: number) {
-  router.push({ query: { ...route.query, page: index + 1 } })
-}
-
 async function initAnswers() {
   try {
-    // Clear display message
-    displayMessage.value.isShown = false
-
     // Get questionnaire answers
     await getQuestionnaireAnswers(props.hashCode)
-    if (!route.query.page) {
+
+    // Check if previous page is finished
+    const isPreviousFinished = neighbor.value.prev
+      ? !!finishState.value[`finish_p${neighbor.value.prev}` as keyof typeof finishState.value]
+      : true
+    console.log('isPreviousFinished', isPreviousFinished, neighbor.value.prev)
+    if (!route.query.page || !isPreviousFinished) {
       route.meta.bypass = true
       router.replace({ query: { ...route.query, page: incompletePage.value } })
     }
@@ -311,7 +309,8 @@ async function initAnswers() {
 
 watch(
   () => pageIndex.value,
-  () => (displayMessage.value.isShown = false)
+  () => (displayMessage.value.isShown = false),
+  { immediate: true }
 )
 
 initAnswers()

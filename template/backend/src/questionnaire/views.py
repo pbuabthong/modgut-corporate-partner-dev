@@ -62,7 +62,7 @@ class Questionnaire(APIView):
                 f"Error occurred on GET hash_code({hash_code})'s questionnaire: {e}"
             )
             return JsonResponse({"message": str(e)}, status=500)
-        
+
     @method_decorator(csrf_protect)
     @method_decorator(enabled_web_config("C1_is_lifestyle_questionnaire_required"))
     def post(self, request):
@@ -73,7 +73,9 @@ class Questionnaire(APIView):
 
         try:
             # Get lab_test object
-            questionnaire_obj = lab_test.objects.get(hash_code=hash_code).questionnaire_v2
+            questionnaire_obj = lab_test.objects.get(
+                hash_code=hash_code
+            ).questionnaire_v2
 
             # Check if questionnaire is already started
             if questionnaire_obj.start_qtn:
@@ -92,7 +94,9 @@ class Questionnaire(APIView):
             questionnaire_obj.start_qtn = datetime.now()
             questionnaire_obj.save()
 
-            logging.info(f"requester({request.user}) started questionnaire({hash_code}).")
+            logging.info(
+                f"requester({request.user}) started questionnaire({hash_code})."
+            )
             return JsonResponse({"message": "Questionnaire started"})
 
         except lab_test.DoesNotExist:
@@ -105,14 +109,15 @@ class Questionnaire(APIView):
         except questionnaire_v2.DoesNotExist:
             logging.error(f"Questionnaire of hash_code({hash_code}) not found")
             return JsonResponse(
-                {"error": "Questionnaire not found", "error_i18n": "questionnaireNotFound"},
+                {
+                    "error": "Questionnaire not found",
+                    "error_i18n": "questionnaireNotFound",
+                },
                 status=status.HTTP_404_NOT_FOUND,
             )
 
         except Exception as e:
-            logging.error(
-                f"Error occured on start questionnaire({hash_code}): {e}"
-            )
+            logging.error(f"Error occured on start questionnaire({hash_code}): {e}")
             return JsonResponse(
                 {"error": str(e), "error_i18n": "cannotStartQuestionnaire"},
                 status=status.HTTP_500_INTERNAL_SERVER_ERROR,
@@ -129,8 +134,24 @@ class Questionnaire(APIView):
         answers = request.data.get("answers", {})
 
         try:
-            # Update questionnaire
+
+            # Validate previous page is completed
             questionnaire = questionnaire_v2.objects.get(id=questionnaire_id)
+            for i in range(1, page):
+                if not getattr(questionnaire, f"finish_p{i}"):
+                    logging.error(
+                        f"Unable to update questionnaire({questionnaire_id}) on page {page}: Page {i} not completed"
+                    )
+                    return JsonResponse(
+                        {
+                            "error": f"Page {i} not completed",
+                            "error_i18n": "previousPageNotCompleted",
+                            "info": i
+                        },
+                        status=status.HTTP_400_BAD_REQUEST,
+                    )
+
+            # Update questionnaire
             for [key, answer] in answers.items():
                 if type(answer) == list:
                     answer = "|".join(answer)
