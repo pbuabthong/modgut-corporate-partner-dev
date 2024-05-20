@@ -486,6 +486,10 @@
       "title": "This customer will not be able to register for a new sample collection kit because an existing order is still being processed.",
       "subtitle": "You can register a new sample collection kit with this customer after their order is complete. Please confirm to register this customer."
     },
+    "confirmAddExistingCustomer": {
+      "title": "Confirm adding new customer information",
+      "subtitle": "Will be added to the affiliate"
+    },
     "cannotAddDisplayRole": "{role} can have only one display role.",
     "slug": "Used for website URL. (Ex: https://[sub-domain].modgut.com)",
     "pressEnterAfterTypingUnderlyingDisease": "Please press Enter after typing various underlying disease.",
