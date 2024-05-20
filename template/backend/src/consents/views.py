@@ -149,11 +149,14 @@ class ConsentRequest(APIView):
                 # create client notification log
                 pref_lang = customer_obj.custom_user.notify_lang[:2].upper()
                 affiliate_name = affiliate.affiliate.name_th if pref_lang == "TH" else affiliate.affiliate.name_en
-                recipient = model_to_dict(
-                    customer_obj.custom_user,
-                    fields=["id", "title", "first_name", "middle_name", "last_name"],
+                recipient = dict(
+                    id=None,
+                    padrtner=affiliate.affiliate.partner.id,
+                    client_receiver=customer_obj.custom_user.id, 
+                    title=customer_obj.custom_user.title,
+                    first_name=customer_obj.custom_user.first_name, 
+                    last_name=customer_obj.custom_user.last_name,
                 )
-                recipient.update(dict(partner=affiliate.affiliate.partner.id))
 
                 try:
                     if channel == "email":
