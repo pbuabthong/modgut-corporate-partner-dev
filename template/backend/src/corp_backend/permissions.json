@@ -51,6 +51,7 @@
     "view_staff_account",
     "create_staff_account",
     "edit_staff_account",
+    "custom_view_assigned_affiliate",
     "view_test_kit",
     "create_test_kit",
     "custom_view_customer",

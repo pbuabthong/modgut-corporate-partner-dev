@@ -591,6 +591,7 @@ class CurrentAccountInfo(APIView):
                     ),
                     "permissions": list(request.user.get_all_permissions()),
                     "has_password": request.user.has_usable_password(),
+                    "belong_admin_unit": request.user.belong_admin_unit,
                 },
                 status=status.HTTP_200_OK,
             )
