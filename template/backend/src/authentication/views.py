@@ -159,7 +159,10 @@ class LoginRequestOtp(APIView):
             otp.send_otp(2, [destination, account_user_obj, otp])
             otp.save()
 
-            response_body = {"ref_code": otp.ref_code}
+            response_body = {
+                "ref_code": otp.ref_code,
+                "has_password": account_user_obj.has_usable_password(),
+            }
             if settings.BYPASS_EXTERNAL_SERVICE:
                 response_body["otp_token"] = otp.otp_token
 
