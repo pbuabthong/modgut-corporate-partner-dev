@@ -155,6 +155,7 @@ class ConsentRequest(APIView):
                     client_receiver=customer_obj.custom_user.id, 
                     title=customer_obj.custom_user.title,
                     first_name=customer_obj.custom_user.first_name, 
+                    middle_name=customer_obj.custom_user.middle_name,
                     last_name=customer_obj.custom_user.last_name,
                 )
 
