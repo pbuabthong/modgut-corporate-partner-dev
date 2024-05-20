@@ -332,9 +332,6 @@ async function sendConsentRequest() {
     if (isLoading.value) return
     setLoading(true)
 
-    // Start cooldown for 'Resend' button
-    startResendCooldown()
-
     // Send Request
     state.sent = true
     if (route.query.isWithdraw) {
@@ -347,6 +344,9 @@ async function sendConsentRequest() {
 
     const body = { destination: destination.value, channel: route.query.channel, cid: customerId }
     const result = await axios.post(requestConsentAPI, body, getCSRFConfig())
+
+    // Start cooldown for 'Resend' button
+    startResendCooldown()
 
     // Update states
     state.sentCount++
