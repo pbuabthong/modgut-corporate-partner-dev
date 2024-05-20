@@ -149,11 +149,15 @@ class ConsentRequest(APIView):
                 # create client notification log
                 pref_lang = customer_obj.custom_user.notify_lang[:2].upper()
                 affiliate_name = affiliate.affiliate.name_th if pref_lang == "TH" else affiliate.affiliate.name_en
-                recipient = model_to_dict(
-                    customer_obj.custom_user,
-                    fields=["id", "title", "first_name", "middle_name", "last_name"],
+                recipient = dict(
+                    id=None,
+                    partner=affiliate.affiliate.partner.id,
+                    client_receiver=customer_obj.custom_user.id, 
+                    title=customer_obj.custom_user.title,
+                    first_name=customer_obj.custom_user.first_name, 
+                    middle_name=customer_obj.custom_user.middle_name,
+                    last_name=customer_obj.custom_user.last_name,
                 )
-                recipient.update(dict(partner=affiliate.affiliate.partner.id))
 
                 try:
                     if channel == "email":
@@ -171,12 +175,7 @@ class ConsentRequest(APIView):
 
                     else:
                         # Send SMS to customer using celery
-                        sms_recipient = model_to_dict(
-                            customer_obj.custom_user, fields=["id"]
-                        )
-                        sms_recipient.update(
-                            {"partner": affiliate.affiliate.partner.id}
-                        )
+                        sms_recipient = dict(id=customer_obj.custom_user.id, partner=affiliate.affiliate.partner.id)
                         send_sms_corp(
                             mail_template_no="consent-adult",
                             recipient=sms_recipient,
