@@ -53,7 +53,7 @@
 </template>
 
 <script lang="ts" setup>
-import { computed, ref, watch } from 'vue'
+import { computed, ref } from 'vue'
 import Container from '@/components/Container.vue'
 import RadioButton from 'primevue/radiobutton'
 
@@ -67,12 +67,13 @@ const { t } = useI18n()
 import { useCustomer } from '@/composables/customer'
 const { getCustomerInfo } = useCustomer()
 import { CUSTOMER_PROFILE_FORM_INIT_STATE } from '@/assets/default'
+import { ICustomerProfile } from '@/types/data'
 
 const formData = ref<ICustomerProfile>(JSON.parse(JSON.stringify(CUSTOMER_PROFILE_FORM_INIT_STATE)))
 
 // Get customer information from API
 async function initCustomerInfo() {
-  const cid = parseInt(route.params.id)
+  const cid = parseInt(route.params.id[0])
   formData.value = await getCustomerInfo(cid)
 }
 initCustomerInfo()

@@ -5,11 +5,11 @@
     </div>
     <div class="tw-py-12">
       <div class="sm:tw-text-2xl tw-text-xl tw-font-medium tw-text-center tw-mb-12">
-        {{
-          route.query.isWithdraw
-            ? t('instruction.chooseWithdrawConsentTypes')
-            : t('instruction.chooseconsentTypes')
-        }}
+        <p v-if="route.query.isWithdraw">{{ t('instruction.chooseWithdrawConsentTypes') }}</p>
+        <p v-else>
+          <p v-if="route.query.reqP === '1' && route.query.reqC === '0'">กรุณาเลือกช่องทางในการส่งคำขอลงทะเบียนบัญชีลูกค้ากับผู้ให้บริการรายใหม่</p>
+          <p v-if="route.query.reqP === '1' && route.query.reqC === '1'">กรุณาเลือกช่องทางในการส่งคำขอลงทะเบียนบัญชีลูกค้ากับผู้ให้บริการรายใหม่ และเอกสารให้คำยินยอม</p>
+        </p>
       </div>
       <div
         class="tw-flex sm:tw-flex-row tw-flex-col tw-items-center sm:tw-items-stretch tw-justify-center sm:tw-gap-12 tw-gap-6"
