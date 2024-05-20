@@ -263,7 +263,7 @@ pipelines:
                 - "template/frontend/**"
       - step:
           <<: *bump-and-tag-app-ver
-    'MCP-478-fe-be/*':
+    '**':
       - step:
           <<: *check-ts-build
           condition:
