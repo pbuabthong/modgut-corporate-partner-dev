@@ -151,7 +151,7 @@ class ConsentRequest(APIView):
                 affiliate_name = affiliate.affiliate.name_th if pref_lang == "TH" else affiliate.affiliate.name_en
                 recipient = dict(
                     id=None,
-                    padrtner=affiliate.affiliate.partner.id,
+                    partner=affiliate.affiliate.partner.id,
                     client_receiver=customer_obj.custom_user.id, 
                     title=customer_obj.custom_user.title,
                     first_name=customer_obj.custom_user.first_name, 
