@@ -1,10 +1,35 @@
 <template>
   <div>
-    <iframe v-if="consentFile" id="consent" :src="consentFile" class="tw-w-full tw-aspect-a4 lg:tw-aspect-video"></iframe>
+    <iframe
+      id="consent"
+      :src="consentFile"
+      class="tw-w-full tw-aspect-a4 lg:tw-aspect-video tw-hidden md:tw-block"
+      v-if="consentFile"
+    ></iframe>
+    <div class="tw-relative sm:tw-block md:tw-hidden">
+      <div
+        class="tw-w-full tw-aspect-a4 lg:tw-aspect-video tw-bg-black tw-absolute tw-bg-opacity-50 tw-flex tw-items-center tw-justify-center"
+      >
+        <Button
+          :label="t('title.download')"
+          icon="fa-solid fa-download"
+          size="large"
+          class="c-btn-emerald"
+          @click="downloadPDF"
+        />
+      </div>
+      <object :data="consentFile" type="application/pdf" width="100%"></object>
+    </div>
     <div class="tw-mt-6">
       <Message v-if="displayMessage.isShown" :severity="displayMessage.severity" :closable="false">
         {{ displayMessage.message }}
       </Message>
+      <div class="tw-my-6 tw-flex">
+        <Checkbox inputId="confirm-sent" v-model="confirmSent" :binary="true" class="tw-mr-2" />
+        <label :class="{ 'tw-font-bold': confirmSent }" for="confirm-sent" class="tw-mb-0">
+          {{ t('instruction.confirmWithdrawConsentByCustomer') }}
+        </label>
+      </div>
       <div class="tw-grid sm:tw-grid-cols-2 tw-grid-cols-1 tw-gap-6">
         <InputBox
           id="consent-date"
@@ -21,36 +46,15 @@
       </div>
       <div class="tw-text-right tw-mt-6">
         <Button
-          @click="toggleConfirmWithdrawConsent"
+          @click="withdrawConsent"
           :label="t('action.consentWithdraw')"
           icon="fa-solid fa-times"
           size="large"
           class="c-btn-tri-light"
-          :disabled="disableAction"
+          :disabled="disableAction || !confirmSent"
         />
       </div>
-      <!-- Dialiog #1: Confirm to give consent -->
-      <Dialog
-        v-model:visible="confirm"
-        type="warn"
-        noLabel="common.cancel"
-        yesLabel="common.confirm"
-        :disabled="!confirmSent"
-        @confirm="withdrawConsent"
-      >
-        <div class="tw-text-center">
-          <div class="tw-mb-6">
-            {{ t('instruction.confirmWithdrawConsentByCustomer[0]') }}
-            <span class="tw-font-medium">{{ preFillConsent.consent_giver }}</span
-            ><br />
-            {{ t('instruction.confirmWithdrawConsentByCustomer[1]') }}<br />
-          </div>
-          <div class="tw-mt-6">
-            <Checkbox inputId="confirm-sent" v-model="confirmSent" :binary="true" class="tw-mr-2" />
-            <label for="confirm-sent" class="tw-mb-0">{{ t('common.confirm') }}</label>
-          </div>
-        </div>
-      </Dialog>
+      <!-- Dialiog: Close Success or already have withdraw consent messgage -->
       <Dialog v-model:visible="confirmSecond" type="success" :disabled="!confirmSent">
         <div class="tw-text-center">
           <div class="tw-mb-6">
@@ -98,7 +102,6 @@ const { displayMessage } = useDisplayMessage()
 
 // States ------------------------------------
 
-const confirm = ref(false)
 const confirmSecond = ref(false)
 const consentFile = ref()
 const disableAction = ref(false)
@@ -188,12 +191,11 @@ async function getConsent() {
 // Confirmation -------------------------------
 const confirmSent = ref(false)
 
-function toggleConfirmWithdrawConsent() {
-  confirm.value = true
-}
-
 function toggleConfirmSecondDialog() {
   confirmSecond.value = !confirmSecond.value
+  if (success.value) {
+    window.close();
+  }
 }
 
 // On success consent
@@ -218,6 +220,12 @@ async function withdrawConsent() {
     // TODO: Handle error
     console.log(`Error withdraw consent.`)
   }
+}
+
+// ---------------------------------------------------
+
+function downloadPDF() {
+  window.open(consentFile.value, '_blank')
 }
 
 // -------------------------------------------

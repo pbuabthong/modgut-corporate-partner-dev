@@ -1,13 +1,16 @@
 <template>
-  <FormVerify
-    v-if="isRequestSent"
-    :destination="destination"
-    :refCode="refCode"
-    :isCounting="isCounting"
-    v-model:displayMessage="displayMessage"
-    :disabled="isLoading || isForceDisabled"
-    @resend="sendOTPRequest"
-  />
+  <template v-if="isRequestSent">
+    
+    <FormVerify
+      :destination="destination"
+      :refCode="refCode"
+      :isCounting="isCounting"
+      v-model:displayMessage="displayMessage"
+      :hasPasswordDisplayMessage="hasPasswordDisplayMessage"
+      :disabled="isLoading || isForceDisabled"
+      @resend="sendOTPRequest"
+    />
+  </template>
   <FormOTP
     v-else
     v-model:destination="destination"
@@ -30,9 +33,13 @@ const { getResponseErrorMessage } = useError()
 
 import { useDisplayMessage } from '@/composables/displayMessage'
 const { displayMessage } = useDisplayMessage()
+const { displayMessage: hasPasswordDisplayMessage } = useDisplayMessage()
 
 import { useLoading } from '@/composables/loading'
 const { isLoading, setLoading } = useLoading(false)
+
+import { useI18n } from 'vue-i18n'
+const { t } = useI18n()
 
 const isRequestSent = ref(false)
 const isCounting = ref(false)
@@ -66,6 +73,13 @@ async function sendOTPRequest(dest: string) {
     if (!isDirty.value) setDirty()
     if (!isRequestSent.value) isRequestSent.value = true
     isCounting.value = !isCounting.value
+
+    // Notify if user has usable password
+    if (result.data.has_password) {
+      hasPasswordDisplayMessage.value.severity = 'warn'
+      hasPasswordDisplayMessage.value.message = t('instruction.hasUsablePassword')
+      hasPasswordDisplayMessage.value.isShown = true
+    }
 
     // Reset display message
     displayMessage.value = { ...INITIAL_DISPLAY_STATE }

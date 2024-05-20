@@ -146,7 +146,8 @@
     "distributor": "Distributor",
     "package": "Packages",
     "siteAdmin": "Site Admin",
-    "affiliateInfo": "Affiliate Information"
+    "affiliateInfo": "Affiliate Information",
+    "download": "Download"
   },
   "id": {
     "account": "Account ID",
@@ -414,10 +415,11 @@
     "inputAbnormalities": "Please specify abnormalities.",
     "inputUnderlying": "Please specify underlying diseases.",
     "fillInCosentChannel": [
-      "Please fill in", 
-      "of a customer to send a consent document."],
+      "Please fill in",
+      "of a customer to send a consent document."
+    ],
     "fillInWithdrawCosentChannel": [
-      "Please fill in", 
+      "Please fill in",
       "of a customer to send a consent withdrawal document."
     ],
     "onlyForConsentSending": "Use for sending the consent document this time only.",
@@ -434,14 +436,8 @@
       ", who had already signed the paper consent form.",
       "Please print out this consent document for a customer to sign and press the button to confirm after the customer signs it."
     ],
-    "confirmConsentByCustomer": [
-      "Name: ",
-      "confirms to provide the consent."
-    ],
-    "confirmWithdrawConsentByCustomer": [
-      "Name: ",
-      "confirms to withdraw the consent."
-    ],
+    "confirmConsentByCustomer": "I confirm to provide the consent.",
+    "confirmWithdrawConsentByCustomer": "I confirm to withdraw the consent.",
     "findExistingIDCard": "Use to search for an existing customer from an ID card number.",
     "findExistingName": "Use to search for an existing customer from first name and last name.",
     "chooseExistingCustomer": "The user account corresponding to the above information already exists. Please select the account you want to import data from.",
@@ -590,7 +586,9 @@
           "The location/branch will be displayed in tables for filtering/searching purposes, so it is recommended to enter it in the same format.",
           "(This information will not be used in email display)"
         ],
-        "list": ["Both Thai and English languages can be used, but it is recommended to use Thai."]
+        "list": [
+          "Both Thai and English languages can be used, but it is recommended to use Thai."
+        ]
       }
     },
     "notAllowThirdPartyToEditCustomerData": "Please inform the customer to edit their own data in the Modgut Retail system (client.modgut.com)",
@@ -624,12 +622,14 @@
     "newNotifications": "You have {count} new notifications.",
     "emptyUnreadNotification": "You have no new notifications.",
     "alreadyGivenConsent": "You have already given consent. If you want to re-give consent, please contact the nurse to withdraw the previous consent before giving a new one.",
+    "givenConsentSuccessful": "You have successfully given consent",
     "canSelectOnlySuperAdminAndAdmin": "You can select only accounts with roles as Super Admin or Admin, and that do not have affiliate under their supervision.",
     "checkFormValidity": "Check the details in each field that are highlighted in red.",
     "noRightToAccess": "You do not have the right to access this page.",
     "noRightToRequestConsent": "You do not have the right to request consent from customers outside the affiliate under your supervision.",
-    "pleaseSpecifyDoctor": "Please choose the doctor's name for convenient access to the test result report."
-  },
+    "pleaseSpecifyDoctor": "Please choose the doctor's name for convenient access to the test result report.",
+    "hasUsablePassword": "Your user account already has a password for login. If you proceed, the password will be reset and you will need to set a new password."
+    },
   "common": {
     "removeAll": "Remove All",
     "search": "Search",
@@ -747,7 +747,10 @@
   "webSetting": {
     "webSetting": "Website Setting",
     "logoAndInfo": "Logo & Website Information",
-    "logo": ["Logo", "No Logo"],
+    "logo": [
+      "Logo",
+      "No Logo"
+    ],
     "partnerCustomer": "A. Setting about Customers of Main Partner",
     "notification": "B. Define Workflow and Notification",
     "questionnaire": "C. Lifestyle Questionnaire",

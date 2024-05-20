@@ -86,6 +86,12 @@ class LoginWithOtp(APIView):
                 ref_code=ref_code,
             ).last()
             if otp_token_obj and otp_token_obj.verify_otp_token(otp):
+
+                # Reset the stored password
+                # * Due to the business requirement, The password will be reset to unusable after login with OTP
+                account_user_obj.set_unusable_password()
+                
+                # Login
                 login(
                     request,
                     account_user_obj,
@@ -95,7 +101,9 @@ class LoginWithOtp(APIView):
                 login_tx(account=account_user_obj, ip=ip).save()
                 otp_token_obj.invalidate()
                 account_user_obj.save()
+
                 return JsonResponse({"message": "OK"}, status=status.HTTP_200_OK)
+            
             else:
                 return JsonResponse(
                     {
@@ -151,7 +159,10 @@ class LoginRequestOtp(APIView):
             otp.send_otp(2, [destination, account_user_obj, otp])
             otp.save()
 
-            response_body = {"ref_code": otp.ref_code}
+            response_body = {
+                "ref_code": otp.ref_code,
+                "has_password": account_user_obj.has_usable_password(),
+            }
             if settings.BYPASS_EXTERNAL_SERVICE:
                 response_body["otp_token"] = otp.otp_token
 
