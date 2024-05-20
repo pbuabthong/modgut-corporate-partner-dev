@@ -108,17 +108,28 @@
         />
       </div>
     </Dialog>
-    <AlreadyHavePendingTestKitDialog ref="alreadyHavePendingTestKit" @confirm="handleSelectExisting"/>
+    <AlreadyHavePendingTestKitDialog
+      ref="alreadyHavePendingTestKit"
+      @confirm="checkCustomerRegister"
+    />
+    <ConfirmAddExistingCustomerDialog
+      ref="addExistingCustomer"
+      v-if="selected"
+      :selected="selected"
+      @toHandleSuccessfulLeaveForExistCustomer="handleSuccessfulLeaveForExistingCustomer"
+    />
   </div>
 </template>
 <script lang="ts" setup>
 import { PropType, ref, watch } from 'vue'
 import axios, { AxiosError } from 'axios'
+import { ValidationError } from 'joi'
 
 import Dialog from 'primevue/dialog'
 import DataTable from '@/components/DataTable.vue'
 import Button from '@/components/Button.vue'
 import AlreadyHavePendingTestKitDialog from './AlreadyHavePendingTestKitDialog.vue'
+import ConfirmAddExistingCustomerDialog from './ConfirmAddExistingCustomerDialog.vue'
 
 import { ICustomerProfile } from '@/types/data'
 import { getCSRFConfig } from '@/utils/auth'
@@ -129,6 +140,8 @@ interface IExistingCustomerDT {
   id: number
   identification_card_number: string
   fullname: string
+  is_partner_customer: boolean
+  is_affiliate_customer: boolean
 }
 
 const props = defineProps({
@@ -136,8 +149,9 @@ const props = defineProps({
     type: Object as PropType<ICustomerProfile>,
     required: true,
   },
+  validationError: { type: Object as PropType<ValidationError> },
 })
-const emit = defineEmits(['selectExisting', 'check'])
+const emit = defineEmits(['selectExisting', 'check', 'toHandleSuccessfulLeaveForExistCustomer'])
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
@@ -234,17 +248,43 @@ function toggleSelect(id: number, is_partner_customer: boolean, is_affiliate_cus
 // Already Have Pending Test Kit
 const alreadyHavePendingTestKit = ref()
 
+function checkCustomerRegister() {
+  // case: เจอลูกค้าที่เคยลงทะเบียน
+  if (existings && selected.value) {
+    // case: เคยลงทะเบียนกับ partner เจ้านี้ + เคยลงทะเบียนกับ aff นี้
+    if (selected.value.is_partner_customer && selected.value.is_affiliate_customer) {
+      handleSelectExisting() // เข้าหน้าผูกหลอดเลย
+    }
+    // case: เคยลงทะเบียนกับ partner เจ้านี้ + ยังไม่เคยลงทะเบียนกับ aff นี้
+    else if (selected.value.is_partner_customer && !selected.value.is_affiliate_customer) {
+      handleConfirmAddExistingCustomer() // dialog ยืนยันเพื่อกรอก HN
+    }
+    // case: เคยลงกับ partner เจ้าอื่น ยังไม่เคยลงทะเบียนกับ partner เจ้านี้
+    else if (!selected.value.is_partner_customer) {
+      handleConfirmAddExistingCustomer() // dialog ยืนยันเพื่อกรอก HN
+    }
+  }
+}
+
 async function checkAlreadyHavePendingTestKit() {
   try {
     const params = { user_id: selected.value.id }
     const result = await axios.get('/api/kit/register', { params })
-    if (result.data.has_undergoing) alreadyHavePendingTestKit.value.visible = true
+    // case: เจอ test kit ค้างในระบบ
+    if (result.data.has_undergoing) {
+      alreadyHavePendingTestKit.value.visible = true
+    }
+    // case: ไม่เจอ test kit ค้างในระบบ
     else {
-      handleSelectExisting()
+      checkCustomerRegister()
     }
   } catch (error) {
     console.error(`Error getting allowance of register new test kit: ${error}`)
   }
+}
+
+function handleConfirmAddExistingCustomer() {
+  addExistingCustomer.value.visible = true
 }
 
 // Handle submit selected customer
@@ -272,5 +312,13 @@ function viewCustomerInfo(id: number) {
   window.open(routeData.href, '_blank')
 }
 
+const addExistingCustomer = ref()
+
 // -------------------------------------------------------------------------------------------
+
+// For Clear Dirty Before Post Affiliate Exisiting Customer
+
+function handleSuccessfulLeaveForExistingCustomer(selected: IExistingCustomerDT) {
+  emit('toHandleSuccessfulLeaveForExistCustomer', selected)
+}
 </script>

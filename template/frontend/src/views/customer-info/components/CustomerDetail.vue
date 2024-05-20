@@ -139,6 +139,7 @@
       @check="$emit('checkExisting')"
       @selectExisting="handleSelectedExisting"
       class="tw-z-50 tw-fixed"
+      @toHandleSuccessfulLeaveForExistCustomer="handleSuccessfulLeaveForExistingCustomer"
     />
   </div>
 </template>
@@ -167,7 +168,7 @@ const props = defineProps({
   isConfirm: { type: Boolean, default: false },
   isEdit: { type: Boolean, default: false },
 })
-const emit = defineEmits(['update:data', 'checkExisting'])
+const emit = defineEmits(['update:data', 'checkExisting', 'toHandleSuccessfulLeaveForExistCustomer'])
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
@@ -355,4 +356,18 @@ import { accountAuthStore } from '@/stores/auth'
 const disabledEditButton = computed(() => !accountAuthStore.permissions.includes('edit_customer'))
 
 // -----------------------------------------------------------
+
+// For Clear Dirty Before Post Affiliate Exisiting Customer
+
+interface IExistingCustomerDT {
+  id: number
+  identification_card_number: string
+  fullname: string
+  is_partner_customer: boolean
+  is_affiliate_customer: boolean
+}
+
+function handleSuccessfulLeaveForExistingCustomer(selected: IExistingCustomerDT) {
+  emit('toHandleSuccessfulLeaveForExistCustomer', selected)
+}
 </script>

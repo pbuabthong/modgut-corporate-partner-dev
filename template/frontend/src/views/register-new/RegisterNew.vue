@@ -18,6 +18,7 @@
       @checkExisting="existingChecked = true"
       :validationError="validationError"
       editable
+      @toHandleSuccessfulLeaveForExistCustomer="handleSuccessfulLeaveForExistingCustomer"
     />
     <HealthDetail
       :data="customer"
@@ -127,7 +128,54 @@ async function handleSuccessfulLeave(cid: number) {
   router.push({ name: 'consentTypes', query: { cid, ...route.query } })
 }
 
+// For Clear Dirty Before Post Affiliate Exisiting Customer
+
+const customerSelected = ref()
+const isCustomerSelectedActiveConsent = ref()
+
+interface IExistingCustomerDT {
+  id: number
+  identification_card_number: string
+  fullname: string
+  is_partner_customer: boolean
+  is_affiliate_customer: boolean
+}
+
+async function handleSuccessfulLeaveForExistingCustomer(selected: IExistingCustomerDT) {
+  customerSelected.value = selected
+
+  clearDirty()
+  await refreshCustomerStore(customerSelected.value.id)
+  await getActiveConsent(customerSelected.value.id)
+
+  if (customerSelected.value.is_partner_customer && !customerSelected.value.is_affiliate_customer) {
+    // เข้าหน้าผูกหลอด
+    return router.push({ name: 'registerKit', query: { cid: selected.id, ...route.query } })
+  } else if (!customerSelected.value.is_partner_customer && isCustomerSelectedActiveConsent.value) {
+    // เข้าหน้าขอ permission
+    router.push({ name: 'consentTypes', query: { cid: selected.id, reqP: '1', reqC: '0' } })
+  } else if (
+    !customerSelected.value.is_partner_customer &&
+    !isCustomerSelectedActiveConsent.value
+  ) {
+    // เข้าหน้าขอ permission + ขอ consent
+    router.push({ name: 'consentTypes', query: { cid: selected.id, reqP: '1', reqC: '1' } })
+  }
+}
+
 // ----------------------------------------------------------------------
+
+// Consent --------------------------------------------------------------
+
+async function getActiveConsent(user_id: number) {
+  try {
+    const params = { user_id: user_id }
+    const result = await axios.get('/api/consent/is_active', { params })
+    isCustomerSelectedActiveConsent.value = result.data.is_active
+  } catch (error) {
+    console.error(`Error getting active consent: ${error}`)
+  }
+}
 
 // Submit Form ----------------------------------------------------------
 
