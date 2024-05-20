@@ -32,7 +32,7 @@ try:
             # Creating a cursor with a context manager
             with connection.cursor() as cursor:
                 
-                # 1. Inserting a new row in partner_partner_template
+                # 1. Inserting a new row in partner_partner_template table
                 cursor.execute(
                     "INSERT INTO partner_partner_template (app_ver, gcp_instance_template_name, created_at, updated_at) VALUES (%s, %s, NOW(), NOW())",
                     (app_ver, gcp_instance_template_name)
