@@ -10,7 +10,6 @@
         />
         <LocaleSwitch class="tw-flex tw-flex-row-reverse xl:tw-mt-5 tw-mb-3 tw-mt-1" />
       </div>
-
       <div class="tw-flex tw-flex-col tw-justify-center tw-items-center tw-gap-5 tw-pt-5">
         <div class="tw-text-8xl tw-text-teal-900">
           <i class="fa-solid fa-comment-dots"></i>
@@ -21,6 +20,13 @@
             {{ t('instruction.youWillReceiveOtp') }}
           </span>
           <div class="tw-mb-3 tw-mt-6 tw-text-sm tw-font-normal">
+            <Message
+              v-if="hasPasswordDisplayMessage.isShown"
+              :severity="hasPasswordDisplayMessage.severity"
+              :closable="false"
+            >
+              {{ hasPasswordDisplayMessage.message }}
+            </Message>
             <Message
               v-if="displayMessage.isShown"
               :severity="displayMessage.severity"
@@ -99,6 +105,10 @@ const props = defineProps({
   isCounting: { type: Boolean, default: false },
   disabled: { type: Boolean, default: false },
   displayMessage: {
+    type: Object as PropType<IDisplayMessage>,
+    default: { ...INITIAL_DISPLAY_STATE },
+  },
+  hasPasswordDisplayMessage: {
     type: Object as PropType<IDisplayMessage>,
     default: { ...INITIAL_DISPLAY_STATE },
   },
