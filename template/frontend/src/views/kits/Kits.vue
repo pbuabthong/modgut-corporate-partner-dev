@@ -55,6 +55,28 @@
                 router.push({
                   name: 'kitInfo',
                   params: { code: slotProps.datatable.data.hash_code },
+                  query: { section: 'questionnaire' },
+                })
+              "
+              v-tooltip.bottom="getQuestionnaireTooltip(slotProps.datatable.data)"
+              :disabled="!partnerStore.C1_is_lifestyle_questionnaire_required"
+              :class="getQuestionnaireButtonClass(slotProps.datatable.data)"
+              class="c-btn-square tw-rounded-lg tw-shadow"
+            >
+              <i
+                :class="
+                  slotProps.datatable.data.questionnaire_status === 'finished'
+                    ? 'fa-clipboard-check'
+                    : 'fa-clipboard-question'
+                "
+                class="fa-solid"
+              ></i>
+            </button>
+            <button
+              @click="
+                router.push({
+                  name: 'kitInfo',
+                  params: { code: slotProps.datatable.data.hash_code },
                   query: { section: 'report' },
                 })
               "
@@ -136,9 +158,25 @@ initTestKits()
 
 // -----------------------------------------------------------
 
-// Report Button ---------------------------------------------
+// Buttons ---------------------------------------------------
 
+import { partnerStore } from '@/stores/partner'
 import { accountAuthStore } from '@/stores/auth'
+
+function getQuestionnaireTooltip(data: ITestKitDT) {
+  if (!partnerStore.value.C1_is_lifestyle_questionnaire_required)
+    return t('instruction.notRequiredQuestionnaire')
+  if (data.questionnaire_status === 'finished') return t('action.viewQuestionnaire')
+  return t('action.doQuestionnaire')
+}
+
+function getQuestionnaireButtonClass(data: ITestKitDT) {
+  if (partnerStore.value.C1_is_lifestyle_questionnaire_required) {
+    if (data.questionnaire_status === 'finished') return 'c-btn-emerald-light'
+    if (data.questionnaire_status === 'started') return 'c-btn-amber-light'
+  }
+  return 'c-btn-slate-light'
+}
 
 function checkDisabledReportButton(data: ITestKitDT) {
   const hasRightToForward = accountAuthStore.permissions.includes('forward_test_report')

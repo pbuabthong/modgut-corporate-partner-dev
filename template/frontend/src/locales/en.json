@@ -401,7 +401,8 @@
     "sendReportRange": "The range can be set between 1 and 30 days.",
     "addSiteAdmin": "Add Site Admin",
     "selectExistingAccount": "Select Existing Account",
-    "unselect": "Unselect"
+    "unselect": "Unselect",
+    "viewQuestionnaire": "View questionnaire"
   },
   "instruction": {
     "reportDateDiff": "Report will be sent in {diff} day(s).",
@@ -624,7 +625,7 @@
     "noRightToRequestConsent": "You do not have the right to request consent from customers outside the affiliate under your supervision.",
     "pleaseSpecifyDoctor": "Please choose the doctor's name for convenient access to the test result report.",
     "hasUsablePassword": "Your user account already has a password for login. If you proceed, the password will be reset and you will need to set a new password."
-    },
+  },
   "common": {
     "removeAll": "Remove All",
     "search": "Search",
