@@ -116,6 +116,9 @@ import RolePermissions from '@/views/account-form/components/RolePermissions.vue
 import ConfirmUpdateStatusDialog from './components/ConfirmUpdateStatusDialog.vue'
 
 import { IAccount, IAccountProfile, IMaximumAccounts } from '@/types/data'
+import { scrollToTop } from '@/utils/screen'
+import { getCSRFConfig, hasHigherRole } from '@/utils/auth'
+
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
@@ -162,7 +165,8 @@ const isEditing = computed(() => EDITING_ROUTES.includes(route.name as string))
 const hasRightToEdit = computed(() => {
   const permissionKey = route.name === 'profile' ? 'edit_profile' : 'edit_staff_account'
   const hasPermission = accountAuthStore.permissions.includes(permissionKey)
-  return !isEditing.value && hasPermission
+  const isHigherRole = route.name === 'account' ? hasHigherRole(data) : true
+  return !isEditing.value && hasPermission && isHigherRole
 })
 
 // ---------------------------------------------------------------
@@ -332,8 +336,6 @@ const availableAccounts = computed(() => {
 
 import { ValidationError } from 'joi'
 import { validateAccountProfile } from '@/views/account-form/validators/account'
-import { scrollToTop } from '@/utils/screen'
-import { getCSRFConfig } from '@/utils/auth'
 
 const validationError = ref<ValidationError>()
 
