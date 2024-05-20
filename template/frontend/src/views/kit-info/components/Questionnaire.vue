@@ -289,7 +289,6 @@ async function initAnswers() {
     const isPreviousFinished = neighbor.value.prev
       ? !!finishState.value[`finish_p${neighbor.value.prev}` as keyof typeof finishState.value]
       : true
-    console.log('isPreviousFinished', isPreviousFinished, neighbor.value.prev)
     if (!route.query.page || !isPreviousFinished) {
       route.meta.bypass = true
       router.replace({ query: { ...route.query, page: incompletePage.value } })
