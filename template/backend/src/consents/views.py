@@ -174,12 +174,7 @@ class ConsentRequest(APIView):
 
                     else:
                         # Send SMS to customer using celery
-                        sms_recipient = model_to_dict(
-                            customer_obj.custom_user, fields=["id"]
-                        )
-                        sms_recipient.update(
-                            {"partner": affiliate.affiliate.partner.id}
-                        )
+                        sms_recipient = dict(id=customer_obj.custom_user.id, partner=affiliate.affiliate.partner.id)
                         send_sms_corp(
                             mail_template_no="consent-adult",
                             recipient=sms_recipient,
