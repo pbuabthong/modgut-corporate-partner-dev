@@ -367,11 +367,13 @@ class AccountInfo(APIView):
                     }
                 )
 
-            # [Validate] staff's account has higher role
+            # [Validate] edit other staff's account has higher role
             base_account = AccountSerializer(request.user).data
             target_account = AccountSerializer(account_user_obj).data
-            if request.user.belong_admin_unit and not has_higher_role(
-                base_account, target_account
+            if (
+                staff_id != request.user.id
+                and request.user.belong_admin_unit
+                and not has_higher_role(base_account, target_account)
             ):
                 raise CustomErrorAsDict(
                     {
