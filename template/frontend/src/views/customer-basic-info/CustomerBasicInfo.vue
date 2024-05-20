@@ -104,5 +104,4 @@ function formatType(field: any) {
   return field.type
 }
 
-console.log(form.value)
 </script>
