@@ -173,7 +173,7 @@ definitions:
           # - echo $IP_LIST
           - apt-get update && apt-get install -y rsync
           - rsync -ru --chmod=ugo=rwX --delete-after --exclude=.env --exclude=**/__pycache__/ $SOURCE_PATHS $REMOTE_USER@34.142.209.228:$REMOTE_PATH
-          - ssh -A $REMOTE_USER@$IP "cd $REMOTE_PATH && $DEPLOY_COMMAND"
+          - ssh -A $REMOTE_USER@34.142.209.228 "cd $REMOTE_PATH && $DEPLOY_COMMAND"
           # - |
           #   for IP in $IP_LIST; do
           #     echo "Deploying to $IP"
