@@ -1,52 +1,68 @@
+import psycopg2
+from psycopg2 import OperationalError, DatabaseError
 import os
-from sqlalchemy import create_engine
-from sqlalchemy.orm import sessionmaker
 
-from sqlalchemy import Column, Integer, String
-from sqlalchemy.ext.declarative import declarative_base
+try:
+    # Reading value from environment variables
+    host = os.getenv("POSTGRES_HOST")
+    port = 5432
+    dbname = 'd_7'
+    user = os.getenv("POSTGRES_USER")
+    password = os.getenv("POSTGRES_PASSWORD")
+    
+    # Reading value from the previous step that we exported
+    INSTANCE_LIST = os.getenv("INSTANCE_LIST")
+    app_ver = os.getenv("APP_VERSION")
+    gcp_instance_template_name = os.getenv("NEW_TEMPLATE_NAME")
 
-# Create a base class
-Base = declarative_base()
+    # Initializing the count variables
+    inserted_count = 0
+    updated_count = 0
 
-# Define a model
-# ---------------------------------------- d_7 ----------------------------------------
-class Partner(Base):
-    __tablename__ = 'partner_partner'
+    # Printing the version from version.txt and the version in gcp
+    print("Version from version.txt:", app_ver)
+    print("Version in gcp:", gcp_instance_template_name)
 
-    id = Column(Integer, primary_key=True)
-    domain_slug = Column(String)
-    status = Column(String)
-    vm_name = Column(String)
-    name_en = Column(String)
-    name_th = Column(String)
-    ext_ip = Column(String)
-    int_ip = Column(String)
-    app_ver = Column(String)
+    # Formatting the instance list
+    format_instance_list = [instance for instance in INSTANCE_LIST.split(' ') if instance]
+    print("Instance List that will be updated:", format_instance_list)
+    try:
+        # Establishing the connection with a context manager
+        with psycopg2.connect(dbname=dbname, user=user, password=password, host=host, port=port) as connection:
+            # Creating a cursor with a context manager
+            with connection.cursor() as cursor:
+                
+                # 1. Inserting a new row in partner_partner_template
+                cursor.execute(
+                    "INSERT INTO partner_partner_template (app_ver, gcp_instance_template_name, created_at, updated_at) VALUES (%s, %s, NOW(), NOW())",
+                    (app_ver, gcp_instance_template_name)
+                )
+                inserted_count += cursor.rowcount
 
-host = os.getenv('POSTGRES_HOST')
-user = os.getenv('POSTGRES_USER')
-password = os.getenv('DB_PASSWORD')  # Retrieve database password from environment variable
-# Create an engine
-engine = create_engine(f'postgresql://{user}:{password}@{host}:5432/d_7')
+                # 2. Updating app_ver in partner_partner table using a loop
+                for instance_name in format_instance_list:
 
-def update_partner_status():
-    # Create a session
-    Session = sessionmaker(bind=engine)
-    session = Session()
-    partner_to_update = session.query(Partner).filter_by(id=1).first()
-    if partner_to_update:
-        if partner_to_update.app_ver is None:
-            partner_to_update.app_ver = '0.0.0'
-            session.commit()
-            print("Partner updated successfully with app version 0.0.0")
-        else:
-            patch_version_digits = partner_to_update.app_ver.split('.')
-            patch_version_digits[-1] = str(int(patch_version_digits[-1]) + 1)
-            partner_to_update.app_ver = '.'.join(patch_version_digits)
-            session.commit()
-            print(f"Partner updated successfully with app version {partner_to_update.app_ver}")
-    else:
-        print("Partner not found.")
+                    # Constructing UPDATE query for partner_partner table
+                    update_query = """
+                        UPDATE partner_partner
+                        SET app_ver = %s
+                        WHERE vm_name = %s
+                    """
 
-if __name__ == "__main__":
-    update_partner_status()
+                    # Executing the UPDATE query for each instance
+                    cursor.execute(update_query, (app_ver, instance_name))
+                    updated_count += cursor.rowcount
+
+                # Committing the entire transaction after all updates
+                connection.commit()
+                
+                print(f"Inserted {inserted_count} row in partner_partner_template and updated {updated_count} rows in partner_partner successfully.")
+
+    except OperationalError as e:
+        print(f"Operational error occurred: {e}")
+
+    except DatabaseError as e:
+        print(f"Database error occurred: {e}")
+
+except Exception as e:
+    print("An error occurred:", str(e))
