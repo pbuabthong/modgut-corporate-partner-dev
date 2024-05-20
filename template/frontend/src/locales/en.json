@@ -402,7 +402,8 @@
     "addSiteAdmin": "Add Site Admin",
     "selectExistingAccount": "Select Existing Account",
     "unselect": "Unselect",
-    "viewQuestionnaire": "View questionnaire"
+    "viewQuestionnaire": "View questionnaire",
+    "continueQuestionnaire": "Continue taking questionnaire"
   },
   "instruction": {
     "reportDateDiff": "Report will be sent in {diff} day(s).",

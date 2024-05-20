@@ -402,7 +402,8 @@
     "addSiteAdmin": "เพิ่มบัญชีผู้ดูแลหน่วยงาน",
     "selectExistingAccount": "เลือกบัญชีเดิม",
     "unselect": "ยกเลิกการเลือก",
-    "viewQuestionnaire": "ดูแบบสอบถาม"
+    "viewQuestionnaire": "ดูแบบสอบถาม",
+    "continueQuestionnaire": "ทำแบบสอบถามต่อ"
   },
   "instruction": {
     "reportDateDiff": "รายงานจะออกภายใน {diff} วัน",

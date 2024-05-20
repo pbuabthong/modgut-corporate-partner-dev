@@ -167,6 +167,7 @@ function getQuestionnaireTooltip(data: ITestKitDT) {
   if (!partnerStore.value.C1_is_lifestyle_questionnaire_required)
     return t('instruction.notRequiredQuestionnaire')
   if (data.questionnaire_status === 'finished') return t('action.viewQuestionnaire')
+  if (data.questionnaire_status === 'started') return t('action.continueQuestionnaire')
   return t('action.doQuestionnaire')
 }
 
