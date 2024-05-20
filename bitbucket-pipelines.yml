@@ -165,7 +165,7 @@ definitions:
               echo "There are 5 or fewer instance templates. No deletion needed."
             fi
           
-          # Update the running instances with the new code (Test with 34.142.209.228 tbi-valor)
+          # Update the running instances with the new code updated
           - IP_LIST=$(gcloud compute instances list --project=$GCLOUD_PROJECT --filter="name~^modgut-s2-partner AND status=RUNNING" --format="value(networkInterfaces[0].accessConfigs[0].natIP)")
           - >
             IP_LIST="${REMOTE_IP}
@@ -187,7 +187,7 @@ definitions:
 
           #  Update app version of each running instance(s) via Python script
           - pip install -r ./requirements.txt
-          - python3 ./update_app_version.py
+          - python3 ./update_app_version_pipeline.py
 
     - step: &rsync-update-and-ssh-run
         name: Update files and run deploy commands
