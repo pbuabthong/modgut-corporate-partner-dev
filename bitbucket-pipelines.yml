@@ -73,8 +73,8 @@ definitions:
         artifacts:
           - "template/frontend/**"
     
-    - step: &update-s2-instance-template
-        name: Clone S2 VM Image and Update Instance Template
+    - step: &update-s2-instance-template-and-update-app-ver
+        name: Clone S2 VM Image, Create new Instance Template, and Update app version (For Running Instances)
         image: google/cloud-sdk
         script:
           # Install Python3 and pip
@@ -166,20 +166,17 @@ definitions:
             fi
           
           # Update the running instances with the new code (Test with 34.142.209.228 tbi-valor)
-          # - IP_LIST=$(gcloud compute instances list --project=$GCLOUD_PROJECT --filter="name~^modgut-s2-partner AND status=RUNNING" --format="value(networkInterfaces[0].accessConfigs[0].natIP)")
-          # - >
-          #   IP_LIST="${REMOTE_IP}
-          #   ${IP_LIST}"
-          # - echo $IP_LIST
-          - apt-get update && apt-get install -y rsync
-          - rsync -ru --chmod=ugo=rwX --delete-after --exclude=.env --exclude=**/__pycache__/ $SOURCE_PATHS $REMOTE_USER@34.142.209.228:$REMOTE_PATH
-          - ssh -A $REMOTE_USER@34.142.209.228 "cd $REMOTE_PATH && $DEPLOY_COMMAND"
-          # - |
-          #   for IP in $IP_LIST; do
-          #     echo "Deploying to $IP"
-          #     rsync -ru --chmod=ugo=rwX --delete-after --exclude=.env --exclude=**/__pycache__/ $SOURCE_PATHS $REMOTE_USER@$IP:$REMOTE_PATH
-          #     ssh -A $REMOTE_USER@$IP "cd $REMOTE_PATH && $DEPLOY_COMMAND"
-          #   done
+          - IP_LIST=$(gcloud compute instances list --project=$GCLOUD_PROJECT --filter="name~^modgut-s2-partner AND status=RUNNING" --format="value(networkInterfaces[0].accessConfigs[0].natIP)")
+          - >
+            IP_LIST="${REMOTE_IP}
+            ${IP_LIST}"
+          - echo $IP_LIST
+          - |
+            for IP in $IP_LIST; do
+              echo "Deploying to $IP"
+              rsync -ru --chmod=ugo=rwX --delete-after --exclude=.env --exclude=**/__pycache__/ $SOURCE_PATHS $REMOTE_USER@$IP:$REMOTE_PATH
+              ssh -A $REMOTE_USER@$IP "cd $REMOTE_PATH && $DEPLOY_COMMAND"
+            done
 
           # Get the list of all instance with the name starting with "modgut-s2-partner-" that are running
           - INSTANCE_LIST=$(gcloud compute instances list --project=$GCLOUD_PROJECT --filter="name~^modgut-s2-partner AND status=RUNNING" --format="value(name)")
@@ -192,20 +189,13 @@ definitions:
           - pip install -r ./requirements.txt
           - python3 ./update_app_version.py
 
-    - step: &python-update-app-ver
-        name: Run Python script
-        image: python:3.9
-        script:
-            - pip install -r ./requirements.txt
-            - python3 ./update_app_version.py
-
     - step: &rsync-update-and-ssh-run
         name: Update files and run deploy commands
         script:
           - rsync -ru --chmod=ugo=rwX --delete-after --exclude=.env --exclude=**/__pycache__/ $SOURCE_PATHS $REMOTE_USER@$REMOTE_IP:$REMOTE_PATH
           - ssh -A $REMOTE_USER@$REMOTE_IP "cd $REMOTE_PATH && $DEPLOY_COMMAND"
 
-    - step: &get-vm-external-ip-address-and-update-all-vm
+    - step: &update-partner-s2-vms
         name: Get IP address of VM from prefix and Update files and run deploy commands
         image: google/cloud-sdk
         script:
@@ -228,7 +218,7 @@ definitions:
         name: Bump app version and tag commit for master branch
         script:
           - echo "The destination branch is $BITBUCKET_PR_DESTINATION_BRANCH"
-          - if [ "$BITBUCKET_PR_DESTINATION_BRANCH" != abc ]; then exit 0 ; fi
+          - if [ "$BITBUCKET_PR_DESTINATION_BRANCH" != master ]; then exit 0 ; fi
           # This will only run on PRs to main branch (main)
           - apt-get update && apt-get -y install jq
           # REPO_ACCESS_TOKEN from Repository Settings > Access tokens
@@ -241,7 +231,7 @@ definitions:
           - echo "${APP_VERSION}" > template/frontend/public/version.txt
           - git add template/frontend/public/version.txt
           - git commit -m "[skip ci] Bump version" && git push || true
-          # - git tag $APP_VERSION && git push origin refs/tags/${APP_VERSION} || true
+          - git tag $APP_VERSION && git push origin refs/tags/${APP_VERSION} || true
  
 pipelines:
   pull-requests:
@@ -270,12 +260,6 @@ pipelines:
             changesets:
               includePaths:
                 - "template/frontend/**"
-      - step:
-          <<: *bump-and-tag-app-ver
-    # '**':
-    #   - step:
-    #       <<: *update-s2-instance-template
-    #       deployment: Test
   branches:
     develop:
       - step:
@@ -298,9 +282,9 @@ pipelines:
                 - "template/frontend/**"
 
       - step:
-          <<: *get-vm-external-ip-address-and-update-all-vm
+          <<: *update-partner-s2-vms
           deployment: Test
-    'abc':
+    master:
       - step:
           <<: *build-vue-app
           deployment: Build Vue app
@@ -320,7 +304,8 @@ pipelines:
               includePaths:
                 - "template/frontend/**"
       - step:
-          <<: *update-s2-instance-template
+          <<: *update-s2-instance-template-and-update-app-ver
+          # TODO: Update deployment to production
           deployment: Test
 
   custom:
@@ -328,10 +313,10 @@ pipelines:
       - step:
           <<: *rsync-update-and-ssh-run
           deployment: Test
-    # manual-update-s2-instance-template-dev:
-    #   - step:
-    #       <<: *update-s2-instance-template
-    #       deployment: Test
+    manual-update-s2-instance-template-dev:
+      - step:
+          <<: *update-s2-instance-template-and-update-app-ver
+          deployment: Test
     re-build-and-deploy-dev:
       - step:
           <<: *build-vue-app
@@ -364,5 +349,5 @@ pipelines:
               includePaths:
                 - "template/frontend/**"
       - step:
-          <<: *get-vm-external-ip-address-and-update-all-vm
+          <<: *update-partner-s2-vms
           deployment: Test
