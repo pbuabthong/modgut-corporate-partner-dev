@@ -303,3 +303,6 @@ CELERY_RESULT_BACKEND = f"db+postgresql://{env('POSTGRES_USER')}:{env('POSTGRES_
 
 # filestore mounting path
 FILESTORE_PATH = env("FILESTORE_PATH")
+
+# Tiny domain name
+TINY_DOMAIN_NAME_URL = env('TINY_DOMAIN_NAME_URL')
