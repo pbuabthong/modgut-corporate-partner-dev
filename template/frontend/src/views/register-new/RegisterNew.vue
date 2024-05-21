@@ -106,6 +106,7 @@ async function handleBlurInputBox(key: string) {
     case 'identification_card_number':
       const result = await validateDuplicateIDCard(customer.identification_card_number)
       if (typeof result === 'object') {
+        console.error(result)
         const ve = convertToValidationError(result, key)
         validationError.value = ve
       }
