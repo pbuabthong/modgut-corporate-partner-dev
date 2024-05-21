@@ -1,14 +1,20 @@
 <template>
   <div>
-    <ConsentPlainText :consentPlainText="consentPlainText" />
+    <p
+      class="tw-font-bold tw-text-2xl tw-my-6 tw-text-left md:tw-text-center"
+      v-html="getTitle"
+    ></p>
+    <PermissionPlaintext :consentPlainText="consentPlainText" v-if="!isPermission" />
+    <hr class="solid tw-my-6" v-if="!isActive && !isPermission" />
+    <ConsentPlainText :consentPlainText="consentPlainText" v-if="!isActive" />
     <div class="tw-mt-6">
       <Message v-if="displayMessage.isShown" :severity="displayMessage.severity" :closable="false">
         {{ displayMessage.message }}
       </Message>
       <div class="tw-my-6 tw-flex">
-        <Checkbox inputId="confirm-sent" v-model="confirmSent" :binary="true" class="tw-mr-2" />
+        <Checkbox inputId="confirm-sent" v-model="confirmSent" :disabled="displayMessage.isShown && displayMessage.severity == 'error'" :binary="true" class="tw-mr-2" />
         <label :class="{ 'tw-font-bold': confirmSent }" for="confirm-sent" class="tw-mb-0">
-          {{ t('instruction.confirmConsentByCustomer') }}
+          {{ getCheckBox }}
         </label>
       </div>
       <div class="tw-grid sm:tw-grid-cols-2 tw-grid-cols-1 tw-gap-6">
@@ -27,7 +33,7 @@
       </div>
       <div class="tw-text-right tw-mt-6">
         <Button
-          @click="createConsent"
+          @click="activePermission"
           :label="t('action.consentGive')"
           icon="fa-solid fa-check"
           size="large"
@@ -65,9 +71,25 @@
       </template>
     </Dialog>
   </div>
+  <div
+    v-if="visible"
+    class="tw-fixed tw-bottom-0 tw-py-3 tw-left-0 tw-w-full tw-flex tw-justify-center tw-bg-white tw-shadow tw-bg-opacity-60"
+  >
+    <button
+      @click="scrollToBottom"
+      class="tw-bg-white tw-border-2 tw-border-slate-200 tw-rounded-full tw-w-full tw-m-2 tw-py-3 tw-relative tw-flex tw-items-center"
+    >
+      <div class="tw-w-full">
+        <p class="tw-font-medium tw-text-base">{{ t('action.scrollToBottom') }}</p>
+      </div>
+      <div class="tw-w-full tw-absolute tw-text-right">
+        <i class="pi pi-angle-down tw-mr-3 tw-mt-1 tw-text-base"></i>
+      </div>
+    </button>
+  </div>
 </template>
 <script lang="ts" setup>
-import { ref } from 'vue'
+import { ref, onMounted, computed } from 'vue'
 import axios, { AxiosError } from 'axios'
 
 import Message from 'primevue/message'
@@ -76,9 +98,11 @@ import Dialog from '@/components/Dialog.vue'
 import Button from '@/components/Button.vue'
 import InputBox from '@/components/InputBox.vue'
 import ConsentPlainText from '../consent-give/components/ConsentPlainText.vue'
+import PermissionPlaintext from '../consent-give/components/PermissionPlaintext.vue'
 
 import { getCSRFConfig } from '@/utils/auth'
 import { getFullname } from '@/utils/profile'
+import { scrollToBottom } from '@/utils/screen'
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
@@ -169,6 +193,8 @@ async function decryptURL() {
 
 async function initialGetCustomerInfo() {
   await decryptURL()
+  getActiveConsent()
+  getActivePermission()
 }
 initialGetCustomerInfo()
 
@@ -225,5 +251,91 @@ async function createConsent() {
   }
 }
 
+async function activePermission() {
+    // Send consent response
+    const body = {
+      customer_id: customer_id.value,
+      permission_method: 1,
+      permission_destination: consent_destination.value,
+      // staff_id: staff_id.value,
+      // ws_token: ws_token.value,
+    }
+    const result = await axios.post('/api/customer/permission', body, getCSRFConfig())
+    console.log(result);
+    
+}
+
+async function createAffiliateCustomer() {
+
+}
+
 // -------------------------------------------
+
+const visible = ref(true)
+
+const handleScroll = () => {
+  const scrollHeight = document.documentElement.scrollHeight
+  const scrollTop = document.documentElement.scrollTop
+  const clientHeight = document.documentElement.clientHeight
+
+  if (scrollTop + clientHeight >= scrollHeight) {
+    visible.value = false
+  } else {
+    visible.value = true
+  }
+}
+
+const isActive = ref()
+const isPermission = ref()
+
+async function getActiveConsent() {
+  try {
+    const params = { user_id: customer_id.value }
+    const result = await axios.get('/api/consent/is_active', { params })
+    isActive.value = result.data.is_active
+  } catch (error) {
+    console.error(`Error getting active consent: ${error}`)
+  }
+}
+
+async function getActivePermission() {
+  try {
+    const params = { user_id: customer_id.value }
+    const result = await axios.get('/api/customer/is_permission', { params })
+    isPermission.value = result.data.is_permission
+  } catch (error) {
+    console.error(`Error getting active consent: ${error}`)
+  }
+}
+
+const getTitle = computed(() => {
+  if (isActive.value && !isPermission.value) {
+    return t('title.registrationAndConsent[0]')
+  } else if (!isActive.value && !isPermission.value) {
+    return `<div class="tw-block md:tw-flex tw-justify-center"><p class="tw-w-full md:tw-w-fit">${t(
+      'title.registrationAndConsent[0]'
+    )}</p>
+    <p class="tw-w-fit">
+      ${t('title.registrationAndConsent[1]')}${t('title.registrationAndConsent[2]')}
+      </p></div>`
+  } else if (!isActive.value && isPermission.value) {
+    return t('title.registrationAndConsent[2]')
+  }
+  return ''
+})
+
+const getCheckBox = computed(() => {
+  if (isActive.value && !isPermission.value) {
+    return t('instruction.confirmConsentByCustomer[1]')
+  } else if (!isActive.value && !isPermission.value) {
+    return t('instruction.confirmConsentByCustomer[2]')
+  } else if (!isActive.value && isPermission.value) {
+    return t('instruction.confirmConsentByCustomer[0]')
+  }
+  return ''
+})
+
+onMounted(() => {
+  window.addEventListener('scroll', handleScroll)
+})
 </script>

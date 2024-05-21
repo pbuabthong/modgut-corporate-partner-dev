@@ -1,26 +1,18 @@
 <template>
   <div>
     <div class="tw-flex tw-flex-col xl:tw-flex-row">
-      <Header
-        :title="route.query.isWithdraw ? t('title.withdrawConsent') : t('title.consent')"
-        :icon="detail.icon"
-      >
+      <Header :title="getTitle" :icon="detail.icon">
         <template #subtitle>
-          {{
-            route.query.isWithdraw
-              ? t('instruction.fillInWithdrawCosentChannel[0]')
-              : t('instruction.fillInCosentChannel[0]')
-          }}
+          {{ t('instruction.fillInCosentChannel[0]') }}
           <span class="tw-font-medium tw-underline tw-lowercase">{{ detail.channel }}</span>
-          {{
-            route.query.isWithdraw
-              ? t('instruction.fillInWithdrawCosentChannel[1]')
-              : t('instruction.fillInCosentChannel[1]')
-          }}
+          {{ t('instruction.fillInCosentChannel[1]') }}
         </template>
       </Header>
       <div class="tw-mr-0 tw-ml-auto tw-mt-6 xl:tw-mt-0">
-        <CurrentRegistrationInfo linebreak />
+        <CurrentRegistrationInfo
+          :useRegistrationPersist="Number(route.query.isRegisterExisting) === 1"
+          linebreak
+        />
       </div>
     </div>
     <br />
@@ -153,15 +145,14 @@
       ref="confirmSendConsentRequestDialog"
       @confirm="sendConsentRequest"
       :destination="destination"
-      :hn="customerRegistrationIdentifier.hn"
-      :fullname="customerRegistrationIdentifier.fullname"
+      :useRegistrationPersist="true"
     />
     <ReceivedDialog :receivedNotify="receivedNotify" />
     <ConfirmConsentedDialog ref="confirmConsentedDialog" @confirm="confirmConsented" />
   </div>
 </template>
 <script lang="ts" setup>
-import { computed, reactive, ref, watch } from 'vue'
+import { computed, reactive, ref, watch, onMounted } from 'vue'
 
 import Header from '@/components/Header.vue'
 import Button from '@/components/Button.vue'
@@ -404,7 +395,11 @@ import { getRegistrationPersist } from '@/stores/kit'
 function confirmConsented() {
   // check user already fill kit form
   if (getRegistrationPersist()) router.push({ name: 'registerKitConfirmProfile' })
-  else router.push({ name: 'registerKit', query: { cid: route.query.cid, consented: 1, htid: route.query.htid } })
+  else
+    router.push({
+      name: 'registerKit',
+      query: { cid: route.query.cid, consented: 1, htid: route.query.htid },
+    })
 }
 
 // ---------------------------------------------------------------------------
@@ -443,4 +438,45 @@ async function initCustomerInfo() {
 initCustomerInfo()
 
 // --------------------------------------------------------------------------
+
+const isActive = ref()
+const isPermission = ref()
+
+async function getActiveConsent() {
+  try {
+    const params = { user_id: route.query.cid }
+    const result = await axios.get('/api/consent/is_active', { params })
+    isActive.value = result.data.is_active
+  } catch (error) {
+    console.error(`Error getting active consent: ${error}`)
+  }
+}
+
+async function getActivePermission() {
+  try {
+    const params = { user_id: route.query.cid }
+    const result = await axios.get('/api/customer/is_permission', { params })
+    isPermission.value = result.data.is_permission
+  } catch (error) {
+    console.error(`Error getting active consent: ${error}`)
+  }
+}
+
+onMounted(() => {
+  getActiveConsent()
+  getActivePermission()
+})
+
+const getTitle = computed(() => {
+  if (route.query.isWithdraw) {
+    return t('title.withdrawConsent')
+  } else if (isActive.value && !isPermission.value) {
+    return 'การลงทะเบียนบัญชี'
+  } else if (!isActive.value && !isPermission.value) {
+    return 'การลงทะเบียนบัญชี และการให้คำยินยอม'
+  } else if (!isActive.value && isPermission.value) {
+    return 'title.consent'
+  }
+  return ''
+})
 </script>
