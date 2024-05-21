@@ -282,6 +282,7 @@
     "cannotUpdateQuestionnaire": "Unable to save the questionnaire. Please check the completeness of the questionnaire and try again. If the error persists, please contact Modgut's IT administrators for further assistance.",
     "previousPageNotCompleted": "Unable to save the questionnaire because the questionnaire on page {info} is not yet completed.",
     "questionnaireNotFinished": "Unable to submit the questionnaire because it is not yet completed. Please check again.",
+    "editAccountWithHigherRole": "You are not allowed to edit a user account with a higher role or with the same role as yours.",
     "duplicateIDCard": "This ID already exists in the system. Please check the data with the existing customer account in the system.",
     "error400": "Invalid input, please check again. (400) (Reason: {info})",
     "error500": "An unspecified error occurred. Please contact Modgut's IT administrators for more information. (500) (Reason: {info})",

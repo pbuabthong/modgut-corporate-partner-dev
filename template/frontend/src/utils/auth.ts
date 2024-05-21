@@ -1,8 +1,10 @@
 import axios from 'axios'
 import Cookies from 'js-cookie'
 
-import { IAccountAuthStore } from '@/types/data'
+import { IAccountAuthStore, IAccountProfile } from '@/types/data'
 import { accountAuthStore } from '@/stores/auth'
+import { getSystemRoles } from './profile'
+import { ROLE_PRIORITY } from '@/defaults/account'
 
 const CSRF_KEY = import.meta.env.VITE_CSRF_TOKEN_NAME
 
@@ -52,4 +54,17 @@ export function checkRightToAccess(permissions: string[], all: boolean = false) 
     return permissions.every((permission) => accountPermissions.includes(permission))
   }
   return permissions.some((permission) => accountPermissions.includes(permission))
+}
+
+export function hasHigherRole(compareAccount: IAccountProfile) {
+  const account = accountAuthStore
+  // Return false if account is not logged in
+  if (!account) return false
+
+  // Check if account has higher role
+  const currentSystemRoles = getSystemRoles(accountAuthStore)
+  const compareSystemRoles = getSystemRoles(compareAccount)
+  const currentPriority = currentSystemRoles.map((role) => ROLE_PRIORITY.indexOf(role))
+  const comparePriority = compareSystemRoles.map((role) => ROLE_PRIORITY.indexOf(role))
+  return Math.min(...currentPriority) < Math.min(...comparePriority)
 }

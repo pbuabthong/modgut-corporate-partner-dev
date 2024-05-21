@@ -3,6 +3,7 @@
     <Container :title="t('title.affiliates')" icon="fa-solid fa-building">
       <template #headerRight>
         <Button
+          v-if="checkRightToAccess(['create_affiliate'])"
           @click="router.push({ name: 'addAffiliate' })"
           :label="t('action.addAffiliate')"
           icon="fa-solid fa-plus"
@@ -59,6 +60,8 @@
                   query: { affiliate: slotProps.datatable.data.id },
                 })
               "
+              v-tooltip:left="t('instruction.noRightToAccess')"
+              :disabled="!checkRightToAccess(['create_staff_account'])"
               class="c-btn-slate-light c-btn-square tw-rounded-lg tw-shadow"
             >
               <i class="fa-solid fa-user-plus"></i>
@@ -67,6 +70,8 @@
               @click="
                 router.push({ name: 'editAffiliate', params: { id: slotProps.datatable.data.id } })
               "
+              v-tooltip:left="t('instruction.noRightToAccess')"
+              :disabled="!checkRightToAccess(['edit_affiliate'])"
               class="c-btn-slate-light c-btn-square tw-rounded-lg tw-shadow"
             >
               <i class="fa-solid fa-edit"></i>
@@ -90,6 +95,7 @@ import { IFilters } from '@/types'
 import { IAffiliate } from '@/types/data'
 import { replaceSearchTexts } from '@/utils/filtering'
 import { DEFAULT_FILTERS, DEFAULT_STATUS_REPLACE_VALUES } from '@/defaults/filtering'
+import { checkRightToAccess } from '@/utils/auth'
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
