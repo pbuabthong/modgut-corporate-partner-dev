@@ -407,7 +407,8 @@
     "unselect": "ยกเลิกการเลือก",
     "viewQuestionnaire": "ดูแบบสอบถาม",
     "continueQuestionnaire": "ทำแบบสอบถามต่อ",
-    "viewCustomerInfo": "ดูข้อมูลลูกค้า"
+    "viewCustomerInfo": "ดูข้อมูลลูกค้า",
+    "viewRegisteredKits": "ดูชุดเก็บตัวอย่างที่ลงทะเบียน"
   },
   "instruction": {
     "reportDateDiff": "รายงานจะออกภายใน {diff} วัน",
