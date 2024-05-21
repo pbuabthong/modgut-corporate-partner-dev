@@ -4,7 +4,7 @@
       <template #headerRight>
         <div class="tw-flex sm:tw-flex-row tw-flex-col tw-gap-3 tw-items-end sm:tw-items-center">
           <SwitchToggler
-            v-if="route.name !== 'editProfile'"
+            v-if="route.name !== 'editProfile' && editableFields.includes('is_active')"
             @askConfirmation="updateStatus"
             v-model="data.is_active"
             :offLabel="ACCOUNT_STATUSES[0]"
@@ -116,6 +116,8 @@ import RolePermissions from '@/views/account-form/components/RolePermissions.vue
 import ConfirmUpdateStatusDialog from './components/ConfirmUpdateStatusDialog.vue'
 
 import { IAccount, IAccountProfile, IMaximumAccounts } from '@/types/data'
+import { scrollToTop } from '@/utils/screen'
+import { getCSRFConfig, hasHigherRole } from '@/utils/auth'
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
@@ -162,7 +164,8 @@ const isEditing = computed(() => EDITING_ROUTES.includes(route.name as string))
 const hasRightToEdit = computed(() => {
   const permissionKey = route.name === 'profile' ? 'edit_profile' : 'edit_staff_account'
   const hasPermission = accountAuthStore.permissions.includes(permissionKey)
-  return !isEditing.value && hasPermission
+  const isHigherRole = route.name === 'account' ? hasHigherRole(data) : true
+  return !isEditing.value && hasPermission && isHigherRole
 })
 
 // ---------------------------------------------------------------
@@ -170,10 +173,10 @@ const hasRightToEdit = computed(() => {
 // Form ----------------------------------------------------------
 
 import { ACCOUNT_PROFILE_INIT_STATE } from '@/assets/default'
-import { ACCOUNT_STATUSES } from '@/defaults/account'
+import { ACCOUNT_STATUSES, AFFILIATE_ROLES, PARTNER_ROLES } from '@/defaults/account'
 
 import { useProfileForm } from './composables/form'
-const { fields, hasAffiliate, roles } = useProfileForm()
+const { fields, hasAffiliate, roles, EDITABLE_FIELD } = useProfileForm()
 
 const data = reactive<IAccountProfile>({ ...ACCOUNT_PROFILE_INIT_STATE })
 const dataBeforeChange = ref<IAccountProfile>({ ...ACCOUNT_PROFILE_INIT_STATE })
@@ -181,6 +184,30 @@ const dataBeforeChange = ref<IAccountProfile>({ ...ACCOUNT_PROFILE_INIT_STATE })
 // Successful Modal
 const successful = ref(false)
 const successMessage = ref<string>('')
+
+const editableFields = computed(() => {
+  // Check if user has right to edit profile or other staff's account
+  const editingType = route.name === 'editProfile' ? 'self' : 'other'
+  const systemRoles = getSystemRoles(accountAuthStore)
+  const hasPartnerRole = systemRoles.some((role) => PARTNER_ROLES.includes(role))
+  const hasAffiliateRole = systemRoles.some((role) => AFFILIATE_ROLES.includes(role))
+  const hasBothRole = hasPartnerRole && hasAffiliateRole
+  const currentEditableFields = new Set()
+  systemRoles.forEach((sr) => {
+    const editableFields = EDITABLE_FIELD[sr as keyof typeof EDITABLE_FIELD][editingType]
+    // * If it's a partner role, add it!
+    // * If user not have both role type, add it!
+    // * If has both role type, will add affiliate role's permission if matched affiliate
+    if (
+      PARTNER_ROLES.includes(sr) ||
+      !hasBothRole ||
+      (hasBothRole && AFFILIATE_ROLES.includes(sr) && data.affiliate === accountAuthStore.affiliate.id)
+    ) {
+      editableFields.forEach((ef) => currentEditableFields.add(ef))
+    }
+  })
+  return [...currentEditableFields.values()] as string[]
+})
 
 // Update `hasAffiliate` when `data.affiliate` is changed, for dynamic role choices
 watch(
@@ -203,19 +230,8 @@ watch(
 function checkDisabledField(_: string, field: IFormConfig) {
   // If field is disabled or not in editing mode, just disable it
   if (field.disabled || !isEditing.value) return true
-  // Check current route is 'editProfile' or not
-  const isEditProfile = route.name === 'editProfile'
-  // 1: If they are [Admin, Super Admin, Super Super Admin], enable editing their own profile
-  const systemRoles = getSystemRoles(accountAuthStore)
-  const isAdminOrSuperAdmin =
-    systemRoles.includes('Admin') ||
-    systemRoles.includes('Super Admin') ||
-    systemRoles.includes('Super Super Admin')
-  if (isAdminOrSuperAdmin && isEditProfile) return false
-  // 2: If they are [Super Admin, Super Super Admin], enable editing other staff's profile
-  const isSuperAdmin =
-    systemRoles.includes('Super Admin') || systemRoles.includes('Super Super Admin')
-  if (isSuperAdmin && !isEditProfile) return false
+  // If field is in editableFields, enable it
+  if (editableFields.value.includes(field.dataKey as string)) return false
   return true
 }
 
@@ -331,8 +347,6 @@ const availableAccounts = computed(() => {
 
 import { ValidationError } from 'joi'
 import { validateAccountProfile } from '@/views/account-form/validators/account'
-import { scrollToTop } from '@/utils/screen'
-import { getCSRFConfig } from '@/utils/auth'
 
 const validationError = ref<ValidationError>()
 

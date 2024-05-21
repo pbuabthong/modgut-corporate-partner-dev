@@ -18,7 +18,7 @@ from rest_framework.views import APIView
 
 from app_utils.id import generate_id
 from app_utils.error import CustomErrorAsDict, get_custom_error_dict
-from app_utils.decorators import restrict_partner_type
+from app_utils.decorators import any_permission_required, restrict_partner_type
 from app_utils.query_request import filter_by_parts, get_query_limit
 from app_utils.notifications import notify_users
 from affiliate.utils import get_site_admins
@@ -89,14 +89,21 @@ class Affiliate(APIView):
     permission_classes = [IsAuthenticated]
 
     @method_decorator(csrf_protect)
-    @method_decorator(permission_required("custom_view_affiliate"))
+    @method_decorator(any_permission_required(["custom_view_affiliate", "custom_view_assigned_affiliate"]))
     def get(self, request):
         """
         Get affiliate info
         """
         try:
             affiliate_id = request.query_params.get("affiliate_id")
-            affiliate_obj = affiliate.objects.get(id=affiliate_id)
+            
+            # Get affiliate info
+            # * If requester belong to admin (belong_admin_unit) then get all affiliates,
+            # * otherwise get only affiliates that requester belong to
+            if request.user.belong_admin_unit:
+                affiliate_obj = affiliate.objects.get(id=affiliate_id)
+            else:
+                affiliate_obj = request.user.affiliate
             affiliate_info = AffiliateSerializer(affiliate_obj).data
             return JsonResponse(affiliate_info, status=status.HTTP_200_OK)
         except Exception as e:
