@@ -181,6 +181,13 @@ definitions:
           # Get the list of all instance with the name starting with "modgut-s2-partner-" that are running
           - INSTANCE_LIST=$(gcloud compute instances list --project=$GCLOUD_PROJECT --filter="name~^modgut-s2-partner AND status=RUNNING" --format="value(name)")
           - echo "${INSTANCE_LIST}"
+
+          # Update the app version, template_version label for each running instance
+          - |
+            for instance in $INSTANCE_LIST; do
+              gcloud compute instances add-labels $instance --labels=app_version="$NEW_VM_LABEL",template_version="$NEW_TEMPLATE_NAME" --zone=asia-southeast1-b --project=modgut-dev
+              echo "Updating app version label for $instance"
+            done
           - format_instance_list=$(echo "${INSTANCE_LIST}" | tr '\n' ' ')
           - echo "${format_instance_list}"
           - export INSTANCE_LIST="${format_instance_list}"
