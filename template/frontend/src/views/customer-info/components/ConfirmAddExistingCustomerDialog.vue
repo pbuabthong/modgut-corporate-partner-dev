@@ -47,7 +47,7 @@
           class="c-btn-slate"
         />
         <Button
-          @click="submit"
+          @click="validation"
           :label="t('common.confirm')"
           icon="fa-solid fa-caret-right"
           :isLoading="isLoading"
@@ -77,7 +77,7 @@ const { t } = useI18n()
 
 const visible = ref(false)
 defineExpose({ visible })
-const emit = defineEmits(['toHandleSuccessfulLeaveForExistCustomer'])
+const emit = defineEmits(['toHandleLeaveForExistCustomer'])
 
 interface IExistingCustomerDT {
   id: number
@@ -115,23 +115,30 @@ import { getCSRFConfig } from '@/utils/auth'
 import { useError } from '@/composables/error'
 const { getResponseErrorMessage } = useError()
 
-async function submit() {
+import {
+  registrationStore,
+  storeRegistrationPersist,
+} from '@/stores/kit'
+
+async function validation() {
   validationError.value = undefined
   try {
-    // Prevent multiple submission
-    if (isLoading.value) return
-    setLoading(true)
-
     displayMessage.value.isShown = false
 
+    // validate schema
     const customer = await getCustomerInfo(props.selected.id)
     customer.hn = hnValue.value
-
     const validation = validateCustomer(customer)
     if (validation.error) throw validation.error
 
-    await axios.post('/api/customer_account/info', customer, getCSRFConfig())
-    emit('toHandleSuccessfulLeaveForExistCustomer', props.selected)
+    // store hn that fill from user and existing customer to use on consent page
+    Object.assign(registrationStore.customer, customer)
+    storeRegistrationPersist()
+
+    // await axios.post('/api/customer_account/info', customer, getCSRFConfig())
+
+    // emit to function HandleLeaveForExistCustomer in RegisterNew.vue to clearDirty and routing to req consent page
+    emit('toHandleLeaveForExistCustomer', props.selected)
   } catch (error) {
     displayMessage.value.severity = 'error'
     console.error(error)
@@ -139,15 +146,47 @@ async function submit() {
     if (error instanceof ValidationError) {
       validationError.value = error
       displayMessage.value.message = t('error.invalidCustomerProfile')
-    } else if (error instanceof AxiosError) {
-      const e = getResponseErrorMessage(error)
-      displayMessage.value.message = e.message
     } else {
       displayMessage.value.message = t('error.unknown')
     }
+
     displayMessage.value.isShown = true
-  } finally {
-    setLoading(false)
   }
 }
+
+// async function validation() {
+//   validationError.value = undefined
+//   try {
+//     // Prevent multiple submission
+//     if (isLoading.value) return
+//     setLoading(true)
+
+//     displayMessage.value.isShown = false
+
+//     const customer = await getCustomerInfo(props.selected.id)
+//     customer.hn = hnValue.value
+
+//     const validation = validateCustomer(customer)
+//     if (validation.error) throw validation.error
+
+//     await axios.post('/api/customer_account/info', customer, getCSRFConfig())
+//     emit('toHandleLeaveForExistCustomer', props.selected)
+//   } catch (error) {
+//     displayMessage.value.severity = 'error'
+//     console.error(error)
+
+//     if (error instanceof ValidationError) {
+//       validationError.value = error
+//       displayMessage.value.message = t('error.invalidCustomerProfile')
+//     } else if (error instanceof AxiosError) {
+//       const e = getResponseErrorMessage(error)
+//       displayMessage.value.message = e.message
+//     } else {
+//       displayMessage.value.message = t('error.unknown')
+//     }
+//     displayMessage.value.isShown = true
+//   } finally {
+//     setLoading(false)
+//   }
+// }
 </script>

@@ -116,7 +116,7 @@
       ref="addExistingCustomer"
       v-if="selected"
       :selected="selected"
-      @toHandleSuccessfulLeaveForExistCustomer="handleSuccessfulLeaveForExistingCustomer"
+      @toHandleLeaveForExistCustomer="handleLeaveForExistingCustomer"
     />
   </div>
 </template>
@@ -151,7 +151,7 @@ const props = defineProps({
   },
   validationError: { type: Object as PropType<ValidationError> },
 })
-const emit = defineEmits(['selectExisting', 'check', 'toHandleSuccessfulLeaveForExistCustomer'])
+const emit = defineEmits(['selectExisting', 'check', 'toHandleLeaveForExistCustomer'])
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
@@ -318,7 +318,7 @@ const addExistingCustomer = ref()
 
 // For Clear Dirty Before Post Affiliate Exisiting Customer
 
-function handleSuccessfulLeaveForExistingCustomer(selected: IExistingCustomerDT) {
-  emit('toHandleSuccessfulLeaveForExistCustomer', selected)
+function handleLeaveForExistingCustomer(selected: IExistingCustomerDT) {
+  emit('toHandleLeaveForExistCustomer', selected)
 }
 </script>

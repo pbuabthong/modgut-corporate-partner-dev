@@ -139,7 +139,7 @@
       @check="$emit('checkExisting')"
       @selectExisting="handleSelectedExisting"
       class="tw-z-50 tw-fixed"
-      @toHandleSuccessfulLeaveForExistCustomer="handleSuccessfulLeaveForExistingCustomer"
+      @toHandleLeaveForExistCustomer="handleLeaveForExistingCustomer"
     />
   </div>
 </template>
@@ -168,7 +168,7 @@ const props = defineProps({
   isConfirm: { type: Boolean, default: false },
   isEdit: { type: Boolean, default: false },
 })
-const emit = defineEmits(['update:data', 'checkExisting', 'toHandleSuccessfulLeaveForExistCustomer'])
+const emit = defineEmits(['update:data', 'checkExisting', 'toHandleLeaveForExistCustomer'])
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
@@ -367,7 +367,7 @@ interface IExistingCustomerDT {
   is_affiliate_customer: boolean
 }
 
-function handleSuccessfulLeaveForExistingCustomer(selected: IExistingCustomerDT) {
-  emit('toHandleSuccessfulLeaveForExistCustomer', selected)
+function handleLeaveForExistingCustomer(selected: IExistingCustomerDT) {
+  emit('toHandleLeaveForExistCustomer', selected)
 }
 </script>
