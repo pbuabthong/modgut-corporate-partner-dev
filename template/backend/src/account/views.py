@@ -29,6 +29,7 @@ from .utils import (
     get_display_roles,
     get_role_maximum_accounts,
     get_system_roles,
+    has_higher_role,
     is_exactly_ssa,
 )
 
@@ -297,14 +298,6 @@ class AccountInfo(APIView):
     def put(self, request):
         """
         Update staff info
-            - Super Admin:
-                * Add affiliate role to themselves
-                * Can edit role of other staff
-            - Admin:
-                * Add affiliate role to themselves
-                ! Cannot edit role of other staff
-            - Other Affiliate Role:
-                ! Unable to edit profile
         """
 
         # Get data
@@ -321,7 +314,7 @@ class AccountInfo(APIView):
 
         try:
             # Validate role's permission
-            # * If requester not has edit_staff_account permission and try to edit other staff's profile
+            # * If requester doesn't have edit_staff_account permission and try to edit other staff's profile
             if (
                 not check_permission(request.user, ["edit_staff_account"])
                 and staff_id != request.user.id
@@ -332,7 +325,7 @@ class AccountInfo(APIView):
                         "error_i18n": "permissionDeniedEditAccount",
                     }
                 )
-            # * If requester not has edit_profile permission and try to edit his/her profile
+            # * If requester doesn't have edit_profile permission and try to edit his/her profile
             elif (
                 not check_permission(request.user, ["edit_profile"])
                 and staff_id == request.user.id
@@ -358,7 +351,7 @@ class AccountInfo(APIView):
             }
             validate_account_info(update_col)
 
-            # Validate staff's account in a same affiliate or partner
+            # [Validate] staff's account in a same affiliate or partner
             account_user_obj = User.objects.get(id=staff_id)
             if (
                 request.user.belong_admin_unit
@@ -371,6 +364,21 @@ class AccountInfo(APIView):
                     {
                         "error": "Cannot edit staff account in a different partner or affiliate",
                         "error_i18n": "editAccountDifferentPartnerOrAffiliate",
+                    }
+                )
+
+            # [Validate] edit other staff's account has higher role
+            base_account = AccountSerializer(request.user).data
+            target_account = AccountSerializer(account_user_obj).data
+            if (
+                staff_id != request.user.id
+                and request.user.belong_admin_unit
+                and not has_higher_role(base_account, target_account)
+            ):
+                raise CustomErrorAsDict(
+                    {
+                        "error": "Cannot edit staff account with higher role",
+                        "error_i18n": "editAccountWithHigherRole",
                     }
                 )
 
@@ -591,6 +599,7 @@ class CurrentAccountInfo(APIView):
                     ),
                     "permissions": list(request.user.get_all_permissions()),
                     "has_password": request.user.has_usable_password(),
+                    "belong_admin_unit": request.user.belong_admin_unit,
                 },
                 status=status.HTTP_200_OK,
             )
@@ -679,7 +688,7 @@ class StaffList(APIView):
                 "email",
                 "inter_call_code",
                 "account_mobile",
-                "is_active"
+                "is_active",
             ]
             staffs_data = filter_by_parts(staffs_data, request, fields)
             staffs_data = get_query_limit(staffs_data, request)

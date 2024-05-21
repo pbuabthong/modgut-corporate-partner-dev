@@ -14,7 +14,7 @@ AFFILIATE_ROLES = ["Site Admin", "Doctor", "Nurse"]
 
 ADMIN_ROLES = S1_RESERVED_ROLES + ADMIN_UNIT_ROLES
 PARTNER_ROLES = ADMIN_UNIT_ROLES + AFFILIATE_ROLES
-SYSTEM_ROLES_PRIORITY = ["Super Admin"] + ADMIN_UNIT_ROLES + AFFILIATE_ROLES + ["Super Super Admin"]
+SYSTEM_ROLES_PRIORITY = S1_RESERVED_ROLES + ADMIN_UNIT_ROLES + AFFILIATE_ROLES
 
 
 class TokenGenerator(PasswordResetTokenGenerator):
@@ -128,3 +128,15 @@ def check_permission(user, permissions):
         if perm in user_permissions:
             return True
     return False
+
+
+def has_higher_role(base_account, target_account):
+    """
+    Check if base_user has higher role than target_user
+    (The lower the index, the higher the role priority)
+    """
+    base_roles = get_system_roles(base_account)
+    target_roles = get_system_roles(target_account)
+    base_priority = [SYSTEM_ROLES_PRIORITY.index(r) for r in base_roles]
+    target_priority = [SYSTEM_ROLES_PRIORITY.index(r) for r in target_roles]
+    return min(base_priority) < min(target_priority)
