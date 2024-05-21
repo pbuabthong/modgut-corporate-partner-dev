@@ -67,7 +67,7 @@
   </div>
 </template>
 <script lang="ts" setup>
-import { ref } from 'vue'
+import { ref, watchEffect } from 'vue'
 import axios, { AxiosError } from 'axios'
 
 import Message from 'primevue/message'
@@ -123,6 +123,11 @@ const success = ref(false)
 
 // -------------------------------------------
 
+watchEffect(() => {
+  const locale = localStorage.getItem('locale')
+  consentPlainText.value = locale
+})
+
 // Decrypt URL -------------------------------
 
 async function decryptURL() {
@@ -148,7 +153,11 @@ async function decryptURL() {
       result.data.customer_info.pref_lang == 'english'
         ? '/consent/v2/adult_eng.pdf'
         : '/consent/v2/adult_th.pdf'
-    consentPlainText.value = result.data.customer_info.pref_lang == 'english' ? 'ENG' : 'THAI'
+
+    // Set locale in localStorage based on customer's preferred language
+    const locale = result.data.customer_info.pref_lang === 'english' ? 'en' : 'th'
+    localStorage.setItem('locale', locale)
+
     ws_token.value = result.data.ws_token
   } catch (error) {
     console.error(error)
@@ -204,6 +213,7 @@ async function createConsent() {
       consent_destination: consent_destination.value,
       staff_id: staff_id.value,
       ws_token: ws_token.value,
+      request_change_language_to: consentPlainText.value
     }
     const result = await axios.post('/api/consent/response', body, getCSRFConfig())
 
