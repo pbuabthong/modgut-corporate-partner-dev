@@ -103,11 +103,19 @@
               </div>
             </div>
           </div>
-          <span v-else-if="key == 'hn' && route.name != 'registerNew'" class="tw-hidden" />
+          <InputBox
+            v-else-if="key === 'gender'"
+            :modelValue="formData[field.dataKey] && t(`gender.${formData[field.dataKey]}`)"
+            :id="(key as string)"
+            :label="formatLabel(field)"
+            :type="formatType(field)"
+            disabled
+            :class="field.span"
+          />
           <InputBox
             v-else
             v-model="formData[field.dataKey]"
-            :id="key"
+            :id="(key as string)"
             :label="formatLabel(field)"
             :type="formatType(field)"
             :options="field.options"
@@ -123,6 +131,7 @@
             :badgeTooltip="field.badgeTooltip"
             v-model:invalid="validationState[field.dataKey].state"
             v-model:errorMessage="validationState[field.dataKey].message"
+            @blur="emit('inputBlur', key)"
             :class="field.span"
           />
         </template>
@@ -146,6 +155,7 @@
 import { PropType, computed, reactive, ref, watch } from 'vue'
 import { ValidationError } from 'joi'
 
+import InputBox from '@/components/InputBox.vue'
 import RadioButton from 'primevue/radiobutton'
 import Container from '@/components/Container.vue'
 import CustomerExisting from './CustomerExisting.vue'
@@ -167,7 +177,7 @@ const props = defineProps({
   isConfirm: { type: Boolean, default: false },
   isEdit: { type: Boolean, default: false },
 })
-const emit = defineEmits(['update:data', 'checkExisting'])
+const emit = defineEmits(['update:data', 'checkExisting', 'selectExisting', 'inputBlur'])
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
@@ -259,7 +269,7 @@ watch(
 
 // -----------------------------------------------------------
 
-// Validation ------------------------------------------
+// Validation ------------------------------------------------
 
 import { IFormValidationState } from '@/types/form'
 import { getInvalidKeys, setFormValidationStates } from '@/utils/form'
@@ -270,7 +280,7 @@ const validationState = reactive<IFormValidationState>(setFormValidationStates(d
 watch(
   () => props.validationError,
   (ve: ValidationError | undefined) => {
-    if (!ve) return
+    if (!ve) return Object.assign(validationState, setFormValidationStates(dataKeys))
     const invalidKeys = getInvalidKeys(ve)
     invalidKeys.forEach((k) => {
       validationState[k as string].state = true
@@ -291,7 +301,7 @@ watch(
   }
 )
 
-// -----------------------------------------------------------
+// ------------------------------------------------------------
 
 // Existing Customer ------------------------------------------
 
@@ -308,6 +318,8 @@ async function handleSelectedExisting(id: number) {
   result.hn = formData.value.hn
   // Update form data
   Object.assign(formData.value, result)
+  // Emit update event
+  emit('selectExisting')
 }
 
 // -----------------------------------------------------------

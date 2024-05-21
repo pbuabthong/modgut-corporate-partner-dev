@@ -203,6 +203,7 @@
           :disabled="disabled"
           unmask
           @keydown="(e) => ((e as KeyboardEvent).key === 'Enter') ? emit('onPressEnter', e) : undefined"
+          @blur="emit('blur')"
           :class="{ 'p-invalid': invalid }"
           class="tw-flex-1"
         />
@@ -235,6 +236,7 @@
           :maxlength="maxLength"
           :disabled="disabled"
           @keypress.enter="(e) => emit('onPressEnter', e)"
+          @blur="emit('blur')"
           :class="{ 'p-invalid': invalid }"
           class="tw-flex-1"
         />
@@ -333,6 +335,7 @@ const emit = defineEmits([
   'update:errorMessage',
   'onPressEnter',
   'onTagRemove',
+  'blur',
 ])
 
 import { useI18n } from 'vue-i18n'
