@@ -4,7 +4,7 @@
       <template #headerRight>
         <div class="tw-flex sm:tw-flex-row tw-flex-col tw-gap-3 tw-items-end sm:tw-items-center">
           <SwitchToggler
-            v-if="route.name !== 'editProfile'"
+            v-if="route.name !== 'editProfile' && editableFields.includes('is_active')"
             @askConfirmation="updateStatus"
             v-model="data.is_active"
             :offLabel="ACCOUNT_STATUSES[0]"
@@ -119,7 +119,6 @@ import { IAccount, IAccountProfile, IMaximumAccounts } from '@/types/data'
 import { scrollToTop } from '@/utils/screen'
 import { getCSRFConfig, hasHigherRole } from '@/utils/auth'
 
-
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
 
@@ -174,7 +173,7 @@ const hasRightToEdit = computed(() => {
 // Form ----------------------------------------------------------
 
 import { ACCOUNT_PROFILE_INIT_STATE } from '@/assets/default'
-import { ACCOUNT_STATUSES } from '@/defaults/account'
+import { ACCOUNT_STATUSES, AFFILIATE_ROLES, PARTNER_ROLES } from '@/defaults/account'
 
 import { useProfileForm } from './composables/form'
 const { fields, hasAffiliate, roles, EDITABLE_FIELD } = useProfileForm()
@@ -190,10 +189,22 @@ const editableFields = computed(() => {
   // Check if user has right to edit profile or other staff's account
   const editingType = route.name === 'editProfile' ? 'self' : 'other'
   const systemRoles = getSystemRoles(accountAuthStore)
+  const hasPartnerRole = systemRoles.some((role) => PARTNER_ROLES.includes(role))
+  const hasAffiliateRole = systemRoles.some((role) => AFFILIATE_ROLES.includes(role))
+  const hasBothRole = hasPartnerRole && hasAffiliateRole
   const currentEditableFields = new Set()
   systemRoles.forEach((sr) => {
     const editableFields = EDITABLE_FIELD[sr as keyof typeof EDITABLE_FIELD][editingType]
-    editableFields.forEach((ef) => currentEditableFields.add(ef))
+    // * If it's a partner role, add it!
+    // * If user not have both role type, add it!
+    // * If has both role type, will add affiliate role's permission if matched affiliate
+    if (
+      PARTNER_ROLES.includes(sr) ||
+      !hasBothRole ||
+      (hasBothRole && AFFILIATE_ROLES.includes(sr) && data.affiliate === accountAuthStore.affiliate.id)
+    ) {
+      editableFields.forEach((ef) => currentEditableFields.add(ef))
+    }
   })
   return [...currentEditableFields.values()] as string[]
 })
