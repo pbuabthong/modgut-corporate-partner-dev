@@ -147,7 +147,8 @@
     "package": "Packages",
     "siteAdmin": "Site Admin",
     "affiliateInfo": "Affiliate Information",
-    "download": "Download"
+    "download": "Download",
+    "registrationAndConsent": ["Registration", "and", "Consent"]
   },
   "id": {
     "account": "Account ID",
@@ -402,7 +403,8 @@
     "sendReportRange": "The range can be set between 1 and 30 days.",
     "addSiteAdmin": "Add Site Admin",
     "selectExistingAccount": "Select Existing Account",
-    "unselect": "Unselect"
+    "unselect": "Unselect",
+    "scrollToBottom": "Scroll to Bottom"
   },
   "instruction": {
     "reportDateDiff": "Report will be sent in {diff} day(s).",
@@ -436,7 +438,7 @@
       ", who had already signed the paper consent form.",
       "Please print out this consent document for a customer to sign and press the button to confirm after the customer signs it."
     ],
-    "confirmConsentByCustomer": "I confirm to provide the consent.",
+    "confirmConsentByCustomer": ["I confirm to provide the consent.", "I authorize the registration of an account with the new provider.", "I authorize the registration of an account with the new provider and confirm my consent."],
     "confirmWithdrawConsentByCustomer": "I confirm to withdraw the consent.",
     "findExistingIDCard": "Use to search for an existing customer from an ID card number.",
     "findExistingName": "Use to search for an existing customer from first name and last name.",
