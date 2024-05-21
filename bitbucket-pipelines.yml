@@ -316,6 +316,13 @@ pipelines:
           deployment: Test
 
   custom:
+    antz-test:
+      - step:
+          <<: *check-ts-build
+          condition:
+            changesets:
+              includePaths:
+                - "template/frontend/**"
     deploy-dev:
       - step:
           <<: *rsync-update-and-ssh-run
