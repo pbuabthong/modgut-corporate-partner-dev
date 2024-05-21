@@ -1,4 +1,4 @@
-import Joi, { ErrorReport, ValidationError } from 'joi'
+import Joi, { ErrorReport } from 'joi'
 import { ICustomerProfile } from '@/types/data'
 import { checkValidThaiCitizenId, getAge } from '@/utils/profile'
 import nation from '@/assets/json/nation-wo-th.json'

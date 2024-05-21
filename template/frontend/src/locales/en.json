@@ -718,6 +718,10 @@
     "Wellness Center": "Wellness Center",
     "Laboratory": "Laboratory"
   },
+  "gender": {
+    "male": "Male",
+    "female": "Female"
+  },
   "permission": {
     "permission": "Permission",
     "roleSetting": "Role Setting",

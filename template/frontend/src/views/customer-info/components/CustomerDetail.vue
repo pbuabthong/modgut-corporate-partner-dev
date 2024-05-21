@@ -104,9 +104,18 @@
             </div>
           </div>
           <InputBox
+            v-else-if="key === 'gender'"
+            :modelValue="formData[field.dataKey] && t(`gender.${formData[field.dataKey]}`)"
+            :id="(key as string)"
+            :label="formatLabel(field)"
+            :type="formatType(field)"
+            disabled
+            :class="field.span"
+          />
+          <InputBox
             v-else
             v-model="formData[field.dataKey]"
-            :id="key"
+            :id="(key as string)"
             :label="formatLabel(field)"
             :type="formatType(field)"
             :options="field.options"
@@ -146,6 +155,7 @@
 import { PropType, computed, reactive, ref, watch } from 'vue'
 import { ValidationError } from 'joi'
 
+import InputBox from '@/components/InputBox.vue'
 import RadioButton from 'primevue/radiobutton'
 import Container from '@/components/Container.vue'
 import CustomerExisting from './CustomerExisting.vue'

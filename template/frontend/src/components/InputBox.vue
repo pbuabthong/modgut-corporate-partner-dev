@@ -236,6 +236,7 @@
           :maxlength="maxLength"
           :disabled="disabled"
           @keypress.enter="(e) => emit('onPressEnter', e)"
+          @blur="emit('blur')"
           :class="{ 'p-invalid': invalid }"
           class="tw-flex-1"
         />

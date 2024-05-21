@@ -710,6 +710,10 @@
     "Wellness Center": "ศูนย์สุขภาพ",
     "Laboratory": "ห้องปฏิบัติการ"
   },
+  "gender": {
+    "male": "ชาย",
+    "female": "หญิง"
+  },
   "permission": {
     "permission": "สิทธิการเข้าถึง",
     "roleSetting": "ตั้งค่าบทบาท",
