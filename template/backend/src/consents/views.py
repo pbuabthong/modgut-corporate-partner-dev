@@ -62,9 +62,9 @@ class ConsentRequest(APIView):
             channel = request.data.get("channel")
 
             # [VALIDATION] Check if customer exist
-            affiliate = affiliate_customer.objects.get(
-                customer_id=cid, affiliate=request.user.affiliate
-            )
+            # affiliate = affiliate_customer.objects.get(
+            #     customer_id=cid, affiliate=request.user.affiliate
+            # )
             customer_obj = customer.objects.get(pk=cid)
 
             # [VALIDATION] Check if customer has active consent
@@ -148,10 +148,11 @@ class ConsentRequest(APIView):
             if not settings.BYPASS_EXTERNAL_SERVICE:
                 # create client notification log
                 pref_lang = customer_obj.custom_user.notify_lang[:2].upper()
-                affiliate_name = affiliate.affiliate.name_th if pref_lang == "TH" else affiliate.affiliate.name_en
+                # affiliate_name = affiliate.affiliate.name_th if pref_lang == "TH" else affiliate.affiliate.name_en
+                affiliate_name = "TODO: add affiliate_name"
                 recipient = dict(
                     id=None,
-                    partner=affiliate.affiliate.partner.id,
+                    partner=request.user.partner.id,
                     client_receiver=customer_obj.custom_user.id, 
                     title=customer_obj.custom_user.title,
                     first_name=customer_obj.custom_user.first_name, 
@@ -175,7 +176,8 @@ class ConsentRequest(APIView):
 
                     else:
                         # Send SMS to customer using celery
-                        sms_recipient = dict(id=customer_obj.custom_user.id, partner=affiliate.affiliate.partner.id)
+                        # sms_recipient = dict(id=customer_obj.custom_user.id, partner=affiliate.affiliate.partner.id)
+                        sms_recipient = dict(id=customer_obj.custom_user.id, partner=request.user.partner.id)
                         send_sms_corp(
                             mail_template_no="consent-adult",
                             recipient=sms_recipient,
