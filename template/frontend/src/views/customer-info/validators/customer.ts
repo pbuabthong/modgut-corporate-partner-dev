@@ -1,4 +1,4 @@
-import Joi from 'joi'
+import Joi, { ErrorReport, ValidationError } from 'joi'
 import { ICustomerProfile } from '@/types/data'
 import { checkValidThaiCitizenId, getAge } from '@/utils/profile'
 import nation from '@/assets/json/nation-wo-th.json'
@@ -11,10 +11,14 @@ import {
   THAI_NAME_REGEX,
 } from '@/assets/default'
 import dayjs from 'dayjs'
+import { getCSRFConfig } from '@/utils/auth'
+import axios from 'axios'
 
 // Validation schema (except: age_at_reg, bmi, gender)
 export const customerSchema = Joi.object({
-  hn: Joi.string().required().pattern(/^[a-zA-Z0-9]{1,32}$/),
+  hn: Joi.string()
+    .required()
+    .pattern(/^[a-zA-Z0-9]{1,32}$/),
   nationality: Joi.string()
     .required()
     .allow('Thai', ...nation),
@@ -151,6 +155,27 @@ function validateAge(value: Date, helpers: Joi.CustomHelpers) {
   const age = getAge(date)
   if (age >= 18) return true
   return helpers.error('custom.invalid.age')
+}
+
+export async function validateDuplicateIDCard(identification_card_number: string) {
+  async function checkDuplicateIDCard(value: string, helpers: Joi.CustomHelpers) {
+    try {
+      const body = { identification_card_number: value }
+      const result = await axios.post('/api/customer_account/existing', body, getCSRFConfig())
+      const matches = result.data as ICustomerProfile[]
+      if (matches.length) return helpers.error('custom.invalid.duplicateIDCard')
+      return true
+    } catch (error) {
+      console.error(error)
+      return true
+    }
+  }
+
+  const schema = Joi.string()
+    .allow('')
+    .custom(checkDuplicateIDCard)
+    .messages({ 'custom.invalid.duplicateIDCard': 'error.duplicateIDCard' })
+  return await schema.validateAsync(identification_card_number) as unknown as boolean | ErrorReport
 }
 
 export function validateCustomer(customer: ICustomerProfile) {

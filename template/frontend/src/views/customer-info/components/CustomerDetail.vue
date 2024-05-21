@@ -103,7 +103,6 @@
               </div>
             </div>
           </div>
-          <span v-else-if="key == 'hn' && route.name != 'registerNew'" class="tw-hidden" />
           <InputBox
             v-else
             v-model="formData[field.dataKey]"
@@ -123,6 +122,7 @@
             :badgeTooltip="field.badgeTooltip"
             v-model:invalid="validationState[field.dataKey].state"
             v-model:errorMessage="validationState[field.dataKey].message"
+            @blur="emit('inputBlur', key)"
             :class="field.span"
           />
         </template>
@@ -167,7 +167,7 @@ const props = defineProps({
   isConfirm: { type: Boolean, default: false },
   isEdit: { type: Boolean, default: false },
 })
-const emit = defineEmits(['update:data', 'checkExisting'])
+const emit = defineEmits(['update:data', 'checkExisting', 'selectExisting', 'inputBlur'])
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
@@ -259,7 +259,7 @@ watch(
 
 // -----------------------------------------------------------
 
-// Validation ------------------------------------------
+// Validation ------------------------------------------------
 
 import { IFormValidationState } from '@/types/form'
 import { getInvalidKeys, setFormValidationStates } from '@/utils/form'
@@ -270,7 +270,7 @@ const validationState = reactive<IFormValidationState>(setFormValidationStates(d
 watch(
   () => props.validationError,
   (ve: ValidationError | undefined) => {
-    if (!ve) return
+    if (!ve) return Object.assign(validationState, setFormValidationStates(dataKeys))
     const invalidKeys = getInvalidKeys(ve)
     invalidKeys.forEach((k) => {
       validationState[k as string].state = true
@@ -291,7 +291,7 @@ watch(
   }
 )
 
-// -----------------------------------------------------------
+// ------------------------------------------------------------
 
 // Existing Customer ------------------------------------------
 
@@ -308,6 +308,8 @@ async function handleSelectedExisting(id: number) {
   result.hn = formData.value.hn
   // Update form data
   Object.assign(formData.value, result)
+  // Emit update event
+  emit('selectExisting')
 }
 
 // -----------------------------------------------------------
