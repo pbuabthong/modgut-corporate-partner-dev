@@ -239,7 +239,12 @@ definitions:
           - git add template/frontend/public/version.txt
           - git commit -m "[skip ci] Bump version" && git push || true
           - git tag $APP_VERSION && git push origin refs/tags/${APP_VERSION} || true
- 
+
+    - step: &print
+        name: Print
+        script:
+          - echo "$ABC_FROM_API"
+
 pipelines:
   pull-requests:
     develop:
@@ -318,11 +323,7 @@ pipelines:
   custom:
     antz-test:
       - step:
-          <<: *check-ts-build
-          condition:
-            changesets:
-              includePaths:
-                - "template/frontend/**"
+          <<: *print
     deploy-dev:
       - step:
           <<: *rsync-update-and-ssh-run
