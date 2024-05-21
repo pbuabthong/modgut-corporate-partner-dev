@@ -65,6 +65,7 @@
                 router.push({ name: 'customerInfo', params: { id: slotProps.datatable.data.id } })
               "
               class="c-btn-slate-light c-btn-square tw-rounded-lg tw-shadow"
+              v-tooltip.bottom="t('action.viewCustomerInfo')"
             >
               <i class="fa-solid fa-info-circle"></i>
             </button>
