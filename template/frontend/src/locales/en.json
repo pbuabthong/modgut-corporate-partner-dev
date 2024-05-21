@@ -626,7 +626,8 @@
     "noRightToAccess": "You do not have the right to access this page.",
     "noRightToRequestConsent": "You do not have the right to request consent from customers outside the affiliate under your supervision.",
     "pleaseSpecifyDoctor": "Please choose the doctor's name for convenient access to the test result report.",
-    "hasUsablePassword": "Your user account already has a password for login. If you proceed, the password will be reset and you will need to set a new password."
+    "hasUsablePassword": "Your user account already has a password for login. If you proceed, the password will be reset and you will need to set a new password.",
+    "warningWhileChangeLocaleOnConsent": "Changing the display language on this page will not affect the language used in your consent document. The consent document will continue to display the language you selected during the registration process."
   },
   "common": {
     "removeAll": "Remove All",
@@ -675,7 +676,8 @@
     "hide": "Hide",
     "part": "Part",
     "limit": "Limit",
-    "searchBy": "Search by"
+    "searchBy": "Search by",
+    "understood": "Understood"
   },
   "unit": {
     "account": "account(s)"

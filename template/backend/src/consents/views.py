@@ -323,7 +323,6 @@ class ConsentResponse(APIView):
             consent_type = request.data.get("consent_type")
             consent_destination = request.data.get("consent_destination")
             ws_token = request.data.get("ws_token")
-            request_change_language_to = request.data.get("request_change_language_to", None)
 
             # Get customer object (account_user, custom_user)
             customer_obj = customer.objects.get(id=customer_id)
@@ -447,10 +446,8 @@ class ConsentResponse(APIView):
         except:
             running_number = "01"
 
-        print("SAYHI", request_change_language_to)
-
         real_path = consent_adult_create_pdf(
-            request, customer_id, custom_user_obj, running_number, requestChangeLanguageTo=request_change_language_to
+            request, customer_id, custom_user_obj, running_number
         )
         use_hash, key = hash_route_to_view_pdf_consent(real_path)
         owner_pwd = LIST_PROTECTED_PDF_PWD[random.randint(0, 4)]
@@ -743,7 +740,6 @@ class ConsentInfo(APIView):
             # Get parameters from url
             user_id = request.query_params.get("user_id", None)
             test_kit_code = request.query_params.get("test_kit_code", None)
-            request_change_language_to = request.query_params.get("request_change_language_to", None)
 
             # On no `user_id`, get `user_id` from `test_kit_code`, otherwise use `user_id`
             if user_id is None and test_kit_code is not None:

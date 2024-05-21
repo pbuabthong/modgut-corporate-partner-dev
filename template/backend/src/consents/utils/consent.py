@@ -18,14 +18,10 @@ def consent_adult_create_pdf(
     running_number,
     consent_date=date.today(),
     version=None,
-    requestChangeLanguageTo=None,
 ):
     if version is None:
         # First Time Consent
-        if custom_user_obj.pref_lang == "english" or requestChangeLanguageTo == "en":
-            version = "ENG02"
-        else:
-            version = "TH02"
+        version = "ENG02" if custom_user_obj.pref_lang == "english" else "TH02"
     # dynamic version and language
     format_lang, format_version = version[:-2].lower(), int(version[-2:])
     template_file = f"static/consents/v{format_version}/adult_{format_lang}.pdf"

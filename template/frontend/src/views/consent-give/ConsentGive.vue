@@ -1,6 +1,6 @@
 <template>
   <div>
-    <ConsentPlainText :consentPlainText="consentPlainText" />
+    <ConsentPlainText :consentPlainText="consentPlainText" v-if="consentPlainText" />
     <div class="tw-mt-6">
       <Message v-if="displayMessage.isShown" :severity="displayMessage.severity" :closable="false">
         {{ displayMessage.message }}
@@ -27,7 +27,7 @@
       </div>
       <div class="tw-text-right tw-mt-6">
         <Button
-          @click="createConsent"
+          @click="handleWarningSwitchLocaleDialog"
           :label="t('action.consentGive')"
           icon="fa-solid fa-check"
           size="large"
@@ -64,10 +64,34 @@
         </div>
       </template>
     </Dialog>
+    <Dialog v-model:visible="openWarningSwitchLocaleDialog" type="warn">
+      <div class="tw-text-center">
+        <p class="tw-my-3 tw-font-medium tw-text-lg">
+          {{ t('instruction.warningWhileChangeLocaleOnConsent') }}
+        </p>
+      </div>
+      <template #action>
+        <div class="tw-flex">
+          <div class="tw-w-full tw-px-2">
+            <button
+              class="c-btn-slate tw-w-full tw-py-2 tw-rounded-xl"
+              @click="openWarningSwitchLocaleDialog = false"
+            >
+              {{ t('common.cancel') }}
+            </button>
+          </div>
+          <div class="tw-w-full tw-px-2">
+            <button class="c-btn-pri tw-w-full tw-py-2 tw-rounded-xl" @click="createConsent()">
+              {{ t('common.understood') }}
+            </button>
+          </div>
+        </div>
+      </template>
+    </Dialog>
   </div>
 </template>
 <script lang="ts" setup>
-import { ref, watchEffect } from 'vue'
+import { ref, watchEffect, onMounted } from 'vue'
 import axios, { AxiosError } from 'axios'
 
 import Message from 'primevue/message'
@@ -123,9 +147,12 @@ const success = ref(false)
 
 // -------------------------------------------
 
+const locale = ref()
+
 watchEffect(() => {
-  const locale = localStorage.getItem('locale')
-  consentPlainText.value = locale
+  // const locale = localStorage.getItem('locale')
+  // console.log(locale)
+  locale.value = localStorage.getItem('locale')
 })
 
 // Decrypt URL -------------------------------
@@ -153,6 +180,7 @@ async function decryptURL() {
       result.data.customer_info.pref_lang == 'english'
         ? '/consent/v2/adult_eng.pdf'
         : '/consent/v2/adult_th.pdf'
+    consentPlainText.value = result.data.customer_info.pref_lang == 'english' ? 'en' : 'th'
 
     // Set locale in localStorage based on customer's preferred language
     const locale = result.data.customer_info.pref_lang === 'english' ? 'en' : 'th'
@@ -179,7 +207,11 @@ async function decryptURL() {
 async function initialGetCustomerInfo() {
   await decryptURL()
 }
-initialGetCustomerInfo()
+
+onMounted(async () => {
+  await initialGetCustomerInfo();
+  // Additional code or logic after initialGetCustomerInfo() completes
+});
 
 function viewConsent(given: boolean) {
   router.push({
@@ -197,6 +229,16 @@ const confirmSent = ref(false)
 
 const responseMessage = ref('')
 
+const openWarningSwitchLocaleDialog = ref()
+
+function handleWarningSwitchLocaleDialog() {
+  if (consentPlainText.value != locale.value) {
+    openWarningSwitchLocaleDialog.value = true
+    return
+  }
+  createConsent()
+}
+
 async function createConsent() {
   try {
     // Reset display message
@@ -213,7 +255,6 @@ async function createConsent() {
       consent_destination: consent_destination.value,
       staff_id: staff_id.value,
       ws_token: ws_token.value,
-      request_change_language_to: consentPlainText.value
     }
     const result = await axios.post('/api/consent/response', body, getCSRFConfig())
 
