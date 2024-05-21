@@ -35,7 +35,8 @@ def send_sms_corp(mail_template_no, recipient, pref_lang, sender_id, destination
 
     try:
         # create shorten url
-        new_url         = Urls().create_db_url(url=kwargs['url'])
+        new_url         = Urls()
+        new_url.create_db_url(url=kwargs['url'])
         kwargs['url']   = f'{settings.TINY_DOMAIN_NAME_URL}/{new_url.key}'
 
         # send sms
