@@ -1,5 +1,13 @@
 <template>
   <div>
+    <Message
+      v-if="i18n.global.locale.value != consentPlainText && prefLang"
+      severity="warn"
+      :closable="false"
+    >
+      {{ t('instruction.warningWhileChangeLocaleOnConsent[0]') }}{{ t(`common.${prefLang}`)
+      }}{{ t('instruction.warningWhileChangeLocaleOnConsent[1]') }}
+    </Message>
     <ConsentPlainText :consentPlainText="consentPlainText" v-if="consentPlainText" />
     <div class="tw-mt-6">
       <Message v-if="displayMessage.isShown" :severity="displayMessage.severity" :closable="false">
@@ -27,7 +35,7 @@
       </div>
       <div class="tw-text-right tw-mt-6">
         <Button
-          @click="handleWarningSwitchLocaleDialog"
+          @click="createConsent"
           :label="t('action.consentGive')"
           icon="fa-solid fa-check"
           size="large"
@@ -64,34 +72,10 @@
         </div>
       </template>
     </Dialog>
-    <Dialog v-model:visible="openWarningSwitchLocaleDialog" type="warn">
-      <div class="tw-text-center">
-        <p class="tw-my-3 tw-font-medium tw-text-lg">
-          {{ t('instruction.warningWhileChangeLocaleOnConsent') }}
-        </p>
-      </div>
-      <template #action>
-        <div class="tw-flex">
-          <div class="tw-w-full tw-px-2">
-            <button
-              class="c-btn-slate tw-w-full tw-py-2 tw-rounded-xl"
-              @click="openWarningSwitchLocaleDialog = false"
-            >
-              {{ t('common.cancel') }}
-            </button>
-          </div>
-          <div class="tw-w-full tw-px-2">
-            <button class="c-btn-pri tw-w-full tw-py-2 tw-rounded-xl" @click="createConsent()">
-              {{ t('common.understood') }}
-            </button>
-          </div>
-        </div>
-      </template>
-    </Dialog>
   </div>
 </template>
 <script lang="ts" setup>
-import { ref, watchEffect, onMounted } from 'vue'
+import { ref, onBeforeMount } from 'vue'
 import axios, { AxiosError } from 'axios'
 
 import Message from 'primevue/message'
@@ -104,6 +88,7 @@ import ConsentPlainText from '../consent-give/components/ConsentPlainText.vue'
 import { getCSRFConfig } from '@/utils/auth'
 import { getFullname } from '@/utils/profile'
 
+import i18n from '@/i18n'
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
 
@@ -145,15 +130,8 @@ const preFillConsent = ref({
 // On success consent
 const success = ref(false)
 
-// -------------------------------------------
-
-const locale = ref()
-
-watchEffect(() => {
-  // const locale = localStorage.getItem('locale')
-  // console.log(locale)
-  locale.value = localStorage.getItem('locale')
-})
+// Customer's pref language
+const prefLang = ref()
 
 // Decrypt URL -------------------------------
 
@@ -183,6 +161,7 @@ async function decryptURL() {
     consentPlainText.value = result.data.customer_info.pref_lang == 'english' ? 'en' : 'th'
 
     // Set locale in localStorage based on customer's preferred language
+    prefLang.value = result.data.customer_info.pref_lang
     const locale = result.data.customer_info.pref_lang === 'english' ? 'en' : 'th'
     localStorage.setItem('locale', locale)
 
@@ -208,11 +187,6 @@ async function initialGetCustomerInfo() {
   await decryptURL()
 }
 
-onMounted(async () => {
-  await initialGetCustomerInfo();
-  // Additional code or logic after initialGetCustomerInfo() completes
-});
-
 function viewConsent(given: boolean) {
   router.push({
     name: 'viewCustomerConsent',
@@ -228,16 +202,6 @@ const confirmSent = ref(false)
 // Give consent ------------------------------
 
 const responseMessage = ref('')
-
-const openWarningSwitchLocaleDialog = ref()
-
-function handleWarningSwitchLocaleDialog() {
-  if (consentPlainText.value != locale.value) {
-    openWarningSwitchLocaleDialog.value = true
-    return
-  }
-  createConsent()
-}
 
 async function createConsent() {
   try {
@@ -263,6 +227,11 @@ async function createConsent() {
     success.value = responseMessageI18n == 'success.givenConsent'
     confirmSecond.value = true
     responseMessage.value = t(`${responseMessageI18n}`)
+
+    // remove localStorage
+    if (localStorage.getItem('changeLocaleOnConsentPage')) {
+      localStorage.removeItem('changeLocaleOnConsentPage')
+    }
   } catch (error) {
     console.error(error)
     displayMessage.value.severity = 'error'
@@ -275,6 +244,26 @@ async function createConsent() {
     setLoading(false)
   }
 }
+
+onBeforeMount(async () => {
+  await initialGetCustomerInfo()
+
+  if (localStorage.getItem('locale') != i18n.global.locale.value) {
+    if (!localStorage.getItem('changeLocaleOnConsentPage')) {
+      i18n.global.locale.value = consentPlainText.value
+    }
+    localStorage.setItem('changeLocaleOnConsentPage', '1')
+  } else {
+    localStorage.setItem('changeLocaleOnConsentPage', '0')
+  }
+
+  // remove localstorage on closing tab event
+  window.addEventListener('beforeunload', function () {
+    if (localStorage.getItem('changeLocaleOnConsentPage')) {
+      localStorage.removeItem('changeLocaleOnConsentPage')
+    }
+  })
+})
 
 // -------------------------------------------
 </script>
