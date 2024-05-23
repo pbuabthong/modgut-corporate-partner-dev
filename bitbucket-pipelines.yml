@@ -182,7 +182,7 @@ definitions:
               echo "App version on $IP is $each_app_version"
               if [ "$each_app_version" != "$APP_VERSION" ]; then
                 echo "$IP need to update app version."
-                each_instance_name=$(gcloud compute instances list --project="$GCLOUD_PROJECT" --filter="networkInterfaces.accessConfigs[0].natIP=$instance_ip" --format="value(name)")
+                each_instance_name=$(gcloud compute instances list --project="$GCLOUD_PROJECT" --filter="networkInterfaces.accessConfigs[0].natIP=$IP" --format="value(name)")
                 aaa+=("$each_instance_name")
                 gcloud compute instances add-labels $each_instance_name --labels=app_version="$NEW_VM_LABEL",template_version="$NEW_TEMPLATE_NAME" --zone=$GCLOUD_SRC_DISK_ZONE --project=$GCLOUD_PROJECT
               else
