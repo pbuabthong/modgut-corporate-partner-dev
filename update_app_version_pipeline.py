@@ -12,6 +12,7 @@ try:
     
     # Reading value from the previous step that we exported
     INSTANCE_LIST = os.getenv("INSTANCE_LIST")
+    print(INSTANCE_LIST)
     app_ver = os.getenv("APP_VERSION")
     gcp_instance_template_name = os.getenv("NEW_TEMPLATE_NAME")
 
