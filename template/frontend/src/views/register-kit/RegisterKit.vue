@@ -159,13 +159,14 @@ const showKitInfo = ref(false)
 // Doctors ------------------------------------------------------
 
 import { getFullname } from '@/utils/profile'
+import { ROLE_IDS } from '@/modules/role'
 
 const doctors = ref<IChoice[]>([])
 
 // Get list of doctors
 async function getDoctors() {
   //TODO: get role id from backend
-  const params = { role_id: 5, affiliate_id: accountAuthStore.affiliate?.id }
+  const params = { role_id: ROLE_IDS['Doctor'], affiliate_id: accountAuthStore.affiliate?.id }
   try {
     const result = await axios.get('/api/staff_account/list', { params })
     doctors.value = result.data.map((doctor: IAccount) => ({
