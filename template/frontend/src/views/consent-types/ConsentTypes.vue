@@ -2,7 +2,7 @@
   <div class="tw-relative">
     <div class="tw-flex tw-flex-row-reverse">
       <CurrentRegistrationInfo
-        :useRegistrationPersist="Number(route.query.isRegisterExisting) === 1"
+        :useRegistrationPersist="Number(route.query.isExistingCustomer) === 1"
         linebreak
       />
     </div>
@@ -14,10 +14,11 @@
         <!-- given -->
         <p v-else>
           <!-- for existing customer -->
-          <p v-if="isActive && !isPermission">กรุณาเลือกช่องทางในการส่งคำขอ<br>ลงทะเบียนบัญชีลูกค้ากับผู้ให้บริการรายใหม่</p>
-          <p v-else-if="!isActive && !isPermission">กรุณาเลือกช่องทางในการส่งคำขอ<br>ลงทะเบียนบัญชีลูกค้ากับผู้ให้บริการรายใหม่ และเอกสารให้คำยินยอม</p>
+          <p v-if="Number(route.query.isActive) === 1 && Number(route.query.isPermitted) !== 1">กรุณาเลือกช่องทางในการส่งคำขอ<br>ลงทะเบียนบัญชีลูกค้ากับผู้ให้บริการรายใหม่</p>
+          <p v-else-if="Number(route.query.isActive) !== 1 && Number(route.query.isPermitted) !== 1 && route.query.isExistingCustomer == '1'">กรุณาเลือกช่องทางในการส่งคำขอ<br>ลงทะเบียนบัญชีลูกค้ากับผู้ให้บริการรายใหม่ และเอกสารให้คำยินยอม</p>
           <!-- for new customer -->
-          <p v-else-if="!isActive && isPermission">กรุณาเลือกช่องทางในการส่งเอกสารให้คำยินยอม</p>
+          <p v-else-if="Number(route.query.isActive) !== 1 && Number(route.query.isPermitted) === 1">กรุณาเลือกช่องทางในการส่งเอกสารให้คำยินยอม</p>
+          <p v-else-if="Number(route.query.isActive) !== 1 && Number(route.query.isPermitted) !== 1 && route.query.isExistingCustomer !== '1'">กรุณาเลือกช่องทางในการส่งเอกสารให้คำยินยอม</p>
         </p>
       </div>
       <div
@@ -59,32 +60,4 @@ const { t } = useI18n()
 import { useRouter, useRoute } from 'vue-router'
 const router = useRouter()
 const route = useRoute()
-
-const isActive = ref()
-const isPermission = ref()
-
-async function getActiveConsent() {
-  try {
-    const params = { user_id: route.query.cid }
-    const result = await axios.get('/api/consent/is_active', { params })
-    isActive.value = result.data.is_active
-  } catch (error) {
-    console.error(`Error getting active consent: ${error}`)
-  }
-}
-
-async function getActivePermission() {
-  try {
-    const params = { user_id: route.query.cid }
-    const result = await axios.get('/api/customer/is_permission', { params })
-    isPermission.value = result.data.is_permission
-  } catch (error) {
-    console.error(`Error getting active consent: ${error}`)
-  }
-}
-
-onMounted(() => {
-  getActiveConsent()
-  getActivePermission()
-})
 </script>

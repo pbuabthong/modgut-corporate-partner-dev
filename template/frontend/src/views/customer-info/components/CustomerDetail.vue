@@ -359,15 +359,7 @@ const disabledEditButton = computed(() => !accountAuthStore.permissions.includes
 
 // For Clear Dirty Before Post Affiliate Exisiting Customer
 
-interface IExistingCustomerDT {
-  id: number
-  identification_card_number: string
-  fullname: string
-  is_partner_customer: boolean
-  is_affiliate_customer: boolean
-}
-
-function handleLeaveForExistingCustomer(selected: IExistingCustomerDT) {
+function handleLeaveForExistingCustomer(selected: Object) {
   emit('toHandleLeaveForExistCustomer', selected)
 }
 </script>

@@ -4,15 +4,21 @@
       class="tw-font-bold tw-text-2xl tw-my-6 tw-text-left md:tw-text-center"
       v-html="getTitle"
     ></p>
-    <PermissionPlaintext :consentPlainText="consentPlainText" v-if="!isPermission" />
-    <hr class="solid tw-my-6" v-if="!isActive && !isPermission" />
-    <ConsentPlainText :consentPlainText="consentPlainText" v-if="!isActive" />
+    <PermissionPlaintext :consentPlainText="consentPlainText" v-if="!is_permitted" />
+    <hr class="solid tw-my-6" v-if="!is_permitted && !is_active" />
+    <ConsentPlainText :consentPlainText="consentPlainText" v-if="!is_active" />
     <div class="tw-mt-6">
       <Message v-if="displayMessage.isShown" :severity="displayMessage.severity" :closable="false">
         {{ displayMessage.message }}
       </Message>
       <div class="tw-my-6 tw-flex">
-        <Checkbox inputId="confirm-sent" v-model="confirmSent" :disabled="displayMessage.isShown && displayMessage.severity == 'error'" :binary="true" class="tw-mr-2" />
+        <Checkbox
+          inputId="confirm-sent"
+          v-model="confirmSent"
+          :disabled="displayMessage.isShown && displayMessage.severity == 'error'"
+          :binary="true"
+          class="tw-mr-2"
+        />
         <label :class="{ 'tw-font-bold': confirmSent }" for="confirm-sent" class="tw-mb-0">
           {{ getCheckBox }}
         </label>
@@ -33,7 +39,7 @@
       </div>
       <div class="tw-text-right tw-mt-6">
         <Button
-          @click="activePermission"
+          @click="handleConsentAndPermission"
           :label="t('action.consentGive')"
           icon="fa-solid fa-check"
           size="large"
@@ -45,7 +51,7 @@
     </div>
     <!-- Dialiog: Close Success or already have consent messgage then redirect to view consent -->
     <Dialog
-      v-model:visible="confirmSecond"
+      v-model:visible="responseDialog"
       type="success"
       noLabel="common.cancel"
       yesLabel="common.save"
@@ -98,7 +104,7 @@ import Dialog from '@/components/Dialog.vue'
 import Button from '@/components/Button.vue'
 import InputBox from '@/components/InputBox.vue'
 import ConsentPlainText from '../consent-give/components/ConsentPlainText.vue'
-import PermissionPlaintext from '../consent-give/components/PermissionPlaintext.vue'
+import PermissionPlaintext from '../consent-give/components/PermissionPlainText.vue'
 
 import { getCSRFConfig } from '@/utils/auth'
 import { getFullname } from '@/utils/profile'
@@ -123,11 +129,13 @@ const { isLoading, setLoading } = useLoading(false)
 // States ------------------------------------
 
 // const confirm = ref(false)
-const confirmSecond = ref(false)
-const consentFile = ref()
+const responseDialog = ref(false)
 const consentPlainText = ref()
 const consent_giver = ref('')
 
+const hn = ref()
+const is_active = ref()
+const is_permitted = ref()
 const ws_token = ref('')
 const customer_id = ref('')
 const staff_id = ref('')
@@ -160,18 +168,24 @@ async function decryptURL() {
         consent_type: route.params.consent_type,
         staff_id: route.params.staff_id,
         ws_token: route.params.ws_token,
+        hn: route.params.hn,
+        is_active: route.params.is_active,
+        is_permitted: route.params.is_permitted,
       },
     }
+
     const result = await axios.get(`/api/consent/response`, params)
+
+    hn.value = result.data.hn
+    console.log(result.data);
+    
+    is_active.value = result.data.is_active === 'False' ? undefined : '1'
+    is_permitted.value = result.data.is_permitted === 'False' ? undefined : '1'
     customer_id.value = result.data.uid
     consent_destination.value = result.data.contact
     consent_type.value = result.data.consent_type
     staff_id.value = result.data.staff_id
     consent_giver.value = getFullname(result.data.customer_info)
-    consentFile.value =
-      result.data.customer_info.pref_lang == 'english'
-        ? '/consent/v2/adult_eng.pdf'
-        : '/consent/v2/adult_th.pdf'
     consentPlainText.value = result.data.customer_info.pref_lang == 'english' ? 'ENG' : 'THAI'
     ws_token.value = result.data.ws_token
   } catch (error) {
@@ -193,8 +207,6 @@ async function decryptURL() {
 
 async function initialGetCustomerInfo() {
   await decryptURL()
-  getActiveConsent()
-  getActivePermission()
 }
 initialGetCustomerInfo()
 
@@ -236,7 +248,7 @@ async function createConsent() {
     // Display success message
     let responseMessageI18n = result.data.message_i18n
     success.value = responseMessageI18n == 'success.givenConsent'
-    confirmSecond.value = true
+    responseDialog.value = true
     responseMessage.value = t(`${responseMessageI18n}`)
   } catch (error) {
     console.error(error)
@@ -251,22 +263,60 @@ async function createConsent() {
   }
 }
 
-async function activePermission() {
+async function createPermission() {
+  try {
+    // Reset display message
+    displayMessage.value.isShown = false
+
+    // Prevent multiple submission
+    if (isLoading.value) return
+    setLoading(true)
+
     // Send consent response
     const body = {
       customer_id: customer_id.value,
-      permission_method: 1,
+      hn: hn.value,
+      permission_method: consent_type.value,
       permission_destination: consent_destination.value,
-      // staff_id: staff_id.value,
-      // ws_token: ws_token.value,
     }
     const result = await axios.post('/api/customer/permission', body, getCSRFConfig())
-    console.log(result);
-    
+
+    // Display success message
+    let responseMessageI18n = result.data.message_i18n
+    success.value = responseMessageI18n == 'success.givenConsent'
+    responseDialog.value = true
+    responseMessage.value = t(`${responseMessageI18n}`)
+  } catch (error) {
+    console.error(error)
+    displayMessage.value.severity = 'error'
+    if (error instanceof AxiosError) {
+      const e = getResponseErrorMessage(error)
+      displayMessage.value.message = e.message
+    }
+    displayMessage.value.isShown = true
+  } finally {
+    setLoading(false)
+  }
 }
 
-async function createAffiliateCustomer() {
+// -------------------------------------------
 
+// handle consent and permission
+
+async function handleConsentAndPermission() {
+  console.log(is_active.value, is_permitted.value)
+
+  // existing customer
+  if (!is_active.value && !is_permitted.value) {
+    await createConsent()
+    await createPermission()
+  } else if (is_active.value && !is_permitted.value) {
+    await createPermission()
+  }
+  // new customer
+  else if (!is_active.value && is_permitted.value) {
+    await createConsent()
+  }
 }
 
 // -------------------------------------------
@@ -285,51 +335,25 @@ const handleScroll = () => {
   }
 }
 
-const isActive = ref()
-const isPermission = ref()
-
-async function getActiveConsent() {
-  try {
-    const params = { user_id: customer_id.value }
-    const result = await axios.get('/api/consent/is_active', { params })
-    isActive.value = result.data.is_active
-  } catch (error) {
-    console.error(`Error getting active consent: ${error}`)
-  }
-}
-
-async function getActivePermission() {
-  try {
-    const params = { user_id: customer_id.value }
-    const result = await axios.get('/api/customer/is_permission', { params })
-    isPermission.value = result.data.is_permission
-  } catch (error) {
-    console.error(`Error getting active consent: ${error}`)
-  }
-}
-
 const getTitle = computed(() => {
-  if (isActive.value && !isPermission.value) {
+  if (is_active.value && !is_permitted.value) {
     return t('title.registrationAndConsent[0]')
-  } else if (!isActive.value && !isPermission.value) {
-    return `<div class="tw-block md:tw-flex tw-justify-center"><p class="tw-w-full md:tw-w-fit">${t(
-      'title.registrationAndConsent[0]'
-    )}</p>
-    <p class="tw-w-fit">
-      ${t('title.registrationAndConsent[1]')}${t('title.registrationAndConsent[2]')}
-      </p></div>`
-  } else if (!isActive.value && isPermission.value) {
+  } else if (!is_active.value && !is_permitted.value) {
+    return `${t('title.registrationAndConsent[0]')} ${t('title.registrationAndConsent[1]')} ${t(
+      'title.registrationAndConsent[2]'
+    )}`
+  } else if (!is_active.value && is_permitted.value) {
     return t('title.registrationAndConsent[2]')
   }
   return ''
 })
 
 const getCheckBox = computed(() => {
-  if (isActive.value && !isPermission.value) {
+  if (is_active.value && !is_permitted.value) {
     return t('instruction.confirmConsentByCustomer[1]')
-  } else if (!isActive.value && !isPermission.value) {
+  } else if (!is_active.value && !is_permitted.value) {
     return t('instruction.confirmConsentByCustomer[2]')
-  } else if (!isActive.value && isPermission.value) {
+  } else if (!is_active.value && is_permitted.value) {
     return t('instruction.confirmConsentByCustomer[0]')
   }
   return ''

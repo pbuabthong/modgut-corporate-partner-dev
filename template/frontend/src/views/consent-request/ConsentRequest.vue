@@ -10,7 +10,7 @@
       </Header>
       <div class="tw-mr-0 tw-ml-auto tw-mt-6 xl:tw-mt-0">
         <CurrentRegistrationInfo
-          :useRegistrationPersist="Number(route.query.isRegisterExisting) === 1"
+          :useRegistrationPersist="Number(route.query.isExistingCustomer) === 1"
           linebreak
         />
       </div>
@@ -190,6 +190,8 @@ const { displayMessage } = useDisplayMessage()
 import { useLoading } from '@/composables/loading'
 const { isLoading, setLoading } = useLoading(false)
 
+import { getRegistrationPersist } from '@/stores/kit'
+
 // Page detail ---------------------------------------------------------------
 
 // Detail on the page
@@ -336,7 +338,11 @@ async function sendConsentRequest() {
       resultPage = '/consent/give/'
     }
 
-    const body = { destination: destination.value, channel: route.query.channel, cid: customerId }
+    const body = {
+      destination: destination.value,
+      channel: route.query.channel,
+      cid: customerId,
+    }
     const result = await axios.post(requestConsentAPI, body, getCSRFConfig())
 
     // Update states
@@ -390,8 +396,6 @@ function openConfirmConsentedDialog() {
   confirmConsentedDialog.value.visible = true
 }
 
-import { getRegistrationPersist } from '@/stores/kit'
-
 function confirmConsented() {
   // check user already fill kit form
   if (getRegistrationPersist()) router.push({ name: 'registerKitConfirmProfile' })
@@ -439,44 +443,16 @@ initCustomerInfo()
 
 // --------------------------------------------------------------------------
 
-const isActive = ref()
-const isPermission = ref()
-
-async function getActiveConsent() {
-  try {
-    const params = { user_id: route.query.cid }
-    const result = await axios.get('/api/consent/is_active', { params })
-    isActive.value = result.data.is_active
-  } catch (error) {
-    console.error(`Error getting active consent: ${error}`)
-  }
-}
-
-async function getActivePermission() {
-  try {
-    const params = { user_id: route.query.cid }
-    const result = await axios.get('/api/customer/is_permission', { params })
-    isPermission.value = result.data.is_permission
-  } catch (error) {
-    console.error(`Error getting active consent: ${error}`)
-  }
-}
-
-onMounted(() => {
-  getActiveConsent()
-  getActivePermission()
-})
-
 const getTitle = computed(() => {
   if (route.query.isWithdraw) {
     return t('title.withdrawConsent')
-  } else if (isActive.value && !isPermission.value) {
-    return 'การลงทะเบียนบัญชี'
-  } else if (!isActive.value && !isPermission.value) {
-    return 'การลงทะเบียนบัญชี และการให้คำยินยอม'
-  } else if (!isActive.value && isPermission.value) {
-    return 'title.consent'
+  } else if (route.query.isActive && !route.query.isPermitted) {
+    return t('title.registrationAndConsent[0]')
+  } else if (!route.query.isActive && !route.query.isPermitted && route.query.isExistingCustomer) {
+    return `${t('title.registrationAndConsent[0]')} ${t('title.registrationAndConsent[1]')}${t('title.registrationAndConsent[2]')}`
+  } else if (!route.query.isActive && route.query.isPermitted) {
+    return t('title.consent')
   }
-  return ''
+  return t('title.consent')
 })
 </script>

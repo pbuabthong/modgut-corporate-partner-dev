@@ -121,54 +121,61 @@ import { refreshCustomerStore } from '@/stores/customer'
 
 watch(customer, () => setDirty())
 
+// only for new customer
 async function handleSuccessfulLeave(cid: number) {
   clearDirty()
   // Store the customer information
   await refreshCustomerStore(cid)
-  router.push({ name: 'consentTypes', query: { cid, ...route.query } })
+  router.push({
+    name: 'consentTypes',
+    query: {
+      cid,
+      isPermitted: 1,
+      ...route.query,
+    },
+  })
 }
 
-// For Clear Dirty Before Post Affiliate Exisiting Customer
-
-const customerSelected = ref()
-// const isCustomerSelectedActiveConsent = ref()
-
-interface IExistingCustomerDT {
-  id: number
-  identification_card_number: string
-  fullname: string
-  is_partner_customer: boolean
-  is_affiliate_customer: boolean
+interface IExistingCustomer {
+  customer: {
+    id: number
+    fullname: string
+    identification_card_number: string
+    is_partner_customer: boolean
+    is_affiliate_customer: boolean
+  }
+  customer_permission: {
+    data: {
+      is_active: boolean
+      is_permitted: boolean
+    }
+  }
 }
 
-async function handleLeaveForExistingCustomer(selected: IExistingCustomerDT) {
-  customerSelected.value = selected
-
+async function handleLeaveForExistingCustomer(existingCustomer: IExistingCustomer) {
   clearDirty()
-  // await getActiveConsent(customerSelected.value.id)
 
-  if (customerSelected.value.is_partner_customer) {
+  if (existingCustomer.customer.is_partner_customer) {
     // เข้าหน้าผูกหลอด
-    return router.push({ name: 'registerKit', query: { cid: selected.id, ...route.query } })
-  } else if (!customerSelected.value.is_partner_customer) {
+    return router.push({
+      name: 'registerKit',
+      query: { cid: existingCustomer.customer.id, ...route.query },
+    })
+  } else if (!existingCustomer.customer.is_partner_customer) {
     // เข้าหน้าขอ permission
-    router.push({ name: 'consentTypes', query: { cid: selected.id, isRegisterExisting: 1 } })
+    router.push({
+      name: 'consentTypes',
+      query: {
+        cid: existingCustomer.customer.id,
+        isExistingCustomer: 1,
+        isActive: existingCustomer.customer_permission.data.is_active ? 1 : undefined,
+        isPermitted: existingCustomer.customer_permission.data.is_permitted ? 1 : undefined,
+      },
+    })
   }
 }
 
 // ----------------------------------------------------------------------
-
-// Consent --------------------------------------------------------------
-
-// async function getActiveConsent(user_id: number) {
-//   try {
-//     const params = { user_id: user_id }
-//     const result = await axios.get('/api/consent/is_active', { params })
-//     isCustomerSelectedActiveConsent.value = result.data.is_active
-//   } catch (error) {
-//     console.error(`Error getting active consent: ${error}`)
-//   }
-// }
 
 // Submit Form ----------------------------------------------------------
 

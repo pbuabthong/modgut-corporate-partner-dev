@@ -318,7 +318,7 @@ const addExistingCustomer = ref()
 
 // For Clear Dirty Before Post Affiliate Exisiting Customer
 
-function handleLeaveForExistingCustomer(selected: IExistingCustomerDT) {
+function handleLeaveForExistingCustomer(selected: Object) {
   emit('toHandleLeaveForExistCustomer', selected)
 }
 </script>

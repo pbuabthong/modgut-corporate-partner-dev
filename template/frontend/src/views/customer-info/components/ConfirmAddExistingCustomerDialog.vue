@@ -63,7 +63,7 @@
 
 <script lang="ts" setup>
 import { ref, PropType, computed } from 'vue'
-import axios, { AxiosError } from 'axios'
+import axios, { Axios, AxiosError } from 'axios'
 
 import Dialog from '@/components/Dialog.vue'
 import InputBox from '@/components/InputBox.vue'
@@ -131,14 +131,15 @@ async function validation() {
     const validation = validateCustomer(customer)
     if (validation.error) throw validation.error
 
+    const params = { customer_id: props.selected.id, hn: customer.hn }
+    const customer_permission = await axios.get('/api/customer/is_permitted', { params })
+    
     // store hn that fill from user and existing customer to use on consent page
     Object.assign(registrationStore.customer, customer)
     storeRegistrationPersist()
 
-    // await axios.post('/api/customer_account/info', customer, getCSRFConfig())
-
     // emit to function HandleLeaveForExistCustomer in RegisterNew.vue to clearDirty and routing to req consent page
-    emit('toHandleLeaveForExistCustomer', props.selected)
+    emit('toHandleLeaveForExistCustomer', {"customer": props.selected, "customer_permission": customer_permission})
   } catch (error) {
     displayMessage.value.severity = 'error'
     console.error(error)
@@ -146,47 +147,15 @@ async function validation() {
     if (error instanceof ValidationError) {
       validationError.value = error
       displayMessage.value.message = t('error.invalidCustomerProfile')
-    } else {
+    } else if (error instanceof AxiosError) {
+      const e = getResponseErrorMessage(error)
+      displayMessage.value.message = e.message
+    }
+    else {
       displayMessage.value.message = t('error.unknown')
     }
 
     displayMessage.value.isShown = true
   }
 }
-
-// async function validation() {
-//   validationError.value = undefined
-//   try {
-//     // Prevent multiple submission
-//     if (isLoading.value) return
-//     setLoading(true)
-
-//     displayMessage.value.isShown = false
-
-//     const customer = await getCustomerInfo(props.selected.id)
-//     customer.hn = hnValue.value
-
-//     const validation = validateCustomer(customer)
-//     if (validation.error) throw validation.error
-
-//     await axios.post('/api/customer_account/info', customer, getCSRFConfig())
-//     emit('toHandleLeaveForExistCustomer', props.selected)
-//   } catch (error) {
-//     displayMessage.value.severity = 'error'
-//     console.error(error)
-
-//     if (error instanceof ValidationError) {
-//       validationError.value = error
-//       displayMessage.value.message = t('error.invalidCustomerProfile')
-//     } else if (error instanceof AxiosError) {
-//       const e = getResponseErrorMessage(error)
-//       displayMessage.value.message = e.message
-//     } else {
-//       displayMessage.value.message = t('error.unknown')
-//     }
-//     displayMessage.value.isShown = true
-//   } finally {
-//     setLoading(false)
-//   }
-// }
 </script>
