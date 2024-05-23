@@ -10,6 +10,11 @@ else
 fi
 
 # --------------------------------------------- Mounting ---------------------------------------------
+# Sleep before mounting
+echo "The script starts now."
+sleep 5
+echo "5 seconds have passed."
+
 # Install related packages
 sudo apt-get -y update && sudo apt-get install -y nfs-common
 
