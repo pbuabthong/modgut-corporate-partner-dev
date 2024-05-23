@@ -1,4 +1,9 @@
 #!/bin/bash
+# Sleep before mounting
+echo "The script starts now."
+sleep 5
+echo "5 seconds have passed."
+
 # Curl the public key from the metadata server
 DECODED_PUBLIC_KEY=$(curl -H "Metadata-Flavor: Google" http://metadata.google.internal/computeMetadata/v1/instance/attributes/ansible-public-key)
 # Append the public key content to authorized_keys file if it doesn't exist
@@ -10,11 +15,6 @@ else
 fi
 
 # --------------------------------------------- Mounting ---------------------------------------------
-# Sleep before mounting
-echo "The script starts now."
-sleep 5
-echo "5 seconds have passed."
-
 # Install related packages
 sudo apt-get -y update && sudo apt-get install -y nfs-common
 
