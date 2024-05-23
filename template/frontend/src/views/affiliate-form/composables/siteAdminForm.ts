@@ -80,13 +80,13 @@ export function useSiteAdminForm() {
   }
   init()
 
-  watch(ACCOUNT_ROLE_CHOICES, () => {
+  watch(() => ACCOUNT_ROLE_CHOICES.value, () => {
     fields.roles.groupOptions = ACCOUNT_ROLE_CHOICES.value
     // Disable selection for 'Admin' role
     fields.roles.groupOptions.forEach((option) => {
-      option.items.forEach((item) => item.label === 'Admin' && (item.disabled = true))
+      option.items.forEach((item) => option.groupLabel === 'Admin' && (item.disabled = true))
     })
   })
 
-  return { fields, hasAffiliate, AFFILIATE_OPTIONS }
+  return { fields, hasAffiliate, AFFILIATE_OPTIONS, ACCOUNT_ROLE_CHOICES }
 }

@@ -34,7 +34,6 @@
                   :events="timeline.processes"
                   :passedEvents="completedPageState"
                   :currentIndex="timeline.currentIndex"
-                  @click="handleJumpToPage"
                 />
               </div>
             </div>
@@ -179,6 +178,9 @@ function openPrintDialog() {
 // Print questionnaire
 async function print() {
   try {
+    // Clear display message
+    displayMessage.value.isShown = false
+
     // Get questionnaire file
     const result = await axios.get(
       '/api/questionnaire/file',
@@ -278,17 +280,20 @@ function handleSuccessfulLeave() {
   router.push({ name: 'kits' })
 }
 
-function handleJumpToPage(index: number) {
-  router.push({ query: { ...route.query, page: index + 1 } })
-}
-
 async function initAnswers() {
   try {
+    // Get questionnaire answers
     await getQuestionnaireAnswers(props.hashCode)
-    if (!route.query.page) {
+
+    // Check if previous page is finished
+    const isPreviousFinished = neighbor.value.prev
+      ? !!finishState.value[`finish_p${neighbor.value.prev}` as keyof typeof finishState.value]
+      : true
+    if (!route.query.page || !isPreviousFinished) {
       route.meta.bypass = true
       router.replace({ query: { ...route.query, page: incompletePage.value } })
     }
+
     // Trigger auto-fill
     fill_q3_3()
   } catch (error) {
@@ -300,6 +305,13 @@ async function initAnswers() {
     setLoading(false)
   }
 }
+
+watch(
+  () => pageIndex.value,
+  () => (displayMessage.value.isShown = false),
+  { immediate: true }
+)
+
 initAnswers()
 
 // ---------------------------------------------
@@ -346,6 +358,9 @@ function checkCompletelyFilled(index: number | undefined = undefined) {
 // Submit questionnaire
 async function submit() {
   try {
+    // Clear display message
+    displayMessage.value.isShown = false
+
     // Prevent multiple submission
     if (isSubmitLoading.value) return
     setSubmitLoading(true)

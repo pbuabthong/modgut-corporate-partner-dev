@@ -145,7 +145,8 @@
     "distributor": "Distributor",
     "package": "Packages",
     "siteAdmin": "Site Admin",
-    "affiliateInfo": "Affiliate Information"
+    "affiliateInfo": "Affiliate Information",
+    "download": "Download"
   },
   "id": {
     "account": "Account ID",
@@ -232,6 +233,7 @@
     "invalidAffiliateType": "The affiliate type \"{info}\" does not exist in the system. Please check again.",
     "getPartner": "An error occurred. So, you are unable to retrieve a main partner's information.",
     "hnIsAlreadyUsed": "This HN is already used.",
+    "identificationCardNumberIsAlreadyUsed": "This identification card number or passport number is already used.",
     "invalidHnFormat": "Invalid HN format.",
     "cannotLoadData": "An error occurred. So, you are unable to load data. Please try again later or contact admin.",
     "alreadyHasActiveConsent": "This customer has already given consent.",
@@ -277,6 +279,11 @@
     "newStaffBelongAdminUnit": "A newly created staff must not belong to the admin unit (i.e., not having the role of Super Admin or Admin.)",
     "staffNotFound": "This staff account cannot be found in the system.",
     "permissionDeniedViewAdminProfile": "You do not have permission to view this profile.",
+    "cannotUpdateQuestionnaire": "Unable to save the questionnaire. Please check the completeness of the questionnaire and try again. If the error persists, please contact Modgut's IT administrators for further assistance.",
+    "previousPageNotCompleted": "Unable to save the questionnaire because the questionnaire on page {info} is not yet completed.",
+    "questionnaireNotFinished": "Unable to submit the questionnaire because it is not yet completed. Please check again.",
+    "editAccountWithHigherRole": "You are not allowed to edit a user account with a higher role or with the same role as yours.",
+    "duplicateIDCard": "This ID already exists in the system. Please check the data with the existing customer account in the system.",
     "error400": "Invalid input, please check again. (400) (Reason: {info})",
     "error500": "An unspecified error occurred. Please contact Modgut's IT administrators for more information. (500) (Reason: {info})",
     "unknown": "An unknown error occurred. Please refresh the page and try again. If the problem persists, please contact Modgut's IT administrators for more information.",
@@ -397,7 +404,9 @@
     "sendReportRange": "The range can be set between 1 and 30 days.",
     "addSiteAdmin": "Add Site Admin",
     "selectExistingAccount": "Select Existing Account",
-    "unselect": "Unselect"
+    "unselect": "Unselect",
+    "viewQuestionnaire": "View questionnaire",
+    "continueQuestionnaire": "Continue taking questionnaire"
   },
   "instruction": {
     "reportDateDiff": "Report will be sent in {diff} day(s).",
@@ -409,11 +418,9 @@
     "willNotSaveChange": "If you leave this page, your changes will not be saved.",
     "inputAbnormalities": "Please specify abnormalities.",
     "inputUnderlying": "Please specify underlying diseases.",
-    "fillInCosentChannel": [
-      "Please fill in", 
-      "of a customer to send a consent document."],
+    "fillInCosentChannel": ["Please fill in", "of a customer to send a consent document."],
     "fillInWithdrawCosentChannel": [
-      "Please fill in", 
+      "Please fill in",
       "of a customer to send a consent withdrawal document."
     ],
     "onlyForConsentSending": "Use for sending the consent document this time only.",
@@ -430,14 +437,8 @@
       ", who had already signed the paper consent form.",
       "Please print out this consent document for a customer to sign and press the button to confirm after the customer signs it."
     ],
-    "confirmConsentByCustomer": [
-      "Name: ",
-      "confirms to provide the consent."
-    ],
-    "confirmWithdrawConsentByCustomer": [
-      "Name: ",
-      "confirms to withdraw the consent."
-    ],
+    "confirmConsentByCustomer": "I confirm to provide the consent.",
+    "confirmWithdrawConsentByCustomer": "I confirm to withdraw the consent.",
     "findExistingIDCard": "Use to search for an existing customer from an ID card number.",
     "findExistingName": "Use to search for an existing customer from first name and last name.",
     "chooseExistingCustomer": "The user account corresponding to the above information already exists. Please select the account you want to import data from.",
@@ -616,11 +617,13 @@
     "newNotifications": "You have {count} new notifications.",
     "emptyUnreadNotification": "You have no new notifications.",
     "alreadyGivenConsent": "You have already given consent. If you want to re-give consent, please contact the nurse to withdraw the previous consent before giving a new one.",
+    "givenConsentSuccessful": "You have successfully given consent",
     "canSelectOnlySuperAdminAndAdmin": "You can select only accounts with roles as Super Admin or Admin, and that do not have affiliate under their supervision.",
     "checkFormValidity": "Check the details in each field that are highlighted in red.",
     "noRightToAccess": "You do not have the right to access this page.",
     "noRightToRequestConsent": "You do not have the right to request consent from customers outside the affiliate under your supervision.",
-    "pleaseSpecifyDoctor": "Please choose the doctor's name for convenient access to the test result report."
+    "pleaseSpecifyDoctor": "Please choose the doctor's name for convenient access to the test result report.",
+    "hasUsablePassword": "Your user account already has a password for login. If you proceed, the password will be reset and you will need to set a new password."
   },
   "common": {
     "removeAll": "Remove All",
@@ -715,6 +718,10 @@
     "Clinic": "Clinic",
     "Wellness Center": "Wellness Center",
     "Laboratory": "Laboratory"
+  },
+  "gender": {
+    "male": "Male",
+    "female": "Female"
   },
   "permission": {
     "permission": "Permission",

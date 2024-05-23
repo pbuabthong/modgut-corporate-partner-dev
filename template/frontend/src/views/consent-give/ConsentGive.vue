@@ -1,10 +1,16 @@
 <template>
   <div>
-    <iframe id="consent" :src="consentFile" class="tw-w-full tw-aspect-a4 lg:tw-aspect-video"></iframe>
+    <ConsentPlainText :consentPlainText="consentPlainText" />
     <div class="tw-mt-6">
       <Message v-if="displayMessage.isShown" :severity="displayMessage.severity" :closable="false">
         {{ displayMessage.message }}
       </Message>
+      <div class="tw-my-6 tw-flex">
+        <Checkbox inputId="confirm-sent" v-model="confirmSent" :binary="true" class="tw-mr-2" />
+        <label :class="{ 'tw-font-bold': confirmSent }" for="confirm-sent" class="tw-mb-0">
+          {{ t('instruction.confirmConsentByCustomer') }}
+        </label>
+      </div>
       <div class="tw-grid sm:tw-grid-cols-2 tw-grid-cols-1 tw-gap-6">
         <InputBox
           id="consent-date"
@@ -21,39 +27,17 @@
       </div>
       <div class="tw-text-right tw-mt-6">
         <Button
-          @click="toggleConfirmConsent"
+          @click="createConsent"
           :label="t('action.consentGive')"
           icon="fa-solid fa-check"
           size="large"
           :isLoading="isLoading"
-          :disabled="isLoading"
-          class="c-btn-emerald"
+          :disabled="isLoading || !confirmSent"
+          class="c-btn-emerald tw-w-full md:tw-w-fit"
         />
       </div>
     </div>
-    <!-- Dialiog #1: Confirm to give consent -->
-    <Dialog
-      v-model:visible="confirm"
-      type="warn"
-      noLabel="common.cancel"
-      yesLabel="common.confirm"
-      :disabled="isLoading || !confirmSent"
-      @confirm="createConsent"
-    >
-      <div class="tw-text-center">
-        <div class="tw-mb-6">
-          {{ t('instruction.confirmConsentByCustomer[0]') }}
-          <span class="tw-font-medium">{{ preFillConsent.consent_giver }}</span
-          ><br />
-          {{ t('instruction.confirmConsentByCustomer[1]') }}<br />
-        </div>
-        <div class="tw-mt-6">
-          <Checkbox inputId="confirm-sent" v-model="confirmSent" :binary="true" class="tw-mr-2" />
-          <label for="confirm-sent" class="tw-mb-0">{{ t('common.confirm') }}</label>
-        </div>
-      </div>
-    </Dialog>
-    <!-- Dialiog #2: Close Success or already have consent messgage then redirect to view consent -->
+    <!-- Dialiog: Close Success or already have consent messgage then redirect to view consent -->
     <Dialog
       v-model:visible="confirmSecond"
       type="success"
@@ -70,7 +54,7 @@
       <template #action>
         <div class="tw-flex tw-items-center tw-justify-center tw-gap-2 tw-mt-6">
           <Button
-            @click="viewConsent"
+            @click="viewConsent(false)"
             :label="t('common.close')"
             icon="fa-solid fa-xmark"
             rounded
@@ -91,6 +75,7 @@ import Checkbox from 'primevue/checkbox'
 import Dialog from '@/components/Dialog.vue'
 import Button from '@/components/Button.vue'
 import InputBox from '@/components/InputBox.vue'
+import ConsentPlainText from '../consent-give/components/ConsentPlainText.vue'
 
 import { getCSRFConfig } from '@/utils/auth'
 import { getFullname } from '@/utils/profile'
@@ -113,9 +98,10 @@ const { isLoading, setLoading } = useLoading(false)
 
 // States ------------------------------------
 
-const confirm = ref(false)
+// const confirm = ref(false)
 const confirmSecond = ref(false)
 const consentFile = ref()
+const consentPlainText = ref()
 const consent_giver = ref('')
 
 const ws_token = ref('')
@@ -162,6 +148,7 @@ async function decryptURL() {
       result.data.customer_info.pref_lang == 'english'
         ? '/consent/v2/adult_eng.pdf'
         : '/consent/v2/adult_th.pdf'
+    consentPlainText.value = result.data.customer_info.pref_lang == 'english' ? 'ENG' : 'THAI'
     ws_token.value = result.data.ws_token
   } catch (error) {
     console.error(error)
@@ -193,17 +180,9 @@ function viewConsent(given: boolean) {
   })
 }
 
-// -------------------------------------------
-
 // Confirmation -------------------------------
 
 const confirmSent = ref(false)
-
-function toggleConfirmConsent() {
-  confirm.value = true
-}
-
-// -------------------------------------------
 
 // Give consent ------------------------------
 
