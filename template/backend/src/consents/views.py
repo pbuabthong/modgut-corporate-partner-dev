@@ -26,12 +26,15 @@ from consents.utils.decrypt import decrypt_customer_info
 from consents.utils.consent import consent_adult_create_pdf
 from authentication.utils import generate_token_from_uid
 from user_account.utils import check_contact_match_existing, check_contact_uniqueness
+from customer.utils import group_by_partner_id
 
 from user_profile.models import account_setting, custom_user
 from user_account.models import customer
 from consents.models import consent
-from affiliate.models import affiliate_customer
+from affiliate.models import affiliate, affiliate_customer
 from mykits.models import lab_test
+from partner.models import partner
+from customer.models import register_with_partner
 
 from datetime import date, datetime
 import json
@@ -60,11 +63,45 @@ class ConsentRequest(APIView):
             cid = request.data.get("cid")
             destination = request.data.get("destination")
             channel = request.data.get("channel")
+            hn = request.data.get("hn")
 
             # [VALIDATION] Check if customer exist
             # affiliate = affiliate_customer.objects.get(
             #     customer_id=cid, affiliate=request.user.affiliate
             # )
+            # comment ไว้เพราะว่า จะติด not found error ในกรณีลงทะเบียนสำหรับ exist customer
+
+            # Check is need customer's permission ? ------------------------------
+            # Get the list of affiliate IDs for the given customer
+            customer_affiliate_ids = (
+                affiliate_customer.objects.filter(customer_id=cid)
+                .order_by("created_at")
+                .values_list("affiliate_id", flat=True)
+            )
+
+            # Get the affiliate objects for the customer's affiliates
+            affiliates = affiliate.objects.filter(id__in=customer_affiliate_ids)
+            registered_partners = group_by_partner_id(list(affiliates.values()))
+
+            has_permission_for_partner = False
+            is_requester_registered = False
+
+            if len(registered_partners) >= 1:
+                requester_partner_id = request.user.partner.id
+                is_requester_registered = any(
+                    partner["partner_id"] == requester_partner_id
+                    for partner in registered_partners
+                )
+                if not is_requester_registered:
+                    partner_obj = partner.objects.get(id=requester_partner_id)
+                    has_permission_for_partner = register_with_partner.objects.filter(
+                        user=cid, partner=partner_obj
+                    ).exists()
+            if len(registered_partners) == 1 and is_requester_registered:
+                has_permission_for_partner = True
+                print("SAYHI")
+            # -------------------------------------------------------------------
+            
             customer_obj = customer.objects.get(pk=cid)
 
             # [VALIDATION] Check if customer has active consent
@@ -72,7 +109,7 @@ class ConsentRequest(APIView):
                 user=customer_obj, status="active"
             ).exists()
 
-            if has_active_consent:
+            if has_active_consent and has_permission_for_partner:
                 logging.info(f"Customer (id:{cid}) already has active consent.")
                 return JsonResponse(
                     {
@@ -140,7 +177,7 @@ class ConsentRequest(APIView):
 
             # Generate url for customer
             url = generate_url_consent_slug(
-                customer_obj, destination, consent_type, request.user.id, token
+                customer_obj, destination, consent_type, request.user.id, token, hn, has_active_consent, has_permission_for_partner
             )
 
             # Send Email or SMS
@@ -202,7 +239,7 @@ class ConsentRequest(APIView):
             )
             return JsonResponse(response_body)
 
-        except (customer.DoesNotExist, affiliate_customer.DoesNotExist):
+        except (customer.DoesNotExist):
             logging.error(
                 f"user({request.user}) failed to request consent to customer({cid}) because customer does not exist."
             )
@@ -246,18 +283,23 @@ class ConsentResponse(APIView):
             staff_id = request.query_params.get("staff_id")
             ws_token = request.query_params.get("ws_token")
             is_withdraw = request.query_params.get("is_withdraw", None)
+            hn = request.query_params.get("hn", None)
+            is_active = request.query_params.get("is_active", None)
+            is_permitted = request.query_params.get("is_permitted", None)
 
             # Decrypt parameters
-            [uid, contact_val, cs_type, sid, ws_token] = decrypt_customer_info(
-                request, uidb64, token, contact, consent_type, staff_id, ws_token
+            [uid, contact_val, cs_type, sid, ws_token, hn, is_active, is_permitted] = decrypt_customer_info(
+                request, uidb64, token, contact, consent_type, staff_id, ws_token, hn, is_active, is_permitted
             )
 
             # Check if customer has active consent
             has_active_consent = consent.objects.filter(
                 user_id=uid, status="active"
             ).exists()
+            
+            print("SAYHELLO", is_active, is_permitted)
 
-            if not is_withdraw and has_active_consent:
+            if not is_withdraw and has_active_consent and is_permitted == "True":
                 logging.info(f"Customer (id:{uid}) already has active consent.")
                 return JsonResponse(
                     {
@@ -282,6 +324,9 @@ class ConsentResponse(APIView):
                     "staff_id": sid,
                     "customer_info": customer_data,
                     "ws_token": ws_token,
+                    "hn": hn,
+                    "is_active": is_active,
+                    "is_permitted": is_permitted,
                 },
                 safe=False,
             )
