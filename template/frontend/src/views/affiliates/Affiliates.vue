@@ -61,8 +61,8 @@
                 })
               "
               v-tooltip.left="
-                rightToCreateStaffAccount?
-                  t('action.addAccount')
+                rightToCreateStaffAccount
+                  ? t('action.addAccount')
                   : t('instruction.noRightToAccess')
               "
               :disabled="!rightToCreateStaffAccount"
@@ -75,9 +75,7 @@
                 router.push({ name: 'editAffiliate', params: { id: slotProps.datatable.data.id } })
               "
               v-tooltip.left="
-                rightToEditAffiliate
-                  ? t('action.editAffiliate')
-                  : t('instruction.noRightToAccess')
+                rightToEditAffiliate ? t('action.editAffiliate') : t('instruction.noRightToAccess')
               "
               :disabled="!rightToEditAffiliate"
               class="c-btn-slate-light c-btn-square tw-rounded-lg tw-shadow"
