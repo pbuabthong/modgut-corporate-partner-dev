@@ -61,11 +61,11 @@
                 })
               "
               v-tooltip.left="
-                checkRightToAccess(['create_staff_account'])
-                  ? t('action.addAccount')
+                rightToCreateStaffAccount?
+                  t('action.addAccount')
                   : t('instruction.noRightToAccess')
               "
-              :disabled="!checkRightToAccess(['create_staff_account'])"
+              :disabled="!rightToCreateStaffAccount"
               class="c-btn-slate-light c-btn-square tw-rounded-lg tw-shadow"
             >
               <i class="fa-solid fa-user-plus"></i>
@@ -75,11 +75,11 @@
                 router.push({ name: 'editAffiliate', params: { id: slotProps.datatable.data.id } })
               "
               v-tooltip.left="
-                checkRightToAccess(['create_staff_account'])
+                rightToEditAffiliate
                   ? t('action.editAffiliate')
                   : t('instruction.noRightToAccess')
               "
-              :disabled="!checkRightToAccess(['edit_affiliate'])"
+              :disabled="!rightToEditAffiliate"
               class="c-btn-slate-light c-btn-square tw-rounded-lg tw-shadow"
             >
               <i class="fa-solid fa-edit"></i>
@@ -91,7 +91,7 @@
   </div>
 </template>
 <script lang="ts" setup>
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 
 import Message from 'primevue/message'
 import RichCell from '@/components/RichCell.vue'
@@ -135,6 +135,13 @@ function handleSearch({ searches, limit }: IFilters) {
   filters.value = { searches: replaceSearchTexts(searches, DEFAULT_STATUS_REPLACE_VALUES), limit }
   initAffiliateList()
 }
+
+// --------------------------------------------------------
+
+// Access Right -------------------------------------------
+
+const rightToCreateStaffAccount = computed(() => checkRightToAccess(['create_staff_account']))
+const rightToEditAffiliate = computed(() => checkRightToAccess(['edit_affiliate']))
 
 // --------------------------------------------------------
 

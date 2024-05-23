@@ -260,7 +260,7 @@
     "newPasswordSameAsOldPassword": "The new password must be different from the current password.",
     "newPasswordNotSameAsConfirmPassword": "The new password does not match the confirmed password.",
     "partnerTypeNotAllowed": "Unable to do this action. Modgut does not enable this functionality for your organization.",
-    "reachedRoleMaximumAccount": "Unable to do this action. This role has reached the maximum number of accounts.",
+    "reachedRoleMaximumAccount": "Unable to do this action. {info} role has reached the maximum number of accounts.",
     "registerNewTestKit": "Unable to register a new sample collection kit. Please contact Modgut's IT administrators for more information.",
     "emailAlreadyExists": "There is already an account with this email address. Please check again or use another email address.",
     "emailMismatched": "A given email does not match the email used to give consent. Please check and try again.",
