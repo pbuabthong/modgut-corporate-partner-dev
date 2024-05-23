@@ -197,10 +197,7 @@ definitions:
           # - INSTANCE_LIST=$(gcloud compute instances list --project=$GCLOUD_PROJECT --filter="name~^modgut-s2-partner AND status=RUNNING" --format="value(name)")
           # - echo "${INSTANCE_LIST}"
 
-          # Update the app version, template_version label for each running instance
-          - format_instance_list=$(echo "${INSTANCE_LIST}" | tr '\n' ' ')
-          - echo "${format_instance_list}"
-          - export INSTANCE_LIST="${format_instance_list}"
+          - export INSTANCE_LIST="${INSTANCE_LIST}"
 
           #  Update app version of each running instance(s) via Python script
           # - pip install -r ./requirements.txt
