@@ -148,7 +148,7 @@
     "siteAdmin": "Site Admin",
     "affiliateInfo": "Affiliate Information",
     "download": "Download",
-    "registrationAndConsent": ["Registration", "and", "Consent"]
+    "registrationAndConsent": ["Customer account registration", "and", "Consent"]
   },
   "id": {
     "account": "Account ID",
@@ -532,10 +532,10 @@
     "confirmConsented": "Confirm that the customer has given consent and proceed.",
     "confirmCustomerGivenConsent": "Confirm that the customer has given consent.",
     "confirmSendConsentRequest": {
-      "confirm": "Please confirm that the information is correct.",
+      "confirm": "Please confirm that the information below is correct",
       "give": {
-        "mobile": "Send the consent document to a phone number.",
-        "email": "Send the consent document to an email."
+        "mobile": "The system will send details to a mobile number of a customer.",
+        "email": "The system will send details to an email of a customer."
       },
       "withdraw": {
         "mobile": "Send the consent withdrawal document to a phone number.",
