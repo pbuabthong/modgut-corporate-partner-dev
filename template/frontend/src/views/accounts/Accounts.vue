@@ -94,8 +94,8 @@
               :key="accountAuthStore.id || 0"
               @click="handleViewProfile(slotProps.datatable.data.id)"
               v-tooltip:left="
-                checkDisabledViewProfile(slotProps.datatable.data) &&
-                t('instruction.noRightToAccess')
+                checkDisabledViewProfile(slotProps.datatable.data)?
+                t('instruction.noRightToAccess'):t('action.viewUserAccount')
               "
               :disabled="checkDisabledViewProfile(slotProps.datatable.data)"
               class="c-btn-slate-light c-btn-square tw-rounded-lg tw-shadow"
