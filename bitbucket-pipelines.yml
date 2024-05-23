@@ -73,8 +73,8 @@ definitions:
         artifacts:
           - "template/frontend/**"
     
-    - step: &update-s2-instance-template-and-update-app-ver
-        name: Clone S2 VM Image, Create new Instance Template, and Update app version (For Running Instances)
+    - step: &update-s2-instance-template-update-code-update-label-and-update-app-ver
+        name: Clone S2 VM Image, Create new Instance Template, Update Code, Label and app version (For Running Instances)
         image: google/cloud-sdk
         script:
           # Install Python3 and pip
@@ -88,25 +88,11 @@ definitions:
           #  Get the public key from the environment variable and decode it
           - DECODED_PUBLIC_KEY=$(echo "$PUBLIC_KEY_ANSIBLE_USER" | base64 -d)
 
-          # Snapshot the VM
-          - gcloud compute disks snapshot $GCLOUD_SRC_DISK  --snapshot-names="$GCLOUD_SRC_DISK-$(date +%Y-%m-%d-%H-%M-%S)" --zone=$GCLOUD_SRC_DISK_ZONE --project=$GCLOUD_PROJECT
-
-          # Check if the VM is running and stop it
+          # Check if the VM (modgut-s2-partner-template) is RUNNING, if so, stop it
           - |
             if gcloud compute instances describe $VM_NAME --project=$GCLOUD_PROJECT --zone=$GCLOUD_SRC_DISK_ZONE | grep -q "status: RUNNING"; then
-                gcloud compute instances stop $VM_NAME --project=$GCLOUD_PROJECT --zone=$GCLOUD_SRC_DISK_ZONE
+              gcloud compute instances stop $VM_NAME --project=$GCLOUD_PROJECT --zone=$GCLOUD_SRC_DISK_ZONE
             fi
-
-          # Get the latest image version
-          - LATEST_IMAGE_VERSION=$(gcloud compute images list --project=$GCLOUD_PROJECT --filter="name~^partner-v[0-9]*$" --format="value(NAME)" | awk -F 'v' '{print $2}' | sort -n | tail -n 1)
-          - |
-            if [ -z "$LATEST_IMAGE_VERSION" ]; then
-              NEW_IMAGE_VERSION=1
-            else
-              NEW_IMAGE_VERSION=$((LATEST_IMAGE_VERSION + 1))
-            fi
-          - NEW_IMAGE_NAME="partner-v$NEW_IMAGE_VERSION"
-          - gcloud compute images create "$NEW_IMAGE_NAME" --source-disk=$GCLOUD_SRC_DISK --source-disk-zone=$GCLOUD_SRC_DISK_ZONE --project=$GCLOUD_PROJECT
 
           # Get the latest instance template version from version.txt and export it
           - APP_VERSION=$(cat template/frontend/public/version.txt)
@@ -122,20 +108,62 @@ definitions:
               echo "${NEW_VM_LABEL}"
           - NEW_TEMPLATE_NAME="modgut-partner-template-v$NEW_VM_LABEL"
           - export NEW_TEMPLATE_NAME="${NEW_TEMPLATE_NAME}"
+          # Check destination branch
+          - |
+            if [ "$BITBUCKET_PR_DESTINATION_BRANCH" == master || "$BITBUCKET_PR_DESTINATION_BRANCH" == staging || "$BITBUCKET_PR_DESTINATION_BRANCH" == develop ]; then
+              echo "The destination branch is $BITBUCKET_PR_DESTINATION_BRANCH"
+              LATEST_IMAGE_VERSION=$(gcloud compute images list --project=$GCLOUD_PROJECT --filter="name~^partner-v[0-9]*$" --format="value(NAME)" | awk -F 'v' '{print $2}' | sort -n | tail -n 1)
+              if [ -z "$LATEST_IMAGE_VERSION" ]; then
+                NEW_IMAGE_VERSION=1
+              else
+                NEW_IMAGE_VERSION=$((LATEST_IMAGE_VERSION + 1))
+              fi
+              NEW_IMAGE_NAME="partner-v$NEW_IMAGE_VERSION"
+              gcloud compute images create "$NEW_IMAGE_NAME" --source-disk=$GCLOUD_SRC_DISK --source-disk-zone=$GCLOUD_SRC_DISK_ZONE --project=$GCLOUD_PROJECT
+              gcloud compute instance-templates create "$NEW_TEMPLATE_NAME" \
+                --image="$NEW_IMAGE_NAME" \
+                --project="$GCLOUD_PROJECT" \
+                --machine-type="n1-standard-1" \
+                --boot-disk-size="20GB" \
+                --boot-disk-type="pd-balanced" \
+                --network="default" \
+                --network-tier="premium" \
+                --tags="http-server,https-server,test-web,test-8100,web" \
+                --metadata "ansible-public-key=$DECODED_PUBLIC_KEY" \
+                --metadata-from-file startup-script=./startup_script.sh
+            fi
+
+          # start (modgut-s2-partner-template) VM
+          - |
+            if gcloud compute instances describe $VM_NAME --project=$GCLOUD_PROJECT --zone=$GCLOUD_SRC_DISK_ZONE | grep -q "status: TERMINATED"; then
+              gcloud compute instances start $VM_NAME --project=$GCLOUD_PROJECT --zone=$GCLOUD_SRC_DISK_ZONE
+            fi
+          # Get the latest image version
+          # - LATEST_IMAGE_VERSION=$(gcloud compute images list --project=$GCLOUD_PROJECT --filter="name~^partner-v[0-9]*$" --format="value(NAME)" | awk -F 'v' '{print $2}' | sort -n | tail -n 1)
+          # - |
+          #   if [ -z "$LATEST_IMAGE_VERSION" ]; then
+          #     NEW_IMAGE_VERSION=1
+          #   else
+          #     NEW_IMAGE_VERSION=$((LATEST_IMAGE_VERSION + 1))
+          #   fi
+          # - NEW_IMAGE_NAME="partner-v$NEW_IMAGE_VERSION"
+          # - gcloud compute images create "$NEW_IMAGE_NAME" --source-disk=$GCLOUD_SRC_DISK --source-disk-zone=$GCLOUD_SRC_DISK_ZONE --project=$GCLOUD_PROJECT
+
+          
 
           # Create a new instance template with the format "modgut-partner-template-vX-Y-Z" with the new image and the startup script
-          - |-
-            gcloud compute instance-templates create "$NEW_TEMPLATE_NAME" \
-              --image="$NEW_IMAGE_NAME" \
-              --project="$GCLOUD_PROJECT" \
-              --machine-type="n1-standard-1" \
-              --boot-disk-size="20GB" \
-              --boot-disk-type="pd-balanced" \
-              --network="default" \
-              --network-tier="premium" \
-              --tags="http-server,https-server,test-web,test-8100,web" \
-              --metadata "ansible-public-key=$DECODED_PUBLIC_KEY" \
-              --metadata-from-file startup-script=./startup_script.sh
+          # - |-
+          #   gcloud compute instance-templates create "$NEW_TEMPLATE_NAME" \
+          #     --image="$NEW_IMAGE_NAME" \
+          #     --project="$GCLOUD_PROJECT" \
+          #     --machine-type="n1-standard-1" \
+          #     --boot-disk-size="20GB" \
+          #     --boot-disk-type="pd-balanced" \
+          #     --network="default" \
+          #     --network-tier="premium" \
+          #     --tags="http-server,https-server,test-web,test-8100,web" \
+          #     --metadata "ansible-public-key=$DECODED_PUBLIC_KEY" \
+          #     --metadata-from-file startup-script=./startup_script.sh
 
           # Additional steps to delete old instance templates if there are more than 5
           # Get the list of all instance templates sorted by creation timestamp (ascending)
@@ -171,12 +199,12 @@ definitions:
             IP_LIST="${REMOTE_IP}
             ${IP_LIST}"
           - echo $IP_LIST
-          - |
-            for IP in $IP_LIST; do
-              echo "Deploying to $IP"
-              rsync -ru --chmod=ugo=rwX --delete-after --exclude=.env --exclude=**/__pycache__/ $SOURCE_PATHS $REMOTE_USER@$IP:$REMOTE_PATH
-              ssh -A $REMOTE_USER@$IP "cd $REMOTE_PATH && $DEPLOY_COMMAND"
-            done
+          # - |
+          #   for IP in $IP_LIST; do
+          #     echo "Deploying to $IP"
+          #     rsync -ru --chmod=ugo=rwX --delete-after --exclude=.env --exclude=**/__pycache__/ $SOURCE_PATHS $REMOTE_USER@$IP:$REMOTE_PATH
+          #     ssh -A $REMOTE_USER@$IP "cd $REMOTE_PATH && $DEPLOY_COMMAND"
+          #   done
 
           # Get the list of all instance with the name starting with "modgut-s2-partner-" that are running
           - INSTANCE_LIST=$(gcloud compute instances list --project=$GCLOUD_PROJECT --filter="name~^modgut-s2-partner AND status=RUNNING" --format="value(name)")
@@ -185,7 +213,7 @@ definitions:
           # Update the app version, template_version label for each running instance
           - |
             for instance in $INSTANCE_LIST; do
-              gcloud compute instances add-labels $instance --labels=app_version="$NEW_VM_LABEL",template_version="$NEW_TEMPLATE_NAME" --zone=asia-southeast1-b --project=modgut-dev
+              gcloud compute instances add-labels $instance --labels=app_version="$NEW_VM_LABEL",template_version="$NEW_TEMPLATE_NAME" --zone=$GCLOUD_SRC_DISK_ZONE --project=$GCLOUD_PROJECT
               echo "Updating app version label for $instance"
             done
           - format_instance_list=$(echo "${INSTANCE_LIST}" | tr '\n' ' ')
@@ -240,10 +268,13 @@ definitions:
           - git commit -m "[skip ci] Bump version" && git push || true
           - git tag $APP_VERSION && git push origin refs/tags/${APP_VERSION} || true
 
-    - step: &print
-        name: Print
+    - step: &add-gcp-labels-via-startup-script
+        name: Add GCP labels via startup script for Single VM
+        image: google/cloud-sdk
         script:
-          - echo "$ABC_FROM_API"
+          - echo $GCLOUD_API_KEY > gcp-key.json
+          - gcloud auth activate-service-account --key-file=gcp-key.json
+          - gcloud compute instances add-labels $TARGET_VM_NAME --labels=app_version="$APP_VERSION",template_version="$TEMPLATE_VERSION" --zone=$GCLOUD_SRC_DISK_ZONE --project=$GCLOUD_PROJECT
 
 pipelines:
   pull-requests:
@@ -272,6 +303,9 @@ pipelines:
             changesets:
               includePaths:
                 - "template/frontend/**"
+      - step:
+          <<: *update-s2-instance-template-update-code-update-label-and-update-app-ver
+          deployment: Test
   branches:
     develop:
       - step:
@@ -316,21 +350,22 @@ pipelines:
               includePaths:
                 - "template/frontend/**"
       - step:
-          <<: *update-s2-instance-template-and-update-app-ver
+          <<: *update-s2-instance-template-update-code-update-label-and-update-app-ver
           # TODO: Update deployment to production
           deployment: Test
 
   custom:
-    antz-test:
+    label-vm:
       - step:
-          <<: *print
+          <<: *add-gcp-labels-via-startup-script
+          deployment: Test
     deploy-dev:
       - step:
           <<: *rsync-update-and-ssh-run
           deployment: Test
     manual-update-s2-instance-template-dev:
       - step:
-          <<: *update-s2-instance-template-and-update-app-ver
+          <<: *update-s2-instance-template-update-code-update-label-and-update-app-ver
           deployment: Test
     re-build-and-deploy-dev:
       - step:

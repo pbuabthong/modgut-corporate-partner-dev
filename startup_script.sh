@@ -118,4 +118,4 @@ cd /opt/partner-template-web/template && docker-compose down && docker-compose u
 # Update the app version
 cd /opt/partner-template-web/template/backend/src
 pip install python-dotenv psycopg2-binary
-python3 update_app_ver_startup.py
+python3 update_app_ver_startup.py $host_name

@@ -1,10 +1,13 @@
-import os
+import os, requests, sys
 from dotenv import load_dotenv
 import psycopg2
 from psycopg2 import OperationalError, DatabaseError
 
 # Load environment variables from the .env file
 load_dotenv()
+
+BEARER_TOKEN = os.getenv("BEARER_TOKEN")
+API_URL = "https://api.bitbucket.org/2.0/repositories/teerapong_lee/modgut_corporate_partner/pipelines"
 
 try:
     # Reading value from environment variables
@@ -23,6 +26,38 @@ try:
 
     # Printing the version from version.txt and the version in gcp
     print("Version from version.txt:", app_ver)
+
+    # Prepare data to send as a dictionary
+    gcp_app_ver_format = app_ver.replace(".", "-")
+    data = {
+    "target": {
+        "type": "pipeline_ref_target",
+        "ref_type": "branch",
+        "ref_name": "develop",
+        "selector": {
+        "type": "custom",
+        "pattern": "label-vm"
+        }
+    },
+    "variables": [
+        {
+        "key": "TARGET_VM_NAME",
+        "value": sys.argv[1]
+        },
+        {
+        "key": "APP_VERSION",
+        "value": gcp_app_ver_format
+        },
+        {
+        "key": "TEMPLATE_VERSION",
+        "value": f"modgut-partner-template-v{gcp_app_ver_format}"
+        }
+    ]
+    }
+
+    # Set headers with Bearer token authorization
+    headers = {"Authorization": f"Bearer {BEARER_TOKEN}", "Content-Type": "application/json"}
+
 
     try:
         # Establishing the connection with a context manager
@@ -57,6 +92,14 @@ try:
                     connection.commit()
                     
                     print(f"Update app_ver of partner id: {PARTNER_ID} to version {app_ver} from startup script.")
+
+                    # Send POST request
+                    response = requests.post(API_URL, headers=headers, json=data)
+                    print("RESPONSE: ", response)
+
+    except requests.exceptions.RequestException as e:
+        print(f"Request error occurred: {e}")
+
     except OperationalError as e:
         print(f"Operational error occurred: {e}")
 
