@@ -408,7 +408,8 @@
     "viewQuestionnaire": "ดูแบบสอบถาม",
     "continueQuestionnaire": "ทำแบบสอบถามต่อ",
     "viewCustomerInfo": "ดูข้อมูลลูกค้า",
-    "viewRegisteredKits": "ดูชุดเก็บตัวอย่างที่ลงทะเบียน"
+    "viewRegisteredKits": "ดูชุดเก็บตัวอย่างที่ลงทะเบียน",
+    "viewUserAccount": "ดูบัญชีผู้ใช้"
   },
   "instruction": {
     "reportDateDiff": "รายงานจะออกภายใน {diff} วัน",

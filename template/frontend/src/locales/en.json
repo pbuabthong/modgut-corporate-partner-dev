@@ -407,8 +407,9 @@
     "unselect": "Unselect",
     "viewQuestionnaire": "View questionnaire",
     "continueQuestionnaire": "Continue taking questionnaire",
-    "viewCustomerInfo": "View Customer Information",
-    "viewRegisteredKits": "View Registered Sample Collection Kits"
+    "viewCustomerInfo": "View customer information",
+    "viewRegisteredKits": "View registered sample collection kits",
+    "viewUserAccount": "View user account"
   },
   "instruction": {
     "reportDateDiff": "Report will be sent in {diff} day(s).",
