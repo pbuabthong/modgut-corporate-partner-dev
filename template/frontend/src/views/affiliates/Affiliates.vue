@@ -60,7 +60,11 @@
                   query: { affiliate: slotProps.datatable.data.id },
                 })
               "
-              v-tooltip:left="!rightToCreateStaffAccount && t('instruction.noRightToAccess')"
+              v-tooltip.left="
+                rightToCreateStaffAccount
+                  ? t('action.addAccount')
+                  : t('instruction.noRightToAccess')
+              "
               :disabled="!rightToCreateStaffAccount"
               class="c-btn-slate-light c-btn-square tw-rounded-lg tw-shadow"
             >
@@ -70,7 +74,9 @@
               @click="
                 router.push({ name: 'editAffiliate', params: { id: slotProps.datatable.data.id } })
               "
-              v-tooltip:left="!rightToEditAffiliate && t('instruction.noRightToAccess')"
+              v-tooltip.left="
+                rightToEditAffiliate ? t('action.editAffiliate') : t('instruction.noRightToAccess')
+              "
               :disabled="!rightToEditAffiliate"
               class="c-btn-slate-light c-btn-square tw-rounded-lg tw-shadow"
             >

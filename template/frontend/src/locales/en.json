@@ -406,7 +406,10 @@
     "selectExistingAccount": "Select Existing Account",
     "unselect": "Unselect",
     "viewQuestionnaire": "View questionnaire",
-    "continueQuestionnaire": "Continue taking questionnaire"
+    "continueQuestionnaire": "Continue taking questionnaire",
+    "viewCustomerInfo": "View customer information",
+    "viewRegisteredKits": "View registered sample collection kits",
+    "viewUserAccount": "View user account"
   },
   "instruction": {
     "reportDateDiff": "Report will be sent in {diff} day(s).",

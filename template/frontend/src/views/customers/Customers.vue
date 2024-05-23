@@ -65,6 +65,7 @@
                 router.push({ name: 'customerInfo', params: { id: slotProps.datatable.data.id } })
               "
               class="c-btn-slate-light c-btn-square tw-rounded-lg tw-shadow"
+              v-tooltip.left="t('action.viewCustomerInfo')"
             >
               <i class="fa-solid fa-info-circle"></i>
             </button>
@@ -74,7 +75,7 @@
                 router.push({ name: 'consentTypes', query: { cid: slotProps.datatable.data.id } })
               "
               :disabled="checkDisabledConsentRequest(slotProps.datatable.data.affiliate.en)"
-              v-tooltip="getNoRightTooltipMessage(slotProps.datatable.data.affiliate.en)"
+              v-tooltip.left="getNoRightTooltipMessage(slotProps.datatable.data.affiliate.en)||t('action.consentGive')"
               class="c-btn-slate-light c-btn-square tw-rounded-lg tw-shadow"
             >
               <i class="fa-solid fa-file-pdf"></i>
@@ -89,6 +90,7 @@
                 })
               "
               class="c-btn-slate-light c-btn-square tw-rounded-lg tw-shadow"
+              v-tooltip.left="t('action.viewRegisteredKits')"
             >
               <i class="fa-solid fa-vial"></i>
             </button>
