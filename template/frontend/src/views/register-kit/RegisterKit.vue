@@ -165,7 +165,6 @@ const doctors = ref<IChoice[]>([])
 
 // Get list of doctors
 async function getDoctors() {
-  //TODO: get role id from backend
   const params = { role_id: ROLE_IDS['Doctor'], affiliate_id: accountAuthStore.affiliate?.id }
   try {
     const result = await axios.get('/api/staff_account/list', { params })
