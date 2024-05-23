@@ -200,8 +200,8 @@ definitions:
           - export INSTANCE_LIST="${INSTANCE_LIST}"
 
           #  Update app version of each running instance(s) via Python script
-          # - pip install -r ./requirements.txt
-          # - python3 ./update_app_version_pipeline.py
+          - pip install -r ./requirements.txt
+          - python3 ./update_app_version_pipeline.py
 
     - step: &rsync-update-and-ssh-run
         name: Update files and run deploy commands
