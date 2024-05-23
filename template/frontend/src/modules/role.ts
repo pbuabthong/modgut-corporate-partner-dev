@@ -17,7 +17,6 @@ async function getRoleIDs() {
     if (IS_ROLE_LOADED) return
     const result = await axios.get('/api/staff_account/role/ids', getCSRFConfig())
     Object.assign(ROLE_IDS, result.data)
-    console.log('Role IDs loaded:', ROLE_IDS)
     IS_ROLE_LOADED = true
   } catch (error) {
     console.error('Cannot get role IDs, default role IDs will be used', error)
