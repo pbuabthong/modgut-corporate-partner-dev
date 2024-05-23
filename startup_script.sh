@@ -1,8 +1,8 @@
 #!/bin/bash
 # Sleep before mounting
 echo "The script starts now."
-sleep 10
-echo "10 seconds have passed."
+sleep 15
+echo "15 seconds have passed."
 
 # Curl the public key from the metadata server
 DECODED_PUBLIC_KEY=$(curl -H "Metadata-Flavor: Google" http://metadata.google.internal/computeMetadata/v1/instance/attributes/ansible-public-key)
