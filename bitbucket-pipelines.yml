@@ -175,11 +175,21 @@ definitions:
             ${IP_LIST}"
           - echo $IP_LIST
           - |
+            aaa=()
             for IP in $IP_LIST; do
               echo "Deploying to $IP"
-              app_version=$(ssh -A $REMOTE_USER@$IP "cat /opt/partner-template-web/template/frontend/public/version.txt")
-              echo "App version on $IP is $app_version"
+              each_app_version=$(ssh -A $REMOTE_USER@$IP "cat /opt/partner-template-web/template/frontend/public/version.txt")
+              echo "App version on $IP is $each_app_version"
+              if [ "$each_app_version" != "$APP_VERSION" ]; then
+                echo "$IP need to update app version."
+                each_instance_name=$(gcloud compute instances list --project="$GCLOUD_PROJECT" --filter="networkInterfaces.accessConfigs[0].natIP=$instance_ip" --format="value(name)")
+                aaa+=("$each_instance_name")
+                gcloud compute instances add-labels $each_instance_name --labels=app_version="$NEW_VM_LABEL",template_version="$NEW_TEMPLATE_NAME" --zone=$GCLOUD_SRC_DISK_ZONE --project=$GCLOUD_PROJECT
+              else
+                echo "App version on $IP is already up-to-date."
+              fi
             done
+          - echo "${aaa[@]}"
           #     rsync -ru --chmod=ugo=rwX --delete-after --exclude=.env --exclude=**/__pycache__/ $SOURCE_PATHS $REMOTE_USER@$IP:$REMOTE_PATH
           #     ssh -A $REMOTE_USER@$IP "cd $REMOTE_PATH && $DEPLOY_COMMAND"
 
@@ -198,8 +208,8 @@ definitions:
           - export INSTANCE_LIST="${format_instance_list}"
 
           #  Update app version of each running instance(s) via Python script
-          - pip install -r ./requirements.txt
-          - python3 ./update_app_version_pipeline.py
+          # - pip install -r ./requirements.txt
+          # - python3 ./update_app_version_pipeline.py
 
     - step: &rsync-update-and-ssh-run
         name: Update files and run deploy commands
