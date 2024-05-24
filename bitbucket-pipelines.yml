@@ -72,7 +72,65 @@ definitions:
           - git push
         artifacts:
           - "template/frontend/**"
-    
+   
+    - step: &create-s2-instance-template
+        name: Update S2 Instance Template
+        image: google/cloud-sdk
+        script:
+          # Activate the service account with the API key
+          - echo $GCLOUD_API_KEY > gcp-key.json
+          - gcloud auth activate-service-account --key-file=gcp-key.json
+
+          #  Get the public key from the environment variable and decode it
+          - DECODED_PUBLIC_KEY=$(echo "$PUBLIC_KEY_ANSIBLE_USER" | base64 -d)
+
+          #  Start VM (modgut-s2-partner-template) if it is TERMINATED
+          - |
+            if gcloud compute instances describe $VM_NAME --project=$GCLOUD_PROJECT --zone=$GCLOUD_SRC_DISK_ZONE | grep -q "status: TERMINATED"; then
+              gcloud compute instances start $VM_NAME --project=$GCLOUD_PROJECT --zone=$GCLOUD_SRC_DISK_ZONE
+            fi
+          
+          # Get the latest instance template version from version.txt
+          - APP_VERSION=$(cat template/frontend/public/version.txt)
+
+          # Format the version to major-minor-patch to use it as a name for the new instance template
+          - |
+              IFS='.' read -r -a version <<< "${APP_VERSION}"
+              major="${version[0]}"
+              minor="${version[1]}"
+              patch="${version[2]}"
+              NEW_VM_LABEL="${major}-${minor}-${patch}"
+              echo "${NEW_VM_LABEL}"
+          - NEW_TEMPLATE_NAME="modgut-partner-template-v$NEW_VM_LABEL"
+
+          #  Check VM (modgut-s2-partner-template) status and stop it if it is RUNNING
+          - |
+            if gcloud compute instances describe $VM_NAME --project=$GCLOUD_PROJECT --zone=$GCLOUD_SRC_DISK_ZONE | grep -q "status: RUNNING"; then
+              gcloud compute instances stop $VM_NAME --project=$GCLOUD_PROJECT --zone=$GCLOUD_SRC_DISK_ZONE
+            fi
+
+          # Create a new image and instance template
+          - LATEST_IMAGE_VERSION=$(gcloud compute images list --project=$GCLOUD_PROJECT --filter="name~^partner-v[0-9]*$" --format="value(NAME)" | awk -F 'v' '{print $2}' | sort -n | tail -n 1)
+          - |
+            if [ -z "$LATEST_IMAGE_VERSION" ]; then
+              NEW_IMAGE_VERSION=1
+            else
+              NEW_IMAGE_VERSION=$((LATEST_IMAGE_VERSION + 1))
+            fi
+          - NEW_IMAGE_NAME="partner-v$NEW_IMAGE_VERSION"
+          - gcloud compute images create "$NEW_IMAGE_NAME" --source-disk=$GCLOUD_SRC_DISK --source-disk-zone=$GCLOUD_SRC_DISK_ZONE --project=$GCLOUD_PROJECT
+          - gcloud compute instance-templates create "$NEW_TEMPLATE_NAME" \
+            --image="$NEW_IMAGE_NAME" \
+            --project="$GCLOUD_PROJECT" \
+            --machine-type="n1-standard-1" \
+            --boot-disk-size="20GB" \
+            --boot-disk-type="pd-balanced" \
+            --network="default" \
+            --network-tier="premium" \
+            --tags="http-server,https-server,test-web,test-8100,web" \
+            --metadata "ansible-public-key=$DECODED_PUBLIC_KEY" \
+            --metadata-from-file startup-script=./startup_script.sh
+
     - step: &update-s2-instance-template-update-code-update-label-and-update-app-ver
         name: Clone S2 VM Image, Create new Instance Template, Update Code, Label and app version (For Running Instances)
         image: google/cloud-sdk
@@ -212,25 +270,6 @@ definitions:
           - rsync -ru --chmod=ugo=rwX --delete-after --exclude=.env --exclude=**/__pycache__/ $SOURCE_PATHS $REMOTE_USER@$REMOTE_IP:$REMOTE_PATH
           - ssh -A $REMOTE_USER@$REMOTE_IP "cd $REMOTE_PATH && $DEPLOY_COMMAND"
 
-    - step: &update-partner-s2-vms
-        name: Get IP address of VM from prefix and Update files and run deploy commands
-        image: google/cloud-sdk
-        script:
-          - echo $GCLOUD_API_KEY > gcp-key.json
-          - gcloud auth activate-service-account --key-file=gcp-key.json
-          - IP_LIST=$(gcloud compute instances list --project=$GCLOUD_PROJECT --filter="name~^modgut-s2-partner AND status=RUNNING" --format="value(networkInterfaces[0].accessConfigs[0].natIP)")
-          - >
-            IP_LIST="${REMOTE_IP}
-            ${IP_LIST}"
-          - echo $IP_LIST
-          - apt-get update && apt-get install -y rsync
-          - |
-            for IP in $IP_LIST; do
-              echo "Deploying to $IP"
-              rsync -ru --chmod=ugo=rwX --delete-after --exclude=.env --exclude=**/__pycache__/ $SOURCE_PATHS $REMOTE_USER@$IP:$REMOTE_PATH
-              ssh -A $REMOTE_USER@$IP "cd $REMOTE_PATH && $DEPLOY_COMMAND"
-            done
-
     - step: &bump-and-tag-app-ver
         name: Bump app version and tag commit for master branch
         script:
@@ -308,7 +347,7 @@ pipelines:
                 - "template/frontend/**"
 
       - step:
-          <<: *update-partner-s2-vms
+          <<: *update-s2-instance-template-update-code-update-label-and-update-app-ver
           deployment: Test
     master:
       - step:
@@ -343,9 +382,9 @@ pipelines:
       - step:
           <<: *rsync-update-and-ssh-run
           deployment: Test
-    manual-update-s2-instance-template-dev:
+    manual-create-s2-instance-template-dev:
       - step:
-          <<: *update-s2-instance-template-update-code-update-label-and-update-app-ver
+          <<: *create-s2-instance-template
           deployment: Test
     re-build-and-deploy-dev:
       - step:
@@ -359,25 +398,4 @@ pipelines:
           <<: *pushback
       - step:
           <<: *rsync-update-and-ssh-run
-          deployment: Test
-    manual-update-multilple--partner-vms-dev:
-      - step:
-          <<: *build-vue-app
-          deployment: Build Vue app
-          artifacts:
-            - ".git/**"
-            - ".gitignore"
-            - "template/frontend/**"
-          condition:
-            changesets:
-              includePaths:
-                - "template/frontend/**"
-      - step: 
-          <<: *pushback
-          condition:
-            changesets:
-              includePaths:
-                - "template/frontend/**"
-      - step:
-          <<: *update-partner-s2-vms
           deployment: Test
