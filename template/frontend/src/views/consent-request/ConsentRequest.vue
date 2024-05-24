@@ -314,6 +314,8 @@ const validation = () => {
   }
 }
 
+import { registrationStore } from '@/stores/kit'
+
 // Send consent request
 async function sendConsentRequest() {
   try {
@@ -342,6 +344,7 @@ async function sendConsentRequest() {
       destination: destination.value,
       channel: route.query.channel,
       cid: customerId,
+      hn: registrationStore.customer.hn
     }
     const result = await axios.post(requestConsentAPI, body, getCSRFConfig())
 

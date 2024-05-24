@@ -115,47 +115,50 @@ import { getCSRFConfig } from '@/utils/auth'
 import { useError } from '@/composables/error'
 const { getResponseErrorMessage } = useError()
 
-import {
-  registrationStore,
-  storeRegistrationPersist,
-} from '@/stores/kit'
+import { registrationStore, storeRegistrationPersist } from '@/stores/kit'
 
 async function validation() {
-  validationError.value = undefined
   try {
-    displayMessage.value.isShown = false
+    validationError.value = undefined;
+    displayMessage.value.isShown = false;
 
-    // validate schema
-    const customer = await getCustomerInfo(props.selected.id)
-    customer.hn = hnValue.value
-    const validation = validateCustomer(customer)
-    if (validation.error) throw validation.error
+    // Validate schema
+    const customer = await getCustomerInfo(props.selected.id);
+    customer.hn = hnValue.value;
+    const validation = validateCustomer(customer);
+    if (validation.error) throw validation.error;
 
-    const params = { customer_id: props.selected.id, hn: customer.hn }
-    const customer_permission = await axios.get('/api/customer/is_permitted', { params })
-    
-    // store hn that fill from user and existing customer to use on consent page
-    Object.assign(registrationStore.customer, customer)
-    storeRegistrationPersist()
+    // Check HN availability
+    await axios.get('/api/customer/check_hn', { params: { hn: customer.hn } });
 
-    // emit to function HandleLeaveForExistCustomer in RegisterNew.vue to clearDirty and routing to req consent page
-    emit('toHandleLeaveForExistCustomer', {"customer": props.selected, "customer_permission": customer_permission})
+    // Check customer permission
+    const params = { customer_id: props.selected.id, hn: customer.hn };
+    const customerPermission = await axios.get('/api/customer/is_permitted', { params });
+
+    // Store customer information
+    Object.assign(registrationStore.customer, customer);
+    storeRegistrationPersist();
+
+    // Emit event for existing customer handling
+    emit('toHandleLeaveForExistCustomer', {
+      customer: props.selected,
+      customer_permission: customerPermission,
+    });
   } catch (error) {
-    displayMessage.value.severity = 'error'
-    console.error(error)
+    displayMessage.value.severity = 'error';
+    console.error(error);
 
     if (error instanceof ValidationError) {
-      validationError.value = error
-      displayMessage.value.message = t('error.invalidCustomerProfile')
+      validationError.value = error;
+      displayMessage.value.message = t('error.invalidCustomerProfile');
     } else if (error instanceof AxiosError) {
-      const e = getResponseErrorMessage(error)
-      displayMessage.value.message = e.message
-    }
-    else {
-      displayMessage.value.message = t('error.unknown')
+      const e = getResponseErrorMessage(error);
+      displayMessage.value.message = e.message;
+    } else {
+      displayMessage.value.message = t('error.unknown');
     }
 
-    displayMessage.value.isShown = true
+    displayMessage.value.isShown = true;
   }
 }
 </script>
