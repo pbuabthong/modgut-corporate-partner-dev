@@ -2,7 +2,6 @@
   <div class="tw-relative">
     <div class="tw-flex tw-flex-row-reverse">
       <CurrentRegistrationInfo
-        :useRegistrationPersist="Number(route.query.isExistingCustomer) === 1"
         linebreak
       />
     </div>
