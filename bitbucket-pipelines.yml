@@ -77,6 +77,9 @@ definitions:
         name: Update S2 Instance Template
         image: google/cloud-sdk
         script:
+          # Install rsync
+          - apt-get update && apt-get install -y rsync
+          
           # Activate the service account with the API key
           - echo $GCLOUD_API_KEY > gcp-key.json
           - gcloud auth activate-service-account --key-file=gcp-key.json
@@ -138,6 +141,9 @@ definitions:
           # Install Python3 and pip
           - apt-get update
           - apt-get install -y python3 python3-pip
+
+          # Install rsync
+          - apt-get update && apt-get install -y rsync
 
           # Activate the service account with the API key
           - echo $GCLOUD_API_KEY > gcp-key.json
