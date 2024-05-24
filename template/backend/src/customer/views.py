@@ -1,22 +1,20 @@
-from affiliate.models import affiliate, affiliate_customer
+from django.utils.decorators import method_decorator
+from authentication.decorators import permission_required
+
+from rest_framework import status
 from rest_framework.views import APIView
 from django.http import JsonResponse
-from django.core.serializers.json import DjangoJSONEncoder
-import json
+
 from django.conf import settings
 from customer.utils import group_by_partner_id
 from customer.models import register_with_partner
 from partner.models import partner
-from affiliate.serializers import AffiliateSerializer
 from account.models import User
 from consents.models import consent
-from rest_framework import status
-from django.views.decorators.csrf import csrf_protect
-from django.utils.decorators import method_decorator
+from affiliate.models import affiliate, affiliate_customer
 
 
 class ActivePermission(APIView):
-    @method_decorator(csrf_protect)
     def get(self, request):
         try:
             customer_id = request.GET.get("customer_id")
@@ -63,10 +61,6 @@ class ActivePermission(APIView):
             else:
                 return JsonResponse({"is_active": is_active, "is_permitted": True})
 
-        # except partner.DoesNotExist:
-        #     return JsonResponse(
-        #         {"error": "Partner not found"}, status=status.HTTP_404_NOT_FOUND
-        #     )
         except Exception as e:
             return JsonResponse(
                 {"error": str(e)}, status=status.HTTP_500_INTERNAL_SERVER_ERROR
@@ -74,6 +68,8 @@ class ActivePermission(APIView):
 
 
 class PermissionRequest(APIView):
+
+    @method_decorator(permission_required("create_customer"))
     def post(self, request):
         try:
             hn = request.data.get("hn")
@@ -133,7 +129,7 @@ class PermissionRequest(APIView):
 
 class CheckHN(APIView):
     def get(self, request):
-        hn = request.data.get("hn")
+        hn = request.query_params.get("hn")
 
         # Check if the HN is already used
         is_hn_already_used = affiliate_customer.objects.filter(
@@ -148,7 +144,7 @@ class CheckHN(APIView):
                 },
                 status=status.HTTP_400_BAD_REQUEST,
             )
-        
+
         return JsonResponse(
             {
                 "message": "pass",
