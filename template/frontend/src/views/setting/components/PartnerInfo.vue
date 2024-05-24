@@ -3,7 +3,7 @@
     <template #left>
       <PartnerNameCard
         :name="t('template', { th: partnerInfo.name_th, en: partnerInfo.name_en })"
-        :logo="logoFile"
+        :logoUrl="logoUrl"
         disabled
       />
     </template>
@@ -47,7 +47,7 @@ defineProps({
     required: true,
     default: { ...PARTNER_INFO_INIT_STATE },
   },
-  logoFile: { type: File as PropType<File | undefined> },
+  logoUrl: { type: String },
 })
 
 import { useI18n } from 'vue-i18n'

@@ -1,5 +1,5 @@
 <template>
-  <PartnerInfo :partnerInfo="partnerInfo" :logoFile="logoFile" />
+  <PartnerInfo :partnerInfo="partnerStore" :logoUrl="partnerLogoUrl" />
   <Container :title="''">
     <Container v-for="configGroup in config" :title="t(configGroup.title)" bordered>
       <ul class="tw-ml-3 sm:tw-ml-6">
@@ -26,7 +26,7 @@
             />
             <RadioButton
               v-else
-              v-model="partnerInfo[qKey as keyof IPartner]"
+              v-model="partnerStore[qKey as keyof IPartner]"
               :name="choice.label"
               :value="choice.value"
               disabled
@@ -48,13 +48,13 @@
                 v-if="
                   qKey === 'B2_noti_recipient_org' &&
                   choice.value === 'affiliate' &&
-                  partnerInfo.B2_noti_recipient_org === 'affiliate'
+                  partnerStore.B2_noti_recipient_org === 'affiliate'
                 "
                 class="tw-flex tw-items-center tw-gap-2 tw-mt-2"
               >
                 <Checkbox
                   inputId="B2_2_noti_from_modgut_to_partner_doctor"
-                  v-model="partnerInfo.B2_2_noti_from_modgut_to_partner_doctor"
+                  v-model="partnerStore.B2_2_noti_from_modgut_to_partner_doctor"
                   binary
                   disabled
                 />
@@ -82,7 +82,7 @@
                 class="tw-flex tw-items-center tw-gap-4 sm:tw-ml-6 tw-mb-2"
               >
                 <RadioButton
-                  v-model="partnerInfo[sqKey as keyof IPartner]"
+                  v-model="partnerStore[sqKey as keyof IPartner]"
                   :name="formatLocaleLabel(choice.label)"
                   :value="choice.value"
                   disabled
@@ -110,7 +110,7 @@
                     class="tw-flex tw-items-center tw-gap-4 sm:tw-ml-6 tw-mb-2"
                   >
                     <RadioButton
-                      v-model="partnerInfo[sqKey2 as keyof IPartner]"
+                      v-model="partnerStore[sqKey2 as keyof IPartner]"
                       :name="mailChoice.label"
                       :value="checkReportDelayDay(mkey as string, sqKey2 as keyof IPartner)"
                       disabled
@@ -128,7 +128,7 @@
                       <InputBox
                         v-if="mailChoice.label === 'action.sendReportLater'"
                         :id="`${qKey}-${mkey}`"
-                        v-model="partnerInfo.A1_1_1_day2delay_send_report"
+                        v-model="partnerStore.A1_1_1_day2delay_send_report"
                         type="number"
                         :allowEmpty="false"
                         readOnly
@@ -152,7 +152,7 @@
                 class="tw-flex tw-items-center tw-gap-4"
               >
                 <RadioButton
-                  v-model="partnerInfo[question.answerKey as keyof IPartner]"
+                  v-model="partnerStore[question.answerKey as keyof IPartner]"
                   :name="mailChoice.label"
                   :value="checkMatchPartnerEmail(mkey as string, question.answerKey as keyof IPartner)"
                   disabled
@@ -163,7 +163,7 @@
                   </label>
                   <InputBox
                     :id="`${qKey}-${mkey}`"
-                    v-model="partnerInfo[mailInputBoxDisplay[mkey as keyof typeof mail] as keyof IPartner]"
+                    v-model="partnerStore[mailInputBoxDisplay[mkey as keyof typeof mail] as keyof IPartner]"
                     readOnly
                     disabled
                     class="tw-w-full tw-max-w-[24rem] sm:tw-min-w-[24rem]"
@@ -178,7 +178,7 @@
   </Container>
 </template>
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed } from 'vue'
 
 import RadioButton from 'primevue/radiobutton'
 import Checkbox from 'primevue/checkbox'
@@ -202,21 +202,9 @@ const router = useRouter()
 
 import { webConfigFormConfig as config } from '../configs/webConfig.ts'
 
-// Partner Config Data -----------------------------------
+// Partner Info and Logo ---------------------------------
 
-import { usePartner } from '@/composables/partner'
-const { partnerInfo } = usePartner()
-
-// -------------------------------------------------------
-
-// Logo --------------------------------------------------
-
-const logoFile = ref<File>()
-
-onMounted(async () => {
-  const logo = await fetch('/images/logo-partner.webp')
-  logoFile.value = new File([await logo.blob()], 'logo-partner.webp')
-})
+import { partnerStore, partnerLogoUrl } from '@/stores/partner.ts'
 
 // -------------------------------------------------------
 
@@ -224,9 +212,9 @@ onMounted(async () => {
 
 // List of email
 const mail = computed(() => {
-  const partnerEmail = partnerInfo.value.primary_email
-  const otherEmail_B2_1 = partnerInfo.value.B2_1_noti_from_modgut_to_partner_email
-  const otherEmail_B4_2 = partnerInfo.value.B4_2_noti_from_affiliate_to_partner_email
+  const partnerEmail = partnerStore.value.primary_email
+  const otherEmail_B2_1 = partnerStore.value.B2_1_noti_from_modgut_to_partner_email
+  const otherEmail_B4_2 = partnerStore.value.B4_2_noti_from_affiliate_to_partner_email
   return { partnerEmail, otherEmail_B2_1, otherEmail_B4_2 }
 })
 
@@ -242,11 +230,11 @@ const mailInputBoxDisplay = computed(() => {
 
 // Boolean from computed for apply disabled class when the condition is met
 const disabledA1_1_1 = computed(() => {
-  return partnerInfo.value.A1_1_is_order_noti_from_modgut_to_partner_customer_allowed === false
+  return partnerStore.value.A1_1_is_order_noti_from_modgut_to_partner_customer_allowed === false
 })
 
 const disabledC2 = computed(() => {
-  return partnerInfo.value.C1_is_lifestyle_questionnaire_required === false
+  return partnerStore.value.C1_is_lifestyle_questionnaire_required === false
 })
 
 // -------------------------------------------------------
@@ -257,9 +245,9 @@ function checkMatchPartnerEmail(key: string | null, answerKey: keyof IPartner) {
   // when radio button is toggled from partner email to other email the return value will be in the input box
   return key == 'partnerEmail'
     ? ' '
-    : partnerInfo.value[answerKey] === ' '
+    : partnerStore.value[answerKey] === ' '
     ? ''
-    : partnerInfo.value[answerKey]
+    : partnerStore.value[answerKey]
 }
 
 function checkReportDelayDay(key: string | null, answerKey: keyof IPartner) {
@@ -267,30 +255,30 @@ function checkReportDelayDay(key: string | null, answerKey: keyof IPartner) {
   // sendReportImmediately will return 0, sendReportLater will return the value of the radio button (default 1)
   return key == 'sendReportImmediately'
     ? 0
-    : partnerInfo.value[answerKey] === 0
+    : partnerStore.value[answerKey] === 0
     ? 1
-    : partnerInfo.value[answerKey]
+    : partnerStore.value[answerKey]
 }
 
 // Check if email choice should be displayed
 function checkEmailChoiceDisplay(key: string) {
   switch (key) {
     case 'B2_noti_recipient_org':
-      return partnerInfo.value.B2_noti_recipient_org === 'main_partner'
+      return partnerStore.value.B2_noti_recipient_org === 'main_partner'
     default:
-      return partnerInfo.value[key as keyof IPartner]
+      return partnerStore.value[key as keyof IPartner]
   }
 }
 
 // Check if display affiliates button should be displayed
 function checkDisplayAffiliatesButton(key: string, choiceValue: any) {
   // Always disable the button for single partner types
-  if (SINGLE_PARTNER_TYPES.includes(partnerInfo.value.type)) return false
+  if (SINGLE_PARTNER_TYPES.includes(partnerStore.value.type)) return false
 
   // Check if the button should be displayed
   switch (key) {
     case 'B2_noti_recipient_org':
-      return choiceValue === 'affiliate' && partnerInfo.value.B2_noti_recipient_org === 'affiliate'
+      return choiceValue === 'affiliate' && partnerStore.value.B2_noti_recipient_org === 'affiliate'
     case 'B3_1_noti_from_partner_to_affiliate_required':
       return true
     default:

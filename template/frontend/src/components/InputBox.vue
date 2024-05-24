@@ -242,7 +242,7 @@
         />
         <InputGroupAddon v-if="suffixAddon" class="tw-px-6">{{ suffixAddon }}</InputGroupAddon>
         <slot name="suffixButton"></slot>
-        <template v-if="caseConverter">
+        <template v-if="caseConverter && !disabled">
           <Button @click="handleConvertCase" class="tw-text-sm c-btn-pri">
             <i class="fa-solid fa-text-height"></i>
           </Button>
