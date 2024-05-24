@@ -177,18 +177,26 @@ definitions:
           - |
             instance_list=()
             for IP in $IP_LIST; do
-              echo "Deploying to $IP"
               each_app_version=$(ssh -A $REMOTE_USER@$IP "cat /opt/partner-template-web/template/frontend/public/version.txt")
               echo "App version on $IP is $each_app_version"
-              if [ "$each_app_version" != "$APP_VERSION" ]; then
-                echo "$IP need to update app version."
-                each_instance_name=$(gcloud compute instances list --project="$GCLOUD_PROJECT" --filter="networkInterfaces.accessConfigs[0].natIP=$IP" --format="value(name)")
-                instance_list+=("$each_instance_name")
+              each_instance_name=$(gcloud compute instances list --project="$GCLOUD_PROJECT" --filter="networkInterfaces.accessConfigs[0].natIP=$IP" --format="value(name)")
+              if [[ "$BITBUCKET_PR_DESTINATION_BRANCH" == "master" || "$BITBUCKET_PR_DESTINATION_BRANCH" == "staging" ]]; then
+                if [ "$each_app_version" != "$APP_VERSION" ]; then
+                  echo "$IP need to update app version."
+                  instance_list+=("$each_instance_name")
+                  echo "Deploying to $IP"
+                  rsync -ru --chmod=ugo=rwX --delete-after --exclude=.env --exclude=**/__pycache__/ $SOURCE_PATHS $REMOTE_USER@$IP:$REMOTE_PATH
+                  ssh -A $REMOTE_USER@$IP "cd $REMOTE_PATH && $DEPLOY_COMMAND"
+                  gcloud compute instances add-labels $each_instance_name --labels=app_version="$NEW_VM_LABEL",template_version="$NEW_TEMPLATE_NAME" --zone=$GCLOUD_SRC_DISK_ZONE --project=$GCLOUD_PROJECT
+                else
+                  echo "App version on $IP is already up-to-date."
+                fi
+              else
+                echo "The destination branch is $BITBUCKET_PR_DESTINATION_BRANCH"
+                echo "We are not updating the app version on $IP. But we will always update code."
+                echo "Deploying to $IP"
                 rsync -ru --chmod=ugo=rwX --delete-after --exclude=.env --exclude=**/__pycache__/ $SOURCE_PATHS $REMOTE_USER@$IP:$REMOTE_PATH
                 ssh -A $REMOTE_USER@$IP "cd $REMOTE_PATH && $DEPLOY_COMMAND"
-                gcloud compute instances add-labels $each_instance_name --labels=app_version="$NEW_VM_LABEL",template_version="$NEW_TEMPLATE_NAME" --zone=$GCLOUD_SRC_DISK_ZONE --project=$GCLOUD_PROJECT
-              else
-                echo "App version on $IP is already up-to-date."
               fi
             done
           - echo "${instance_list[@]}"
