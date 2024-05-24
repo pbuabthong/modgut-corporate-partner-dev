@@ -1,5 +1,5 @@
 <template>
-  <div v-if="props.consentPlainText == 'ENG'" class="tw-leading-relaxed">
+  <div v-if="props.consentPlainText == 'en'" class="tw-leading-relaxed">
     <p class="tw-font-bold tw-my-6 tw-text-center">
       Letter of Account Registration Request with a New Partner
     </p>

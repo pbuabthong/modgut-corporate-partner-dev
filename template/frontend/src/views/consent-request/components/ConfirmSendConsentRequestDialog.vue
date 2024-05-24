@@ -50,7 +50,6 @@ const visible = ref(false)
 const emit = defineEmits(['confirm'])
 const props = defineProps({
   destination: { type: String, required: true },
-  useRegistrationPersist: { type: Boolean, default: false },
 })
 
 defineExpose({ visible })
@@ -59,18 +58,8 @@ defineExpose({ visible })
 
 import { ICustomerIdentifier } from '@/types/data'
 import { customerRegistrationIdentifier, refreshCustomerStore } from '@/stores/customer'
-import { getRegistrationPersist } from '@/stores/kit'
 
 const identifier = computed<ICustomerIdentifier>(() => {
-  if (props.useRegistrationPersist) {
-    const persistedCustomerRegistration = getRegistrationPersist()?.customer
-    if (persistedCustomerRegistration) {
-      return {
-        hn: persistedCustomerRegistration.hn,
-        fullname: `${persistedCustomerRegistration.first_name} ${persistedCustomerRegistration.last_name}`,
-      }
-    }
-  }
   return {
     hn: route.name != 'registerExisting' ? customerRegistrationIdentifier.value.hn : '',
     fullname: route.name != 'registerExisting' ? customerRegistrationIdentifier.value.fullname : '',

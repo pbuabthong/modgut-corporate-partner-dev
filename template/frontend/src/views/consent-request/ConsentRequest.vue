@@ -9,10 +9,7 @@
         </template>
       </Header>
       <div class="tw-mr-0 tw-ml-auto tw-mt-6 xl:tw-mt-0">
-        <CurrentRegistrationInfo
-          :useRegistrationPersist="Number(route.query.isExistingCustomer) === 1"
-          linebreak
-        />
+        <CurrentRegistrationInfo linebreak />
       </div>
     </div>
     <br />
@@ -145,7 +142,6 @@
       ref="confirmSendConsentRequestDialog"
       @confirm="sendConsentRequest"
       :destination="destination"
-      :useRegistrationPersist="true"
     />
     <ReceivedDialog :receivedNotify="receivedNotify" />
     <ConfirmConsentedDialog ref="confirmConsentedDialog" @confirm="confirmConsented" />
@@ -341,7 +337,7 @@ async function sendConsentRequest() {
       destination: destination.value,
       channel: route.query.channel,
       cid: customerId,
-      hn: registrationStore.customer.hn
+      hn: registrationStore.customer.hn,
     }
     const result = await axios.post(requestConsentAPI, body, getCSRFConfig())
 
@@ -447,15 +443,22 @@ initCustomerInfo()
 // --------------------------------------------------------------------------
 
 const getTitle = computed(() => {
-  if (route.query.isWithdraw) {
+  const { isWithdraw, isActive, isPermitted, isExistingCustomer } = route.query
+  const registrationAndConsentTitle = t('title.registrationAndConsent')
+
+  if (isWithdraw) {
     return t('title.withdrawConsent')
-  } else if (route.query.isActive && !route.query.isPermitted) {
-    return t('title.registrationAndConsent[0]')
-  } else if (!route.query.isActive && !route.query.isPermitted && route.query.isExistingCustomer) {
-    return `${t('title.registrationAndConsent[0]')} ${t('title.registrationAndConsent[1]')}${t('title.registrationAndConsent[2]')}`
-  } else if (!route.query.isActive && route.query.isPermitted) {
+  }
+  if (isActive && !isPermitted) {
+    return registrationAndConsentTitle[0]
+  }
+  if (!isActive && !isPermitted && isExistingCustomer) {
+    return `${registrationAndConsentTitle[0]} ${registrationAndConsentTitle[1]}${registrationAndConsentTitle[2]}`
+  }
+  if (!isActive && isPermitted) {
     return t('title.consent')
   }
+
   return t('title.consent')
 })
 </script>

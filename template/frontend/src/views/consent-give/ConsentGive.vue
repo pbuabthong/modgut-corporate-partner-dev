@@ -8,14 +8,16 @@
       {{ t('instruction.warningWhileChangeLocaleOnConsent[0]') }}{{ t(`common.${prefLang}`)
       }}{{ t('instruction.warningWhileChangeLocaleOnConsent[1]') }}
     </Message>
-    <ConsentPlainText :consentPlainText="consentPlainText" v-if="consentPlainText" />
     <p
       class="tw-font-bold tw-text-2xl tw-my-6 tw-text-left md:tw-text-center"
       v-html="getTitle"
     ></p>
-    <PermissionPlaintext :consentPlainText="consentPlainText" v-if="!is_permitted" />
+    <PermissionPlaintext
+      :consentPlainText="consentPlainText"
+      v-if="!is_permitted && consentPlainText"
+    />
     <hr class="solid tw-my-6" v-if="!is_permitted && !is_active" />
-    <ConsentPlainText :consentPlainText="consentPlainText" v-if="!is_active" />
+    <ConsentPlainText :consentPlainText="consentPlainText" v-if="!is_active && consentPlainText" />
     <div class="tw-mt-6">
       <Message v-if="displayMessage.isShown" :severity="displayMessage.severity" :closable="false">
         {{ displayMessage.message }}
@@ -188,8 +190,8 @@ async function decryptURL() {
     const result = await axios.get(`/api/consent/response`, params)
 
     hn.value = result.data.hn
-    console.log(result.data);
-    
+    console.log(result.data)
+
     is_active.value = result.data.is_active === 'False' ? undefined : '1'
     is_permitted.value = result.data.is_permitted === 'False' ? undefined : '1'
     customer_id.value = result.data.uid
