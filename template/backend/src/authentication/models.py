@@ -26,7 +26,8 @@ class CustomPermission(Permission):
             ("create_test_kit", "Create test kit"),
             ("forward_test_report", "Forward test report"),
             # Affiliate
-            ("custom_view_affiliate", "Custom View affiliate"),
+            ("custom_view_affiliate", "Custom view affiliate"),
+            ("custom_view_assigned_affiliate", "Custom view assigned affiliate"),
             ("create_affiliate", "Create affiliate"),
             ("edit_affiliate", "Edit affiliate"),
             # Customer

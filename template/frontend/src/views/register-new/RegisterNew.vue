@@ -16,6 +16,8 @@
       :data="customer"
       @update:data="handleCustomerUpdate"
       @checkExisting="existingChecked = true"
+      @selectExisting="existingSelected = true"
+      @inputBlur="handleBlurInputBox"
       :validationError="validationError"
       editable
       @toHandleLeaveForExistCustomer="handleLeaveForExistingCustomer"
@@ -56,6 +58,8 @@
 </template>
 <script lang="ts" setup>
 import { reactive, ref, watch } from 'vue'
+import axios, { AxiosError } from 'axios'
+import { ValidationError } from 'joi'
 
 import Message from 'primevue/message'
 import Button from '@/components/Button.vue'
@@ -76,7 +80,7 @@ const router = useRouter()
 const route = useRoute()
 
 import { useError } from '@/composables/error'
-const { getResponseErrorMessage } = useError()
+const { getResponseErrorMessage, convertToValidationError } = useError()
 
 import { useDisplayMessage } from '@/composables/displayMessage'
 const { displayMessage } = useDisplayMessage()
@@ -86,6 +90,8 @@ const { isLoading, setLoading } = useLoading(false)
 
 // Customer -------------------------------------------------------------
 
+import { validateDuplicateIDCard } from '@/views/customer-info/validators/customer'
+
 const customer = reactive<ICustomerProfile>(
   JSON.parse(JSON.stringify(CUSTOMER_PROFILE_FORM_INIT_STATE))
 )
@@ -93,6 +99,19 @@ const customer = reactive<ICustomerProfile>(
 // Handle customer information update
 function handleCustomerUpdate(update: ICustomerProfile) {
   Object.assign(customer, update)
+}
+
+// Handle input box blur event
+async function handleBlurInputBox(key: string) {
+  switch (key) {
+    case 'identification_card_number':
+      const result = await validateDuplicateIDCard(customer.identification_card_number)
+      if (typeof result === 'object') {
+        console.error(result)
+        const ve = convertToValidationError(result, key)
+        validationError.value = ve
+      }
+  }
 }
 
 // ----------------------------------------------------------------------
@@ -179,14 +198,13 @@ async function handleLeaveForExistingCustomer(existingCustomer: IExistingCustome
 
 // Submit Form ----------------------------------------------------------
 
-import axios, { AxiosError } from 'axios'
-import { ValidationError } from 'joi'
 import { getCSRFConfig } from '@/utils/auth'
 import { validateCustomer } from '@/views/customer-info/validators/customer'
 import { scrollToTop } from '@/utils/screen'
 
 const validationError = ref<ValidationError>()
 const existingChecked = ref(false)
+const existingSelected = ref(false)
 
 const confirmDialog = ref()
 
@@ -239,6 +257,12 @@ async function confirmSubmit() {
     setLoading(false)
   }
 }
+
+// Clear validation error after selecting existing customer
+watch(
+  () => existingSelected.value,
+  () => (validationError.value = undefined)
+)
 
 // ----------------------------------------------------------------------
 </script>

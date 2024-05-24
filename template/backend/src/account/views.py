@@ -29,6 +29,7 @@ from .utils import (
     get_display_roles,
     get_role_maximum_accounts,
     get_system_roles,
+    has_higher_role,
     is_exactly_ssa,
 )
 
@@ -166,18 +167,19 @@ class AccountInfo(APIView):
                 system_roles.extend(get_system_roles(staff))
             for role in system_roles:
                 new_staff_role_counts[role] = new_staff_role_counts.get(role, 0) + 1
-            reached_maximum_accounts = False
+            role_reached_maximum = None
             affiliate_objs = affiliate.objects.filter(id=affiliate_id)
             affiliate_obj = affiliate_objs[0] if len(affiliate_objs) else None
             for role, count in new_staff_role_counts.items():
                 if not validate_maximum_accounts(count, role, affiliate_obj):
-                    reached_maximum_accounts = True
+                    role_reached_maximum = role
                     break
-            if reached_maximum_accounts:
+            if role_reached_maximum:
                 raise CustomErrorAsDict(
                     {
-                        "error": "Reached maximum number of accounts for some roles.",
+                        "error": f"Reached maximum number of accounts for {role_reached_maximum} roles.",
                         "error_i18n": "reachedRoleMaximumAccount",
+                        "info": role_reached_maximum,
                     }
                 )
 
@@ -297,14 +299,6 @@ class AccountInfo(APIView):
     def put(self, request):
         """
         Update staff info
-            - Super Admin:
-                * Add affiliate role to themselves
-                * Can edit role of other staff
-            - Admin:
-                * Add affiliate role to themselves
-                ! Cannot edit role of other staff
-            - Other Affiliate Role:
-                ! Unable to edit profile
         """
 
         # Get data
@@ -321,7 +315,7 @@ class AccountInfo(APIView):
 
         try:
             # Validate role's permission
-            # * If requester not has edit_staff_account permission and try to edit other staff's profile
+            # * If requester doesn't have edit_staff_account permission and try to edit other staff's profile
             if (
                 not check_permission(request.user, ["edit_staff_account"])
                 and staff_id != request.user.id
@@ -332,7 +326,7 @@ class AccountInfo(APIView):
                         "error_i18n": "permissionDeniedEditAccount",
                     }
                 )
-            # * If requester not has edit_profile permission and try to edit his/her profile
+            # * If requester doesn't have edit_profile permission and try to edit his/her profile
             elif (
                 not check_permission(request.user, ["edit_profile"])
                 and staff_id == request.user.id
@@ -358,7 +352,7 @@ class AccountInfo(APIView):
             }
             validate_account_info(update_col)
 
-            # Validate staff's account in a same affiliate or partner
+            # [Validate] staff's account in a same affiliate or partner
             account_user_obj = User.objects.get(id=staff_id)
             if (
                 request.user.belong_admin_unit
@@ -371,6 +365,21 @@ class AccountInfo(APIView):
                     {
                         "error": "Cannot edit staff account in a different partner or affiliate",
                         "error_i18n": "editAccountDifferentPartnerOrAffiliate",
+                    }
+                )
+
+            # [Validate] edit other staff's account has higher role
+            base_account = AccountSerializer(request.user).data
+            target_account = AccountSerializer(account_user_obj).data
+            if (
+                staff_id != request.user.id
+                and request.user.belong_admin_unit
+                and not has_higher_role(base_account, target_account)
+            ):
+                raise CustomErrorAsDict(
+                    {
+                        "error": "Cannot edit staff account with higher role",
+                        "error_i18n": "editAccountWithHigherRole",
                     }
                 )
 
@@ -412,19 +421,23 @@ class AccountInfo(APIView):
                 )
             )
             new_system_roles = list(map(lambda r: r["system_role"], roles))
-            reached_maximum_accounts = False
+            role_reached_maximum = None
+            current_affiliate_obj = account_user_obj.affiliate
             new_affiliate_obj = affiliate.objects.filter(id=affiliate_id).first()
+            is_same_affiliate = current_affiliate_obj.id == new_affiliate_obj.id
             for role in new_system_roles:
-                if role not in current_system_roles and not validate_maximum_accounts(
-                    1, role, new_affiliate_obj
-                ):
-                    reached_maximum_accounts = True
+                if (
+                    (is_same_affiliate and role not in current_system_roles)
+                    or not is_same_affiliate
+                ) and not validate_maximum_accounts(1, role, new_affiliate_obj):
+                    role_reached_maximum = role
                     break
-            if reached_maximum_accounts:
+            if role_reached_maximum:
                 raise CustomErrorAsDict(
                     {
-                        "error": "Reached maximum number of accounts for some roles.",
+                        "error": f"Reached maximum number of accounts for {role_reached_maximum} role.",
                         "error_i18n": "reachedRoleMaximumAccount",
+                        "info": role_reached_maximum,
                     }
                 )
 
@@ -591,6 +604,7 @@ class CurrentAccountInfo(APIView):
                     ),
                     "permissions": list(request.user.get_all_permissions()),
                     "has_password": request.user.has_usable_password(),
+                    "belong_admin_unit": request.user.belong_admin_unit,
                 },
                 status=status.HTTP_200_OK,
             )
@@ -679,7 +693,7 @@ class StaffList(APIView):
                 "email",
                 "inter_call_code",
                 "account_mobile",
-                "is_active"
+                "is_active",
             ]
             staffs_data = filter_by_parts(staffs_data, request, fields)
             staffs_data = get_query_limit(staffs_data, request)

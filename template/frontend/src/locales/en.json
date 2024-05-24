@@ -262,7 +262,7 @@
     "newPasswordSameAsOldPassword": "The new password must be different from the current password.",
     "newPasswordNotSameAsConfirmPassword": "The new password does not match the confirmed password.",
     "partnerTypeNotAllowed": "Unable to do this action. Modgut does not enable this functionality for your organization.",
-    "reachedRoleMaximumAccount": "Unable to do this action. This role has reached the maximum number of accounts.",
+    "reachedRoleMaximumAccount": "Unable to do this action. {info} role has reached the maximum number of accounts.",
     "registerNewTestKit": "Unable to register a new sample collection kit. Please contact Modgut's IT administrators for more information.",
     "emailAlreadyExists": "There is already an account with this email address. Please check again or use another email address.",
     "emailMismatched": "A given email does not match the email used to give consent. Please check and try again.",
@@ -282,7 +282,10 @@
     "staffNotFound": "This staff account cannot be found in the system.",
     "permissionDeniedViewAdminProfile": "You do not have permission to view this profile.",
     "cannotUpdateQuestionnaire": "Unable to save the questionnaire. Please check the completeness of the questionnaire and try again. If the error persists, please contact Modgut's IT administrators for further assistance.",
+    "previousPageNotCompleted": "Unable to save the questionnaire because the questionnaire on page {info} is not yet completed.",
     "questionnaireNotFinished": "Unable to submit the questionnaire because it is not yet completed. Please check again.",
+    "editAccountWithHigherRole": "You are not allowed to edit a user account with a higher role or with the same role as yours.",
+    "duplicateIDCard": "This ID already exists in the system. Please check the data with the existing customer account in the system.",
     "error400": "Invalid input, please check again. (400) (Reason: {info})",
     "error500": "An unspecified error occurred. Please contact Modgut's IT administrators for more information. (500) (Reason: {info})",
     "unknown": "An unknown error occurred. Please refresh the page and try again. If the problem persists, please contact Modgut's IT administrators for more information.",
@@ -404,6 +407,11 @@
     "addSiteAdmin": "Add Site Admin",
     "selectExistingAccount": "Select Existing Account",
     "unselect": "Unselect",
+    "viewQuestionnaire": "View questionnaire",
+    "continueQuestionnaire": "Continue taking questionnaire",
+    "viewCustomerInfo": "View customer information",
+    "viewRegisteredKits": "View registered sample collection kits",
+    "viewUserAccount": "View user account",
     "scrollToBottom": "Scroll to Bottom"
   },
   "instruction": {
@@ -416,10 +424,7 @@
     "willNotSaveChange": "If you leave this page, your changes will not be saved.",
     "inputAbnormalities": "Please specify abnormalities.",
     "inputUnderlying": "Please specify underlying diseases.",
-    "fillInCosentChannel": [
-      "Please fill in",
-      "of a customer to send a consent document."
-    ],
+    "fillInCosentChannel": ["Please fill in", "of a customer to send a consent document."],
     "fillInWithdrawCosentChannel": [
       "Please fill in",
       "of a customer to send a consent withdrawal document."
@@ -588,9 +593,7 @@
           "The location/branch will be displayed in tables for filtering/searching purposes, so it is recommended to enter it in the same format.",
           "(This information will not be used in email display)"
         ],
-        "list": [
-          "Both Thai and English languages can be used, but it is recommended to use Thai."
-        ]
+        "list": ["Both Thai and English languages can be used, but it is recommended to use Thai."]
       }
     },
     "notAllowThirdPartyToEditCustomerData": "Please inform the customer to edit their own data in the Modgut Retail system (client.modgut.com)",
@@ -630,8 +633,9 @@
     "noRightToAccess": "You do not have the right to access this page.",
     "noRightToRequestConsent": "You do not have the right to request consent from customers outside the affiliate under your supervision.",
     "pleaseSpecifyDoctor": "Please choose the doctor's name for convenient access to the test result report.",
-    "hasUsablePassword": "Your user account already has a password for login. If you proceed, the password will be reset and you will need to set a new password."
-    },
+    "hasUsablePassword": "Your user account already has a password for login. If you proceed, the password will be reset and you will need to set a new password.",
+    "warningWhileChangeLocaleOnConsent": ["Your consent document is still in ", " language as set during account creation."]
+  },
   "common": {
     "removeAll": "Remove All",
     "search": "Search",
@@ -679,7 +683,8 @@
     "hide": "Hide",
     "part": "Part",
     "limit": "Limit",
-    "searchBy": "Search by"
+    "searchBy": "Search by",
+    "understood": "Understood"
   },
   "unit": {
     "account": "account(s)"
@@ -726,6 +731,10 @@
     "Wellness Center": "Wellness Center",
     "Laboratory": "Laboratory"
   },
+  "gender": {
+    "male": "Male",
+    "female": "Female"
+  },
   "permission": {
     "permission": "Permission",
     "roleSetting": "Role Setting",
@@ -749,10 +758,7 @@
   "webSetting": {
     "webSetting": "Website Setting",
     "logoAndInfo": "Logo & Website Information",
-    "logo": [
-      "Logo",
-      "No Logo"
-    ],
+    "logo": ["Logo", "No Logo"],
     "partnerCustomer": "A. Setting about Customers of Main Partner",
     "notification": "B. Define Workflow and Notification",
     "questionnaire": "C. Lifestyle Questionnaire",

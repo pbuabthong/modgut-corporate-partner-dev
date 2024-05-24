@@ -1,5 +1,14 @@
 <template>
   <div>
+    <Message
+      v-if="i18n.global.locale.value != consentPlainText && prefLang"
+      severity="warn"
+      :closable="false"
+    >
+      {{ t('instruction.warningWhileChangeLocaleOnConsent[0]') }}{{ t(`common.${prefLang}`)
+      }}{{ t('instruction.warningWhileChangeLocaleOnConsent[1]') }}
+    </Message>
+    <ConsentPlainText :consentPlainText="consentPlainText" v-if="consentPlainText" />
     <p
       class="tw-font-bold tw-text-2xl tw-my-6 tw-text-left md:tw-text-center"
       v-html="getTitle"
@@ -95,7 +104,7 @@
   </div>
 </template>
 <script lang="ts" setup>
-import { ref, onMounted, computed } from 'vue'
+import { ref, onMounted, onBeforeMount, computed } from 'vue'
 import axios, { AxiosError } from 'axios'
 
 import Message from 'primevue/message'
@@ -110,6 +119,7 @@ import { getCSRFConfig } from '@/utils/auth'
 import { getFullname } from '@/utils/profile'
 import { scrollToBottom } from '@/utils/screen'
 
+import i18n from '@/i18n'
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
 
@@ -153,7 +163,8 @@ const preFillConsent = ref({
 // On success consent
 const success = ref(false)
 
-// -------------------------------------------
+// Customer's pref language
+const prefLang = ref()
 
 // Decrypt URL -------------------------------
 
@@ -186,7 +197,13 @@ async function decryptURL() {
     consent_type.value = result.data.consent_type
     staff_id.value = result.data.staff_id
     consent_giver.value = getFullname(result.data.customer_info)
-    consentPlainText.value = result.data.customer_info.pref_lang == 'english' ? 'ENG' : 'THAI'
+    consentPlainText.value = result.data.customer_info.pref_lang == 'english' ? 'en' : 'th'
+
+    // Set locale in localStorage based on customer's preferred language
+    prefLang.value = result.data.customer_info.pref_lang
+    const locale = result.data.customer_info.pref_lang === 'english' ? 'en' : 'th'
+    localStorage.setItem('locale', locale)
+
     ws_token.value = result.data.ws_token
   } catch (error) {
     console.error(error)
@@ -208,7 +225,6 @@ async function decryptURL() {
 async function initialGetCustomerInfo() {
   await decryptURL()
 }
-initialGetCustomerInfo()
 
 function viewConsent(given: boolean) {
   router.push({
@@ -250,6 +266,11 @@ async function createConsent() {
     success.value = responseMessageI18n == 'success.givenConsent'
     responseDialog.value = true
     responseMessage.value = t(`${responseMessageI18n}`)
+
+    // remove localStorage
+    if (localStorage.getItem('changeLocaleOnConsentPage')) {
+      localStorage.removeItem('changeLocaleOnConsentPage')
+    }
   } catch (error) {
     console.error(error)
     displayMessage.value.severity = 'error'
@@ -286,6 +307,11 @@ async function createPermission() {
     success.value = responseMessageI18n == 'success.givenConsent'
     responseDialog.value = true
     responseMessage.value = t(`${responseMessageI18n}`)
+
+    // remove localStorage
+    if (localStorage.getItem('changeLocaleOnConsentPage')) {
+      localStorage.removeItem('changeLocaleOnConsentPage')
+    }
   } catch (error) {
     console.error(error)
     displayMessage.value.severity = 'error'
@@ -298,6 +324,26 @@ async function createPermission() {
     setLoading(false)
   }
 }
+
+onBeforeMount(async () => {
+  await initialGetCustomerInfo()
+
+  if (localStorage.getItem('locale') != i18n.global.locale.value) {
+    if (!localStorage.getItem('changeLocaleOnConsentPage')) {
+      i18n.global.locale.value = consentPlainText.value
+    }
+    localStorage.setItem('changeLocaleOnConsentPage', '1')
+  } else {
+    localStorage.setItem('changeLocaleOnConsentPage', '0')
+  }
+
+  // remove localstorage on closing tab event
+  window.addEventListener('beforeunload', function () {
+    if (localStorage.getItem('changeLocaleOnConsentPage')) {
+      localStorage.removeItem('changeLocaleOnConsentPage')
+    }
+  })
+})
 
 // -------------------------------------------
 

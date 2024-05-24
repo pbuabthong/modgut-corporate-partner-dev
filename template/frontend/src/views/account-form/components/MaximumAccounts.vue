@@ -1,7 +1,7 @@
 <template>
   <div class="tw-mt-6 tw-text-slate-500 tw-rounded-lg">
     <div class="tw-grid xl:tw-grid-cols-2 tw-gap-1">
-      <div class="tw-mb-3">
+      <div v-if="accountAuthStore.belong_admin_unit" class="tw-mb-3">
         <div class="tw-font-bold tw-text-slate-500 tw-mb-2">{{ t('title.partner') }}</div>
         Admin:
         {{ (maximumAccounts['Admin'] || 0) - (availableAccounts['Admin'] || 0) }}/{{
@@ -32,7 +32,9 @@
 </template>
 <script lang="ts" setup>
 import { PropType } from 'vue'
+
 import { IMaximumAccounts } from '@/types/data'
+import { accountAuthStore } from '@/stores/auth'
 
 defineProps({
   maximumAccounts: {

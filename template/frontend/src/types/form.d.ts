@@ -22,6 +22,7 @@ interface IFormValidationState {
 }
 
 interface IFormConfig {
+  dataKey?: string
   label: string
   type?: InputBoxType
   span?: string

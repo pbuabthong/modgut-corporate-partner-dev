@@ -67,6 +67,7 @@ class TestKitRegisteredListSerializer(serializers.ModelSerializer):
     customer = serializers.SerializerMethodField()
     affiliate = serializers.SerializerMethodField()
     location = serializers.SerializerMethodField()
+    questionnaire_status = serializers.SerializerMethodField()
 
     f_first_name = serializers.CharField(source="first_name", read_only=True)
     f_middle_name = serializers.CharField(source="middle_name", read_only=True)
@@ -87,6 +88,7 @@ class TestKitRegisteredListSerializer(serializers.ModelSerializer):
             "customer",
             "affiliate",
             "location",
+            "questionnaire_status",
             # For filtering
             "f_first_name",
             "f_middle_name",
@@ -149,6 +151,16 @@ class TestKitRegisteredListSerializer(serializers.ModelSerializer):
             if affiliate_customer_obj
             else None
         )
+    
+    def get_questionnaire_status(self, obj):
+        """
+        Return the status of the questionnaire
+        """
+        if obj.finished_questionnaire:
+            return "finished"
+        if obj.questionnaire_v2 and obj.questionnaire_v2.start_qtn:
+            return "started"
+        return "not_started"
     
     def get_f_register_date(self, obj):
         return obj.register_date.strftime("%d/%m/%Y")

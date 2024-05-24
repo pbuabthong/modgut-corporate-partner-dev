@@ -1,5 +1,6 @@
 import { useI18n } from 'vue-i18n'
 import { AxiosError } from 'axios'
+import { ErrorReport, ValidationError } from 'joi'
 
 interface IResponseError {
   error: string
@@ -28,7 +29,25 @@ export function useError() {
     return result
   }
 
+  function convertToValidationError(ep: ErrorReport, key: string | undefined = undefined) {
+    const context = key ? { label: key } : ep.local
+    const error = new ValidationError(
+      ep.message,
+      [
+        {
+          message: ep.message,
+          path: ep.path,
+          type: ep.code,
+          context: context,
+        },
+      ],
+      ep.value
+    )
+    return error
+  }
+
   return {
     getResponseErrorMessage,
+    convertToValidationError,
   }
 }

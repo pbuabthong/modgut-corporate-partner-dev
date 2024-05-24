@@ -4,6 +4,7 @@ export interface IQuestionnaire {
 
 export interface IQuestionnaireAnswer {
   id: number
+  start_qtn: string | null
   finish_p1: string | null
   finish_p2: string | null
   finish_p3: string | null
