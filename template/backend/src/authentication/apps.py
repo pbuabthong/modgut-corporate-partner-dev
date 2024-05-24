@@ -19,7 +19,7 @@ def assign_group_permission(sender, apps, **kwargs):
         # * Sync group permission with setting
         group_object.permissions.set(permission_ids)
         # * Init display role if not exists
-        display_role.objects.get_or_create(role=group_object, partner_id=settings.PARTNER_ID, name=group)
+        display_role.objects.get_or_create(role=group_object, partner_id=settings.PARTNER_ID, deletable=False)
 
 
 class AuthenticationConfig(AppConfig):
