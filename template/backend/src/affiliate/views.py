@@ -21,7 +21,7 @@ from app_utils.error import CustomErrorAsDict, get_custom_error_dict
 from app_utils.decorators import any_permission_required, restrict_partner_type
 from app_utils.query_request import filter_by_parts, get_query_limit
 from app_utils.notifications import notify_users
-from affiliate.utils import get_site_admins
+from affiliate.utils import MAX_DOCTOR, MAX_NURSE, MAX_SITE_ADMIN, get_site_admins
 from app_utils.folder_banner import main as make_dir
 from app_utils.send_email_partner import send_email_corp
 
@@ -124,11 +124,6 @@ class Affiliate(APIView):
         Create new affiliate(s)
         """
         try:
-            # TODO: Getting affiliate config (max_site_admin, max_doctor, max_nurse)
-            max_site_admin = 1
-            max_doctor = 5
-            max_nurse = 10
-
             new_affiliates = request.data.get("affiliates")
             new_site_admins = request.data.get("site_admins")
 
@@ -186,9 +181,9 @@ class Affiliate(APIView):
                     location=aff["location"],
                     type=aff["type"],
                     primary_email=aff["primary_email"],
-                    max_site_admin=max_site_admin,
-                    max_doctor=max_doctor,
-                    max_nurse=max_nurse,
+                    max_site_admin=MAX_SITE_ADMIN,
+                    max_doctor=MAX_DOCTOR,
+                    max_nurse=MAX_NURSE,
                     is_active=aff["is_active"],
                     partner=partner_obj,
                 )

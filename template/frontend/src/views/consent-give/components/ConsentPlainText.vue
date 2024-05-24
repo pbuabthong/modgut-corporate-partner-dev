@@ -1,5 +1,5 @@
 <template>
-  <div v-if="props.consentPlainText == 'ENG'" class="tw-leading-relaxed">
+  <div v-if="props.consentPlainText == 'en'" class="tw-leading-relaxed">
     <p class="tw-font-bold tw-text-center tw-my-3 tw-text-lg">
       Letter of Consent to Collect, Use, and Disclose Personal Information of Mod Gut’s Gut
       Microbiome Test Service

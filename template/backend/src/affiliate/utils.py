@@ -1,5 +1,8 @@
 from account.models import user_display_role
 
+MAX_SITE_ADMIN = 1
+MAX_DOCTOR = 20
+MAX_NURSE = 10
 
 def get_site_admins(affiliate):
     """

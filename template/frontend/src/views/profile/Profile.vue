@@ -201,7 +201,9 @@ const editableFields = computed(() => {
     if (
       PARTNER_ROLES.includes(sr) ||
       !hasBothRole ||
-      (hasBothRole && AFFILIATE_ROLES.includes(sr) && data.affiliate === accountAuthStore.affiliate.id)
+      (hasBothRole &&
+        AFFILIATE_ROLES.includes(sr) &&
+        data.affiliate === accountAuthStore.affiliate.id)
     ) {
       editableFields.forEach((ef) => currentEditableFields.add(ef))
     }
@@ -330,8 +332,8 @@ const availableAccounts = computed(() => {
   const systemRolesBeforeChanged = getSystemRoles(dataBeforeChange.value)
   systemRolesBeforeChanged.forEach((role) => {
     const count = available[role as keyof IMaximumAccounts] || 0
-    if (data.affiliate !== dataBeforeChange.value.affiliate) return
-    available[role as keyof IMaximumAccounts] = count + 1
+    const isSameAffiliate = data.affiliate === dataBeforeChange.value.affiliate
+    available[role as keyof IMaximumAccounts] = count + (isSameAffiliate ? 1 : 0)
   })
   const selectedSystemRoles = getSystemRoles(data)
   Object.entries(available).forEach(([role, max]) => {
@@ -356,7 +358,10 @@ const maximumAccountsForValidation = computed(() => {
   const systemRolesBeforeChanged = getSystemRoles(dataBeforeChange.value)
   systemRolesBeforeChanged.forEach((role) => {
     const count = available[role as keyof IMaximumAccounts] || 0
-    available[role as keyof IMaximumAccounts] = count + 1
+    const isPartnerRole = PARTNER_ROLES.includes(role)
+    const isSameAffiliate = data.affiliate === dataBeforeChange.value.affiliate
+    // If it's partner role or same affiliate, add 1 to prevent including role of current staff
+    available[role as keyof IMaximumAccounts] = count + (isPartnerRole || isSameAffiliate ? 1 : 0)
   })
   return available
 })

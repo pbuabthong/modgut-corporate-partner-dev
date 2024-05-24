@@ -189,6 +189,7 @@ import InputBox from '@/components/InputBox.vue'
 
 import { IChoice } from '@/types'
 import { IPartner } from '@/types/data'
+import { SINGLE_PARTNER_TYPES } from '@/defaults/partner'
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
@@ -283,6 +284,10 @@ function checkEmailChoiceDisplay(key: string) {
 
 // Check if display affiliates button should be displayed
 function checkDisplayAffiliatesButton(key: string, choiceValue: any) {
+  // Always disable the button for single partner types
+  if (SINGLE_PARTNER_TYPES.includes(partnerInfo.value.type)) return false
+
+  // Check if the button should be displayed
   switch (key) {
     case 'B2_noti_recipient_org':
       return choiceValue === 'affiliate' && partnerInfo.value.B2_noti_recipient_org === 'affiliate'

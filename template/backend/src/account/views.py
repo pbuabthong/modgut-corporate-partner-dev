@@ -167,18 +167,19 @@ class AccountInfo(APIView):
                 system_roles.extend(get_system_roles(staff))
             for role in system_roles:
                 new_staff_role_counts[role] = new_staff_role_counts.get(role, 0) + 1
-            reached_maximum_accounts = False
+            role_reached_maximum = None
             affiliate_objs = affiliate.objects.filter(id=affiliate_id)
             affiliate_obj = affiliate_objs[0] if len(affiliate_objs) else None
             for role, count in new_staff_role_counts.items():
                 if not validate_maximum_accounts(count, role, affiliate_obj):
-                    reached_maximum_accounts = True
+                    role_reached_maximum = role
                     break
-            if reached_maximum_accounts:
+            if role_reached_maximum:
                 raise CustomErrorAsDict(
                     {
-                        "error": "Reached maximum number of accounts for some roles.",
+                        "error": f"Reached maximum number of accounts for {role_reached_maximum} roles.",
                         "error_i18n": "reachedRoleMaximumAccount",
+                        "info": role_reached_maximum,
                     }
                 )
 
@@ -420,19 +421,23 @@ class AccountInfo(APIView):
                 )
             )
             new_system_roles = list(map(lambda r: r["system_role"], roles))
-            reached_maximum_accounts = False
+            role_reached_maximum = None
+            current_affiliate_obj = account_user_obj.affiliate
             new_affiliate_obj = affiliate.objects.filter(id=affiliate_id).first()
+            is_same_affiliate = current_affiliate_obj.id == new_affiliate_obj.id
             for role in new_system_roles:
-                if role not in current_system_roles and not validate_maximum_accounts(
-                    1, role, new_affiliate_obj
-                ):
-                    reached_maximum_accounts = True
+                if (
+                    (is_same_affiliate and role not in current_system_roles)
+                    or not is_same_affiliate
+                ) and not validate_maximum_accounts(1, role, new_affiliate_obj):
+                    role_reached_maximum = role
                     break
-            if reached_maximum_accounts:
+            if role_reached_maximum:
                 raise CustomErrorAsDict(
                     {
-                        "error": "Reached maximum number of accounts for some roles.",
+                        "error": f"Reached maximum number of accounts for {role_reached_maximum} role.",
                         "error_i18n": "reachedRoleMaximumAccount",
+                        "info": role_reached_maximum,
                     }
                 )
 
