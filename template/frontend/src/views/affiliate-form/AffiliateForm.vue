@@ -602,6 +602,8 @@ function removeAddedAffiliate(affiliate: IAffiliate) {
 
 // Edting page ------------------------------------------------------------------------------------
 
+import { ROLE_IDS } from '@/modules/role'
+
 const dataBeforeChange = ref<IAffiliate>({ ...AFFILIATE_FORM_INIT_STATE })
 const id = ref<string>()
 
@@ -628,8 +630,7 @@ async function getSpecificAffiliate(affiliateId: string) {
 const siteAdminBeforeChange = ref<IAccount>({ ...ACCOUNT_FORM_INIT_STATE })
 
 async function getSiteAdmin() {
-  //TODO: get role id from backend
-  const params = { role_id: 4, affiliate_id: route.params.id }
+  const params = { role_id: ROLE_IDS['Site Admin'], affiliate_id: route.params.id }
   try {
     const result = await axios.get('/api/staff_account/list', { params })
     if (result.data[0]) siteAdminBeforeChange.value = JSON.parse(JSON.stringify(result.data[0]))
