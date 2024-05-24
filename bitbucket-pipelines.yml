@@ -95,8 +95,8 @@ definitions:
             fi
           
           # Update the code in the VM (modgut-s2-partner-template) before creating a new instance template
-          # - rsync -ru --chmod=ugo=rwX --delete-after --exclude=.env --exclude=**/__pycache__/ $SOURCE_PATHS $REMOTE_USER@$TEMPLATE_IP:$REMOTE_PATH
-          # - ssh -A $REMOTE_USER@$TEMPLATE_IP "cd $REMOTE_PATH && $DEPLOY_COMMAND"
+          - rsync -ru --chmod=ugo=rwX --delete-after --exclude=.env --exclude=**/__pycache__/ $SOURCE_PATHS $REMOTE_USER@$TEMPLATE_IP:$REMOTE_PATH
+          - ssh -A $REMOTE_USER@$TEMPLATE_IP "cd $REMOTE_PATH && $DEPLOY_COMMAND"
 
           # Get the latest instance template version from version.txt and export it
           - APP_VERSION=$(cat template/frontend/public/version.txt)
@@ -168,7 +168,7 @@ definitions:
               echo "There are 5 or fewer instance templates. No deletion needed."
             fi
           
-          # Update the running instances with the new code updated
+          # Update the running instances with the new code updated and add labels to them
           - IP_LIST=$(gcloud compute instances list --project=$GCLOUD_PROJECT --filter="name~^modgut-s2-partner AND status=RUNNING" --format="value(networkInterfaces[0].accessConfigs[0].natIP)")
           - >
             IP_LIST="${REMOTE_IP}
@@ -184,6 +184,8 @@ definitions:
                 echo "$IP need to update app version."
                 each_instance_name=$(gcloud compute instances list --project="$GCLOUD_PROJECT" --filter="networkInterfaces.accessConfigs[0].natIP=$IP" --format="value(name)")
                 instance_list+=("$each_instance_name")
+                rsync -ru --chmod=ugo=rwX --delete-after --exclude=.env --exclude=**/__pycache__/ $SOURCE_PATHS $REMOTE_USER@$IP:$REMOTE_PATH
+                ssh -A $REMOTE_USER@$IP "cd $REMOTE_PATH && $DEPLOY_COMMAND"
                 gcloud compute instances add-labels $each_instance_name --labels=app_version="$NEW_VM_LABEL",template_version="$NEW_TEMPLATE_NAME" --zone=$GCLOUD_SRC_DISK_ZONE --project=$GCLOUD_PROJECT
               else
                 echo "App version on $IP is already up-to-date."
@@ -191,16 +193,8 @@ definitions:
             done
           - echo "${instance_list[@]}"
           - export INSTANCE_LIST="${instance_list[@]}"
-          #     rsync -ru --chmod=ugo=rwX --delete-after --exclude=.env --exclude=**/__pycache__/ $SOURCE_PATHS $REMOTE_USER@$IP:$REMOTE_PATH
-          #     ssh -A $REMOTE_USER@$IP "cd $REMOTE_PATH && $DEPLOY_COMMAND"
 
-          # Get the list of all instance with the name starting with "modgut-s2-partner-" that are running
-          # - INSTANCE_LIST=$(gcloud compute instances list --project=$GCLOUD_PROJECT --filter="name~^modgut-s2-partner AND status=RUNNING" --format="value(name)")
-          # - echo "${INSTANCE_LIST}"
-
-          
-
-          #  Update app version of each running instance(s) via Python script
+          #  Add db7:partner_template and update db7:partner.app_ver of each running instance(s) via Python script
           - pip install -r ./requirements.txt
           - python3 ./update_app_version_pipeline.py
 
@@ -283,9 +277,7 @@ pipelines:
             changesets:
               includePaths:
                 - "template/frontend/**"
-      - step:
-          <<: *update-s2-instance-template-update-code-update-label-and-update-app-ver
-          deployment: Test
+
   branches:
     develop:
       - step:
