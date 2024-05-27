@@ -92,6 +92,15 @@ class partner(models.Model):
     ext_ip = models.CharField(max_length=16, null=True)
     bb_knownhost_uuid = models.CharField(max_length=64, null=True)
 
+    # Actor with 
+    created_by = models.IntegerField(null=True)
+    updated_by = models.IntegerField(null=True)
+    activated_at = models.DateTimeField(null=True)
+    activated_by = models.IntegerField(null=True)
+    deactivated_at = models.DateTimeField(null=True)
+    deactivated_by = models.IntegerField(null=True)
+    version_updated_at = models.DateTimeField(null=True)
+
 class partner_template(models.Model):
     app_ver = models.CharField(max_length=10)
     gcp_instance_template_name = models.CharField(max_length=256)
