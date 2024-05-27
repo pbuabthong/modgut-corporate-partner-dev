@@ -69,6 +69,7 @@ async function initCustomerInfo() {
   identifier.value = {
     hn: customer.value.hn,
     fullname: `${t(`${getTitleI18N(customer.value)}`)} ${getFullname(customer.value)}`,
+    dob: customer.value.dob
   }
 }
 

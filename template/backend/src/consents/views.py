@@ -26,12 +26,15 @@ from consents.utils.decrypt import decrypt_customer_info
 from consents.utils.consent import consent_adult_create_pdf
 from authentication.utils import generate_token_from_uid
 from user_account.utils import check_contact_match_existing, check_contact_uniqueness
+from customer.utils import group_by_partner_id
 
 from user_profile.models import account_setting, custom_user
 from user_account.models import customer
 from consents.models import consent
-from affiliate.models import affiliate_customer
+from affiliate.models import affiliate, affiliate_customer
 from mykits.models import lab_test
+from partner.models import partner
+from customer.models import register_with_partner
 
 from datetime import date, datetime
 import json
@@ -47,7 +50,6 @@ LIST_PROTECTED_PDF_PWD = settings.LIST_PROTECTED_PDF_PWD
 
 
 class ConsentRequest(APIView):
-
     @method_decorator(csrf_protect)
     def post(self, request):
         """
@@ -61,10 +63,66 @@ class ConsentRequest(APIView):
             destination = request.data.get("destination")
             channel = request.data.get("channel")
 
-            # [VALIDATION] Check if customer exist
-            affiliate = affiliate_customer.objects.get(
-                customer_id=cid, affiliate=request.user.affiliate
+            # for new customer: no need hn for create affiliate_customer after customer giving consent
+            hn = request.data.get("hn", "None")
+
+            # Check is need customer's permission ? ------------------------------
+            # Get the list of affiliate IDs for the given customer
+            customer_affiliate_ids = (
+                affiliate_customer.objects.filter(customer_id=cid)
+                .order_by("created_at")
+                .values_list("affiliate_id", flat=True)
             )
+
+            # Get the affiliate objects for the customer's affiliates
+            affiliates = affiliate.objects.filter(id__in=customer_affiliate_ids)
+            registered_partners = group_by_partner_id(list(affiliates.values()))
+
+            has_permission_for_partner = False
+            is_requester_registered = False
+
+            if registered_partners:
+                requester_partner_id = request.user.partner.id
+                is_requester_registered = any(
+                    partner["partner_id"] == requester_partner_id
+                    for partner in registered_partners
+                )
+
+                if not is_requester_registered:
+                    partner_obj = partner.objects.get(id=requester_partner_id)
+                    has_permission_for_partner = register_with_partner.objects.filter(
+                        user=cid, partner=partner_obj
+                    ).exists()
+                else:
+                    has_permission_for_partner = True
+            # -------------------------------------------------------------------
+
+            # in case Exist Customer: re-check hn
+            if not has_permission_for_partner:
+                if not hn or hn == "None":
+                    return JsonResponse(
+                        {
+                            "error": "HN is required",
+                            "error_i18n": "hnIsRequired",
+                        },
+                        status=status.HTTP_400_BAD_REQUEST,
+                    )
+
+                is_hn_already_used = affiliate_customer.objects.filter(
+                    hn=hn, affiliate=request.user.affiliate
+                ).exists()
+
+                if is_hn_already_used:
+                    return JsonResponse(
+                        {
+                            "error": "HN is already used",
+                            "error_i18n": "hnIsAlreadyUsed",
+                        },
+                        status=status.HTTP_400_BAD_REQUEST,
+                    )
+
+            # -------------------------------------------------------------------
+
             customer_obj = customer.objects.get(pk=cid)
 
             # [VALIDATION] Check if customer has active consent
@@ -72,7 +130,7 @@ class ConsentRequest(APIView):
                 user=customer_obj, status="active"
             ).exists()
 
-            if has_active_consent:
+            if has_active_consent and has_permission_for_partner:
                 logging.info(f"Customer (id:{cid}) already has active consent.")
                 return JsonResponse(
                     {
@@ -140,7 +198,14 @@ class ConsentRequest(APIView):
 
             # Generate url for customer
             url = generate_url_consent_slug(
-                customer_obj, destination, consent_type, request.user.id, token
+                customer_obj,
+                destination,
+                consent_type,
+                request.user.id,
+                token,
+                hn,
+                has_active_consent,
+                has_permission_for_partner,
             )
 
             # Send Email or SMS
@@ -148,13 +213,18 @@ class ConsentRequest(APIView):
             if not settings.BYPASS_EXTERNAL_SERVICE:
                 # create client notification log
                 pref_lang = customer_obj.custom_user.notify_lang[:2].upper()
-                affiliate_name = affiliate.affiliate.name_th if pref_lang == "TH" else affiliate.affiliate.name_en
+                # affiliate_name = affiliate.affiliate.name_th if pref_lang == "TH" else affiliate.affiliate.name_en
+                affiliate_name = (
+                    request.user.affiliate.name_th
+                    if pref_lang == "TH"
+                    else request.user.affiliate.name_en
+                )
                 recipient = dict(
                     id=None,
-                    partner=affiliate.affiliate.partner.id,
-                    client_receiver=customer_obj.custom_user.id, 
+                    partner=request.user.partner.id,
+                    client_receiver=customer_obj.custom_user.id,
                     title=customer_obj.custom_user.title,
-                    first_name=customer_obj.custom_user.first_name, 
+                    first_name=customer_obj.custom_user.first_name,
                     middle_name=customer_obj.custom_user.middle_name,
                     last_name=customer_obj.custom_user.last_name,
                 )
@@ -175,7 +245,11 @@ class ConsentRequest(APIView):
 
                     else:
                         # Send SMS to customer using celery
-                        sms_recipient = dict(id=customer_obj.custom_user.id, partner=affiliate.affiliate.partner.id)
+                        # sms_recipient = dict(id=customer_obj.custom_user.id, partner=affiliate.affiliate.partner.id)
+                        sms_recipient = dict(
+                            id=customer_obj.custom_user.id,
+                            partner=request.user.partner.id,
+                        )
                         send_sms_corp(
                             mail_template_no="consent-adult",
                             recipient=sms_recipient,
@@ -200,7 +274,7 @@ class ConsentRequest(APIView):
             )
             return JsonResponse(response_body)
 
-        except (customer.DoesNotExist, affiliate_customer.DoesNotExist):
+        except customer.DoesNotExist:
             logging.error(
                 f"user({request.user}) failed to request consent to customer({cid}) because customer does not exist."
             )
@@ -233,7 +307,6 @@ class ConsentRequest(APIView):
 
 
 class ConsentResponse(APIView):
-
     def get(self, request):
         try:
             # Get parameters from url
@@ -244,10 +317,24 @@ class ConsentResponse(APIView):
             staff_id = request.query_params.get("staff_id")
             ws_token = request.query_params.get("ws_token")
             is_withdraw = request.query_params.get("is_withdraw", None)
+            hn = request.query_params.get("hn", None)
+            is_active = request.query_params.get("is_active", None)
+            is_permitted = request.query_params.get("is_permitted", None)
 
             # Decrypt parameters
-            [uid, contact_val, cs_type, sid, ws_token] = decrypt_customer_info(
-                request, uidb64, token, contact, consent_type, staff_id, ws_token
+            [uid, contact_val, cs_type, sid, ws_token, hn, is_active, is_permitted] = (
+                decrypt_customer_info(
+                    request,
+                    uidb64,
+                    token,
+                    contact,
+                    consent_type,
+                    staff_id,
+                    ws_token,
+                    hn,
+                    is_active,
+                    is_permitted,
+                )
             )
 
             # Check if customer has active consent
@@ -255,7 +342,7 @@ class ConsentResponse(APIView):
                 user_id=uid, status="active"
             ).exists()
 
-            if not is_withdraw and has_active_consent:
+            if not is_withdraw and has_active_consent and is_permitted == "True":
                 logging.info(f"Customer (id:{uid}) already has active consent.")
                 return JsonResponse(
                     {
@@ -280,6 +367,9 @@ class ConsentResponse(APIView):
                     "staff_id": sid,
                     "customer_info": customer_data,
                     "ws_token": ws_token,
+                    "hn": hn,
+                    "is_active": is_active,
+                    "is_permitted": is_permitted,
                 },
                 safe=False,
             )
@@ -335,7 +425,7 @@ class ConsentResponse(APIView):
             customer.DoesNotExist,
             custom_user.DoesNotExist,
             account_setting.DoesNotExist,
-        ):
+        ) as error:
             logging.error(
                 f"customer({customer_id}) trying to give consent but some data does not exist: {error}."
             )
@@ -466,7 +556,7 @@ class ConsentResponse(APIView):
                 PROJECT_DIR,
                 f"protected/client/u_{format(customer_id, '08d')}/consent/{pdf_file_name}",
             )
-            
+
             os.rename(consent_file, renamed_consent_file)
 
             # Retry the file operation after a short delay if it fails due to a PermissionError
@@ -554,7 +644,6 @@ class ConsentResponse(APIView):
 
 
 class Consent(APIView):
-
     @method_decorator(csrf_protect)
     def put(self, request):
         customer_id = int(request.query_params.get("customer_id"))
@@ -575,24 +664,22 @@ class Consent(APIView):
 
 
 class ConsentWithdraw(APIView):
-
     @method_decorator(csrf_protect)
     def put(self, request):
         # Save consent data to the database
         try:
             cid = request.data.get("cid")
             staff_id = request.data.get("staff_id")
-            consent_obj = (
-                consent.objects.filter(user_id=cid)
-                .filter(status="active")
-            )
-                
+            consent_obj = consent.objects.filter(user_id=cid).filter(status="active")
+
             if len(consent_obj):
                 consent_obj[0].status = "archived"
                 consent_obj[0].withdrawn_at = datetime.now()
                 consent_obj[0].withdrawal_requester = staff_id
                 consent_obj[0].save()
-                logging.info(f"Customer (id: {cid}) consent are withdrawn by {request.user}.")
+                logging.info(
+                    f"Customer (id: {cid}) consent are withdrawn by {request.user}."
+                )
 
         except Exception as error:
             logging.error(
@@ -696,7 +783,7 @@ class ConsentWithdraw(APIView):
             )
             return JsonResponse(response_body)
 
-        except (customer.DoesNotExist):
+        except customer.DoesNotExist:
             logging.error(
                 f"ser({request.user}) failed to request withdraw consent to customer({cid}) because customer does not exist."
             )
@@ -729,7 +816,6 @@ class ConsentWithdraw(APIView):
 
 
 class ConsentInfo(APIView):
-
     def get(self, request):
         """
         Get customer's consent document.
@@ -759,7 +845,9 @@ class ConsentInfo(APIView):
 
             # lastest consent is archive already ?
             try:
-                latest_conset_status_is_archive = consent_objs.first().status == "archive"
+                latest_conset_status_is_archive = (
+                    consent_objs.first().status == "archive"
+                )
             except AttributeError:
                 logging.info("Unable to retrieve the first object from consent_objs")
             except Exception as e:
@@ -767,7 +855,6 @@ class ConsentInfo(APIView):
 
             # If customer has active consent, return consent info
             if active_consent_obj:
-
                 # Check if consent file is store in this system
                 is_consent_store_in_sys = os.path.exists(
                     os.path.join(
@@ -779,7 +866,6 @@ class ConsentInfo(APIView):
 
                 # If not store in this system, create and encrypt pdf
                 if not is_consent_store_in_sys:
-
                     logging.info(
                         "Creating PDF file for an active ADULT consent which not store in this system ..."
                     )
@@ -826,7 +912,7 @@ class ConsentInfo(APIView):
                     )
 
                     os.rename(consent_file, renamed_consent_file)
-                    
+
                     # Retry the file operation after a short delay if it fails due to a PermissionError
 
                     while True:
@@ -906,7 +992,6 @@ class ConsentInfo(APIView):
 
 
 class ActiveConsent(APIView):
-
     def get(self, request):
         """
         Get customer's active consent status.
@@ -960,9 +1045,7 @@ class ActiveConsent(APIView):
 
 
 def get_report_consent(request, report_hash, report_name):
-
     if request.method == "GET":
-
         pdf_obj = get_object_or_404(
             consent, hash_path=report_hash, real_path=report_name
         )

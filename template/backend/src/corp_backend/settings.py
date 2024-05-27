@@ -64,6 +64,7 @@ INSTALLED_APPS = [
     "account",
     "partner",
     "affiliate",
+    "customer",
     # Customer
     "user_account",
     "user_profile",

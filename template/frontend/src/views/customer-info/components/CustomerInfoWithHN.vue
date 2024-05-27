@@ -20,6 +20,7 @@ const { t } = useI18n()
 const data = computed(() => [
   [t('title.customerName'), identifier.value.fullname],
   [t('title.hn'), identifier.value.hn],
+  [t('title.birthDate'), identifier.value.dob]
 ])
 
 // ----------------------------------------------------------------
@@ -31,6 +32,7 @@ import { customerRegistrationIdentifier } from '@/stores/customer'
 const identifier = computed<ICustomerIdentifier>(() => ({
   hn: customerRegistrationIdentifier.value.hn,
   fullname: customerRegistrationIdentifier.value.fullname,
+  dob: customerRegistrationIdentifier.value.dob,
 }))
 
 // -----------------------------------------------------------------

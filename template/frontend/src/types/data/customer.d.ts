@@ -74,11 +74,13 @@ export interface ICustomerProfile {
 
 export interface ICustomerIdentifier {
   hn: string
-  fullname: string
+  fullname: string,
+  dob: string
 }
 
 export interface ICustomerRegistrationIdentifier {
   id: number | undefined
   hn: string
-  fullname: string
+  fullname: string,
+  dob: string
 }

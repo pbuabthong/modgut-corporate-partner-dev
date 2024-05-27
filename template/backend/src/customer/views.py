@@ -1,0 +1,170 @@
+from django.utils.decorators import method_decorator
+from authentication.decorators import permission_required
+
+from rest_framework import status
+from rest_framework.views import APIView
+from django.http import JsonResponse
+
+from django.conf import settings
+from customer.utils import group_by_partner_id
+from customer.models import register_with_partner
+from partner.models import partner
+from account.models import User
+from consents.models import consent
+from affiliate.models import affiliate, affiliate_customer
+
+
+class ActivePermission(APIView):
+    def get(self, request):
+        try:
+            customer_id = request.GET.get("customer_id")
+
+            if not customer_id:
+                return JsonResponse(
+                    {"error": "customer_id are required"},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+
+            # Get the list of affiliate IDs for the given customer
+            customer_affiliate_ids = (
+                affiliate_customer.objects.filter(customer_id=customer_id)
+                .order_by("created_at")
+                .values_list("affiliate_id", flat=True)
+            )
+
+            # Get the affiliate objects for the customer's affiliates
+            affiliates = affiliate.objects.filter(id__in=customer_affiliate_ids)
+            registered_partners = group_by_partner_id(list(affiliates.values()))
+
+            # Check if there are active consents
+            is_active = consent.objects.filter(
+                user_id=customer_id, status="active"
+            ).exists()
+
+            if registered_partners:
+                requester_partner_id = request.user.partner.id
+                is_requester_registered = any(
+                    partner["partner_id"] == requester_partner_id
+                    for partner in registered_partners
+                )
+
+                if not is_requester_registered:
+                    partner_obj = partner.objects.get(id=requester_partner_id)
+                    registration_exists = register_with_partner.objects.filter(
+                        user=customer_id, partner=partner_obj
+                    ).exists()
+                    return JsonResponse(
+                        {"is_active": is_active, "is_permitted": registration_exists}
+                    )
+
+        except Exception as e:
+            return JsonResponse(
+                {"error": str(e)}, status=status.HTTP_500_INTERNAL_SERVER_ERROR
+            )
+
+
+class PermissionRequest(APIView):
+    @method_decorator(permission_required("create_customer"))
+    def post(self, request):
+        try:
+            hn = request.data.get("hn")
+            if not hn:
+                return JsonResponse(
+                    {
+                        "error": "HN is required",
+                        "error_i18n": "hnIsRequired",
+                    },
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+
+            customer_id = int(request.data.get("customer_id"))
+            permission_method = request.data.get("permission_method")
+            permission_destination = request.data.get("permission_destination")
+
+            # Check if the HN is already used
+            is_hn_already_used = affiliate_customer.objects.filter(
+                hn=hn, affiliate=request.user.affiliate
+            ).exists()
+
+            if is_hn_already_used:
+                return JsonResponse(
+                    {
+                        "error": "HN is already used",
+                        "error_i18n": "hnIsAlreadyUsed",
+                    },
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+
+            # Get partner object
+            partner_obj = partner.objects.get(id=settings.PARTNER_ID)
+
+            # Get staff object
+            staff_obj = User.objects.get(
+                id=request.user.id, partner=settings.PARTNER_ID
+            )
+
+            try:
+                affiliate_customer.objects.create(
+                    hn=hn,
+                    customer_id=customer_id,
+                    affiliate_id=request.user.affiliate_id,
+                )
+            except Exception as error:
+                return JsonResponse(
+                    {
+                        "error": str(error),
+                    },
+                )
+
+            # Save consent data to the database
+            try:
+                permission_obj = register_with_partner()
+                permission_obj.user = customer_id
+                permission_obj.partner = partner_obj
+                permission_obj.permission_method = permission_method
+                permission_obj.permission_destination = permission_destination
+                permission_obj.permission_requester = staff_obj
+                permission_obj.save()
+                return JsonResponse(
+                    {
+                        "message": "Create consent success",
+                        "message_i18n": "success.givenConsent",
+                    }
+                )
+            except Exception as error:
+                return JsonResponse(
+                    {
+                        "error": str(error),
+                    },
+                )
+        except Exception as error:
+            return JsonResponse(
+                {
+                    "error": str(error),
+                },
+            )
+
+
+class CheckHN(APIView):
+    def get(self, request):
+        hn = request.query_params.get("hn")
+
+        # Check if the HN is already used
+        is_hn_already_used = affiliate_customer.objects.filter(
+            hn=hn, affiliate=request.user.affiliate
+        ).exists()
+
+        if is_hn_already_used:
+            return JsonResponse(
+                {
+                    "error": "HN is already used",
+                    "error_i18n": "hnIsAlreadyUsed",
+                },
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        return JsonResponse(
+            {
+                "message": "pass",
+            },
+        )
