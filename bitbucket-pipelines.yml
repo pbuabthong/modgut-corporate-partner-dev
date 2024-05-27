@@ -152,6 +152,9 @@ definitions:
           #  Get the public key from the environment variable and decode it
           - DECODED_PUBLIC_KEY=$(echo "$PUBLIC_KEY_ANSIBLE_USER" | base64 -d)
 
+          # Snapshot the source disk of each Running VM
+          - gcloud compute disks snapshot $GCLOUD_SRC_DISK --snapshot-names=v-update-$GCLOUD_SRC_DISK-$(date +%Y-%m-%d-%H-%M-%S) --project=$GCLOUD_PROJECT --zone=$GCLOUD_SRC_DISK_ZONE --storage-location=asia-east2
+
           #  Start VM (modgut-s2-partner-template) if it is TERMINATED
           - |
             if gcloud compute instances describe $VM_NAME --project=$GCLOUD_PROJECT --zone=$GCLOUD_SRC_DISK_ZONE | grep -q "status: TERMINATED"; then
@@ -303,6 +306,43 @@ definitions:
           - gcloud auth activate-service-account --key-file=gcp-key.json
           - gcloud compute instances add-labels $TARGET_VM_NAME --labels=app_version="$APP_VERSION",template_version="$TEMPLATE_VERSION" --zone=$GCLOUD_SRC_DISK_ZONE --project=$GCLOUD_PROJECT
 
+    - step: &snapshot-template
+        name: Snapshot the source disk of S2 Template VM
+        image: google/cloud-sdk
+        script:
+          - echo $GCLOUD_API_KEY > gcp-key.json
+          - gcloud auth activate-service-account --key-file=gcp-key.json
+          # Before snapshotting the source disk, we are going to delete the old snapshots to have only the latest 5 snapshots
+          # - gcloud compute snapshots list --filter="name~^v-update-$GCLOUD_SRC_DISK" --format="value(name)" | sort -r | tail -n +6 | xargs -I {} gcloud compute snapshots delete {} --quiet
+          - gcloud compute disks snapshot $GCLOUD_SRC_DISK --snapshot-names=v-update-$GCLOUD_SRC_DISK-$(date +%Y-%m-%d-%H-%M-%S) --project=$GCLOUD_PROJECT --zone=$GCLOUD_SRC_DISK_ZONE --storage-location=asia-east2
+
+          # Get the list of all snapshots sorted by creation timestamp (ascending)
+          - snapshots=$(gcloud compute snapshots list --project="$GCLOUD_PROJECT" --format="value(name)" --sort-by=creationTimestamp --filter="name~^$GCLOUD_SRC_DISK")
+          - echo "$snapshots"
+          
+          # Convert the list of snapshots to an array
+          - |
+            snap_arrays=()
+            while IFS= read -r line; do
+              snap_arrays+=("$line")
+            done <<< "$snapshots"
+          
+          # Get the number of snapshots that should be deleted
+          - num_snapshots_to_delete=$((${#snap_arrays[@]} - 5))
+          - echo "$num_snapshots_to_delete"
+
+          # If there are more than 5 templates, delete the older ones
+          - |
+            if [ "$num_snapshots_to_delete" -gt 0 ]; then
+              for ((i = 0; i < num_snapshots_to_delete; i++)); do
+                each_snap=${snap_arrays[i]} 
+                echo "Snapshot that should be delete: $each_snap"
+                gcloud compute instance-templates delete $each_snap --project="$GCLOUD_PROJECT" --quiet
+              done
+            else
+              echo "There are 5 or fewer instance templates. No deletion needed."
+            fi
+
 pipelines:
   pull-requests:
     develop:
@@ -380,6 +420,10 @@ pipelines:
           deployment: Test
 
   custom:
+    snapshot:
+      - step:
+          <<: *snapshot-template
+          deployment: Test
     label-vm:
       - step:
           <<: *add-gcp-labels-via-startup-script
