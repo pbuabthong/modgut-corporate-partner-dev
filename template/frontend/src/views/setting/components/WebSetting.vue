@@ -109,7 +109,7 @@ initValidationState(dataKeys)
 import axios, { AxiosError } from 'axios'
 import { ValidationError } from 'joi'
 
-function submitConfig() {
+async function submitConfig() {
   try {
     // Reset old validation state
     resetValidationState()
@@ -117,7 +117,7 @@ function submitConfig() {
     const validation = validateWebConfig(partnerInfo.value as IPartner)
     if (validation.error) throw validation.error
     displayMessage.value.isShown = false
-    saveConfig()
+    await saveConfig()
     clearDirty()
     return router.push({ name: 'setting', query: route.query })
   } catch (error) {
@@ -151,8 +151,6 @@ async function saveConfig() {
     const result = await axios.put(`/api/partner/config`, body, getCSRFConfig())
     if (!result.data.notified) return
     showToast('success', t('success.notifiedStaff'), t('instruction.notifyEditedPartner'))
-    const { editsection, ...updatedQuery } = route.query
-    return router.push({ name: 'partnerInfo', query: updatedQuery })
   } catch (error) {
     displayMessage.value.severity = 'error'
     if (error instanceof AxiosError) {
