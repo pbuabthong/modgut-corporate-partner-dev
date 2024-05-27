@@ -1,13 +1,13 @@
 <template>
   <div v-if="props.consentPlainText == 'en'" class="tw-leading-relaxed">
-    <p class="tw-font-bold tw-text-center tw-my-3 tw-text-lg">
+    <p class="tw-font-bold tw-text-center tw-my-3 tw-text-base">
       Letter of Consent to Collect, Use, and Disclose Personal Information of Mod Gut’s Gut
       Microbiome Test Service
     </p>
 
     <p class="tw-text-right tw-my-3 tw-overflow-hidden tw-whitespace-nowrap">Date______________</p>
 
-    <div class="sm:tw-flex-col md:tw-flex md:tw-flex-row ">
+    <div class="sm:tw-flex-col md:tw-flex md:tw-flex-row">
       <div class="tw-flex">
         <p class="tw-whitespace-nowrap tw-w-fit tw-indent-4 md:tw-indent-12">I am</p>
         <p class="tw-overflow-hidden tw-whitespace-nowrap">
@@ -17,7 +17,9 @@
       </div>
 
       <div class="tw-overflow-hidden tw-my-3 md:tw-my-0">
-        <p class="tw-w-fit tw-inline tw-whitespace-normal md:tw-whitespace-nowrap">with the identity card number/passport number</p>
+        <p class="tw-w-fit tw-inline tw-whitespace-normal md:tw-whitespace-nowrap">
+          with the identity card number/passport number
+        </p>
         <p class="tw-whitespace-nowrap tw-inline">
           _________________________________________________________________________________________________
         </p>
@@ -89,8 +91,8 @@
     </p>
   </div>
 
-  <div v-else class="tw-leading-relaxed">
-    <p class="tw-font-bold tw-text-center tw-my-3 tw-text-lg">
+  <div v-else-if="props.consentPlainText == 'th'" class="tw-leading-relaxed">
+    <p class="tw-font-bold tw-text-center tw-my-3 tw-text-base">
       หนังสือยินยอมให้เก็บรวบรวม ใช้ และเปิดเผยข้อมูลส่วนบุคคล
     </p>
 

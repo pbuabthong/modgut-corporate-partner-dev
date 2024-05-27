@@ -14,7 +14,7 @@ logging = logging.getLogger(__name__)
 
 
 def decrypt_customer_info(
-    request, uidb64, token, contact, consent_type, staff_id, ws_token
+    request, uidb64, token, contact, consent_type, staff_id, ws_token, hn, is_active, is_permitted
 ):
 
     uid = force_str(urlsafe_base64_decode(uidb64))
@@ -22,6 +22,9 @@ def decrypt_customer_info(
     consent_type = force_str(urlsafe_base64_decode(consent_type))
     staff_id = force_str(urlsafe_base64_decode(staff_id))
     ws_token = force_str(urlsafe_base64_decode(ws_token))
+    hn = force_str(urlsafe_base64_decode(hn))
+    is_active = force_str(urlsafe_base64_decode(is_active))
+    is_permitted = force_str(urlsafe_base64_decode(is_permitted))
 
     try:
         customer_obj = customer.objects.get(pk=uid)
@@ -37,4 +40,4 @@ def decrypt_customer_info(
 
     if customer_obj and generate_token.check_token(customer_obj, token):
         logging.info(f"Successfully decrypt customer info.")
-        return [uid, contact, consent_type, staff_id, ws_token]
+        return [uid, contact, consent_type, staff_id, ws_token, hn, is_active, is_permitted]

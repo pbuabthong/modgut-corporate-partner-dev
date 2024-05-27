@@ -105,12 +105,14 @@ export const CUSTOMER_PROFILE_FORM_INIT_STATE: ICustomerProfile = {
 export const CUSTOMER_IDENTIFIER_INIT_STATE: ICustomerIdentifier = {
   hn: '',
   fullname: '',
+  dob: ''
 }
 
 export const CUSTOMER_REGISTRATION_STORE_INIT_STATE: ICustomerRegistrationIdentifier = {
   id: undefined,
   hn: '',
   fullname: '',
+  dob: ''
 }
 
 import NATIONALITY_LIST from '@/assets/json/nation-wo-th.json'
