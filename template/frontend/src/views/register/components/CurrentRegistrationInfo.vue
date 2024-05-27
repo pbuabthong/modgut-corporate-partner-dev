@@ -23,9 +23,9 @@ const { t } = useI18n()
 const data = computed(() =>
   [
     [t('title.customerName'), identifier.value.fullname],
+    [t('title.birthDate'), identifier.value.dob],
     [t('title.hn'), route.query.isExistingCustomer == '1' && route.query.hn ? route.query.hn as string : identifier.value.hn],
     [t('id.kit'), route.query.htid as string],
-    [t('title.birthDate'), identifier.value.dob]
   ].filter((item) => item[1])
 )
 
