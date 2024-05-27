@@ -331,16 +331,16 @@ definitions:
           - num_snapshots_to_delete=$((${#snap_arrays[@]} - 5))
           - echo "$num_snapshots_to_delete"
 
-          # If there are more than 5 templates, delete the older ones
+          # If there are more than 5 snapshots, delete the older ones
           - |
             if [ "$num_snapshots_to_delete" -gt 0 ]; then
               for ((i = 0; i < num_snapshots_to_delete; i++)); do
                 each_snap=${snap_arrays[i]} 
                 echo "Snapshot that should be delete: $each_snap"
-                gcloud compute instance-templates delete $each_snap --project="$GCLOUD_PROJECT" --quiet
+                gcloud compute snapshots delete $each_snap --project="$GCLOUD_PROJECT" --quiet
               done
             else
-              echo "There are 5 or fewer instance templates. No deletion needed."
+              echo "There are 5 or fewer snapshots. No deletion needed."
             fi
 
 pipelines:
