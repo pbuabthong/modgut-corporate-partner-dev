@@ -85,11 +85,14 @@
 </template>
 
 <script setup lang="ts">
+import { ref, watch, PropType } from 'vue'
+
 import Dialog from 'primevue/dialog'
 import DataTable from '@/components/DataTable.vue'
 import RichCell from '@/components/RichCell.vue'
 import Header from '@/components/Header.vue'
-import { ref, watch, PropType } from 'vue'
+
+import { ROLE_IDS } from '@/modules/role'
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
@@ -129,8 +132,8 @@ watch(
   (oldVal, newVal) => {
     if (oldVal.length > newVal.length) removeUsedAccounts()
     else if (oldVal.length < newVal.length) {
-      getNoAffAccountList(role_id.Admin)
-      getNoAffAccountList(role_id.superAdmin)
+      getNoAffAccountList(ROLE_IDS['Admin'])
+      getNoAffAccountList(ROLE_IDS['Super Admin'])
     }
   }
 )
@@ -182,7 +185,6 @@ import { useAccount } from '@/composables/account'
 import axios from 'axios'
 const { insertAccountDT } = useAccount()
 
-const role_id = { superAdmin: 2, Admin: 3 }
 const accountsWithoutAffiliate = ref<IAccount[]>([])
 
 async function getNoAffAccountList(roleId: number) {
@@ -212,8 +214,8 @@ async function getNoAffAccountList(roleId: number) {
 async function getNoAffAccount() {
   //TODO: get role id from backend
   if (route.name === 'addAffiliate') {
-    await getNoAffAccountList(role_id.Admin)
-    await getNoAffAccountList(role_id.superAdmin)
+    await getNoAffAccountList(ROLE_IDS['Admin'])
+    await getNoAffAccountList(ROLE_IDS['Super Admin'])
   }
 }
 

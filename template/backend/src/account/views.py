@@ -760,6 +760,34 @@ class StaffRole(APIView):
                 status=status.HTTP_500_INTERNAL_SERVER_ERROR,
             )
 
+class StaffRoleID(APIView):
+    permission_classes = [IsAuthenticated]
+
+    @method_decorator(csrf_protect)
+    def get(self, request):
+        """
+        Get ids of system roles
+        """
+        try:
+            
+            # Create a system role <> id mapping
+            system_role_id_map = {}
+            system_role_objs = Group.objects.all()
+            for role in system_role_objs:
+                system_role_id_map[role.name] = role.id
+
+            return JsonResponse(system_role_id_map, status=status.HTTP_200_OK)
+
+        except Exception as e:
+            logging.error(f"Error occured while getting system role ids: {e}")
+            return JsonResponse(
+                {
+                    "error": f"Error occured while getting system role ids",
+                    "error_i18n": "getRoleIds",
+                },
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            )
+
 
 class StaffDisplayRole(APIView):
     permission_classes = [IsAuthenticated]

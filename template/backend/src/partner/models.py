@@ -91,3 +91,9 @@ class partner(models.Model):
     int_ip = models.CharField(max_length=16, null=True)
     ext_ip = models.CharField(max_length=16, null=True)
     bb_knownhost_uuid = models.CharField(max_length=64, null=True)
+
+class partner_template(models.Model):
+    app_ver = models.CharField(max_length=10)
+    gcp_instance_template_name = models.CharField(max_length=256)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
