@@ -1,22 +1,11 @@
 <template>
   <div>
     <div class="tw-flex tw-flex-col xl:tw-flex-row">
-      <Header
-        :title="route.query.isWithdraw ? t('title.withdrawConsent') : t('title.consent')"
-        :icon="detail.icon"
-      >
+      <Header :title="getTitle" :icon="detail.icon">
         <template #subtitle>
-          {{
-            route.query.isWithdraw
-              ? t('instruction.fillInWithdrawCosentChannel[0]')
-              : t('instruction.fillInCosentChannel[0]')
-          }}
+          {{ t('instruction.fillInCosentChannel[0]') }}
           <span class="tw-font-medium tw-underline tw-lowercase">{{ detail.channel }}</span>
-          {{
-            route.query.isWithdraw
-              ? t('instruction.fillInWithdrawCosentChannel[1]')
-              : t('instruction.fillInCosentChannel[1]')
-          }}
+          {{ t('instruction.fillInCosentChannel[1]') }}
         </template>
       </Header>
       <div class="tw-mr-0 tw-ml-auto tw-mt-6 xl:tw-mt-0">
@@ -153,8 +142,6 @@
       ref="confirmSendConsentRequestDialog"
       @confirm="sendConsentRequest"
       :destination="destination"
-      :hn="customerRegistrationIdentifier.hn"
-      :fullname="customerRegistrationIdentifier.fullname"
     />
     <ReceivedDialog :receivedNotify="receivedNotify" />
     <ConfirmConsentedDialog ref="confirmConsentedDialog" @confirm="confirmConsented" />
@@ -198,6 +185,8 @@ const { displayMessage } = useDisplayMessage()
 
 import { useLoading } from '@/composables/loading'
 const { isLoading, setLoading } = useLoading(false)
+
+import { getRegistrationPersist } from '@/stores/kit'
 
 // Page detail ---------------------------------------------------------------
 
@@ -342,7 +331,12 @@ async function sendConsentRequest() {
       resultPage = '/consent/give/'
     }
 
-    const body = { destination: destination.value, channel: route.query.channel, cid: customerId }
+    const body = {
+      destination: destination.value,
+      channel: route.query.channel,
+      cid: customerId,
+      hn: route.query.hn ? route.query.hn : undefined,
+    }
     const result = await axios.post(requestConsentAPI, body, getCSRFConfig())
 
     // Start cooldown for 'Resend' button
@@ -399,12 +393,14 @@ function openConfirmConsentedDialog() {
   confirmConsentedDialog.value.visible = true
 }
 
-import { getRegistrationPersist } from '@/stores/kit'
-
 function confirmConsented() {
   // check user already fill kit form
   if (getRegistrationPersist()) router.push({ name: 'registerKitConfirmProfile' })
-  else router.push({ name: 'registerKit', query: { cid: route.query.cid, consented: 1, htid: route.query.htid } })
+  else
+    router.push({
+      name: 'registerKit',
+      query: { cid: route.query.cid, consented: 1, htid: route.query.htid },
+    })
 }
 
 // ---------------------------------------------------------------------------
@@ -443,4 +439,19 @@ async function initCustomerInfo() {
 initCustomerInfo()
 
 // --------------------------------------------------------------------------
+
+const getTitle = computed(() => {
+  if (route.query.isWithdraw) {
+    return t('title.withdrawConsent')
+  } else if (route.query.isActive && !route.query.isPermitted) {
+    return t('title.registrationAndConsent[0]')
+  } else if (!route.query.isActive && !route.query.isPermitted && route.query.isExistingCustomer) {
+    return `${t('title.registrationAndConsent[0]')} ${t('title.registrationAndConsent[1]')} ${t(
+      'title.registrationAndConsent[2]'
+    )}`
+  } else if (!route.query.isActive && route.query.isPermitted) {
+    return t('title.registrationAndConsent[2]')
+  }
+  return t('title.registrationAndConsent[2]')
+})
 </script>

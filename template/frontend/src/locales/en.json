@@ -27,6 +27,7 @@
     "affiliateAll": "All Affiliates",
     "affiliateStatus": "Status of Affiliate",
     "customerInfo": "Customer Information",
+    "basicCustomerInfo": "Basic Customer Information",
     "customer": "Customer",
     "customers": "List of Customers",
     "customersNumber": "Number of Customers",
@@ -146,7 +147,8 @@
     "package": "Packages",
     "siteAdmin": "Site Admin",
     "affiliateInfo": "Affiliate Information",
-    "download": "Download"
+    "download": "Download",
+    "registrationAndConsent": ["Customer account registration", "and", "Consent"]
   },
   "id": {
     "account": "Account ID",
@@ -409,7 +411,8 @@
     "continueQuestionnaire": "Continue taking questionnaire",
     "viewCustomerInfo": "View customer information",
     "viewRegisteredKits": "View registered sample collection kits",
-    "viewUserAccount": "View user account"
+    "viewUserAccount": "View user account",
+    "scrollToBottom": "Scroll to Bottom"
   },
   "instruction": {
     "reportDateDiff": "Report will be sent in {diff} day(s).",
@@ -429,7 +432,7 @@
     "onlyForConsentSending": "Use for sending the consent document this time only.",
     "onlyForWithdrawConsentSending": "Use for sending the consent withdrawal document this time only.",
     "paperConsent": "Use paper consent",
-    "chooseconsentTypes": "Choose methods to send consent document",
+    "chooseconsentTypes": ["Please choose a method for sending a consent document", "Please select a method for sending a request", "to register a customer account with a new service provider", "and a consent document"],
     "chooseWithdrawConsentTypes": "Choose methods to send consent withdrawal document",
     "chooseConsentAlternativeMethods": "Choose alternative methods to send a consent document",
     "thaiName": "Name must be in Thai",
@@ -440,7 +443,7 @@
       ", who had already signed the paper consent form.",
       "Please print out this consent document for a customer to sign and press the button to confirm after the customer signs it."
     ],
-    "confirmConsentByCustomer": "I confirm to provide the consent.",
+    "confirmConsentByCustomer": ["I confirm to provide the consent.", "I authorize the registration of an account with the new provider.", "I authorize the registration of an account with the new provider and confirm my consent."],
     "confirmWithdrawConsentByCustomer": "I confirm to withdraw the consent.",
     "findExistingIDCard": "Use to search for an existing customer from an ID card number.",
     "findExistingName": "Use to search for an existing customer from first name and last name.",
@@ -486,6 +489,10 @@
       "title": "This customer will not be able to register for a new sample collection kit because an existing order is still being processed.",
       "subtitle": "You can register a new sample collection kit with this customer after their order is complete. Please confirm to register this customer."
     },
+    "confirmAddExistingCustomer": {
+      "title": "Confirm adding new customer information",
+      "subtitle": "Will be added to the affiliate"
+    },
     "cannotAddDisplayRole": "{role} can have only one display role.",
     "slug": "Used for website URL. (Ex: https://[sub-domain].modgut.com)",
     "pressEnterAfterTypingUnderlyingDisease": "Please press Enter after typing various underlying disease.",
@@ -530,10 +537,10 @@
     "confirmConsented": "Confirm that the customer has given consent and proceed.",
     "confirmCustomerGivenConsent": "Confirm that the customer has given consent.",
     "confirmSendConsentRequest": {
-      "confirm": "Please confirm that the information is correct.",
+      "confirm": "Please confirm that the information below is correct",
       "give": {
-        "mobile": "Send the consent document to a phone number.",
-        "email": "Send the consent document to an email."
+        "mobile": "The system will send details to a mobile number of a customer.",
+        "email": "The system will send details to an email of a customer."
       },
       "withdraw": {
         "mobile": "Send the consent withdrawal document to a phone number.",

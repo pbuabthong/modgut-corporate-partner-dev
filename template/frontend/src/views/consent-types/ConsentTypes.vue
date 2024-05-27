@@ -5,11 +5,7 @@
     </div>
     <div class="tw-py-12">
       <div class="sm:tw-text-2xl tw-text-xl tw-font-medium tw-text-center tw-mb-12">
-        {{
-          route.query.isWithdraw
-            ? t('instruction.chooseWithdrawConsentTypes')
-            : t('instruction.chooseconsentTypes')
-        }}
+        <div v-html="getTitle"></div>
       </div>
       <div
         class="tw-flex sm:tw-flex-row tw-flex-col tw-items-center sm:tw-items-stretch tw-justify-center sm:tw-gap-12 tw-gap-6"
@@ -39,6 +35,8 @@
   </div>
 </template>
 <script lang="ts" setup>
+import { computed } from 'vue'
+
 import JumboButton from '@/components/JumboButton.vue'
 import CurrentRegistrationInfo from '@/views/register/components/CurrentRegistrationInfo.vue'
 import { useI18n } from 'vue-i18n'
@@ -47,4 +45,21 @@ const { t } = useI18n()
 import { useRouter, useRoute } from 'vue-router'
 const router = useRouter()
 const route = useRoute()
+
+// --------------------------------------------------------------------------
+
+const getTitle = computed(() => {
+  if (route.query.isWithdraw) {
+    return t('instruction.chooseWithdrawConsentTypes')
+  } else if (route.query.isActive && !route.query.isPermitted) {
+    return `${t('instruction.chooseconsentTypes[1]')}<br>${t('instruction.chooseconsentTypes[2]')}`
+  } else if (!route.query.isActive && !route.query.isPermitted && route.query.isExistingCustomer) {
+    return `${t('instruction.chooseconsentTypes[1]')}<br>${t('instruction.chooseconsentTypes[2]')} ${t(
+      'instruction.chooseconsentTypes[3]'
+    )}`
+  } else if (!route.query.isActive && route.query.isPermitted) {
+    return `${t('instruction.chooseconsentTypes[0]')}`
+  }
+  return `${t('instruction.chooseconsentTypes[0]')}`
+})
 </script>

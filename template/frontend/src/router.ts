@@ -208,6 +208,12 @@ const router = createRouter({
           meta: { title: 'Choose Existing Customer' },
         },
         {
+          path: 'existing/customer/basic-info/:id',
+          name: 'customerBasicInfo',
+          component: () => import('./views/customer-basic-info/CustomerBasicInfo.vue'),
+          meta: { title: 'Customer Basic Info' },
+        },
+        {
           path: 'consent',
           name: 'consentTypes',
           component: () => import('./views/consent-types/ConsentTypes.vue'),
@@ -269,7 +275,7 @@ const router = createRouter({
       component: () => import('./templates/light/Light.vue'),
       children: [
         {
-          path: 'give/:uidb64/:token/:contact/:consent_type/:staff_id/:ws_token',
+          path: 'give/:uidb64/:token/:contact/:consent_type/:staff_id/:ws_token/:hn/:is_active/:is_permitted',
           name: 'customerGiveConsent',
           component: () => import('./views/consent-give/ConsentGive.vue'),
           meta: { title: 'Customer Give Consent', cannotExit: true },

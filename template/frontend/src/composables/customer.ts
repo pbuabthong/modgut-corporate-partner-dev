@@ -10,6 +10,7 @@ import {
   IRelatedAffiliateDT,
 } from '@/types/data'
 import { getFullname } from '@/utils/profile'
+import { formatDate } from '@/utils/date'
 import axios from 'axios'
 import { computed, ref } from 'vue'
 
@@ -20,6 +21,7 @@ export function useCustomer() {
     id: customerProfile.value.id,
     fullname: customerProfile.value.id && getFullname(customerProfile.value) || '',
     hn: customerProfile.value.hn,
+    dob: customerProfile.value.dob && formatDate(customerProfile.value.dob) || '',
   }))
 
   async function getCustomers(
