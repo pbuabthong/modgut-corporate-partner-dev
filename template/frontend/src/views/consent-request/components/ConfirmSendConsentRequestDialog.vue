@@ -59,8 +59,12 @@ defineExpose({ visible })
 
 // Customer Info --------------------------------------------------
 
-import { ICustomerIdentifier } from '@/types/data'
 import { customerRegistrationIdentifier, refreshCustomerStore } from '@/stores/customer'
+
+interface ICustomerIdentifier {
+  hn: string
+  fullname: string,
+}
 
 const identifier = computed<ICustomerIdentifier>(() => {
   return {
