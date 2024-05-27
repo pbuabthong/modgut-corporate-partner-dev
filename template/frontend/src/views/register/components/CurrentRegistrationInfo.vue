@@ -25,6 +25,7 @@ const data = computed(() =>
     [t('title.customerName'), identifier.value.fullname],
     [t('title.hn'), route.query.isExistingCustomer == '1' && route.query.hn ? route.query.hn as string : identifier.value.hn],
     [t('id.kit'), route.query.htid as string],
+    [t('title.birthDate'), identifier.value.dob]
   ].filter((item) => item[1])
 )
 
@@ -37,6 +38,7 @@ import { customerRegistrationIdentifier, refreshCustomerStore } from '@/stores/c
 const identifier = computed<ICustomerIdentifier>(() => ({
   hn: route.name != 'registerExisting' ? customerRegistrationIdentifier.value.hn : '',
   fullname: route.name != 'registerExisting' ? customerRegistrationIdentifier.value.fullname : '',
+  dob: route.name != 'registerExisting' ? customerRegistrationIdentifier.value.dob : '',
 }))
 
 async function initCustomer() {
