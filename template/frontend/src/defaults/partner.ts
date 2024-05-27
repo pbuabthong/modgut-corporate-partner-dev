@@ -1,3 +1,4 @@
+import { IChoice } from '@/types'
 import { IPartner, IMasterCode } from '@/types/data'
 
 export const SINGLE_PARTNER_TYPES = [
@@ -44,3 +45,13 @@ export const MASTER_CODE_INIT_STATE: IMasterCode = {
   distributor: '',
   packages: [],
 }
+
+export const PARTNER_TYPE_CHOICES: IChoice[] = [
+  { label: 'partnerType.Group of Hospitals', value: 'Group of Hospitals' },
+  { label: 'partnerType.Group of Wellness Centers', value: 'Group of Wellness Centers' },
+  { label: 'partnerType.Group of Small Partners', value: 'Group of Small Partners' },
+  { label: 'partnerType.Single Hospital', value: 'Single Hospital' },
+  { label: 'partnerType.Single Wellness Center', value: 'Single Wellness Center' },
+  { label: 'partnerType.Single Clinic', value: 'Single Clinic' },
+  { label: 'partnerType.Single Laboratory', value: 'Single Laboratory' },
+]

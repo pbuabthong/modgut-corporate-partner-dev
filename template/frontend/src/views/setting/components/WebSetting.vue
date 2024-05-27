@@ -166,6 +166,7 @@ async function saveConfig() {
 function handleCancel() {
   resetPartnerInfo()
   resetValidationState()
+  displayMessage.value.isShown = false
   router.go(-1)
 }
 

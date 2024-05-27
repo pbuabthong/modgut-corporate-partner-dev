@@ -26,6 +26,7 @@
     "affiliateLocation": "ตำแหน่ง/สาขา",
     "affiliateAll": "หน่วยงานย่อยทั้งหมด",
     "affiliateStatus": "สถานะของหน่วยงานย่อย",
+    "affiliatesCentralEmail": "อีเมลกลางของหน่วยงานย่อย",
     "customerInfo": "ข้อมูลลูกค้า",
     "customer": "ลูกค้า",
     "customers": "รายการลูกค้า",
