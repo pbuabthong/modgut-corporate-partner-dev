@@ -414,6 +414,7 @@
   "instruction": {
     "reportDateDiff": "Report will be sent in {diff} day(s).",
     "chooseRegisterType": "Please choose the type of registration.",
+    "chooseAgeRange": "Please choose the age range of the customer to register test kit.",
     "chooseRegisterAccount": "Please choose the account to register test kit.",
     "chooseAccountToRegis": "Select this account to register.",
     "affiliateEmailForContact": "This email will be used to receive contact from ModGut, such as notification email, service contact, etc.",

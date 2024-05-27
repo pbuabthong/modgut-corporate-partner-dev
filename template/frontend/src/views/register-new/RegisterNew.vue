@@ -1,5 +1,54 @@
 <template>
-
+  <div
+    class="tw-gap-12 tw-my-12 tw-flex tw-flex-col tw-text-center tw-justify-center tw-items-center"
+  >
+    <div class="sm:tw-text-2xl tw-text-xl tw-font-medium">
+      {{ t('instruction.chooseAgeRange') }}
+    </div>
+    <CurrentRegistrationInfo />
+    <div
+      class="tw-flex tw-items-center tw-justify-center sm:tw-flex-row tw-flex-col sm:tw-gap-12 tw-gap-6"
+    >
+      <JumboButton
+        @click="router.push({ name: 'registerExisting', query: { ...route.query } })"
+        :label="t('title.customerExisting')"
+        outlined
+        :disabled="!currentAffiliate"
+      >
+        <i class="fa-solid fa-user tw-text-6xl"></i>
+      </JumboButton>
+      <JumboButton
+        @click="router.push({ name: 'registerNew', query: { ...route.query } })"
+        :label="t('title.customerNew')"
+        :disabled="!currentAffiliate"
+      >
+        <i class="fa-solid fa-children tw-text-6xl"></i>
+      </JumboButton>
+    </div>
+    <Message v-if="!currentAffiliate" severity="warn" :closable="false" class="tw-mt-12">
+      {{ t('instruction.affiliateRequiredToRegisterKit') }}
+    </Message>
+  </div>
 </template>
+<script lang="ts" setup>
+import { computed } from 'vue'
 
-<script lang="ts" setup></script>
+import Message from 'primevue/message'
+import JumboButton from '@/components/JumboButton.vue'
+import CurrentRegistrationInfo from '../register/components/CurrentRegistrationInfo.vue'
+
+import { useI18n } from 'vue-i18n'
+const { t } = useI18n()
+
+import { useRouter, useRoute } from 'vue-router'
+const router = useRouter()
+const route = useRoute()
+
+// Current Account ----------------------------------------
+
+import { accountAuthStore } from '@/stores/auth'
+
+const currentAffiliate = computed(() => accountAuthStore.affiliate?.id)
+
+// --------------------------------------------------------
+</script>
