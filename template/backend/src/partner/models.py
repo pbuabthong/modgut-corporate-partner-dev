@@ -92,7 +92,7 @@ class partner(models.Model):
     ext_ip = models.CharField(max_length=16, null=True)
     bb_knownhost_uuid = models.CharField(max_length=64, null=True)
 
-    # Actor with 
+    # Actor with action
     created_by = models.IntegerField(null=True)
     updated_by = models.IntegerField(null=True)
     activated_at = models.DateTimeField(null=True)
