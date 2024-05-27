@@ -85,12 +85,13 @@ class ConsentRequest(APIView):
             has_permission_for_partner = False
             is_requester_registered = False
 
-            if len(registered_partners) >= 1:
+            if registered_partners:
                 requester_partner_id = request.user.partner.id
                 is_requester_registered = any(
                     partner["partner_id"] == requester_partner_id
                     for partner in registered_partners
                 )
+
                 if not is_requester_registered:
                     partner_obj = partner.objects.get(id=requester_partner_id)
                     has_permission_for_partner = register_with_partner.objects.filter(
@@ -98,8 +99,32 @@ class ConsentRequest(APIView):
                     ).exists()
                 else:
                     has_permission_for_partner = True
-            else:
-                has_permission_for_partner = True
+            # -------------------------------------------------------------------
+
+            # in case Exist Customer: re-check hn
+            if not has_permission_for_partner:
+                if not hn:
+                    return JsonResponse(
+                        {
+                            "error": "HN is required",
+                            "error_i18n": "hnIsRequired",
+                        },
+                        status=status.HTTP_400_BAD_REQUEST,
+                    )
+
+                is_hn_already_used = affiliate_customer.objects.filter(
+                    hn=hn, affiliate=request.user.affiliate
+                ).exists()
+
+                if is_hn_already_used:
+                    return JsonResponse(
+                        {
+                            "error": "HN is already used",
+                            "error_i18n": "hnIsAlreadyUsed",
+                        },
+                        status=status.HTTP_400_BAD_REQUEST,
+                    )
+
             # -------------------------------------------------------------------
 
             customer_obj = customer.objects.get(pk=cid)

@@ -56,10 +56,6 @@ class ActivePermission(APIView):
                     return JsonResponse(
                         {"is_active": is_active, "is_permitted": registration_exists}
                     )
-                else:
-                    return JsonResponse({"is_active": is_active, "is_permitted": True})
-            else:
-                return JsonResponse({"is_active": is_active, "is_permitted": True})
 
         except Exception as e:
             return JsonResponse(
@@ -68,14 +64,36 @@ class ActivePermission(APIView):
 
 
 class PermissionRequest(APIView):
-
     @method_decorator(permission_required("create_customer"))
     def post(self, request):
         try:
             hn = request.data.get("hn")
+            if not hn:
+                return JsonResponse(
+                    {
+                        "error": "HN is required",
+                        "error_i18n": "hnIsRequired",
+                    },
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+
             customer_id = int(request.data.get("customer_id"))
             permission_method = request.data.get("permission_method")
             permission_destination = request.data.get("permission_destination")
+
+            # Check if the HN is already used
+            is_hn_already_used = affiliate_customer.objects.filter(
+                hn=hn, affiliate=request.user.affiliate
+            ).exists()
+
+            if is_hn_already_used:
+                return JsonResponse(
+                    {
+                        "error": "HN is already used",
+                        "error_i18n": "hnIsAlreadyUsed",
+                    },
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
 
             # Get partner object
             partner_obj = partner.objects.get(id=settings.PARTNER_ID)
@@ -94,7 +112,7 @@ class PermissionRequest(APIView):
             except Exception as error:
                 return JsonResponse(
                     {
-                        "info": str(error),
+                        "error": str(error),
                     },
                 )
 
@@ -116,13 +134,13 @@ class PermissionRequest(APIView):
             except Exception as error:
                 return JsonResponse(
                     {
-                        "info": str(error),
+                        "error": str(error),
                     },
                 )
         except Exception as error:
             return JsonResponse(
                 {
-                    "info": str(error),
+                    "error": str(error),
                 },
             )
 
