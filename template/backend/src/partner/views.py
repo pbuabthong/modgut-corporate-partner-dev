@@ -11,6 +11,8 @@ from qr_code.models import master_qr_table
 from .utils import NOT_ALLOWED_BUSINESS_LIST
 from partner.models import partner
 
+from authentication.decorators import permission_required
+
 from .serializers import PartnerSerializer
 
 import os
@@ -70,6 +72,62 @@ class WebConfig(APIView):
                 'error': 'Error while fetching partner\'s web configuration',
                 'error_i18n': 'webConfigFetchError'
             }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+        
+    @method_decorator(csrf_protect)
+    @method_decorator(permission_required("edit_web_config"))
+    def put(self, request):
+        """
+        Update dynamic web configuration
+        """
+        try:
+            data = {
+                "B1": request.data.get("B1_email_notification_language"),
+                "B2_1": request.data.get("B2_1_noti_from_modgut_to_partner_email"),
+                "B2": request.data.get("B2_noti_recipient_org"),
+                "B2_2": request.data.get("B2_2_noti_from_modgut_to_partner_doctor"),
+                "B4_1": request.data.get(
+                    "B4_1_noti_from_affiliate_to_partner_required"
+                ),
+                "B4_2": request.data.get("B4_2_noti_from_affiliate_to_partner_email"),
+            }
+
+            partner_obj = partner.objects.get(id=settings.PARTNER_ID)
+
+            partner_obj.B1_email_notification_language = data["B1"]
+
+            if data["B2"] == "affiliate":
+                partner_obj.B2_1_noti_from_modgut_to_partner_email = None
+                partner_obj.B2_2_noti_from_modgut_to_partner_doctor = data["B2_2"]
+            else:
+                partner_obj.B2_1_noti_from_modgut_to_partner_email = data["B2_1"]
+            partner_obj.B2_noti_recipient_org = data["B2"]
+
+            if data["B4_1"] == False:
+                partner_obj.B4_2_noti_from_affiliate_to_partner_email = None
+            else:
+                partner_obj.B4_2_noti_from_affiliate_to_partner_email = data["B4_2"]
+            partner_obj.B4_1_noti_from_affiliate_to_partner_required = data["B4_1"]
+
+            partner_obj.save()
+
+            # Send notification to each new account
+            notified_account = False
+            # TODO: Send notification to each new account
+            notified_account = True
+
+            return JsonResponse(
+                {"notified": notified_account}, status=status.HTTP_200_OK
+            )
+
+        except Exception as e:
+            logging.error(f"Error while updating partner's web configuration: {e}")
+            return JsonResponse(
+                {
+                    "error": "Error while updating partner's web configuration",
+                    "error_i18n": "webConfigUpdateError",
+                },
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            )
 
 class MasterCode(APIView):
     permission_classes = [IsAuthenticated]

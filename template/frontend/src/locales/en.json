@@ -293,7 +293,8 @@
       "title": "Page Not Found",
       "description": "Please check the correctness of the URL or try again later.",
       "backToHome": "Back to Home"
-    }
+    },
+    "invalidWebConfig": "Some of the web configuration data is invalid. Please provide complete configuration settings and check again."
   },
   "validation": {
     "invalid": {
@@ -638,7 +639,9 @@
     "warningWhileChangeLocaleOnConsent": [
       "Your consent document is still in ",
       " language as set during account creation."
-    ]
+    ],
+    "contactModgutToEdit": "Please contact Modgut's IT administrators to make changes in this category",
+    "notifyEditedPartner": "Main partner information editing notification has been sent to the main partner's email."
   },
   "common": {
     "removeAll": "Remove All",

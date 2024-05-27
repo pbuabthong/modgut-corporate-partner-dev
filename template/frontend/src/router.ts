@@ -144,6 +144,15 @@ const router = createRouter({
           },
         },
         {
+          path: 'setting/edit',
+          name: 'editSetting',
+          component: () => import('./views/setting/Setting.vue'),
+          meta: {
+            title: 'Edit Setting',
+            permissions: ['edit_web_config'],
+          },
+        },
+        {
           path: 'report/:uidb64',
           name: 'report',
           component: () => import('./views/report-view/ReportView.vue'),

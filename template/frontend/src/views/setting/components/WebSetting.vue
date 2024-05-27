@@ -1,288 +1,173 @@
 <template>
   <PartnerInfo :partnerInfo="partnerStore" :logoUrl="partnerLogoUrl" />
   <Container :title="''">
-    <Container v-for="configGroup in config" :title="t(configGroup.title)" bordered>
-      <ul class="tw-ml-3 sm:tw-ml-6">
-        <div
-          v-for="(question, qKey, qindex) in configGroup.questions"
-          :class="{
-            'tw-mt-12': qindex,
-          }"
-          class="xl:tw-ml-6"
-        >
-          <li class="tw-mb-3">
-            <label>{{ question.index }} {{ t(question.label) }}</label>
-            <div v-if="question.subLabel" class="tw-text-slate-500">{{ t(question.subLabel) }}</div>
-          </li>
-          <div
-            v-for="choice of question.choices"
-            class="tw-items-center tw-ml-6 tw-mr-10 tw-gap-4 tw-flex tw-mb-2"
-          >
-            <RadioButton
-              v-if="qKey === 'C1_1_is_lifestyle_questionnaire_mandatory' && disabledC2"
-              :name="choice.label"
-              :value="choice.value"
-              disabled
-            />
-            <RadioButton
-              v-else
-              v-model="partnerStore[qKey as keyof IPartner]"
-              :name="choice.label"
-              :value="choice.value"
-              disabled
-            />
-            <div>
-              <label :for="choice.label" class="tw-mb-0">{{ t(choice.label) }}</label>
-              <div
-                v-if="checkDisplayAffiliatesButton(qKey as string, choice.value)"
-                class="tw-mt-1"
-              >
-                <Button
-                  @click="router.push({ name: 'affiliates' })"
-                  :label="t('action.viewAffiliates')"
-                  icon="fa-solid fa-chevron-right"
-                  class="c-btn-pri tw-p-1"
-                ></Button>
-              </div>
-              <div
-                v-if="
-                  qKey === 'B2_noti_recipient_org' &&
-                  choice.value === 'affiliate' &&
-                  partnerStore.B2_noti_recipient_org === 'affiliate'
-                "
-                class="tw-flex tw-items-center tw-gap-2 tw-mt-2"
-              >
-                <Checkbox
-                  inputId="B2_2_noti_from_modgut_to_partner_doctor"
-                  v-model="partnerStore.B2_2_noti_from_modgut_to_partner_doctor"
-                  binary
-                  disabled
-                />
-                <label for="B2_2_noti_from_modgut_to_partner_doctor" class="tw-text-xs tw-mb-0">
-                  {{ t('webSetting.bQ2_2') }}
-                </label>
-              </div>
-            </div>
-          </div>
-          <ul v-if="question.subQuestions">
-            <div
-              v-for="(subQuestion, sqKey) in question.subQuestions"
-              :class="{
-                'tw-mt-6': sqKey,
-                'tw-cursor-not-allowed tw-bg-slate-100 tw-opacity-30':
-                  sqKey === 'C1_1_is_lifestyle_questionnaire_mandatory' && disabledC2,
-              }"
-              class="tw-ml-6"
-            >
-              <li class="tw-mb-2">
-                <label>{{ subQuestion.index }} {{ t(subQuestion.label) }}</label>
-              </li>
-              <div
-                v-for="choice of (subQuestion.choices as IChoice[])"
-                class="tw-flex tw-items-center tw-gap-4 sm:tw-ml-6 tw-mb-2"
-              >
-                <RadioButton
-                  v-model="partnerStore[sqKey as keyof IPartner]"
-                  :name="formatLocaleLabel(choice.label)"
-                  :value="choice.value"
-                  disabled
-                />
-                <label :for="formatLocaleLabel(choice.label)" class="tw-mb-0 tw-flex tw-flex-row">
-                  {{ formatLocaleLabel(choice.label) }}
-                </label>
-              </div>
-
-              <ul v-if="question.subQuestions[sqKey].subQuestions">
-                <div
-                  v-for="(subQuestion2, sqKey2) in question.subQuestions[sqKey].subQuestions"
-                  :class="{
-                    'tw-mt-6': sqKey2,
-                    'tw-cursor-not-allowed tw-bg-slate-100 tw-opacity-30':
-                      sqKey2 === 'A1_1_1_day2delay_send_report' && disabledA1_1_1,
-                  }"
-                  class="tw-ml-6"
-                >
-                  <li class="tw-mb-2">
-                    <label>{{ subQuestion2.index }} {{ t(subQuestion2.label) }}</label>
-                  </li>
-                  <div
-                    v-for="(mailChoice, mkey) of subQuestion2.keyedChoices"
-                    class="tw-flex tw-items-center tw-gap-4 sm:tw-ml-6 tw-mb-2"
-                  >
-                    <RadioButton
-                      v-model="partnerStore[sqKey2 as keyof IPartner]"
-                      :name="mailChoice.label"
-                      :value="checkReportDelayDay(mkey as string, sqKey2 as keyof IPartner)"
-                      disabled
-                    />
-                    <div>
-                      <label
-                        :for="mailChoice.label"
-                        class="tw-mb-0 tw-flex tw-flex-row"
-                        :class="{
-                          'mt-4': mailChoice.label === 'action.sendReportLater',
-                        }"
-                      >
-                        {{ t(mailChoice.label) }}
-                      </label>
-                      <InputBox
-                        v-if="mailChoice.label === 'action.sendReportLater'"
-                        :id="`${qKey}-${mkey}`"
-                        v-model="partnerStore.A1_1_1_day2delay_send_report"
-                        type="number"
-                        :allowEmpty="false"
-                        readOnly
-                        disabled
-                        class="tw-w-full tw-max-w-[24rem] sm:tw-min-w-[24rem]"
-                        :suffixAddon="t('common.day')"
-                      />
-                    </div>
-                  </div>
-                </div>
-              </ul>
-            </div>
-          </ul>
-          <div
-            v-if="question.keyedChoices && checkEmailChoiceDisplay(qKey as string)"
-            class="tw-mt-6 tw-ml-16"
-          >
-            <div class="tw-flex tw-flex-wrap tw-gap-6">
-              <div
-                v-for="(mailChoice, mkey) of question.keyedChoices"
-                class="tw-flex tw-items-center tw-gap-4"
-              >
-                <RadioButton
-                  v-model="partnerStore[question.answerKey as keyof IPartner]"
-                  :name="mailChoice.label"
-                  :value="checkMatchPartnerEmail(mkey as string, question.answerKey as keyof IPartner)"
-                  disabled
-                />
-                <div>
-                  <label :for="mailChoice.label" class="tw-mb-0 tw-flex tw-flex-row">
-                    {{ t(mailChoice.label) }}
-                  </label>
-                  <InputBox
-                    :id="`${qKey}-${mkey}`"
-                    v-model="partnerStore[mailInputBoxDisplay[mkey as keyof typeof mail] as keyof IPartner]"
-                    readOnly
-                    disabled
-                    class="tw-w-full tw-max-w-[24rem] sm:tw-min-w-[24rem]"
-                  />
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </ul>
-    </Container>
+    <template #headerRight v-if="checkRightToAccess(['edit_web_config'])">
+      <Button
+        v-if="route.name === 'setting'"
+        @click="router.push({ name: 'editSetting', query: { section: 'website' } })"
+        :label="t('action.edit')"
+        icon="fa-solid fa-edit"
+        buttonType="rightSlash"
+        rounded
+        class="c-btn-pri"
+      ></Button>
+      <div v-else class="tw-flex tw-gap-3">
+        <Button
+          @click="handleCancel"
+          :label="t('common.cancel')"
+          icon="fa-solid fa-multiply"
+          buttonType="rightSlash"
+          rounded
+          class="c-btn-slate"
+        ></Button>
+        <Button
+          @click="submitConfig"
+          :label="t('common.save')"
+          icon="fa-solid fa-save"
+          buttonType="rightSlash"
+          rounded
+          class="c-btn-pri"
+        ></Button>
+      </div>
+    </template>
+    <Message v-if="displayMessage.isShown" :severity="displayMessage.severity" :closable="false">
+      {{ displayMessage.message }}
+    </Message>
+    <WorkflowSetting
+      v-model:data="partnerInfo"
+      :isEditing="route.name === 'editSetting'"
+      v-model:validationState="validationState"
+    />
   </Container>
 </template>
 <script setup lang="ts">
-import { computed } from 'vue'
+import { ref, watch } from 'vue'
 
-import RadioButton from 'primevue/radiobutton'
-import Checkbox from 'primevue/checkbox'
 import Container from '@/components/Container.vue'
-import PartnerInfo from './PartnerInfo.vue'
 import Button from '@/components/Button.vue'
-import InputBox from '@/components/InputBox.vue'
+import PartnerInfo from './PartnerInfo.vue'
+import WorkflowSetting from './WorkflowSetting.vue'
+import Message from 'primevue/message'
 
-import { IChoice } from '@/types'
 import { IPartner } from '@/types/data'
-import { SINGLE_PARTNER_TYPES } from '@/defaults/partner'
+import { PARTNER_INFO_INIT_STATE } from '@/defaults/partner'
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
 
-import { useLocaleFormatter } from '@/composables/localeFormatter'
-const { formatLocaleLabel } = useLocaleFormatter()
-
-import { useRouter } from 'vue-router'
+import { useRouter, useRoute } from 'vue-router'
 const router = useRouter()
+const route = useRoute()
 
-import { webConfigFormConfig as config } from '../configs/webConfig.ts'
+import { useDisplayMessage } from '@/composables/displayMessage'
+const { displayMessage } = useDisplayMessage()
+
+import { useError } from '@/composables/error'
+const {
+  getResponseErrorMessage,
+  validationError,
+  validationState,
+  initValidationState,
+  resetValidationState,
+} = useError()
+
+import { useDirty } from '@/composables/dirty'
+const { clearDirty } = useDirty()
+
+import { useToast } from '@/composables/toast'
+const { showToast } = useToast()
 
 // Partner Info and Logo ---------------------------------
 
 import { partnerStore, partnerLogoUrl } from '@/stores/partner.ts'
+import { validateWebConfig } from '../validators/webConfig'
+import { checkRightToAccess, getCSRFConfig } from '@/utils/auth'
 
-// -------------------------------------------------------
+const partnerInfo = ref<IPartner>({ ...PARTNER_INFO_INIT_STATE })
 
-// Mail --------------------------------------------------
-
-// List of email
-const mail = computed(() => {
-  const partnerEmail = partnerStore.value.primary_email
-  const otherEmail_B2_1 = partnerStore.value.B2_1_noti_from_modgut_to_partner_email
-  const otherEmail_B4_2 = partnerStore.value.B4_2_noti_from_affiliate_to_partner_email
-  return { partnerEmail, otherEmail_B2_1, otherEmail_B4_2 }
-})
-
-// Displaying email in input box under radio button
-const mailInputBoxDisplay = computed(() => {
-  const partnerEmail = 'primary_email'
-  const otherEmail_B2_1 = 'B2_1_noti_from_modgut_to_partner_email'
-  const otherEmail_B4_2 = 'B4_2_noti_from_affiliate_to_partner_email'
-  return { partnerEmail, otherEmail_B2_1, otherEmail_B4_2 }
-})
-
-// -------------------------------------------------------
-
-// Boolean from computed for apply disabled class when the condition is met
-const disabledA1_1_1 = computed(() => {
-  return partnerStore.value.A1_1_is_order_noti_from_modgut_to_partner_customer_allowed === false
-})
-
-const disabledC2 = computed(() => {
-  return partnerStore.value.C1_is_lifestyle_questionnaire_required === false
-})
-
-// -------------------------------------------------------
-
-// Check if mail is same as partner email
-function checkMatchPartnerEmail(key: string | null, answerKey: keyof IPartner) {
-  // Function checkMatchPartnerEmail is used to check if the email is the same as the partner email
-  // when radio button is toggled from partner email to other email the return value will be in the input box
-  return key == 'partnerEmail'
-    ? ' '
-    : partnerStore.value[answerKey] === ' '
-    ? ''
-    : partnerStore.value[answerKey]
+function resetPartnerInfo() {
+  partnerInfo.value = JSON.parse(JSON.stringify(partnerStore.value))
 }
 
-function checkReportDelayDay(key: string | null, answerKey: keyof IPartner) {
-  // Function checkReportDelayDay is used to check the value of the radio button when the radio button is toggled
-  // sendReportImmediately will return 0, sendReportLater will return the value of the radio button (default 1)
-  return key == 'sendReportImmediately'
-    ? 0
-    : partnerStore.value[answerKey] === 0
-    ? 1
-    : partnerStore.value[answerKey]
-}
+watch(
+  () => partnerStore.value,
+  () => (partnerInfo.value = JSON.parse(JSON.stringify(partnerStore.value))),
+  { immediate: true }
+)
 
-// Check if email choice should be displayed
-function checkEmailChoiceDisplay(key: string) {
-  switch (key) {
-    case 'B2_noti_recipient_org':
-      return partnerStore.value.B2_noti_recipient_org === 'main_partner'
-    default:
-      return partnerStore.value[key as keyof IPartner]
+// --------------------------------------------------------
+
+// Validation ---------------------------------------------
+
+const dataKeys = Object.keys(PARTNER_INFO_INIT_STATE)
+initValidationState(dataKeys)
+
+// --------------------------------------------------------
+
+// Submit -------------------------------------------------
+
+import axios, { AxiosError } from 'axios'
+import { ValidationError } from 'joi'
+
+function submitConfig() {
+  try {
+    // Reset old validation state
+    resetValidationState()
+    // Validation
+    const validation = validateWebConfig(partnerInfo.value as IPartner)
+    if (validation.error) throw validation.error
+    displayMessage.value.isShown = false
+    saveConfig()
+    clearDirty()
+    return router.push({ name: 'setting', query: route.query })
+  } catch (error) {
+    console.error(error)
+    displayMessage.value.severity = 'error'
+    if (error instanceof ValidationError) {
+      validationError.value = error
+      displayMessage.value.message = t('error.invalidWebConfig')
+    } else {
+      //TODO: better handle
+      console.error(error)
+    }
+    displayMessage.value.isShown = true
   }
 }
 
-// Check if display affiliates button should be displayed
-function checkDisplayAffiliatesButton(key: string, choiceValue: any) {
-  // Always disable the button for single partner types
-  if (SINGLE_PARTNER_TYPES.includes(partnerStore.value.type)) return false
-
-  // Check if the button should be displayed
-  switch (key) {
-    case 'B2_noti_recipient_org':
-      return choiceValue === 'affiliate' && partnerStore.value.B2_noti_recipient_org === 'affiliate'
-    case 'B3_1_noti_from_partner_to_affiliate_required':
-      return true
-    default:
-      return false
+async function saveConfig() {
+  try {
+    const body = {
+      B1_email_notification_language: partnerInfo.value.B1_email_notification_language,
+      B2_noti_recipient_org: partnerInfo.value.B2_noti_recipient_org,
+      B2_1_noti_from_modgut_to_partner_email:
+        partnerInfo.value.B2_1_noti_from_modgut_to_partner_email,
+      B2_2_noti_from_modgut_to_partner_doctor:
+        partnerInfo.value.B2_2_noti_from_modgut_to_partner_doctor,
+      B4_1_noti_from_affiliate_to_partner_required:
+        partnerInfo.value.B4_1_noti_from_affiliate_to_partner_required,
+      B4_2_noti_from_affiliate_to_partner_email:
+        partnerInfo.value.B4_2_noti_from_affiliate_to_partner_email,
+    }
+    const result = await axios.put(`/api/partner/config`, body, getCSRFConfig())
+    if (!result.data.notified) return
+    showToast('success', t('success.notifiedStaff'), t('instruction.notifyEditedPartner'))
+    const { editsection, ...updatedQuery } = route.query
+    return router.push({ name: 'partnerInfo', query: updatedQuery })
+  } catch (error) {
+    displayMessage.value.severity = 'error'
+    if (error instanceof AxiosError) {
+      const e = getResponseErrorMessage(error)
+      displayMessage.value.message = e.message
+    }
+    displayMessage.value.isShown = true
   }
 }
+
+function handleCancel() {
+  resetPartnerInfo()
+  resetValidationState()
+  router.go(-1)
+}
+
+// --------------------------------------------------------
 </script>
