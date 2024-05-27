@@ -10,16 +10,16 @@
       class="tw-flex tw-items-center tw-justify-center sm:tw-flex-row tw-flex-col sm:tw-gap-12 tw-gap-6"
     >
       <JumboButton
-        @click="router.push({ name: 'registerExisting', query: { ...route.query } })"
-        :label="t('title.customerExisting')"
+        @click="router.push({ name: 'registerNewAdult', query: { ...route.query } })"
+        :label="t('title.adult')"
         outlined
         :disabled="!currentAffiliate"
       >
         <i class="fa-solid fa-user tw-text-6xl"></i>
       </JumboButton>
       <JumboButton
-        @click="router.push({ name: 'registerNew', query: { ...route.query } })"
-        :label="t('title.customerNew')"
+        @click="router.push({ name: 'registerNewMinor', query: { ...route.query } })"
+        :label="t('title.minor')"
         :disabled="!currentAffiliate"
       >
         <i class="fa-solid fa-children tw-text-6xl"></i>

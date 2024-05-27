@@ -148,7 +148,9 @@
     "siteAdmin": "Site Admin",
     "affiliateInfo": "Affiliate Information",
     "download": "Download",
-    "registrationAndConsent": ["Customer account registration", "and", "Consent"]
+    "registrationAndConsent": ["Customer account registration", "and", "Consent"],
+    "adult": "Adult",
+    "minor": "Minor"
   },
   "id": {
     "account": "Account ID",
