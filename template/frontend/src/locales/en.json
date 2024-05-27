@@ -432,7 +432,7 @@
     "onlyForConsentSending": "Use for sending the consent document this time only.",
     "onlyForWithdrawConsentSending": "Use for sending the consent withdrawal document this time only.",
     "paperConsent": "Use paper consent",
-    "chooseconsentTypes": "Choose methods to send consent document",
+    "chooseconsentTypes": ["Please choose a method for sending a consent document", "Please select a method for sending a request", "to register a customer account with a new service provider", "and a consent document"],
     "chooseWithdrawConsentTypes": "Choose methods to send consent withdrawal document",
     "chooseConsentAlternativeMethods": "Choose alternative methods to send a consent document",
     "thaiName": "Name must be in Thai",
