@@ -202,6 +202,18 @@ const router = createRouter({
           meta: { title: 'Register New Customer', permissions: ['create_customer'] },
         },
         {
+          path: 'new/adult',
+          name: 'registerNewAdult',
+          component: () => import('./views/register-new-adult/RegisterNewAdult.vue'),
+          meta: { title: 'Register New Customer', permissions: ['create_customer'] },
+        },
+        {
+          path: 'new/minor',
+          name: 'registerNewMinor',
+          component: () => import('./views/register-new-minor/RegisterNewMinor.vue'),
+          meta: { title: 'Register New Customer', permissions: ['create_customer'] },
+        },
+        {
           path: 'existing',
           name: 'registerExisting',
           component: () => import('./views/register-existing/RegisterExisting.vue'),
