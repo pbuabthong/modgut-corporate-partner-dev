@@ -256,6 +256,11 @@ const router = createRouter({
           component: () => import('./views/register-questionnaire/RegisterQuestionnaire.vue'),
           meta: { title: 'Questionnaire' },
         },
+        {
+          path: 'parent',
+          name: 'parentTypes',
+          component: () => import('./views/parent-types/ParentTypes.vue'),
+        },
       ],
     },
     // Kit Registration Routes from QR Code
