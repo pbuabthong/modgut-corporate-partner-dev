@@ -12,6 +12,7 @@
       <JumboButton
         @click="router.push({ name: 'registerNewAdult', query: { ...route.query } })"
         :label="t('title.adult')"
+        :sublabel="`(${t('instruction.adultAgeRange')})`"
         outlined
         :disabled="!currentAffiliate"
       >
@@ -20,6 +21,7 @@
       <JumboButton
         @click="router.push({ name: 'registerNewMinor', query: { ...route.query } })"
         :label="t('title.minor')"
+        :sublabel="`(${t('instruction.minorAgeRange')})`"
         :disabled="!currentAffiliate"
       >
         <i class="fa-solid fa-children tw-text-6xl"></i>
@@ -29,6 +31,16 @@
       {{ t('instruction.affiliateRequiredToRegisterKit') }}
     </Message>
   </div>
+  <div class="tw-flex tw-justify-between tw-items-center tw-w-full">
+      <Button
+        @click="router.go(-1)"
+        buttonType="leftSlash"
+        :label="t('common.previous')"
+        icon="fa-solid fa-caret-left"
+        rounded
+        class="c-btn-slate"
+      />
+    </div>
 </template>
 <script lang="ts" setup>
 import { computed } from 'vue'

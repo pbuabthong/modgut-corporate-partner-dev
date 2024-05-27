@@ -637,7 +637,9 @@
     "noRightToRequestConsent": "You do not have the right to request consent from customers outside the affiliate under your supervision.",
     "pleaseSpecifyDoctor": "Please choose the doctor's name for convenient access to the test result report.",
     "hasUsablePassword": "Your user account already has a password for login. If you proceed, the password will be reset and you will need to set a new password.",
-    "warningWhileChangeLocaleOnConsent": ["Your consent document is still in ", " language as set during account creation."]
+    "warningWhileChangeLocaleOnConsent": ["Your consent document is still in ", " language as set during account creation."],
+    "adultAgeRange": "Age 18 years and older",
+    "minorAgeRange": "Age 6 - 17 years"
   },
   "common": {
     "removeAll": "Remove All",

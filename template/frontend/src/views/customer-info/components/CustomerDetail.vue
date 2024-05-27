@@ -336,7 +336,7 @@ function getHelpText(key: keyof ICustomerProfile) {
 }
 
 const isHiddenButton = computed(() => {
-  const HIDDEN_ROUTE_NAMES = ['registerNew', 'registerKitConfirmProfile', 'editCustomerInfo']
+  const HIDDEN_ROUTE_NAMES = ['registerNewAdult', 'registerKitConfirmProfile', 'editCustomerInfo']
   if (HIDDEN_ROUTE_NAMES.includes(route.name as string)) return true
 })
 
