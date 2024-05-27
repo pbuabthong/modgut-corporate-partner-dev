@@ -116,42 +116,48 @@ const { getResponseErrorMessage } = useError()
 
 async function validation() {
   try {
-    validationError.value = undefined;
-    displayMessage.value.isShown = false;
+    validationError.value = undefined
+    displayMessage.value.isShown = false
+
+    // Prevent multiple submission
+    if (isLoading.value) return
+    setLoading(true)
 
     // Validate schema
-    const customer = await getCustomerInfo(props.selected.id);
-    customer.hn = hnValue.value;
-    const validation = validateCustomer(customer);
-    if (validation.error) throw validation.error;
+    const customer = await getCustomerInfo(props.selected.id)
+    customer.hn = hnValue.value
+    const validation = validateCustomer(customer)
+    if (validation.error) throw validation.error
 
     // Check HN availability
-    await axios.get('/api/customer/check_hn', { params: { hn: customer.hn } });
+    await axios.get('/api/customer/check_hn', { params: { hn: customer.hn } })
 
     // Check customer permission
-    const params = { customer_id: props.selected.id, hn: customer.hn };
-    const customerPermission = await axios.get('/api/customer/is_permitted', { params });
+    const params = { customer_id: props.selected.id, hn: customer.hn }
+    const customerPermission = await axios.get('/api/customer/is_permitted', { params })
 
     // Emit event for existing customer handling
     emit('toHandleLeaveForExistCustomer', {
       customer: customer,
       customer_permission: customerPermission,
-    });
+    })
   } catch (error) {
-    displayMessage.value.severity = 'error';
-    console.error(error);
+    displayMessage.value.severity = 'error'
+    console.error(error)
 
     if (error instanceof ValidationError) {
-      validationError.value = error;
-      displayMessage.value.message = t('error.invalidCustomerProfile');
+      validationError.value = error
+      displayMessage.value.message = t('error.invalidCustomerProfile')
     } else if (error instanceof AxiosError) {
-      const e = getResponseErrorMessage(error);
-      displayMessage.value.message = e.message;
+      const e = getResponseErrorMessage(error)
+      displayMessage.value.message = e.message
     } else {
-      displayMessage.value.message = t('error.unknown');
+      displayMessage.value.message = t('error.unknown')
     }
 
-    displayMessage.value.isShown = true;
+    displayMessage.value.isShown = true
+  } finally {
+    setLoading(false)
   }
 }
 </script>
