@@ -20,6 +20,7 @@
       @inputBlur="handleBlurInputBox"
       :validationError="validationError"
       editable
+      @toHandleLeaveForExistCustomer="handleLeaveForExistingCustomer"
     />
     <HealthDetail
       :data="customer"
@@ -139,11 +140,58 @@ import { refreshCustomerStore } from '@/stores/customer'
 
 watch(customer, () => setDirty())
 
+// only for new customer
 async function handleSuccessfulLeave(cid: number) {
   clearDirty()
   // Store the customer information
   await refreshCustomerStore(cid)
-  router.push({ name: 'consentTypes', query: { cid, ...route.query } })
+  router.push({
+    name: 'consentTypes',
+    query: {
+      cid,
+      isPermitted: 1,
+      ...route.query,
+    },
+  })
+}
+
+interface IExistingCustomer {
+  customer: {
+    id: number
+    hn: string
+    is_partner_customer: boolean
+    is_affiliate_customer: boolean
+  }
+  customer_permission: {
+    data: {
+      is_active: boolean
+      is_permitted: boolean
+    }
+  }
+}
+
+async function handleLeaveForExistingCustomer(existingCustomer: IExistingCustomer) {
+  clearDirty()
+
+  if (existingCustomer.customer.is_partner_customer) {
+    // เข้าหน้าผูกหลอด
+    return router.push({
+      name: 'registerKit',
+      query: { cid: existingCustomer.customer.id, ...route.query },
+    })
+  } else if (!existingCustomer.customer.is_partner_customer) {
+    // เข้าหน้าขอ permission
+    router.push({
+      name: 'consentTypes',
+      query: {
+        cid: existingCustomer.customer.id,
+        hn: existingCustomer.customer.hn,
+        isExistingCustomer: 1,
+        isActive: existingCustomer.customer_permission.data.is_active ? 1 : undefined,
+        isPermitted: existingCustomer.customer_permission.data.is_permitted ? 1 : undefined,
+      },
+    })
+  }
 }
 
 // ----------------------------------------------------------------------
