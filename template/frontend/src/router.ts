@@ -144,13 +144,19 @@ const router = createRouter({
           },
         },
         {
+          path: 'setting/edit',
+          name: 'editSetting',
+          component: () => import('./views/setting/Setting.vue'),
+          meta: {
+            title: 'Edit Setting',
+            permissions: ['edit_web_config'],
+          },
+        },
+        {
           path: 'report/:uidb64',
           name: 'report',
           component: () => import('./views/report-view/ReportView.vue'),
-          meta: {
-            title: 'Report',
-            // permissions: ['view_web_config', 'edit_web_config', 'custom_view_display_role', 'edit_display_role'],
-          },
+          meta: { title: 'Report' },
         },
         // Error Routes
         {
@@ -326,8 +332,8 @@ router.beforeEach(async (to, from, next) => {
    * Clear the stored or persisted data from specific routes
    */
 
-  const fromToClear = from.meta.storeToClear as string[] || []
-  const toToClear = to.meta.storeToClear as string[] || []
+  const fromToClear = (from.meta.storeToClear as string[]) || []
+  const toToClear = (to.meta.storeToClear as string[]) || []
 
   // Find the difference between the two arrays
   const toClear = fromToClear.filter((value) => !toToClear.includes(value))
@@ -350,11 +356,9 @@ router.beforeEach(async (to, from, next) => {
   if (isSinglePartner && to.meta.isGroup) return next({ name: '404' })
 
   // Disable Qusetionnaire
-  const isQuestionnairePage =
-    to.name === 'kitInfo' &&
-    to.query.section === 'questionnaire'
+  const isQuestionnairePage = to.name === 'kitInfo' && to.query.section === 'questionnaire'
   if (isQuestionnairePage && !partnerStore.value.C1_is_lifestyle_questionnaire_required) {
-    return next({ name: '404' });
+    return next({ name: '404' })
   }
 
   /**
@@ -383,7 +387,6 @@ router.beforeEach(async (to, from, next) => {
   const allowAccess = checkRightToAccess(requiredPermissions)
 
   allowAccess ? next() : next({ name: '404' })
-
 })
 
 export default router
