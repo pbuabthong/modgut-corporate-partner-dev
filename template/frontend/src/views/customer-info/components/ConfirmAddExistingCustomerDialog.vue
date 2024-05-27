@@ -130,11 +130,11 @@ async function validation() {
     if (validation.error) throw validation.error
 
     // Check HN availability
-    await axios.get('/api/customer/check_hn', { params: { hn: customer.hn } })
+    await axios.get('/api/partner-customer/check_hn', { params: { hn: customer.hn } })
 
     // Check customer permission
     const params = { customer_id: props.selected.id, hn: customer.hn }
-    const customerPermission = await axios.get('/api/customer/is_permitted', { params })
+    const customerPermission = await axios.get('/api/partner-customer/is_permitted', { params })
 
     // Emit event for existing customer handling
     emit('toHandleLeaveForExistCustomer', {

@@ -34,5 +34,5 @@ urlpatterns = [
     path("api/questionnaire/", include("questionnaire.urls")),
     path("api/tiny_url", include("tiny_url.urls")),
     path("api/notifications/", include(notifications.urls)),
-    path("api/customer/", include("customer.urls")),
+    path("api/partner-customer/", include("customer.urls")),
 ]

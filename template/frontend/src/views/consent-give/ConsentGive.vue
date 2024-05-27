@@ -303,7 +303,7 @@ async function createPermission() {
       permission_method: consent_type.value,
       permission_destination: consent_destination.value,
     }
-    const result = await axios.post('/api/customer/permission', body, getCSRFConfig())
+    const result = await axios.post('/api/partner-customer/permission', body, getCSRFConfig())
 
     // Display success message
     let responseMessageI18n = result.data.message_i18n
@@ -353,8 +353,6 @@ onBeforeMount(async () => {
 // handle consent and permission
 
 async function handleConsentAndPermission() {
-  console.log(is_active.value, is_permitted.value)
-
   // existing customer
   if (!is_active.value && !is_permitted.value) {
     await createConsent()

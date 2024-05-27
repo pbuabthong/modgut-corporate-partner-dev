@@ -335,7 +335,7 @@ async function sendConsentRequest() {
       destination: destination.value,
       channel: route.query.channel,
       cid: customerId,
-      hn: route.query.hn ? route.query.hn : 'None',
+      hn: route.query.hn ? route.query.hn : undefined,
     }
     const result = await axios.post(requestConsentAPI, body, getCSRFConfig())
 

@@ -129,9 +129,6 @@ async function getActiveConsent() {
   try {
     const params = { user_id: route.params.id, test_kit_code: route.params.code }
     await axios.get('/api/consent/is_active', { params })
-
-    // const result = await axios.get('/api/customer/is_permission', {params})
-    // console.log(result.data);
   } catch (error) {
     console.error(`Error getting active consent: ${error}`)
   }

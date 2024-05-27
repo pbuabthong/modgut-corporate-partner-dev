@@ -62,13 +62,9 @@ class ConsentRequest(APIView):
             cid = request.data.get("cid")
             destination = request.data.get("destination")
             channel = request.data.get("channel")
-            hn = request.data.get("hn")
 
-            # [VALIDATION] Check if customer exist
-            # affiliate = affiliate_customer.objects.get(
-            #     customer_id=cid, affiliate=request.user.affiliate
-            # )
-            # comment ไว้เพราะว่า จะติด not found error ในกรณีลงทะเบียนสำหรับ exist customer
+            # for new customer: no need hn for create affiliate_customer after customer giving consent
+            hn = request.data.get("hn", "None")
 
             # Check is need customer's permission ? ------------------------------
             # Get the list of affiliate IDs for the given customer
@@ -103,7 +99,7 @@ class ConsentRequest(APIView):
 
             # in case Exist Customer: re-check hn
             if not has_permission_for_partner:
-                if not hn:
+                if not hn or hn == "None":
                     return JsonResponse(
                         {
                             "error": "HN is required",
@@ -199,10 +195,6 @@ class ConsentRequest(APIView):
 
             # Create token for nurse
             token = generate_token_from_uid(request.user.id)
-
-            # for new customer: no need hn for create affiliate_customer after customer giving consent
-            if not hn:
-                hn = "None"
 
             # Generate url for customer
             url = generate_url_consent_slug(
