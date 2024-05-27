@@ -11,6 +11,7 @@
     <p
       class="tw-font-bold tw-text-2xl tw-my-6 tw-text-left md:tw-text-center"
       v-html="getTitle"
+      v-if="consentPlainText"
     ></p>
     <PermissionPlaintext
       :consentPlainText="consentPlainText"

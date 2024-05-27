@@ -45,6 +45,7 @@
             :required="field.required"
             disabled
             :class="field.span"
+            readOnly
           />
         </template>
       </div>

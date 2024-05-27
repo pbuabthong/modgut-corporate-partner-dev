@@ -158,8 +158,7 @@ async function handleSuccessfulLeave(cid: number) {
 interface IExistingCustomer {
   customer: {
     id: number
-    fullname: string
-    identification_card_number: string
+    hn: string
     is_partner_customer: boolean
     is_affiliate_customer: boolean
   }
@@ -186,6 +185,7 @@ async function handleLeaveForExistingCustomer(existingCustomer: IExistingCustome
       name: 'consentTypes',
       query: {
         cid: existingCustomer.customer.id,
+        hn: existingCustomer.customer.hn,
         isExistingCustomer: 1,
         isActive: existingCustomer.customer_permission.data.is_active ? 1 : undefined,
         isPermitted: existingCustomer.customer_permission.data.is_permitted ? 1 : undefined,

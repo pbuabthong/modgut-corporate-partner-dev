@@ -1,6 +1,6 @@
 <template>
   <div v-if="props.consentPlainText == 'en'" class="tw-leading-relaxed">
-    <p class="tw-font-bold tw-my-6 tw-text-center">
+    <p class="tw-font-bold tw-my-6 tw-text-center tw-text-base">
       Letter of Account Registration Request with a New Partner
     </p>
 
@@ -90,8 +90,8 @@
     </p>
   </div>
 
-  <div v-else class="tw-leading-relaxed">
-    <p class="tw-font-bold tw-my-6 tw-text-center">คำขอลงทะเบียนบัญชีกับผู้ให้บริการรายใหม่</p>
+  <div v-else-if="props.consentPlainText == 'th'" class="tw-leading-relaxed">
+    <p class="tw-font-bold tw-my-6 tw-text-center tw-text-base">คำขอลงทะเบียนบัญชีกับผู้ให้บริการรายใหม่</p>
 
     <p class="tw-text-right tw-my-3 tw-overflow-hidden tw-whitespace-nowrap">
       วันที่______________

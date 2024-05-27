@@ -23,7 +23,7 @@ const { t } = useI18n()
 const data = computed(() =>
   [
     [t('title.customerName'), identifier.value.fullname],
-    [t('title.hn'), identifier.value.hn],
+    [t('title.hn'), route.query.isExistingCustomer == '1' && route.query.hn ? route.query.hn as string : identifier.value.hn],
     [t('id.kit'), route.query.htid as string],
   ].filter((item) => item[1])
 )
@@ -34,12 +34,10 @@ const data = computed(() =>
 
 import { customerRegistrationIdentifier, refreshCustomerStore } from '@/stores/customer'
 
-const identifier = computed<ICustomerIdentifier>(() => {
-  return {
-    hn: route.name != 'registerExisting' ? customerRegistrationIdentifier.value.hn : '',
-    fullname: route.name != 'registerExisting' ? customerRegistrationIdentifier.value.fullname : '',
-  }
-})
+const identifier = computed<ICustomerIdentifier>(() => ({
+  hn: route.name != 'registerExisting' ? customerRegistrationIdentifier.value.hn : '',
+  fullname: route.name != 'registerExisting' ? customerRegistrationIdentifier.value.fullname : '',
+}))
 
 async function initCustomer() {
   if (!identifier.value.hn && route.query.cid) {

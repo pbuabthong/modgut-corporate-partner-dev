@@ -63,7 +63,7 @@
 
 <script lang="ts" setup>
 import { ref, PropType, computed } from 'vue'
-import axios, { Axios, AxiosError } from 'axios'
+import axios, { AxiosError } from 'axios'
 
 import Dialog from '@/components/Dialog.vue'
 import InputBox from '@/components/InputBox.vue'
@@ -111,11 +111,8 @@ import { useDisplayMessage } from '@/composables/displayMessage'
 const { displayMessage } = useDisplayMessage()
 const validationError = ref<ValidationError>()
 
-import { getCSRFConfig } from '@/utils/auth'
 import { useError } from '@/composables/error'
 const { getResponseErrorMessage } = useError()
-
-import { registrationStore, storeRegistrationPersist } from '@/stores/kit'
 
 async function validation() {
   try {
@@ -135,13 +132,9 @@ async function validation() {
     const params = { customer_id: props.selected.id, hn: customer.hn };
     const customerPermission = await axios.get('/api/customer/is_permitted', { params });
 
-    // Store customer information
-    Object.assign(registrationStore.customer, customer);
-    storeRegistrationPersist();
-
     // Emit event for existing customer handling
     emit('toHandleLeaveForExistCustomer', {
-      customer: props.selected,
+      customer: customer,
       customer_permission: customerPermission,
     });
   } catch (error) {

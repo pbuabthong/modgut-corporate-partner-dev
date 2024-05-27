@@ -1,24 +1,11 @@
 <template>
   <div class="tw-relative">
     <div class="tw-flex tw-flex-row-reverse">
-      <CurrentRegistrationInfo
-        linebreak
-      />
+      <CurrentRegistrationInfo linebreak />
     </div>
     <div class="tw-py-12">
       <div class="sm:tw-text-2xl tw-text-xl tw-font-medium tw-text-center tw-mb-12">
-        <!-- withdraw -->
-        <p v-if="route.query.isWithdraw">{{ t('instruction.chooseWithdrawConsentTypes') }}</p>
-
-        <!-- given -->
-        <p v-else>
-          <!-- for existing customer -->
-          <p v-if="Number(route.query.isActive) === 1 && Number(route.query.isPermitted) !== 1">กรุณาเลือกช่องทางในการส่งคำขอ<br>ลงทะเบียนบัญชีลูกค้ากับผู้ให้บริการรายใหม่</p>
-          <p v-else-if="Number(route.query.isActive) !== 1 && Number(route.query.isPermitted) !== 1 && route.query.isExistingCustomer == '1'">กรุณาเลือกช่องทางในการส่งคำขอ<br>ลงทะเบียนบัญชีลูกค้ากับผู้ให้บริการรายใหม่ และเอกสารให้คำยินยอม</p>
-          <!-- for new customer -->
-          <p v-else-if="Number(route.query.isActive) !== 1 && Number(route.query.isPermitted) === 1">กรุณาเลือกช่องทางในการส่งเอกสารให้คำยินยอม</p>
-          <p v-else-if="Number(route.query.isActive) !== 1 && Number(route.query.isPermitted) !== 1 && route.query.isExistingCustomer !== '1'">กรุณาเลือกช่องทางในการส่งเอกสารให้คำยินยอม</p>
-        </p>
+        <div v-html="getTitle"></div>
       </div>
       <div
         class="tw-flex sm:tw-flex-row tw-flex-col tw-items-center sm:tw-items-stretch tw-justify-center sm:tw-gap-12 tw-gap-6"
@@ -48,8 +35,7 @@
   </div>
 </template>
 <script lang="ts" setup>
-import { ref, onMounted } from 'vue'
-import axios, { AxiosError } from 'axios'
+import { computed } from 'vue'
 
 import JumboButton from '@/components/JumboButton.vue'
 import CurrentRegistrationInfo from '@/views/register/components/CurrentRegistrationInfo.vue'
@@ -59,4 +45,21 @@ const { t } = useI18n()
 import { useRouter, useRoute } from 'vue-router'
 const router = useRouter()
 const route = useRoute()
+
+// --------------------------------------------------------------------------
+
+const getTitle = computed(() => {
+  if (route.query.isWithdraw) {
+    return t('instruction.chooseWithdrawConsentTypes')
+  } else if (route.query.isActive && !route.query.isPermitted) {
+    return `${t('instruction.chooseconsentTypes[1]')}<br>${t('instruction.chooseconsentTypes[2]')}`
+  } else if (!route.query.isActive && !route.query.isPermitted && route.query.isExistingCustomer) {
+    return `${t('instruction.chooseconsentTypes[1]')}<br>${t('instruction.chooseconsentTypes[2]')} ${t(
+      'instruction.chooseconsentTypes[3]'
+    )}`
+  } else if (!route.query.isActive && route.query.isPermitted) {
+    return `${t('instruction.chooseconsentTypes[0]')}`
+  }
+  return `${t('instruction.chooseconsentTypes[0]')}`
+})
 </script>

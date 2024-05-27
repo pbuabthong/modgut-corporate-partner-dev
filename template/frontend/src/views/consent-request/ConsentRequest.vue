@@ -148,7 +148,7 @@
   </div>
 </template>
 <script lang="ts" setup>
-import { computed, reactive, ref, watch, onMounted } from 'vue'
+import { computed, reactive, ref, watch } from 'vue'
 
 import Header from '@/components/Header.vue'
 import Button from '@/components/Button.vue'
@@ -310,8 +310,6 @@ const validation = () => {
   }
 }
 
-import { registrationStore } from '@/stores/kit'
-
 // Send consent request
 async function sendConsentRequest() {
   try {
@@ -337,7 +335,7 @@ async function sendConsentRequest() {
       destination: destination.value,
       channel: route.query.channel,
       cid: customerId,
-      hn: registrationStore.customer.hn,
+      hn: route.query.hn ? route.query.hn : 'None',
     }
     const result = await axios.post(requestConsentAPI, body, getCSRFConfig())
 
@@ -443,22 +441,17 @@ initCustomerInfo()
 // --------------------------------------------------------------------------
 
 const getTitle = computed(() => {
-  const { isWithdraw, isActive, isPermitted, isExistingCustomer } = route.query
-  const registrationAndConsentTitle = t('title.registrationAndConsent')
-
-  if (isWithdraw) {
+  if (route.query.isWithdraw) {
     return t('title.withdrawConsent')
+  } else if (route.query.isActive && !route.query.isPermitted) {
+    return t('title.registrationAndConsent[0]')
+  } else if (!route.query.isActive && !route.query.isPermitted && route.query.isExistingCustomer) {
+    return `${t('title.registrationAndConsent[0]')} ${t('title.registrationAndConsent[1]')} ${t(
+      'title.registrationAndConsent[2]'
+    )}`
+  } else if (!route.query.isActive && route.query.isPermitted) {
+    return t('title.registrationAndConsent[2]')
   }
-  if (isActive && !isPermitted) {
-    return registrationAndConsentTitle[0]
-  }
-  if (!isActive && !isPermitted && isExistingCustomer) {
-    return `${registrationAndConsentTitle[0]} ${registrationAndConsentTitle[1]}${registrationAndConsentTitle[2]}`
-  }
-  if (!isActive && isPermitted) {
-    return t('title.consent')
-  }
-
-  return t('title.consent')
+  return t('title.registrationAndConsent[2]')
 })
 </script>

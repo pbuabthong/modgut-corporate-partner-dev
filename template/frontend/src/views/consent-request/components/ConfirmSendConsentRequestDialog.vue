@@ -33,7 +33,10 @@
     <p class="tw-text-center tw-font-medium">
       {{ t('title.customerName') }}: <span class="tw-font-bold">{{ identifier.fullname }}</span>
     </p>
-    <p class="tw-text-center tw-font-medium">{{ t('title.hn') }}: {{ identifier.hn }}</p>
+    <p class="tw-text-center tw-font-medium">
+      {{ t('title.hn') }}:
+      {{ route.query.isExistingCustomer == '1' && route.query.hn ? route.query.hn : identifier.hn }}
+    </p>
   </Dialog>
 </template>
 <script lang="ts" setup>
