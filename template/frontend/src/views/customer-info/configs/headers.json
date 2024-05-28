@@ -5,6 +5,11 @@
       "sortable": false,
       "scale": 1.5
     },
+    "hash_code": {
+      "titleKey": "id.kit",
+      "sortable": false,
+      "scale": 2
+    },
     "lab_number": {
       "titleKey": "title.labNumber",
       "sortable": false,

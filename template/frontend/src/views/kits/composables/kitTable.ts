@@ -1,5 +1,10 @@
 export function useKitTable() {
   const headers = {
+    hash_code: {
+      titleKey: 'id.kit',
+      sortable: true,
+      scale: 1,
+    },
     lab_number: {
       titleKey: 'title.labNumber',
       sortable: true,
