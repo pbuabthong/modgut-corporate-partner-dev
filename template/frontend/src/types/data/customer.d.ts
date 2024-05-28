@@ -54,12 +54,12 @@ export interface ICustomerProfile {
   dob: string
   age_at_reg: number
   gender: string
-  religion: string
+  religion: string | null
   weight: number
   height: number
   bmi: number
-  inter_call_code: string
-  mobile: string
+  inter_call_code: string | null
+  mobile: string | null
   have_underlying_disease: boolean | null
   have_abnormality: boolean | null
   underlying_diseases: { [key: string]: boolean }

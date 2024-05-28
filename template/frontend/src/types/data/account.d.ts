@@ -18,8 +18,8 @@ export interface IAccount {
   middle_name: string
   last_name: string
   email: string | undefined
-  inter_call_code: string | undefined
-  account_mobile: string | undefined
+  inter_call_code: string | null | undefined
+  account_mobile: string | null | undefined
   affiliate: IAffiliate | null | undefined
   roles: IAccountRole[]
   is_active: boolean
@@ -42,8 +42,8 @@ export interface IAccountDT {
   id: string
   fullname: string
   email: string | undefined
-  inter_call_code: string | undefined
-  account_mobile: string | undefined
+  inter_call_code: string | null | undefined
+  account_mobile: string | null | undefined
   affiliate: ILocaleLabel | null | undefined
   location: string | null | undefined
   roles: IAccountRole[]
@@ -56,8 +56,8 @@ export interface IAccountProfile {
   middle_name: string
   last_name: string
   email: string
-  inter_call_code: string | undefined
-  account_mobile: string | undefined
+  inter_call_code: string | null | undefined
+  account_mobile: string | null | undefined
   affiliate: string | null | undefined
   location: string | null | undefined
   roles: IAccountRole[]
