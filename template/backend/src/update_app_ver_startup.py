@@ -81,7 +81,7 @@ try:
                     # Constructing UPDATE query for partner_partner table
                     update_query = """
                         UPDATE partner_partner
-                        SET app_ver = %s
+                        SET app_ver = %s, version_updated_at = NOW()
                         WHERE id = %s
                     """
 
