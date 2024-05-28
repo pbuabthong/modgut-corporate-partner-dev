@@ -15,6 +15,7 @@
         type="floatLabelDropdown"
         id="limit"
         :placeholder="t('common.limit')"
+        :showClear="false"
         :disabled="isLoading"
         class="tw-col-span-12 sm:tw-col-span-3 xl:tw-col-span-2"
       />

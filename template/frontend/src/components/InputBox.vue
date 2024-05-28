@@ -33,6 +33,7 @@
           optionLabel="label"
           optionValue="value"
           :disabled="disabled"
+          :showClear="showClear"
           :class="{ 'p-invalid': invalid }"
           class="tw-w-full -tw-mt-2 p-padding-none p-outline-none p-trigger-right tw-border-none"
         />
@@ -45,14 +46,15 @@
       </label>
       <Dropdown
         v-model="data"
+        :inputId="id"
         :options="formatI18nOptions(options)"
         optionLabel="label"
         optionValue="value"
         :filter="showFilter"
         :disabled="disabled"
+        :showClear="showClear"
         :class="{ 'p-invalid': invalid }"
         class="tw-w-full"
-        :input-id="id"
       />
     </template>
     <template v-else-if="type === 'multiSelect'">
@@ -308,6 +310,7 @@ const props = defineProps({
   suffixAddon: { type: String, default: undefined },
   // Dropdown
   showFilter: { type: Boolean, default: false },
+  showClear: { type: Boolean, default: undefined },
   // Dropdown & Radio & Checkbox
   options: {
     type: Array as PropType<IChoice[] | undefined>,
@@ -362,6 +365,12 @@ const filteredGroupOptions = computed(() => {
   } else {
     return props.options
   }
+})
+
+// Check should show clear button
+const showClear = computed(() => {
+  if (props.showClear === false) return false
+  if (!props.readOnly || !props.disabled) return props.showClear || !props.required
 })
 
 // Listen to 'ENTER' keypress and emit to parent
