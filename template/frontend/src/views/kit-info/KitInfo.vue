@@ -10,7 +10,7 @@
               class="xl:tw-text-base tw-text-sm tw-font-medium tw-mb-3"
               v-if="key != 'affiliate'"
             >
-              <div class="tw-text-truncate">{{ value }}</div>
+              <div class="tw-text-truncate">{{ value || '—' }}</div>
             </InlineDisplay>
           </div>
         </div>

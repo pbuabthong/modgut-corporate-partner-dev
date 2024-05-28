@@ -41,7 +41,7 @@
           <slot v-if="simpleSlot" :data="slotProps.data[key]">
             {{ slotProps.data[key] }}
           </slot>
-          <slot v-else :name="`col(${key})`" :datatable="slotProps">{{ slotProps.data[key] }}</slot>
+          <slot v-else :name="`col(${key})`" :datatable="slotProps">{{ slotProps.data[key] || '—' }}</slot>
         </template>
       </Column>
       <Column :key="selected" :header="actionHeader" field="id" alignFrozen="right" frozen>
