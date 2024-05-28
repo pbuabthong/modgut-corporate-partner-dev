@@ -7,17 +7,10 @@
         :headers="headers"
         :filters="filters"
         :sortOrdering="sortOrderingMap"
+        sortField="register_date"
         :isLoading="isLoading"
         fullscreen
       >
-        <template #col(lab_number)="slotProps">
-          <RichCell>
-            <template #title>
-              {{ slotProps.datatable.data.lab_number }}
-            </template>
-            <template #subtitle>{{ slotProps.datatable.data.hash_code }}</template>
-          </RichCell>
-        </template>
         <template #col(customer)="slotProps">
           <div>
             <div>{{ slotProps.datatable.data.hn }}</div>
