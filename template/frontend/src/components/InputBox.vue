@@ -33,6 +33,7 @@
           optionLabel="label"
           optionValue="value"
           :disabled="disabled"
+          showClear
           :class="{ 'p-invalid': invalid }"
           class="tw-w-full -tw-mt-2 p-padding-none p-outline-none p-trigger-right tw-border-none"
         />
@@ -50,6 +51,7 @@
         optionValue="value"
         :filter="showFilter"
         :disabled="disabled"
+        showClear
         :class="{ 'p-invalid': invalid }"
         class="tw-w-full"
         :input-id="id"
@@ -277,9 +279,8 @@ import MultiSelect from 'primevue/multiselect'
 import Button from 'primevue/button'
 
 import { IChoice, IGroupChoice, InputBoxType, LabelCaseType } from '@/types'
-import { DEFAULT_DATE_PRIMEVUE_FORMAT } from '@/assets/default'
+import { DEFAULT_DATE_PRIMEVUE_FORMAT, DEFAULT_LIMIT_CHOICES } from '@/defaults'
 import { convertToAPATitleCase } from '@/utils/string'
-import { DEFAULT_LIMIT_CHOICES } from '@/defaults/filtering'
 
 const TYPES = {
   INPUT_TEXT: ['floatLabel'],

@@ -31,7 +31,7 @@ import { ref, PropType } from 'vue'
 import Container from '@/components/Container.vue'
 
 import { ITestKitInfo } from '@/types/data'
-import { TEST_KIT_INFO_INIT_STATE } from '@/assets/default'
+import { TEST_KIT_INFO_INIT_STATE } from '@/defaults'
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()

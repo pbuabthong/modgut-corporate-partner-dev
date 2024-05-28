@@ -166,7 +166,7 @@ import {
   MOBILE_MASK,
   MOBILE_PLACEHOLDER,
   INITIAL_DISPLAY_STATE,
-} from '@/assets/default'
+} from '@/defaults'
 
 import { convertToAPATitleCase } from '@/utils/string'
 

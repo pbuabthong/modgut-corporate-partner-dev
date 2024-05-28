@@ -145,7 +145,7 @@ const { getResponseErrorMessage } = useError()
 import { useDisplayMessage } from '@/composables/displayMessage'
 const { displayMessage } = useDisplayMessage()
 
-import { TEST_KIT_REGISTRATION_INIT_STATE, TEST_KIT_PACKAGE_INIT_STATE } from '@/assets/default'
+import { TEST_KIT_REGISTRATION_INIT_STATE, TEST_KIT_PACKAGE_INIT_STATE } from '@/defaults'
 const formData = reactive({ ...TEST_KIT_REGISTRATION_INIT_STATE })
 const dataKeys = Object.keys(TEST_KIT_REGISTRATION_INIT_STATE)
 

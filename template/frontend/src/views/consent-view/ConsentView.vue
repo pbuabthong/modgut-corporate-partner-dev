@@ -69,7 +69,7 @@ import { ref } from 'vue'
 import axios, { AxiosError } from 'axios'
 
 import { IConsentInfo } from '@/types/data'
-import { CONSENT_INFO_INIT_STATE } from '@/assets/default'
+import { CONSENT_INFO_INIT_STATE } from '@/defaults'
 
 import InputBox from '@/components/InputBox.vue'
 import Message from 'primevue/message'

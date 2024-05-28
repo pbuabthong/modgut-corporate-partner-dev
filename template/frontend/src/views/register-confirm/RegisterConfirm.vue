@@ -110,7 +110,7 @@ import { ICustomerProfile, ITestKitPackage, ITestKitRegistration } from '@/types
 import { ValidationError } from 'joi'
 import { validateCustomer } from '@/views/customer-info/validators/customer'
 import { scrollToTop } from '@/utils/screen'
-import { CUSTOMER_PROFILE_FORM_INIT_STATE } from '@/assets/default'
+import { CUSTOMER_PROFILE_FORM_INIT_STATE } from '@/defaults'
 import { refreshCustomerStore } from '@/stores/customer'
 
 import { useDirty } from '@/composables/dirty'

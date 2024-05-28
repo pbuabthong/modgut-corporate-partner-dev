@@ -94,7 +94,7 @@ import {
   TEST_KIT_INFO_INIT_STATE,
   TEST_ORDER_INFO_INIT_STATE,
   TEST_KIT_AFFILIATE_INFO_INIT_STATE,
-} from '@/assets/default'
+} from '@/defaults'
 
 const order = ref<ITestOrderInfo>({ ...TEST_ORDER_INFO_INIT_STATE })
 const kit = ref<ITestKitInfo>({ ...TEST_KIT_INFO_INIT_STATE })
@@ -125,7 +125,7 @@ initKitDetail()
 // Card Info ----------------------------------------
 import { getFullname, getTitleI18N } from '@/utils/profile'
 import { ITestKitCard } from '@/types/data'
-import { TEST_KIT_CARD_INIT_STATE } from '@/assets/default'
+import { TEST_KIT_CARD_INIT_STATE } from '@/defaults'
 import InlineDisplay from '@/components/InlineDisplay.vue'
 import { cardConfig } from './configs/kitCardConfig'
 

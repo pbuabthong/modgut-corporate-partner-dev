@@ -82,7 +82,7 @@ import CompleteDialog from './components/CompleteDialog.vue'
 import Message from 'primevue/message'
 
 import { IAffiliate, ICustomerProfile } from '@/types/data'
-import { AFFILIATE_FORM_INIT_STATE, CUSTOMER_PROFILE_FORM_INIT_STATE } from '@/assets/default'
+import { AFFILIATE_FORM_INIT_STATE, CUSTOMER_PROFILE_FORM_INIT_STATE } from '@/defaults'
 
 import { useRoute, useRouter } from 'vue-router'
 const route = useRoute()

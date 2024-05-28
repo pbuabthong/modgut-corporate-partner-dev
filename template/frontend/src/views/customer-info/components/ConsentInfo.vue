@@ -71,7 +71,7 @@ import Container from '@/components/Container.vue'
 import ConsentWarningDialog from '../../register-kit/components/ConsentWarningDialog.vue'
 
 import { IConsentInfo } from '@/types/data'
-import { CONSENT_INFO_INIT_STATE } from '@/assets/default'
+import { CONSENT_INFO_INIT_STATE } from '@/defaults'
 
 defineOptions({ inheritAttrs: false })
 

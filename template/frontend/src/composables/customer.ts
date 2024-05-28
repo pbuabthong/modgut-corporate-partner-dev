@@ -1,4 +1,4 @@
-import { CUSTOMER_PROFILE_FORM_INIT_STATE } from '@/assets/default'
+import { CUSTOMER_PROFILE_FORM_INIT_STATE } from '@/defaults'
 import { IFilters } from '@/types'
 import {
   ICustomer,

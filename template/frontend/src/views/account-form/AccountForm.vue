@@ -232,8 +232,7 @@ import ConfirmRemoveDialog from './components/ConfirmRemoveDialog.vue'
 import RolePermissions from './components/RolePermissions.vue'
 
 import { IAccount, IAccountDT, IMaximumAccounts } from '@/types/data'
-import { ACCOUNT_FORM_INIT_STATE } from '@/assets/default'
-import { ACCOUNT_STATUSES } from '@/defaults/account'
+import { ACCOUNT_STATUSES, ACCOUNT_FORM_INIT_STATE } from '@/defaults/account'
 import { DEFAULT_FILTERS } from '@/defaults/filtering'
 
 import { useI18n } from 'vue-i18n'
