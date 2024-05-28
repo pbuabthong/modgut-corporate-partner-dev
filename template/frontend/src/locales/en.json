@@ -309,6 +309,7 @@
       "healthData": "Please choose at least one option.",
       "hashCode": "Format of a given sampling kit code is invalid.",
       "age": "Age must be more than 18.",
+      "minorAge": "Age must be 6-17.",
       "role": {
         "Site Admin": "Must have the role of Site Admin"
       },

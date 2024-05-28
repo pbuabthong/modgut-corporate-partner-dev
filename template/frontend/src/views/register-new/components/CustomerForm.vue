@@ -38,20 +38,9 @@
         class="c-btn-slate"
       />
       <Button
-        v-if="(route.name == 'registerNewMinor')"
-        @click="router.push({name: 'registerNewParent'})"
-        buttonType="rightSlash"
-        :label="t('common.next')"
-        icon="fa-solid fa-caret-right"
-        :isLoading="isLoading"
-        rounded
-        class="c-btn-pri"
-      />
-      <Button
-        v-else
         @click="submit"
         buttonType="rightSlash"
-        :label="t('common.save')"
+        :label="t(route.name == 'registerNewMinor'?'common.next':'common.save')"
         icon="fa-solid fa-caret-right"
         :isLoading="isLoading"
         :disabled="isLoading || !existingChecked"
@@ -224,9 +213,10 @@ async function submit() {
   validationError.value = undefined
   try {
     displayMessage.value.isShown = false
-    const validation = validateCustomer(customer)
+    const validation = validateCustomer(customer, route.name=='registerNewMinor')
     if (validation.error) throw validation.error
-    confirmDialog.value.visible = true
+    if ( route.name == 'registerNewMinor') handleMinorProfile
+    else confirmDialog.value.visible = true
   } catch (error) {
     displayMessage.value.severity = 'error'
     console.error(error)
@@ -239,6 +229,10 @@ async function submit() {
     }
     displayMessage.value.isShown = true
   }
+}
+
+function handleMinorProfile(){
+  router.push({name: 'registerNewParent'})
 }
 
 async function confirmSubmit() {

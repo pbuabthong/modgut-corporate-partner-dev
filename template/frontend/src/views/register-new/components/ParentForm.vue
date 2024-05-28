@@ -4,7 +4,6 @@
     @update:data="handleCustomerUpdate"
     @checkExisting="existingChecked = true"
     @selectExisting="existingSelected = true"
-    @inputBlur="handleBlurInputBox"
     :validationError="validationError"
     editable
     @toHandleLeaveForExistCustomer="handleLeaveForExistingCustomer"
@@ -37,8 +36,6 @@ import { ICustomerProfile } from '@/types/data';
 import CustomerDetail from '@/views/customer-info/components/CustomerDetail.vue'
 
 import { ValidationError } from 'joi'
-import { useError } from '@/composables/error'
-const { convertToValidationError } = useError()
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
@@ -48,7 +45,6 @@ const router = useRouter()
 
 // Customer -------------------------------------------------------------
 
-import { validateDuplicateIDCard } from '@/views/customer-info/validators/customer'
 import { reactive, ref } from 'vue';
 import { CUSTOMER_PROFILE_FORM_INIT_STATE } from '@/assets/default';
 
@@ -62,19 +58,6 @@ const customer = reactive<ICustomerProfile>(
 // Handle customer information update
 function handleCustomerUpdate(update: ICustomerProfile) {
   Object.assign(customer, update)
-}
-
-// Handle input box blur event
-async function handleBlurInputBox(key: string) {
-  switch (key) {
-    case 'identification_card_number':
-      const result = await validateDuplicateIDCard(customer.identification_card_number)
-      if (typeof result === 'object') {
-        console.error(result)
-        const ve = convertToValidationError(result, key)
-        validationError.value = ve
-      }
-  }
 }
 
 function handleLeaveForExistingCustomer(){

@@ -70,6 +70,7 @@ export const customerSchema = Joi.object({
   dob: Joi.date().required().custom(validateAge).messages({
     'date.base': 'validation.empty.any',
     'custom.invalid.age': 'validation.invalid.age',
+    'custom.invalid.minorAge': 'validation.invalid.minorAge',
   }),
   religion: Joi.string().allow(...PROFILE_RELIGION_CHOICES.map((option) => option.value), '', null),
   weight: Joi.number().positive().messages({ 'number.positive': 'validation.number.positive' }),
@@ -153,8 +154,14 @@ function validateHealthData(value: { [key: string]: boolean }, helpers: Joi.Cust
 function validateAge(value: Date, helpers: Joi.CustomHelpers) {
   const date = dayjs(value).format('YYYY-MM-DD')
   const age = getAge(date)
-  if (age >= 18) return true
-  return helpers.error('custom.invalid.age')
+  if (!isMinor) {
+    if (age >= 18) return true
+    return helpers.error('custom.invalid.age')
+  }
+  else {
+    if ( age >= 6 && age <= 17 && isMinor ) return true
+    return helpers.error('custom.invalid.minorAge')
+  }
 }
 
 export async function validateDuplicateIDCard(identification_card_number: string) {
@@ -178,6 +185,9 @@ export async function validateDuplicateIDCard(identification_card_number: string
   return await schema.validateAsync(identification_card_number) as unknown as boolean | ErrorReport
 }
 
-export function validateCustomer(customer: ICustomerProfile) {
+export let isMinor = false
+
+export function validateCustomer(customer: ICustomerProfile, isMinorForm: boolean) {
+  isMinor = isMinorForm
   return customerSchema.validate(customer, { abortEarly: false })
 }
