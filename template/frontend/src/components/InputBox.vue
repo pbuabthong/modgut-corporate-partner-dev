@@ -310,7 +310,7 @@ const props = defineProps({
   suffixAddon: { type: String, default: undefined },
   // Dropdown
   showFilter: { type: Boolean, default: false },
-  showClear: { type: Boolean, default: true },
+  showClear: { type: Boolean, default: undefined },
   // Dropdown & Radio & Checkbox
   options: {
     type: Array as PropType<IChoice[] | undefined>,
@@ -369,8 +369,8 @@ const filteredGroupOptions = computed(() => {
 
 // Check should show clear button
 const showClear = computed(() => {
-  if (!props.showClear) return false
-  if (!props.readOnly || !props.disabled) return props.showClear || props.required
+  if (props.showClear === false) return false
+  if (!props.readOnly || !props.disabled) return props.showClear || !props.required
 })
 
 // Listen to 'ENTER' keypress and emit to parent
