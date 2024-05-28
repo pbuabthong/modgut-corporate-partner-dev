@@ -409,6 +409,10 @@ pipelines:
           deployment: Test
 
   custom:
+    testo:
+      - step:
+          <<: *update-s2-instance-template-update-code-update-label-and-update-app-ver
+          deployment: Test
     label-vm:
       - step:
           <<: *add-gcp-labels-via-startup-script
