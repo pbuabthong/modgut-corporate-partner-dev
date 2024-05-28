@@ -275,6 +275,7 @@ definitions:
               each_app_version=$(ssh -A $REMOTE_USER@$IP "cat /opt/partner-template-web/template/frontend/public/version.txt")
               echo "App version on $IP is $each_app_version"
               each_instance_name=$(gcloud compute instances list --project="$GCLOUD_PROJECT" --filter="networkInterfaces.accessConfigs[0].natIP=$IP" --format="value(name)")
+              instance_list+=("$each_instance_name")
               if [[ "$BITBUCKET_PR_DESTINATION_BRANCH" == "master" || "$BITBUCKET_PR_DESTINATION_BRANCH" == "staging" ]]; then
                 if [ "$each_app_version" != "$APP_VERSION" ]; then
                   echo "$IP need to update app version."
