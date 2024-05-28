@@ -201,6 +201,7 @@ class Affiliate(APIView):
 
                     # Generated & Formatted data
                     username = generate_username_from_email(staff["email"])
+                    inter_call_code = staff["inter_call_code"] or None
                     account_mobile = staff["account_mobile"] or None
                     is_active = staff["is_active"]
                     belong_admin_unit = any(
@@ -213,7 +214,7 @@ class Affiliate(APIView):
                         middle_name=staff["middle_name"],
                         last_name=staff["last_name"],
                         email=staff["email"],
-                        inter_call_code=staff["inter_call_code"],
+                        inter_call_code=inter_call_code,
                         account_mobile=account_mobile,
                         affiliate=new_affiliate_obj,
                         partner=partner_obj,
