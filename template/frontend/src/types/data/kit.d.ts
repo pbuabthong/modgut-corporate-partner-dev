@@ -5,7 +5,7 @@ export interface ITestKit {
   lab_number: string
   hash_code: string
   affiliate: IAffiliate
-  test_package: string
+  test_package: ITestKitPackage
   consent: IConsentInfo
   doctor_partner: IAccountProfile
   status: string
@@ -42,9 +42,9 @@ export interface ITestKitRegistrationStore {
 }
 
 export interface ITestKitPackage {
-  package_name: string
-  package_account_type: string
   package_id: string
+  package_name: string
+  package_account_type?: string
 }
 
 export interface ITestKitRelatedInfo {
@@ -58,7 +58,7 @@ export interface ITestKitInfo {
   hash_code: string
   status: string
   partner_report_status: string | null
-  package: string
+  test_package: ITestKitPackage
   doctor_partner: string
   affiliate: ILocaleLabel
   location: string

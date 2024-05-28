@@ -97,7 +97,7 @@ import {
 } from '@/defaults'
 
 const order = ref<ITestOrderInfo>({ ...TEST_ORDER_INFO_INIT_STATE })
-const kit = ref<ITestKitInfo>({ ...TEST_KIT_INFO_INIT_STATE })
+const kit = ref<ITestKitInfo>(JSON.parse(JSON.stringify(TEST_KIT_INFO_INIT_STATE)))
 const kitAffiliate = ref<ITestKitAffiliateInfo>({ ...TEST_KIT_AFFILIATE_INFO_INIT_STATE })
 const customer = ref<ICustomerProfile>({ ...CUSTOMER_PROFILE_FORM_INIT_STATE })
 const disabledQuestionnaire = ref<boolean>(true)

@@ -28,7 +28,7 @@ export async function getTestKit(hash_code: string) {
 export function formatTestKitInfo(kit: ITestKit) {
   return {
     hash_code: kit.hash_code,
-    package: kit.test_package,
+    test_package: kit.test_package,
     doctor_partner: getFullname(kit.doctor_partner),
     affiliate: { th: kit.affiliate.name_th, en: kit.affiliate.name_en },
     location: kit.affiliate.location,

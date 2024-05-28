@@ -1,4 +1,5 @@
 import { ITestKitForm } from '@/types/form'
+import { partnerStore } from '@/stores/partner'
 
 export const config = {
   hash_code: {
@@ -6,8 +7,8 @@ export const config = {
     label: 'id.kit',
     span: 'sm:tw-col-span-6 tw-col-span-12',
   },
-  package: {
-    dataKey: 'package',
+  test_package: {
+    dataKey: 'test_package',
     label: 'title.kitPackage',
     span: 'sm:tw-col-span-6 tw-col-span-12',
   },
@@ -45,8 +46,6 @@ export const config = {
   },
 } as ITestKitForm
 
-import { partnerStore } from '@/stores/partner'
-
 const baseTabConfig = {
   detail: {
     label: 'title.kitShort',
@@ -64,10 +63,8 @@ const baseTabConfig = {
     label: 'title.consent',
     icon: 'fa-solid fa-file-pdf',
   },
-};
+}
 
 export const tabConfig = !partnerStore.value.C1_is_lifestyle_questionnaire_required
-  ? Object.fromEntries(
-    Object.entries(baseTabConfig).filter(([key]) => key !== 'questionnaire')
-  )
-  : baseTabConfig;
+  ? Object.fromEntries(Object.entries(baseTabConfig).filter(([key]) => key !== 'questionnaire'))
+  : baseTabConfig
