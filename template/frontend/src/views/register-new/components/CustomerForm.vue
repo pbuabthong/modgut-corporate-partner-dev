@@ -40,7 +40,7 @@
       <Button
         @click="submit"
         buttonType="rightSlash"
-        :label="t(route.name == 'registerNewMinor'?'common.next':'common.save')"
+        :label="t(route.name == 'registerNewMinor' ? 'common.next' : 'common.save')"
         icon="fa-solid fa-caret-right"
         :isLoading="isLoading"
         :disabled="isLoading || !existingChecked"
@@ -213,9 +213,12 @@ async function submit() {
   validationError.value = undefined
   try {
     displayMessage.value.isShown = false
-    const validation = validateCustomer(customer, route.name=='registerNewMinor')
+    const validation = validateCustomer(
+      customer,
+      route.name == 'registerNewMinor' ? 'minor' : 'adult'
+    )
     if (validation.error) throw validation.error
-    if ( route.name == 'registerNewMinor') handleMinorProfile
+    if (route.name == 'registerNewMinor') handleMinorProfile
     else confirmDialog.value.visible = true
   } catch (error) {
     displayMessage.value.severity = 'error'
@@ -231,8 +234,8 @@ async function submit() {
   }
 }
 
-function handleMinorProfile(){
-  router.push({name: 'registerNewParent'})
+function handleMinorProfile() {
+  router.push({ name: 'registerNewParent' })
 }
 
 async function confirmSubmit() {

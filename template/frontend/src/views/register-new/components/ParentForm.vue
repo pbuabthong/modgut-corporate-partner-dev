@@ -7,7 +7,7 @@
     :validationError="validationError"
     editable
     @toHandleLeaveForExistCustomer="handleLeaveForExistingCustomer"
-    customerType="parent"
+    profileType="parent"
   />
   <div class="tw-flex tw-justify-between tw-items-center">
       <Button

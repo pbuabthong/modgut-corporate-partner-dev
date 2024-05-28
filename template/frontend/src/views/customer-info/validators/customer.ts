@@ -1,5 +1,5 @@
 import Joi, { ErrorReport } from 'joi'
-import { ICustomerProfile } from '@/types/data'
+import { ICustomerProfile, ProfileType } from '@/types/data'
 import { checkValidThaiCitizenId, getAge } from '@/utils/profile'
 import nation from '@/assets/json/nation-wo-th.json'
 
@@ -154,13 +154,12 @@ function validateHealthData(value: { [key: string]: boolean }, helpers: Joi.Cust
 function validateAge(value: Date, helpers: Joi.CustomHelpers) {
   const date = dayjs(value).format('YYYY-MM-DD')
   const age = getAge(date)
-  if (!isMinor) {
+  if (customerType == 'minor') {
+    if (age >= 6 && age <= 17) return true
+    return helpers.error('custom.invalid.minorAge')
+  } else {
     if (age >= 18) return true
     return helpers.error('custom.invalid.age')
-  }
-  else {
-    if ( age >= 6 && age <= 17 && isMinor ) return true
-    return helpers.error('custom.invalid.minorAge')
   }
 }
 
@@ -182,12 +181,14 @@ export async function validateDuplicateIDCard(identification_card_number: string
     .allow('')
     .custom(checkDuplicateIDCard)
     .messages({ 'custom.invalid.duplicateIDCard': 'error.duplicateIDCard' })
-  return await schema.validateAsync(identification_card_number) as unknown as boolean | ErrorReport
+  return (await schema.validateAsync(identification_card_number)) as unknown as
+    | boolean
+    | ErrorReport
 }
 
-export let isMinor = false
+export let customerType: ProfileType = 'adult'
 
-export function validateCustomer(customer: ICustomerProfile, isMinorForm: boolean) {
-  isMinor = isMinorForm
+export function validateCustomer(customer: ICustomerProfile, profileType?: ProfileType | undefined) {
+  customerType = profileType || 'adult'
   return customerSchema.validate(customer, { abortEarly: false })
 }

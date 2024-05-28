@@ -3,9 +3,9 @@
     <Container
       :title="
         t(
-          customerType == 'minor'
+          profileType == 'minor'
             ? 'title.minorInfo'
-            : customerType == 'parent'
+            : profileType == 'parent'
             ? 'title.parentInfo'
             : 'title.customerInfo'
         )
@@ -172,7 +172,7 @@ import RadioButton from 'primevue/radiobutton'
 import Container from '@/components/Container.vue'
 import CustomerExisting from './CustomerExisting.vue'
 
-import { ICustomerProfile, NameTitle } from '@/types/data'
+import { ICustomerProfile, NameTitle, ProfileType } from '@/types/data'
 
 import {
   CUSTOMER_PROFILE_FORM_INIT_STATE,
@@ -188,7 +188,7 @@ const props = defineProps({
   editable: { type: Boolean, default: false },
   isConfirm: { type: Boolean, default: false },
   isEdit: { type: Boolean, default: false },
-  customerType: { type: String as PropType<'adult' | 'minor' | 'parent'>, default: 'adult' },
+  profileType: { type: String as PropType<ProfileType>, default: 'adult' },
 })
 const emit = defineEmits([
   'update:data',
@@ -224,17 +224,17 @@ watch(
 import { adultConfig, minorConfig, parentConfig } from '../configs/customerConfig'
 
 // check type of customer
-const customerType = computed(() => {
+const profileType = computed(() => {
   // TODO: is minor customer
-  if (route.name == 'registerNewMinor' || props.customerType == 'minor') return 'minor'
-  else if (route.name == 'registerNewMinor' || props.customerType == 'parent') return 'parent'
+  if (route.name == 'registerNewMinor' || props.profileType == 'minor') return 'minor'
+  else if (route.name == 'registerNewMinor' || props.profileType == 'parent') return 'parent'
   else return 'adult'
 })
 
 const form = ref(
-  customerType.value == 'minor'
+  profileType.value == 'minor'
     ? minorConfig
-    : customerType.value == 'parent'
+    : profileType.value == 'parent'
     ? parentConfig
     : adultConfig
 )

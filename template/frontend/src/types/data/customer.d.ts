@@ -1,5 +1,7 @@
 import { ILocaleLabel } from '..'
 
+export type ProfileType = 'adult' | 'minor' | 'parent'
+
 export interface ICustomer {
   id: number
   hn: string
