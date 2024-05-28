@@ -38,6 +38,17 @@
         class="c-btn-slate"
       />
       <Button
+        v-if="(route.name == 'registerNewMinor')"
+        @click="router.push({name: 'registerNewParent'})"
+        buttonType="rightSlash"
+        :label="t('common.next')"
+        icon="fa-solid fa-caret-right"
+        :isLoading="isLoading"
+        rounded
+        class="c-btn-pri"
+      />
+      <Button
+        v-else
         @click="submit"
         buttonType="rightSlash"
         :label="t('common.save')"
@@ -66,8 +77,8 @@ import Button from '@/components/Button.vue'
 import CustomerDetail from '@/views/customer-info/components/CustomerDetail.vue'
 import HealthDetail from '@/views/customer-info/components/HealthDetail.vue'
 import CurrentRegistrationInfo from '@/views/register/components/CurrentRegistrationInfo.vue'
-import AffiliateCustomerForm from './components/AffiliateCustomerForm.vue'
-import ConfirmDialog from './components/ConfirmDialog.vue'
+import AffiliateCustomerForm from './AffiliateCustomerForm.vue'
+import ConfirmDialog from './ConfirmDialog.vue'
 
 import { AFFILIATE_FORM_INIT_STATE, CUSTOMER_PROFILE_FORM_INIT_STATE } from '@/assets/default'
 import { IAffiliate, ICustomerProfile } from '@/types/data'

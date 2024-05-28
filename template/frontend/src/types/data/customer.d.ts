@@ -70,6 +70,9 @@ export interface ICustomerProfile {
   have_other_abnomalities?: boolean
   // Config
   allow_edit_by_third_party: boolean
+  // Minor Profile
+  parent_id: number | null
+  relation: string | null
 }
 
 export interface ICustomerIdentifier {

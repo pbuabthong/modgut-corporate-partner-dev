@@ -196,21 +196,27 @@ const router = createRouter({
           },
         },
         {
-          path: 'new',
-          name: 'registerNew',
-          component: () => import('./views/register-new/RegisterNew.vue'),
+          path: 'age-range',
+          name: 'ageRange',
+          component: () => import('./views/register-age-range/RegisterAgeRange.vue'),
           meta: { title: 'Register New Customer', permissions: ['create_customer'] },
         },
         {
           path: 'new/adult',
           name: 'registerNewAdult',
-          component: () => import('./views/register-new-adult/RegisterNewAdult.vue'),
+          component: () => import('./views/register-new/RegisterNew.vue'),
           meta: { title: 'Register New Customer', permissions: ['create_customer'] },
         },
         {
           path: 'new/minor',
           name: 'registerNewMinor',
-          component: () => import('./views/register-new-minor/RegisterNewMinor.vue'),
+          component: () => import('./views/register-new/RegisterNew.vue'),
+          meta: { title: 'Register New Customer', permissions: ['create_customer'] },
+        },
+        {
+          path: 'new/parent',
+          name: 'registerNewParent',
+          component: () => import('./views/register-new/RegisterNew.vue'),
           meta: { title: 'Register New Customer', permissions: ['create_customer'] },
         },
         {

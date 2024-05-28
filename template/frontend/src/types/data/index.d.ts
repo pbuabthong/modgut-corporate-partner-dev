@@ -1,15 +1,15 @@
 import { StringNode } from 'tailwindcss/src/value-parser'
 import { IChoice, ILocaleChoice, ILocaleLabel, Severity } from '.'
 
-export type NameTitle = 'Mr.' | 'Mrs.' | 'Ms.' // TODO: | 'Miss' | 'Master'
+export type NameTitle = 'Mr.' | 'Mrs.' | 'Ms.' | 'Miss' | 'Master'
 export type Gender = 'male' | 'female'
 
 export interface ITitleGenderMap {
   'Mr.': Gender
   'Mrs.': Gender
   'Ms.': Gender
-  // TODO: 'Miss': Gender
-  // TODO: 'Master': Gender
+  'Miss': Gender
+  'Master': Gender
 }
 
 export * from './affiliate.d.ts'

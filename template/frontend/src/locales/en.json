@@ -150,7 +150,11 @@
     "download": "Download",
     "registrationAndConsent": ["Customer account registration", "and", "Consent"],
     "adult": "Adult",
-    "minor": "Minor"
+    "minor": "Minor",
+    "minorInfo":"Minor Information",
+    "minorAffiliates":"Minor Information With Affiliate",
+    "parentInfo":"Parent Information",
+    "relation": "The minor's relationship is"
   },
   "id": {
     "account": "Account ID",
@@ -693,6 +697,10 @@
   },
   "unit": {
     "account": "account(s)"
+  },
+  "relation": {
+    "child": "Child",
+    "grandchild": "Grandchild"
   },
   "navbar": {
     "localeTooltip": "Click to change language",

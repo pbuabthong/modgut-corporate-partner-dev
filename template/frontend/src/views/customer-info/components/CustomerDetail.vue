@@ -1,6 +1,17 @@
 <template>
   <div>
-    <Container :title="t('title.customerInfo')" bordered>
+    <Container
+      :title="
+        t(
+          customerType == 'minor'
+            ? 'title.minorInfo'
+            : customerType == 'parent'
+            ? 'title.parentInfo'
+            : 'title.customerInfo'
+        )
+      "
+      bordered
+    >
       <template #headerRight>
         <slot name="headerRight">
           <div class="tw-flex tw-items-center tw-gap-2">
@@ -177,8 +188,15 @@ const props = defineProps({
   editable: { type: Boolean, default: false },
   isConfirm: { type: Boolean, default: false },
   isEdit: { type: Boolean, default: false },
+  customerType: { type: String as PropType<'adult' | 'minor' | 'parent'>, default: 'adult' },
 })
-const emit = defineEmits(['update:data', 'checkExisting', 'selectExisting', 'inputBlur', 'toHandleLeaveForExistCustomer'])
+const emit = defineEmits([
+  'update:data',
+  'checkExisting',
+  'selectExisting',
+  'inputBlur',
+  'toHandleLeaveForExistCustomer',
+])
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
@@ -203,9 +221,23 @@ watch(
 
 // Form Config ----------------------------------------------
 
-import { config } from '../configs/customerConfig'
+import { adultConfig, minorConfig, parentConfig } from '../configs/customerConfig'
 
-const form = ref(config)
+// check type of customer
+const customerType = computed(() => {
+  // TODO: is minor customer
+  if (route.name == 'registerNewMinor' || props.customerType == 'minor') return 'minor'
+  else if (route.name == 'registerNewMinor' || props.customerType == 'parent') return 'parent'
+  else return 'adult'
+})
+
+const form = ref(
+  customerType.value == 'minor'
+    ? minorConfig
+    : customerType.value == 'parent'
+    ? parentConfig
+    : adultConfig
+)
 const NAME_KEYS = ['first_name', 'last_name', 'middle_name']
 
 const otherNationalityValue = computed(() => {
@@ -336,7 +368,13 @@ function getHelpText(key: keyof ICustomerProfile) {
 }
 
 const isHiddenButton = computed(() => {
-  const HIDDEN_ROUTE_NAMES = ['registerNewAdult', 'registerKitConfirmProfile', 'editCustomerInfo']
+  const HIDDEN_ROUTE_NAMES = [
+    'registerNewAdult',
+    'registerNewMinor',
+    'registerNewParent',
+    'registerKitConfirmProfile',
+    'editCustomerInfo',
+  ]
   if (HIDDEN_ROUTE_NAMES.includes(route.name as string)) return true
 })
 

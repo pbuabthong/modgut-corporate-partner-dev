@@ -1,6 +1,6 @@
 <template>
   <div>
-    <Container :title="t('title.customerAffiliates')" bordered>
+    <Container :title="t(isMinorProfile?'title.minorAffiliates':'title.customerAffiliates')" bordered>
       <div class="tw-grid tw-grid-cols-12 tw-gap-3">
         <InputBox
           v-model="formData.hn"
@@ -47,6 +47,9 @@ import InputBox from '@/components/InputBox.vue'
 import { IAffiliate, ICustomerProfile } from '@/types/data'
 import { CUSTOMER_PROFILE_FORM_INIT_STATE } from '@/assets/default'
 
+import { useRoute } from 'vue-router'
+const route = useRoute()
+
 const props = defineProps({
   data: { type: Object as PropType<ICustomerProfile>, required: true },
   affiliate: { type: Object as PropType<IAffiliate>, required: true },
@@ -59,6 +62,12 @@ import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
 
 // Customer Data ----------------------------------------------------------
+
+// check type of customer
+const isMinorProfile = computed(() => {
+  // TODO: is minor customer
+  if (route.name == 'registerNewMinor') return true
+})
 
 // Set initial data & update on props change
 const formData = computed({
