@@ -112,7 +112,7 @@ import { ICustomerDT } from '@/types/data'
 import { IFilters } from '@/types'
 import { DEFAULT_FILTERS } from '@/defaults/filtering'
 import { checkRightToAccess } from '@/utils/auth'
-import { consentStatusOrdering } from '@/defaults/sorting'
+import { CONSENT_STATUS_ORDERING } from '@/defaults/sorting'
 import { replaceSearchTexts } from '@/utils/filtering'
 
 import { useI18n } from 'vue-i18n'
@@ -206,7 +206,7 @@ function getNoRightTooltipMessage(customerAffiliateEN: string) {
 // Data Table Sorting ---------------------------------------
 
 const sortOrderingMap = ref({
-  status: consentStatusOrdering,
+  status: CONSENT_STATUS_ORDERING,
   affiliate: [],
 })
 

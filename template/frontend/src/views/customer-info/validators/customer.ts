@@ -9,7 +9,7 @@ import {
   MOBILE_REGEX,
   ENGLISH_NAME_REGEX,
   THAI_NAME_REGEX,
-} from '@/assets/default'
+} from '@/defaults'
 import dayjs from 'dayjs'
 import { getCSRFConfig } from '@/utils/auth'
 import axios from 'axios'

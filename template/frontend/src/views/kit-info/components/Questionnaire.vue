@@ -133,7 +133,7 @@ import SuccessQuestionnaireDialog from './SuccessQuestionnaireDialog.vue'
 import PrintQuestionnaireDialog from './PrintQuestionnaireDialog.vue'
 
 import { IQuestion, ICustomerProfile } from '@/types/data'
-import { CUSTOMER_PROFILE_FORM_INIT_STATE } from '@/assets/default'
+import { CUSTOMER_PROFILE_FORM_INIT_STATE } from '@/defaults'
 import { IChoice, ILocaleChoice, ILocaleLabel } from '@/types'
 import { convertToAPATitleCase } from '@/utils/string'
 

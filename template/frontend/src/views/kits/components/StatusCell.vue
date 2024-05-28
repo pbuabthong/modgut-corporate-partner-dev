@@ -21,8 +21,8 @@
 import { PropType } from 'vue'
 import dayjs from 'dayjs'
 
-import { ESTIMATED_STATUSES } from '@/assets/default'
-import { TEST_KIT_DT_INIT_STATE } from '@/assets/default'
+import { ESTIMATED_STATUSES } from '@/defaults'
+import { TEST_KIT_DT_INIT_STATE } from '@/defaults'
 
 import { ITestKitDT } from '@/types/data'
 

@@ -50,7 +50,7 @@ const destination = ref('')
 
 import axios, { AxiosError } from 'axios'
 import { getCSRFConfig } from '@/utils/auth'
-import { INITIAL_DISPLAY_STATE } from '@/assets/default'
+import { INITIAL_DISPLAY_STATE } from '@/defaults'
 
 const isForceDisabled = ref(false)
 

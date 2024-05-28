@@ -3,12 +3,13 @@ import { IMasterForm } from '@/types/form'
 import { useMasterCode } from '@/composables/mastercode'
 import { IMasterCode } from '@/types/data'
 import { MASTER_CODE_INIT_STATE } from '@/defaults/partner'
-import {createChoices} from '@/utils/form'
+import { createChoices } from '@/utils/form'
+
 export function useMasterCodeForm() {
+  const { setBusinessOptions, getMasterCode, BUSINESSES_OPTIONS, insertMasterCodeDT } =
+    useMasterCode()
 
-  const { setBusinessOptions, getMasterCode, BUSINESSES_OPTIONS, insertMasterCodeDT } = useMasterCode()
-
-  const masterCodeFormData = ref<IMasterCode>({... MASTER_CODE_INIT_STATE})
+  const masterCodeFormData = ref<IMasterCode>({ ...MASTER_CODE_INIT_STATE })
   const DISTRIBUTOR_OPTIONS = ref([])
 
   const currentBusiness = computed(() => masterCodeFormData.value.business)
@@ -49,27 +50,35 @@ export function useMasterCodeForm() {
   init()
 
   watch(BUSINESSES_OPTIONS, () => (fields.business.options = BUSINESSES_OPTIONS.value))
-  watch(() => currentBusiness.value, () => {
-    if(currentBusiness.value){
-      masterCodeFormData.value.distributor = ''
-      // get distributor options
-      const selectedBusiness = BUSINESSES_OPTIONS.value.find((item) => item.label === currentBusiness.value)?.distributors
-      const disOptions = createChoices(selectedBusiness)
-      // set distributor options
-      fields.distributor.options = disOptions
+  watch(
+    () => currentBusiness.value,
+    () => {
+      if (currentBusiness.value) {
+        masterCodeFormData.value.distributor = ''
+        // get distributor options
+        const selectedBusiness = BUSINESSES_OPTIONS.value.find(
+          (item) => item.label === currentBusiness.value
+        )?.distributors
+        const disOptions = createChoices(selectedBusiness)
+        // set distributor options
+        fields.distributor.options = disOptions
+      } else if (!currentBusiness.value) {
+        fields.distributor.options = []
+      }
     }
-    else if(!currentBusiness.value){
-      fields.distributor.options = []
+  )
+  watch(
+    () => [currentBusiness.value, currentDistributor.value],
+    () => {
+      if (currentBusiness.value && currentDistributor.value) {
+        currentPackages.value = BUSINESSES_OPTIONS.value.find(
+          (item) => item.label === currentBusiness.value
+        )?.packages
+      } else {
+        currentPackages.value = []
+      }
     }
-   
-  })
-  watch(() => [currentBusiness.value, currentDistributor.value ], () => {
-    if(currentBusiness.value && currentDistributor.value) {
-    currentPackages.value = BUSINESSES_OPTIONS.value.find((item) => item.label === currentBusiness.value)?.packages
-    }else{
-      currentPackages.value = []
-    }
-  })
+  )
 
-  return { fields, masterCodeFormData, currentPackages, insertMasterCodeDT}
+  return { fields, masterCodeFormData, currentPackages, insertMasterCodeDT }
 }

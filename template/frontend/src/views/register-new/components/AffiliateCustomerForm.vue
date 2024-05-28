@@ -45,7 +45,7 @@ import Container from '@/components/Container.vue'
 import InputBox from '@/components/InputBox.vue'
 
 import { IAffiliate, ICustomerProfile } from '@/types/data'
-import { CUSTOMER_PROFILE_FORM_INIT_STATE } from '@/assets/default'
+import { CUSTOMER_PROFILE_FORM_INIT_STATE } from '@/defaults'
 
 const props = defineProps({
   data: { type: Object as PropType<ICustomerProfile>, required: true },

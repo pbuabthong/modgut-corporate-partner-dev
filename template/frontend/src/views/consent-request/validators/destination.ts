@@ -1,6 +1,6 @@
 import Joi from 'joi'
 import { ConsentChannel } from '@/types'
-import { MOBILE_REGEX } from '@/assets/default'
+import { MOBILE_REGEX } from '@/defaults'
 
 export function validateDestination(
   destination: string,

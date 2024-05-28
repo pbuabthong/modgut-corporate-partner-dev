@@ -16,7 +16,7 @@ import LoadingScreen from '@/components/built-in/LoadingScreen.vue'
 
 import { registrationStore } from '@/stores/kit'
 import { ICustomerProfile, ITestKitRelatedInfo } from '@/types/data'
-import { CUSTOMER_PROFILE_FORM_INIT_STATE } from '@/assets/default'
+import { CUSTOMER_PROFILE_FORM_INIT_STATE } from '@/defaults'
 
 import { useRoute } from 'vue-router'
 const route = useRoute()

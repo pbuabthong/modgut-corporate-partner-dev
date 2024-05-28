@@ -1,5 +1,5 @@
 import dayjs from 'dayjs'
-import { TITLE_GENDER_MAP } from '@/assets/default'
+import { TITLE_GENDER_MAP } from '@/defaults'
 import { IAccountRole, NameTitle } from '@/types/data'
 
 import defaultAbnormalities from '@/assets/json/abnormalities.json'

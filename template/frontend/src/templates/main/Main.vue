@@ -312,7 +312,7 @@ watch(
 
 // Display Role Menu ---------------------------------------------
 
-import { AFFILIATE_ROLES, PARTNER_ROLES } from '@/defaults/account'
+import { AFFILIATE_ROLES, PARTNER_ROLES } from '@/defaults'
 
 const rolesByType = computed(() => {
   const roles = accountAuthStore.roles

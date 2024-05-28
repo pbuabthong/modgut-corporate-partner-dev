@@ -4,12 +4,12 @@ import { IAccountProfileForm } from '@/types/form'
 import { useAffiliate } from '@/composables/affiliate'
 
 import { useAccount } from '@/composables/account'
-import { ACCOUNT_ROLE_INIT_STATE, INTER_CALL_CODE_CHOICES } from '@/assets/default'
-import { IAccountRole } from '@/types/data'
-import { PARTNER_ROLES, S1_RESERVED_ROLES } from '@/defaults/account'
-import { createRoleChoice } from '@/utils/form'
 import { IChoice } from '@/types'
+import { IAccountRole } from '@/types/data'
+import { INTER_CALL_CODE_CHOICES } from '@/defaults'
+import { ACCOUNT_ROLE_INIT_STATE, PARTNER_ROLES, S1_RESERVED_ROLES } from '@/defaults/account'
 import { DEFAULT_FILTERS_ALL } from '@/defaults/filtering'
+import { createRoleChoice } from '@/utils/form'
 
 export function useProfileForm() {
   const { t } = useI18n()

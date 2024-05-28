@@ -122,7 +122,7 @@ import { scrollToBottom } from '@/utils/screen'
 import { IConsentInfo, ICustomerProfile } from '@/types/data'
 import { getFullname } from '@/utils/profile'
 import { getCSRFConfig } from '@/utils/auth'
-import { CONSENT_INFO_INIT_STATE, CUSTOMER_PROFILE_FORM_INIT_STATE } from '@/assets/default'
+import { CONSENT_INFO_INIT_STATE, CUSTOMER_PROFILE_FORM_INIT_STATE } from '@/defaults'
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()

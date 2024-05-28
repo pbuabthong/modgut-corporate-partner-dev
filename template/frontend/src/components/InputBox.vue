@@ -277,9 +277,8 @@ import MultiSelect from 'primevue/multiselect'
 import Button from 'primevue/button'
 
 import { IChoice, IGroupChoice, InputBoxType, LabelCaseType } from '@/types'
-import { DEFAULT_DATE_PRIMEVUE_FORMAT } from '@/assets/default'
+import { DEFAULT_DATE_PRIMEVUE_FORMAT, DEFAULT_LIMIT_CHOICES } from '@/defaults'
 import { convertToAPATitleCase } from '@/utils/string'
-import { DEFAULT_LIMIT_CHOICES } from '@/defaults/filtering'
 
 const TYPES = {
   INPUT_TEXT: ['floatLabel'],

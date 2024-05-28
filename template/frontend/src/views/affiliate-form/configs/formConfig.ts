@@ -1,4 +1,4 @@
-import { AFFILIATE_TYPE_CHOICES } from '@/assets/default'
+import { AFFILIATE_TYPE_CHOICES } from '@/defaults'
 import { IAffiliateForm } from '@/types/form'
 
 export const config = {

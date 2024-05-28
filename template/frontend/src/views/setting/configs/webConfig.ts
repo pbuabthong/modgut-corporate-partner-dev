@@ -1,4 +1,4 @@
-import { INTER_CALL_CODE_CHOICES } from '@/assets/default'
+import { INTER_CALL_CODE_CHOICES } from '@/defaults'
 import { PARTNER_TYPE_CHOICES } from '@/defaults/partner'
 import { IPartnerForm } from '@/types/form'
 
