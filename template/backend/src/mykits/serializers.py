@@ -1,4 +1,5 @@
 from django.conf import settings
+from qr_code.models import PACKAGE_CHOICES
 from rest_framework import serializers
 
 from mykits.models import lab_test
@@ -20,6 +21,7 @@ class TestKitSerializer(serializers.ModelSerializer):
     status = serializers.SerializerMethodField()
     affiliate = serializers.SerializerMethodField()
     consent = serializers.SerializerMethodField()
+    test_package = serializers.SerializerMethodField()
     doctor_partner = serializers.SerializerMethodField()
     show_report2partner_date = serializers.SerializerMethodField()
 
@@ -44,6 +46,17 @@ class TestKitSerializer(serializers.ModelSerializer):
     def get_affiliate(self, obj):
         affiliate_obj = affiliate.objects.filter(id=obj.affiliate_id).first()
         return AffiliateSerializer(affiliate_obj).data if affiliate_obj else None
+
+    def get_test_package(self, obj):
+        """
+        Get the test package information
+        """
+        package_id = obj.test_package
+        package_name = dict(PACKAGE_CHOICES)[package_id]
+        return {
+            "package_name": package_name,
+            "package_id": package_id,
+        }
 
     def get_doctor_partner(self, obj):
         doctor_partner_obj = User.objects.filter(id=obj.doctor_partner_id).first()
@@ -151,7 +164,7 @@ class TestKitRegisteredListSerializer(serializers.ModelSerializer):
             if affiliate_customer_obj
             else None
         )
-    
+
     def get_questionnaire_status(self, obj):
         """
         Return the status of the questionnaire
@@ -161,7 +174,7 @@ class TestKitRegisteredListSerializer(serializers.ModelSerializer):
         if obj.questionnaire_v2 and obj.questionnaire_v2.start_qtn:
             return "started"
         return "not_started"
-    
+
     def get_f_register_date(self, obj):
         return obj.register_date.strftime("%d/%m/%Y")
 

@@ -12,9 +12,15 @@ export const ESTIMATED_STATUSES = ['In Process of Analysis']
 
 export const MASK_LAB_NUMBER = '***-***-****'
 
+export const TEST_KIT_PACKAGE_INIT_STATE: ITestKitPackage = {
+  package_name: '',
+  package_account_type: '',
+  package_id: '',
+}
+
 export const TEST_KIT_INFO_INIT_STATE: ITestKitInfo = {
   hash_code: '',
-  package: '',
+  test_package: TEST_KIT_PACKAGE_INIT_STATE,
   doctor_partner: '',
   affiliate: { th: '', en: '' },
   location: '',
@@ -69,10 +75,4 @@ export const TEST_KIT_CARD_INIT_STATE: ITestKitCard = {
   lab_number: '',
   doctor_partner: '',
   affiliate: { th: '', en: '' },
-}
-
-export const TEST_KIT_PACKAGE_INIT_STATE: ITestKitPackage = {
-  package_name: '',
-  package_account_type: '',
-  package_id: '',
 }
