@@ -136,10 +136,10 @@ function handleSearch({ searches, limit }: IFilters) {
 
 // DataTable sort --------------------------------------------
 
-import { statusOrdering } from '@/defaults/sorting'
+import { STATUS_ORDERING } from '@/defaults/sorting'
 
 const sortOrderingMap = ref({
-  status: statusOrdering,
+  status: STATUS_ORDERING,
 })
 
 // -----------------------------------------------------------
