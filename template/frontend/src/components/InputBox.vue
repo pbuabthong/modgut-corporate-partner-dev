@@ -33,7 +33,6 @@
           optionLabel="label"
           optionValue="value"
           :disabled="disabled"
-          showClear
           :class="{ 'p-invalid': invalid }"
           class="tw-w-full -tw-mt-2 p-padding-none p-outline-none p-trigger-right tw-border-none"
         />
@@ -51,7 +50,6 @@
         optionValue="value"
         :filter="showFilter"
         :disabled="disabled"
-        showClear
         :class="{ 'p-invalid': invalid }"
         class="tw-w-full"
         :input-id="id"
