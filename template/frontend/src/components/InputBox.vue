@@ -310,7 +310,7 @@ const props = defineProps({
   suffixAddon: { type: String, default: undefined },
   // Dropdown
   showFilter: { type: Boolean, default: false },
-  showClear: { type: Boolean, default: false },
+  showClear: { type: Boolean, default: true },
   // Dropdown & Radio & Checkbox
   options: {
     type: Array as PropType<IChoice[] | undefined>,
