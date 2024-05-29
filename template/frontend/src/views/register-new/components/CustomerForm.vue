@@ -57,7 +57,7 @@
   </div>
 </template>
 <script lang="ts" setup>
-import { reactive, ref, watch } from 'vue'
+import { onMounted, reactive, ref, watch } from 'vue'
 import axios, { AxiosError } from 'axios'
 import { ValidationError } from 'joi'
 
@@ -218,7 +218,7 @@ async function submit() {
       route.name == 'registerNewMinor' ? 'minor' : 'adult'
     )
     if (validation.error) throw validation.error
-    if (route.name == 'registerNewMinor') handleMinorProfile
+    else if (route.name == 'registerNewMinor') goCreateParentProfile()
     else confirmDialog.value.visible = true
   } catch (error) {
     displayMessage.value.severity = 'error'
@@ -234,8 +234,16 @@ async function submit() {
   }
 }
 
-function handleMinorProfile() {
-  router.push({ name: 'registerNewParent' })
+// if register minor profile
+function goCreateParentProfile() {
+  clearDirty()
+  storeCustomerProfile()
+  router.push({
+    name: 'registerNewParent',
+    query: {
+      ...route.query,
+    },
+  })
 }
 
 async function confirmSubmit() {
@@ -273,4 +281,19 @@ watch(
 )
 
 // ----------------------------------------------------------------------
+
+// Store edited customer profile
+import { registrationStore, storeRegistrationPersist, restoreRegistrationStore } from '@/stores/kit'
+
+function storeCustomerProfile() {
+  Object.assign(registrationStore.customer, customer)
+  storeRegistrationPersist()
+}
+
+// Initialize form data from persisted data
+onMounted(() => {
+  if (registrationStore.customer.identification_card_number) existingChecked.value = true
+  restoreRegistrationStore()
+  Object.assign(customer, JSON.parse(JSON.stringify(registrationStore.customer)))
+})
 </script>

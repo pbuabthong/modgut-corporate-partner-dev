@@ -9,16 +9,13 @@ import {
   MOBILE_REGEX,
   ENGLISH_NAME_REGEX,
   THAI_NAME_REGEX,
+  RELATION_CHOICES,
 } from '@/assets/default'
 import dayjs from 'dayjs'
 import { getCSRFConfig } from '@/utils/auth'
 import axios from 'axios'
 
-// Validation schema (except: age_at_reg, bmi, gender)
-export const customerSchema = Joi.object({
-  hn: Joi.string()
-    .required()
-    .pattern(/^[a-zA-Z0-9]{1,32}$/),
+export const basicSchema = Joi.object({
   nationality: Joi.string()
     .required()
     .allow('Thai', ...nation),
@@ -37,8 +34,6 @@ export const customerSchema = Joi.object({
     // Passport Number
     otherwise: Joi.string().min(1).allow(''),
   }),
-  pref_lang: Joi.string().allow('thai', 'english'),
-  notify_lang: Joi.string().allow('thai', 'english'),
   title: Joi.string().allow(...Object.keys(TITLE_GENDER_MAP)),
   first_name: Joi.alternatives().conditional('nationality', {
     is: 'Thai',
@@ -67,14 +62,6 @@ export const customerSchema = Joi.object({
       'string.pattern.base': 'validation.format.englishName',
     }),
   }),
-  dob: Joi.date().required().custom(validateAge).messages({
-    'date.base': 'validation.empty.any',
-    'custom.invalid.age': 'validation.invalid.age',
-    'custom.invalid.minorAge': 'validation.invalid.minorAge',
-  }),
-  religion: Joi.string().allow(...PROFILE_RELIGION_CHOICES.map((option) => option.value), '', null),
-  weight: Joi.number().positive().messages({ 'number.positive': 'validation.number.positive' }),
-  height: Joi.number().positive().messages({ 'number.positive': 'validation.number.positive' }),
   inter_call_code: Joi.string().allow(''),
   mobile: Joi.alternatives().conditional('callcode', {
     is: 'Thailand +66',
@@ -91,44 +78,75 @@ export const customerSchema = Joi.object({
       .allow('')
       .messages({ 'string.pattern.base': 'validation.format.otherMobile' }),
   }),
-  // Health Data
-  have_underlying_disease: Joi.boolean().required().allow(null).messages({
-    'boolean.base': 'validation.empty.any',
-  }),
-  have_abnormality: Joi.boolean().required().allow(null).messages({
-    'boolean.base': 'validation.empty.any',
-  }),
-  underlying_diseases: Joi.alternatives().conditional('have_underlying_disease', {
-    is: true,
-    then: Joi.custom(validateHealthData).messages({
-      'custom.invalid.healthData': 'validation.invalid.healthData',
+}).unknown(true)
+
+export const parentSchema = basicSchema
+  .append({
+    relation: Joi.string()
+      .allow(...RELATION_CHOICES.map((option) => option.value))
+      .messages({ 'string.base': 'validation.empty.any' })
+  })
+  .unknown(true)
+  .messages({ 'string.empty': 'validation.empty.any' })
+
+// Validation schema (except: age_at_reg, bmi, gender)
+export const customerSchema = basicSchema
+  .append({
+    hn: Joi.string()
+      .required()
+      .pattern(/^[a-zA-Z0-9]{1,32}$/),
+    pref_lang: Joi.string().allow('thai', 'english'),
+    notify_lang: Joi.string().allow('thai', 'english'),
+    dob: Joi.date().required().custom(validateAge).messages({
+      'date.base': 'validation.empty.any',
+      'custom.invalid.age': 'validation.invalid.age',
+      'custom.invalid.minorAge': 'validation.invalid.minorAge',
     }),
-    otherwise: Joi.object().pattern(/^.*$/, Joi.boolean().valid(false)),
-  }),
-  abnormalities: Joi.alternatives().conditional('have_abnormality', {
-    is: true,
-    then: Joi.custom(validateHealthData).messages({
-      'custom.invalid.healthData': 'validation.invalid.healthData',
+    religion: Joi.string().allow(
+      ...PROFILE_RELIGION_CHOICES.map((option) => option.value),
+      '',
+      null
+    ),
+    weight: Joi.number().positive().messages({ 'number.positive': 'validation.number.positive' }),
+    height: Joi.number().positive().messages({ 'number.positive': 'validation.number.positive' }),
+    // Health Data
+    have_underlying_disease: Joi.boolean().required().allow(null).messages({
+      'boolean.base': 'validation.empty.any',
     }),
-    otherwise: Joi.object().pattern(/^.*$/, Joi.boolean().valid(false)),
-  }),
-  have_other_abnomalities: Joi.boolean(),
-  have_other_underlying_diseases: Joi.boolean(),
-  other_underlying_diseases: Joi.alternatives().conditional('have_other_underlying_diseases', {
-    is: true,
-    then: Joi.string().required().messages({
-      'string.base': 'validation.empty.any',
+    have_abnormality: Joi.boolean().required().allow(null).messages({
+      'boolean.base': 'validation.empty.any',
     }),
-    otherwise: Joi.string().allow(null),
-  }),
-  other_abnormalities: Joi.alternatives().conditional('have_other_abnomalities', {
-    is: true,
-    then: Joi.string().required().messages({
-      'string.base': 'validation.empty.any',
+    underlying_diseases: Joi.alternatives().conditional('have_underlying_disease', {
+      is: true,
+      then: Joi.custom(validateHealthData).messages({
+        'custom.invalid.healthData': 'validation.invalid.healthData',
+      }),
+      otherwise: Joi.object().pattern(/^.*$/, Joi.boolean().valid(false)),
     }),
-    otherwise: Joi.string().allow(null),
-  }),
-})
+    abnormalities: Joi.alternatives().conditional('have_abnormality', {
+      is: true,
+      then: Joi.custom(validateHealthData).messages({
+        'custom.invalid.healthData': 'validation.invalid.healthData',
+      }),
+      otherwise: Joi.object().pattern(/^.*$/, Joi.boolean().valid(false)),
+    }),
+    have_other_abnomalities: Joi.boolean(),
+    have_other_underlying_diseases: Joi.boolean(),
+    other_underlying_diseases: Joi.alternatives().conditional('have_other_underlying_diseases', {
+      is: true,
+      then: Joi.string().required().messages({
+        'string.base': 'validation.empty.any',
+      }),
+      otherwise: Joi.string().allow(null),
+    }),
+    other_abnormalities: Joi.alternatives().conditional('have_other_abnomalities', {
+      is: true,
+      then: Joi.string().required().messages({
+        'string.base': 'validation.empty.any',
+      }),
+      otherwise: Joi.string().allow(null),
+    }),
+  })
   .unknown(true)
   .messages({ 'string.empty': 'validation.empty.any' })
 
@@ -188,7 +206,12 @@ export async function validateDuplicateIDCard(identification_card_number: string
 
 export let customerType: ProfileType = 'adult'
 
-export function validateCustomer(customer: ICustomerProfile, profileType?: ProfileType | undefined) {
+export function validateCustomer(
+  customer: ICustomerProfile,
+  profileType?: ProfileType | undefined
+) {
   customerType = profileType || 'adult'
-  return customerSchema.validate(customer, { abortEarly: false })
+  return customerType == 'parent'
+    ? parentSchema.validate(customer, { abortEarly: false })
+    : customerSchema.validate(customer, { abortEarly: false })
 }

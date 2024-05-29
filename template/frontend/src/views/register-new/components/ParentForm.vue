@@ -1,6 +1,12 @@
 <template>
+  <div class="tw-flex tw-justify-end tw-my-6">
+    <CurrentRegistrationInfo />
+  </div>
+  <Message v-if="displayMessage.isShown" :severity="displayMessage.severity" :closable="false">
+    {{ displayMessage.message }}
+  </Message>
   <CustomerDetail
-    :data="customer"
+    :data="parent"
     @update:data="handleCustomerUpdate"
     @checkExisting="existingChecked = true"
     @selectExisting="existingSelected = true"
@@ -10,68 +16,187 @@
     profileType="parent"
   />
   <div class="tw-flex tw-justify-between tw-items-center">
-      <Button
-        @click="router.go(-1)"
+    <Button
+        @click="handleGoBack"
         buttonType="leftSlash"
         :label="t('common.previous')"
         icon="fa-solid fa-caret-left"
         rounded
         class="c-btn-slate"
       />
-      <Button
-        @click="submit"
-        buttonType="rightSlash"
-        :label="t('common.save')"
-        icon="fa-solid fa-caret-right"
-        :isLoading="isLoading"
-        :disabled="isLoading || !existingChecked"
-        rounded
-        class="c-btn-pri"
-      />
-    </div>
+    <Button
+      @click="submit"
+      buttonType="rightSlash"
+      :label="t('common.save')"
+      icon="fa-solid fa-caret-right"
+      :isLoading="isLoading"
+      :disabled="isLoading || !existingChecked"
+      rounded
+      class="c-btn-pri"
+    />
+  </div>
+  <ConfirmDialog
+      ref="confirmDialog"
+      :customer="registrationStore.customer"
+      :parent="parent"
+      :affiliate="affiliate"
+      @confirm="confirmSubmit"
+    />
 </template>
 
 <script lang="ts" setup>
-import { ICustomerProfile } from '@/types/data';
+import { IAffiliate, ICustomerProfile } from '@/types/data'
 import CustomerDetail from '@/views/customer-info/components/CustomerDetail.vue'
+import CurrentRegistrationInfo from '@/views/register/components/CurrentRegistrationInfo.vue'
+import Message from 'primevue/message'
+import ConfirmDialog from './ConfirmDialog.vue'
 
 import { ValidationError } from 'joi'
 
-import { useI18n } from 'vue-i18n'
-const { t } = useI18n()
+import { useDisplayMessage } from '@/composables/displayMessage'
+const { displayMessage } = useDisplayMessage()
 
 import { useRouter } from 'vue-router'
 const router = useRouter()
 
+import { useI18n } from 'vue-i18n'
+const { t } = useI18n()
+
+import { useDirty } from '@/composables/dirty'
+const { setDirty, clearDirty } = useDirty()
+
 // Customer -------------------------------------------------------------
 
-import { reactive, ref } from 'vue';
-import { CUSTOMER_PROFILE_FORM_INIT_STATE } from '@/assets/default';
+import { onMounted, reactive, ref, watch } from 'vue'
+import { AFFILIATE_FORM_INIT_STATE, CUSTOMER_PROFILE_FORM_INIT_STATE } from '@/assets/default'
 
 import { useLoading } from '@/composables/loading'
-const { isLoading } = useLoading(false)
+const { isLoading, setLoading } = useLoading(false)
 
-const customer = reactive<ICustomerProfile>(
+const parent = reactive<ICustomerProfile>(
   JSON.parse(JSON.stringify(CUSTOMER_PROFILE_FORM_INIT_STATE))
 )
 
+watch(parent, () => setDirty())
+
 // Handle customer information update
 function handleCustomerUpdate(update: ICustomerProfile) {
-  Object.assign(customer, update)
+  Object.assign(parent, update)
 }
 
-function handleLeaveForExistingCustomer(){
-  
-}
+function handleLeaveForExistingCustomer() {}
 
 // ----------------------------------------------------------------------
 
 // Submit Form ----------------------------------------------------------
+import { useError } from '@/composables/error'
+const { getResponseErrorMessage } = useError()
+
+import { validateCustomer } from '@/views/customer-info/validators/customer'
+import { scrollToTop } from '@/utils/screen'
+
 const validationError = ref<ValidationError>()
 const existingChecked = ref(false)
 const existingSelected = ref(false)
 
-function submit(){
+const confirmDialog = ref()
 
+async function submit() {
+  if (!existingChecked.value) return
+  validationError.value = undefined
+  try {
+    displayMessage.value.isShown = false
+    const validation = validateCustomer(parent, 'parent')
+    if (validation.error) throw validation.error
+    else confirmDialog.value.visible = true
+  } catch (error) {
+    displayMessage.value.severity = 'error'
+    console.error(error)
+    if (error instanceof ValidationError) {
+      validationError.value = error
+      scrollToTop()
+      displayMessage.value.message = t('error.invalidCustomerProfile')
+    } else {
+      displayMessage.value.message = t('error.unknown')
+    }
+    displayMessage.value.isShown = true
+  }
+}
+
+async function confirmSubmit() {
+  try {
+    clearDirty()
+    // Prevent multiple submission
+    if (isLoading.value) return
+    setLoading(true)
+
+    // Request to create new customer
+    const result = await axios.post('/api/customer_account/info', parent, getCSRFConfig())
+    handleSuccessfulLeave(result.data.id)
+  } catch (error) {
+    displayMessage.value.severity = 'error'
+    console.error(error)
+    if (error instanceof ValidationError) {
+      validationError.value = error
+      scrollToTop()
+      displayMessage.value.message = t('error.invalidCustomerProfile')
+    } else if (error instanceof AxiosError) {
+      const e = getResponseErrorMessage(error)
+      displayMessage.value.message = e.message
+    } else {
+      displayMessage.value.message = t('error.unknown')
+    }
+    displayMessage.value.isShown = true
+  } finally {
+    setLoading(false)
+  }
+}
+
+// Clear validation error after selecting existing parent
+watch(
+  () => existingSelected.value,
+  () => (validationError.value = undefined)
+)
+
+// Affiliate Info -------------------------------------------------------
+
+import { accountAuthStore } from '@/stores/auth'
+import { getCSRFConfig } from '@/utils/auth'
+import axios, { AxiosError } from 'axios'
+
+const affiliate = ref<IAffiliate>({ ...AFFILIATE_FORM_INIT_STATE })
+
+// Get affiliate information from current user
+async function initCurrentAffiliate() {
+  if (!accountAuthStore.affiliate) return
+  affiliate.value = accountAuthStore.affiliate
+}
+initCurrentAffiliate()
+
+// ----------------------------------------------------------------------
+
+function handleSuccessfulLeave(cid:any){
+  console.log(cid)
+}
+
+// Store edited parent profile
+import { registrationStore, storeRegistrationPersist, restoreRegistrationStore } from '@/stores/kit'
+
+function storeCustomerProfile() {
+  Object.assign(registrationStore.parent, parent)
+  storeRegistrationPersist()
+}
+
+// Initialize form data from persisted data
+onMounted(() => {
+  if (registrationStore.parent.identification_card_number) existingChecked.value = true
+  restoreRegistrationStore()
+  Object.assign(parent, JSON.parse(JSON.stringify(registrationStore.parent)))
+})
+
+function handleGoBack(){
+  clearDirty()
+  storeCustomerProfile()
+  router.go(-1)
 }
 </script>

@@ -7,10 +7,18 @@
     @confirm="emit('confirm')"
   >
     <div class="tw-text-center">
-      <div class="tw-text-lg tw-font-medium">{{ t('instruction.confirmNewCustomer[0]') }}</div>
+      <div class="tw-text-lg tw-font-medium">
+        {{ t(parent ? 'instruction.confirmNewMinor' : 'instruction.confirmNewCustomer[0]') }}
+      </div>
       <div class="tw-my-3">
-        <div class="tw-text-lg">{{ getFullname(customer) }}</div>
-        <div class="tw-text-sm">(HN: {{ customer.hn }})</div>
+        <div class="tw-text-lg tw-font-bold tw-pb-1">
+          {{ getFullname(customer) }}
+        </div>
+        <div class="tw-text-sm tw-font-semibold">(HN: {{ customer.hn }})</div>
+      </div>
+      <div v-if="parent" class="tw-my-3 tw-flex tw-gap-1 tw-justify-center tw-items-center">
+        <div class="tw-text-md">{{ t('title.parent') }}: </div>
+        <div class="tw-text-lg tw-font-medium">{{ getFullname(parent) }}</div>
       </div>
       <div>{{ t('instruction.confirmNewCustomer[1]') }}</div>
       <div class="tw-my-3 tw-p-3 tw-rounded-lg tw-bg-slate-100 tw-text-lg">
@@ -30,6 +38,7 @@ import { getFullname } from '@/utils/profile'
 
 defineProps({
   customer: { type: Object as PropType<ICustomerProfile>, required: true },
+  parent: { type: Object as PropType<ICustomerProfile> },
   affiliate: { type: Object as PropType<IAffiliate>, required: true },
 })
 const emit = defineEmits(['confirm'])

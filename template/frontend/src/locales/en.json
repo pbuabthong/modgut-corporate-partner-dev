@@ -154,7 +154,8 @@
     "minorInfo":"Minor Information",
     "minorAffiliates":"Minor Information With Affiliate",
     "parentInfo":"Parent Information",
-    "relation": "The minor's relationship is"
+    "relation": "The minor's relationship is",
+    "parent":"Parent"
   },
   "id": {
     "account": "Account ID",
@@ -541,6 +542,8 @@
       "Confirm to create a new customer?",
       "will be assigned to the affiliate:"
     ],
+    "confirmNewMinor": 
+      "Confirm to create a new minor customer?",
     "notRequiredQuestionnaire": "The lifestyle questionnaire is not required.",
     "confirmConsented": "Confirm that the customer has given consent and proceed.",
     "confirmCustomerGivenConsent": "Confirm that the customer has given consent.",

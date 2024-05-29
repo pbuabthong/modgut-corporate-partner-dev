@@ -24,7 +24,12 @@ const data = computed(() =>
   [
     [t('title.customerName'), identifier.value.fullname],
     [t('title.birthDate'), identifier.value.dob],
-    [t('title.hn'), route.query.isExistingCustomer == '1' && route.query.hn ? route.query.hn as string : identifier.value.hn],
+    [
+      t('title.hn'),
+      route.query.isExistingCustomer == '1' && route.query.hn
+        ? (route.query.hn as string)
+        : identifier.value.hn,
+    ],
     [t('id.kit'), route.query.htid as string],
   ].filter((item) => item[1])
 )
@@ -34,11 +39,28 @@ const data = computed(() =>
 // Customer Info --------------------------------------------------
 
 import { customerRegistrationIdentifier, refreshCustomerStore } from '@/stores/customer'
+import { registrationStore } from '@/stores/kit'
+const minor = registrationStore.customer
 
 const identifier = computed<ICustomerIdentifier>(() => ({
-  hn: route.name != 'registerExisting' ? customerRegistrationIdentifier.value.hn : '',
-  fullname: route.name != 'registerExisting' ? customerRegistrationIdentifier.value.fullname : '',
-  dob: route.name != 'registerExisting' ? customerRegistrationIdentifier.value.dob : '',
+  hn:
+    route.name != 'registerExisting'
+      ? customerRegistrationIdentifier.value.hn
+        ? customerRegistrationIdentifier.value.hn
+        : minor.hn
+      : '',
+  fullname:
+    route.name != 'registerExisting'
+      ? customerRegistrationIdentifier.value.fullname
+        ? customerRegistrationIdentifier.value.fullname
+        : minor.first_name + ' ' + minor.last_name 
+      : '',
+  dob:
+    route.name != 'registerExisting'
+      ? customerRegistrationIdentifier.value.dob
+        ? customerRegistrationIdentifier.value.dob
+        : minor.dob
+      : '',
 }))
 
 async function initCustomer() {
