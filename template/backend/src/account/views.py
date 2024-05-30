@@ -248,11 +248,6 @@ class AccountInfo(APIView):
                 for user_display_role_obj in user_display_role_objs:
                     user_display_role_obj.save()
 
-            # Send notification to each new account
-            notified_account = False
-            # TODO: Send notification to each new account
-            notified_account = True
-
             # * BYPASS-ABLE FOR DEVELOPMENT
             if not settings.BYPASS_EXTERNAL_SERVICE:
                 send_email_corp(
@@ -271,9 +266,7 @@ class AccountInfo(APIView):
             logging.info(
                 f"user '{request.user}' was creating {len(new_staffs)} new staff(s)."
             )
-            return JsonResponse(
-                {"new_staff_length": len(new_staffs), "notified": notified_account}
-            )
+            return JsonResponse({"new_staff_length": len(new_staffs)})
 
         except PermissionError as e:
             logging.error(f"Permission Denied: {str(e)}")
@@ -504,15 +497,19 @@ class AccountInfo(APIView):
                     "G1-4B",
                     [request.user.partner.name_en, request.user.partner.name_th],
                 )
-                
+
                 if previous_email != email:
                     notify_users(
                         request.user,
                         [account_user_obj.id],
                         "G1-5B",
-                        [request.user.partner.name_en, request.user.partner.name_th, email],
+                        [
+                            request.user.partner.name_en,
+                            request.user.partner.name_th,
+                            email,
+                        ],
                     )
-                    
+
                 notified_account = True
 
             # * BYPASS-ABLE FOR DEVELOPMENT
@@ -777,6 +774,7 @@ class StaffRole(APIView):
                 status=status.HTTP_500_INTERNAL_SERVER_ERROR,
             )
 
+
 class StaffRoleID(APIView):
     permission_classes = [IsAuthenticated]
 
@@ -786,7 +784,7 @@ class StaffRoleID(APIView):
         Get ids of system roles
         """
         try:
-            
+
             # Create a system role <> id mapping
             system_role_id_map = {}
             system_role_objs = Group.objects.all()

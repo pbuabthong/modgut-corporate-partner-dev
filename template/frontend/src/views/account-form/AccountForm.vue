@@ -394,9 +394,6 @@ import { getCSRFConfig } from '@/utils/auth'
 const { isLoading: isSaveLoading, setLoading: setSaveLoading } = useLoading()
 setSaveLoading(false)
 
-import { useToast } from '@/composables/toast'
-const { showToast } = useToast()
-
 const successMessage = ref<string>('')
 const successful = ref(false)
 
@@ -429,9 +426,6 @@ async function saveNewStaff() {
     const result = await axios.post('/api/staff_account/info', body, getCSRFConfig())
     successful.value = true
     successMessage.value = t('success.addStaffAccount', { number: result.data.new_staff_length })
-    // Show toast message
-    if (!result.data.notified) return
-    showToast('success', t('success.notifiedStaff'), t('instruction.notifyCreatedAccount'))
   } catch (error) {
     displayMessage.value.severity = 'error'
     if (error instanceof AxiosError) {
