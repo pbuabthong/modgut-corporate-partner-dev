@@ -12,7 +12,7 @@ User = get_user_model()
 
 def generate_username_randstr(partner_id):
     """
-    Generate username from partner_id, random str and hn
+    Generate username from partner_id and random str
     """
     random_str = ''.join(random.choices(string.ascii_lowercase + string.digits, k=4))
     username = f"partner_{partner_id}_{random_str}"
