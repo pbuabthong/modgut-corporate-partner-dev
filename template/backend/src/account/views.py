@@ -1,4 +1,3 @@
-from app_utils.decorators import any_permission_required
 from django.conf import settings
 from django.http import JsonResponse
 from django.utils.decorators import method_decorator
@@ -12,6 +11,8 @@ from rest_framework import status
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.views import APIView
 
+from app_utils.decorators import any_permission_required
+from app_utils.notifications import notify_users
 from app_utils.id import generate_id
 from app_utils.query_request import filter_by_parts, get_query_limit
 from app_utils.error import CustomErrorAsDict, get_custom_error_dict
@@ -494,9 +495,24 @@ class AccountInfo(APIView):
             account_user_obj.save()
 
             # Send notification the account if edited by user who `belong_admin_unit` is True
+            # If the account's email is changed, send notification to the account
             notified_account = False
             if request.user.belong_admin_unit:
-                # TODO: Send notification to each new account
+                notify_users(
+                    request.user,
+                    [account_user_obj.id],
+                    "G1-4B",
+                    [request.user.partner.name_en, request.user.partner.name_th],
+                )
+                
+                if previous_email != email:
+                    notify_users(
+                        request.user,
+                        [account_user_obj.id],
+                        "G1-5B",
+                        [request.user.partner.name_en, request.user.partner.name_th, email],
+                    )
+                    
                 notified_account = True
 
             # * BYPASS-ABLE FOR DEVELOPMENT

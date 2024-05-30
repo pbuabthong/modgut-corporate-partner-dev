@@ -50,7 +50,7 @@
             class="tw-p-3"
           >
             <div class="tw-mb-1 tw-flex tw-gap-3">
-              <div class="tw-font-medium">{{ t('template', unreadItem.data) }}</div>
+              <div class="tw-font-medium tw-flex-1">{{ t('template', unreadItem.data) }}</div>
               <i class="fa-solid fa-circle-dot fa-xs tw-text-rose-500"></i>
             </div>
             <div class="tw-text-pri-800 tw-font-medium tw-text-sm">
