@@ -9,7 +9,7 @@ import {
   MOBILE_REGEX,
   ENGLISH_NAME_REGEX,
   THAI_NAME_REGEX,
-  RELATION_CHOICES,
+  RELATION_CHOICES
 } from '@/defaults'
 import dayjs from 'dayjs'
 import { getCSRFConfig } from '@/utils/auth'
