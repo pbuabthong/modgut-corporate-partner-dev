@@ -2,15 +2,9 @@
   <div>
     <Container :title="t('title.kitsRegistered')" bordered>
       <FilterPanel @search="handleSearch" class="tw-mb-3" />
-      <DataTable :data="kits" :headers="headers" :filters="filters">
+      <DataTable :data="kits" :headers="headers" :filters="filters" sortField="register_date">
         <template #col(register_date)="slotProps">
           {{ formatDate(slotProps.datatable.data.register_date) }}
-        </template>
-        <template #col(lab_number)="slotProps">
-          <RichCell>
-            <template #title>{{ slotProps.datatable.data.lab_number }}</template>
-            <template #subtitle>{{ slotProps.datatable.data.hash_code }}</template>
-          </RichCell>
         </template>
         <template #col(affiliate)="slotProps">
           <RichCell>

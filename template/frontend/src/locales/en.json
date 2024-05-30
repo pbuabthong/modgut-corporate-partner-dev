@@ -26,6 +26,7 @@
     "affiliateLocation": "Location/Branch",
     "affiliateAll": "All Affiliates",
     "affiliateStatus": "Status of Affiliate",
+    "affiliatesCentralEmail": "Affiliate's Central E-Mail",
     "customerInfo": "Customer Information",
     "basicCustomerInfo": "Basic Customer Information",
     "customer": "Customer",
@@ -155,7 +156,9 @@
     "minorAffiliates":"Minor Information With Affiliate",
     "parentInfo":"Parent Information",
     "relation": "The minor's relationship is",
-    "parent":"Parent"
+    "parent":"Parent",
+    "previewLogoBanner": "Preview logo on the email banner",
+    "previewLogoWebsite": "Preview logo on the web application"
   },
   "id": {
     "account": "Account ID",
@@ -300,7 +303,8 @@
       "title": "Page Not Found",
       "description": "Please check the correctness of the URL or try again later.",
       "backToHome": "Back to Home"
-    }
+    },
+    "invalidWebConfig": "Some of the web configuration data is invalid. Please provide complete configuration settings and check again."
   },
   "validation": {
     "invalid": {
@@ -420,7 +424,8 @@
     "viewCustomerInfo": "View customer information",
     "viewRegisteredKits": "View registered sample collection kits",
     "viewUserAccount": "View user account",
-    "scrollToBottom": "Scroll to Bottom"
+    "scrollToBottom": "Scroll to Bottom",
+    "viewPreview": "Preview"
   },
   "instruction": {
     "reportDateDiff": "Report will be sent in {diff} day(s).",
@@ -433,7 +438,10 @@
     "willNotSaveChange": "If you leave this page, your changes will not be saved.",
     "inputAbnormalities": "Please specify abnormalities.",
     "inputUnderlying": "Please specify underlying diseases.",
-    "fillInCosentChannel": ["Please fill in", "of a customer to send a consent document."],
+    "fillInCosentChannel": [
+      "Please fill in",
+      "of a customer to send a consent document."
+    ],
     "fillInWithdrawCosentChannel": [
       "Please fill in",
       "of a customer to send a consent withdrawal document."
@@ -604,7 +612,9 @@
           "The location/branch will be displayed in tables for filtering/searching purposes, so it is recommended to enter it in the same format.",
           "(This information will not be used in email display)"
         ],
-        "list": ["Both Thai and English languages can be used, but it is recommended to use Thai."]
+        "list": [
+          "Both Thai and English languages can be used, but it is recommended to use Thai."
+        ]
       }
     },
     "notAllowThirdPartyToEditCustomerData": "Please inform the customer to edit their own data in the Modgut Retail system (client.modgut.com)",
@@ -647,7 +657,9 @@
     "hasUsablePassword": "Your user account already has a password for login. If you proceed, the password will be reset and you will need to set a new password.",
     "warningWhileChangeLocaleOnConsent": ["Your consent document is still in ", " language as set during account creation."],
     "adultAgeRange": "Age 18 years and older",
-    "minorAgeRange": "Age 6 - 17 years"
+    "minorAgeRange": "Age 6 - 17 years",
+    "contactModgutToEdit": "Please contact Modgut's IT administrators to make changes in this category",
+    "notifyEditedPartner": "Main partner information editing notification has been sent to the main partner's email."
   },
   "common": {
     "removeAll": "Remove All",
@@ -775,7 +787,10 @@
   "webSetting": {
     "webSetting": "Website Setting",
     "logoAndInfo": "Logo & Website Information",
-    "logo": ["Logo", "No Logo"],
+    "logo": [
+      "Logo",
+      "No Logo"
+    ],
     "partnerCustomer": "A. Setting about Customers of Main Partner",
     "notification": "B. Define Workflow and Notification",
     "questionnaire": "C. Lifestyle Questionnaire",

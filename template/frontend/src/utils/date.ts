@@ -1,7 +1,7 @@
 import dayjs from 'dayjs'
 import relativeTime from 'dayjs/plugin/relativeTime'
 
-import { DEFAULT_DATE_DISPLAY_FORMAT } from '@/assets/default'
+import { DEFAULT_DATE_DISPLAY_FORMAT } from '@/defaults'
 
 dayjs.extend(relativeTime)
 

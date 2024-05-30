@@ -177,7 +177,7 @@ import { ICustomerProfile, NameTitle, ProfileType } from '@/types/data'
 import {
   CUSTOMER_PROFILE_FORM_INIT_STATE,
   PROFILE_NATIONALITY_OTHER_CHOICES,
-} from '@/assets/default'
+} from '@/defaults'
 
 const props = defineProps({
   data: {

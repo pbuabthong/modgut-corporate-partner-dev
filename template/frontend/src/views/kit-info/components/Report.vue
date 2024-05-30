@@ -139,7 +139,11 @@ watch(
 // Check doctor --------------------------------------
 
 import { accountAuthStore } from '@/stores/auth'
-const isAbleToForward = computed(() => accountAuthStore.permissions.includes('forward_test_report'))
+const isAbleToForward = computed(() => {
+  const correctStatus = props.kit.partner_report_status === 'Successful Report'
+  const hasPermission = accountAuthStore.permissions.includes('forward_test_report')
+  return correctStatus && hasPermission
+})
 
 // ---------------------------------------------------
 </script>

@@ -2,7 +2,7 @@ import { reactive, watch } from 'vue'
 import { IAccountForm } from '@/types/form'
 import { useAccount } from '@/composables/account'
 import { useAffiliate } from '@/composables/affiliate'
-import { INTER_CALL_CODE_CHOICES } from '@/assets/default'
+import { INTER_CALL_CODE_CHOICES } from '@/defaults'
 import { useI18n } from 'vue-i18n'
 import { DEFAULT_FILTERS_ALL } from '@/defaults/filtering'
 

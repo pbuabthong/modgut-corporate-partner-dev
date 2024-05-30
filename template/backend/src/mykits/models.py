@@ -1,4 +1,5 @@
 from django.db import models
+from qr_code.models import PACKAGE_CHOICES
 from questionnaire.models import questionnaire_v2
 from user_profile.models import custom_user
 from consents.models import consent
@@ -70,18 +71,6 @@ PARTNER_REPORT_STATUS_CHOICES = [
     ("Successful Report", "Successful Report"),
     ("Partner Approved Report", "Partner Approved Report"),
 ]
-
-PACKAGE_CHOICES = (
-    ("P1", "Gut Health"),
-    ("P2", "Total Health"),
-    ("P3", "Total Health Plus"),
-    ("P4", "Kid's Total Health"),
-    ("PX1", "Absolute Health"),
-    ("PX2", "Premium Absolute Health"),
-    ("P3*", "Total Health Plus Other Doctor"),
-    ("P1+", "Gut Health Plus Doctor"),
-    ("P2+", "Total Health Plus Doctor"),
-)
 
 TITLE_NAME_CHOICES = (
     ("Mr.", "นาย"),

@@ -214,10 +214,10 @@ function checkDisabledViewProfile(account: IAccountDT) {
 
 // Data Table Sorting ----------------------
 
-import { systemRoleOrdering } from '@/defaults/sorting'
+import { SYSTEM_ROLE_ORDERING } from '@/defaults/sorting'
 
 const sortOrderingMap = ref({
-  roles: systemRoleOrdering,
+  roles: SYSTEM_ROLE_ORDERING,
   affiliate: [],
 })
 

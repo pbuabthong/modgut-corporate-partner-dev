@@ -33,6 +33,7 @@
           optionLabel="label"
           optionValue="value"
           :disabled="disabled"
+          :showClear="showClear"
           :class="{ 'p-invalid': invalid }"
           class="tw-w-full -tw-mt-2 p-padding-none p-outline-none p-trigger-right tw-border-none"
         />
@@ -45,14 +46,15 @@
       </label>
       <Dropdown
         v-model="data"
+        :inputId="id"
         :options="formatI18nOptions(options)"
         optionLabel="label"
         optionValue="value"
         :filter="showFilter"
         :disabled="disabled"
+        :showClear="showClear"
         :class="{ 'p-invalid': invalid }"
         class="tw-w-full"
-        :input-id="id"
       />
     </template>
     <template v-else-if="type === 'multiSelect'">
@@ -242,7 +244,7 @@
         />
         <InputGroupAddon v-if="suffixAddon" class="tw-px-6">{{ suffixAddon }}</InputGroupAddon>
         <slot name="suffixButton"></slot>
-        <template v-if="caseConverter">
+        <template v-if="caseConverter && !disabled">
           <Button @click="handleConvertCase" class="tw-text-sm c-btn-pri">
             <i class="fa-solid fa-text-height"></i>
           </Button>
@@ -277,9 +279,8 @@ import MultiSelect from 'primevue/multiselect'
 import Button from 'primevue/button'
 
 import { IChoice, IGroupChoice, InputBoxType, LabelCaseType } from '@/types'
-import { DEFAULT_DATE_PRIMEVUE_FORMAT } from '@/assets/default'
+import { DEFAULT_DATE_PRIMEVUE_FORMAT, DEFAULT_LIMIT_CHOICES } from '@/defaults'
 import { convertToAPATitleCase } from '@/utils/string'
-import { DEFAULT_LIMIT_CHOICES } from '@/defaults/filtering'
 
 const TYPES = {
   INPUT_TEXT: ['floatLabel'],
@@ -309,6 +310,7 @@ const props = defineProps({
   suffixAddon: { type: String, default: undefined },
   // Dropdown
   showFilter: { type: Boolean, default: false },
+  showClear: { type: Boolean, default: undefined },
   // Dropdown & Radio & Checkbox
   options: {
     type: Array as PropType<IChoice[] | undefined>,
@@ -363,6 +365,12 @@ const filteredGroupOptions = computed(() => {
   } else {
     return props.options
   }
+})
+
+// Check should show clear button
+const showClear = computed(() => {
+  if (props.showClear === false) return false
+  if (!props.readOnly || !props.disabled) return props.showClear || !props.required
 })
 
 // Listen to 'ENTER' keypress and emit to parent

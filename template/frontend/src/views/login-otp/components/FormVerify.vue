@@ -97,7 +97,7 @@ import LocaleSwitch from '@/components/built-in/LocaleSwitch.vue'
 import CButton from '@/components/Button.vue'
 
 import { IDisplayMessage } from '@/types'
-import { INITIAL_DISPLAY_STATE } from '@/assets/default'
+import { INITIAL_DISPLAY_STATE } from '@/defaults'
 
 const props = defineProps({
   destination: { type: String, default: '' },

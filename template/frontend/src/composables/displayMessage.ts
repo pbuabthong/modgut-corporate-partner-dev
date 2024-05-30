@@ -1,4 +1,4 @@
-import { INITIAL_DISPLAY_STATE } from '@/assets/default'
+import { INITIAL_DISPLAY_STATE } from '@/defaults'
 import { IDisplayMessage } from '@/types'
 import { ref } from 'vue'
 

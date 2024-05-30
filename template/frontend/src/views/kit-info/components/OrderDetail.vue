@@ -52,7 +52,7 @@ import Container from '@/components/Container.vue'
 import Button from '@/components/Button.vue'
 
 import { ITestOrderInfo } from '@/types/data'
-import { TEST_ORDER_INFO_INIT_STATE } from '@/assets/default'
+import { TEST_ORDER_INFO_INIT_STATE } from '@/defaults'
 
 const props = defineProps({
   data: {

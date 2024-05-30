@@ -172,8 +172,7 @@ const hasRightToEdit = computed(() => {
 
 // Form ----------------------------------------------------------
 
-import { ACCOUNT_PROFILE_INIT_STATE } from '@/assets/default'
-import { ACCOUNT_STATUSES, AFFILIATE_ROLES, PARTNER_ROLES } from '@/defaults/account'
+import { ACCOUNT_PROFILE_INIT_STATE, ACCOUNT_STATUSES, AFFILIATE_ROLES, PARTNER_ROLES } from '@/defaults/account'
 
 import { useProfileForm } from './composables/form'
 const { fields, hasAffiliate, roles, EDITABLE_FIELD } = useProfileForm()

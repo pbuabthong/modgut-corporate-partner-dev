@@ -67,7 +67,7 @@ const { t } = useI18n()
 // Customer Data
 import { useCustomer } from '@/composables/customer'
 const { getCustomerInfo } = useCustomer()
-import { CUSTOMER_PROFILE_FORM_INIT_STATE } from '@/assets/default'
+import { CUSTOMER_PROFILE_FORM_INIT_STATE } from '@/defaults'
 import { ICustomerProfile } from '@/types/data'
 
 const formData = ref<ICustomerProfile>(JSON.parse(JSON.stringify(CUSTOMER_PROFILE_FORM_INIT_STATE)))

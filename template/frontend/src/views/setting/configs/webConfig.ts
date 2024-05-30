@@ -1,4 +1,5 @@
-import { INTER_CALL_CODE_CHOICES, PARTNER_TYPE_CHOICES } from '@/assets/default'
+import { INTER_CALL_CODE_CHOICES } from '@/defaults'
+import { PARTNER_TYPE_CHOICES } from '@/defaults/partner'
 import { IPartnerForm } from '@/types/form'
 
 interface IWebConfigQuestionGroup {
@@ -25,13 +26,7 @@ export const partnerInfoFormConfig = {
     required: true,
     suffixAddon: '.modgut.com',
     helpText: 'instruction.slug',
-  },
-  name_th: {
-    dataKey: 'name_th',
-    label: 'title.partnerNameTH',
-    type: 'text',
-    span: 'tw-col-span-12',
-    required: false,
+    disabled: true,
   },
   type: {
     dataKey: 'type',
@@ -41,6 +36,14 @@ export const partnerInfoFormConfig = {
     span: 'tw-col-span-12',
     isI18n: true,
     required: true,
+    disabled: true,
+  },
+  name_th: {
+    dataKey: 'name_th',
+    label: 'title.partnerNameTH',
+    type: 'text',
+    span: 'tw-col-span-12',
+    required: false,
   },
   primary_email: {
     dataKey: 'primary_email',
@@ -134,13 +137,13 @@ const notification = {
       },
       answerKey: 'B2_1_noti_from_modgut_to_partner_email',
     },
-    B3_1_noti_from_partner_to_affiliate_required: {
+    B3_noti_from_partner_to_affiliate_email: {
       //การรับการแจ้งเตือนจาก พาร์ทเนอร์หลัก ไปยัง หน่วยงานย่อย
       label: 'webSetting.bQ3[0]',
       index: '3.',
       subLabel: 'webSetting.bQ3[1]',
       //อีเมลกลางของหหน่วยงานย่อย
-      choices: [{ label: 'title.unitEntitiesCentralEmail', value: true }],
+      choices: [{ label: 'title.affiliatesCentralEmail', value: '' }],
     },
     B4_1_noti_from_affiliate_to_partner_required: {
       //การรับการแจ้งเตือนจาก หน่วยงานย่อย ไปยัง พาร์ทเนอร์หลัก

@@ -48,7 +48,7 @@ import InlineDisplay from '@/components/InlineDisplay.vue'
 import SelectButton from '@/components/SelectButton.vue'
 
 import { ICustomerIdentifier, ICustomerProfile } from '@/types/data'
-import { CUSTOMER_IDENTIFIER_INIT_STATE, CUSTOMER_PROFILE_FORM_INIT_STATE } from '@/assets/default'
+import { CUSTOMER_IDENTIFIER_INIT_STATE, CUSTOMER_PROFILE_FORM_INIT_STATE } from '@/defaults'
 import { getFullname, getTitleI18N } from '@/utils/profile'
 
 import { onBeforeRouteLeave, useRoute } from 'vue-router'

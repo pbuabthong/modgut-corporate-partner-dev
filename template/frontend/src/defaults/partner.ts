@@ -1,3 +1,4 @@
+import { IChoice } from '@/types'
 import { IPartner, IMasterCode } from '@/types/data'
 
 export const SINGLE_PARTNER_TYPES = [
@@ -28,13 +29,12 @@ export const PARTNER_INFO_INIT_STATE: IPartner = {
   B2_noti_recipient_org: 'main_partner',
   B2_1_noti_from_modgut_to_partner_email: null,
   B2_2_noti_from_modgut_to_partner_doctor: false,
-  B3_1_noti_from_partner_to_affiliate_required: true,
+  B3_noti_from_partner_to_affiliate_email: null,
   B4_1_noti_from_affiliate_to_partner_required: false,
   B4_2_noti_from_affiliate_to_partner_email: null,
   C1_is_lifestyle_questionnaire_required: false,
   C1_1_is_lifestyle_questionnaire_mandatory: false,
   status: 'active',
-  vm_name: '',
   // Master Code
   accepted_test_kits: [],
 }
@@ -45,3 +45,13 @@ export const MASTER_CODE_INIT_STATE: IMasterCode = {
   distributor: '',
   packages: [],
 }
+
+export const PARTNER_TYPE_CHOICES: IChoice[] = [
+  { label: 'partnerType.Group of Hospitals', value: 'Group of Hospitals' },
+  { label: 'partnerType.Group of Wellness Centers', value: 'Group of Wellness Centers' },
+  { label: 'partnerType.Group of Small Partners', value: 'Group of Small Partners' },
+  { label: 'partnerType.Single Hospital', value: 'Single Hospital' },
+  { label: 'partnerType.Single Wellness Center', value: 'Single Wellness Center' },
+  { label: 'partnerType.Single Clinic', value: 'Single Clinic' },
+  { label: 'partnerType.Single Laboratory', value: 'Single Laboratory' },
+]

@@ -255,12 +255,12 @@ function formatConsentType(consentType: string) {
 
 // Data Table Sorting ---------------------------------------
 
-import { consentStatusOrdering } from '@/defaults/sorting'
+import { CONSENT_STATUS_ORDERING } from '@/defaults/sorting'
 import { IFilters } from '@/types'
 import { replaceSearchTexts } from '@/utils/filtering'
 
 const sortOrderingMap = ref({
-  status: consentStatusOrdering,
+  status: CONSENT_STATUS_ORDERING,
   affiliate: [],
 })
 

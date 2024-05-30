@@ -152,6 +152,37 @@ definitions:
           #  Get the public key from the environment variable and decode it
           - DECODED_PUBLIC_KEY=$(echo "$PUBLIC_KEY_ANSIBLE_USER" | base64 -d)
 
+          # Snapshot the source disk of S2 Template VM
+          - gcloud compute disks snapshot $GCLOUD_SRC_DISK --snapshot-names=v-update-$GCLOUD_SRC_DISK-$(date +%Y-%m-%d-%H-%M-%S) --project=$GCLOUD_PROJECT --zone=$GCLOUD_SRC_DISK_ZONE --storage-location=asia-east2
+
+          # Additional steps to delete old snapshots if there are more than 5
+          # Get the list of all snapshots sorted by creation timestamp (ascending)
+          - snapshots=$(gcloud compute snapshots list --project="$GCLOUD_PROJECT" --format="value(name)" --sort-by=creationTimestamp --filter="name~^v-update-$GCLOUD_SRC_DISK")
+          - echo "$snapshots"
+          
+          # Convert the list of snapshots to an array
+          - |
+            snap_arrays=()
+            while IFS= read -r line; do
+              snap_arrays+=("$line")
+            done <<< "$snapshots"
+          
+          # Get the number of snapshots that should be deleted
+          - num_snapshots_to_delete=$((${#snap_arrays[@]} - 5))
+          - echo "$num_snapshots_to_delete"
+
+          # If there are more than 5 snapshots, delete the older ones
+          - |
+            if [ "$num_snapshots_to_delete" -gt 0 ]; then
+              for ((i = 0; i < num_snapshots_to_delete; i++)); do
+                each_snap=${snap_arrays[i]} 
+                echo "Snapshot that should be delete: $each_snap"
+                gcloud compute snapshots delete $each_snap --project="$GCLOUD_PROJECT" --quiet
+              done
+            else
+              echo "There are 5 or fewer snapshots. No deletion needed."
+            fi
+
           #  Start VM (modgut-s2-partner-template) if it is TERMINATED
           - |
             if gcloud compute instances describe $VM_NAME --project=$GCLOUD_PROJECT --zone=$GCLOUD_SRC_DISK_ZONE | grep -q "status: TERMINATED"; then

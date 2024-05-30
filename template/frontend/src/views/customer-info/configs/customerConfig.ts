@@ -4,7 +4,7 @@ import {
   PROFILE_RELIGION_CHOICES,
   INTER_CALL_CODE_CHOICES,
   RELATION_CHOICES,
-} from '@/assets/default'
+} from '@/defaults'
 import { ICustomerForm } from '@/types/form'
 
 export const adultConfig = {

@@ -6,7 +6,7 @@ from psycopg2 import OperationalError, DatabaseError
 # Load environment variables from the .env file
 load_dotenv()
 
-BEARER_TOKEN = os.getenv("BEARER_TOKEN")
+S2_BEARER_TOKEN = os.getenv("S2_BEARER_TOKEN")
 API_URL = "https://api.bitbucket.org/2.0/repositories/teerapong_lee/modgut_corporate_partner/pipelines"
 
 try:
@@ -56,7 +56,7 @@ try:
     }
 
     # Set headers with Bearer token authorization
-    headers = {"Authorization": f"Bearer {BEARER_TOKEN}", "Content-Type": "application/json"}
+    headers = {"Authorization": f"Bearer {S2_BEARER_TOKEN}", "Content-Type": "application/json"}
 
 
     try:
@@ -81,7 +81,7 @@ try:
                     # Constructing UPDATE query for partner_partner table
                     update_query = """
                         UPDATE partner_partner
-                        SET app_ver = %s
+                        SET app_ver = %s, version_updated_at = NOW()
                         WHERE id = %s
                     """
 

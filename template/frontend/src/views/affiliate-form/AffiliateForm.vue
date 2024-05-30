@@ -309,9 +309,8 @@ import SwitchToggler from '@/components/SwitchToggler.vue'
 import SiteAdminButton from './components/SiteAdminButton.vue'
 
 import type { IAffiliate } from '@/types/data'
-import { AFFILIATE_FORM_INIT_STATE, AFFILIATE_STATUSES } from '@/assets/default'
+import { AFFILIATE_FORM_INIT_STATE, AFFILIATE_STATUSES } from '@/defaults'
 import { IAccount } from '@/types/data'
-import { ACCOUNT_FORM_INIT_STATE } from '@/assets/default'
 import { IAffiliateForm } from '@/types/form'
 import { getCSRFConfig } from '@/utils/auth'
 import { DEFAULT_FILTERS_ALL } from '@/defaults/filtering'
@@ -756,7 +755,7 @@ watch(validationError, (ve: ValidationError) => {
 // Submit -----------------------------------------------------------------------------------------
 
 import { useToast } from '@/composables/toast'
-import { ROLE_GROUP_TEMPLATE } from '@/defaults/account'
+import { ACCOUNT_FORM_INIT_STATE, ROLE_GROUP_TEMPLATE } from '@/defaults/account'
 import { IChoice } from '@/types'
 const { showToast } = useToast()
 

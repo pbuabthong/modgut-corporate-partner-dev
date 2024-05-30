@@ -3,7 +3,7 @@ import {
   CUSTOMER_PROFILE_FORM_INIT_STATE,
   TEST_KIT_REGISTRATION_INIT_STATE,
   TEST_KIT_PACKAGE_INIT_STATE
-} from '@/assets/default'
+} from '@/defaults'
 import { ITestKitRegistrationStore } from '@/types/data'
 
 export const registrationStore: ITestKitRegistrationStore = reactive({

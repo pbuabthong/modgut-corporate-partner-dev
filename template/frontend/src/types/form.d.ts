@@ -37,6 +37,7 @@ interface IFormConfig {
   options?: IChoice[]
   groupOptions?: IGroupChoice[]
   showFilter?: boolean
+  showClear?: boolean
   // Date
   lqPresent?: boolean
   // Mask
