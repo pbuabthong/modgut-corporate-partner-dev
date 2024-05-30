@@ -69,7 +69,7 @@ import CurrentRegistrationInfo from '@/views/register/components/CurrentRegistra
 import AffiliateCustomerForm from './AffiliateCustomerForm.vue'
 import ConfirmDialog from './ConfirmDialog.vue'
 
-import { AFFILIATE_FORM_INIT_STATE, CUSTOMER_PROFILE_FORM_INIT_STATE } from '@/assets/default'
+import { AFFILIATE_FORM_INIT_STATE, CUSTOMER_PROFILE_FORM_INIT_STATE } from '@/defaults'
 import { IAffiliate, ICustomerProfile } from '@/types/data'
 
 import { useI18n } from 'vue-i18n'

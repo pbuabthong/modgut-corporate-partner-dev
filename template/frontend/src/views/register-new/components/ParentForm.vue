@@ -68,7 +68,7 @@ const { setDirty, clearDirty } = useDirty()
 // Customer -------------------------------------------------------------
 
 import { onMounted, reactive, ref, watch } from 'vue'
-import { AFFILIATE_FORM_INIT_STATE, CUSTOMER_PROFILE_FORM_INIT_STATE } from '@/assets/default'
+import { AFFILIATE_FORM_INIT_STATE, CUSTOMER_PROFILE_FORM_INIT_STATE } from '@/defaults'
 
 import { useLoading } from '@/composables/loading'
 const { isLoading, setLoading } = useLoading(false)
@@ -84,7 +84,9 @@ function handleCustomerUpdate(update: ICustomerProfile) {
   Object.assign(parent, update)
 }
 
-function handleLeaveForExistingCustomer() {}
+function handleLeaveForExistingCustomer() {
+  //TODO
+}
 
 // ----------------------------------------------------------------------
 
