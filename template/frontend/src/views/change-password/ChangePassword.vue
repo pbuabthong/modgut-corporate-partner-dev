@@ -105,6 +105,9 @@ const { displayMessage } = useDisplayMessage()
 import { useLoading } from '@/composables/loading'
 const { isLoading, setLoading } = useLoading(false)
 
+import { useToast } from '@/composables/toast'
+const { showToast } = useToast()
+
 // Routing ------------------------------------------------------
 
 function handleGoingBack() {
@@ -172,13 +175,17 @@ async function submit() {
     if (validate.error) throw validate.error
 
     // Submit changing password
-    await axios.put('/api/auth/password', body, getCSRFConfig())
+    const result = await axios.put('/api/auth/password', body, getCSRFConfig())
 
     // Reset form
     data.value = { ...CHANGE_PASSWORD_INIT_STATE }
 
     // Display success message modal
     successful.value = true
+
+    // Show toast message
+    if (!result.data.notified) return
+    showToast('success', t('success.notifiedStaff'), t('instruction.notifyChangedPassword'))
   } catch (error) {
     console.error(error)
     displayMessage.value.severity = 'error'

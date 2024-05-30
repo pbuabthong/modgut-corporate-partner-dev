@@ -251,6 +251,9 @@ const { getResponseErrorMessage } = useError()
 import { useDisplayMessage } from '@/composables/displayMessage'
 const { displayMessage } = useDisplayMessage()
 
+import { useToast } from '@/composables/toast'
+const { showToast } = useToast()
+
 // Form config ------------------------------------------------------------
 
 import { getInvalidKeys, setFormValidationStates } from '@/utils/form'
@@ -404,11 +407,13 @@ async function saveNewStaff() {
   if (isSaveLoading.value) return
   setSaveLoading(true)
   displayMessage.value.isShown = false
+
   // Send save request
   try {
     // Validation for new accounts
     const validation = validateAccountBatch(newAccounts.value)
     if (validation.error) throw validation.error
+
     // Send request
     let newAccountsList = newAccounts.value.map((account) => ({
       id: account.id,
@@ -422,10 +427,15 @@ async function saveNewStaff() {
       is_active: account.is_active,
     }))
     if (newAccountsList.length <= 0) return
+
     const body = { new_staffs: newAccountsList, affiliate_id: data.affiliate?.id }
     const result = await axios.post('/api/staff_account/info', body, getCSRFConfig())
     successful.value = true
     successMessage.value = t('success.addStaffAccount', { number: result.data.new_staff_length })
+
+    // Show toast message
+    if (!result.data.notified) return
+    showToast('success', t('success.notifiedStaff'), t('instruction.notifyCreatedAccount'))
   } catch (error) {
     displayMessage.value.severity = 'error'
     if (error instanceof AxiosError) {

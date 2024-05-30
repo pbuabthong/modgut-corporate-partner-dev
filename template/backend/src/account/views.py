@@ -249,6 +249,7 @@ class AccountInfo(APIView):
                     user_display_role_obj.save()
 
             # * BYPASS-ABLE FOR DEVELOPMENT
+            notified_account = False
             if not settings.BYPASS_EXTERNAL_SERVICE:
                 send_email_corp(
                     mail_template_no="G1-1B",
@@ -262,11 +263,12 @@ class AccountInfo(APIView):
                     ),
                     partner_domain_slug=partner_obj.domain_slug,
                 )
+                notified_account = True
 
             logging.info(
                 f"user '{request.user}' was creating {len(new_staffs)} new staff(s)."
             )
-            return JsonResponse({"new_staff_length": len(new_staffs)})
+            return JsonResponse({"new_staff_length": len(new_staffs), "notified": notified_account}, status=status.HTTP_200_OK)
 
         except PermissionError as e:
             logging.error(f"Permission Denied: {str(e)}")
@@ -541,6 +543,7 @@ class AccountInfo(APIView):
                         ),
                         updated_at=account_user_obj.updated_at.strftime("%d/%m/%Y %X"),
                     )
+                notified_account = True
 
             logging.info(
                 f"user '{request.user}' was editing staff ('id: {staff_id}') info."

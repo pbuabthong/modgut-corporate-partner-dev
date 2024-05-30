@@ -345,6 +345,7 @@ class Affiliate(APIView):
                         partner_name            = partner_obj.name_en if partner_obj.B1_email_notification_language == "english" else partner_obj.name_th,
                         partner_domain_slug     = partner_obj.domain_slug
                     )
+                notified_affiliate = True
 
             logging.info(
                 f"user '{request.user}' was creating {len(new_affiliates)} new affiliate(s)."
@@ -460,6 +461,7 @@ class Affiliate(APIView):
                         ),
                         updated_at=affiliate_obj.updated_at.strftime("%d/%m/%Y %X"),
                     )
+                    notified_affiliate = True
 
             except Exception as e:
                 logging.error(f"Cannot send notification or email: {str(e)}")
