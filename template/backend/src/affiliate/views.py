@@ -1,10 +1,3 @@
-from account.models import User, display_role, user_display_role
-from account.utils import (
-    ADMIN_UNIT_ROLES,
-    generate_username_from_email,
-    get_display_roles,
-    get_system_roles,
-)
 from django.conf import settings
 from django.http import JsonResponse
 from django.utils.decorators import method_decorator
@@ -24,6 +17,12 @@ from app_utils.notifications import notify_users
 from affiliate.utils import MAX_DOCTOR, MAX_NURSE, MAX_SITE_ADMIN, get_site_admins
 from app_utils.folder_banner import main as make_dir
 from app_utils.send_email_partner import send_email_corp
+from account.utils import (
+    ADMIN_UNIT_ROLES,
+    generate_username_from_email,
+    get_display_roles,
+    get_system_roles,
+)
 
 from affiliate.serializers import AffiliateSerializer
 
@@ -32,6 +31,7 @@ from affiliate.validations.affiliate import (
     validate_duplicate_in_list,
 )
 
+from account.models import User, display_role, user_display_role
 from partner.models import partner
 from affiliate.models import affiliate
 
@@ -171,6 +171,7 @@ class Affiliate(APIView):
 
             # Create new affiliate(s) and site admin(s)
             affiliate_obj_list, new_site_admin_list = [], []
+            to_notifies = [] # For notification, {name_en, name_th, staff_id}
             for index, aff in enumerate(new_affiliates):
 
                 # * Create new affiliate
@@ -239,6 +240,9 @@ class Affiliate(APIView):
                     for user_display_role_obj in user_display_role_objs:
                         user_display_role_obj.save()
 
+                    # Set to notify
+                    to_notifies.append([new_site_admin_obj.id, new_affiliate_obj.name_en, new_affiliate_obj.name_th])
+
                 else:
 
                     # Get existing staff
@@ -282,16 +286,25 @@ class Affiliate(APIView):
                                 user_id=staff["id"], display_role_id=display_role_obj.id
                             )
 
+                    # Set to notify
+                    to_notifies.append([account_user_obj.id, new_affiliate_obj.name_en, new_affiliate_obj.name_th])
+
             # Create folder for affiliate
             make_dir(
                 partner_domain_slug=partner_obj.domain_slug,
                 affiliates=affiliate_obj_list,
             )
 
-            # Send notification to each new affiliate if created by user who `belong_admin_unit` is True
+            # Send notification to each site admin of new affiliates if created by user who `belong_admin_unit` is True
             notified_affiliate = False
             if request.user.belong_admin_unit:
-                # TODO: Send notification to each new affiliate
+                for to_notify in to_notifies: # [staff_id, affiliate_name_en, affiliate_name_th]
+                    notify_users(
+                        request.user,
+                        [to_notify[0]],
+                        "G5-2B",
+                        [request.user.partner.name_en, request.user.partner.name_th, to_notify[1], to_notify[2]],
+                    )
                 notified_affiliate = True
 
             # * BYPASS-ABLE FOR DEVELOPMENT
@@ -332,6 +345,7 @@ class Affiliate(APIView):
                         partner_name            = partner_obj.name_en if partner_obj.B1_email_notification_language == "english" else partner_obj.name_th,
                         partner_domain_slug     = partner_obj.domain_slug
                     )
+                notified_affiliate = True
 
             logging.info(
                 f"user '{request.user}' was creating {len(new_affiliates)} new affiliate(s)."
@@ -412,7 +426,6 @@ class Affiliate(APIView):
                         "G5-3B",
                         [request.user.partner.name_en, request.user.partner.name_th],
                     )
-                    # TODO: Send email
                     notified_affiliate = True
 
                 # * BYPASS-ABLE FOR DEVELOPMENT
@@ -448,6 +461,7 @@ class Affiliate(APIView):
                         ),
                         updated_at=affiliate_obj.updated_at.strftime("%d/%m/%Y %X"),
                     )
+                    notified_affiliate = True
 
             except Exception as e:
                 logging.error(f"Cannot send notification or email: {str(e)}")

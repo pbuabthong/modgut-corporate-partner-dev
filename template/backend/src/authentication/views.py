@@ -352,7 +352,8 @@ class Password(APIView):
             user.set_password(new_password)
             user.save()
 
-             # * BYPASS-ABLE FOR DEVELOPMENT
+            # * BYPASS-ABLE FOR DEVELOPMENT
+            notified_user = False
             if not settings.BYPASS_EXTERNAL_SERVICE:
                 send_email_corp(
                     mail_template_no        = 'G1-3',
@@ -361,9 +362,10 @@ class Password(APIView):
                     sender_id               = request.user.id if request.user.id else "",
                     updated_at              = user.updated_at.strftime("%d/%m/%Y %X")
                 )
+                notified_user = True
 
             logging.info(f"Password changed for {user.username}")
-            return JsonResponse({"message": "OK"}, status=status.HTTP_200_OK)
+            return JsonResponse({"notified": notified_user}, status=status.HTTP_200_OK)
 
         except ValueError as error:
             logging.error(f"Password change failed: {str(error)}")

@@ -74,9 +74,6 @@ const {
 import { useDirty } from '@/composables/dirty'
 const { clearDirty } = useDirty()
 
-import { useToast } from '@/composables/toast'
-const { showToast } = useToast()
-
 // Partner Info and Logo ---------------------------------
 
 import { partnerStore, partnerLogoUrl } from '@/stores/partner.ts'
@@ -148,9 +145,7 @@ async function saveConfig() {
       B4_2_noti_from_affiliate_to_partner_email:
         partnerInfo.value.B4_2_noti_from_affiliate_to_partner_email,
     }
-    const result = await axios.put(`/api/partner/config`, body, getCSRFConfig())
-    if (!result.data.notified) return
-    showToast('success', t('success.notifiedStaff'), t('instruction.notifyEditedPartner'))
+    await axios.put(`/api/partner/config`, body, getCSRFConfig())
   } catch (error) {
     displayMessage.value.severity = 'error'
     if (error instanceof AxiosError) {
