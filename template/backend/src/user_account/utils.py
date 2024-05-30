@@ -4,6 +4,20 @@ from consents.models import consent
 from user_account.models import customer
 from user_profile.models import custom_user
 from affiliate.models import affiliate_customer
+from django.contrib.auth import get_user_model
+import random
+import string
+
+User = get_user_model()
+
+def generate_username_randstr(partner_id):
+    """
+    Generate username from partner_id and random str
+    """
+    random_str = ''.join(random.choices(string.ascii_lowercase + string.digits, k=4))
+    username = f"partner_{partner_id}_{random_str}"
+    users = User.objects.filter(username__contains=username)
+    return f"{username}_{str(len(users)).zfill(3)}" if users else username
 
 
 def update_customer_data(id, data, on_kit_registration=False):
