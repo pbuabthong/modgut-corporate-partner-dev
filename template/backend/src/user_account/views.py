@@ -238,7 +238,7 @@ class User(APIView):
         other_abnormalities = request.data.get("other_abnormalities")
 
         # Format / Calculate data
-        username = generate_username_randstr(request.user.partner.domain_slug, hn)
+        username = generate_username_randstr(request.user.partner.id)
         # Try to convert full datetime string to date, otherwise convert date string to date
         dob = convert_date(dob)
 

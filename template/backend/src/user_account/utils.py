@@ -10,12 +10,12 @@ import string
 
 User = get_user_model()
 
-def generate_username_randstr(partner_name, hn):
+def generate_username_randstr(partner_id):
     """
-    Generate username from partner_name, random str and hn
+    Generate username from partner_id, random str and hn
     """
     random_str = ''.join(random.choices(string.ascii_lowercase + string.digits, k=4))
-    username = f"{partner_name}_{random_str}_{hn}"
+    username = f"partner_{partner_id}_{random_str}"
     users = User.objects.filter(username__contains=username)
     return f"{username}_{str(len(users)).zfill(3)}" if users else username
 
