@@ -13,7 +13,7 @@ import {
 } from '@/defaults'
 import dayjs from 'dayjs'
 import { getCSRFConfig } from '@/utils/auth'
-import axios from 'axios'
+import axios, { AxiosError } from 'axios'
 
 export const basicSchema = Joi.object({
   nationality: Joi.string()
@@ -202,6 +202,30 @@ export async function validateDuplicateIDCard(identification_card_number: string
   return (await schema.validateAsync(identification_card_number)) as unknown as
     | boolean
     | ErrorReport
+}
+
+export async function validateDuplicateHN(HN: string) {
+  async function checkDuplicateHN(value: string) {
+    try {
+      const result = await axios.get('/api/partner-customer/check_hn', { params: { hn: value } })
+      console.log('askjdlk', result)
+      return true
+    } catch (error) {
+      if (error instanceof AxiosError){
+        console.error(error.response)
+        if (error.response?.data.error) { return false }
+        return true
+      }
+      console.error(error)
+      return true
+    }
+  }
+
+  const schema = Joi.string()
+    .allow('')
+    .custom(checkDuplicateHN)
+    .messages({ 'custom.invalid.hnIsAlreadyUsed': 'error.hnIsAlreadyUsed' })
+  return (await schema.validateAsync(HN)) as unknown as boolean | ErrorReport
 }
 
 export let customerType: ProfileType = 'adult'

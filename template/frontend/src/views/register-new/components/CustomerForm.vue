@@ -90,7 +90,10 @@ const { isLoading, setLoading } = useLoading(false)
 
 // Customer -------------------------------------------------------------
 
-import { validateDuplicateIDCard } from '@/views/customer-info/validators/customer'
+import {
+  validateDuplicateIDCard,
+  validateDuplicateHN,
+} from '@/views/customer-info/validators/customer'
 
 const customer = reactive<ICustomerProfile>(
   JSON.parse(JSON.stringify(CUSTOMER_PROFILE_FORM_INIT_STATE))
@@ -237,17 +240,25 @@ async function submit() {
 // if register minor profile
 async function goCreateParentProfile() {
   clearDirty()
-  const params = { params: { hn: customer.hn, identification_card_number: customer.identification_card_number, affiliate: affiliate.value.id  } }
-  console.log(params)
-  const result = await axios.get('/api/customer_account/check_hn_id', params)
-  console.log(result)
-  storeCustomerProfile()
-  router.push({
-    name: 'registerNewParent',
-    query: {
-      ...route.query,
-    },
-  })
+  const isUniqueHN = await validateDuplicateHN(customer.hn)
+  const isUniqueIDCard = await validateDuplicateIDCard(customer.identification_card_number)
+  if (!isUniqueHN) {
+    displayMessage.value.message = t('error.hnIsAlreadyUsed')
+  } else if (typeof isUniqueIDCard === 'object') {
+    console.error(isUniqueIDCard)
+    displayMessage.value.message = t('error.identificationCardNumberIsAlreadyUsed')
+  } else {
+    storeCustomerProfile()
+    router.push({
+      name: 'registerNewParent',
+      query: {
+        ...route.query,
+      },
+    })
+    return
+  }
+  displayMessage.value.isShown = true
+  scrollToTop()
 }
 
 async function confirmSubmit() {

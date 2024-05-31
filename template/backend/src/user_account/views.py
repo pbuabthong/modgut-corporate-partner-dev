@@ -471,35 +471,3 @@ class User(APIView):
                 },
                 status=status.HTTP_500_INTERNAL_SERVER_ERROR,
             )
-        
-class CheckHNAndID(APIView):
-    @method_decorator(csrf_protect)
-    @method_decorator(permission_required("create_customer"))
-    def get(self, request):
-        """
-        Check HN and ID Card Number
-        """
-        try:
-            # Prepare incoming data
-            hn = request.GET.get("hn")
-            identification_card_number = request.GET.get("identification_card_number")
-            affiliate_id = request.GET.get("affiliate_id")
-
-            # Check if identification card number is already used
-            if not check_existing_hn(hn, affiliate_id):
-                return JsonResponse({"error": "HN is already used", "error_i18n": "hnAlreadyExists",}, status=400)
-
-            elif not check_unique_identification_card_number(identification_card_number):
-                return JsonResponse({"error": "Identification card number is already used"}, status=400)
-
-            return JsonResponse({"success": True})
-
-        except Exception as e:
-            logging.error(f"Error occurred: {e}")
-            return JsonResponse(
-                {
-                    "error": "Error occurred while getting list of customers",
-                    "error_i18n": "getCustomerList",
-                },
-                status=500
-            )
