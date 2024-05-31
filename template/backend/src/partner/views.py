@@ -17,7 +17,9 @@ from .serializers import PartnerSerializer
 
 import os
 import logging
+
 logging = logging.getLogger(__name__)
+
 
 class PartnerInfo(APIView):
     permission_classes = [IsAuthenticated]
@@ -29,21 +31,30 @@ class PartnerInfo(APIView):
         """
         try:
             partner_obj = partner.objects.get(id=settings.PARTNER_ID)
-            return JsonResponse(PartnerSerializer(partner_obj).data, status=status.HTTP_200_OK)
-        
+            return JsonResponse(
+                PartnerSerializer(partner_obj).data, status=status.HTTP_200_OK
+            )
+
         except partner.DoesNotExist:
-            logging.error(f'Partner id:{settings.PARTNER_ID} does not exist')
-            return JsonResponse({
-                'error': 'Partner does not exist',
-                'error_i18n': 'partnerDoesNotExist'
-            }, status=status.HTTP_404_NOT_FOUND)
-        
+            logging.error(f"Partner id:{settings.PARTNER_ID} does not exist")
+            return JsonResponse(
+                {
+                    "error": "Partner does not exist",
+                    "error_i18n": "partnerDoesNotExist",
+                },
+                status=status.HTTP_404_NOT_FOUND,
+            )
+
         except Exception as e:
-            logging.error(f'Error while fetching partner information: {e}')
-            return JsonResponse({
-                'error': 'Error while fetching partner information',
-                'error_i18n': 'partnerFetchError'
-            }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+            logging.error(f"Error while fetching partner information: {e}")
+            return JsonResponse(
+                {
+                    "error": "Error while fetching partner information",
+                    "error_i18n": "partnerFetchError",
+                },
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            )
+
 
 class WebConfig(APIView):
 
@@ -54,25 +65,33 @@ class WebConfig(APIView):
         """
         try:
             partner_obj = partner.objects.get(id=settings.PARTNER_ID)
-            return JsonResponse({
-                'C1_is_lifestyle_questionnaire_required': partner_obj.C1_is_lifestyle_questionnaire_required,
-                'C1_1_is_lifestyle_questionnaire_mandatory': partner_obj.C1_1_is_lifestyle_questionnaire_mandatory
-            })
-        
+            return JsonResponse(
+                {
+                    "C1_is_lifestyle_questionnaire_required": partner_obj.C1_is_lifestyle_questionnaire_required,
+                    "C1_1_is_lifestyle_questionnaire_mandatory": partner_obj.C1_1_is_lifestyle_questionnaire_mandatory,
+                }
+            )
+
         except partner.DoesNotExist:
-            logging.error(f'Partner id:{settings.PARTNER_ID} does not exist')
-            return JsonResponse({
-                'error': 'Partner does not exist',
-                'error_i18n': 'partnerDoesNotExist'
-            }, status=status.HTTP_404_NOT_FOUND)
-        
+            logging.error(f"Partner id:{settings.PARTNER_ID} does not exist")
+            return JsonResponse(
+                {
+                    "error": "Partner does not exist",
+                    "error_i18n": "partnerDoesNotExist",
+                },
+                status=status.HTTP_404_NOT_FOUND,
+            )
+
         except Exception as e:
-            logging.error(f'Error while fetching partner\'s web configuration: {e}')
-            return JsonResponse({
-                'error': 'Error while fetching partner\'s web configuration',
-                'error_i18n': 'webConfigFetchError'
-            }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
-        
+            logging.error(f"Error while fetching partner's web configuration: {e}")
+            return JsonResponse(
+                {
+                    "error": "Error while fetching partner's web configuration",
+                    "error_i18n": "webConfigFetchError",
+                },
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            )
+
     @method_decorator(csrf_protect)
     @method_decorator(permission_required("edit_web_config"))
     def put(self, request):
@@ -110,14 +129,7 @@ class WebConfig(APIView):
 
             partner_obj.save()
 
-            # Send notification to each new account
-            notified_account = False
-            # TODO: Send notification to each new account
-            notified_account = True
-
-            return JsonResponse(
-                {"notified": notified_account}, status=status.HTTP_200_OK
-            )
+            return JsonResponse({"message": "OK"}, status=status.HTTP_200_OK)
 
         except Exception as e:
             logging.error(f"Error while updating partner's web configuration: {e}")
@@ -129,23 +141,32 @@ class WebConfig(APIView):
                 status=status.HTTP_500_INTERNAL_SERVER_ERROR,
             )
 
+
 class MasterCode(APIView):
     permission_classes = [IsAuthenticated]
 
     @method_decorator(csrf_protect)
     def get(self, request):
         try:
-            master_qr_table_obj = master_qr_table.objects.exclude(business__in=NOT_ALLOWED_BUSINESS_LIST)
+            master_qr_table_obj = master_qr_table.objects.exclude(
+                business__in=NOT_ALLOWED_BUSINESS_LIST
+            )
             # master_qr_table_obj return a queryset
             res_dic = {}
             for mc in master_qr_table_obj:
                 key = (mc.business, mc.distributor)
                 if key not in res_dic:
-                    res_dic[key] = {"business": mc.business, "distributor": mc.distributor, "packages": [mc.package]}
+                    res_dic[key] = {
+                        "business": mc.business,
+                        "distributor": mc.distributor,
+                        "packages": [mc.package],
+                    }
                 else:
-                    res_dic[key]['packages'].append(mc.package)
+                    res_dic[key]["packages"].append(mc.package)
             master_code_list = list(res_dic.values())
-            return JsonResponse({"master_code": master_code_list}, status=status.HTTP_200_OK)
+            return JsonResponse(
+                {"master_code": master_code_list}, status=status.HTTP_200_OK
+            )
 
         except master_qr_table.DoesNotExist:
             logging.error(f"Master code does not exist")
@@ -166,9 +187,10 @@ class MasterCode(APIView):
                 },
                 status=status.HTTP_500_INTERNAL_SERVER_ERROR,
             )
-        
+
+
 class PartnerLogo(APIView):
-    
+
     @method_decorator(csrf_protect)
     def get(self, request):
         """
@@ -176,12 +198,15 @@ class PartnerLogo(APIView):
         """
         try:
             partner_obj = partner.objects.get(id=settings.PARTNER_ID)
-            
+
             # Get logo image
             if settings.DEBUG:
                 # Serve file directly
                 f = open(
-                    os.path.join(settings.BASE_DIR, "protected/", partner_obj.logo_image), "rb"
+                    os.path.join(
+                        settings.BASE_DIR, "protected/", partner_obj.logo_image
+                    ),
+                    "rb",
                 )
                 return FileResponse(f)
 
@@ -190,17 +215,23 @@ class PartnerLogo(APIView):
             response["X-Accel-Redirect"] = f"/protected/{partner_obj.logo_image}"
             response["Content-Type"] = "image/png"
             return response
-        
+
         except partner.DoesNotExist:
-            logging.error(f'Partner id:{settings.PARTNER_ID} does not exist')
-            return JsonResponse({
-                'error': 'Partner does not exist',
-                'error_i18n': 'partnerDoesNotExist'
-            }, status=status.HTTP_404_NOT_FOUND)
-        
+            logging.error(f"Partner id:{settings.PARTNER_ID} does not exist")
+            return JsonResponse(
+                {
+                    "error": "Partner does not exist",
+                    "error_i18n": "partnerDoesNotExist",
+                },
+                status=status.HTTP_404_NOT_FOUND,
+            )
+
         except Exception as e:
-            logging.error(f'Error while fetching partner\'s logo: {e}')
-            return JsonResponse({
-                'error': 'Error while fetching partner\'s logo',
-                'error_i18n': 'partnerLogoFetchError'
-            }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+            logging.error(f"Error while fetching partner's logo: {e}")
+            return JsonResponse(
+                {
+                    "error": "Error while fetching partner's logo",
+                    "error_i18n": "partnerLogoFetchError",
+                },
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            )

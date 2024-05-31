@@ -573,6 +573,7 @@
     "notifyEditedAffiliate": "Affiliate information editing notification has been sent to each affiliate's primary email.",
     "notifyCreatedAccount": "New account creation notification has been sent to each staff's email.",
     "notifyEditedAccount": "Account information editing notification has been sent to staff's email.",
+    "notifyChangedPassword": "Changed password notification has been sent to staff's email.",
     "affiliateNameForDisplay": "If not specified in Thai, the system will use the English name instead for display and communication via email.",
     "changePassword": "The system will send a confirmation message to the email address above after changing the password.",
     "passwordPolicy": {

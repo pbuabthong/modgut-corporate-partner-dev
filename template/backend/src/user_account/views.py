@@ -17,6 +17,8 @@ from user_profile.models import custom_user, address, account_setting
 from affiliate.models import affiliate_customer
 from mykits.models import lab_test
 
+from .utils import generate_username_randstr
+
 from user_account.serializers import (
     AffiliateCustomerDetailedSerializer,
     UserInfoSerializer,
@@ -240,7 +242,7 @@ class User(APIView):
         else: relation = None
 
         # Format / Calculate data
-        username = f"{request.user.partner.domain_slug}_{hn}"
+        username = generate_username_randstr(request.user.partner.id)
         # Try to convert full datetime string to date, otherwise convert date string to date
         if dob: dob = convert_date(dob)
 
@@ -257,7 +259,6 @@ class User(APIView):
             # Check if identification card number is already used
             # * If exists, validate incoming data and update customer information
             if not check_unique_identification_card_number(identification_card_number):
-
                 # Get existing customer account perfectly matched with identification_card_number
                 related_customer = get_existing_customers(
                     identification_card_number, first_name, last_name
@@ -334,9 +335,7 @@ class User(APIView):
 
                 # Create new empty d3:address & d3:account_setting
                 customer_address = address(custom_user_id=customer_custom_user)
-                partner_config_A1_2 = (
-                    request.user.partner.A1_2_is_market_noti_from_modgut_to_partner_customer_allowed
-                )
+                partner_config_A1_2 = request.user.partner.A1_2_is_market_noti_from_modgut_to_partner_customer_allowed
                 customer_account_setting = account_setting(
                     account_user=customer_account_user,
                     is_market_noti_subscribed=partner_config_A1_2,
@@ -425,7 +424,6 @@ class User(APIView):
             )
 
         try:
-
             data = request.data
 
             # Validate incoming data
