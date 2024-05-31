@@ -9,7 +9,7 @@ import {
   MOBILE_REGEX,
   ENGLISH_NAME_REGEX,
   THAI_NAME_REGEX,
-  RELATION_CHOICES
+  RELATION_CHOICES,
 } from '@/defaults'
 import dayjs from 'dayjs'
 import { getCSRFConfig } from '@/utils/auth'
@@ -62,11 +62,11 @@ export const basicSchema = Joi.object({
       'string.pattern.base': 'validation.format.englishName',
     }),
   }),
-  inter_call_code: Joi.string().allow(''),
+  inter_call_code: Joi.string().allow('', null),
   mobile: Joi.alternatives().conditional('callcode', {
     is: 'Thailand +66',
     // Thai Calling Code
-    then: Joi.string().min(9).max(10).pattern(MOBILE_REGEX).allow('').messages({
+    then: Joi.string().min(9).max(10).pattern(MOBILE_REGEX).allow('', null).messages({
       'string.min': 'validation.format.thaiMobile',
       'string.max': 'validation.format.thaiMobile',
       'string.pattern.base': 'validation.format.thaiMobile',
@@ -75,7 +75,7 @@ export const basicSchema = Joi.object({
     otherwise: Joi.string()
       .min(1)
       .pattern(/^[0-9]\d*$/)
-      .allow('')
+      .allow('', null)
       .messages({ 'string.pattern.base': 'validation.format.otherMobile' }),
   }),
 }).unknown(true)
@@ -84,7 +84,7 @@ export const parentSchema = basicSchema
   .append({
     relation: Joi.string()
       .allow(...RELATION_CHOICES.map((option) => option.value))
-      .messages({ 'string.base': 'validation.empty.any' })
+      .messages({ 'string.base': 'validation.empty.any' }),
   })
   .unknown(true)
   .messages({ 'string.empty': 'validation.empty.any' })

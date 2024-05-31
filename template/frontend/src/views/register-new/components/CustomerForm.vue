@@ -235,8 +235,12 @@ async function submit() {
 }
 
 // if register minor profile
-function goCreateParentProfile() {
+async function goCreateParentProfile() {
   clearDirty()
+  const params = { params: { hn: customer.hn, identification_card_number: customer.identification_card_number, affiliate: affiliate.value.id  } }
+  console.log(params)
+  const result = await axios.get('/api/customer_account/check_hn_id', params)
+  console.log(result)
   storeCustomerProfile()
   router.push({
     name: 'registerNewParent',

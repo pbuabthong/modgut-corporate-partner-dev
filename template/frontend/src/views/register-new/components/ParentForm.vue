@@ -17,13 +17,13 @@
   />
   <div class="tw-flex tw-justify-between tw-items-center">
     <Button
-        @click="handleGoBack"
-        buttonType="leftSlash"
-        :label="t('common.previous')"
-        icon="fa-solid fa-caret-left"
-        rounded
-        class="c-btn-slate"
-      />
+      @click="handleGoBack"
+      buttonType="leftSlash"
+      :label="t('common.previous')"
+      icon="fa-solid fa-caret-left"
+      rounded
+      class="c-btn-slate"
+    />
     <Button
       @click="submit"
       buttonType="rightSlash"
@@ -36,12 +36,12 @@
     />
   </div>
   <ConfirmDialog
-      ref="confirmDialog"
-      :customer="registrationStore.customer"
-      :parent="parent"
-      :affiliate="affiliate"
-      @confirm="confirmSubmit"
-    />
+    ref="confirmDialog"
+    :customer="registrationStore.customer"
+    :parent="parent"
+    :affiliate="affiliate"
+    @confirm="confirmSubmit"
+  />
 </template>
 
 <script lang="ts" setup>
@@ -110,7 +110,14 @@ async function submit() {
     displayMessage.value.isShown = false
     const validation = validateCustomer(parent, 'parent')
     if (validation.error) throw validation.error
-    else confirmDialog.value.visible = true
+    else if (
+      parent.identification_card_number == registrationStore.customer.identification_card_number
+    ) {
+      displayMessage.value.message = "ผู้ปกครองกับเด็กเลขบัตรซ้ำ"
+      displayMessage.value.isShown = true
+      return
+    }
+    confirmDialog.value.visible = true
   } catch (error) {
     displayMessage.value.severity = 'error'
     console.error(error)
@@ -133,8 +140,11 @@ async function confirmSubmit() {
     setLoading(true)
 
     // Request to create new customer
-    const result = await axios.post('/api/customer_account/info', parent, getCSRFConfig())
-    handleSuccessfulLeave(result.data.id)
+    const parent_result = await axios.post('/api/customer_account/info', parent, getCSRFConfig())
+    registrationStore.customer.parent_id = parent_result.data.id
+    registrationStore.customer.relation = parent.relation
+    const minor_result = await axios.post('/api/customer_account/info', registrationStore.customer, getCSRFConfig())
+    handleSuccessfulLeave(minor_result.data.id)
   } catch (error) {
     displayMessage.value.severity = 'error'
     console.error(error)
@@ -177,7 +187,7 @@ initCurrentAffiliate()
 
 // ----------------------------------------------------------------------
 
-function handleSuccessfulLeave(cid:any){
+function handleSuccessfulLeave(cid: any) {
   console.log(cid)
 }
 
@@ -196,7 +206,7 @@ onMounted(() => {
   Object.assign(parent, JSON.parse(JSON.stringify(registrationStore.parent)))
 })
 
-function handleGoBack(){
+function handleGoBack() {
   clearDirty()
   storeCustomerProfile()
   router.go(-1)

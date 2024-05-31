@@ -32,6 +32,7 @@ from app_utils.changes import check_changes
 from app_utils.query_request import filter_by_parts_single, get_limit
 from account.utils import is_exactly_doctor
 from .utils import (
+    check_existing_hn,
     check_unique_identification_card_number,
     update_customer_data,
     get_existing_customers,
@@ -219,7 +220,7 @@ class User(APIView):
         first_name = request.data.get("first_name")
         middle_name = request.data.get("middle_name")
         last_name = request.data.get("last_name")
-        dob = request.data.get("dob")
+        dob = request.data.get("dob") or None
         age_at_reg = request.data.get("age_at_reg")
         gender = request.data.get("gender")
         religion = request.data.get("religion")
@@ -234,11 +235,14 @@ class User(APIView):
         abnormalities = request.data.get("abnormalities")
         other_underlying_diseases = request.data.get("other_underlying_diseases")
         other_abnormalities = request.data.get("other_abnormalities")
+        parent_id = request.data.get("parent_id")
+        if parent_id is not None: relation = request.data.get("relation")
+        else: relation = None
 
         # Format / Calculate data
         username = f"{request.user.partner.domain_slug}_{hn}"
         # Try to convert full datetime string to date, otherwise convert date string to date
-        dob = convert_date(dob)
+        if dob: dob = convert_date(dob)
 
         try:
             # Validate current user has affiliate
@@ -294,6 +298,8 @@ class User(APIView):
                     date_joined=make_aware(datetime.now()),
                     system_created_acc="partner",
                     allow_edit_by_third_party=True,
+                    parent_id=parent_id,
+                    relation=relation
                 )
 
                 # Create new d3:custom_user
@@ -466,4 +472,36 @@ class User(APIView):
                     "error_i18n": "getCustomerInfo",
                 },
                 status=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            )
+        
+class CheckHNAndID(APIView):
+    @method_decorator(csrf_protect)
+    @method_decorator(permission_required("create_customer"))
+    def get(self, request):
+        """
+        Check HN and ID Card Number
+        """
+        try:
+            # Prepare incoming data
+            hn = request.GET.get("hn")
+            identification_card_number = request.GET.get("identification_card_number")
+            affiliate_id = request.GET.get("affiliate_id")
+
+            # Check if identification card number is already used
+            if not check_existing_hn(hn, affiliate_id):
+                return JsonResponse({"error": "HN is already used", "error_i18n": "hnAlreadyExists",}, status=400)
+
+            elif not check_unique_identification_card_number(identification_card_number):
+                return JsonResponse({"error": "Identification card number is already used"}, status=400)
+
+            return JsonResponse({"success": True})
+
+        except Exception as e:
+            logging.error(f"Error occurred: {e}")
+            return JsonResponse(
+                {
+                    "error": "Error occurred while getting list of customers",
+                    "error_i18n": "getCustomerList",
+                },
+                status=500
             )
