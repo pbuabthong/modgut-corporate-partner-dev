@@ -56,8 +56,9 @@ import { ValidationError } from 'joi'
 import { useDisplayMessage } from '@/composables/displayMessage'
 const { displayMessage } = useDisplayMessage()
 
-import { useRouter } from 'vue-router'
+import { useRouter, useRoute } from 'vue-router'
 const router = useRouter()
+const route = useRoute()
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
@@ -113,7 +114,7 @@ async function submit() {
     else if (
       parent.identification_card_number == registrationStore.customer.identification_card_number
     ) {
-      displayMessage.value.message = "ผู้ปกครองกับเด็กเลขบัตรซ้ำ"
+      displayMessage.value.message = t('error.duplicateIDWithMinor')
       displayMessage.value.isShown = true
       return
     }
@@ -187,12 +188,25 @@ initCurrentAffiliate()
 
 // ----------------------------------------------------------------------
 
-function handleSuccessfulLeave(cid: any) {
-  console.log(cid)
+async function handleSuccessfulLeave(cid: any) {
+  clearDirty()
+  setLoading(true)
+  // Store the customer information
+  await refreshCustomerStore(cid)
+  router.push({
+    name: 'consentTypes',
+    query: {
+      cid,
+      isPermitted: 1,
+      ...route.query,
+    },
+  })
+  setLoading(false)
 }
 
 // Store edited parent profile
 import { registrationStore, storeRegistrationPersist, restoreRegistrationStore } from '@/stores/kit'
+import { refreshCustomerStore } from '@/stores/customer'
 
 function storeCustomerProfile() {
   Object.assign(registrationStore.parent, parent)
