@@ -66,6 +66,8 @@ const { t } = useI18n()
 import { useDirty } from '@/composables/dirty'
 const { setDirty, clearDirty } = useDirty()
 
+const emit = defineEmits(['error'])
+
 // Customer -------------------------------------------------------------
 
 import { onMounted, reactive, ref, watch } from 'vue'
@@ -144,7 +146,11 @@ async function confirmSubmit() {
     const parent_result = await axios.post('/api/customer_account/info', parent, getCSRFConfig())
     registrationStore.customer.parent_id = parent_result.data.id
     registrationStore.customer.relation = parent.relation
-    const minor_result = await axios.post('/api/customer_account/info', registrationStore.customer, getCSRFConfig())
+    const minor_result = await axios.post(
+      '/api/customer_account/info',
+      registrationStore.customer,
+      getCSRFConfig()
+    )
     handleSuccessfulLeave(minor_result.data.id)
   } catch (error) {
     displayMessage.value.severity = 'error'
@@ -153,9 +159,19 @@ async function confirmSubmit() {
       validationError.value = error
       scrollToTop()
       displayMessage.value.message = t('error.invalidCustomerProfile')
+
+      if (!!registrationStore.customer.parent_id) {
+        emit('error', t('error.invalidCustomerProfile'))
+        handleGoBack()
+      }
     } else if (error instanceof AxiosError) {
       const e = getResponseErrorMessage(error)
       displayMessage.value.message = e.message
+
+      if (!!registrationStore.customer.parent_id) {
+        emit('error', e.message)
+        handleGoBack()
+      }
     } else {
       displayMessage.value.message = t('error.unknown')
     }
@@ -208,7 +224,7 @@ async function handleSuccessfulLeave(cid: any) {
 import { registrationStore, storeRegistrationPersist, restoreRegistrationStore } from '@/stores/kit'
 import { refreshCustomerStore } from '@/stores/customer'
 
-function storeCustomerProfile() {
+function storeParentProfile() {
   Object.assign(registrationStore.parent, parent)
   storeRegistrationPersist()
 }
@@ -222,7 +238,7 @@ onMounted(() => {
 
 function handleGoBack() {
   clearDirty()
-  storeCustomerProfile()
+  storeParentProfile()
   router.go(-1)
 }
 </script>

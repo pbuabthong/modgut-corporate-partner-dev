@@ -88,6 +88,24 @@ const { displayMessage } = useDisplayMessage()
 import { useLoading } from '@/composables/loading'
 const { isLoading, setLoading } = useLoading(false)
 
+const props = defineProps({
+  errorMessage: { type: String, default: undefined },
+})
+
+// Get and show error message when create minor account unsuccessful
+watch(
+  () => props.errorMessage,
+  (newErrorMessage) => {
+    if (newErrorMessage) {
+      displayMessage.value.severity = 'error'
+      displayMessage.value.message = newErrorMessage
+      displayMessage.value.isShown = true
+    } else {
+      displayMessage.value.isShown = false
+    }
+  }
+)
+
 // Customer -------------------------------------------------------------
 
 import {
