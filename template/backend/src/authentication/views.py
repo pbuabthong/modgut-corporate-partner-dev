@@ -87,6 +87,9 @@ class LoginWithOtp(APIView):
             ).last()
             if otp_token_obj and otp_token_obj.verify_otp_token(otp):
 
+                # Check if user has password
+                had_password = account_user_obj.has_usable_password()
+
                 # Reset the stored password
                 # * Due to the business requirement, The password will be reset to unusable after login with OTP
                 account_user_obj.set_unusable_password()
@@ -102,7 +105,7 @@ class LoginWithOtp(APIView):
                 otp_token_obj.invalidate()
                 account_user_obj.save()
 
-                return JsonResponse({"message": "OK"}, status=status.HTTP_200_OK)
+                return JsonResponse({"had_password": had_password}, status=status.HTTP_200_OK)
             
             else:
                 return JsonResponse(

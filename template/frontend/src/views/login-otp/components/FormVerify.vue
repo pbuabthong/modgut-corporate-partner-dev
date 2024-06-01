@@ -183,14 +183,16 @@ async function verifyOTP() {
       destination: props.destination,
     }
     route.meta.bypass = true
-    await axios.post('/api/auth/login/otp', body, getCSRFConfig())
+    const result = await axios.post('/api/auth/login/otp', body, getCSRFConfig())
 
     // Refresh partner data in the store
     await refreshPartnerStore()
 
     // Go to the next page (dashboard or the page before login)
     const redirectPath = route.query.next as string
-    redirectPath ? router.push(redirectPath) : router.push({ name: 'dashboard' })
+    if (result.data.had_password) return router.push({ name: 'changePassword' })
+    if (redirectPath) return router.push(redirectPath)
+    return router.push({ name: 'dashboard' })
   } catch (error) {
     if (error instanceof ValidationError) {
       validationState.value.state = true
