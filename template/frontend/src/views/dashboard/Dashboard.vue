@@ -9,6 +9,7 @@
           :options="options"
           isI18n
           showFilter
+          :showClear="false"
           class="tw-w-64"
         />
       </template>
@@ -81,6 +82,7 @@
 </template>
 <script lang="ts" setup>
 import { computed, ref, watch } from 'vue'
+import axios from 'axios'
 
 import Container from '@/components/Container.vue'
 import InputBox from '@/components/InputBox.vue'
@@ -90,9 +92,27 @@ import TreeMapVisualizer from './components/TreeMapVisualizer.vue'
 import FunnelVisualizer from './components/FunnelVisualizer.vue'
 import SunBurstVisualizer from './components/SunBurstVisualizer.vue'
 import TimeSeriesVisualizer from './components/TimeSeriesVisualizer.vue'
+import TimeSeriesFilter from './components/TimeSeriesFilter.vue'
 
 import { IAffiliate } from '@/types/data'
 import { DEFAULT_FILTERS_ALL } from '@/defaults/filtering'
+import { COLOR_SCHEME_LG, DASHBOARD_INIT_STATE } from '@/defaults/dashboard'
+import {
+  IDashboard,
+  IFunnelVisualizer,
+  ISuccessStatusVisualizer,
+  ISunBurstVisualizer,
+  ITimeSeriesVisualizer,
+  ITreeMapVisualizer,
+} from '@/types/dashboard'
+import { getCSRFConfig } from '@/utils/auth'
+
+interface ILabTestTimeSeriesProps {
+  affiliates: string[]
+  colorMap: { [key: string]: string }
+  data: ITimeSeriesVisualizer[]
+  range: [string, string]
+}
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
@@ -110,7 +130,7 @@ const affiliates = ref<IAffiliate[]>([])
 const currentAffiliate = ref(-1)
 
 const options = computed(() => {
-  return [{ label: t('title.affiliateAll'), value: -1 }, ...AFFILIATE_OPTIONS.value]
+  return [{ label: 'title.affiliateAll', value: -1 }, ...AFFILIATE_OPTIONS.value]
 })
 
 watch(currentAffiliate, (id: number) => {
@@ -128,40 +148,31 @@ initAffiliates()
 
 // Data ---------------------------------------------------
 
-import dashboardMock from '@/mocks/dashboard.json'
-import {
-  IDashboard,
-  IFunnelVisualizer,
-  ISuccessStatusVisualizer,
-  ISunBurstVisualizer,
-  ITimeSeriesVisualizer,
-  ITreeMapVisualizer,
-} from '@/types/dashboard'
-import TimeSeriesFilter from './components/TimeSeriesFilter.vue'
-
-interface labTestTimeSeriesProps {
-  affiliates: string[]
-  colorMap: { [key: string]: string }
-  data: ITimeSeriesVisualizer[]
-  range: [string, string]
-}
-
-const data = ref<IDashboard>(dashboardMock)
+const data = ref<IDashboard>(JSON.parse(JSON.stringify(DASHBOARD_INIT_STATE)))
 
 const packageData = computed<ITreeMapVisualizer>(() => {
-  const raw = data.value.test_package
+  const raw = data.value.test_packages
   return {
-    labels: raw.affiliate,
+    labels: raw.affiliate_id,
     parents: raw.test_package,
-    values: raw.count_tube,
+    values: raw.count,
   }
 })
+
+async function initDashboardData() {
+  try {
+    const result = await axios.get('/api/dashboard', getCSRFConfig())
+    console.log(result.data)
+    Object.assign(data.value, result.data)
+    if (result.data.affiliate_id) currentAffiliate.value = result.data.affiliate_id
+  } catch (error) {}
+}
+
+initDashboardData()
 
 // --------------------------------------------------------
 
 // Time Series --------------------------------------------
-
-import { COLOR_SCHEME_LG } from '@/defaults/dashboard'
 
 const selectedAffiliates = ref<string[]>([])
 const selectedPackage = ref<string>('')
@@ -170,10 +181,10 @@ function isSelectedAffiliate(affiliate: string) {
   return selectedAffiliates.value.length === 0 || selectedAffiliates.value.includes(affiliate)
 }
 
-const labTestTimeSeries = computed<labTestTimeSeriesProps>(() => {
+const labTestTimeSeries = computed<ILabTestTimeSeriesProps>(() => {
   // Create array of unique affiliates (after passed selected affiliates filter)
-  const raw = data.value.time_series
-  const uniqueAffiliates = [...new Set(raw.affiliate)]
+  const raw = data.value.time_series.data
+  const uniqueAffiliates = [...new Set(raw.affiliate_name)]
   // Create color map for each affiliate
   const colorMap = Object.fromEntries(
     uniqueAffiliates.map((affiliate, index) => [
@@ -196,10 +207,10 @@ const labTestTimeSeries = computed<labTestTimeSeriesProps>(() => {
       ])
   )
   // Assign data to each affiliate (after passed selected affiliates filter)
-  raw.affiliate.forEach((affiliate, index) => {
+  raw.affiliate_name.forEach((affiliate, index) => {
     if (!isSelectedAffiliate(affiliate)) return
-    dataByAffiliate[affiliate].x.push(raw.date[index])
-    dataByAffiliate[affiliate].y.push(raw.count_tube[index])
+    dataByAffiliate[affiliate].x.push(raw.register_date[index])
+    dataByAffiliate[affiliate].y.push(raw.count[index])
   })
   // Sort affiliate by highest count
   const sortedData = Object.values(dataByAffiliate)
@@ -209,7 +220,7 @@ const labTestTimeSeries = computed<labTestTimeSeriesProps>(() => {
     return bSum - aSum
   })
   // Get date min-max range
-  const dates = [...raw.date]
+  const dates = [...raw.register_date]
   dates.sort()
   return {
     affiliates: uniqueAffiliates,
@@ -226,7 +237,7 @@ const labTestTimeSeries = computed<labTestTimeSeriesProps>(() => {
 const orderStatusData = computed<IFunnelVisualizer>(() => {
   const raw = data.value.order_status
   return {
-    x: raw.count_status,
+    x: raw.count,
     y: raw.status.short,
     tooltips: raw.status.full,
   }
@@ -247,8 +258,8 @@ function countGroupMembers(raw: ISuccessStatusVisualizer) {
   let successCount = 0
   let closeCount = 0
   raw.task_group.forEach((group, index) => {
-    if (group === 'Successes') successCount += raw.count_status[index]
-    else if (group === 'Closes') closeCount += raw.count_status[index]
+    if (group === 'Successful') successCount += raw.count[index]
+    else if (group === 'Closed') closeCount += raw.count[index]
   })
   return { successCount, closeCount }
 }
@@ -257,9 +268,9 @@ const successStatusData = computed<ISunBurstVisualizer>(() => {
   const raw = data.value.success_status
   const { successCount, closeCount } = countGroupMembers(raw)
   return {
-    labels: ['Successes', 'Closes', ...raw.status],
+    labels: ['Successful', 'Closed', ...raw.status],
     parents: ['', '', ...raw.task_group],
-    values: [successCount, closeCount, ...raw.count_status],
+    values: [successCount, closeCount, ...raw.count],
   }
 })
 

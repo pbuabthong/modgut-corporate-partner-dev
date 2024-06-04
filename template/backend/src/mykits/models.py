@@ -60,7 +60,6 @@ STATUS_CHOICES = [
     ("Closed", "Closed"),
     ("Paid & Place Replc Order", "Receive Payment and Place Replacement Order"),
     ("Place Replacement Order", "Place Replacement Order"),
-    ("Prepare Replacement", "Prepare Replacement"),
     ("Closed w Send Replc", "Closed with Sending Replacement"),
     ("Closed with Refund", "Closed with Refund"),
     ("Canceled", "Canceled"),

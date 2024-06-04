@@ -4,7 +4,7 @@
   </div>
 </template>
 <script lang="ts" setup>
-import { PropType, computed, onMounted, ref, watch } from 'vue'
+import { PropType, computed, ref, watch, onMounted } from 'vue'
 import Plotly, { Data, RangeSlider, Layout, Config } from 'plotly.js-dist-min'
 import type { ITimeSeriesVisualizer } from '@/types/dashboard'
 import { DEFAULT_PLOTLY_CONFIG, DEFAULT_PLOTLY_LAYOUT } from '@/defaults/dashboard'
@@ -68,7 +68,7 @@ watch(
   }
 )
 
-onMounted(() => {
+function plot() {
   if (!plotAttributes.value.element) return
   Plotly.newPlot(
     plotAttributes.value.element,
@@ -76,5 +76,8 @@ onMounted(() => {
     plotAttributes.value.layout,
     plotAttributes.value.config
   )
-})
+}
+
+onMounted(() => plot())
+watch(() => props.data, plot, { deep: true })
 </script>

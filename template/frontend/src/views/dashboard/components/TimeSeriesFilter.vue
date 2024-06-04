@@ -6,6 +6,7 @@
         v-model="selectedPackageValue"
         :label="t('title.filterByPackage')"
         type="dropdown"
+        :showClear="false"
         class="tw-font-medium tw-mb-6"
       />
       <div class="tw-flex tw-items-end">

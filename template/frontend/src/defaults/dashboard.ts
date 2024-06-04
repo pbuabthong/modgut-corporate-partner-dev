@@ -1,3 +1,4 @@
+import { IDashboard } from '@/types/dashboard'
 import { Config, Layout } from 'plotly.js-dist-min'
 
 export const DEFAULT_PLOTLY_LAYOUT = {
@@ -28,3 +29,39 @@ export const COLOR_SCHEME_LG = [
 ]
 
 export const COLOR_SCHEME_SM = ['#00bfaf', '#dd8372', '#eebcb3', '#fbb64e']
+
+// ---------------------------------------------------------
+
+// Data ----------------------------------------------------
+
+export const DASHBOARD_INIT_STATE: IDashboard = {
+  affiliate_id: '',
+  affiliate_list: [],
+  current_month: '',
+  customer: { previous_month: 0, all: 0 },
+  consent: { previous_month: 0, all: 0 },
+  lab_test: { previous_month: 0, all: 0 },
+  order_status: {
+    status: { full: [], short: [] },
+    count: [],
+  },
+  success_status: {
+    status: [],
+    count: [],
+    task_group: [],
+    percentage: [],
+  },
+  test_packages: {
+    affiliate_id: [],
+    test_package: [],
+    count: [],
+  },
+  time_series: {
+    data: {
+      register_date: [],
+      affiliate_name: [],
+      count: [],
+    },
+    filter_choices: []
+  },
+}

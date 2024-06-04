@@ -4,7 +4,7 @@
   </div>
 </template>
 <script lang="ts" setup>
-import { PropType, onMounted } from 'vue'
+import { PropType, watch, onMounted } from 'vue'
 import Plotly, { Data } from 'plotly.js-dist-min'
 
 import type { ITreeMapVisualizer } from '@/types/dashboard'
@@ -15,7 +15,7 @@ const props = defineProps({
   data: { type: Object as PropType<ITreeMapVisualizer>, required: true },
 })
 
-onMounted(() => {
+function plot() {
   const element = document.getElementById(props.id)
   if (!element) return
   Plotly.newPlot(
@@ -33,7 +33,10 @@ onMounted(() => {
       ...DEFAULT_PLOTLY_LAYOUT,
       colorway: COLOR_SCHEME_LG,
     },
-    DEFAULT_PLOTLY_CONFIG,
+    DEFAULT_PLOTLY_CONFIG
   )
-})
+}
+
+onMounted(() => plot())
+watch(() => props.data, plot, { deep: true })
 </script>

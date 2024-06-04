@@ -22,29 +22,20 @@ class Dashboard_data(APIView):
     def get(self, request):
         try:
             
-            # # user checker (partner_id=1, belong_admin_unit=True, affiliate_id=2)
-            # print(f"User name: {request.user.id}")
-            # print(f"Is admin unit: {request.user.belong_admin_unit}")
-            # print(f"Affiliate name: {request.user.affiliate.name}")
-            # print(f"Affiliate id: {request.user.affiliate_id}")
-            # print(f"Partner id: {request.user.partner_id}")
-
             # Filter affiliate
             filter_aff = request.query_params.get("filter_affiliate", None)
-            print(f"Filter affiliate: {filter_aff}")
             
             # Check if the user belongs to an admin unit
             if request.user.belong_admin_unit:
                 # If filter_aff is not provided, query all affiliate names
                 if filter_aff is None:
-                    list_affiliate_name = list(affiliate.objects.filter(partner=request.user.partner_id).values_list('name', flat=True))
+                    list_affiliate_name = list(affiliate.objects.filter(partner=request.user.partner_id).values_list('name_en', flat=True))
                 else:
                     # If filter_aff is provided, filter the affiliates based on the name
-                    list_affiliate_name = list(affiliate.objects.filter(name=filter_aff, partner=request.user.partner_id).values_list('name', flat=True))
+                    list_affiliate_name = list(affiliate.objects.filter(name_en=filter_aff, partner=request.user.partner_id).values_list('name_en', flat=True))
             else:
                 # If the user does not belong to an admin unit, use the user's affiliate name
-                list_affiliate_name = [request.user.affiliate.name]
-            print(list_affiliate_name)
+                list_affiliate_name = [request.user.affiliate.name_en]
 
 
 
@@ -53,12 +44,10 @@ class Dashboard_data(APIView):
             current_month = pd.to_datetime(f"{current_time.year}-{current_time.month}-01", utc=True)
 
             # get custom user id from affiliate_customer
-            list_customer_id = list(affiliate_customer.objects.filter(affiliate__name__in=list_affiliate_name).values_list('customer_id', flat=True))
-            print(f"number of list_customer_id: {len(list_customer_id)}")
+            list_customer_id = list(affiliate_customer.objects.filter(affiliate__name_en__in=list_affiliate_name).values_list('customer_id', flat=True))
             
             # get affiliate id list
-            list_affiliate_id = list(affiliate.objects.filter(name__in=list_affiliate_name).values_list('id', flat=True))
-
+            list_affiliate_id = list(affiliate.objects.filter(name_en__in=list_affiliate_name).values_list('id', flat=True))
 
 
             # count customer
@@ -103,5 +92,3 @@ class Dashboard_data(APIView):
                 'error': 'Error occured while getting list of customers',
                 'error_i18n': 'getCustomerList'
             }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
-            
-# api/dashboard/{user_id}
