@@ -55,6 +55,7 @@ export function useCustomer() {
       location: user.affiliate.location,
       number_of_registered_kit: user.number_of_registered_kit,
       status: user.status,
+      parent_id: user.parent_id
     })) as ICustomerDT[]
   }
 

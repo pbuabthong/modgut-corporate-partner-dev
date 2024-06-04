@@ -8,6 +8,7 @@ export interface ICustomer {
   first_name: string
   middle_name: string
   last_name: string
+  parent_id: number
   number_of_registered_kit: number
   affiliate: IAffiliate
   status: string
