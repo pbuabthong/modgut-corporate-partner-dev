@@ -33,6 +33,7 @@
           <i class="fa-solid fa-user tw-text-6xl"></i>
           <template #label>
             <div>
+              <!-- TODO: Show real name and ID Number -->
               <p>นางวรินธรา จิตxxx</p>
               <div class="tw-text-base tw-mt-2">
                 <p>{{ t('title.citizenId') }}</p>
