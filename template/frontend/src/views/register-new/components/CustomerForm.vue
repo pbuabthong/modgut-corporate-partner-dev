@@ -103,7 +103,8 @@ watch(
     } else {
       displayMessage.value.isShown = false
     }
-  }
+  },
+  { immediate: true }
 )
 
 // Customer -------------------------------------------------------------

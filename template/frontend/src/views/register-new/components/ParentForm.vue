@@ -160,6 +160,7 @@ async function confirmSubmit() {
       scrollToTop()
       displayMessage.value.message = t('error.invalidCustomerProfile')
 
+      // if parent account had created
       if (!!registrationStore.customer.parent_id) {
         emit('error', t('error.invalidCustomerProfile'))
         handleGoBack()
@@ -168,6 +169,7 @@ async function confirmSubmit() {
       const e = getResponseErrorMessage(error)
       displayMessage.value.message = e.message
 
+      // if parent account had created
       if (!!registrationStore.customer.parent_id) {
         emit('error', e.message)
         handleGoBack()
