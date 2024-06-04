@@ -42,25 +42,23 @@ import { customerRegistrationIdentifier, refreshCustomerStore } from '@/stores/c
 import { registrationStore } from '@/stores/kit'
 const minor = registrationStore.customer
 
+const HIDDEN_ROUTE_NAMES = ['registerExisting', 'registerAgeRange', 'registerNewMinor']
+
+const isHidden = computed(() => HIDDEN_ROUTE_NAMES.includes(route.name as string))
+
+const getIdentifierValue = (key: keyof ICustomerIdentifier) => {
+  if (!isHidden.value) {
+    return customerRegistrationIdentifier.value[key] || minor[key] || ''
+  }
+  return ''
+}
+
 const identifier = computed<ICustomerIdentifier>(() => ({
-  hn:
-    route.name != 'registerExisting'
-      ? customerRegistrationIdentifier.value.hn
-        ? customerRegistrationIdentifier.value.hn
-        : minor.hn
-      : '',
+  hn: getIdentifierValue('hn'),
   fullname:
-    route.name != 'registerExisting'
-      ? customerRegistrationIdentifier.value.fullname
-        ? customerRegistrationIdentifier.value.fullname
-        : minor.first_name + ' ' + minor.last_name 
-      : '',
-  dob:
-    route.name != 'registerExisting'
-      ? customerRegistrationIdentifier.value.dob
-        ? customerRegistrationIdentifier.value.dob
-        : minor.dob
-      : '',
+    getIdentifierValue('fullname') ||
+    (!isHidden.value && (minor.first_name ? `${minor.first_name} ${minor.last_name}` : '')),
+  dob: getIdentifierValue('dob'),
 }))
 
 async function initCustomer() {
