@@ -222,7 +222,7 @@ class User(APIView):
         first_name = request.data.get("first_name")
         middle_name = request.data.get("middle_name")
         last_name = request.data.get("last_name")
-        dob = request.data.get("dob", None) 
+        dob = request.data.get("dob") or None 
         age_at_reg = request.data.get("age_at_reg")
         gender = request.data.get("gender")
         religion = request.data.get("religion")
