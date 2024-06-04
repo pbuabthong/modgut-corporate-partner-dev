@@ -70,7 +70,7 @@ import AffiliateCustomerForm from './AffiliateCustomerForm.vue'
 import ConfirmDialog from './ConfirmDialog.vue'
 
 import { AFFILIATE_FORM_INIT_STATE, CUSTOMER_PROFILE_FORM_INIT_STATE } from '@/defaults'
-import { IAffiliate, ICustomerProfile } from '@/types/data'
+import { IAffiliate, ICustomerProfile, IExistingCustomer } from '@/types/data'
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
@@ -175,21 +175,6 @@ async function handleSuccessfulLeave(cid: number) {
       ...route.query,
     },
   })
-}
-
-interface IExistingCustomer {
-  customer: {
-    id: number
-    hn: string
-    is_partner_customer: boolean
-    is_affiliate_customer: boolean
-  }
-  customer_permission: {
-    data: {
-      is_active: boolean
-      is_permitted: boolean
-    }
-  }
 }
 
 async function handleLeaveForExistingCustomer(existingCustomer: IExistingCustomer) {

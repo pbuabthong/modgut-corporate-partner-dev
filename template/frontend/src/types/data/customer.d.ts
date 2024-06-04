@@ -89,3 +89,26 @@ export interface ICustomerRegistrationIdentifier {
   fullname: string,
   dob: string
 }
+
+export interface IExistingCustomerDT {
+  id: number
+  identification_card_number: string
+  fullname: string
+  is_partner_customer: boolean
+  is_affiliate_customer: boolean
+}
+
+interface IExistingCustomer {
+  customer: {
+    id: number
+    hn: string
+    is_partner_customer: boolean
+    is_affiliate_customer: boolean
+  }
+  customer_permission: {
+    data: {
+      is_active: boolean
+      is_permitted: boolean
+    }
+  }
+}
