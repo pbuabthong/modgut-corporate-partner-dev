@@ -1,5 +1,7 @@
 import { ILocaleLabel } from '..'
 
+export type ProfileType = 'adult' | 'minor' | 'parent'
+
 export interface ICustomer {
   id: number
   hn: string
@@ -70,6 +72,9 @@ export interface ICustomerProfile {
   have_other_abnomalities?: boolean
   // Config
   allow_edit_by_third_party: boolean
+  // Minor Profile
+  parent_id: number | null
+  relation: string | null
 }
 
 export interface ICustomerIdentifier {
@@ -83,4 +88,27 @@ export interface ICustomerRegistrationIdentifier {
   hn: string
   fullname: string,
   dob: string
+}
+
+export interface IExistingCustomerDT {
+  id: number
+  identification_card_number: string
+  fullname: string
+  is_partner_customer: boolean
+  is_affiliate_customer: boolean
+}
+
+interface IExistingCustomer {
+  customer: {
+    id: number
+    hn: string
+    is_partner_customer: boolean
+    is_affiliate_customer: boolean
+  }
+  customer_permission: {
+    data: {
+      is_active: boolean
+      is_permitted: boolean
+    }
+  }
 }

@@ -150,6 +150,13 @@
     "affiliateInfo": "Affiliate Information",
     "download": "Download",
     "registrationAndConsent": ["Customer account registration", "and", "Consent"],
+    "adult": "Adult",
+    "minor": "Minor",
+    "minorInfo":"Minor Information",
+    "minorAffiliates":"Minor Information With Affiliate",
+    "parentInfo":"Parent Information",
+    "relation": "The minor's relationship is",
+    "parent":"Parent",
     "previewLogoBanner": "Preview logo on the email banner",
     "previewLogoWebsite": "Preview logo on the web application"
   },
@@ -289,6 +296,7 @@
     "questionnaireNotFinished": "Unable to submit the questionnaire because it is not yet completed. Please check again.",
     "editAccountWithHigherRole": "You are not allowed to edit a user account with a higher role or with the same role as yours.",
     "duplicateIDCard": "This ID already exists in the system. Please check the data with the existing customer account in the system.",
+    "duplicateIDWithMinor": "This identification card number or passport number is duplicated with a minor.",
     "error400": "Invalid input, please check again. (400) (Reason: {info})",
     "error500": "An unspecified error occurred. Please contact Modgut's IT administrators for more information. (500) (Reason: {info})",
     "unknown": "An unknown error occurred. Please refresh the page and try again. If the problem persists, please contact Modgut's IT administrators for more information.",
@@ -307,6 +315,7 @@
       "healthData": "Please choose at least one option.",
       "hashCode": "Format of a given sampling kit code is invalid.",
       "age": "Age must be more than 18.",
+      "minorAge": "Age must be 6-17.",
       "role": {
         "Site Admin": "Must have the role of Site Admin"
       },
@@ -422,6 +431,7 @@
   "instruction": {
     "reportDateDiff": "Report will be sent in {diff} day(s).",
     "chooseRegisterType": "Please choose the type of registration.",
+    "chooseAgeRange": "Please choose the age range of the customer to register test kit.",
     "chooseRegisterAccount": "Please choose the account to register test kit.",
     "chooseAccountToRegis": "Select this account to register.",
     "affiliateEmailForContact": "This email will be used to receive contact from ModGut, such as notification email, service contact, etc.",
@@ -541,6 +551,8 @@
       "Confirm to create a new customer?",
       "will be assigned to the affiliate:"
     ],
+    "confirmNewMinor": 
+      "Confirm to create a new minor customer?",
     "notRequiredQuestionnaire": "The lifestyle questionnaire is not required.",
     "confirmConsented": "Confirm that the customer has given consent and proceed.",
     "confirmCustomerGivenConsent": "Confirm that the customer has given consent.",
@@ -645,10 +657,9 @@
     "noRightToRequestConsent": "You do not have the right to request consent from customers outside the affiliate under your supervision.",
     "pleaseSpecifyDoctor": "Please choose the doctor's name for convenient access to the test result report.",
     "hasUsablePassword": "Your user account already has a password for login. If you proceed, the password will be reset and you will need to set a new password.",
-    "warningWhileChangeLocaleOnConsent": [
-      "Your consent document is still in ",
-      " language as set during account creation."
-    ],
+    "warningWhileChangeLocaleOnConsent": ["Your consent document is still in ", " language as set during account creation."],
+    "adultAgeRange": "Age 18 years and older",
+    "minorAgeRange": "Age 6 - 17 years",
     "contactModgutToEdit": "Please contact Modgut's IT administrators to make changes in this category",
     "notifyEditedPartner": "Main partner information editing notification has been sent to the main partner's email."
   },
@@ -704,6 +715,10 @@
   },
   "unit": {
     "account": "account(s)"
+  },
+  "relation": {
+    "child": "Child",
+    "grandchild": "Grandchild"
   },
   "navbar": {
     "localeTooltip": "Click to change language",

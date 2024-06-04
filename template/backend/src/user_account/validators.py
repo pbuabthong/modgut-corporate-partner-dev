@@ -8,14 +8,15 @@ def validate_customer_data(data, affiliate_id, exclude_id=None):
     Validate customer data
     @param data     The data to be validated
     """
-
-    # Check if HN is valid
-    if not validate_hn_format(data["hn"]):
-        raise ValidationError("Invalid HN format")
     
-    # Check if HN is already used
-    if not check_existing_hn(data["hn"], affiliate_id, exclude_id):
-        raise ValidationError("HN is already used")
+    if data['hn']:
+        # Check if HN is valid
+        if not validate_hn_format(data["hn"]):
+            raise ValidationError("Invalid HN format")
+        
+        # Check if HN is already used
+        if not check_existing_hn(data["hn"], affiliate_id, exclude_id):
+            raise ValidationError("HN is already used")
 
     # Check if identification_card_number is already used
     if not check_unique_identification_card_number(

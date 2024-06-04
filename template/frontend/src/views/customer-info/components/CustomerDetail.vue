@@ -1,6 +1,17 @@
 <template>
   <div>
-    <Container :title="t('title.customerInfo')" bordered>
+    <Container
+      :title="
+        t(
+          profileType == 'minor'
+            ? 'title.minorInfo'
+            : profileType == 'parent'
+            ? 'title.parentInfo'
+            : 'title.customerInfo'
+        )
+      "
+      bordered
+    >
       <template #headerRight>
         <slot name="headerRight">
           <div class="tw-flex tw-items-center tw-gap-2">
@@ -161,7 +172,7 @@ import RadioButton from 'primevue/radiobutton'
 import Container from '@/components/Container.vue'
 import CustomerExisting from './CustomerExisting.vue'
 
-import { ICustomerProfile, NameTitle } from '@/types/data'
+import { ICustomerProfile, NameTitle, ProfileType } from '@/types/data'
 
 import {
   CUSTOMER_PROFILE_FORM_INIT_STATE,
@@ -177,8 +188,15 @@ const props = defineProps({
   editable: { type: Boolean, default: false },
   isConfirm: { type: Boolean, default: false },
   isEdit: { type: Boolean, default: false },
+  profileType: { type: String as PropType<ProfileType>, default: 'adult' },
 })
-const emit = defineEmits(['update:data', 'checkExisting', 'selectExisting', 'inputBlur', 'toHandleLeaveForExistCustomer'])
+const emit = defineEmits([
+  'update:data',
+  'checkExisting',
+  'selectExisting',
+  'inputBlur',
+  'toHandleLeaveForExistCustomer',
+])
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
@@ -203,9 +221,23 @@ watch(
 
 // Form Config ----------------------------------------------
 
-import { config } from '../configs/customerConfig'
+import { adultConfig, minorConfig, parentConfig } from '../configs/customerConfig'
 
-const form = ref(config)
+// check type of customer
+const profileType = computed(() => {
+  // TODO: is minor customer
+  if (route.name == 'registerNewMinor' || props.profileType == 'minor') return 'minor'
+  else if (route.name == 'registerNewMinor' || props.profileType == 'parent') return 'parent'
+  else return 'adult'
+})
+
+const form = ref(
+  profileType.value == 'minor'
+    ? minorConfig
+    : profileType.value == 'parent'
+    ? parentConfig
+    : adultConfig
+)
 const NAME_KEYS = ['first_name', 'last_name', 'middle_name']
 
 const otherNationalityValue = computed(() => {
@@ -336,7 +368,13 @@ function getHelpText(key: keyof ICustomerProfile) {
 }
 
 const isHiddenButton = computed(() => {
-  const HIDDEN_ROUTE_NAMES = ['registerNew', 'registerKitConfirmProfile', 'editCustomerInfo']
+  const HIDDEN_ROUTE_NAMES = [
+    'registerNewAdult',
+    'registerNewMinor',
+    'registerNewParent',
+    'registerKitConfirmProfile',
+    'editCustomerInfo',
+  ]
   if (HIDDEN_ROUTE_NAMES.includes(route.name as string)) return true
 })
 

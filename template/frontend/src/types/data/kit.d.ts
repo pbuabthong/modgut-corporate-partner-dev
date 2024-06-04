@@ -38,6 +38,7 @@ export interface ITestKitRegistration {
 export interface ITestKitRegistrationStore {
   registration: ITestKitRegistration
   customer: ICustomerProfile
+  parent: ICustomerProfile
   kit_package: ITestKitPackage
 }
 
