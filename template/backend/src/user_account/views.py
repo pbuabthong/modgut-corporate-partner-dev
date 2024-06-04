@@ -93,6 +93,13 @@ class UserList(APIView):
                     customer_id__in=customer_ids
                 )
 
+            # Filter out parent profile
+            include_parent = (request.GET.get("include_parent"))
+            if (not include_parent):
+                affiliate_customer_objs = affiliate_customer_objs.exclude(
+                    hn = ''
+            )
+
             #################################
             # Serialize data
             #################################
