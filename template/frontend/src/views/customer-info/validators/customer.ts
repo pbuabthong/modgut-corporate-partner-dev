@@ -227,7 +227,7 @@ export async function validateDuplicateHN(HN: string) {
   return (await schema.validateAsync(HN)) as unknown as boolean | ErrorReport
 }
 
-export let customerType: ProfileType = 'adult'
+let customerType: ProfileType = 'adult'
 
 export function validateCustomer(
   customer: ICustomerProfile,
