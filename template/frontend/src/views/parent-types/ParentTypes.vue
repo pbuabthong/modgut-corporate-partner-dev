@@ -48,7 +48,6 @@
 
 <script lang="ts" setup>
 import JumboButton from '@/components/JumboButton.vue'
-import CurrentRegistrationInfo from '@/views/register/components/CurrentRegistrationInfo.vue'
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
 
