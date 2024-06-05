@@ -61,7 +61,6 @@ export interface ISuccessStatusVisualizer {
   status: string[]
   count: number[]
   task_group: string[]
-  percentage: number[]
 }
 
 export interface ITestPackageVisualizer {

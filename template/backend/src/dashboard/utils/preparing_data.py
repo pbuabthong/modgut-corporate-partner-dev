@@ -125,14 +125,20 @@ def count_test_package(affiliate_ids):
     # create suammry dataframe for Treemap
     summary_df = pd.DataFrame(
         dict(
-            test_package    = ['total' for _ in range(summary_test_packs.shape[0] )] + [''],                # parent
-            affiliate_id    = summary_test_packs.test_package.tolist() + ['total'],                         # labels
+            test_package    = ['Total' for _ in range(summary_test_packs.shape[0] )] + [''],                # parent
+            affiliate_id    = summary_test_packs.test_package.tolist() + ['Total'],                         # labels
             count           = summary_test_packs['count'].tolist() + [summary_test_packs['count'].sum()]    # values
         )
     )
 
     # concat dataframe & transform to dictionary
     count_packages = pd.concat([all_test_packs_df, summary_df]).to_dict('list')
+
+    # Return all empty list instead if its contain only "Total" values
+    result_list = sum(list(count_packages.values()), [])
+    compare_list = ['Total', '', 0]
+    if result_list == compare_list:
+        count_packages = dict(affiliate_id=[], test_package=[], count=[])
 
     return count_packages
 

@@ -49,7 +49,6 @@ export const DASHBOARD_INIT_STATE: IDashboard = {
     status: [],
     count: [],
     task_group: [],
-    percentage: [],
   },
   test_packages: {
     affiliate_id: [],

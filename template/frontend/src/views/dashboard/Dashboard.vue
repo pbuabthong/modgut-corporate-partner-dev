@@ -49,21 +49,25 @@
           :showPrevious="!!selectedStatus"
           @previous="changeChart(undefined)"
         >
-          <SunBurstVisualizer
-            v-if="selectedStatus === 'Successful or Closed'"
-            id="success-statuses"
-            :data="successStatusData"
-          />
-          <FunnelVisualizer
-            v-else
-            id="order-statuses"
-            :data="orderStatusData"
-            :interactableLabels="interactableStatus"
-            @clickLabel="changeChart"
-          />
+          <EmptyMessage v-if="noStatusData" class="tw-h-full" />
+          <template v-else>
+            <SunBurstVisualizer
+              v-if="selectedStatus === 'Successful or Closed'"
+              id="success-statuses"
+              :data="successStatusData"
+            />
+            <FunnelVisualizer
+              v-else
+              id="order-statuses"
+              :data="orderStatusData"
+              :interactableLabels="interactableStatus"
+              @clickLabel="changeChart"
+            />
+          </template>
         </VisualizerCard>
         <VisualizerCard :title="t('title.kitPackage')" class="tw-col-span-2">
-          <TreeMapVisualizer id="test-package" :data="packageData" />
+          <EmptyMessage v-if="noPackageData" />
+          <TreeMapVisualizer v-else id="test-package" :data="packageData" />
         </VisualizerCard>
         <VisualizerCard :title="t('title.kitRegisteredNumberTimeSeries')" class="tw-col-span-2">
           <LoadingScreen v-if="isTimeSeriesLoading" />
@@ -96,6 +100,7 @@ import Message from 'primevue/message'
 import Container from '@/components/Container.vue'
 import InputBox from '@/components/InputBox.vue'
 import LoadingScreen from '@/components/built-in/LoadingScreen.vue'
+import EmptyMessage from './components/EmptyMessage.vue'
 import VisualizerCard from './components/VisualizerCard.vue'
 import DifferentVisualizer from './components/DifferentVisualizer.vue'
 import TreeMapVisualizer from './components/TreeMapVisualizer.vue'
@@ -105,6 +110,7 @@ import TimeSeriesVisualizer from './components/TimeSeriesVisualizer.vue'
 import TimeSeriesFilter from './components/TimeSeriesFilter.vue'
 import VerticalBarVisualizer from './components/VerticalBarVisualizer.vue'
 
+import equal from 'fast-deep-equal'
 import { IChoice } from '@/types'
 import { IAffiliate } from '@/types/data'
 import { DEFAULT_FILTERS_ALL } from '@/defaults/filtering'
@@ -227,7 +233,6 @@ async function initKitTimeSeriesData() {
 
     // Assign data to reactive object
     Object.assign(data.value.time_series, result.data)
-
   } catch (error) {
     console.log(error)
     displayMessage.value.severity = 'error'
@@ -256,6 +261,20 @@ watch(
   },
   { immediate: true }
 )
+
+// --------------------------------------------------------
+
+// Check No Data ------------------------------------------
+
+const noPackageData = computed(() =>
+  equal(DASHBOARD_INIT_STATE.test_packages, data.value.test_packages)
+)
+
+const noStatusData = computed(() => {
+  const noOrder = data.value.order_status.count.every((count) => count === 0)
+  const noSuccess = equal(DASHBOARD_INIT_STATE.success_status, data.value.success_status)
+  return noOrder || noSuccess
+})
 
 // --------------------------------------------------------
 
