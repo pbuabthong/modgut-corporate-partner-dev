@@ -6,7 +6,7 @@ from mykits.models import lab_test
 from affiliate.models import affiliate_customer
 from consents.models import consent
 
-from user_profile.serializers import CustomUserSerializer
+from user_profile.serializers import CustomUserSerializer, CustomParentSerializer
 from affiliate.serializers import AffiliateSerializer
 
 from app_utils.censor import censor_string
@@ -169,10 +169,11 @@ class AffiliateCustomerDetailedSerializer(AffiliateCustomerSerializer):
 class UserInfoSerializer(UserAccountSerializer):
     custom_user = serializers.SerializerMethodField()
     affiliates = serializers.SerializerMethodField()
+    parent_profile = serializers.SerializerMethodField()
 
     class Meta:
         model = customer
-        fields = ["id", "hn", "custom_user", "affiliates", "allow_edit_by_third_party"]
+        fields = ["id", "hn", "custom_user", "affiliates", "allow_edit_by_third_party", "parent_id", "relation", "parent_profile"]
 
     def get_custom_user(self, obj):
         custom_user_obj = custom_user.objects.filter(user_id=obj.id)
@@ -180,6 +181,18 @@ class UserInfoSerializer(UserAccountSerializer):
             return None
         custom_user_obj = custom_user_obj[0]
         return CustomUserSerializer(custom_user_obj).data
+    
+    def get_parent_profile(self, obj):
+        parent_user_obj = custom_user.objects.filter(user_id=obj.parent_id).first()
+        if not parent_user_obj:
+            return None
+
+        parent_data = CustomParentSerializer(parent_user_obj).data
+        parent_data.update({
+            "id": obj.parent_id,
+            "relation": obj.relation
+        })
+        return parent_data
 
     def get_affiliates(self, obj):
         """

@@ -11,10 +11,13 @@
         )
       "
       bordered
+      :canCollapse="profileType=='parent'"
     >
       <template #headerRight>
         <slot name="headerRight">
-          <div class="tw-flex tw-items-center tw-gap-2">
+          <div v-if="profileType == 'parent'" class="tw-flex tw-items-center tw-gap-2">
+          </div>
+          <div v-else class="tw-flex tw-items-center tw-gap-2">
             <Button
               @click="router.push({ query: { section: 'consent' } })"
               :label="t('title.consent')"
@@ -51,7 +54,9 @@
                   inputId="nation-thai"
                   name="nation"
                   value="Thai"
-                  :disabled="getDisabledConstraints(field.disabled, field.dataKey)"
+                  :disabled="
+                    getDisabledConstraints(field.disabled, field.dataKey) || profileType == 'parent'
+                  "
                 />
                 <label for="nation-thai" class="tw-mb-0 tw-ml-2">{{ t('common.thai') }}</label>
               </div>
@@ -76,7 +81,9 @@
               v-model:invalid="validationState.nationality.state"
               v-model:errorMessage="validationState.nationality.message"
               :readOnly="!editable"
-              :disabled="getDisabledConstraints(field.disabled, field.dataKey)"
+              :disabled="
+                getDisabledConstraints(field.disabled, field.dataKey) || profileType == 'parent'
+              "
               class="tw-mt-3"
             />
           </div>
@@ -96,7 +103,9 @@
                   :inputId="`${key}-thai`"
                   :name="(key as string)"
                   value="thai"
-                  :disabled="getDisabledConstraints(field.disabled, field.dataKey)"
+                  :disabled="
+                    getDisabledConstraints(field.disabled, field.dataKey) || profileType == 'parent'
+                  "
                 />
                 <label :for="`${key}-thai`" class="tw-mb-0 tw-ml-2">{{ t('common.thai') }}</label>
               </div>
@@ -106,7 +115,9 @@
                   :inputId="`${key}-english`"
                   :name="(key as string)"
                   value="english"
-                  :disabled="getDisabledConstraints(field.disabled, field.dataKey)"
+                  :disabled="
+                    getDisabledConstraints(field.disabled, field.dataKey) || profileType == 'parent'
+                  "
                 />
                 <label :for="`${key}-english`" class="tw-mb-0 tw-ml-2">
                   {{ t('common.english') }}
@@ -136,7 +147,9 @@
             :mask="field.mask"
             :required="field.required"
             :readOnly="!editable"
-            :disabled="getDisabledConstraints(field.disabled, field.dataKey)"
+            :disabled="
+              getDisabledConstraints(field.disabled, field.dataKey) || profileType == 'parent'
+            "
             :helpText="getHelpText(field.dataKey)"
             :badge="field.badge"
             :badgeTooltip="field.badgeTooltip"
@@ -172,16 +185,13 @@ import RadioButton from 'primevue/radiobutton'
 import Container from '@/components/Container.vue'
 import CustomerExisting from './CustomerExisting.vue'
 
-import { ICustomerProfile, NameTitle, ProfileType } from '@/types/data'
+import { ICustomerProfile, IParentProfile, NameTitle, ProfileType } from '@/types/data'
 
-import {
-  CUSTOMER_PROFILE_FORM_INIT_STATE,
-  PROFILE_NATIONALITY_OTHER_CHOICES,
-} from '@/defaults'
+import { CUSTOMER_PROFILE_FORM_INIT_STATE, PROFILE_NATIONALITY_OTHER_CHOICES } from '@/defaults'
 
 const props = defineProps({
   data: {
-    type: Object as PropType<ICustomerProfile>,
+    type: Object as PropType<ICustomerProfile | IParentProfile>,
     default: JSON.parse(JSON.stringify(CUSTOMER_PROFILE_FORM_INIT_STATE)),
   },
   validationError: { type: Object as PropType<ValidationError> },
@@ -225,10 +235,18 @@ import { adultConfig, minorConfig, parentConfig } from '../configs/customerConfi
 
 // check type of customer
 const profileType = computed(() => {
-  // TODO: is minor customer
-  if (route.name == 'registerNewMinor' || props.profileType == 'minor') return 'minor'
-  else if (route.name == 'registerNewMinor' || props.profileType == 'parent') return 'parent'
-  else return 'adult'
+  const data = props.data as ICustomerProfile | IParentProfile
+  if (
+    route.name === 'registerNewMinor' ||
+    props.profileType === 'minor' ||
+    ('parent_id' in data && data.parent_id)
+  ) {
+    return 'minor'
+  } else if (route.name === 'registerNewMinor' || props.profileType === 'parent') {
+    return 'parent'
+  } else {
+    return 'adult'
+  }
 })
 
 const form = ref(

@@ -23,6 +23,12 @@
       </div>
     </Container>
     <template v-if="section === 'info'">
+      <CustomerDetail
+        v-if="customer.parent_id && customer.parent_profile"
+        profile-type="parent"
+        :key="customer.parent_id"
+        :data="customer.parent_profile"
+      />
       <CustomerAffiliate />
       <CustomerDetail :key="customer.id" :data="customer" />
       <HealthDetail :key="customer.id" :data="customer" />
@@ -69,7 +75,7 @@ async function initCustomerInfo() {
   identifier.value = {
     hn: customer.value.hn,
     fullname: `${t(`${getTitleI18N(customer.value)}`)} ${getFullname(customer.value)}`,
-    dob: customer.value.dob
+    dob: customer.value.dob,
   }
 }
 

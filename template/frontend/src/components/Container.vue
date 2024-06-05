@@ -5,8 +5,11 @@
       :class="{
         'sm:tw-flex-row tw-flex-col': isLightTemplate || haveToggleHeader,
         'tw-justify-between tw-items-center': !isLightTemplate,
+        'tw-mb-0': collapse,
+        'sm:tw-mb-6 tw-mb-5': !collapse,
       }"
-      class="tw-flex sm:tw-justify-between sm:tw-items-center sm:tw-mb-6 tw-mb-5"
+      class="tw-flex sm:tw-justify-between sm:tw-items-center"
+      @click="toggleCollapse"
     >
       <Header
         :title="title"
@@ -31,41 +34,50 @@
           'tw-mb-3': haveToggleHeader,
         }"
       >
-        <slot name="headerRight"></slot>
+        <div class="tw-flex">
+          <slot name="headerRight"></slot>
+          <div v-if="canCollapse">
+            <div v-if="collapse"><i class="fa-solid tw-text-2xl tw-text-emerald-800 fa-circle-chevron-up"></i></div>
+            <div v-else><i class="fa-solid tw-text-2xl tw-text-emerald-800 fa-circle-chevron-down"></i></div>
+          </div>
+        </div>
       </div>
     </div>
-    <hr v-if="bordered" class="tw-mb-6" />
-    <div v-if="type === '2Columns'">
+    <hr v-if="bordered && !collapse" class="tw-mb-6" />
+    <div v-if="type === '2Columns' && !collapse">
       <slot name="top"></slot>
       <div class="tw-grid tw-grid-cols-12">
         <div
-          :class='{
-            "lg:tw-col-span-6 tw-col-span-12 lg:tw-mb-0 tw-mb-5 lg:tw-border-r lg:tw-pb-0 tw-pb-5 tw-border-b lg:tw-border-b-0 lg:tw-pl-6 lg:tw-pr-12": showAsColOnMd,
-            "sm:tw-col-span-6 tw-col-span-12 sm:tw-mb-0 tw-mb-12 sm:tw-border-r sm:tw-pl-6 sm:tw-pr-12": !showAsColOnMd,
-          }'
+          :class="{
+            'lg:tw-col-span-6 tw-col-span-12 lg:tw-mb-0 tw-mb-5 lg:tw-border-r lg:tw-pb-0 tw-pb-5 tw-border-b lg:tw-border-b-0 lg:tw-pl-6 lg:tw-pr-12':
+              showAsColOnMd,
+            'sm:tw-col-span-6 tw-col-span-12 sm:tw-mb-0 tw-mb-12 sm:tw-border-r sm:tw-pl-6 sm:tw-pr-12':
+              !showAsColOnMd,
+          }"
         >
           <slot name="left"></slot>
         </div>
-        <div 
-        :class='{
-            "lg:tw-col-span-6 tw-col-span-12 lg:tw-pl-10": showAsColOnMd,
-            "sm:tw-col-span-6 tw-col-span-12 sm:tw-pl-10": !showAsColOnMd,
-          }'
+        <div
+          :class="{
+            'lg:tw-col-span-6 tw-col-span-12 lg:tw-pl-10': showAsColOnMd,
+            'sm:tw-col-span-6 tw-col-span-12 sm:tw-pl-10': !showAsColOnMd,
+          }"
         >
           <slot name="right"></slot>
         </div>
       </div>
       <slot name="bottom"></slot>
     </div>
-    <template v-else>
+    <template v-if="!collapse">
       <slot></slot>
     </template>
   </div>
 </template>
 <script lang="ts" setup>
+import { ref } from 'vue';
 import Header from './Header.vue'
 
-defineProps({
+const props = defineProps({
   icon: { type: String },
   title: { type: String, default: 'Title' },
   subTitle: { type: String, default: 'subTitle' },
@@ -75,5 +87,12 @@ defineProps({
   isLightTemplate: { type: Boolean, default: false },
   haveToggleHeader: { type: Boolean, default: false },
   showAsColOnMd: { type: Boolean, default: false },
+  canCollapse: {type: Boolean, default: false}
 })
+
+// Collapse Container
+const collapse = ref(props.canCollapse)
+const toggleCollapse = () => {
+  collapse.value = !collapse.value
+}
 </script>
