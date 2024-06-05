@@ -186,11 +186,16 @@ class UserInfoSerializer(UserAccountSerializer):
         parent_user_obj = custom_user.objects.filter(user_id=obj.parent_id).first()
         if not parent_user_obj:
             return None
+        
+        # Retrieve the hn of the parent
+        parent_affiliate_customer_obj = affiliate_customer.objects.filter(customer_id=obj.parent_id).first()
+        parent_hn = parent_affiliate_customer_obj.hn if parent_affiliate_customer_obj else None
 
         parent_data = CustomParentSerializer(parent_user_obj).data
         parent_data.update({
             "id": obj.parent_id,
-            "relation": obj.relation
+            "relation": obj.relation,
+            "hn": parent_hn
         })
         return parent_data
 

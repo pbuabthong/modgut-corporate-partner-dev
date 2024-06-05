@@ -28,7 +28,8 @@ export const PARENT_PROFILE_FORM_INIT_STATE: IParentProfile = {
   identification_card_number: '',
   inter_call_code: null,
   mobile: null,
-  relation: null
+  relation: null,
+  hn: null
 }
 
 export const CUSTOMER_PROFILE_FORM_INIT_STATE: ICustomerProfile = {

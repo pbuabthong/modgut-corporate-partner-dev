@@ -92,6 +92,7 @@ export interface IParentProfile {
   inter_call_code: string | null
   mobile: string | null
   relation: string | null
+  hn: string | null
 }
 
 export interface ICustomerIdentifier {
