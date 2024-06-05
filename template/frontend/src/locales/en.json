@@ -150,6 +150,7 @@
     "affiliateInfo": "Affiliate Information",
     "download": "Download",
     "registrationAndConsent": ["Customer account registration", "and", "Consent"],
+    "accountType": "Account Type",
     "adult": "Adult",
     "minor": "Minor",
     "minorInfo":"Minor Information",

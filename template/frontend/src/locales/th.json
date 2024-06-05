@@ -150,6 +150,7 @@
     "affiliateInfo": "ข้อมูลหน่วยงาน",
     "download": "ดาวน์โหลด",
     "addOrSelectParent": ["สร้าง/เลือกบัญชี", "ผู้ปกครองใหม่"],
+    "accountType": "ประเภทบัญชี",
     "adult": "ผู้ใหญ่",
     "minor": "ผู้เยาว์",
     "minorInfo":"ข้อมูลผู้เยาว์",
