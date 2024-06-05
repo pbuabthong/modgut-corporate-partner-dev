@@ -20,11 +20,11 @@
           />
         </div>
         <div>
-          <div class="tw-flex tw-flex-col tw-mb-2">
+          <div class="tw-flex tw-flex-col">
             <div
               v-for="affiliate in affiliates"
               :style="{ backgroundColor: colors[affiliate] }"
-              class="tw-w-6 tw-h-6 tw-rounded-lg tw-mt-1.5"
+              class="tw-w-[1.375rem] tw-h-[1.375rem] tw-rounded-lg tw-mt-1.5"
             ></div>
           </div>
         </div>

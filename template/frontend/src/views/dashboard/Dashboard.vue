@@ -13,7 +13,11 @@
           class="tw-w-64"
         />
       </template>
-      <div class="tw-grid tw-grid-cols-2 tw-gap-6">
+      <Message v-if="displayMessage.isShown" :severity="displayMessage.severity" :closable="false">
+        {{ displayMessage.message }}
+      </Message>
+      <LoadingScreen v-if="isLoading" />
+      <div v-else class="tw-grid tw-grid-cols-2 tw-gap-6">
         <div class="tw-grid tw-grid-cols-2 tw-gap-6">
           <VisualizerCard
             :title="t('title.customersNumber')"
@@ -84,8 +88,10 @@
 import { computed, ref, watch } from 'vue'
 import axios from 'axios'
 
+import Message from 'primevue/message'
 import Container from '@/components/Container.vue'
 import InputBox from '@/components/InputBox.vue'
+import LoadingScreen from '@/components/built-in/LoadingScreen.vue'
 import VisualizerCard from './components/VisualizerCard.vue'
 import DifferentVisualizer from './components/DifferentVisualizer.vue'
 import TreeMapVisualizer from './components/TreeMapVisualizer.vue'
@@ -121,26 +127,29 @@ import { useRouter, useRoute } from 'vue-router'
 const router = useRouter()
 const route = useRoute()
 
+import { useDisplayMessage } from '@/composables/displayMessage'
+const { displayMessage } = useDisplayMessage()
+
+import { useLoading } from '@/composables/loading'
+const { isLoading, setLoading } = useLoading()
+
 // Affiliate Dropdown -------------------------------------
 
 import { useAffiliate } from '@/composables/affiliate'
+import { accountAuthStore } from '@/stores/auth'
 const { getAffiliates, setAffiliateOptions, AFFILIATE_OPTIONS } = useAffiliate()
 
 const affiliates = ref<IAffiliate[]>([])
-const currentAffiliate = ref(-1)
+const currentAffiliate = ref<string | number>(-1)
 
 const options = computed(() => {
   return [{ label: 'title.affiliateAll', value: -1 }, ...AFFILIATE_OPTIONS.value]
 })
 
-watch(currentAffiliate, (id: number) => {
-  router.replace({ query: { affiliate: id === -1 ? undefined : id } })
-})
-
 async function initAffiliates() {
   affiliates.value = await getAffiliates(DEFAULT_FILTERS_ALL)
   setAffiliateOptions(affiliates.value, 'id')
-  currentAffiliate.value = parseInt(route.query.affiliate as string) || -1
+  currentAffiliate.value = route.query.affiliate || accountAuthStore.affiliate.id || -1
 }
 initAffiliates()
 
@@ -149,6 +158,8 @@ initAffiliates()
 // Data ---------------------------------------------------
 
 const data = ref<IDashboard>(JSON.parse(JSON.stringify(DASHBOARD_INIT_STATE)))
+
+const initializerTimeout = ref<NodeJS.Timeout>()
 
 const packageData = computed<ITreeMapVisualizer>(() => {
   const raw = data.value.test_packages
@@ -161,14 +172,33 @@ const packageData = computed<ITreeMapVisualizer>(() => {
 
 async function initDashboardData() {
   try {
-    const result = await axios.get('/api/dashboard', getCSRFConfig())
-    console.log(result.data)
+    const specificAffiliateID = currentAffiliate.value === -1 ? undefined : currentAffiliate.value
+    const params = { params: { affiliate_id: specificAffiliateID } }
+    const result = await axios.get('/api/dashboard', getCSRFConfig(params))
     Object.assign(data.value, result.data)
-    if (result.data.affiliate_id) currentAffiliate.value = result.data.affiliate_id
-  } catch (error) {}
+  } catch (error) {
+    console.error(error)
+    displayMessage.value.severity = 'error'
+    displayMessage.value.message = t('error.cannotLoadData')
+    displayMessage.value.isShown = true
+  } finally {
+    setLoading(false)
+  }
 }
 
-initDashboardData()
+watch(
+  () => currentAffiliate.value,
+  () => {
+    // Prevent multiple requests on change current affiliate
+    setLoading(true)
+    clearTimeout(initializerTimeout.value)
+    router.replace({
+      query: { affiliate: currentAffiliate.value === -1 ? undefined : currentAffiliate.value },
+    })
+    initializerTimeout.value = setTimeout(() => initDashboardData(), 1000)
+  },
+  { immediate: true }
+)
 
 // --------------------------------------------------------
 

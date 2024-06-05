@@ -23,16 +23,16 @@ class Dashboard_data(APIView):
         try:
             
             # Filter affiliate
-            filter_aff = request.query_params.get("filter_affiliate", None)
+            affiliate_id = request.query_params.get("affiliate_id", None)
             
             # Check if the user belongs to an admin unit
             if request.user.belong_admin_unit:
                 # If filter_aff is not provided, query all affiliate names
-                if filter_aff is None:
+                if affiliate_id is None:
                     list_affiliate_name = list(affiliate.objects.filter(partner=request.user.partner_id).values_list('name_en', flat=True))
                 else:
                     # If filter_aff is provided, filter the affiliates based on the name
-                    list_affiliate_name = list(affiliate.objects.filter(name_en=filter_aff, partner=request.user.partner_id).values_list('name_en', flat=True))
+                    list_affiliate_name = list(affiliate.objects.filter(id=affiliate_id, partner=request.user.partner_id).values_list('name_en', flat=True))
             else:
                 # If the user does not belong to an admin unit, use the user's affiliate name
                 list_affiliate_name = [request.user.affiliate.name_en]
