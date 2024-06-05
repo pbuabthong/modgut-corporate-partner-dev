@@ -11,7 +11,7 @@
     >
       <JumboButton
         v-if="checkRightToAccess(['create_customer'])"
-        @click="router.push({ name: 'registerNew', query: { ...route.query } })"
+        @click="router.push({ name: 'ageRange', query: { ...route.query } })"
         :label="t('title.customerNew')"
         :disabled="!currentAffiliate"
       >

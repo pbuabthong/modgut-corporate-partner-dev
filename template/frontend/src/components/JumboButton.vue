@@ -12,9 +12,9 @@
     >
       <slot></slot>
     </div>
-    <div class="tw-text-2xl tw-font-medium tw-mt-6">
-      <div>{{ label }}</div>
-      <div class="tw-text-sm">{{ sublabel }}</div>
+    <div class="tw-text-2xl tw-font-medium tw-mt-6 tw-max-h-[3rem]">
+      <slot name="label">{{ label }}</slot>
+      <div class="tw-text-sm tw-mt-2">{{ sublabel }}</div>
     </div>
   </button>
 </template>

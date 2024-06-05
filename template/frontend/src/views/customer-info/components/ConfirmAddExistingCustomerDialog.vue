@@ -72,20 +72,14 @@ import Message from 'primevue/message'
 import { useLoading } from '@/composables/loading'
 const { isLoading, setLoading } = useLoading(false)
 
+import { IExistingCustomerDT } from '@/types/data'
+
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
 
 const visible = ref(false)
 defineExpose({ visible })
 const emit = defineEmits(['toHandleLeaveForExistCustomer'])
-
-interface IExistingCustomerDT {
-  id: number
-  identification_card_number: string
-  fullname: string
-  is_partner_customer: boolean
-  is_affiliate_customer: boolean
-}
 
 const props = defineProps({
   selected: {

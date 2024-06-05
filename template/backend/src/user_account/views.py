@@ -34,6 +34,7 @@ from app_utils.changes import check_changes
 from app_utils.query_request import filter_by_parts_single, get_limit
 from account.utils import is_exactly_doctor
 from .utils import (
+    check_existing_hn,
     check_unique_identification_card_number,
     update_customer_data,
     get_existing_customers,
@@ -221,7 +222,7 @@ class User(APIView):
         first_name = request.data.get("first_name")
         middle_name = request.data.get("middle_name")
         last_name = request.data.get("last_name")
-        dob = request.data.get("dob")
+        dob = request.data.get("dob") or None 
         age_at_reg = request.data.get("age_at_reg")
         gender = request.data.get("gender")
         religion = request.data.get("religion")
@@ -236,11 +237,14 @@ class User(APIView):
         abnormalities = request.data.get("abnormalities")
         other_underlying_diseases = request.data.get("other_underlying_diseases")
         other_abnormalities = request.data.get("other_abnormalities")
+        parent_id = request.data.get("parent_id")
+        if parent_id is not None: relation = request.data.get("relation")
+        else: relation = None
 
         # Format / Calculate data
         username = generate_username_randstr(request.user.partner.id)
         # Try to convert full datetime string to date, otherwise convert date string to date
-        dob = convert_date(dob)
+        if dob: dob = convert_date(dob)
 
         try:
             # Validate current user has affiliate
@@ -295,6 +299,8 @@ class User(APIView):
                     date_joined=make_aware(datetime.now()),
                     system_created_acc="partner",
                     allow_edit_by_third_party=True,
+                    parent_id=parent_id,
+                    relation=relation
                 )
 
                 # Create new d3:custom_user

@@ -47,6 +47,9 @@ export const CUSTOMER_PROFILE_FORM_INIT_STATE: ICustomerProfile = {
   have_other_abnomalities: false,
   // Config
   allow_edit_by_third_party: true,
+  // Minor Profile
+  parent_id: null,
+  relation: null,
 }
 
 export const CUSTOMER_IDENTIFIER_INIT_STATE: ICustomerIdentifier = {
@@ -71,8 +74,19 @@ export const PROFILE_TITLE_CHOICES: IChoice[] = [
   { label: 'nameTitle.mr', value: 'Mr.' },
   { label: 'nameTitle.mrs', value: 'Mrs.' },
   { label: 'nameTitle.ms', value: 'Ms.' },
-  // { label: 'nameTitle.miss', value: 'Miss' },
-  // { label: 'nameTitle.master', value: 'Master' },
+]
+
+export const MINOR_TITLE_CHOICES: IChoice[] = [
+  { label: 'nameTitle.master', value: 'Master' },
+  { label: 'nameTitle.miss', value: 'Miss' },
+  { label: 'nameTitle.mr', value: 'Mr.' },
+  { label: 'nameTitle.ms', value: 'Ms.' },
+  { label: 'nameTitle.mrs', value: 'Mrs.' },
+]
+
+export const RELATION_CHOICES: IChoice[] = [
+  { label: 'relation.child', value: 'child'},
+  { label: 'relation.grandchild', value: 'grandchild'}
 ]
 
 export const PROFILE_RELIGION_CHOICES: IChoice[] = [
@@ -89,8 +103,8 @@ export const TITLE_GENDER_MAP: ITitleGenderMap = {
   'Mr.': 'male',
   'Mrs.': 'female',
   'Ms.': 'female',
-  // 'Miss': 'female',
-  // 'Master': 'male',
+  'Miss': 'female',
+  'Master': 'male',
 }
 
 export const CONSENT_INFO_INIT_STATE: IConsentInfo = {

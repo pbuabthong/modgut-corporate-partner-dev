@@ -81,9 +81,9 @@ initCustomerInfo()
 
 // Form Config ----------------------------------------------
 
-import { config } from '../customer-info/configs/customerConfig'
+import { adultConfig } from '../customer-info/configs/customerConfig'
 
-const form = ref(config)
+const form = ref(adultConfig)
 
 const otherNationalityValue = computed(() => {
   if (formData.value.nationality === 'Thai') return ''

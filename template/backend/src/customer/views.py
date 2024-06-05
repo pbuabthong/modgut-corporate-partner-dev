@@ -149,7 +149,7 @@ class CheckHN(APIView):
     def get(self, request):
         hn = request.query_params.get("hn")
 
-        # Check if the HN is already used
+        # Check if the HN is already used   
         is_hn_already_used = affiliate_customer.objects.filter(
             hn=hn, affiliate=request.user.affiliate
         ).exists()

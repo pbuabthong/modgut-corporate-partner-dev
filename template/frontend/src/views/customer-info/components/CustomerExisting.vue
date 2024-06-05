@@ -131,18 +131,10 @@ import Button from '@/components/Button.vue'
 import AlreadyHavePendingTestKitDialog from './AlreadyHavePendingTestKitDialog.vue'
 import ConfirmAddExistingCustomerDialog from './ConfirmAddExistingCustomerDialog.vue'
 
-import { ICustomerProfile } from '@/types/data'
+import { ICustomerProfile, IExistingCustomerDT } from '@/types/data'
 import { getCSRFConfig } from '@/utils/auth'
 
 import { existingCustomers as headers } from '../configs/headers.json'
-
-interface IExistingCustomerDT {
-  id: number
-  identification_card_number: string
-  fullname: string
-  is_partner_customer: boolean
-  is_affiliate_customer: boolean
-}
 
 const props = defineProps({
   formData: {
