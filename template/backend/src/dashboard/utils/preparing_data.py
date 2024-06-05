@@ -1,24 +1,20 @@
-# Django libs
 from django.db.models import Count
 from django.db.models.functions import ExtractMonth, ExtractYear
 
-# import libs
-import calendar
-import pandas as pd
-from datetime import datetime
-import pytz
-
-# import model
 from user_account.models import customer
 from affiliate.models import affiliate
 from consents.models import consent
 from mykits.models import lab_test
 
-# import variables
-from dashboard.status_mapper import status_dict, status_number, success_n_closed
+from dashboard.utils.status_mapper import status_dict, status_number, success_n_closed
+
+import calendar
+import pytz
+import pandas as pd
+from datetime import datetime
 
 """Prepare data"""
-def count_customer(current_time, list_customer_id):
+def count_customer(current_time, customer_ids):
 
     def get_previous_6_months():
         previous = 6
@@ -33,16 +29,16 @@ def count_customer(current_time, list_customer_id):
         return start_query_date, end_query_date
     
     # count all user in affiliate
-    all_cus = customer.objects.filter(id__in=list_customer_id).count()
+    all_cus = customer.objects.filter(id__in=customer_ids).count()
 
     # count previous month user in affiliate
-    previous_month_cus = customer.objects.filter(date_joined__lt=current_time, id__in=list_customer_id).count()
+    previous_month_cus = customer.objects.filter(date_joined__lt=current_time, id__in=customer_ids).count()
 
     # count previous 6 months in affiliate
     start_query_date, end_query_date = get_previous_6_months()
     previous_6_month_cus = (
         customer.objects
-        .filter(date_joined__range=[start_query_date, end_query_date], id__in=list_customer_id)
+        .filter(date_joined__range=[start_query_date, end_query_date], id__in=customer_ids)
         .annotate(
             month=ExtractMonth('date_joined'),
             year=ExtractYear('date_joined')
@@ -89,34 +85,34 @@ def count_customer(current_time, list_customer_id):
 
 
 
-def count_consent(current_time, list_customer_id):
+def count_consent(current_time, customer_ids):
     
     # count all consent in affiliate
-    all_consent = consent.objects.filter(user_id__in=list_customer_id, status='active').count()
+    all_consent = consent.objects.filter(user_id__in=customer_ids, status='active').count()
 
     # count previous month consent in affiliate
-    previous_month_consent = consent.objects.filter(consent_date__lt=current_time, user_id__in=list_customer_id).count()
+    previous_month_consent = consent.objects.filter(consent_date__lt=current_time, user_id__in=customer_ids).count()
 
     return previous_month_consent, all_consent
 
 
 
-def count_register_lab_test(current_time, list_affiliate_id):
+def count_register_lab_test(current_time, affiliate_ids):
 
     # count all lab_test in affiliate
-    all_lab_test = lab_test.objects.filter(affiliate_id__in=list_affiliate_id).count()
+    all_lab_test = lab_test.objects.filter(affiliate_id__in=affiliate_ids).count()
 
     # count previous month lab_test in affiliate
-    previous_month_lab_test = lab_test.objects.filter(affiliate_id__in=list_affiliate_id, register_date__lt=current_time).count()
+    previous_month_lab_test = lab_test.objects.filter(affiliate_id__in=affiliate_ids, register_date__lt=current_time).count()
 
     return previous_month_lab_test, all_lab_test
 
 
 
-def count_test_package(list_affiliate_id):
+def count_test_package(affiliate_ids):
 
     # count test packegs
-    all_test_packs = lab_test.objects.filter(affiliate_id__in=list_affiliate_id).values('affiliate_id', 'test_package').annotate(count=Count('test_package'))
+    all_test_packs = lab_test.objects.filter(affiliate_id__in=affiliate_ids).values('affiliate_id', 'test_package').annotate(count=Count('test_package'))
 
     # convert the result to a DataFrame, if empty create empty DataFrame
     all_test_packs_df = pd.DataFrame.from_records(all_test_packs)
@@ -142,10 +138,13 @@ def count_test_package(list_affiliate_id):
 
 
 
-def timeseries_data(list_affiliate_id):
+def timeseries_data(affiliate_ids, specific_package=None):
     
     # query time series lab_test
-    lab_test_ts = lab_test.objects.filter(affiliate_id__in=list_affiliate_id).values('register_date', 'affiliate_id', 'test_package').annotate(count=Count('test_package')).order_by('register_date')
+    lab_test_objs = lab_test.objects.filter(affiliate_id__in=affiliate_ids)
+    if specific_package:
+        lab_test_objs = lab_test_objs.filter(test_package=specific_package)
+    lab_test_ts = lab_test_objs.values('register_date', 'affiliate_id', 'test_package').annotate(count=Count('test_package')).order_by('register_date')
 
     # Convert the queryset to a Pandas DataFrame, if empty create empty DataFrame
     lab_test_ts = pd.DataFrame.from_records(lab_test_ts)
@@ -153,11 +152,11 @@ def timeseries_data(list_affiliate_id):
         lab_test_ts = pd.DataFrame(columns=['register_date', 'affiliate_id', 'test_package', 'count'])
 
     # calculate for all packages
-    if len(list_affiliate_id) > 1:
+    if len(affiliate_ids) > 1:
         lab_test_ts = lab_test_ts.groupby(by=['register_date', 'affiliate_id'])['count'].sum().reset_index()
 
     # look up affiliate name
-    name_mapper = {item['id']: item['name_en'] for item in affiliate.objects.filter(id__in=list_affiliate_id).values('id', 'name_en')}
+    name_mapper = {item['id']: item['name_en'] for item in affiliate.objects.filter(id__in=affiliate_ids).values('id', 'name_en')}
     lab_test_ts['affiliate_id'] = lab_test_ts.affiliate_id.map(name_mapper)
     lab_test_ts.rename(columns = {'affiliate_id':'affiliate_name'}, inplace = True)
 
@@ -168,7 +167,7 @@ def timeseries_data(list_affiliate_id):
 
 
 
-def count_tube_status(list_affiliate_id):
+def count_tube_status(affiliate_ids):
 
     def prepare_sunburst_data(df):
 
@@ -182,7 +181,7 @@ def count_tube_status(list_affiliate_id):
         return filter_df.drop(columns=['short']).rename(columns={'full':'status'}).to_dict(orient='list'), filter_df['count'].sum()
 
     # query tube status from d3:lab_test
-    count_status = lab_test.objects.filter(affiliate_id__in=list_affiliate_id).values('status').annotate(count=Count('id'))
+    count_status = lab_test.objects.filter(affiliate_id__in=affiliate_ids).values('status').annotate(count=Count('id'))
 
     # Convert the queryset to a Pandas DataFrame, if empty create empty DataFrame
     df_status = pd.DataFrame.from_records(count_status)

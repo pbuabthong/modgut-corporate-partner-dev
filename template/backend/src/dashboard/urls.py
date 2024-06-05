@@ -2,5 +2,6 @@ from django.urls import path
 from dashboard.views import *
 
 urlpatterns = [
-    path("", Dashboard_data.as_view()),
+    path("", Dashboard.as_view()),
+    path("time-series/kits/", KitTimeSeries.as_view()),
 ]

@@ -66,7 +66,8 @@
           <TreeMapVisualizer id="test-package" :data="packageData" />
         </VisualizerCard>
         <VisualizerCard :title="t('title.kitRegisteredNumberTimeSeries')" class="tw-col-span-2">
-          <div class="tw-grid tw-grid-cols-12 tw-gap-6">
+          <LoadingScreen v-if="isTimeSeriesLoading" />
+          <div v-else class="tw-grid tw-grid-cols-12 tw-gap-6">
             <TimeSeriesFilter
               :affiliates="labTestTimeSeries.affiliates"
               :colors="labTestTimeSeries.colorMap"
@@ -88,8 +89,8 @@
   </div>
 </template>
 <script lang="ts" setup>
-import { computed, ref, watch } from 'vue'
-import axios from 'axios'
+import { computed, nextTick, ref, watch } from 'vue'
+import axios, { AxiosError } from 'axios'
 
 import Message from 'primevue/message'
 import Container from '@/components/Container.vue'
@@ -104,6 +105,7 @@ import TimeSeriesVisualizer from './components/TimeSeriesVisualizer.vue'
 import TimeSeriesFilter from './components/TimeSeriesFilter.vue'
 import VerticalBarVisualizer from './components/VerticalBarVisualizer.vue'
 
+import { IChoice } from '@/types'
 import { IAffiliate } from '@/types/data'
 import { DEFAULT_FILTERS_ALL } from '@/defaults/filtering'
 import { COLOR_SCHEME_LG, DASHBOARD_INIT_STATE } from '@/defaults/dashboard'
@@ -117,8 +119,8 @@ import {
   ITreeMapVisualizer,
 } from '@/types/dashboard'
 import { getCSRFConfig } from '@/utils/auth'
-import { IChoice } from '@/types'
 import { createChoices } from '@/utils/form'
+import { scrollToBottom } from '@/utils/screen'
 
 interface ILabTestTimeSeriesProps {
   affiliates: string[]
@@ -139,6 +141,10 @@ const { displayMessage } = useDisplayMessage()
 
 import { useLoading } from '@/composables/loading'
 const { isLoading, setLoading } = useLoading()
+const { isLoading: isTimeSeriesLoading, setLoading: setTimeSeriesLoading } = useLoading(false)
+
+import { useError } from '@/composables/error'
+const { getResponseErrorMessage } = useError()
 
 // Affiliate Dropdown -------------------------------------
 
@@ -180,6 +186,9 @@ const packageData = computed<ITreeMapVisualizer>(() => {
 
 async function initDashboardData() {
   try {
+    // Set loading
+    setLoading(true)
+
     // Get data
     const specificAffiliateID = currentAffiliate.value === -1 ? undefined : currentAffiliate.value
     const params = { params: { affiliate_id: specificAffiliateID } }
@@ -187,11 +196,10 @@ async function initDashboardData() {
 
     // Assign data to reactive object
     Object.assign(data.value, result.data)
-    console.log(result.data)
 
     // Set package options
     packageOptions.value = createChoices(
-      [...new Set(data.value.test_packages.test_package)].filter((pkg) => pkg[0] === 'P')
+      [...new Set(data.value.test_packages.test_package)].filter((pkg) => pkg[0] === 'P').sort()
     )
   } catch (error) {
     console.error(error)
@@ -203,11 +211,41 @@ async function initDashboardData() {
   }
 }
 
+async function initKitTimeSeriesData() {
+  try {
+    // Set loading
+    setTimeSeriesLoading(true)
+
+    // Get data
+    const specificAffiliateID = currentAffiliate.value === -1 ? undefined : currentAffiliate.value
+    const params = {
+      params: { affiliate_id: specificAffiliateID, package: selectedPackage.value },
+    }
+    const result = await axios.get('/api/dashboard/time-series/kits', getCSRFConfig(params))
+
+    // Assign data to reactive object
+    Object.assign(data.value.time_series, result.data)
+
+  } catch (error) {
+    console.log(error)
+    displayMessage.value.severity = 'error'
+    if (error instanceof AxiosError) {
+      const e = getResponseErrorMessage(error)
+      displayMessage.value.message = e.message
+    }
+    displayMessage.value.isShown = true
+  } finally {
+    setTimeSeriesLoading(false)
+    // Scroll to bottom
+    await nextTick()
+    scrollToBottom(true)
+  }
+}
+
 watch(
   () => currentAffiliate.value,
   () => {
     // Prevent multiple requests on change current affiliate
-    setLoading(true)
     clearTimeout(initializerTimeout.value)
     router.replace({
       query: { affiliate: currentAffiliate.value === -1 ? undefined : currentAffiliate.value },
@@ -292,6 +330,21 @@ const labTestTimeSeries = computed<ILabTestTimeSeriesProps>(() => {
   }
 })
 
+// Get time series data on change selected package
+watch(
+  () => selectedPackage.value,
+  () => initKitTimeSeriesData()
+)
+
+// Prevent scroll position reset on change selected affiliates or package
+watch(
+  () => [selectedAffiliates.value, selectedPackage.value],
+  async () => {
+    await nextTick()
+    scrollToBottom(true)
+  }
+)
+
 // --------------------------------------------------------
 
 // Order Statuses ------------------------------------------
@@ -314,7 +367,7 @@ function changeChart(label: string | undefined) {
 
 // --------------------------------------------------------
 
-// Success/Close Statuses ----------------------------------
+// Success/Close Statuses ---------------------------------
 
 function countGroupMembers(raw: ISuccessStatusVisualizer) {
   let successCount = 0
