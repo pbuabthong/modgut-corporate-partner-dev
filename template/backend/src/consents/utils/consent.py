@@ -157,7 +157,7 @@ class PDF(fpdf.FPDF):
             "TH02": {
                 "adult": {
                     "date": (135, 35.5),
-                    "name": (60, 46),
+                    "name": (45, 46),
                     "sign": (110, 120),
                     "card_number": (60, 56),
                 },
@@ -172,18 +172,18 @@ class PDF(fpdf.FPDF):
             },
             "ENG02": {
                 "adult": {
-                    "date": (130, 45.5),
+                    "date": (130, 46.5),
                     "name": (25, 56),
-                    "sign": (120, 185),
-                    "card_number": (70, 66.5),
+                    "sign": (120, 145),
+                    "card_number": (70, 65.5),
                 },
                 "minor": {
                     "date": (130, 51.5),
-                    "name": (65, 75),
-                    "sign": (118, 164),
-                    "card_number": (50, 68),
-                    "parent_name": (20, 61),
-                    "birthdate": (35, 82),
+                    "name": (65, 74),
+                    "sign": (118, 116.5),
+                    "card_number": (50, 67.5),
+                    "parent_name": (15, 61),
+                    "birthdate": (35, 80.5),
                 },
             },
         }
