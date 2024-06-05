@@ -1,12 +1,12 @@
 <template>
   <div>
-    <template v-if="isAdmin">
+    <template v-if="accountAuthStore.belong_admin_unit">
       <InputBox
         id="package-filter"
         v-model="selectedPackageValue"
         :label="t('title.filterByPackage')"
         type="dropdown"
-        :showClear="false"
+        :options="packageOptions"
         class="tw-font-medium tw-mb-6"
       />
       <div class="tw-flex tw-items-end">
@@ -45,17 +45,20 @@ import InputBox from '@/components/InputBox.vue'
 import { PropType, computed } from 'vue'
 
 import { createChoices } from '@/utils/form'
-
-import { useI18n } from 'vue-i18n'
-const { t } = useI18n()
+import { accountAuthStore } from '@/stores/auth'
+import { IChoice } from '@/types'
 
 const props = defineProps({
   affiliates: { type: Array as PropType<string[]>, required: true },
   colors: { type: Object as PropType<{ [key: string]: string }>, default: {} },
   selectedAffiliates: { type: Array as PropType<string[]>, required: true },
-  selectedPackage: { type: String, required: true },
+  selectedPackage: { type: String },
+  packageOptions: { type: Array as PropType<IChoice[]>, required: true },
 })
 const emit = defineEmits(['update:selectedAffiliates', 'update:selectedPackage'])
+
+import { useI18n } from 'vue-i18n'
+const { t } = useI18n()
 
 const selectedAffiliateValues = computed({
   get: () => props.selectedAffiliates,
@@ -66,16 +69,4 @@ const selectedPackageValue = computed({
   get: () => props.selectedPackage,
   set: (value) => emit('update:selectedPackage', value),
 })
-
-// User -------------------------------------
-
-import { accountAuthStore } from '@/stores/auth'
-import { PARTNER_ROLES } from '@/defaults/account'
-import { getSystemRoles } from '@/utils/profile'
-
-const isAdmin = computed(() =>
-  getSystemRoles(accountAuthStore).some((role) => PARTNER_ROLES.includes(role))
-)
-
-// ------------------------------------------
 </script>

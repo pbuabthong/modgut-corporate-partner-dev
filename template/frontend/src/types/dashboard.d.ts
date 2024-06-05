@@ -3,7 +3,7 @@ import type { Data } from 'plotly.js-dist-min'
 export interface IDifferentVisualizer {
   all: number
   previous_month: number
-  previous_6_month?: {
+  previous_6_months?: {
     count: number[]
     month_year: string[]
   }
@@ -13,6 +13,11 @@ export interface ITreeMapVisualizer {
   parents: string[]
   labels: string[]
   values: number[]
+}
+
+export interface IBarVisualizer {
+  x: string[]
+  y: number[]
 }
 
 export interface IFunnelVisualizer {

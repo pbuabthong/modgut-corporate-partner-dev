@@ -1,17 +1,20 @@
 <template>
   <div>
-    <Container :title="t('title.mainDashboardTitle')">
+    <Container :title="t('title.mainDashboardTitle')" bordered>
       <template #headerRight>
-        <InputBox
-          id="main-dropdown"
-          v-model="currentAffiliate"
-          type="dropdown"
-          :options="options"
-          isI18n
-          showFilter
-          :showClear="false"
-          class="tw-w-64"
-        />
+        <div class="tw-flex tw-items-center tw-gap-3">
+          <div class="tw-font-medium">{{ t('title.affiliate') }}:</div>
+          <InputBox
+            id="main-dropdown"
+            v-model="currentAffiliate"
+            type="dropdown"
+            :options="options"
+            isI18n
+            showFilter
+            :showClear="false"
+            class="tw-w-64"
+          />
+        </div>
       </template>
       <Message v-if="displayMessage.isShown" :severity="displayMessage.severity" :closable="false">
         {{ displayMessage.message }}
@@ -22,10 +25,10 @@
           <VisualizerCard
             :title="t('title.customersNumber')"
             :subtitle="t('instruction.dashboard30DaysDiff')"
-            class="tw-row-span-2"
+            class="tw-col-span-2 tw-row-span-6"
           >
             <DifferentVisualizer :data="data.customer" />
-            <div></div>
+            <VerticalBarVisualizer id="customer-6m" :data="customer6MBar" class="tw-h-48 tw-mt-6" />
           </VisualizerCard>
           <VisualizerCard
             :title="t('title.consentNumber')"
@@ -41,11 +44,10 @@
           </VisualizerCard>
         </div>
         <VisualizerCard
-          :title="t('title.orderStatuses')"
+          :title="t('title.kitStatuses')"
           :subtitle="selectedStatus"
           :showPrevious="!!selectedStatus"
           @previous="changeChart(undefined)"
-          class="tw-row-span-2"
         >
           <SunBurstVisualizer
             v-if="selectedStatus === 'Successful or Closed'"
@@ -60,7 +62,7 @@
             @clickLabel="changeChart"
           />
         </VisualizerCard>
-        <VisualizerCard :title="t('title.kitPackage')">
+        <VisualizerCard :title="t('title.kitPackage')" class="tw-col-span-2">
           <TreeMapVisualizer id="test-package" :data="packageData" />
         </VisualizerCard>
         <VisualizerCard :title="t('title.kitRegisteredNumberTimeSeries')" class="tw-col-span-2">
@@ -68,6 +70,7 @@
             <TimeSeriesFilter
               :affiliates="labTestTimeSeries.affiliates"
               :colors="labTestTimeSeries.colorMap"
+              :packageOptions="packageOptions"
               v-model:selectedAffiliates="selectedAffiliates"
               v-model:selectedPackage="selectedPackage"
               class="tw-col-span-3 tw-border-r tw-pr-6"
@@ -99,11 +102,13 @@ import FunnelVisualizer from './components/FunnelVisualizer.vue'
 import SunBurstVisualizer from './components/SunBurstVisualizer.vue'
 import TimeSeriesVisualizer from './components/TimeSeriesVisualizer.vue'
 import TimeSeriesFilter from './components/TimeSeriesFilter.vue'
+import VerticalBarVisualizer from './components/VerticalBarVisualizer.vue'
 
 import { IAffiliate } from '@/types/data'
 import { DEFAULT_FILTERS_ALL } from '@/defaults/filtering'
 import { COLOR_SCHEME_LG, DASHBOARD_INIT_STATE } from '@/defaults/dashboard'
 import {
+  IBarVisualizer,
   IDashboard,
   IFunnelVisualizer,
   ISuccessStatusVisualizer,
@@ -112,6 +117,8 @@ import {
   ITreeMapVisualizer,
 } from '@/types/dashboard'
 import { getCSRFConfig } from '@/utils/auth'
+import { IChoice } from '@/types'
+import { createChoices } from '@/utils/form'
 
 interface ILabTestTimeSeriesProps {
   affiliates: string[]
@@ -135,8 +142,9 @@ const { isLoading, setLoading } = useLoading()
 
 // Affiliate Dropdown -------------------------------------
 
-import { useAffiliate } from '@/composables/affiliate'
 import { accountAuthStore } from '@/stores/auth'
+
+import { useAffiliate } from '@/composables/affiliate'
 const { getAffiliates, setAffiliateOptions, AFFILIATE_OPTIONS } = useAffiliate()
 
 const affiliates = ref<IAffiliate[]>([])
@@ -172,10 +180,19 @@ const packageData = computed<ITreeMapVisualizer>(() => {
 
 async function initDashboardData() {
   try {
+    // Get data
     const specificAffiliateID = currentAffiliate.value === -1 ? undefined : currentAffiliate.value
     const params = { params: { affiliate_id: specificAffiliateID } }
     const result = await axios.get('/api/dashboard', getCSRFConfig(params))
+
+    // Assign data to reactive object
     Object.assign(data.value, result.data)
+    console.log(result.data)
+
+    // Set package options
+    packageOptions.value = createChoices(
+      [...new Set(data.value.test_packages.test_package)].filter((pkg) => pkg[0] === 'P')
+    )
   } catch (error) {
     console.error(error)
     displayMessage.value.severity = 'error'
@@ -202,10 +219,25 @@ watch(
 
 // --------------------------------------------------------
 
+// Customer Bar -------------------------------------------
+
+const customer6MBar = computed<IBarVisualizer>(() => {
+  const raw = data.value.customer.previous_6_months
+  if (!raw) return { x: [], y: [] }
+  return {
+    x: raw.month_year,
+    y: raw.count,
+  }
+})
+
+// --------------------------------------------------------
+
 // Time Series --------------------------------------------
 
 const selectedAffiliates = ref<string[]>([])
-const selectedPackage = ref<string>('')
+const selectedPackage = ref<string>()
+
+const packageOptions = ref<IChoice[]>([])
 
 function isSelectedAffiliate(affiliate: string) {
   return selectedAffiliates.value.length === 0 || selectedAffiliates.value.includes(affiliate)

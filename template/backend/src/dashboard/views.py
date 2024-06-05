@@ -75,7 +75,7 @@ class Dashboard_data(APIView):
                 affiliate_id                = request.user.affiliate_id,
                 affiliate_list              = list_affiliate_name,
                 current_month               = f"{current_month.month_name()} {current_month.year}",
-                customer                    = dict(previous_6_month_customer=previous_6_month_customer, previous_month=previous_month_customer, all=all_customer),
+                customer                    = dict(previous_6_months=previous_6_month_customer, previous_month=previous_month_customer, all=all_customer),
                 consent                     = dict(previous_month=previous_month_consent, all=all_consent),
                 lab_test                    = dict(previous_month=previous_month_lab_test, all=all_lab_test),
                 order_status                = count_status,

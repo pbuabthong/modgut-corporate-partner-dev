@@ -13,7 +13,6 @@ from user_account.models import customer
 from affiliate.models import affiliate
 from consents.models import consent
 from mykits.models import lab_test
-from test_order.models import test_order
 
 # import variables
 from dashboard.status_mapper import status_dict, status_number, success_n_closed
@@ -50,12 +49,41 @@ def count_customer(current_time, list_customer_id):
         )
         .values('month', 'year')
         .annotate(count=Count('id'))
-        .order_by('month', 'year')
+        .order_by('year', 'month')
     )
-    result_previous_6_month_cus = dict(month_year=[], count_customer=[])
+
+   # Get the current month and year
+    current_month = datetime.now().month
+    current_year = datetime.now().year
+
+    # Create a list of all months in the range of 6 months from the current month
+    months_range = [(current_month - i) % 12 + 1 for i in range(6)]
+    years_range = [current_year - (1 if month > current_month else 0) for month in months_range]
+
+    # Convert queryset to list for manipulation
+    previous_6_month_cus = list(previous_6_month_cus)
+
+    # For each month in the list, check if the month is in the queryset
+    for month, year in zip(months_range, years_range):
+        if not any(row['month'] == month and row['year'] == year for row in previous_6_month_cus):
+            # If it's not, add it to the queryset with a count of 0
+            previous_6_month_cus.append({'month': month, 'year': year, 'count': 0})
+
+    # Sort the list by year and month
+    previous_6_month_cus.sort(key=lambda row: (row['year'], row['month']))
+
+    # Remove current month from the list if it exists
+    if any(row['month'] == current_month and row['year'] == current_year for row in previous_6_month_cus):
+        previous_6_month_cus = [row for row in previous_6_month_cus if row['month'] != current_month or row['year'] != current_year]
+
+    # Get only the last 6 months
+    previous_6_month_cus = previous_6_month_cus[-6:]
+
+    # Convert the queryset to a dictionary
+    result_previous_6_month_cus = dict(month_year=[], count=[])
     for row in previous_6_month_cus:
         result_previous_6_month_cus['month_year'].append(f"{calendar.month_name[row['month']][:3]}-{row['year']}")
-        result_previous_6_month_cus['count_customer'].append(row['count'])
+        result_previous_6_month_cus['count'].append(row['count'])
     
     return result_previous_6_month_cus, previous_month_cus, all_cus
 
@@ -90,8 +118,10 @@ def count_test_package(list_affiliate_id):
     # count test packegs
     all_test_packs = lab_test.objects.filter(affiliate_id__in=list_affiliate_id).values('affiliate_id', 'test_package').annotate(count=Count('test_package'))
 
-    # convert the result to a DataFrame
+    # convert the result to a DataFrame, if empty create empty DataFrame
     all_test_packs_df = pd.DataFrame.from_records(all_test_packs)
+    if all_test_packs_df.empty:
+        all_test_packs_df = pd.DataFrame(columns=['affiliate_id', 'test_package', 'count'])
 
     # summary test packages
     summary_test_packs = all_test_packs_df.groupby(by=['test_package'])['count'].sum().reset_index()
@@ -117,8 +147,10 @@ def timeseries_data(list_affiliate_id):
     # query time series lab_test
     lab_test_ts = lab_test.objects.filter(affiliate_id__in=list_affiliate_id).values('register_date', 'affiliate_id', 'test_package').annotate(count=Count('test_package')).order_by('register_date')
 
-    # Convert the queryset to a Pandas DataFrame
+    # Convert the queryset to a Pandas DataFrame, if empty create empty DataFrame
     lab_test_ts = pd.DataFrame.from_records(lab_test_ts)
+    if lab_test_ts.empty:
+        lab_test_ts = pd.DataFrame(columns=['register_date', 'affiliate_id', 'test_package', 'count'])
 
     # calculate for all packages
     if len(list_affiliate_id) > 1:
@@ -152,9 +184,10 @@ def count_tube_status(list_affiliate_id):
     # query tube status from d3:lab_test
     count_status = lab_test.objects.filter(affiliate_id__in=list_affiliate_id).values('status').annotate(count=Count('id'))
 
-
-    # Convert the queryset to a Pandas DataFrame
+    # Convert the queryset to a Pandas DataFrame, if empty create empty DataFrame
     df_status = pd.DataFrame.from_records(count_status)
+    if df_status.empty:
+        df_status = pd.DataFrame(columns=['status', 'count'])
 
     # Fill the missing status with 0
     status_list = [status for status in status_dict.keys() if status not in success_n_closed.keys() and status not in df_status.status.tolist()]

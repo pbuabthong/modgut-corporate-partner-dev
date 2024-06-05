@@ -149,9 +149,14 @@
     "siteAdmin": "Site Admin",
     "affiliateInfo": "Affiliate Information",
     "download": "Download",
-    "registrationAndConsent": ["Customer account registration", "and", "Consent"],
+    "registrationAndConsent": [
+      "Customer account registration",
+      "and",
+      "Consent"
+    ],
     "previewLogoBanner": "Preview logo on the email banner",
-    "previewLogoWebsite": "Preview logo on the web application"
+    "previewLogoWebsite": "Preview logo on the web application",
+    "kitStatuses": "Sample Collection Kit Statuses"
   },
   "id": {
     "account": "Account ID",
@@ -440,7 +445,12 @@
     "onlyForConsentSending": "Use for sending the consent document this time only.",
     "onlyForWithdrawConsentSending": "Use for sending the consent withdrawal document this time only.",
     "paperConsent": "Use paper consent",
-    "chooseconsentTypes": ["Please choose a method for sending a consent document", "Please select a method for sending a request", "to register a customer account with a new service provider", "and a consent document"],
+    "chooseconsentTypes": [
+      "Please choose a method for sending a consent document",
+      "Please select a method for sending a request",
+      "to register a customer account with a new service provider",
+      "and a consent document"
+    ],
     "chooseWithdrawConsentTypes": "Choose methods to send consent withdrawal document",
     "chooseConsentAlternativeMethods": "Choose alternative methods to send a consent document",
     "thaiName": "Name must be in Thai",
@@ -451,7 +461,11 @@
       ", who had already signed the paper consent form.",
       "Please print out this consent document for a customer to sign and press the button to confirm after the customer signs it."
     ],
-    "confirmConsentByCustomer": ["I confirm to provide the consent.", "I authorize the registration of an account with the new provider.", "I authorize the registration of an account with the new provider and confirm my consent."],
+    "confirmConsentByCustomer": [
+      "I confirm to provide the consent.",
+      "I authorize the registration of an account with the new provider.",
+      "I authorize the registration of an account with the new provider and confirm my consent."
+    ],
     "confirmWithdrawConsentByCustomer": "I confirm to withdraw the consent.",
     "findExistingIDCard": "Use to search for an existing customer from an ID card number.",
     "findExistingName": "Use to search for an existing customer from first name and last name.",
