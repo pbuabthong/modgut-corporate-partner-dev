@@ -1,6 +1,6 @@
 <template>
   <div>
-    <Container :title="t('title.mainDashboardTitle')" bordered>
+    <Container :title="t('title.mainDashboardTitle')" bordered responsiveHeader>
       <template #headerRight>
         <div class="tw-flex tw-items-center tw-gap-3">
           <div class="tw-font-medium">{{ t('title.affiliate') }}:</div>
@@ -20,12 +20,12 @@
         {{ displayMessage.message }}
       </Message>
       <LoadingScreen v-if="isLoading" />
-      <div v-else class="tw-grid tw-grid-cols-2 tw-gap-6">
+      <div v-else class="tw-grid tw-grid-cols-1 lg:tw-grid-cols-2 tw-gap-6">
         <div class="tw-grid tw-grid-cols-2 tw-gap-6">
           <VisualizerCard
             :title="t('title.customersNumber')"
             :subtitle="t('instruction.dashboard30DaysDiff')"
-            class="tw-col-span-2 tw-row-span-6"
+            class="tw-col-span-2 md:tw-row-span-6"
           >
             <DifferentVisualizer :data="data.customer" />
             <VerticalBarVisualizer id="customer-6m" :data="customer6MBar" class="tw-h-48 tw-mt-6" />
@@ -65,26 +65,26 @@
             />
           </template>
         </VisualizerCard>
-        <VisualizerCard :title="t('title.kitPackage')" class="tw-col-span-2">
+        <VisualizerCard :title="t('title.kitPackage')" class="lg:tw-col-span-2">
           <EmptyMessage v-if="noPackageData" />
           <TreeMapVisualizer v-else id="test-package" :data="packageData" />
         </VisualizerCard>
-        <VisualizerCard :title="t('title.kitRegisteredNumberTimeSeries')" class="tw-col-span-2">
+        <VisualizerCard :title="t('title.kitRegisteredNumberTimeSeries')" class="lg:tw-col-span-2">
           <LoadingScreen v-if="isTimeSeriesLoading" />
-          <div v-else class="tw-grid tw-grid-cols-12 tw-gap-6">
+          <div v-else class="tw-grid tw-grid-cols-1 lg:tw-grid-cols-12 tw-gap-6">
             <TimeSeriesFilter
               :affiliates="labTestTimeSeries.affiliates"
               :colors="labTestTimeSeries.colorMap"
               :packageOptions="packageOptions"
               v-model:selectedAffiliates="selectedAffiliates"
               v-model:selectedPackage="selectedPackage"
-              class="tw-col-span-3 tw-border-r tw-pr-6"
+              class="lg:tw-col-span-3 lg:tw-border-r lg:tw-pr-6"
             />
             <TimeSeriesVisualizer
               id="lab-test-timeseries"
               :data="labTestTimeSeries.data"
               :range="labTestTimeSeries.range"
-              class="tw-col-span-9"
+              class="lg:tw-col-span-9 -tw-ml-6 lg:tw-ml-0"
             />
           </div>
         </VisualizerCard>
@@ -234,7 +234,7 @@ async function initKitTimeSeriesData() {
     // Assign data to reactive object
     Object.assign(data.value.time_series, result.data)
   } catch (error) {
-    console.log(error)
+    console.error(error)
     displayMessage.value.severity = 'error'
     if (error instanceof AxiosError) {
       const e = getResponseErrorMessage(error)

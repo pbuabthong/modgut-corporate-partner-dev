@@ -1,7 +1,7 @@
 <template>
   <div>
     <Container
-      showAsColOnMd
+      mdColumn
       :title="pageTitle"
       icon="fa-solid fa-building"
       type="2Columns"
