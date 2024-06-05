@@ -8,7 +8,7 @@ export interface ICustomer {
   first_name: string
   middle_name: string
   last_name: string
-  parent_id: number
+  parent_id: string
   number_of_registered_kit: number
   affiliate: IAffiliate
   status: string
@@ -18,6 +18,7 @@ export interface ICustomerDT {
   id: number
   hn: string
   fullname: string
+  parent_id: string
   affiliate: ILocaleLabel
   location: string
   number_of_registered_kit: number

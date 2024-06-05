@@ -119,7 +119,7 @@ class UserList(APIView):
                 "last_name",
                 "affiliate",
                 "number_of_registered_kit",
-                "status",
+                "status"
             ]
 
             limit = get_limit(request)
