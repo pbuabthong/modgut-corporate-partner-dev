@@ -50,7 +50,7 @@
         />
       </div>
       <div class="tw-text-right tw-mt-6">
-        <Button
+        <CButton
           @click="handleConsentAndPermission"
           :label="t('action.consentGive')"
           icon="fa-solid fa-check"
@@ -77,7 +77,7 @@
       </div>
       <template #action>
         <div class="tw-flex tw-items-center tw-justify-center tw-gap-2 tw-mt-6">
-          <Button
+          <CButton
             @click="viewConsent(false)"
             :label="t('common.close')"
             icon="fa-solid fa-xmark"
@@ -94,7 +94,7 @@
     class="tw-fixed tw-bottom-0 tw-py-3 tw-left-0 tw-w-full tw-flex tw-justify-center tw-bg-white tw-shadow tw-bg-opacity-60"
   >
     <button
-      @click="scrollToBottom"
+      @click="scrollToBottom()"
       class="tw-bg-white tw-border-2 tw-border-slate-200 tw-rounded-full tw-w-full tw-m-2 tw-py-3 tw-relative tw-flex tw-items-center"
     >
       <div class="tw-w-full">
@@ -113,7 +113,7 @@ import axios, { AxiosError } from 'axios'
 import Message from 'primevue/message'
 import Checkbox from 'primevue/checkbox'
 import Dialog from '@/components/Dialog.vue'
-import Button from '@/components/Button.vue'
+import CButton from '@/components/Button.vue'
 import InputBox from '@/components/InputBox.vue'
 import ConsentPlainText from '../consent-give/components/ConsentPlainText.vue'
 import PermissionPlaintext from '../consent-give/components/PermissionPlainText.vue'
