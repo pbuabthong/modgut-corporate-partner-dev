@@ -187,6 +187,7 @@ const packageData = computed<ITreeMapVisualizer>(() => {
 async function initDashboardData() {
   try {
     // Set loading
+    displayMessage.value.isShown = false
     setLoading(true)
 
     // Get data
@@ -214,6 +215,7 @@ async function initDashboardData() {
 async function initKitTimeSeriesData() {
   try {
     // Set loading
+    displayMessage.value.isShown = false
     setTimeSeriesLoading(true)
 
     // Get data

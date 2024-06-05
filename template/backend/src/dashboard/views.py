@@ -1,6 +1,7 @@
 from django.http import JsonResponse
 from django.utils.decorators import method_decorator
 from django.views.decorators.csrf import csrf_protect
+from authentication.decorators import permission_required
 
 from rest_framework import status
 from rest_framework.views import APIView
@@ -15,11 +16,13 @@ import pandas as pd
 import logging
 
 logging = logging.getLogger(__name__)
-# Create your views here.
-class Dashboard(APIView):
+
+
+class Overview(APIView):
     permission_classes = [IsAuthenticated]
 
     @method_decorator(csrf_protect)
+    @method_decorator(permission_required("custom_view_dashboard"))
     def get(self, request):
         try:
             
@@ -37,8 +40,6 @@ class Dashboard(APIView):
             else:
                 # If the user does not belong to an admin unit, use the user's affiliate name
                 list_affiliate_name = [request.user.affiliate.name_en]
-
-
 
             # get current month
             current_time = pd.Timestamp.now(tz='Asia/Bangkok')
@@ -96,6 +97,7 @@ class KitTimeSeries(APIView):
     permission_classes = [IsAuthenticated]
 
     @method_decorator(csrf_protect)
+    @method_decorator(permission_required("view_dashboard"))
     def get(self, request):
         """
         Get time series data for registered kits
