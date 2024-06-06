@@ -21,7 +21,13 @@
           >
             <Button
               v-if="data?.hn"
-              @click="router.push({ name: 'customerInfo', params: { id: data.id }, query: { section: 'info' } })"
+              @click="
+                router.push({
+                  name: 'customerInfo',
+                  params: { id: data.id },
+                  query: { section: 'info' },
+                })
+              "
               :label="t('title.parentProfile')"
               icon="fa-solid fa-circle-info"
               buttonType="rightSlash"
@@ -267,13 +273,13 @@ const profileType = computed(() => {
   }
 })
 
-const form = ref(
-  profileType.value == 'minor'
-    ? minorConfig
-    : profileType.value == 'parent'
-    ? parentConfig
-    : adultConfig
-)
+const form = computed(() => {
+  switch (profileType.value){
+    case 'minor': return minorConfig
+    case 'parent': return parentConfig
+    case 'adult': return adultConfig
+  }
+})
 const NAME_KEYS = ['first_name', 'last_name', 'middle_name']
 
 const otherNationalityValue = computed(() => {
@@ -282,23 +288,26 @@ const otherNationalityValue = computed(() => {
 })
 
 // Get constraints to disable fields
-const EDITABLE_IN_CONFIRMS = [
+const EDITABLE_IN_CONFIRMS_MINOR = ['religion', 'weight', 'height']
+
+const EDITABLE_IN_CONFIRMS_ADULT = EDITABLE_IN_CONFIRMS_MINOR.concat([
   'pref_lang',
   'title',
   'first_name',
   'middle_name',
   'last_name',
-  'religion',
-  'weight',
-  'height',
   'inter_call_code',
   'mobile',
-]
+])
 
-const EDITABLE_IN_EDITS = EDITABLE_IN_CONFIRMS.concat(['notify_lang', 'dob'])
+const EDITABLE_IN_EDITS = EDITABLE_IN_CONFIRMS_ADULT.concat(['notify_lang', 'dob'])
 
 function getDisabledConstraints(disabled: boolean | undefined, dataKey: string) {
-  const confirmConstraints = props.isConfirm && !EDITABLE_IN_CONFIRMS.includes(dataKey)
+  const confirmConstraints =
+    props.isConfirm &&
+    (profileType.value == 'adult'
+      ? !EDITABLE_IN_CONFIRMS_ADULT.includes(dataKey)
+      : !EDITABLE_IN_CONFIRMS_MINOR.includes(dataKey))
   const editConstraints = props.isEdit && !EDITABLE_IN_EDITS.includes(dataKey)
   return disabled || !props.editable || isExisting.value || confirmConstraints || editConstraints
 }

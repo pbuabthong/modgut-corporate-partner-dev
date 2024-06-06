@@ -473,7 +473,7 @@
     "confirmKitRegistration": [
       "You are registering a sample collection kit number",
       "whose test package is",
-      "With the customer",
+      "With the { typeOfCustomer }",
       "Please confirm the above information is correct.",
       "Should you confirm the registration, you will no longer edit the information later."
     ],

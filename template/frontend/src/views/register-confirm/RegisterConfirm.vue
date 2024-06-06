@@ -146,7 +146,7 @@ async function submit() {
     validationError.value = undefined
 
     // Validate customer data
-    const validation = validateCustomer(customer.value)
+    const validation = validateCustomer(customer.value, customer.value.parent_id?'minor':'adult')
     if (validation.error) throw validation.error
 
     // Send registration request

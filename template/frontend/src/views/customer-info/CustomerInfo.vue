@@ -25,11 +25,11 @@
     <template v-if="section === 'info'">
       <CustomerDetail
         v-if="customer.parent_id && customer.parent_profile"
-        profile-type="parent"
+        profileType="parent"
         :key="customer.parent_id"
         :data="customer.parent_profile"
       />
-      <CustomerAffiliate />
+      <CustomerAffiliate :profileType="customer.parent_id?'minor':'adult'"/>
       <CustomerDetail :key="customer.id" :data="customer" />
       <HealthDetail :key="customer.id" :data="customer" />
     </template>
