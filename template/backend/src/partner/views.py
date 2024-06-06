@@ -191,13 +191,22 @@ class MasterCode(APIView):
 
 class PartnerLogo(APIView):
 
-    @method_decorator(csrf_protect)
     def get(self, request):
         """
         Get partner logo
         """
         try:
             partner_obj = partner.objects.get(id=settings.PARTNER_ID)
+
+            if not partner_obj.logo_image:
+                logging.info(f"User request for partner logo but logo does not exist")
+                return JsonResponse(
+                    {
+                        "error": "Partner logo does not exist",
+                        "error_i18n": "partnerLogoDoesNotExist",
+                    },
+                    status=status.HTTP_404_NOT_FOUND,
+                )
 
             # Get logo image
             if settings.DEBUG:
@@ -208,12 +217,16 @@ class PartnerLogo(APIView):
                     ),
                     "rb",
                 )
+
+                logging.info(f"User request for partner logo")
                 return FileResponse(f)
 
             # Tell NGINX to serve file
             response = HttpResponse()
             response["X-Accel-Redirect"] = f"/protected/{partner_obj.logo_image}"
             response["Content-Type"] = "image/png"
+            
+            logging.info(f"User request for partner logo")
             return response
 
         except partner.DoesNotExist:
