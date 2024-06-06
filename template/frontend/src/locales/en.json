@@ -41,6 +41,7 @@
     "healthOtherAbnormalities": "Please specify your abnormal symptoms (If you answer 'Other').",
     "profile": "Profile",
     "myProfile": "My Profile",
+    "parentProfile": "Parent profile",
     "hn": "HN",
     "citizenId": "Citizen ID",
     "passportNumber": "Passport Number",

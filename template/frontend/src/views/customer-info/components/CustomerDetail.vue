@@ -11,11 +11,24 @@
         )
       "
       bordered
-      :canCollapse="profileType=='parent'"
+      :canCollapse="profileType == 'parent' && route.name != 'registerNewParent'"
     >
       <template #headerRight>
         <slot name="headerRight">
-          <div v-if="profileType == 'parent'" class="tw-flex tw-items-center tw-gap-2">
+          <div
+            v-if="profileType == 'parent' && route.name != 'registerNewParent'"
+            class="tw-flex tw-items-center tw-gap-2"
+          >
+            <Button
+              v-if="data?.hn"
+              @click="router.push({ name: 'customerInfo', params: { id: data.id }, query: { section: 'info' } })"
+              :label="t('title.parentProfile')"
+              icon="fa-solid fa-circle-info"
+              buttonType="rightSlash"
+              rounded
+              :class="{ 'tw-hidden': isHiddenButton }"
+              class="c-btn-pri"
+            ></Button>
           </div>
           <div v-else class="tw-flex tw-items-center tw-gap-2">
             <Button
@@ -55,7 +68,8 @@
                   name="nation"
                   value="Thai"
                   :disabled="
-                    getDisabledConstraints(field.disabled, field.dataKey) || profileType == 'parent'
+                    getDisabledConstraints(field.disabled, field.dataKey) ||
+                    (profileType == 'parent' && route.name != 'registerNewParent')
                   "
                 />
                 <label for="nation-thai" class="tw-mb-0 tw-ml-2">{{ t('common.thai') }}</label>
@@ -82,7 +96,8 @@
               v-model:errorMessage="validationState.nationality.message"
               :readOnly="!editable"
               :disabled="
-                getDisabledConstraints(field.disabled, field.dataKey) || profileType == 'parent'
+                getDisabledConstraints(field.disabled, field.dataKey) ||
+                (profileType == 'parent' && route.name != 'registerNewParent')
               "
               class="tw-mt-3"
             />
@@ -104,7 +119,8 @@
                   :name="(key as string)"
                   value="thai"
                   :disabled="
-                    getDisabledConstraints(field.disabled, field.dataKey) || profileType == 'parent'
+                    getDisabledConstraints(field.disabled, field.dataKey) ||
+                    (profileType == 'parent' && route.name != 'registerNewParent')
                   "
                 />
                 <label :for="`${key}-thai`" class="tw-mb-0 tw-ml-2">{{ t('common.thai') }}</label>
@@ -116,7 +132,8 @@
                   :name="(key as string)"
                   value="english"
                   :disabled="
-                    getDisabledConstraints(field.disabled, field.dataKey) || profileType == 'parent'
+                    getDisabledConstraints(field.disabled, field.dataKey) ||
+                    (profileType == 'parent' && route.name != 'registerNewParent')
                   "
                 />
                 <label :for="`${key}-english`" class="tw-mb-0 tw-ml-2">
@@ -148,7 +165,8 @@
             :required="field.required"
             :readOnly="!editable"
             :disabled="
-              getDisabledConstraints(field.disabled, field.dataKey) || profileType == 'parent'
+              getDisabledConstraints(field.disabled, field.dataKey) ||
+              (profileType == 'parent' && route.name != 'registerNewParent')
             "
             :helpText="getHelpText(field.dataKey)"
             :badge="field.badge"

@@ -7,6 +7,7 @@
         'tw-justify-between tw-items-center': !isLightTemplate,
         'tw-mb-0': collapse,
         'sm:tw-mb-6 tw-mb-5': !collapse,
+        'tw-cursor-pointer': canCollapse
       }"
       class="tw-flex sm:tw-justify-between sm:tw-items-center"
       @click="toggleCollapse"
@@ -34,7 +35,7 @@
           'tw-mb-3': haveToggleHeader,
         }"
       >
-        <div class="tw-flex">
+        <div class="tw-flex tw-justify-center tw-items-center tw-gap-3">
           <slot name="headerRight"></slot>
           <div v-if="canCollapse">
             <div v-if="collapse"><i class="fa-solid tw-text-2xl tw-text-emerald-800 fa-circle-chevron-up"></i></div>
@@ -93,6 +94,6 @@ const props = defineProps({
 // Collapse Container
 const collapse = ref(props.canCollapse)
 const toggleCollapse = () => {
-  collapse.value = !collapse.value
+  if (props.canCollapse) collapse.value = !collapse.value
 }
 </script>

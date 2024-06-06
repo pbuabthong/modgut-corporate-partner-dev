@@ -41,6 +41,7 @@
     "healthOtherAbnormalities": "โปรดระบุอาการผิดปกติของท่าน (กรณีที่ตอบ 'อื่น ๆ')",
     "profile": "โปรไฟล์",
     "myProfile": "โปรไฟล์ของฉัน",
+    "parentProfile": "โปรไฟล์ผู้ปกครอง",
     "hn": "HN",
     "citizenId": "เลขประจำตัวประชาชน",
     "passportNumber": "เลขที่หนังสือเดินทาง",

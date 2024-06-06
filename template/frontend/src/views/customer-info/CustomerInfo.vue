@@ -42,7 +42,7 @@
   </div>
 </template>
 <script lang="ts" setup>
-import { ref } from 'vue'
+import { ref, watch } from 'vue'
 
 import ConsentInfo from './components/ConsentInfo.vue'
 import RegisteredKits from './components/RegisteredKits.vue'
@@ -80,6 +80,11 @@ async function initCustomerInfo() {
 }
 
 onBeforeRouteLeave(() => clearCustomerStore())
+
+watch(
+  () => route.params.id,
+  () => initCustomerInfo()
+)
 
 initCustomerInfo()
 
