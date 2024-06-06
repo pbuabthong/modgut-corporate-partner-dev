@@ -50,6 +50,25 @@
         </template>
       </div>
     </Container>
+    <div class="tw-flex tw-justify-between tw-items-center">
+      <Button
+        buttonType="leftSlash"
+        :label="t('common.previous')"
+        icon="fa-solid fa-caret-left"
+        rounded
+        class="c-btn-slate"
+        @click="router.go(-1)"
+      />
+      <Button
+        buttonType="rightSlash"
+        :label="t('common.next')"
+        icon="fa-solid fa-caret-right"
+        rounded
+        class="c-btn-pri"
+        @click="handleConfirmAddExistingCustomerDialog"
+      />
+    </div>
+    <ConfirmAddExistingCustomerDialog ref="confirmAddExistingCustomer" :customer="formData" />
   </div>
 </template>
 
@@ -57,9 +76,11 @@
 import { computed, ref } from 'vue'
 import Container from '@/components/Container.vue'
 import RadioButton from 'primevue/radiobutton'
+import ConfirmAddExistingCustomerDialog from '../customer-basic-info/components/ConfirmAddExistingCustomerDialog.vue'
 
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 const route = useRoute()
+const router = useRouter()
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
@@ -74,9 +95,15 @@ const formData = ref<ICustomerProfile>(JSON.parse(JSON.stringify(CUSTOMER_PROFIL
 
 // Get customer information from API
 async function initCustomerInfo() {
-  const cid = parseInt(route.params.id[0])
+  const cidParam = route.params.cid
+  // Ensure cidParam is a string
+  const cidString = Array.isArray(cidParam) ? cidParam[0] : cidParam
+  // Parse the string to an integer
+  const cid = parseInt(cidString, 10)
+  // Fetch customer info
   formData.value = await getCustomerInfo(cid)
 }
+
 initCustomerInfo()
 
 // Form Config ----------------------------------------------
@@ -105,4 +132,9 @@ function formatType(field: any) {
   return field.type
 }
 
+// confirm dialog
+const confirmAddExistingCustomer = ref()
+function handleConfirmAddExistingCustomerDialog() {
+  confirmAddExistingCustomer.value.visible = true
+}
 </script>

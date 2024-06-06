@@ -210,7 +210,7 @@ export async function validateDuplicateHN(HN: string) {
       await axios.get('/api/partner-customer/check_hn', { params: { hn: value } })
       return true
     } catch (error) {
-      if (error instanceof AxiosError){
+      if (error instanceof AxiosError) {
         console.error(error.response)
         if (error.response?.data.error) { return false }
         return true
@@ -237,4 +237,11 @@ export function validateCustomer(
   return customerType == 'parent'
     ? parentSchema.validate(customer, { abortEarly: false })
     : customerSchema.validate(customer, { abortEarly: false })
+}
+
+export function validateHN(hn: string) {
+  const schema = Joi.string()
+    .required()
+    .pattern(/^[a-zA-Z0-9]{1,32}$/);
+  return schema.validate(hn)
 }

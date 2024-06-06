@@ -33,19 +33,19 @@ class ActivePermission(APIView):
             )
 
             # Get the affiliate objects for the customer's affiliates
-            affiliates = affiliate.objects.filter(id__in=customer_affiliate_ids)
-            registered_partners = group_by_partner_id(list(affiliates.values()))
+            customer_affiliates = affiliate.objects.filter(id__in=customer_affiliate_ids)
+            customer_registered_partners = group_by_partner_id(list(customer_affiliates.values()))
 
             # Check if there are active consents
             is_active = consent.objects.filter(
                 user_id=customer_id, status="active"
             ).exists()
 
-            if registered_partners:
+            if customer_registered_partners:
                 requester_partner_id = request.user.partner.id
                 is_requester_registered = any(
                     partner["partner_id"] == requester_partner_id
-                    for partner in registered_partners
+                    for partner in customer_registered_partners
                 )
 
                 if not is_requester_registered:

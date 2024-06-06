@@ -112,12 +112,12 @@
       ref="alreadyHavePendingTestKit"
       @confirm="checkCustomerRegister"
     />
-    <ConfirmAddExistingCustomerDialog
+    <!-- <ConfirmAddExistingCustomerDialog
       ref="addExistingCustomer"
       v-if="selected"
       :selected="selected"
       @toHandleLeaveForExistCustomer="handleLeaveForExistingCustomer"
-    />
+    /> -->
   </div>
 </template>
 <script lang="ts" setup>
@@ -241,19 +241,31 @@ function toggleSelect(id: number, is_partner_customer: boolean, is_affiliate_cus
 const alreadyHavePendingTestKit = ref()
 
 function checkCustomerRegister() {
-  // case: เจอลูกค้าที่เคยลงทะเบียน
-  if (existings && selected.value) {
-    // case: เคยลงทะเบียนกับ partner เจ้านี้ + เคยลงทะเบียนกับ aff นี้
-    if (selected.value.is_partner_customer && selected.value.is_affiliate_customer) {
-      handleSelectExisting() // เข้าหน้าผูกหลอดเลย
-    }
-    // case: เคยลงทะเบียนกับ partner เจ้านี้ + ยังไม่เคยลงทะเบียนกับ aff นี้
-    else if (selected.value.is_partner_customer && !selected.value.is_affiliate_customer) {
-      handleConfirmAddExistingCustomer() // dialog ยืนยันเพื่อกรอก HN
-    }
-    // case: เคยลงกับ partner เจ้าอื่น ยังไม่เคยลงทะเบียนกับ partner เจ้านี้
-    else if (!selected.value.is_partner_customer) {
-      handleConfirmAddExistingCustomer() // dialog ยืนยันเพื่อกรอก HN
+  const isMinorCustomer = selected.value.parent_id != undefined
+
+  if (selected.value) {
+    // case: เจอลูกค้าผู้ใหญ่ที่เคยลงทะเบียน
+    if (!isMinorCustomer) {
+      // case: เคยลงทะเบียนกับ partner เจ้านี้ + เคยลงทะเบียนกับ aff นี้
+      if (selected.value.is_partner_customer && selected.value.is_affiliate_customer) {
+        handleSelectExisting() // เข้าหน้าผูกหลอดเลย
+      }
+      // case: เคยลงทะเบียนกับ partner เจ้านี้ + ยังไม่เคยลงทะเบียนกับ aff นี้
+      else if (selected.value.is_partner_customer && !selected.value.is_affiliate_customer) {
+        return router.push({
+          name: 'registerCustomerBasicInfo',
+          params: { cid: selected.value.id },
+        })
+        // handleConfirmAddExistingCustomer() // dialog ยืนยันเพื่อกรอก HN
+      }
+      // case: เคยลงกับ partner เจ้าอื่น ยังไม่เคยลงทะเบียนกับ partner เจ้านี้
+      else if (!selected.value.is_partner_customer) {
+        return router.push({
+          name: 'registerCustomerBasicInfo',
+          params: { cid: selected.value.id },
+        })
+        // handleConfirmAddExistingCustomer() // dialog ยืนยันเพื่อกรอก HN
+      }
     }
   }
 }
@@ -300,8 +312,8 @@ function closeDialog() {
 // View Customer Profile ---------------------------------------------------------------------
 
 function viewCustomerInfo(id: number) {
-  const routeData = router.resolve({ name: 'customerBasicInfo', params: { id } })
-  window.open(routeData.href, '_blank')
+  // const routeData = router.resolve({ name: 'customerBasicInfo', params: { id } })
+  // window.open(routeData.href, '_blank')
 }
 
 const addExistingCustomer = ref()

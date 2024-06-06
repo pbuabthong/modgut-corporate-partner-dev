@@ -164,10 +164,11 @@ class AffiliateCustomerDetailedSerializer(AffiliateCustomerSerializer):
 class UserInfoSerializer(UserAccountSerializer):
     custom_user = serializers.SerializerMethodField()
     affiliates = serializers.SerializerMethodField()
+    parent_id = serializers.SerializerMethodField()
 
     class Meta:
         model = customer
-        fields = ["id", "hn", "custom_user", "affiliates", "allow_edit_by_third_party"]
+        fields = ["id", "hn", "custom_user", "affiliates", "parent_id", "allow_edit_by_third_party"]
 
     def get_custom_user(self, obj):
         custom_user_obj = custom_user.objects.filter(user_id=obj.id)
@@ -207,6 +208,11 @@ class UserInfoSerializer(UserAccountSerializer):
         custom_user_data = data.pop("custom_user", {})
         data.update(custom_user_data)
         return data
+    
+    def get_parent_id(self, obj):
+        if obj.parent:
+            return obj.parent.id
+        return None
 
 
 class ExistingUserSerializer(serializers.ModelSerializer):
@@ -214,6 +220,7 @@ class ExistingUserSerializer(serializers.ModelSerializer):
     identification_card_number = serializers.SerializerMethodField()
     is_partner_customer = serializers.SerializerMethodField()
     is_affiliate_customer = serializers.SerializerMethodField()
+    parent_id = serializers.SerializerMethodField()
 
     class Meta:
         model = customer
@@ -223,6 +230,7 @@ class ExistingUserSerializer(serializers.ModelSerializer):
             "identification_card_number",
             "is_partner_customer",
             "is_affiliate_customer",
+            "parent_id"
         ]
 
     def get_fullname(self, obj):
@@ -265,3 +273,8 @@ class ExistingUserSerializer(serializers.ModelSerializer):
             customer_id=obj.id, affiliate=request.user.affiliate
         )
         return len(affiliate_customer_objs) > 0
+    
+    def get_parent_id(self, obj):
+        if (obj.parent):
+            return obj.parent.id
+        return None
