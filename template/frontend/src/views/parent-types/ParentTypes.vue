@@ -11,8 +11,7 @@
         <JumboButton
           @click="
             router.push({
-              name: 'consentRequest',
-              query: { channel: 'mobile', ...route.query },
+              name: 'registerNewParent',
             })
           "
         >

@@ -50,11 +50,11 @@ class ActivePermission(APIView):
 
                 if not is_requester_registered:
                     partner_obj = partner.objects.get(id=requester_partner_id)
-                    registration_exists = register_with_partner.objects.filter(
+                    customer_registration_exists = register_with_partner.objects.filter(
                         user=customer_id, partner=partner_obj
                     ).exists()
                     return JsonResponse(
-                        {"is_active": is_active, "is_permitted": registration_exists}
+                        {"is_active": is_active, "is_permitted": customer_registration_exists}
                     )
 
         except Exception as e:

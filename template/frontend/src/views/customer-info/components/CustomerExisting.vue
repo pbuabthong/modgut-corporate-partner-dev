@@ -251,21 +251,19 @@ function checkCustomerRegister() {
         handleSelectExisting() // เข้าหน้าผูกหลอดเลย
       }
       // case: เคยลงทะเบียนกับ partner เจ้านี้ + ยังไม่เคยลงทะเบียนกับ aff นี้
-      else if (selected.value.is_partner_customer && !selected.value.is_affiliate_customer) {
-        return router.push({
-          name: 'registerCustomerBasicInfo',
-          params: { cid: selected.value.id },
-        })
-        // handleConfirmAddExistingCustomer() // dialog ยืนยันเพื่อกรอก HN
-      }
       // case: เคยลงกับ partner เจ้าอื่น ยังไม่เคยลงทะเบียนกับ partner เจ้านี้
-      else if (!selected.value.is_partner_customer) {
+      else if (!selected.value.is_partner_customer || !selected.value.is_affiliate_customer) {
         return router.push({
           name: 'registerCustomerBasicInfo',
           params: { cid: selected.value.id },
         })
         // handleConfirmAddExistingCustomer() // dialog ยืนยันเพื่อกรอก HN
       }
+    } else if (isMinorCustomer) {
+      return router.push({
+        name: 'registerCustomerBasicInfo',
+        params: { cid: selected.value.id },
+      })
     }
   }
 }

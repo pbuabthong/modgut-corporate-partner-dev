@@ -1,6 +1,9 @@
 <template>
   <div>
-    <Container :title="t('title.basicCustomerInfo')" bordered>
+    <Container
+      :title="formData.parent_id ? t('title.basicMinorInfo') : t('title.basicCustomerInfo')"
+      bordered
+    >
       <div class="tw-grid tw-grid-cols-12 tw-gap-3">
         <template v-for="(field, key) in form">
           <div v-if="key === 'nationality'" :class="field.span" class="tw-my-3">
@@ -50,6 +53,58 @@
         </template>
       </div>
     </Container>
+
+    <Container v-if="formData.parent_id && parentFormData" :title="t('title.basicParentInfo')" bordered>
+      <div class="tw-grid tw-grid-cols-12 tw-gap-3">
+        <template v-for="(field, key) in form">
+          <div v-if="key === 'nationality'" :class="field.span" class="tw-my-3">
+            <label>
+              {{ t(field.label) }}
+              <span class="tw-text-rose-500"> *</span>
+            </label>
+            <div class="tw-flex tw-items-center tw-gap-6">
+              <div>
+                <RadioButton
+                  v-model="parentFormData[field.dataKey]"
+                  inputId="nation-thai"
+                  name="nation"
+                  value="Thai"
+                  disabled
+                />
+                <label for="nation-thai" class="tw-mb-0 tw-ml-2">{{ t('common.thai') }}</label>
+              </div>
+              <div>
+                <RadioButton
+                  v-model="parentFormData[field.dataKey]"
+                  inputId="nation-other"
+                  name="nation"
+                  :value="otherNationalityValue"
+                  disabled
+                />
+                <label for="nation-other" class="tw-mb-0 tw-ml-2">{{ t('common.other') }}</label>
+              </div>
+            </div>
+          </div>
+          <InputBox
+            v-else-if="!['pref_lang', 'notify_lang', 'weight', 'height', 'bmi', 'inter_call_code', 'mobile'].includes(key as string)"
+            v-model="parentFormData[field.dataKey]"
+            :id="key"
+            :label="formatLabel(field)"
+            :type="formatType(field)"
+            :options="field.options"
+            :showFilter="field.showFilter"
+            :isI18n="field.isI18n"
+            :lqPresent="field.lqPresent"
+            :mask="field.mask"
+            :required="field.required"
+            disabled
+            :class="field.span"
+            readOnly
+          />
+        </template>
+      </div>
+    </Container>
+
     <div class="tw-flex tw-justify-between tw-items-center">
       <Button
         buttonType="leftSlash"
@@ -92,6 +147,7 @@ import { CUSTOMER_PROFILE_FORM_INIT_STATE } from '@/defaults'
 import { ICustomerProfile } from '@/types/data'
 
 const formData = ref<ICustomerProfile>(JSON.parse(JSON.stringify(CUSTOMER_PROFILE_FORM_INIT_STATE)))
+const parentFormData = ref<ICustomerProfile>()
 
 // Get customer information from API
 async function initCustomerInfo() {
@@ -102,6 +158,11 @@ async function initCustomerInfo() {
   const cid = parseInt(cidString, 10)
   // Fetch customer info
   formData.value = await getCustomerInfo(cid)
+
+  if (formData.value.parent_id) {
+    const pid = formData.value.parent_id
+    parentFormData.value = await getCustomerInfo(pid)
+  }
 }
 
 initCustomerInfo()
