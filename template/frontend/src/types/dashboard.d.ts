@@ -1,14 +1,23 @@
 import type { Data } from 'plotly.js-dist-min'
 
 export interface IDifferentVisualizer {
-  previous: number
   all: number
+  previous_month: number
+  previous_6_months?: {
+    count: number[]
+    month_year: string[]
+  }
 }
 
 export interface ITreeMapVisualizer {
   parents: string[]
   labels: string[]
   values: number[]
+}
+
+export interface IBarVisualizer {
+  x: string[]
+  y: number[]
 }
 
 export interface IFunnelVisualizer {
@@ -45,36 +54,39 @@ export interface ILabTestVisualizer {
     full: string[]
     short: string[]
   }
-  count_status: number[]
+  count: number[]
 }
 
 export interface ISuccessStatusVisualizer {
   status: string[]
-  count_status: number[]
+  count: number[]
   task_group: string[]
-  percentage: number[]
 }
 
 export interface ITestPackageVisualizer {
-  affiliate: string[]
+  affiliate_id: string[]
   test_package: string[]
-  count_tube: number[]
+  count: number[]
 }
 
 export interface ILabTestTimeSeriesVisualizer {
-  date: string[]
-  partner: string[]
-  affiliate: string[]
-  count_tube: number[]
+  register_date: string[]
+  affiliate_name: string[]
+  count: number[]
 }
 
 export interface IDashboard {
   affiliate_id: string | null | undefined
+  affiliate_list: string[]
+  current_month: string
   customer: IDifferentVisualizer
   consent: IDifferentVisualizer
   lab_test: IDifferentVisualizer
   order_status: ILabTestVisualizer
   success_status: ISuccessStatusVisualizer
-  test_package: ITestPackageVisualizer
-  time_series: ILabTestTimeSeriesVisualizer
+  test_packages: ITestPackageVisualizer
+  time_series: {
+    data: ILabTestTimeSeriesVisualizer
+    filter_choices: string[]
+  }
 }

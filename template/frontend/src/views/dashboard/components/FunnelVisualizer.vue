@@ -19,7 +19,7 @@
   </div>
 </template>
 <script lang="ts" setup>
-import { PropType, onMounted } from 'vue'
+import { PropType, onMounted, watch } from 'vue'
 import Plotly from 'plotly.js-dist-min'
 
 import type { IFunnelVisualizer } from '@/types/dashboard'
@@ -32,7 +32,7 @@ const props = defineProps({
 })
 const emit = defineEmits(['clickLabel'])
 
-onMounted(() => {
+function plot() {
   const element = document.getElementById(props.id)
   if (!element) return
   Plotly.newPlot(
@@ -46,7 +46,7 @@ onMounted(() => {
     },
     { ...DEFAULT_PLOTLY_CONFIG }
   )
-})
+}
 
 function isInteractable(label: string) {
   return props.interactableLabels.includes(label)
@@ -56,4 +56,7 @@ function handleClick(label: string) {
   if (!isInteractable(label)) return
   emit('clickLabel', label)
 }
+
+onMounted(() => plot())
+watch(() => props.data, plot, { deep: true })
 </script>

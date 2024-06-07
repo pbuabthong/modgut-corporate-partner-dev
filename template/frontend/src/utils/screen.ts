@@ -4,10 +4,10 @@ export function scrollToTop() {
 }
 
 // Smoothly scroll to element
-export function scrollToBottom() {
+export function scrollToBottom(instant: boolean = false) {
   window.scrollTo({
     top: document.body.scrollHeight || document.documentElement.scrollHeight,
-    behavior: 'smooth',
+    behavior: instant ? 'instant' : 'smooth',
   })
 }
 

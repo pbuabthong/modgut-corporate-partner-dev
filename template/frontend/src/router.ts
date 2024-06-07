@@ -22,7 +22,7 @@ const router = createRouter({
           path: '',
           name: 'dashboard',
           component: () => import('./views/dashboard/Dashboard.vue'),
-          meta: { title: 'Dashboard' },
+          meta: { title: 'Dashboard', permissions: ['custom_view_dashboard'] },
         },
         // Affiliate Routes
         {

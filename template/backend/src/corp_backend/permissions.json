@@ -1,5 +1,6 @@
 {
   "Super Super Admin": [
+    "custom_view_dashboard",
     "view_staff_account",
     "create_staff_account",
     "edit_staff_account",
@@ -20,6 +21,7 @@
     "edit_profile"
   ],
   "Super Admin": [
+    "custom_view_dashboard",
     "view_staff_account",
     "create_staff_account",
     "edit_staff_account",
@@ -37,6 +39,7 @@
     "edit_profile"
   ],
   "Admin": [
+    "custom_view_dashboard",
     "view_staff_account",
     "edit_staff_account",
     "custom_view_affiliate",

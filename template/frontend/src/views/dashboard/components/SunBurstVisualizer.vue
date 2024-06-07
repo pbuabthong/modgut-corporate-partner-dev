@@ -4,7 +4,7 @@
   </div>
 </template>
 <script lang="ts" setup>
-import { PropType, onMounted } from 'vue'
+import { PropType, watch, onMounted } from 'vue'
 import Plotly from 'plotly.js-dist-min'
 
 import type { ISunBurstVisualizer } from '@/types/dashboard'
@@ -15,7 +15,7 @@ const props = defineProps({
   data: { type: Object as PropType<ISunBurstVisualizer>, required: true },
 })
 
-onMounted(() => {
+function plot() {
   const element = document.getElementById(props.id)
   if (!element) return
   Plotly.newPlot(
@@ -33,5 +33,8 @@ onMounted(() => {
     },
     DEFAULT_PLOTLY_CONFIG
   )
-})
+}
+
+onMounted(() => plot())
+watch(() => props.data, plot, { deep: true })
 </script>
