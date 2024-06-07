@@ -172,6 +172,7 @@ async function submit() {
         return router.push({ name: 'consentTypes', query: { cid: customer.value.id } })
       }
       displayMessage.value.message = e.message
+      scrollToTop()
     } else {
       console.error(error)
     }

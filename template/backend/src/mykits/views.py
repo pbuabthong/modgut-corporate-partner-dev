@@ -277,7 +277,30 @@ class KitRegistration(APIView):
                     },
                     status=status.HTTP_400_BAD_REQUEST,
                 )
+            
+            # Check is allow package
+            package_id = qrcode_obj.test_package
+            if package_id not in ALLOW_PACKAGES:
+                return JsonResponse(
+                    {
+                        "error": "This package are not available for this system.",
+                        "error_i18n": "packagesNotAvailable",
+                    },
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
 
+            # Check types of registrable accounts
+            is_minor = bool(data["parent_id"])
+            is_minor_package = bool(package_id in MINOR_PACKAGES)
+            if ( (is_minor_package and not is_minor) or ( not is_minor_package and is_minor)):
+                return JsonResponse(
+                    {
+                        "error": "Type of registrable account does not match this type of customer account.",
+                        "error_i18n": "typeOfRegistrableAccountNotMatch",
+                    },
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+           
             # Create new questionnaire object
             running_id = (
                 questionnaire_v2.objects.latest("id").id + 1
