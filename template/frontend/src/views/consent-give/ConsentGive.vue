@@ -149,6 +149,7 @@ const consent_giver = ref('')
 const hn = ref()
 const is_active = ref()
 const is_permitted = ref()
+const is_parent_permitted = ref()
 const ws_token = ref('')
 const customer_id = ref('')
 const staff_id = ref('')
@@ -185,6 +186,7 @@ async function decryptURL() {
         hn: route.params.hn,
         is_active: route.params.is_active,
         is_permitted: route.params.is_permitted,
+        is_parent_permitted: route.params.is_parent_permitted
       },
     }
 

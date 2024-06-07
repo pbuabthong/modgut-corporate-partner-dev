@@ -75,30 +75,37 @@ class ConsentRequest(APIView):
             )
 
             # Get the affiliate objects for the customer's affiliates
-            affiliates = affiliate.objects.filter(id__in=customer_affiliate_ids)
-            registered_partners = group_by_partner_id(list(affiliates.values()))
+            customer_affiliates = affiliate.objects.filter(
+                id__in=customer_affiliate_ids
+            )
+            customer_registered_partners = group_by_partner_id(
+                list(customer_affiliates.values())
+            )
 
-            has_permission_for_partner = False
+            customer_has_permission_for_partner = False
+            parent_has_permission_for_partner = None
             is_requester_registered = False
 
-            if registered_partners:
+            if customer_registered_partners:
                 requester_partner_id = request.user.partner.id
                 is_requester_registered = any(
                     partner["partner_id"] == requester_partner_id
-                    for partner in registered_partners
+                    for partner in customer_registered_partners
                 )
 
                 if not is_requester_registered:
                     partner_obj = partner.objects.get(id=requester_partner_id)
-                    has_permission_for_partner = register_with_partner.objects.filter(
-                        user=cid, partner=partner_obj
-                    ).exists()
+                    customer_has_permission_for_partner = (
+                        register_with_partner.objects.filter(
+                            user=cid, partner=partner_obj
+                        ).exists()
+                    )
                 else:
-                    has_permission_for_partner = True
+                    customer_has_permission_for_partner = True
             # -------------------------------------------------------------------
 
             # in case Exist Customer: re-check hn
-            if not has_permission_for_partner:
+            if not customer_has_permission_for_partner:
                 if not hn or hn == "None":
                     return JsonResponse(
                         {
@@ -125,12 +132,48 @@ class ConsentRequest(APIView):
 
             customer_obj = customer.objects.get(pk=cid)
 
+            if customer_obj.parent:
+                # Get the list of affiliate IDs for the given customer
+                pid = customer_obj.parent.id
+                parent_affiliate_ids = (
+                    affiliate_customer.objects.filter(customer_id=pid)
+                    .order_by("created_at")
+                    .values_list("affiliate_id", flat=True)
+                )
+
+                # Get the affiliate objects for the customer's affiliates
+                parent_affiliates = affiliate.objects.filter(
+                    id__in=parent_affiliate_ids
+                )
+                parent_registered_partners = group_by_partner_id(
+                    list(parent_affiliates.values())
+                )
+
+                is_requester_registered = False
+
+                if parent_registered_partners:
+                    requester_partner_id = request.user.partner.id
+                    is_requester_registered = any(
+                        partner["partner_id"] == requester_partner_id
+                        for partner in parent_registered_partners
+                    )
+
+                    if not is_requester_registered:
+                        partner_obj = partner.objects.get(id=requester_partner_id)
+                        parent_has_permission_for_partner = (
+                            register_with_partner.objects.filter(
+                                user=pid, partner=partner_obj
+                            ).exists()
+                        )
+                    else:
+                        parent_has_permission_for_partner = True
+
             # [VALIDATION] Check if customer has active consent
-            has_active_consent = consent.objects.filter(
+            customer_has_active_consent = consent.objects.filter(
                 user=customer_obj, status="active"
             ).exists()
 
-            if has_active_consent and has_permission_for_partner:
+            if customer_has_active_consent and customer_has_permission_for_partner:
                 logging.info(f"Customer (id:{cid}) already has active consent.")
                 return JsonResponse(
                     {
@@ -204,8 +247,11 @@ class ConsentRequest(APIView):
                 request.user.id,
                 token,
                 hn,
-                has_active_consent,
-                has_permission_for_partner,
+                customer_has_active_consent,
+                customer_has_permission_for_partner,
+                "None"
+                if parent_has_permission_for_partner is None
+                else parent_has_permission_for_partner,
             )
 
             # Send Email or SMS
@@ -319,22 +365,34 @@ class ConsentResponse(APIView):
             is_withdraw = request.query_params.get("is_withdraw", None)
             hn = request.query_params.get("hn", None)
             is_active = request.query_params.get("is_active", None)
-            is_permitted = request.query_params.get("is_permitted", None)
+            is_customer_permitted = request.query_params.get(
+                "is_customer_permitted", None
+            )
+            is_parent_permitted = request.query_params.get("is_parent_permitted", None)
 
             # Decrypt parameters
-            [uid, contact_val, cs_type, sid, ws_token, hn, is_active, is_permitted] = (
-                decrypt_customer_info(
-                    request,
-                    uidb64,
-                    token,
-                    contact,
-                    consent_type,
-                    staff_id,
-                    ws_token,
-                    hn,
-                    is_active,
-                    is_permitted,
-                )
+            [
+                uid,
+                contact_val,
+                cs_type,
+                sid,
+                ws_token,
+                hn,
+                is_active,
+                is_customer_permitted,
+                is_parent_permitted,
+            ] = decrypt_customer_info(
+                request,
+                uidb64,
+                token,
+                contact,
+                consent_type,
+                staff_id,
+                ws_token,
+                hn,
+                is_active,
+                is_customer_permitted,
+                is_parent_permitted,
             )
 
             # Check if customer has active consent
@@ -342,7 +400,12 @@ class ConsentResponse(APIView):
                 user_id=uid, status="active"
             ).exists()
 
-            if not is_withdraw and has_active_consent and is_permitted == "True":
+            if (
+                not is_withdraw
+                and has_active_consent
+                and is_customer_permitted == "True"
+                and is_parent_permitted == "True"
+            ):
                 logging.info(f"Customer (id:{uid}) already has active consent.")
                 return JsonResponse(
                     {
@@ -369,7 +432,8 @@ class ConsentResponse(APIView):
                     "ws_token": ws_token,
                     "hn": hn,
                     "is_active": is_active,
-                    "is_permitted": is_permitted,
+                    "is_customer_permitted": is_customer_permitted,
+                    "is_parent_permitted": is_parent_permitted,
                 },
                 safe=False,
             )
@@ -769,7 +833,15 @@ class ConsentWithdraw(APIView):
 
             # Generate url for customer
             url = generate_url_consent_slug(
-                customer_obj, destination, consent_type, request.user.id, token
+                customer_obj,
+                destination,
+                consent_type,
+                request.user.id,
+                token,
+                hn="None",
+                is_active="None",
+                is_customer_permitted="None",
+                is_parent_permitted="None",
             )
 
             # 😺TODO: Send Email or SMS
