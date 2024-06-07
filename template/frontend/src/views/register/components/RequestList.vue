@@ -3,7 +3,7 @@
     <p class="tw-text-base tw-ml-2">{{ t('title.requestAndDocs') }}</p>
 
     <div
-      v-if="!isCustomerPermitted && isMinorCustomer"
+      v-if="!isPermitted && isMinorCustomer"
       class="tw-bg-slate-200 tw-flex tw-items-center tw-pr-4 tw-py-2 tw-rounded-full tw-my-2"
     >
       <div class="tw-w-10 tw-text-center"><i class="fa-solid fa-user tw-text-slate-500"></i></div>
@@ -11,7 +11,7 @@
     </div>
 
     <div
-      v-if="(!isCustomerPermitted && !isMinorCustomer) || (!isParentPermitted && isMinorCustomer)"
+      v-if="(!isPermitted && !isMinorCustomer) || (!isParentPermitted && isMinorCustomer)"
       class="tw-bg-slate-200 tw-flex tw-items-center tw-pr-4 tw-py-2 tw-rounded-full tw-my-2"
     >
       <div class="tw-w-10 tw-text-center">
@@ -52,7 +52,7 @@ const router = useRouter()
 const route = useRoute()
 
 const isActive = computed(() => route.query.isActive === 'true')
-const isCustomerPermitted = computed(() => route.query.isCustomerPermitted === 'true')
+const isPermitted = computed(() => route.query.isPermitted === 'true')
 const isParentPermitted = computed(() => route.query.isParentPermitted === 'true')
 const isMinorCustomer = computed(() => route.query.isMinorCustomer === 'true')
 </script>

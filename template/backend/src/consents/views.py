@@ -365,8 +365,8 @@ class ConsentResponse(APIView):
             is_withdraw = request.query_params.get("is_withdraw", None)
             hn = request.query_params.get("hn", None)
             is_active = request.query_params.get("is_active", None)
-            is_customer_permitted = request.query_params.get(
-                "is_customer_permitted", None
+            is_permitted = request.query_params.get(
+                "is_permitted", None
             )
             is_parent_permitted = request.query_params.get("is_parent_permitted", None)
 
@@ -379,7 +379,7 @@ class ConsentResponse(APIView):
                 ws_token,
                 hn,
                 is_active,
-                is_customer_permitted,
+                is_permitted,
                 is_parent_permitted,
             ] = decrypt_customer_info(
                 request,
@@ -391,7 +391,7 @@ class ConsentResponse(APIView):
                 ws_token,
                 hn,
                 is_active,
-                is_customer_permitted,
+                is_permitted,
                 is_parent_permitted,
             )
 
@@ -403,7 +403,7 @@ class ConsentResponse(APIView):
             if (
                 not is_withdraw
                 and has_active_consent
-                and is_customer_permitted == "True"
+                and is_permitted == "True"
                 and is_parent_permitted == "True"
             ):
                 logging.info(f"Customer (id:{uid}) already has active consent.")
@@ -432,7 +432,7 @@ class ConsentResponse(APIView):
                     "ws_token": ws_token,
                     "hn": hn,
                     "is_active": is_active,
-                    "is_customer_permitted": is_customer_permitted,
+                    "is_permitted": is_permitted,
                     "is_parent_permitted": is_parent_permitted,
                 },
                 safe=False,

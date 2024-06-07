@@ -13,12 +13,21 @@
       v-html="getTitle"
       v-if="consentPlainText"
     ></p>
-    <PermissionPlaintext
-      :consentPlainText="consentPlainText"
-      v-if="!is_permitted && consentPlainText"
-    />
-    <hr class="solid tw-my-6" v-if="!is_permitted && !is_active" />
-    <ConsentPlainText :consentPlainText="consentPlainText" v-if="!is_active && consentPlainText" />
+    <div v-if="consentPlainText">
+      <div v-if="is_minor_customer">
+        <MinorPermissionPlainText v-if="!is_permitted" :consent-plain-text="consentPlainText" />
+        <hr v-if="!is_permitted && !is_parent_permitted" class="tw-my-10" />
+        <PermissionPlaintext v-if="!is_parent_permitted" :consent-plain-text="consentPlainText" />
+        <hr v-if="!is_parent_permitted && !is_active" class="tw-my-10" />
+        <MinorConsentPlainText v-if="!is_active" :consent-plain-text="consentPlainText" />
+      </div>
+      <div v-else>
+        <PermissionPlaintext v-if="!is_permitted" :consent-plain-text="consentPlainText" />
+        <hr v-if="!is_permitted && !is_active" class="tw-my-10" />
+        <ConsentPlainText v-if="!is_active" :consent-plain-text="consentPlainText" />
+      </div>
+    </div>
+    <hr class="tw-my-10" />
     <div class="tw-mt-6">
       <Message v-if="displayMessage.isShown" :severity="displayMessage.severity" :closable="false">
         {{ displayMessage.message }}
@@ -115,7 +124,9 @@ import Checkbox from 'primevue/checkbox'
 import Dialog from '@/components/Dialog.vue'
 import CButton from '@/components/Button.vue'
 import InputBox from '@/components/InputBox.vue'
+import MinorConsentPlainText from '../consent-give/components/MinorConsentPlainText.vue'
 import ConsentPlainText from '../consent-give/components/ConsentPlainText.vue'
+import MinorPermissionPlainText from '../consent-give/components/MinorPermissionPlainText.vue'
 import PermissionPlaintext from '../consent-give/components/PermissionPlainText.vue'
 
 import { getCSRFConfig } from '@/utils/auth'
@@ -149,6 +160,7 @@ const consent_giver = ref('')
 const hn = ref()
 const is_active = ref()
 const is_permitted = ref()
+const is_minor_customer = ref()
 const is_parent_permitted = ref()
 const ws_token = ref('')
 const customer_id = ref('')
@@ -186,17 +198,17 @@ async function decryptURL() {
         hn: route.params.hn,
         is_active: route.params.is_active,
         is_permitted: route.params.is_permitted,
-        is_parent_permitted: route.params.is_parent_permitted
+        is_parent_permitted: route.params.is_parent_permitted,
       },
     }
 
     const result = await axios.get(`/api/consent/response`, params)
 
     hn.value = result.data.hn
-    console.log(result.data)
-
-    is_active.value = result.data.is_active === 'False' ? undefined : '1'
-    is_permitted.value = result.data.is_permitted === 'False' ? undefined : '1'
+    is_active.value = result.data.is_active === 'False' ? undefined : true
+    is_permitted.value = result.data.is_permitted === 'False' ? undefined : true
+    is_minor_customer.value = result.data.is_parent_permitted != 'None'
+    is_parent_permitted.value = result.data.is_parent_permitted === 'False' ? undefined : true
     customer_id.value = result.data.uid
     consent_destination.value = result.data.contact
     consent_type.value = result.data.consent_type
@@ -377,7 +389,7 @@ const handleScroll = () => {
   const scrollTop = document.documentElement.scrollTop
   const clientHeight = document.documentElement.clientHeight
 
-  if (scrollTop + clientHeight >= scrollHeight) {
+  if (Math.ceil(scrollTop + clientHeight) >= scrollHeight) {
     visible.value = false
   } else {
     visible.value = true
