@@ -262,7 +262,7 @@
     "currentUserHasNoAffiliate": "Cannot do this action because you are not assigned to any affiliate.",
     "businessNotAllowed": "Unable to register this sample collection kit because it has a Business code of {info}, which does not match the Business code specified for this partner's website.",
     "distributorNotAllowed": "Unable to register this sample collection kit because it has a Distributor code of {info}, which does not match the Distributor code specified for this partner's website.",
-    "minorPackagesNotAvailable": "Unable to proceed as the system currently does not support packages for minors.",
+    "packagesNotAvailable": "Unable to proceed as the system does not support this package.",
     "testKitExpired": "Unable to proceed because this test kit has expired.",
     "invalidHashCode": "Invalid Sample Collection Kit Code.",
     "permissionDeniedViewAccount": "You do not have permission to view this account.",
