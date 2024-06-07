@@ -307,7 +307,7 @@
     "unknown": "An unknown error occurred. Please refresh the page and try again. If the problem persists, please contact Modgut's IT administrators for more information.",
     "pageNotFound": {
       "title": "Page Not Found",
-      "description": "Please check the correctness of the URL or try again later.",
+      "description": "Please check whether the given url is correct or try again later.",
       "backToHome": "Back to Home"
     },
     "invalidWebConfig": "Some of the web configuration data is invalid. Please provide complete configuration settings and check again."
