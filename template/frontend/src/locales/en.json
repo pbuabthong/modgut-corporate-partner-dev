@@ -158,7 +158,8 @@
     "relation": "The minor's relationship is",
     "parent":"Parent",
     "previewLogoBanner": "Preview logo on the email banner",
-    "previewLogoWebsite": "Preview logo on the web application"
+    "previewLogoWebsite": "Preview logo on the web application",
+    "accountType": "Account Type"
   },
   "id": {
     "account": "Account ID",

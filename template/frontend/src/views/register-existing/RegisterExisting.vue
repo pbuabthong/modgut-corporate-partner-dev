@@ -64,6 +64,10 @@
           </div>
         </div>
       </template>
+      <template #col(account_type)="slotProps">
+        <p v-if="slotProps.datatable.data.account_type == 'minor'">{{ t('title.minor') }}</p>
+        <p v-else>{{ t('title.adult') }}</p>
+      </template>
       <template #action="slotProps">
         <div class="tw-text-left">
           <div

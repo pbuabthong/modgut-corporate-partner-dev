@@ -160,7 +160,8 @@
     "shortRelation": "ความสัมพันธ์",
     "parent":"ผู้ปกครอง",
     "previewLogoBanner": "ตัวอย่างโลโก้ที่แบนเนอร์ของอีเมล",
-    "previewLogoWebsite": "ตัวอย่างโลโก้ที่เว็บแอปพลิเคชัน"
+    "previewLogoWebsite": "ตัวอย่างโลโก้ที่เว็บแอปพลิเคชัน",
+    "accountType": "ประเภทบัญชี"
   },
   "id": {
     "account": "รหัสผู้ใช้",

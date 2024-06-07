@@ -77,6 +77,7 @@ export function useCustomer() {
       location: customer.affiliate.location,
       number_of_registered_kit: customer.number_of_registered_kit,
       status: customer.status,
+      account_type: customer.account_type
     })) as ICustomerExistingDT[]
   }
 

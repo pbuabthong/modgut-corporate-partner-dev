@@ -10,6 +10,11 @@ export function useExistingCustomerTable() {
       sortable: true,
       scale: 3,
     },
+    account_type: {
+      titleKey: 'title.accountType',
+      sortable: true,
+      scale: 2,
+    },
     affiliate: {
       titleKey: 'title.affiliate',
       sortable: true,

@@ -120,6 +120,7 @@ class AffiliateCustomerDetailedSerializer(AffiliateCustomerSerializer):
     middle_name = serializers.SerializerMethodField()
     last_name = serializers.SerializerMethodField()
     status = serializers.SerializerMethodField()
+    account_type = serializers.SerializerMethodField()
 
     class Meta:
         model = affiliate_customer
@@ -132,6 +133,7 @@ class AffiliateCustomerDetailedSerializer(AffiliateCustomerSerializer):
             "hn",
             "number_of_registered_kit",
             "status",
+            "account_type"
         ]
 
     def get_id(self, obj):
@@ -159,6 +161,12 @@ class AffiliateCustomerDetailedSerializer(AffiliateCustomerSerializer):
         return (
             active_consent_objs[0].consent_type if len(active_consent_objs) else "Not Consented"
         )
+    
+    def get_account_type(self, obj):
+        customer_obj = customer.objects.get(pk=obj.customer_id)
+        if customer_obj.parent:
+            return "minor"
+        return "adult"
 
 
 class UserInfoSerializer(UserAccountSerializer):
