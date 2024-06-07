@@ -96,6 +96,8 @@ export interface IExistingCustomerDT {
   fullname: string
   is_partner_customer: boolean
   is_affiliate_customer: boolean
+  account_type: string
+  parent_id: number
 }
 
 interface IExistingCustomer {

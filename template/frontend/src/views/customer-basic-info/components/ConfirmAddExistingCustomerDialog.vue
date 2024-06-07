@@ -72,10 +72,6 @@ import { getFullname } from '@/utils/profile'
 import { useLoading } from '@/composables/loading'
 const { isLoading, setLoading } = useLoading(false)
 
-import { useRoute, useRouter } from 'vue-router'
-const route = useRoute()
-const router = useRouter()
-
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
 
@@ -104,6 +100,8 @@ const validationError = ref<ValidationError>()
 import { useError } from '@/composables/error'
 const { getResponseErrorMessage } = useError()
 
+const emit = defineEmits(['success'])
+
 async function validation() {
   try {
     validationError.value = undefined
@@ -120,36 +118,8 @@ async function validation() {
     // Check HN availability
     await axios.get('/api/partner-customer/check_hn', { params: { hn: hn.value } })
 
-    // Check customer permission
-    const params = { customer_id: props.customer?.id, hn: hn.value }
-    const customerPermission = await axios.get('/api/partner-customer/is_permitted', { params })
-
-    // check consent and permission
-    const isMinorCustomer = props.customer?.parent_id != undefined
-    if (!isMinorCustomer) {
-      if (!customerPermission.data.is_active || !customerPermission.data.is_permitted) {
-        return router.push({
-          name: 'consentTypes',
-          query: {
-            cid: props.customer?.id,
-            hn: hn.value,
-            isActive: customerPermission.data.is_active,
-            isPermitted: customerPermission.data.is_permitted,
-          },
-        })
-      }
-    } else if (isMinorCustomer) {
-      return router.push({
-        name: 'parentTypes',
-        query: {
-          cid: props.customer?.id,
-          hn: hn.value,
-          isActive: customerPermission.data.is_active,
-          isPermitted: customerPermission.data.is_permitted,
-          isParentPermitted: customerPermission.data.is_parent_permitted
-        },
-      })
-    }
+    // Emit event for success
+    emit('success', { success: true, hn: hn.value })
   } catch (error) {
     displayMessage.value.severity = 'error'
     console.error(error)

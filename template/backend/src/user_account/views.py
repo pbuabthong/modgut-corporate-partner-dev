@@ -477,6 +477,31 @@ class User(APIView):
 
 
 class Parent(APIView):
+    def get(self, request):
+        cid = request.query_params.get("cid", None)
+        try:
+            customer_obj = customer.objects.get(pk=cid)
+        except customer.DoesNotExist:
+            return JsonResponse(
+                {
+                    "error": "Customer does not exist",
+                },
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        try:
+            parent_obj = customer.objects.get(pk=customer_obj.parent.id)
+        except customer.DoesNotExist:
+            return JsonResponse(
+                {
+                    "error": "Parent does not exist",
+                },
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        parent_obj = ExistingUserSerializer(parent_obj, context={"request": request})
+
+        return JsonResponse(parent_obj.data, safe=False)
+
     @method_decorator(csrf_protect)
     @method_decorator(permission_required("edit_customer"))
     def put(self, request):

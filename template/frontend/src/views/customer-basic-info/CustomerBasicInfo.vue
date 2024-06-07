@@ -127,8 +127,17 @@
         @click="handleConfirmDialog"
       />
     </div>
-    <ConfirmAddExistingCustomerDialog ref="confirmAddExistingCustomer" :customer="formData" />
-    <ConfirmAddExistingParent ref="confirmAddExistingParent" :customer="formData" :parent="parentFormData" />
+    <ConfirmAddExistingCustomerDialog
+      ref="confirmAddExistingCustomer"
+      :customer="formData"
+      @success="handleSuccessfulLeave"
+    />
+    <ConfirmAddExistingParent
+      ref="confirmAddExistingParent"
+      :customer="formData"
+      :parent="parentFormData"
+      @success="handleSuccessfulLeave"
+    />
   </div>
 </template>
 
@@ -138,6 +147,8 @@ import Container from '@/components/Container.vue'
 import RadioButton from 'primevue/radiobutton'
 import ConfirmAddExistingCustomerDialog from '../customer-basic-info/components/ConfirmAddExistingCustomerDialog.vue'
 import ConfirmAddExistingParent from '../customer-basic-info/components/ConfirmAddExistingParent.vue'
+
+import axios, { AxiosError } from 'axios'
 
 import { useRoute, useRouter } from 'vue-router'
 const route = useRoute()
@@ -207,6 +218,78 @@ function handleConfirmDialog() {
     confirmAddExistingCustomer.value.visible = true
   } else {
     confirmAddExistingParent.value.visible = true
+  }
+}
+
+// successful leave
+import { useLoading } from '@/composables/loading'
+const { isLoading, setLoading } = useLoading(false)
+
+import { useDisplayMessage } from '@/composables/displayMessage'
+const { displayMessage } = useDisplayMessage()
+
+import { useError } from '@/composables/error'
+const { getResponseErrorMessage } = useError()
+
+interface emitDataType {
+  success: boolean,
+  hn: string
+}
+
+async function handleSuccessfulLeave(data: emitDataType) {
+  try {
+    if (!data.success) return
+
+    displayMessage.value.isShown = false
+
+    // Prevent multiple submission
+    if (isLoading.value) return
+    setLoading(true)
+
+    // Check customer permission
+    const params = { customer_id: formData.value.id }
+    const customerPermission = await axios.get('/api/partner-customer/is_permitted', { params })
+
+    // check consent and permission
+    const isMinorCustomer = formData.value.parent_id != undefined
+    if (!isMinorCustomer) {
+      if (!customerPermission.data.is_active || !customerPermission.data.is_permitted) {
+        return router.push({
+          name: 'consentTypes',
+          query: {
+            cid: formData.value.id,
+            hn: data.hn ? data.hn : formData.value.hn,
+            isActive: customerPermission.data.is_active,
+            isPermitted: customerPermission.data.is_permitted,
+          },
+        })
+      }
+    } else if (isMinorCustomer) {
+      return router.push({
+        name: 'parentTypes',
+        query: {
+          cid: formData.value.id,
+          hn: data.hn ? data.hn : formData.value.hn,
+          isActive: customerPermission.data.is_active,
+          isPermitted: customerPermission.data.is_permitted,
+          isParentPermitted: customerPermission.data.is_parent_permitted,
+        },
+      })
+    }
+  } catch (error) {
+    displayMessage.value.severity = 'error'
+    console.error(error)
+
+    if (error instanceof AxiosError) {
+      const e = getResponseErrorMessage(error)
+      displayMessage.value.message = e.message
+    } else {
+      displayMessage.value.message = t('error.unknown')
+    }
+
+    displayMessage.value.isShown = true
+  } finally {
+    setLoading(false)
   }
 }
 </script>

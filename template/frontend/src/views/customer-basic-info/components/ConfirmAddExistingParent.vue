@@ -4,6 +4,14 @@
       <div class="tw-text-lg tw-font-medium">
         {{ t('instruction.confirmAddNewParent.title') }}
       </div>
+      <Message
+        v-if="displayMessage.isShown"
+        :severity="displayMessage.severity"
+        :closable="false"
+        class="tw-text-left"
+      >
+        {{ displayMessage.message }}
+      </Message>
       <div class="tw-flex tw-items-center">
         <label class="tw-mr-2 tw-mb-0 tw-mt-2 tw-w-44 tw-text-right">{{ t('title.parent') }}</label>
         <InputBox
@@ -68,8 +76,9 @@
 </template>
 
 <script setup lang="ts">
-import { ref, PropType, computed } from 'vue'
+import { ref, PropType } from 'vue'
 import axios, { AxiosError } from 'axios'
+import { getCSRFConfig } from '@/utils/auth'
 
 import InputBox from '@/components/InputBox.vue'
 import Dialog from '@/components/Dialog.vue'
@@ -79,9 +88,8 @@ import { getFullname } from '@/utils/profile'
 import { useLoading } from '@/composables/loading'
 const { isLoading, setLoading } = useLoading(false)
 
-import { useRoute, useRouter } from 'vue-router'
+import { useRoute } from 'vue-router'
 const route = useRoute()
-const router = useRouter()
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
@@ -98,48 +106,38 @@ const props = defineProps({
   parent: { type: Object as PropType<ICustomerProfile>, require: true },
 })
 
-// get affiliate
-import { accountAuthStore } from '@/stores/auth'
-const affiliate = computed(() => accountAuthStore.affiliate)
-
 // validate
-import { ValidationError } from 'joi'
-import { validateHN } from '@/views/customer-info/validators/customer'
 import { useDisplayMessage } from '@/composables/displayMessage'
 const { displayMessage } = useDisplayMessage()
-const validationError = ref<ValidationError>()
 
 import { useError } from '@/composables/error'
 const { getResponseErrorMessage } = useError()
 
+const emit = defineEmits(['success'])
+
 async function handleAddExistingParent() {
   try {
-    validationError.value = undefined
     displayMessage.value.isShown = false
 
     // Prevent multiple submission
     if (isLoading.value) return
     setLoading(true)
 
-    // Check customer permission
-    const params = { cid: props.customer?.id, pid: route.query.pid, relation: relation.value }
-    const result = await axios.put('/api/customer_account/parent', { params })
+    // update new parent
+    const body = {
+      cid: props.customer?.id,
+      pid: route.query.pid,
+      relation: relation.value,
+    }
+    await axios.put('/api/customer_account/parent', body, getCSRFConfig())
 
-    console.log(result.data)
-
-    // Emit event for existing customer handling
-    // emit('toHandleLeaveForExistCustomer', {
-    //   customer: customer,
-    //   customer_permission: customerPermission,
-    // })
+    // Emit event for success
+    emit('success', { success: true })
   } catch (error) {
     displayMessage.value.severity = 'error'
     console.error(error)
 
-    if (error instanceof ValidationError) {
-      validationError.value = error
-      displayMessage.value.message = t('error.invalidCustomerProfile')
-    } else if (error instanceof AxiosError) {
+    if (error instanceof AxiosError) {
       const e = getResponseErrorMessage(error)
       displayMessage.value.message = e.message
     } else {

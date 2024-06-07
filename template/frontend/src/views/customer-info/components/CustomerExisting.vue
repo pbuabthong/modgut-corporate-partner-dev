@@ -58,6 +58,10 @@
             </div>
           </div>
         </template>
+        <template #col(account_type)="slotProps">
+          <p v-if="slotProps.datatable.data.account_type == 'minor'">{{ t('title.minor') }}</p>
+          <p v-else>{{ t('title.adult') }}</p>
+        </template>
         <template #action="slotProps">
           <div class="tw-flex tw-items-center tw-justify-end tw-gap-2">
             <button
@@ -67,6 +71,12 @@
               <i class="fa-solid fa-circle-info"></i>
             </button>
             <button
+              :disabled="
+                (slotProps.datatable.data.account_type == 'minor' &&
+                  (route.name == 'registerNewAdult' || route.name == 'registerNewParent')) ||
+                (slotProps.datatable.data.account_type == 'adult' &&
+                  route.name == 'registerNewMinor')
+              "
               @click="
                 toggleSelect(
                   slotProps.datatable.data.id,
@@ -112,12 +122,11 @@
       ref="alreadyHavePendingTestKit"
       @confirm="checkCustomerRegister"
     />
-    <!-- <ConfirmAddExistingCustomerDialog
+    <ConfirmAddExistingCustomerDialog
       ref="addExistingCustomer"
       v-if="selected"
       :selected="selected"
-      @toHandleLeaveForExistCustomer="handleLeaveForExistingCustomer"
-    /> -->
+    />
   </div>
 </template>
 <script lang="ts" setup>
@@ -129,7 +138,6 @@ import Dialog from 'primevue/dialog'
 import DataTable from '@/components/DataTable.vue'
 import Button from '@/components/Button.vue'
 import AlreadyHavePendingTestKitDialog from './AlreadyHavePendingTestKitDialog.vue'
-import ConfirmAddExistingCustomerDialog from './ConfirmAddExistingCustomerDialog.vue'
 
 import { ICustomerProfile, IExistingCustomerDT } from '@/types/data'
 import { getCSRFConfig } from '@/utils/auth'
@@ -143,7 +151,7 @@ const props = defineProps({
   },
   validationError: { type: Object as PropType<ValidationError> },
 })
-const emit = defineEmits(['selectExisting', 'check', 'toHandleLeaveForExistCustomer'])
+const emit = defineEmits(['selectExisting', 'check'])
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
@@ -246,7 +254,7 @@ function checkCustomerRegister() {
   if (selected.value) {
     // case: เจอลูกค้าผู้ใหญ่ที่เคยลงทะเบียน
     if (route.name == 'registerNewParent') {
-      // TODO: if parent of minor is already is route.query.pid, push router to consentTypes or registerKit
+      // 😺 TODO: if parent of minor is already is route.query.pid, push router to consentTypes or registerKit
       return router.push({
         name: 'registerCustomerBasicInfo',
         params: { cid: route.query.cid as string },
@@ -264,7 +272,6 @@ function checkCustomerRegister() {
           name: 'registerCustomerBasicInfo',
           params: { cid: selected.value.id },
         })
-        // handleConfirmAddExistingCustomer() // dialog ยืนยันเพื่อกรอก HN
       }
     } else if (isMinorCustomer) {
       return router.push({
@@ -293,10 +300,6 @@ async function checkAlreadyHavePendingTestKit() {
   }
 }
 
-function handleConfirmAddExistingCustomer() {
-  addExistingCustomer.value.visible = true
-}
-
 // Handle submit selected customer
 function handleSelectExisting() {
   if (!selected.value) return
@@ -318,17 +321,14 @@ function closeDialog() {
 // View Customer Profile ---------------------------------------------------------------------
 
 function viewCustomerInfo(id: number) {
+  // TODO: view page
+  console.log(id)
+
   // const routeData = router.resolve({ name: 'customerBasicInfo', params: { id } })
   // window.open(routeData.href, '_blank')
 }
 
-const addExistingCustomer = ref()
-
 // -------------------------------------------------------------------------------------------
 
 // For Clear Dirty Before Post Affiliate Exisiting Customer
-
-function handleLeaveForExistingCustomer(selected: Object) {
-  emit('toHandleLeaveForExistCustomer', selected)
-}
 </script>

@@ -220,6 +220,7 @@ class ExistingUserSerializer(serializers.ModelSerializer):
     identification_card_number = serializers.SerializerMethodField()
     is_partner_customer = serializers.SerializerMethodField()
     is_affiliate_customer = serializers.SerializerMethodField()
+    account_type = serializers.SerializerMethodField()
     parent_id = serializers.SerializerMethodField()
 
     class Meta:
@@ -230,6 +231,7 @@ class ExistingUserSerializer(serializers.ModelSerializer):
             "identification_card_number",
             "is_partner_customer",
             "is_affiliate_customer",
+            "account_type",
             "parent_id"
         ]
 
@@ -273,6 +275,11 @@ class ExistingUserSerializer(serializers.ModelSerializer):
             customer_id=obj.id, affiliate=request.user.affiliate
         )
         return len(affiliate_customer_objs) > 0
+    
+    def get_account_type(self, obj):
+        if obj.parent:
+            return "minor"
+        return "adult"
     
     def get_parent_id(self, obj):
         if (obj.parent):
