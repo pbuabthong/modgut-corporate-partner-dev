@@ -1,6 +1,6 @@
 <template>
   <div>
-    <Container :title="t('title.healthInfo')" type="2Columns" bordered showAsColOnMd>
+    <Container :title="t('title.healthInfo')" type="2Columns" bordered mdColumn>
       <template #left>
         <div class="tw-mb-6">
           <label class="tw-font-medium">{{ t('title.healthUnderlyingDiseases') }}</label>

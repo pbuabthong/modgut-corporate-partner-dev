@@ -9,6 +9,8 @@ class CustomPermission(Permission):
         proxy = True
         default_permissions = ()
         permissions = (
+            # Dashboard
+            ("custom_view_dashboard", "View dashboard"),
             # Account (Staff Account)
             ("view_staff_account", "View staff account"),
             ("create_staff_account", "Create staff account"),
