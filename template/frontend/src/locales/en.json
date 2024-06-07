@@ -166,7 +166,8 @@
     "previewLogoBanner": "Preview logo on the email banner",
     "previewLogoWebsite": "Preview logo on the web application",
     "kitStatuses": "Sample Collection Kit Statuses",
-    "accountType": "Account Type"
+    "accountType": "Account Type",
+    "requestAndDocs": "Request/Document Submitted"
   },
   "id": {
     "account": "Account ID",

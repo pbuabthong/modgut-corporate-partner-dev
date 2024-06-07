@@ -273,6 +273,7 @@ async function handleSuccessfulLeave(data: emitDataType) {
           isActive: customerPermission.data.is_active,
           isPermitted: customerPermission.data.is_permitted,
           isParentPermitted: customerPermission.data.is_parent_permitted,
+          isMinorCustomer: 'true'
         },
       })
     }

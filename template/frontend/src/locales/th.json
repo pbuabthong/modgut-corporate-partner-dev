@@ -169,7 +169,12 @@
     "previewLogoBanner": "ตัวอย่างโลโก้ที่แบนเนอร์ของอีเมล",
     "previewLogoWebsite": "ตัวอย่างโลโก้ที่เว็บแอปพลิเคชัน",
     "kitStatuses": "สถานะชุดเก็บตัวอย่าง",
-    "accountType": "ประเภทบัญชี"
+    "accountType": "ประเภทบัญชี",
+    "requestAndDocs": "คำขอ/เอกสารที่จัดส่ง",
+    "requestToRegisterMinor": "คำขอลงทะเบียนบัญชีผู้เยาว์",
+    "requestToRegisterAdult": "คำขอลงทะเบียนบัญชีผู้ใหญ่",
+    "consentForMinor": "เอกสารให้คำยินยอมสำหรับผู้เยาว์",
+    "consentForAdult": "เอกสารให้คำยินยอมสำหรับผู้ใหญ่"
   },
   "id": {
     "account": "รหัสผู้ใช้",

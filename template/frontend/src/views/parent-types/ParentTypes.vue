@@ -26,7 +26,7 @@
         </JumboButton>
         <JumboButton
           @click.native="
-            router.push({ name: 'consentRequest', query: { channel: 'email', ...route.query } })
+            router.push({ name: 'consentTypes', query: { ...route.query } })
           "
           outlined
         >
