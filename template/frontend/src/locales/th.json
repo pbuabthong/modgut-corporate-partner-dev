@@ -29,6 +29,8 @@
     "affiliatesCentralEmail": "อีเมลกลางของหน่วยงานย่อย",
     "customerInfo": "ข้อมูลลูกค้า",
     "basicCustomerInfo": "ข้อมูลลูกค้าพื้นฐาน",
+    "basicMinorInfo": "ข้อมูลผู้เยาว์พื้นฐาน",
+    "basicParentInfo": "ข้อมูลผู้ปกครองพื้นฐาน",
     "customer": "ลูกค้า",
     "customers": "รายการลูกค้า",
     "customersNumber": "จำนวนลูกค้า",
