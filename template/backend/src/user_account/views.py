@@ -245,7 +245,7 @@ class User(APIView):
         other_underlying_diseases = request.data.get("other_underlying_diseases")
         other_abnormalities = request.data.get("other_abnormalities")
         parent_id = request.data.get("parent_id")
-        if parent_id is not None: relation = request.data.get("relation")
+        if parent_id is not None: relation = request.data.get("relation").upper()
         else: relation = None
 
         # Format / Calculate data
