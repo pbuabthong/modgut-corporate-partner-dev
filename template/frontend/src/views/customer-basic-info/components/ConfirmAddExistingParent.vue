@@ -4,7 +4,7 @@
       <div class="tw-text-lg tw-font-medium">
         {{ t('instruction.confirmAddNewParent.title') }}
       </div>
-      <div class="tw-flex tw-items-center ">
+      <div class="tw-flex tw-items-center">
         <label class="tw-mr-2 tw-mb-0 tw-mt-2 tw-w-44 tw-text-right">{{ t('title.parent') }}</label>
         <InputBox
           id="fullname"
@@ -15,7 +15,7 @@
           class="tw-w-full tw-my-0"
         />
       </div>
-      <div class="tw-flex tw-items-center ">
+      <div class="tw-flex tw-items-center">
         <label class="tw-mr-2 tw-mb-0 tw-mt-2 tw-w-44 tw-text-right">{{
           t('title.ofMinor')
         }}</label>
@@ -29,9 +29,9 @@
         />
       </div>
       <div class="tw-flex tw-items-center tw-mt-2">
-        <label class="tw-mr-2 tw-mb-0 tw-mt-2 tw-w-44 tw-text-right">{{
-          t('title.relation')
-        }}<span class="tw-text-red-500">*</span></label>
+        <label class="tw-mr-2 tw-mb-0 tw-mt-2 tw-w-44 tw-text-right"
+          >{{ t('title.relation') }}<span class="tw-text-red-500">*</span></label
+        >
         <InputBox
           id="relation"
           v-model="relation"
@@ -53,7 +53,7 @@
           class="c-btn-slate"
         />
         <Button
-          @click=""
+          @click="handleAddExistingParent"
           :label="t('common.confirm')"
           icon="fa-solid fa-caret-right"
           :isLoading="isLoading"
@@ -94,8 +94,8 @@ const visible = ref(false)
 defineExpose({ visible })
 
 const props = defineProps({
-  customer: { type: Object as PropType<ICustomerProfile> },
-  parent: { type: Object as PropType<ICustomerProfile> },
+  customer: { type: Object as PropType<ICustomerProfile>, require: true },
+  parent: { type: Object as PropType<ICustomerProfile>, require: true },
 })
 
 // get affiliate
@@ -111,4 +111,44 @@ const validationError = ref<ValidationError>()
 
 import { useError } from '@/composables/error'
 const { getResponseErrorMessage } = useError()
+
+async function handleAddExistingParent() {
+  try {
+    validationError.value = undefined
+    displayMessage.value.isShown = false
+
+    // Prevent multiple submission
+    if (isLoading.value) return
+    setLoading(true)
+
+    // Check customer permission
+    const params = { cid: props.customer?.id, pid: route.query.pid, relation: relation.value }
+    const result = await axios.put('/api/customer_account/parent', { params })
+
+    console.log(result.data)
+
+    // Emit event for existing customer handling
+    // emit('toHandleLeaveForExistCustomer', {
+    //   customer: customer,
+    //   customer_permission: customerPermission,
+    // })
+  } catch (error) {
+    displayMessage.value.severity = 'error'
+    console.error(error)
+
+    if (error instanceof ValidationError) {
+      validationError.value = error
+      displayMessage.value.message = t('error.invalidCustomerProfile')
+    } else if (error instanceof AxiosError) {
+      const e = getResponseErrorMessage(error)
+      displayMessage.value.message = e.message
+    } else {
+      displayMessage.value.message = t('error.unknown')
+    }
+
+    displayMessage.value.isShown = true
+  } finally {
+    setLoading(false)
+  }
+}
 </script>

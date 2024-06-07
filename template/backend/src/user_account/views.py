@@ -222,7 +222,7 @@ class User(APIView):
         first_name = request.data.get("first_name")
         middle_name = request.data.get("middle_name")
         last_name = request.data.get("last_name")
-        dob = request.data.get("dob") or None 
+        dob = request.data.get("dob") or None
         age_at_reg = request.data.get("age_at_reg")
         gender = request.data.get("gender")
         religion = request.data.get("religion")
@@ -238,13 +238,16 @@ class User(APIView):
         other_underlying_diseases = request.data.get("other_underlying_diseases")
         other_abnormalities = request.data.get("other_abnormalities")
         parent_id = request.data.get("parent_id")
-        if parent_id is not None: relation = request.data.get("relation")
-        else: relation = None
+        if parent_id is not None:
+            relation = request.data.get("relation")
+        else:
+            relation = None
 
         # Format / Calculate data
         username = generate_username_randstr(request.user.partner.id)
         # Try to convert full datetime string to date, otherwise convert date string to date
-        if dob: dob = convert_date(dob)
+        if dob:
+            dob = convert_date(dob)
 
         try:
             # Validate current user has affiliate
@@ -300,7 +303,7 @@ class User(APIView):
                     system_created_acc="partner",
                     allow_edit_by_third_party=True,
                     parent_id=parent_id,
-                    relation=relation
+                    relation=relation,
                 )
 
                 # Create new d3:custom_user
@@ -468,6 +471,75 @@ class User(APIView):
                 {
                     "error": "Error occured while getting customer information",
                     "error_i18n": "getCustomerInfo",
+                },
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            )
+
+
+class Parent(APIView):
+    @method_decorator(csrf_protect)
+    @method_decorator(permission_required("edit_customer"))
+    def put(self, request):
+        """
+        Update customer parent (d3:account_user)
+        """
+        # Get data
+        cid = request.data.get("cid")
+        pid = request.data.get("pid")
+        relation = request.data.get("relation")
+
+        try:
+            customer_obj = customer.objects.get(id=cid)
+        except customer.DoesNotExist:
+            return JsonResponse(
+                {
+                    "error": "Customer does not exist",
+                },
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        if cid == pid:
+            return JsonResponse(
+                {
+                    "error": "Parent and child must be different people.",
+                },
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        try:
+            parent_obj = customer.objects.get(id=pid)
+        except customer.DoesNotExist:
+            return JsonResponse(
+                {
+                    "error": "Parent does not exist",
+                },
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        if parent_obj.parent:
+            return JsonResponse(
+                {
+                    "error": "Parent must be adult account",
+                },
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        try:
+            customer_obj.parent = parent_obj
+            customer_obj.relation = relation
+            customer_obj.save()
+
+            return JsonResponse(
+                {
+                    "message": f"customer({id}) parent was updated.",
+                }
+            )
+        except Exception as e:
+            logging.error(f"Cannot update customer information: {e}")
+            return JsonResponse(
+                {
+                    "error": "Error occured while update customer parent",
+                    "error_i18n": "updateCustomerParent",
                 },
                 status=status.HTTP_500_INTERNAL_SERVER_ERROR,
             )

@@ -128,7 +128,7 @@
       />
     </div>
     <ConfirmAddExistingCustomerDialog ref="confirmAddExistingCustomer" :customer="formData" />
-    <ConfirmAddNewParent ref="confirmAddNewParent" :customer="formData" :parent="parentFormData" />
+    <ConfirmAddExistingParent ref="confirmAddExistingParent" :customer="formData" :parent="parentFormData" />
   </div>
 </template>
 
@@ -137,7 +137,7 @@ import { computed, ref } from 'vue'
 import Container from '@/components/Container.vue'
 import RadioButton from 'primevue/radiobutton'
 import ConfirmAddExistingCustomerDialog from '../customer-basic-info/components/ConfirmAddExistingCustomerDialog.vue'
-import ConfirmAddNewParent from '../customer-basic-info/components/ConfirmAddNewParent.vue'
+import ConfirmAddExistingParent from '../customer-basic-info/components/ConfirmAddExistingParent.vue'
 
 import { useRoute, useRouter } from 'vue-router'
 const route = useRoute()
@@ -201,12 +201,12 @@ function formatType(field: any) {
 
 // confirm dialog
 const confirmAddExistingCustomer = ref()
-const confirmAddNewParent = ref()
+const confirmAddExistingParent = ref()
 function handleConfirmDialog() {
   if (!route.query.pid) {
     confirmAddExistingCustomer.value.visible = true
   } else {
-    confirmAddNewParent.value.visible = true
+    confirmAddExistingParent.value.visible = true
   }
 }
 </script>
