@@ -54,7 +54,11 @@
       </div>
     </Container>
 
-    <Container v-if="formData.parent_id && parentFormData" :title="t('title.basicParentInfo')" bordered>
+    <Container
+      v-if="formData.parent_id && parentFormData"
+      :title="t('title.basicParentInfo')"
+      bordered
+    >
       <div class="tw-grid tw-grid-cols-12 tw-gap-3">
         <template v-for="(field, key) in form">
           <div v-if="key === 'nationality'" :class="field.span" class="tw-my-3">
@@ -120,10 +124,11 @@
         icon="fa-solid fa-caret-right"
         rounded
         class="c-btn-pri"
-        @click="handleConfirmAddExistingCustomerDialog"
+        @click="handleConfirmDialog"
       />
     </div>
     <ConfirmAddExistingCustomerDialog ref="confirmAddExistingCustomer" :customer="formData" />
+    <ConfirmAddNewParent ref="confirmAddNewParent" :customer="formData" :parent="parentFormData" />
   </div>
 </template>
 
@@ -132,6 +137,7 @@ import { computed, ref } from 'vue'
 import Container from '@/components/Container.vue'
 import RadioButton from 'primevue/radiobutton'
 import ConfirmAddExistingCustomerDialog from '../customer-basic-info/components/ConfirmAddExistingCustomerDialog.vue'
+import ConfirmAddNewParent from '../customer-basic-info/components/ConfirmAddNewParent.vue'
 
 import { useRoute, useRouter } from 'vue-router'
 const route = useRoute()
@@ -161,7 +167,7 @@ async function initCustomerInfo() {
 
   if (formData.value.parent_id) {
     const pid = formData.value.parent_id
-    parentFormData.value = await getCustomerInfo(pid)
+    parentFormData.value = await getCustomerInfo(Number(route.query.pid) || pid)
   }
 }
 
@@ -195,7 +201,12 @@ function formatType(field: any) {
 
 // confirm dialog
 const confirmAddExistingCustomer = ref()
-function handleConfirmAddExistingCustomerDialog() {
-  confirmAddExistingCustomer.value.visible = true
+const confirmAddNewParent = ref()
+function handleConfirmDialog() {
+  if (!route.query.pid) {
+    confirmAddExistingCustomer.value.visible = true
+  } else {
+    confirmAddNewParent.value.visible = true
+  }
 }
 </script>

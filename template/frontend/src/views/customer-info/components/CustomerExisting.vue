@@ -245,7 +245,14 @@ function checkCustomerRegister() {
 
   if (selected.value) {
     // case: เจอลูกค้าผู้ใหญ่ที่เคยลงทะเบียน
-    if (!isMinorCustomer) {
+    if (route.name == 'registerNewParent') {
+      // TODO: if parent of minor is already is route.query.pid, push router to consentTypes or registerKit
+      return router.push({
+        name: 'registerCustomerBasicInfo',
+        params: { cid: route.query.cid as string },
+        query: { pid: selected.value.id },
+      })
+    } else if (!isMinorCustomer) {
       // case: เคยลงทะเบียนกับ partner เจ้านี้ + เคยลงทะเบียนกับ aff นี้
       if (selected.value.is_partner_customer && selected.value.is_affiliate_customer) {
         handleSelectExisting() // เข้าหน้าผูกหลอดเลย
@@ -273,7 +280,8 @@ async function checkAlreadyHavePendingTestKit() {
     const params = { user_id: selected.value.id }
     const result = await axios.get('/api/kit/register', { params })
     // case: เจอ test kit ค้างในระบบ
-    if (result.data.has_undergoing) {
+    // ps: no need check pending test kit for parent
+    if (result.data.has_undergoing && route.name != 'registerNewParent') {
       alreadyHavePendingTestKit.value.visible = true
     }
     // case: ไม่เจอ test kit ค้างในระบบ

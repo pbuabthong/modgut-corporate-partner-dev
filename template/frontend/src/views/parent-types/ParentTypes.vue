@@ -12,6 +12,7 @@
           @click="
             router.push({
               name: 'registerNewParent',
+              query: { ...route.query },
             })
           "
         >
@@ -33,7 +34,7 @@
           <template #label>
             <div>
               <!-- TODO: Show real name and ID Number -->
-              <p>นางวรินธรา จิตxxx</p>
+              <p>xxxx</p>
               <div class="tw-text-base tw-mt-2">
                 <p>{{ t('title.citizenId') }}</p>
                 <p>xxxxxxxxxxxx12345</p>
@@ -47,11 +48,37 @@
 </template>
 
 <script lang="ts" setup>
+import { ref } from 'vue'
 import JumboButton from '@/components/JumboButton.vue'
+
+// Customer Data
+import { useCustomer } from '@/composables/customer'
+const { getCustomerInfo } = useCustomer()
+import { ICustomerProfile } from '@/types/data'
+
+import { getFullname } from '@/utils/profile'
+
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
 
 import { useRouter, useRoute } from 'vue-router'
 const router = useRouter()
 const route = useRoute()
+
+const formData = ref<ICustomerProfile>()
+
+// Get customer information from API
+async function initCustomerInfo() {
+  const cid = parseInt(route.query.cid as string)
+  // Fetch customer info
+
+  formData.value = await getCustomerInfo(cid)
+
+  if (formData.value.parent_id) {
+    const pid = formData.value.parent_id
+    // TODO: get existing customer: parent
+  }
+}
+
+initCustomerInfo()
 </script>

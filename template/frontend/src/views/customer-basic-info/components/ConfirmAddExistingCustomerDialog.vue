@@ -138,6 +138,17 @@ async function validation() {
           },
         })
       }
+    } else if (isMinorCustomer) {
+      return router.push({
+        name: 'parentTypes',
+        query: {
+          cid: props.customer?.id,
+          hn: hn.value,
+          isActive: customerPermission.data.is_active,
+          isPermitted: customerPermission.data.is_permitted,
+          isParentPermitted: customerPermission.data.is_parent_permitted
+        },
+      })
     }
   } catch (error) {
     displayMessage.value.severity = 'error'
