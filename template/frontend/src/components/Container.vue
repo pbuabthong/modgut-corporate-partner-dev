@@ -7,7 +7,8 @@
         'tw-justify-between tw-items-center': !isLightTemplate,
         'tw-mb-0': collapse,
         'sm:tw-mb-6 tw-mb-5': !collapse,
-        'tw-cursor-pointer': canCollapse
+        'tw-cursor-pointer': canCollapse,
+        'tw-flex-col md:tw-flex-row tw-gap-3': responsiveHeader
       }"
       class="tw-flex sm:tw-justify-between sm:tw-items-center"
       @click="toggleCollapse"
@@ -49,20 +50,18 @@
       <slot name="top"></slot>
       <div class="tw-grid tw-grid-cols-12">
         <div
-          :class="{
-            'lg:tw-col-span-6 tw-col-span-12 lg:tw-mb-0 tw-mb-5 lg:tw-border-r lg:tw-pb-0 tw-pb-5 tw-border-b lg:tw-border-b-0 lg:tw-pl-6 lg:tw-pr-12':
-              showAsColOnMd,
-            'sm:tw-col-span-6 tw-col-span-12 sm:tw-mb-0 tw-mb-12 sm:tw-border-r sm:tw-pl-6 sm:tw-pr-12':
-              !showAsColOnMd,
-          }"
+          :class='{
+            "lg:tw-col-span-6 tw-col-span-12 lg:tw-mb-0 tw-mb-5 lg:tw-border-r lg:tw-pb-0 tw-pb-5 tw-border-b lg:tw-border-b-0 lg:tw-pl-6 lg:tw-pr-12": mdColumn,
+            "sm:tw-col-span-6 tw-col-span-12 sm:tw-mb-0 tw-mb-12 sm:tw-border-r sm:tw-pl-6 sm:tw-pr-12": !mdColumn,
+          }'
         >
           <slot name="left"></slot>
         </div>
-        <div
-          :class="{
-            'lg:tw-col-span-6 tw-col-span-12 lg:tw-pl-10': showAsColOnMd,
-            'sm:tw-col-span-6 tw-col-span-12 sm:tw-pl-10': !showAsColOnMd,
-          }"
+        <div 
+        :class='{
+            "lg:tw-col-span-6 tw-col-span-12 lg:tw-pl-10": mdColumn,
+            "sm:tw-col-span-6 tw-col-span-12 sm:tw-pl-10": !mdColumn,
+          }'
         >
           <slot name="right"></slot>
         </div>
@@ -87,7 +86,8 @@ const props = defineProps({
   notitle: { type: Boolean, default: false },
   isLightTemplate: { type: Boolean, default: false },
   haveToggleHeader: { type: Boolean, default: false },
-  showAsColOnMd: { type: Boolean, default: false },
+  mdColumn: { type: Boolean, default: false },
+  responsiveHeader: { type: Boolean, default: false },
   canCollapse: {type: Boolean, default: false}
 })
 

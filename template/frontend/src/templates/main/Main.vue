@@ -7,8 +7,8 @@
         <a href="https://www.modgut.com" target="_blank">
           <div class="logo-src"></div>
         </a>
-        <PartnerLogo class="tw-hidden sm:tw-block theme-lg:tw-hidden tw-ml-6" />
-        <CurrentAffiliateTag class="tw-hidden sm:tw-block theme-lg:tw-hidden tw-ml-3" />
+        <PartnerLogo class="tw-hidden sm:tw-block theme-lg:tw-hidden tw-ml-3" />
+        <CurrentAffiliateTag class="tw-hidden sm:tw-block theme-lg:tw-hidden" />
         <div class="header__pane tw-ml-auto">
           <div>
             <button
@@ -44,9 +44,11 @@
           </button>
         </span>
       </div>
-      <div class="app-header__content rounded">
-        <PartnerLogo />
-        <CurrentAffiliateTag class="tw-mx-3" />
+      <div class="app-header__content rounded mobile-nav">
+        <div class="mobile-nav-content">
+          <PartnerLogo />
+          <CurrentAffiliateTag />
+        </div>
         <div class="app-header-right">
           <LocaleSwitch :dark="true" />
           <NotificationCenter />
@@ -216,6 +218,14 @@
     </div>
   </div>
 </template>
+<style scoped>
+.mobile-nav {
+  @apply tw-flex tw-flex-col tw-h-auto tw-p-3 tw-gap-3 theme-lg:tw-flex-row theme-lg:tw-p-0 theme-lg:tw-gap-0 theme-lg:tw-mx-3;
+}
+.mobile-nav-content {
+  @apply tw-flex tw-items-center tw-justify-center tw-w-full tw-border-b tw-border-zinc-500 tw-pb-3 theme-lg:tw-justify-start theme-lg:tw-border-b-0 theme-lg:tw-pb-0 theme-lg:tw-w-auto;
+}
+</style>
 <script setup lang="ts">
 import { watch, onMounted, ref, computed } from 'vue'
 import { accountAuthStore } from '@/stores/auth'

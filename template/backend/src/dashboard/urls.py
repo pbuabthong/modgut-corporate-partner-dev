@@ -1,6 +1,7 @@
 from django.urls import path
-from dashboard.views import *
+from dashboard.views import Overview, KitTimeSeries
 
 urlpatterns = [
-    path("", Dashboard_data.as_view()),
+    path("", Overview.as_view()),
+    path("time-series/kits", KitTimeSeries.as_view()),
 ]

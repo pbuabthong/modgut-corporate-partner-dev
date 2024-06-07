@@ -2,9 +2,9 @@
   <div class="tw-bg-pri-50 tw-p-6 tw-min-h-screen">
     <Container bordered isLightTemplate>
       <template #title>
-        <div class="tw-flex tw-flex-col lg:tw-flex-row tw-gap-3 lg:tw-items-center">
+        <div class="tw-flex tw-flex-col lg:tw-flex-row lg:tw-items-center">
           <BothLogo />
-          <div class="tw-whitespace-nowrap">
+          <div class="tw-whitespace-nowrap tw-mr-3">
             <CurrentAffiliateTag />
           </div>
         </div>
