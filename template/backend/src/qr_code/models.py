@@ -5,7 +5,7 @@ User = get_user_model()
 
 MINOR_PACKAGES = ['P4', 'P5']
 
-ACCEPT_PACKAGES = [ 'P2', 'P3', 'PX1', 'P4' ]
+ALLOW_PACKAGES = [ 'P2', 'P3', 'PX1', 'P4' ]
 
 PACKAGE_CHOICES = (
     ("P1",  "Gut Health"),

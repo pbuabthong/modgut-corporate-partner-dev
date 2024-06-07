@@ -19,7 +19,7 @@ from account.utils import is_exactly_doctor
 
 from affiliate.models import affiliate, affiliate_customer
 from test_order.models import test_order
-from qr_code.models import qr_table, MINOR_PACKAGES, ACCEPT_PACKAGES
+from qr_code.models import qr_table, MINOR_PACKAGES, ALLOW_PACKAGES
 from mykits.models import lab_test
 from user_profile.models import custom_user
 from questionnaire.models import questionnaire_v2
@@ -67,7 +67,7 @@ class KitPackage(APIView):
 
             # [VALIDATION] Check for minor packages
             package_id = qr_table_obj.test_package
-            if package_id not in ACCEPT_PACKAGES:
+            if package_id not in ALLOW_PACKAGES:
                 raise CustomErrorAsDict(
                     {
                         "error": "This package are not available for this system.",
