@@ -1,6 +1,9 @@
 <template>
   <div class="tw-relative">
-    <div class="tw-flex tw-flex-row-reverse">
+    <div class="tw-flex xl:tw-absolute">
+      <RequestList />
+    </div>
+    <div class="tw-flex tw-flex-row-reverse xl:tw-absolute xl:tw-right-0">
       <CurrentRegistrationInfo linebreak />
     </div>
     <div class="tw-py-12">
@@ -38,6 +41,7 @@
 import { computed } from 'vue'
 
 import JumboButton from '@/components/JumboButton.vue'
+import RequestList from '@/views/register/components/RequestList.vue'
 import CurrentRegistrationInfo from '@/views/register/components/CurrentRegistrationInfo.vue'
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
@@ -54,9 +58,9 @@ const getTitle = computed(() => {
   } else if (route.query.isActive && !route.query.isPermitted) {
     return `${t('instruction.chooseconsentTypes[1]')}<br>${t('instruction.chooseconsentTypes[2]')}`
   } else if (!route.query.isActive && !route.query.isPermitted && route.query.isExistingCustomer) {
-    return `${t('instruction.chooseconsentTypes[1]')}<br>${t('instruction.chooseconsentTypes[2]')} ${t(
-      'instruction.chooseconsentTypes[3]'
-    )}`
+    return `${t('instruction.chooseconsentTypes[1]')}<br>${t(
+      'instruction.chooseconsentTypes[2]'
+    )} ${t('instruction.chooseconsentTypes[3]')}`
   } else if (!route.query.isActive && route.query.isPermitted) {
     return `${t('instruction.chooseconsentTypes[0]')}`
   }
