@@ -8,6 +8,7 @@ export interface ICustomer {
   first_name: string
   middle_name: string
   last_name: string
+  parent_id: number
   number_of_registered_kit: number
   affiliate: IAffiliate
   status: string
@@ -18,6 +19,7 @@ export interface ICustomerDT {
   id: number
   hn: string
   fullname: string
+  parent_id: number
   affiliate: ILocaleLabel
   location: string
   number_of_registered_kit: number
@@ -75,8 +77,24 @@ export interface ICustomerProfile {
   // Config
   allow_edit_by_third_party: boolean
   // Minor Profile
-  parent_id: number | null
+  parent_id: number | undefined
   relation: string | null
+  parent_profile: IParentProfile | null
+}
+
+export interface IParentProfile {
+  id: number | undefined
+  title: string
+  first_name: string
+  middle_name: string
+  last_name: string
+  affiliates: IRelatedAffiliate[]
+  nationality: string
+  identification_card_number: string
+  inter_call_code: string | null
+  mobile: string | null
+  relation: string | null
+  hn: string | null
 }
 
 export interface ICustomerIdentifier {

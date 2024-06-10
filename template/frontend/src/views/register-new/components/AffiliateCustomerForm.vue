@@ -1,6 +1,9 @@
 <template>
   <div>
-    <Container :title="t(isMinorProfile?'title.minorAffiliates':'title.customerAffiliates')" bordered>
+    <Container
+      :title="t(isMinorProfile ? 'title.minorAffiliates' : 'title.customerAffiliates')"
+      bordered
+    >
       <div class="tw-grid tw-grid-cols-12 tw-gap-3">
         <InputBox
           v-model="formData.hn"
@@ -65,8 +68,7 @@ const { t } = useI18n()
 
 // check type of customer
 const isMinorProfile = computed(() => {
-  // TODO: is minor customer
-  if (route.name == 'registerNewMinor') return true
+  if (route.name == 'registerNewMinor' || props.data.parent_id) return true
 })
 
 // Set initial data & update on props change

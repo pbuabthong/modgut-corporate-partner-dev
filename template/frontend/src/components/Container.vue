@@ -5,9 +5,13 @@
       :class="{
         'sm:tw-flex-row tw-flex-col': isLightTemplate || haveToggleHeader,
         'tw-justify-between tw-items-center': !isLightTemplate,
+        'tw-mb-0': collapse,
+        'sm:tw-mb-6 tw-mb-5': !collapse,
+        'tw-cursor-pointer': canCollapse,
         'tw-flex-col md:tw-flex-row tw-gap-3': responsiveHeader
       }"
-      class="tw-flex sm:tw-justify-between sm:tw-items-center sm:tw-mb-6 tw-mb-5"
+      class="tw-flex sm:tw-justify-between sm:tw-items-center"
+      @click="toggleCollapse"
     >
       <Header
         :title="title"
@@ -32,11 +36,17 @@
           'tw-mb-3': haveToggleHeader,
         }"
       >
-        <slot name="headerRight"></slot>
+        <div class="tw-flex tw-justify-center tw-items-center tw-gap-3">
+          <slot name="headerRight"></slot>
+          <div v-if="canCollapse">
+            <div v-if="collapse"><i class="fa-solid tw-text-2xl tw-text-emerald-800 fa-circle-chevron-up"></i></div>
+            <div v-else><i class="fa-solid tw-text-2xl tw-text-emerald-800 fa-circle-chevron-down"></i></div>
+          </div>
+        </div>
       </div>
     </div>
-    <hr v-if="bordered" class="tw-mb-6" />
-    <div v-if="type === '2Columns'">
+    <hr v-if="bordered && !collapse" class="tw-mb-6" />
+    <div v-if="type === '2Columns' && !collapse">
       <slot name="top"></slot>
       <div class="tw-grid tw-grid-cols-12">
         <div
@@ -58,15 +68,16 @@
       </div>
       <slot name="bottom"></slot>
     </div>
-    <template v-else>
+    <template v-if="!collapse">
       <slot></slot>
     </template>
   </div>
 </template>
 <script lang="ts" setup>
+import { ref } from 'vue';
 import Header from './Header.vue'
 
-defineProps({
+const props = defineProps({
   icon: { type: String },
   title: { type: String, default: 'Title' },
   subTitle: { type: String, default: 'subTitle' },
@@ -77,5 +88,12 @@ defineProps({
   haveToggleHeader: { type: Boolean, default: false },
   mdColumn: { type: Boolean, default: false },
   responsiveHeader: { type: Boolean, default: false },
+  canCollapse: {type: Boolean, default: false}
 })
+
+// Collapse Container
+const collapse = ref(props.canCollapse)
+const toggleCollapse = () => {
+  if (props.canCollapse) collapse.value = !collapse.value
+}
 </script>
