@@ -337,7 +337,7 @@ definitions:
     - step: &print-pub
         name: Print public key
         script:
-          - echo $PUBLIC_KEY_ANSIBLE_USER
+          - echo "$PUBLIC_KEY_ANSIBLE_USER-xxx"
           - echo "$PUBLIC_KEY_ANSIBLE_USER" | base64 -d
 pipelines:
   pull-requests:
