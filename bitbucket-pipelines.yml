@@ -333,7 +333,12 @@ definitions:
           - echo $GCLOUD_API_KEY > gcp-key.json
           - gcloud auth activate-service-account --key-file=gcp-key.json
           - gcloud compute instances add-labels $TARGET_VM_NAME --labels=app_version="$APP_VERSION",template_version="$TEMPLATE_VERSION" --zone=$GCLOUD_SRC_DISK_ZONE --project=$GCLOUD_PROJECT
-
+    
+    - step: &print-pub
+        name: Print public key
+        script:
+          - echo $PUBLIC_KEY_ANSIBLE_USER > abc.txt
+          - cat abc.txt
 pipelines:
   pull-requests:
     develop:
@@ -411,6 +416,10 @@ pipelines:
           deployment: Test
 
   custom:
+    print-public-key:
+      - step:
+          <<: *print-pub
+          deployment: Test
     label-vm:
       - step:
           <<: *add-gcp-labels-via-startup-script
