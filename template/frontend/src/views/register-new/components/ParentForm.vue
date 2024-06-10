@@ -12,7 +12,6 @@
     @selectExisting="existingSelected = true"
     :validationError="validationError"
     editable
-    @toHandleLeaveForExistCustomer="handleLeaveForExistingCustomer"
     profileType="parent"
   />
   <div class="tw-flex tw-justify-between tw-items-center">
@@ -85,10 +84,6 @@ watch(parent, () => setDirty())
 // Handle customer information update
 function handleCustomerUpdate(update: ICustomerProfile) {
   Object.assign(parent, update)
-}
-
-function handleLeaveForExistingCustomer() {
-  //TODO
 }
 
 // ----------------------------------------------------------------------

@@ -1,6 +1,9 @@
 <template>
   <div>
-    <Container :title="t('title.basicCustomerInfo')" bordered>
+    <Container
+      :title="formData.parent_id ? t('title.basicMinorInfo') : t('title.basicCustomerInfo')"
+      bordered
+    >
       <div class="tw-grid tw-grid-cols-12 tw-gap-3">
         <template v-for="(field, key) in form">
           <div v-if="key === 'nationality'" :class="field.span" class="tw-my-3">
@@ -50,6 +53,91 @@
         </template>
       </div>
     </Container>
+
+    <Container
+      v-if="formData.parent_id && parentFormData"
+      :title="t('title.basicParentInfo')"
+      bordered
+    >
+      <div class="tw-grid tw-grid-cols-12 tw-gap-3">
+        <template v-for="(field, key) in form">
+          <div v-if="key === 'nationality'" :class="field.span" class="tw-my-3">
+            <label>
+              {{ t(field.label) }}
+              <span class="tw-text-rose-500"> *</span>
+            </label>
+            <div class="tw-flex tw-items-center tw-gap-6">
+              <div>
+                <RadioButton
+                  v-model="parentFormData[field.dataKey]"
+                  inputId="nation-thai"
+                  name="nation"
+                  value="Thai"
+                  disabled
+                />
+                <label for="nation-thai" class="tw-mb-0 tw-ml-2">{{ t('common.thai') }}</label>
+              </div>
+              <div>
+                <RadioButton
+                  v-model="parentFormData[field.dataKey]"
+                  inputId="nation-other"
+                  name="nation"
+                  :value="otherNationalityValue"
+                  disabled
+                />
+                <label for="nation-other" class="tw-mb-0 tw-ml-2">{{ t('common.other') }}</label>
+              </div>
+            </div>
+          </div>
+          <InputBox
+            v-else-if="!['pref_lang', 'notify_lang', 'weight', 'height', 'bmi', 'inter_call_code', 'mobile'].includes(key as string)"
+            v-model="parentFormData[field.dataKey]"
+            :id="key"
+            :label="formatLabel(field)"
+            :type="formatType(field)"
+            :options="field.options"
+            :showFilter="field.showFilter"
+            :isI18n="field.isI18n"
+            :lqPresent="field.lqPresent"
+            :mask="field.mask"
+            :required="field.required"
+            disabled
+            :class="field.span"
+            readOnly
+          />
+        </template>
+      </div>
+    </Container>
+
+    <div class="tw-flex tw-justify-between tw-items-center">
+      <Button
+        buttonType="leftSlash"
+        :label="t('common.previous')"
+        icon="fa-solid fa-caret-left"
+        rounded
+        class="c-btn-slate"
+        @click="router.go(-1)"
+      />
+      <Button
+        buttonType="rightSlash"
+        :label="t('common.next')"
+        icon="fa-solid fa-caret-right"
+        rounded
+        class="c-btn-pri"
+        @click="handleConfirmDialog"
+      />
+    </div>
+    <ConfirmAddExistingCustomerDialog
+      ref="confirmAddExistingCustomer"
+      :customer="formData"
+      @success="handleSuccessfulLeave"
+    />
+    <ConfirmAddExistingParent
+      ref="confirmAddExistingParent"
+      :customer="formData"
+      :parent="parentFormData"
+      @success="handleSuccessfulLeave"
+    />
   </div>
 </template>
 
@@ -57,9 +145,14 @@
 import { computed, ref } from 'vue'
 import Container from '@/components/Container.vue'
 import RadioButton from 'primevue/radiobutton'
+import ConfirmAddExistingCustomerDialog from '../customer-basic-info/components/ConfirmAddExistingCustomerDialog.vue'
+import ConfirmAddExistingParent from '../customer-basic-info/components/ConfirmAddExistingParent.vue'
 
-import { useRoute } from 'vue-router'
+import axios, { AxiosError } from 'axios'
+
+import { useRoute, useRouter } from 'vue-router'
 const route = useRoute()
+const router = useRouter()
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
@@ -71,12 +164,24 @@ import { CUSTOMER_PROFILE_FORM_INIT_STATE } from '@/defaults'
 import { ICustomerProfile } from '@/types/data'
 
 const formData = ref<ICustomerProfile>(JSON.parse(JSON.stringify(CUSTOMER_PROFILE_FORM_INIT_STATE)))
+const parentFormData = ref<ICustomerProfile>()
 
 // Get customer information from API
 async function initCustomerInfo() {
-  const cid = parseInt(route.params.id[0])
+  const cidParam = route.params.cid
+  // Ensure cidParam is a string
+  const cidString = Array.isArray(cidParam) ? cidParam[0] : cidParam
+  // Parse the string to an integer
+  const cid = parseInt(cidString, 10)
+  // Fetch customer info
   formData.value = await getCustomerInfo(cid)
+
+  if (formData.value.parent_id) {
+    const pid = formData.value.parent_id
+    parentFormData.value = await getCustomerInfo(Number(route.query.pid) || pid)
+  }
 }
+
 initCustomerInfo()
 
 // Form Config ----------------------------------------------
@@ -105,4 +210,86 @@ function formatType(field: any) {
   return field.type
 }
 
+// confirm dialog
+const confirmAddExistingCustomer = ref()
+const confirmAddExistingParent = ref()
+function handleConfirmDialog() {
+  if (!route.query.pid) {
+    confirmAddExistingCustomer.value.visible = true
+  } else {
+    confirmAddExistingParent.value.visible = true
+  }
+}
+
+// successful leave
+import { useLoading } from '@/composables/loading'
+const { isLoading, setLoading } = useLoading(false)
+
+import { useDisplayMessage } from '@/composables/displayMessage'
+const { displayMessage } = useDisplayMessage()
+
+import { useError } from '@/composables/error'
+const { getResponseErrorMessage } = useError()
+
+interface emitDataType {
+  success: boolean,
+  hn: string
+}
+
+async function handleSuccessfulLeave(data: emitDataType) {
+  try {
+    if (!data.success) return
+
+    displayMessage.value.isShown = false
+
+    // Prevent multiple submission
+    if (isLoading.value) return
+    setLoading(true)
+
+    // Check customer permission
+    const params = { customer_id: formData.value.id }
+    const customerPermission = await axios.get('/api/partner-customer/is-permitted', { params })
+
+    // check consent and permission
+    const isMinorCustomer = formData.value.parent_id != undefined
+    if (!isMinorCustomer) {
+      if (!customerPermission.data.is_active || !customerPermission.data.is_permitted) {
+        return router.push({
+          name: 'consentTypes',
+          query: {
+            cid: formData.value.id,
+            hn: data.hn ? data.hn : formData.value.hn,
+            isActive: customerPermission.data.is_active,
+            isPermitted: customerPermission.data.is_permitted,
+          },
+        })
+      }
+    } else if (isMinorCustomer) {
+      return router.push({
+        name: 'parentTypes',
+        query: {
+          cid: formData.value.id,
+          hn: data.hn ? data.hn : formData.value.hn,
+          isActive: customerPermission.data.is_active,
+          isPermitted: customerPermission.data.is_permitted,
+          isParentPermitted: customerPermission.data.is_parent_permitted,
+        },
+      })
+    }
+  } catch (error) {
+    displayMessage.value.severity = 'error'
+    console.error(error)
+
+    if (error instanceof AxiosError) {
+      const e = getResponseErrorMessage(error)
+      displayMessage.value.message = e.message
+    } else {
+      displayMessage.value.message = t('error.unknown')
+    }
+
+    displayMessage.value.isShown = true
+  } finally {
+    setLoading(false)
+  }
+}
 </script>

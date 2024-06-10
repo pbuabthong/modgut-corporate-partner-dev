@@ -37,6 +37,11 @@
       "sortable": true,
       "scale": 1
     },
+    "account_type": {
+      "titleKey": "title.accountType",
+      "sortable": true,
+      "scale": 1
+    },
     "is_partner_customer": {
       "titleKey": "",
       "sortable": false,

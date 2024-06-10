@@ -58,6 +58,10 @@
             </div>
           </div>
         </template>
+        <template #col(account_type)="slotProps">
+          <p v-if="slotProps.datatable.data.account_type == 'minor'">{{ t('title.minor') }}</p>
+          <p v-else>{{ t('title.adult') }}</p>
+        </template>
         <template #action="slotProps">
           <div class="tw-flex tw-items-center tw-justify-end tw-gap-2">
             <button
@@ -67,6 +71,12 @@
               <i class="fa-solid fa-circle-info"></i>
             </button>
             <button
+              :disabled="
+                (slotProps.datatable.data.account_type == 'minor' &&
+                  (route.name == 'registerNewAdult' || route.name == 'registerNewParent')) ||
+                (slotProps.datatable.data.account_type == 'adult' &&
+                  route.name == 'registerNewMinor')
+              "
               @click="
                 toggleSelect(
                   slotProps.datatable.data.id,
@@ -116,7 +126,6 @@
       ref="addExistingCustomer"
       v-if="selected"
       :selected="selected"
-      @toHandleLeaveForExistCustomer="handleLeaveForExistingCustomer"
     />
   </div>
 </template>
@@ -129,7 +138,6 @@ import Dialog from 'primevue/dialog'
 import DataTable from '@/components/DataTable.vue'
 import Button from '@/components/Button.vue'
 import AlreadyHavePendingTestKitDialog from './AlreadyHavePendingTestKitDialog.vue'
-import ConfirmAddExistingCustomerDialog from './ConfirmAddExistingCustomerDialog.vue'
 
 import { ICustomerProfile, IExistingCustomerDT } from '@/types/data'
 import { getCSRFConfig } from '@/utils/auth'
@@ -143,7 +151,7 @@ const props = defineProps({
   },
   validationError: { type: Object as PropType<ValidationError> },
 })
-const emit = defineEmits(['selectExisting', 'check', 'toHandleLeaveForExistCustomer'])
+const emit = defineEmits(['selectExisting', 'check'])
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
@@ -241,19 +249,35 @@ function toggleSelect(id: number, is_partner_customer: boolean, is_affiliate_cus
 const alreadyHavePendingTestKit = ref()
 
 function checkCustomerRegister() {
-  // case: เจอลูกค้าที่เคยลงทะเบียน
-  if (existings && selected.value) {
-    // case: เคยลงทะเบียนกับ partner เจ้านี้ + เคยลงทะเบียนกับ aff นี้
-    if (selected.value.is_partner_customer && selected.value.is_affiliate_customer) {
-      handleSelectExisting() // เข้าหน้าผูกหลอดเลย
-    }
-    // case: เคยลงทะเบียนกับ partner เจ้านี้ + ยังไม่เคยลงทะเบียนกับ aff นี้
-    else if (selected.value.is_partner_customer && !selected.value.is_affiliate_customer) {
-      handleConfirmAddExistingCustomer() // dialog ยืนยันเพื่อกรอก HN
-    }
-    // case: เคยลงกับ partner เจ้าอื่น ยังไม่เคยลงทะเบียนกับ partner เจ้านี้
-    else if (!selected.value.is_partner_customer) {
-      handleConfirmAddExistingCustomer() // dialog ยืนยันเพื่อกรอก HN
+  const isMinorCustomer = selected.value.parent_id != undefined
+
+  if (selected.value) {
+    // case: เจอลูกค้าผู้ใหญ่ที่เคยลงทะเบียน
+    if (route.name == 'registerNewParent') {
+      // 😺 TODO: if parent of minor is already is route.query.pid, push router to consentTypes or registerKit
+      return router.push({
+        name: 'registerCustomerBasicInfo',
+        params: { cid: route.query.cid as string },
+        query: { pid: selected.value.id },
+      })
+    } else if (!isMinorCustomer) {
+      // case: เคยลงทะเบียนกับ partner เจ้านี้ + เคยลงทะเบียนกับ aff นี้
+      if (selected.value.is_partner_customer && selected.value.is_affiliate_customer) {
+        handleSelectExisting() // เข้าหน้าผูกหลอดเลย
+      }
+      // case: เคยลงทะเบียนกับ partner เจ้านี้ + ยังไม่เคยลงทะเบียนกับ aff นี้
+      // case: เคยลงกับ partner เจ้าอื่น ยังไม่เคยลงทะเบียนกับ partner เจ้านี้
+      else if (!selected.value.is_partner_customer || !selected.value.is_affiliate_customer) {
+        return router.push({
+          name: 'registerCustomerBasicInfo',
+          params: { cid: selected.value.id },
+        })
+      }
+    } else if (isMinorCustomer) {
+      return router.push({
+        name: 'registerCustomerBasicInfo',
+        params: { cid: selected.value.id },
+      })
     }
   }
 }
@@ -263,7 +287,8 @@ async function checkAlreadyHavePendingTestKit() {
     const params = { user_id: selected.value.id }
     const result = await axios.get('/api/kit/register', { params })
     // case: เจอ test kit ค้างในระบบ
-    if (result.data.has_undergoing) {
+    // ps: no need check pending test kit for parent
+    if (result.data.has_undergoing && route.name != 'registerNewParent') {
       alreadyHavePendingTestKit.value.visible = true
     }
     // case: ไม่เจอ test kit ค้างในระบบ
@@ -273,10 +298,6 @@ async function checkAlreadyHavePendingTestKit() {
   } catch (error) {
     console.error(`Error getting allowance of register new test kit: ${error}`)
   }
-}
-
-function handleConfirmAddExistingCustomer() {
-  addExistingCustomer.value.visible = true
 }
 
 // Handle submit selected customer
@@ -300,17 +321,14 @@ function closeDialog() {
 // View Customer Profile ---------------------------------------------------------------------
 
 function viewCustomerInfo(id: number) {
-  const routeData = router.resolve({ name: 'customerBasicInfo', params: { id } })
-  window.open(routeData.href, '_blank')
-}
+  // TODO: view page
+  console.log(id)
 
-const addExistingCustomer = ref()
+  // const routeData = router.resolve({ name: 'customerBasicInfo', params: { id } })
+  // window.open(routeData.href, '_blank')
+}
 
 // -------------------------------------------------------------------------------------------
 
 // For Clear Dirty Before Post Affiliate Exisiting Customer
-
-function handleLeaveForExistingCustomer(selected: Object) {
-  emit('toHandleLeaveForExistCustomer', selected)
-}
 </script>

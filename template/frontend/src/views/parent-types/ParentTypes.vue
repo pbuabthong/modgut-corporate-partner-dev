@@ -11,8 +11,8 @@
         <JumboButton
           @click="
             router.push({
-              name: 'consentRequest',
-              query: { channel: 'mobile', ...route.query },
+              name: 'registerNewParent',
+              query: { ...route.query },
             })
           "
         >
@@ -34,10 +34,10 @@
           <template #label>
             <div>
               <!-- TODO: Show real name and ID Number -->
-              <p>นางวรินธรา จิตxxx</p>
+              <p>{{ existingParent?.fullname }}</p>
               <div class="tw-text-base tw-mt-2">
                 <p>{{ t('title.citizenId') }}</p>
-                <p>xxxxxxxxxxxx12345</p>
+                <p>{{ existingParent?.identification_card_number }}</p>
               </div>
             </div>
           </template>
@@ -48,11 +48,39 @@
 </template>
 
 <script lang="ts" setup>
+import { ref } from 'vue'
 import JumboButton from '@/components/JumboButton.vue'
+
+// Customer Data
+import { useCustomer } from '@/composables/customer'
+const { getCustomerInfo } = useCustomer()
+import { ICustomerProfile } from '@/types/data'
+
+import axios from 'axios'
+
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
 
 import { useRouter, useRoute } from 'vue-router'
 const router = useRouter()
 const route = useRoute()
+
+import { IExistingCustomerDT } from '@/types/data'
+const formData = ref<ICustomerProfile>()
+const existingParent = ref<IExistingCustomerDT>()
+
+// Get customer information from API
+async function initCustomerInfo() {
+  const cid = parseInt(route.query.cid as string)
+  // Fetch customer info
+  formData.value = await getCustomerInfo(cid)
+
+  if (formData.value.parent_id) {
+    const params = { cid: cid }
+    const result = await axios.get('/api/customer_account/parent', { params })
+    existingParent.value = result.data
+  }
+}
+
+initCustomerInfo()
 </script>

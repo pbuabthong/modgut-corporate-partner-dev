@@ -154,7 +154,6 @@ def get_existing_customers(identification_card_number, first_name, last_name):
                 & Q(custom_user__identification_card_number=identification_card_number)
             )
         )
-        & Q(parent_id=None)
     ).distinct()
 
     if identification_card_number:

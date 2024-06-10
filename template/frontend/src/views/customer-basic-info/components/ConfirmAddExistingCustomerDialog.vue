@@ -1,5 +1,5 @@
 <template>
-  <Dialog v-model:visible="visible" type="warn" noLabel="common.cancel" yesLabel="common.confirm">
+  <Dialog v-model:visible="visible" type="warn">
     <div class="tw-text-center">
       <div class="tw-text-lg tw-font-medium">
         {{ t('instruction.confirmAddExistingCustomer.title') }}
@@ -18,7 +18,7 @@
           id="fullname"
           disabled
           readOnly
-          :modelValue="props.selected.fullname"
+          :modelValue="props.customer ? getFullname(props.customer) : ''"
           type="text"
           class="tw-w-full tw-my-0"
         />
@@ -28,7 +28,7 @@
           <div>HN</div>
           <span class="tw-text-red-500">*</span>
         </label>
-        <InputBox id="hn" type="text" class="tw-w-full tw-my-0" v-model="hnValue" />
+        <InputBox id="hn" type="text" class="tw-w-full tw-my-0" v-model="hn" />
       </div>
       <div class="tw-my-3">{{ t('instruction.confirmAddExistingCustomer.subtitle') }}</div>
       <div class="tw-bg-slate-100 tw-mx-auto tw-rounded-lg tw-py-3 tw-font-medium">
@@ -51,7 +51,7 @@
           :label="t('common.confirm')"
           icon="fa-solid fa-caret-right"
           :isLoading="isLoading"
-          :disabled="isLoading || !hnValue"
+          :disabled="isLoading || !hn"
           buttonType="rightSlash"
           rounded
           class="c-btn-pri"
@@ -61,52 +61,46 @@
   </Dialog>
 </template>
 
-<script lang="ts" setup>
+<script setup lang="ts">
 import { ref, PropType, computed } from 'vue'
 import axios, { AxiosError } from 'axios'
 
 import Dialog from '@/components/Dialog.vue'
-import InputBox from '@/components/InputBox.vue'
 import Message from 'primevue/message'
 
+import { getFullname } from '@/utils/profile'
 import { useLoading } from '@/composables/loading'
 const { isLoading, setLoading } = useLoading(false)
-
-import { IExistingCustomerDT } from '@/types/data'
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
 
+import { ICustomerProfile } from '@/types/data'
+
 const visible = ref(false)
 defineExpose({ visible })
-const emit = defineEmits(['toHandleLeaveForExistCustomer'])
 
 const props = defineProps({
-  selected: {
-    type: Object as PropType<IExistingCustomerDT>,
-    required: true,
-  },
+  customer: { type: Object as PropType<ICustomerProfile> },
 })
+
+const hn = ref()
 
 // get affiliate
 import { accountAuthStore } from '@/stores/auth'
 const affiliate = computed(() => accountAuthStore.affiliate)
 
-// Existing Customer
-import { useCustomer } from '@/composables/customer'
-const { getCustomerInfo } = useCustomer()
-
-// Validate
-const hnValue = ref()
-
+// validate
 import { ValidationError } from 'joi'
-import { validateCustomer } from '@/views/customer-info/validators/customer'
+import { validateHN } from '@/views/customer-info/validators/customer'
 import { useDisplayMessage } from '@/composables/displayMessage'
 const { displayMessage } = useDisplayMessage()
 const validationError = ref<ValidationError>()
 
 import { useError } from '@/composables/error'
 const { getResponseErrorMessage } = useError()
+
+const emit = defineEmits(['success'])
 
 async function validation() {
   try {
@@ -118,23 +112,14 @@ async function validation() {
     setLoading(true)
 
     // Validate schema
-    const customer = await getCustomerInfo(props.selected.id)
-    customer.hn = hnValue.value
-    const validation = validateCustomer(customer)
+    const validation = validateHN(hn.value)
     if (validation.error) throw validation.error
 
     // Check HN availability
-    await axios.get('/api/partner-customer/check_hn', { params: { hn: customer.hn } })
+    await axios.get('/api/partner-customer/check-hn', { params: { hn: hn.value } })
 
-    // Check customer permission
-    const params = { customer_id: props.selected.id, hn: customer.hn }
-    const customerPermission = await axios.get('/api/partner-customer/is_permitted', { params })
-
-    // Emit event for existing customer handling
-    emit('toHandleLeaveForExistCustomer', {
-      customer: customer,
-      customer_permission: customerPermission,
-    })
+    // Emit event for success
+    emit('success', { success: true, hn: hn.value })
   } catch (error) {
     displayMessage.value.severity = 'error'
     console.error(error)
