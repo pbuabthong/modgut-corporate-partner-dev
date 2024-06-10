@@ -3,7 +3,7 @@
     <div class="tw-flex xl:tw-absolute">
       <RequestList />
     </div>
-    <div class="tw-flex tw-flex-row-reverse xl:tw-absolute xl:tw-right-0">
+    <div class="tw-flex tw-flex-row-reverse md:tw-absolute md:tw-right-0 md:tw-top-0">
       <CurrentRegistrationInfo linebreak />
     </div>
     <div class="tw-py-12">

@@ -81,15 +81,30 @@ export interface ICustomerProfile {
 
 export interface ICustomerIdentifier {
   hn: string
-  fullname: string,
+  title18N: string
+  fullname: string
   dob: string
+  parent: {
+    title18N: string
+    fullname: string
+  }
 }
 
 export interface ICustomerRegistrationIdentifier {
-  id: number | undefined
-  hn: string
-  fullname: string,
-  dob: string
+  id: number | undefined;
+  hn: string;
+  title18N: string;
+  fullname: string;
+  dob: string;
+  parent: ComputedRef<IParentRegistrationIdentifier> | undefined;
+}
+
+export interface IParentRegistrationIdentifier {
+  id: number | undefined;
+  hn: string;
+  title18N: string;
+  fullname: string;
+  dob: string;
 }
 
 export interface IExistingCustomerDT {

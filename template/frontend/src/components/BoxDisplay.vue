@@ -10,7 +10,7 @@
         >
           {{ value[0] }}:
         </td>
-        <td>
+        <td class="tw-w-full">
           {{ value[1] }}
         </td>
       </tr>

@@ -1,5 +1,14 @@
 <template>
-  <BoxDisplay v-if="data.length" :data="data" width="6rem" :linebreak="linebreak" />
+  <div>
+    <BoxDisplay
+      v-if="identifier.parent.fullname && route.name != 'registerNewParent'"
+      :data="parentData"
+      width="6rem"
+      :linebreak="linebreak"
+      class="tw-mb-2 tw-bg-sky-50"
+    />
+    <BoxDisplay v-if="data.length" :data="data" width="6rem" :linebreak="linebreak" />
+  </div>
 </template>
 <script lang="ts" setup>
 import { computed } from 'vue'
@@ -18,27 +27,9 @@ const route = useRoute()
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
 
-// Data -----------------------------------------------------------
-
-const data = computed(() =>
-  [
-    [t('title.customerName'), identifier.value.fullname],
-    [t('title.birthDate'), identifier.value.dob],
-    [
-      t('title.hn'),
-      route.query.isExistingCustomer == '1' && route.query.hn
-        ? (route.query.hn as string)
-        : identifier.value.hn,
-    ],
-    [t('id.kit'), route.query.htid as string],
-  ].filter((item) => item[1])
-)
-
-// ----------------------------------------------------------------
-
 // Customer Info --------------------------------------------------
 
-import { customerRegistrationIdentifier, refreshCustomerStore } from '@/stores/customer'
+import { customerRegistrationIdentifier, parentRegistrationIdentifier, refreshCustomerStore } from '@/stores/customer'
 import { registrationStore } from '@/stores/kit'
 const minor = registrationStore.customer
 
@@ -55,10 +46,12 @@ const getIdentifierValue = (key: keyof ICustomerIdentifier) => {
 
 const identifier = computed<ICustomerIdentifier>(() => ({
   hn: getIdentifierValue('hn'),
+  title18N: getIdentifierValue('title18N'),
   fullname:
     getIdentifierValue('fullname') ||
     (!isHidden.value && (minor.first_name ? `${minor.first_name} ${minor.last_name}` : '')),
   dob: getIdentifierValue('dob'),
+  parent: getIdentifierValue('parent'),
 }))
 
 async function initCustomer() {
@@ -70,4 +63,36 @@ async function initCustomer() {
 initCustomer()
 
 // -----------------------------------------------------------------
+
+// Data -----------------------------------------------------------
+
+const data = computed(() =>
+  [
+    [
+      identifier.value.parent.fullname ? t('title.minorName') : t('title.customerName'),
+      identifier.value.title18N
+        ? `${t(identifier.value.title18N)} ${identifier.value.fullname}`
+        : identifier.value.fullname,
+    ],
+    [t('title.birthDate'), identifier.value.dob],
+    [
+      t('title.hn'),
+      route.query.isExistingCustomer == '1' && route.query.hn
+        ? (route.query.hn as string)
+        : identifier.value.hn,
+    ],
+    [t('id.kit'), route.query.htid as string],
+  ].filter((item) => item[1])
+)
+
+const parentData = computed(() => [
+  [
+    t('title.parentName'),
+    identifier.value.title18N
+      ? `${t(identifier.value.parent.title18N)} ${identifier.value.parent.fullname}`
+      : identifier.value.parent.fullname,
+  ],
+])
+
+// ----------------------------------------------------------------
 </script>

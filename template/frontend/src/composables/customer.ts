@@ -8,21 +8,33 @@ import {
   ICustomerRegistrationIdentifier,
   IRelatedAffiliate,
   IRelatedAffiliateDT,
+  IParentRegistrationIdentifier
 } from '@/types/data'
-import { getFullname } from '@/utils/profile'
+import { getFullname, getTitleI18N } from '@/utils/profile'
 import { formatDate } from '@/utils/date'
 import axios from 'axios'
 import { computed, ref } from 'vue'
 
 export function useCustomer() {
   const customerProfile = ref<ICustomerProfile>({ ...CUSTOMER_PROFILE_FORM_INIT_STATE })
+  const parentProfile = ref<ICustomerProfile>({ ...CUSTOMER_PROFILE_FORM_INIT_STATE })
 
   const customerRegistrationIdentifier = computed<ICustomerRegistrationIdentifier>(() => ({
     id: customerProfile.value.id,
+    title18N: customerProfile.value.id && getTitleI18N(customerProfile.value) || '',
     fullname: customerProfile.value.id && getFullname(customerProfile.value) || '',
     hn: customerProfile.value.hn,
     dob: customerProfile.value.dob && formatDate(customerProfile.value.dob) || '',
-  }))
+    parent: parentRegistrationIdentifier.value
+  }));
+
+  const parentRegistrationIdentifier = computed<IParentRegistrationIdentifier>(() => ({
+    id: parentProfile.value.id,
+    title18N: parentProfile.value.id && getTitleI18N(parentProfile.value) || '',
+    fullname: parentProfile.value.id && getFullname(parentProfile.value) || '',
+    hn: parentProfile.value.hn,
+    dob: parentProfile.value.dob && formatDate(parentProfile.value.dob) || '',
+  }));
 
   async function getCustomers(
     filters: IFilters,
@@ -39,11 +51,25 @@ export function useCustomer() {
     const params = { id }
     const result = await axios.get('/api/customer_account/info', { params })
     customerProfile.value = result.data as ICustomerProfile
+
+    // if (customerProfile.value.parent_id) {
+    //   getParentInfo(customerProfile.value.parent_id)
+    // }
+
+    return result.data as ICustomerProfile
+  }
+
+  async function getParentInfo(id: number) {
+    const params = { id }
+    const result = await axios.get('/api/customer_account/info', { params })
+    parentProfile.value = result.data as ICustomerProfile
+
     return result.data as ICustomerProfile
   }
 
   function clearCustomerProfile() {
     customerProfile.value = { ...CUSTOMER_PROFILE_FORM_INIT_STATE }
+    parentProfile.value = { ...CUSTOMER_PROFILE_FORM_INIT_STATE }
   }
 
   function formatCustomerDT(customers: ICustomer[]) {
@@ -84,8 +110,10 @@ export function useCustomer() {
   return {
     customerProfile,
     customerRegistrationIdentifier,
+    parentRegistrationIdentifier,
     getCustomers,
     getCustomerInfo,
+    getParentInfo,
     clearCustomerProfile,
     formatCustomerDT,
     formatRelatedAffiliatesDT,
