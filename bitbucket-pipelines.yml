@@ -337,7 +337,6 @@ definitions:
     - step: &print-pub
         name: Print public key
         script:
-          - echo "$PUBLIC_KEY_ANSIBLE_USER-xxx"
           - echo "$PUBLIC_KEY_ANSIBLE_USER" | base64 -d
 pipelines:
   pull-requests:
@@ -419,7 +418,7 @@ pipelines:
     print-public-key:
       - step:
           <<: *print-pub
-          deployment: Test
+          deployment: Production
     label-vm:
       - step:
           <<: *add-gcp-labels-via-startup-script
