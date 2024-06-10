@@ -149,6 +149,7 @@ import ConfirmAddExistingCustomerDialog from '../customer-basic-info/components/
 import ConfirmAddExistingParent from '../customer-basic-info/components/ConfirmAddExistingParent.vue'
 
 import axios, { AxiosError } from 'axios'
+import { getCSRFConfig } from '@/utils/auth'
 
 import { useRoute, useRouter } from 'vue-router'
 const route = useRoute()
@@ -232,7 +233,7 @@ import { useError } from '@/composables/error'
 const { getResponseErrorMessage } = useError()
 
 interface emitDataType {
-  success: boolean,
+  success: boolean
   hn: string
 }
 
@@ -253,7 +254,9 @@ async function handleSuccessfulLeave(data: emitDataType) {
     // check consent and permission
     const isMinorCustomer = formData.value.parent_id != undefined
     if (!isMinorCustomer) {
-      if (!customerPermission.data.is_active || !customerPermission.data.is_permitted) {
+      // routing to consent if not have perm/consent
+      // Adult: diff partner
+      if (!customerPermission.data.is_partner_customer) {
         return router.push({
           name: 'consentTypes',
           query: {
@@ -261,10 +264,43 @@ async function handleSuccessfulLeave(data: emitDataType) {
             hn: data.hn ? data.hn : formData.value.hn,
             isActive: customerPermission.data.is_active,
             isPermitted: customerPermission.data.is_permitted,
-            isExistingCustomer: 'true'
+            isExistingCustomer: 'true',
           },
         })
       }
+      // --------------------------------------------
+      // customer already in this partner and this affiliate, routing to registerKit
+      if (
+        customerPermission.data.is_partner_customer &&
+        customerPermission.data.is_affiliate_customer
+      ) {
+        return router.push({ name: 'registerKit', query: { cid: formData.value.id } })
+      }
+      // --------------------------------------------
+      // Adult: same partner, diff affiliate
+      else if (
+        customerPermission.data.is_partner_customer &&
+        !customerPermission.data.is_affiliate_customer
+      ) {
+        formData.value.hn = data.hn
+        await axios.post('/api/customer_account/info', formData.value, getCSRFConfig())
+        // routing to consent if not have perm/consent
+        if (!customerPermission.data.is_active || !customerPermission.data.is_permitted) {
+          return router.push({
+            name: 'consentTypes',
+            query: {
+              cid: formData.value.id,
+              hn: data.hn ? data.hn : formData.value.hn,
+              isActive: customerPermission.data.is_active,
+              isPermitted: customerPermission.data.is_permitted,
+              isExistingCustomer: 'true',
+            },
+          })
+        }
+        // have perm/consent, routing to registerKit
+        return router.push({ name: 'registerKit', query: { cid: formData.value.id } })
+      }
+      // --------------------------------------------
     } else if (isMinorCustomer) {
       return router.push({
         name: 'parentTypes',
@@ -275,7 +311,7 @@ async function handleSuccessfulLeave(data: emitDataType) {
           isPermitted: customerPermission.data.is_permitted,
           isParentPermitted: customerPermission.data.is_parent_permitted,
           isMinorCustomer: 'true',
-          isExistingCustomer: 'true'
+          isExistingCustomer: 'true',
         },
       })
     }
@@ -290,6 +326,30 @@ async function handleSuccessfulLeave(data: emitDataType) {
       displayMessage.value.message = t('error.unknown')
     }
 
+    displayMessage.value.isShown = true
+  } finally {
+    setLoading(false)
+  }
+}
+
+async function createAffiliateCustomer(customer: ICustomerProfile) {
+  try {
+    // Prevent multiple submission
+    if (isLoading.value) return
+    setLoading(true)
+
+    const result = await axios.post('/api/customer_account/info', customer, getCSRFConfig())
+    console.log(result.data)
+    console.log('createAffiliateCustomer')
+  } catch (error) {
+    displayMessage.value.severity = 'error'
+    console.error(error)
+    if (error instanceof AxiosError) {
+      const e = getResponseErrorMessage(error)
+      displayMessage.value.message = e.message
+    } else {
+      displayMessage.value.message = t('error.unknown')
+    }
     displayMessage.value.isShown = true
   } finally {
     setLoading(false)
