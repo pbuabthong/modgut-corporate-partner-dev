@@ -1,7 +1,7 @@
 <template>
   <div>
     <BoxDisplay
-      v-if="identifier.parent_fullname != ' ' && route.name != 'registerNewParent'"
+      v-if="identifier.parent_fullname != ' ' && identifier.parent_fullname && route.name != 'registerNewParent'"
       :data="parentData"
       width="6rem"
       :linebreak="linebreak"
