@@ -357,6 +357,7 @@ class ConsentResponse(APIView):
         try:
             # Get parameters from url
             uidb64 = request.query_params.get("uidb64")
+            pidb64 = request.query_params.get("pidb64")
             token = request.query_params.get("token")
             contact = request.query_params.get("contact")
             consent_type = request.query_params.get("consent_type")
@@ -373,6 +374,7 @@ class ConsentResponse(APIView):
             # Decrypt parameters
             [
                 uid,
+                pid,
                 contact_val,
                 cs_type,
                 sid,
@@ -384,6 +386,7 @@ class ConsentResponse(APIView):
             ] = decrypt_customer_info(
                 request,
                 uidb64,
+                pidb64,
                 token,
                 contact,
                 consent_type,
@@ -425,6 +428,7 @@ class ConsentResponse(APIView):
             return JsonResponse(
                 {
                     "uid": uid,
+                    "pid": pid,
                     "contact": contact_val,
                     "consent_type": cs_type,
                     "staff_id": sid,

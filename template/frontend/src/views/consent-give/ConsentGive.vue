@@ -164,6 +164,7 @@ const is_minor_customer = ref()
 const is_parent_permitted = ref()
 const ws_token = ref('')
 const customer_id = ref('')
+const parent_id = ref()
 const staff_id = ref('')
 const consent_destination = ref('')
 const consent_type = ref('')
@@ -190,6 +191,7 @@ async function decryptURL() {
     const params = {
       params: {
         uidb64: route.params.uidb64,
+        pidb64: route.params.pidb64,
         token: route.params.token,
         contact: route.params.contact,
         consent_type: route.params.consent_type,
@@ -210,6 +212,8 @@ async function decryptURL() {
     is_minor_customer.value = result.data.is_parent_permitted != 'None'
     is_parent_permitted.value = result.data.is_parent_permitted === 'False' ? undefined : true
     customer_id.value = result.data.uid
+    parent_id.value = result.data.pid
+    
     consent_destination.value = result.data.contact
     consent_type.value = result.data.consent_type
     staff_id.value = result.data.staff_id
@@ -309,10 +313,10 @@ async function createPermission() {
     // Prevent multiple submission
     if (isLoading.value) return
     setLoading(true)
-
-    // Send consent response
+    
     const body = {
       customer_id: customer_id.value,
+      parent_id: parent_id.value,
       hn: hn.value,
       permission_method: consent_type.value,
       permission_destination: consent_destination.value,
