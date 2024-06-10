@@ -126,6 +126,8 @@
 <script lang="ts" setup>
 import { ref, watch } from 'vue'
 
+import axios from 'axios'
+
 import { ICustomerExistingDT } from '@/types/data'
 import { DEFAULT_FILTERS } from '@/defaults/filtering'
 
@@ -228,7 +230,21 @@ async function handleSuccessfulLeave() {
   const cid = selected.value?.id
   if (!cid) return
   await refreshCustomerStore(cid)
-  router.push({ name: 'registerKit', query: { cid, ...route.query } })
+  if (selected.value?.account_type == 'adult') {
+    router.push({ name: 'registerKit', query: { cid, ...route.query } })
+  } else {
+    const params = { customer_id: selected.value?.id }
+    const customerPermission = await axios.get('/api/partner-customer/is-permitted', { params })
+    router.push({
+      name: 'parentTypes',
+      query: {
+        cid,
+        isActive: customerPermission.data.is_active,
+        isPermitted: customerPermission.data.is_permitted,
+        isParentPermitted: customerPermission.data.is_parent_permitted,
+      },
+    })
+  }
 }
 
 // --------------------------------------------------------
