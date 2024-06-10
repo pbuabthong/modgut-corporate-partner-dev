@@ -26,7 +26,7 @@ const data = computed(() =>
     [t('title.birthDate'), identifier.value.dob],
     [
       t('title.hn'),
-      route.query.isExistingCustomer == '1' && route.query.hn
+      route.query.isExistingCustomer == 'true' && route.query.hn
         ? (route.query.hn as string)
         : identifier.value.hn,
     ],

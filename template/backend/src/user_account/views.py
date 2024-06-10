@@ -93,6 +93,13 @@ class UserList(APIView):
                     customer_id__in=customer_ids
                 )
 
+            # Filter out parent profile
+            include_parent = (request.GET.get("include_parent"))
+            if (not include_parent):
+                affiliate_customer_objs = affiliate_customer_objs.exclude(
+                    hn = ''
+            )
+
             #################################
             # Serialize data
             #################################
@@ -239,10 +246,8 @@ class User(APIView):
         other_underlying_diseases = request.data.get("other_underlying_diseases")
         other_abnormalities = request.data.get("other_abnormalities")
         parent_id = request.data.get("parent_id")
-        if parent_id is not None:
-            relation = request.data.get("relation")
-        else:
-            relation = None
+        if parent_id is not None: relation = request.data.get("relation").upper()
+        else: relation = None
 
         # Format / Calculate data
         username = generate_username_randstr(request.user.partner.id)

@@ -100,7 +100,7 @@
         :label="t('common.next')"
         icon="fa-solid fa-caret-right"
         rounded
-        :disabled="!formData.hash_code"
+        :disabled="!formData.hash_code || !allowPackage"
         class="c-btn-pri"
       />
     </div>
@@ -204,6 +204,8 @@ watch(
   }
 )
 
+const allowPackage = ref(false)
+
 async function getKitPackage(hash_code: string) {
   isChecking.value = true
   try {
@@ -214,14 +216,24 @@ async function getKitPackage(hash_code: string) {
     kit.package_name = result.data.package_name
     kit.package_account_type = result.data.package_account_type
     kit.package_id = result.data.package_id
+    if (
+      (kit.package_id == 'P4' && !customer.value.parent_id) ||
+      (kit.package_id != 'P4' && customer.value.parent_id)
+    )
+      throw new TypeError()
+    allowPackage.value = true
   } catch (error) {
     console.error(error)
     if (error instanceof AxiosError) {
       const e = getResponseErrorMessage(error)
       if (e.key === '') displayMessage.value.message = e.message
       displayMessage.value.isShown = true
+    } else if (error instanceof TypeError) {
+      displayMessage.value.message = t('error.typeOfRegistrableAccountNotMatch')
+      displayMessage.value.isShown = true
     }
     // Disable submit button
+    allowPackage.value = false
   } finally {
     isChecking.value = false
   }

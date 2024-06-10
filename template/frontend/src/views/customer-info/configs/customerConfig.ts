@@ -5,7 +5,7 @@ import {
   INTER_CALL_CODE_CHOICES,
   RELATION_CHOICES,
 } from '@/defaults'
-import { ICustomerForm } from '@/types/form'
+import { ICustomerForm, IParentForm } from '@/types/form'
 
 export const adultConfig = {
   nationality: {
@@ -334,4 +334,4 @@ export const parentConfig = {
     type: 'text',
     span: 'sm:tw-col-span-8 tw-col-span-12',
   },
-} as ICustomerForm
+} as IParentForm

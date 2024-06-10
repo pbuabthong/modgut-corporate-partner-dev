@@ -14,6 +14,7 @@
           <div v-if="registration.lab_number.length > 0" class="tw-text-sm">({{ t('title.labNumber') }}: {{ registration.lab_number }})</div>
         </div>
         <div>{{ t('instruction.confirmKitRegistration[1]') }}</div>
+
         <div
           class="tw-font-medium tw-text-xl tw-my-3 tw-bg-slate-200 tw-text-pri-900 tw-rounded-lg tw-p-3 tw-cursor-pointer tw-flex"
           :class="{ 'hover:tw-underline hover:tw-text-pri-800': kit.package_name }"
@@ -32,7 +33,7 @@
           </span>
         </div>
         <div>
-          {{ t('instruction.confirmKitRegistration[2]') }}
+          {{ t('instruction.confirmKitRegistration[2]', { typeOfCustomer: (customer.parent_id?t('title.minor'):t('title.customer')).toLowerCase() }) }}
           {{ t('title.hn') }}: {{ customer.hn }}
         </div>
         <div>{{ t('title.fullname') }}: {{ getFullname(customer) }}</div>

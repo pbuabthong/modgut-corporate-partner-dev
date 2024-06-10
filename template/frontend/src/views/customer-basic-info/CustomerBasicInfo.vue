@@ -261,6 +261,7 @@ async function handleSuccessfulLeave(data: emitDataType) {
             hn: data.hn ? data.hn : formData.value.hn,
             isActive: customerPermission.data.is_active,
             isPermitted: customerPermission.data.is_permitted,
+            isExistingCustomer: 'true'
           },
         })
       }
@@ -273,6 +274,8 @@ async function handleSuccessfulLeave(data: emitDataType) {
           isActive: customerPermission.data.is_active,
           isPermitted: customerPermission.data.is_permitted,
           isParentPermitted: customerPermission.data.is_parent_permitted,
+          isMinorCustomer: 'true',
+          isExistingCustomer: 'true'
         },
       })
     }
