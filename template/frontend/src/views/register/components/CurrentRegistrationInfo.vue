@@ -29,7 +29,7 @@ const { t } = useI18n()
 
 // Customer Info --------------------------------------------------
 
-import { customerRegistrationIdentifier, parentRegistrationIdentifier, refreshCustomerStore } from '@/stores/customer'
+import { customerRegistrationIdentifier, refreshCustomerStore } from '@/stores/customer'
 import { registrationStore } from '@/stores/kit'
 const minor = registrationStore.customer
 

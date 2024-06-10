@@ -76,6 +76,12 @@ export interface ICustomerProfile {
   allow_edit_by_third_party: boolean
   // Minor Profile
   parent_id: number | null
+  parent_name: {
+    title: string
+    first_name: string
+    middle_name: string
+    last_name: string
+  }
   relation: string | null
 }
 
@@ -96,15 +102,10 @@ export interface ICustomerRegistrationIdentifier {
   title18N: string;
   fullname: string;
   dob: string;
-  parent: ComputedRef<IParentRegistrationIdentifier> | undefined;
-}
-
-export interface IParentRegistrationIdentifier {
-  id: number | undefined;
-  hn: string;
-  title18N: string;
-  fullname: string;
-  dob: string;
+  parent: {
+    title18N: string;
+    fullname: string;
+  }
 }
 
 export interface IExistingCustomerDT {

@@ -8,7 +8,6 @@ import {
   ICustomerRegistrationIdentifier,
   IRelatedAffiliate,
   IRelatedAffiliateDT,
-  IParentRegistrationIdentifier
 } from '@/types/data'
 import { getFullname, getTitleI18N } from '@/utils/profile'
 import { formatDate } from '@/utils/date'
@@ -17,7 +16,6 @@ import { computed, ref } from 'vue'
 
 export function useCustomer() {
   const customerProfile = ref<ICustomerProfile>({ ...CUSTOMER_PROFILE_FORM_INIT_STATE })
-  const parentProfile = ref<ICustomerProfile>({ ...CUSTOMER_PROFILE_FORM_INIT_STATE })
 
   const customerRegistrationIdentifier = computed<ICustomerRegistrationIdentifier>(() => ({
     id: customerProfile.value.id,
@@ -25,15 +23,10 @@ export function useCustomer() {
     fullname: customerProfile.value.id && getFullname(customerProfile.value) || '',
     hn: customerProfile.value.hn,
     dob: customerProfile.value.dob && formatDate(customerProfile.value.dob) || '',
-    parent: parentRegistrationIdentifier.value
-  }));
-
-  const parentRegistrationIdentifier = computed<IParentRegistrationIdentifier>(() => ({
-    id: parentProfile.value.id,
-    title18N: parentProfile.value.id && getTitleI18N(parentProfile.value) || '',
-    fullname: parentProfile.value.id && getFullname(parentProfile.value) || '',
-    hn: parentProfile.value.hn,
-    dob: parentProfile.value.dob && formatDate(parentProfile.value.dob) || '',
+    parent: {
+      title18N: customerProfile.value.parent_id && getTitleI18N(customerProfile.value.parent_name) || '',
+      fullname: customerProfile.value.parent_id && getFullname(customerProfile.value.parent_name) || '',
+    }
   }));
 
   async function getCustomers(
@@ -52,24 +45,11 @@ export function useCustomer() {
     const result = await axios.get('/api/customer_account/info', { params })
     customerProfile.value = result.data as ICustomerProfile
 
-    // if (customerProfile.value.parent_id) {
-    //   getParentInfo(customerProfile.value.parent_id)
-    // }
-
-    return result.data as ICustomerProfile
-  }
-
-  async function getParentInfo(id: number) {
-    const params = { id }
-    const result = await axios.get('/api/customer_account/info', { params })
-    parentProfile.value = result.data as ICustomerProfile
-
     return result.data as ICustomerProfile
   }
 
   function clearCustomerProfile() {
     customerProfile.value = { ...CUSTOMER_PROFILE_FORM_INIT_STATE }
-    parentProfile.value = { ...CUSTOMER_PROFILE_FORM_INIT_STATE }
   }
 
   function formatCustomerDT(customers: ICustomer[]) {
@@ -110,10 +90,8 @@ export function useCustomer() {
   return {
     customerProfile,
     customerRegistrationIdentifier,
-    parentRegistrationIdentifier,
     getCustomers,
     getCustomerInfo,
-    getParentInfo,
     clearCustomerProfile,
     formatCustomerDT,
     formatRelatedAffiliatesDT,

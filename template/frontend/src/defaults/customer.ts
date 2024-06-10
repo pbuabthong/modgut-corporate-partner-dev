@@ -49,20 +49,36 @@ export const CUSTOMER_PROFILE_FORM_INIT_STATE: ICustomerProfile = {
   allow_edit_by_third_party: true,
   // Minor Profile
   parent_id: null,
+  parent_name: {
+    title: '',
+    first_name: '',
+    middle_name: '',
+    last_name: '',
+  },
   relation: null,
 }
 
 export const CUSTOMER_IDENTIFIER_INIT_STATE: ICustomerIdentifier = {
   hn: '',
+  title18N: '',
   fullname: '',
   dob: '',
+  parent: {
+    title18N: '',
+    fullname: '',
+  }
 }
 
 export const CUSTOMER_REGISTRATION_STORE_INIT_STATE: ICustomerRegistrationIdentifier = {
   id: undefined,
   hn: '',
+  title18N: '',
   fullname: '',
   dob: '',
+  parent: {
+    title18N: '',
+    fullname: '',
+  }
 }
 
 export const PROFILE_NATIONALITY_OTHER_CHOICES: IChoice[] = NATIONALITY_LIST.map((nation) => ({
