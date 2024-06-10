@@ -94,11 +94,9 @@ class UserList(APIView):
                 )
 
             # Filter out parent profile
-            include_parent = (request.GET.get("include_parent"))
-            if (not include_parent):
-                affiliate_customer_objs = affiliate_customer_objs.exclude(
-                    hn = ''
-            )
+            include_parent = request.GET.get("include_parent")
+            if not include_parent:
+                affiliate_customer_objs = affiliate_customer_objs.exclude(hn="")
 
             #################################
             # Serialize data
@@ -120,7 +118,7 @@ class UserList(APIView):
                 "affiliate",
                 "number_of_registered_kit",
                 "status",
-                "account_type"
+                "account_type",
             ]
 
             limit = get_limit(request)
@@ -246,8 +244,10 @@ class User(APIView):
         other_underlying_diseases = request.data.get("other_underlying_diseases")
         other_abnormalities = request.data.get("other_abnormalities")
         parent_id = request.data.get("parent_id")
-        if parent_id is not None: relation = request.data.get("relation").upper()
-        else: relation = None
+        if parent_id is not None:
+            relation = request.data.get("relation").upper()
+        else:
+            relation = None
 
         # Format / Calculate data
         username = generate_username_randstr(request.user.partner.id)
@@ -357,6 +357,14 @@ class User(APIView):
                 customer_account_setting.save()
 
             # Create new d3:affiliate_customer
+            is_already_affiliate_customer = affiliate_customer.objects.filter(
+                customer_id=customer_account_user.id, affiliate=request.user.affiliate
+            ).exists()
+            if is_already_affiliate_customer:
+                return JsonResponse(
+                    {"error": "Already Have this customer in current affiliate", "error_i18n": "alreadyHaveCustomerInAffiliate"},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
             affiliate_customer.objects.create(
                 hn=hn,
                 customer_id=customer_account_user.id,
