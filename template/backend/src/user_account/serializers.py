@@ -134,8 +134,8 @@ class AffiliateCustomerDetailedSerializer(AffiliateCustomerSerializer):
             "hn",
             "number_of_registered_kit",
             "status",
+            "account_type",
             "parent_id"
-            "account_type"
         ]
 
     def get_id(self, obj):
