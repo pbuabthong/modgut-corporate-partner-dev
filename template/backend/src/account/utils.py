@@ -50,6 +50,8 @@ def get_role_maximum_accounts(
     Get maximum number of accounts for each role,
     or get available number of accounts for each role if `only_available` is True
     """
+    if system_role == "Super Super Admin":
+        maximum = 1
     if system_role == "Super Admin":
         maximum = partner_obj.max_super_admin
     elif system_role == "Admin":
