@@ -3,6 +3,7 @@ import {
   IAffiliate,
   IAccount,
   ICustomerProfile,
+  IParentProfile,
   IAccountProfile,
   ITestKit,
   ITestOrder,
@@ -68,6 +69,12 @@ export interface IAccountProfileForm {
 export interface ICustomerForm {
   [key: string]: {
     dataKey: keyof ICustomerProfile
+  } & IFormConfig
+}
+
+export interface IParentForm {
+  [key: string]: {
+    dataKey: keyof IParentProfile
   } & IFormConfig
 }
 

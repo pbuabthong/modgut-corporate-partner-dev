@@ -30,3 +30,17 @@ class CustomUserSerializer(serializers.ModelSerializer):
             'abnormalities',
             'other_abnormalities',
         ]
+
+class CustomParentSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = custom_user
+        fields = [
+            'title',
+            'first_name',
+            'middle_name',
+            'last_name',
+            'identification_card_number',
+            'inter_call_code',
+            'mobile',
+            'nationality',
+        ]

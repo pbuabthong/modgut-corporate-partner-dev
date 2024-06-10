@@ -26,10 +26,11 @@ export function useCustomer() {
 
   async function getCustomers(
     filters: IFilters,
-    affiliateId: string | null | undefined = undefined
+    affiliateId: string | null | undefined = undefined,
+    includeParent: boolean | null | undefined = undefined
   ) {
     const params = {
-      params: { limit: filters.limit, texts: filters.searches, affiliate_id: affiliateId },
+      params: { limit: filters.limit, texts: filters.searches, affiliate_id: affiliateId, include_parent: includeParent },
     }
     const result = await axios.get('/api/customer_account/list', params)
     return result.data as ICustomer[]
@@ -55,6 +56,7 @@ export function useCustomer() {
       location: user.affiliate.location,
       number_of_registered_kit: user.number_of_registered_kit,
       status: user.status,
+      parent_id: user.parent_id
     })) as ICustomerDT[]
   }
 
