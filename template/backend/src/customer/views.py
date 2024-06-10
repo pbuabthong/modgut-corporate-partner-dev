@@ -4,6 +4,7 @@ from authentication.decorators import permission_required
 from rest_framework import status
 from rest_framework.views import APIView
 from django.http import JsonResponse
+from datetime import datetime
 
 from django.conf import settings
 from customer.utils import group_by_partner_id
@@ -124,7 +125,8 @@ class PermissionRequest(APIView):
                     status=status.HTTP_400_BAD_REQUEST,
                 )
 
-            customer_id = int(request.data.get("customer_id"))
+            customer_id = request.data.get("customer_id")
+            parent_id = request.data.get("parent_id", None)
             permission_method = request.data.get("permission_method")
             permission_destination = request.data.get("permission_destination")
 
@@ -156,6 +158,36 @@ class PermissionRequest(APIView):
                     customer_id=customer_id,
                     affiliate_id=request.user.affiliate_id,
                 )
+                register_with_partner.objects.create(
+                    user=customer_id,
+                    partner=partner_obj,
+                    permission_method=permission_method,
+                    permission_destination=permission_destination,
+                    permission_requester=staff_obj,
+                    permission_date=datetime.now(),
+                )
+
+                if parent_id:
+                    affiliate_customer.objects.create(
+                        customer_id=parent_id,
+                        affiliate_id=request.user.affiliate_id,
+                    )
+                    register_with_partner.objects.create(
+                        user=parent_id,
+                        partner=partner_obj,
+                        permission_method=permission_method,
+                        permission_destination=permission_destination,
+                        permission_requester=staff_obj,
+                        permission_date=datetime.now(),
+                    )
+
+                return JsonResponse(
+                    {
+                        "message": "Create consent success",
+                        "message_i18n": "success.givenConsent",
+                    }
+                )
+
             except Exception as error:
                 return JsonResponse(
                     {
@@ -163,27 +195,6 @@ class PermissionRequest(APIView):
                     },
                 )
 
-            # Save consent data to the database
-            try:
-                permission_obj = register_with_partner()
-                permission_obj.user = customer_id
-                permission_obj.partner = partner_obj
-                permission_obj.permission_method = permission_method
-                permission_obj.permission_destination = permission_destination
-                permission_obj.permission_requester = staff_obj
-                permission_obj.save()
-                return JsonResponse(
-                    {
-                        "message": "Create consent success",
-                        "message_i18n": "success.givenConsent",
-                    }
-                )
-            except Exception as error:
-                return JsonResponse(
-                    {
-                        "error": str(error),
-                    },
-                )
         except Exception as error:
             return JsonResponse(
                 {
