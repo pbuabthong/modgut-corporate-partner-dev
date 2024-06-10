@@ -39,6 +39,16 @@
       </div>
       <p>{{ t('title.consentForAdult') }}</p>
     </div>
+
+    <div
+      v-if="
+        (isMinorCustomer && isActive && isPermitted && isParentPermitted) ||
+        (!isMinorCustomer && isActive && isPermitted)
+      "
+      class="tw-bg-slate-200 tw-flex tw-items-center tw-pr-4 tw-py-2 tw-rounded-full tw-my-2"
+    >
+      <p class="tw-mx-auto">{{ t('instruction.notHaveRequestAndDocs') }}</p>
+    </div>
   </div>
 </template>
 
