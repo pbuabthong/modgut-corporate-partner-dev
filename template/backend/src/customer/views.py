@@ -23,6 +23,13 @@ class ActivePermission(APIView):
             customer_obj = customer.objects.get(pk=customer_id)
             is_minor_customer = customer_obj.parent
 
+            partner_customer_objs = affiliate_customer.objects.filter(
+                customer_id=customer_id, affiliate__partner=request.user.partner
+            )
+            affiliate_customer_objs = affiliate_customer.objects.filter(
+                customer_id=customer_id, affiliate=request.user.affiliate
+            )
+
             # Get the list of affiliate IDs for the given customer
             customer_affiliate_ids = (
                 affiliate_customer.objects.filter(customer_id=customer_id)
@@ -93,6 +100,8 @@ class ActivePermission(APIView):
             if is_minor_customer:
                 return JsonResponse(
                     {
+                        "is_partner_customer": len(partner_customer_objs) > 0,
+                        "is_affiliate_customer": len(affiliate_customer_objs) > 0,
                         "is_active": is_active,
                         "is_permitted": customer_registration_exists,
                         "is_parent_permitted": parent_registration_exists,
@@ -100,6 +109,8 @@ class ActivePermission(APIView):
                 )
             return JsonResponse(
                 {
+                    "is_partner_customer": len(partner_customer_objs) > 0,
+                    "is_affiliate_customer": len(affiliate_customer_objs) > 0,
                     "is_active": is_active,
                     "is_permitted": customer_registration_exists,
                 }
