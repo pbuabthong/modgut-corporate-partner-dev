@@ -134,7 +134,7 @@ class AffiliateCustomerDetailedSerializer(AffiliateCustomerSerializer):
             "hn",
             "number_of_registered_kit",
             "status",
-            "parent_id"
+            "parent_id",
             "account_type"
         ]
 
