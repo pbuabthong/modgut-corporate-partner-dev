@@ -1,6 +1,7 @@
 import { IChoice } from '@/types'
 import {
   ICustomerProfile,
+  IParentProfile,
   ICustomerIdentifier,
   ICustomerRegistrationIdentifier,
   ITitleGenderMap,
@@ -15,6 +16,21 @@ export const THAI_NAME_REGEX = /^[ก-๏\s]+$/
 export const ENGLISH_NAME_REGEX = /^[a-zA-Z\s]+$/
 
 export const MASK_HN = '99-99-999999'
+
+export const PARENT_PROFILE_FORM_INIT_STATE: IParentProfile = {
+  id: undefined,
+  title: '',
+  first_name: '',
+  middle_name: '',
+  last_name: '',
+  affiliates: [],
+  nationality: 'Thai',
+  identification_card_number: '',
+  inter_call_code: null,
+  mobile: null,
+  relation: null,
+  hn: null
+}
 
 export const CUSTOMER_PROFILE_FORM_INIT_STATE: ICustomerProfile = {
   id: undefined,
@@ -48,14 +64,9 @@ export const CUSTOMER_PROFILE_FORM_INIT_STATE: ICustomerProfile = {
   // Config
   allow_edit_by_third_party: true,
   // Minor Profile
-  parent_id: null,
-  parent_name: {
-    title: '',
-    first_name: '',
-    middle_name: '',
-    last_name: '',
-  },
   relation: null,
+  parent_id: undefined,
+  parent_profile: { ...PARENT_PROFILE_FORM_INIT_STATE },
 }
 
 export const CUSTOMER_IDENTIFIER_INIT_STATE: ICustomerIdentifier = {
@@ -101,8 +112,8 @@ export const MINOR_TITLE_CHOICES: IChoice[] = [
 ]
 
 export const RELATION_CHOICES: IChoice[] = [
-  { label: 'relation.child', value: 'child'},
-  { label: 'relation.grandchild', value: 'grandchild'}
+  { label: 'relation.child', value: 'child' },
+  { label: 'relation.grandchild', value: 'grandchild' },
 ]
 
 export const PROFILE_RELIGION_CHOICES: IChoice[] = [

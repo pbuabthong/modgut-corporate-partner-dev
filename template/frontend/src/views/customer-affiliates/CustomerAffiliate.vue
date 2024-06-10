@@ -1,6 +1,6 @@
 <template>
   <div>
-    <Container :title="t('title.customerAffiliates')">
+    <Container :title="t(profileType == 'minor' ? 'title.minorAffiliates' : 'title.customerAffiliates')">
       <DataTable :data="affiliates" :headers="headers" fullscreen>
         <template #col(hn)="slotProps">
           {{ slotProps.datatable.data.hn }}
@@ -28,17 +28,21 @@
   </div>
 </template>
 <script lang="ts" setup>
-import { ref, watch } from 'vue'
+import { PropType, ref, watch } from 'vue'
 
 import DataTable from '@/components/DataTable.vue'
 import Container from '@/components/Container.vue'
 import RichCell from '@/components/RichCell.vue'
 
-import { IRelatedAffiliateDT } from '@/types/data'
+import { IRelatedAffiliateDT, ProfileType } from '@/types/data'
 import headers from './configs/headers.json'
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
+
+defineProps({
+  profileType: { type: String as PropType<ProfileType>, default: 'adult'}
+})
 
 // Customer Data --------------------------------------------
 

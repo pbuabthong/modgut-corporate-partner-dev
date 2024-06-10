@@ -23,7 +23,13 @@
       </div>
     </Container>
     <template v-if="section === 'info'">
-      <CustomerAffiliate />
+      <CustomerDetail
+        v-if="customer.parent_id && customer.parent_profile"
+        profileType="parent"
+        :key="customer.parent_id"
+        :data="customer.parent_profile"
+      />
+      <CustomerAffiliate :profileType="customer.parent_id?'minor':'adult'"/>
       <CustomerDetail :key="customer.id" :data="customer" />
       <HealthDetail :key="customer.id" :data="customer" />
     </template>
@@ -36,7 +42,7 @@
   </div>
 </template>
 <script lang="ts" setup>
-import { ref } from 'vue'
+import { ref, watch } from 'vue'
 
 import ConsentInfo from './components/ConsentInfo.vue'
 import RegisteredKits from './components/RegisteredKits.vue'
@@ -69,11 +75,16 @@ async function initCustomerInfo() {
   identifier.value = {
     hn: customer.value.hn,
     fullname: `${t(`${getTitleI18N(customer.value)}`)} ${getFullname(customer.value)}`,
-    dob: customer.value.dob
+    dob: customer.value.dob,
   }
 }
 
 onBeforeRouteLeave(() => clearCustomerStore())
+
+watch(
+  () => route.params.id,
+  () => initCustomerInfo()
+)
 
 initCustomerInfo()
 

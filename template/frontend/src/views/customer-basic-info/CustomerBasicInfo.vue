@@ -250,7 +250,7 @@ async function handleSuccessfulLeave(data: emitDataType) {
 
     // Check customer permission
     const params = { customer_id: formData.value.id }
-    const customerPermission = await axios.get('/api/partner-customer/is_permitted', { params })
+    const customerPermission = await axios.get('/api/partner-customer/is-permitted', { params })
 
     // check consent and permission
     const isMinorCustomer = formData.value.parent_id != undefined

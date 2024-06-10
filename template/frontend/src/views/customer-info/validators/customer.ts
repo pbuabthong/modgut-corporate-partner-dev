@@ -207,7 +207,7 @@ export async function validateDuplicateIDCard(identification_card_number: string
 export async function validateDuplicateHN(HN: string) {
   async function checkDuplicateHN(value: string) {
     try {
-      await axios.get('/api/partner-customer/check_hn', { params: { hn: value } })
+      await axios.get('/api/partner-customer/check-hn', { params: { hn: value } })
       return true
     } catch (error) {
       if (error instanceof AxiosError) {
