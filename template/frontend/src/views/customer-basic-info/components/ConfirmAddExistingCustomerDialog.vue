@@ -116,7 +116,7 @@ async function validation() {
     if (validation.error) throw validation.error
 
     // Check HN availability
-    await axios.get('/api/partner-customer/check_hn', { params: { hn: hn.value } })
+    await axios.get('/api/partner-customer/check-hn', { params: { hn: hn.value } })
 
     // Emit event for success
     emit('success', { success: true, hn: hn.value })
