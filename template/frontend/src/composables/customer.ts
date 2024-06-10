@@ -23,10 +23,8 @@ export function useCustomer() {
     fullname: customerProfile.value.id && getFullname(customerProfile.value) || '',
     hn: customerProfile.value.hn,
     dob: customerProfile.value.dob && formatDate(customerProfile.value.dob) || '',
-    parent: {
-      title18N: customerProfile.value.parent_id && getTitleI18N(customerProfile.value.parent_name) || '',
-      fullname: customerProfile.value.parent_id && getFullname(customerProfile.value.parent_name) || '',
-    }
+    parent_title18N: customerProfile.value.parent_profile && getTitleI18N(customerProfile.value.parent_profile) || '',
+    parent_fullname: customerProfile.value.parent_profile && getFullname(customerProfile.value.parent_profile) || '',
   }));
 
   async function getCustomers(

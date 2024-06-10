@@ -1,7 +1,7 @@
 <template>
   <div>
     <BoxDisplay
-      v-if="identifier.parent.fullname && route.name != 'registerNewParent'"
+      v-if="identifier.parent_fullname != ' ' && route.name != 'registerNewParent'"
       :data="parentData"
       width="6rem"
       :linebreak="linebreak"
@@ -51,7 +51,8 @@ const identifier = computed<ICustomerIdentifier>(() => ({
     getIdentifierValue('fullname') ||
     (!isHidden.value && (minor.first_name ? `${minor.first_name} ${minor.last_name}` : '')),
   dob: getIdentifierValue('dob'),
-  parent: getIdentifierValue('parent'),
+  parent_title18N: getIdentifierValue('parent_title18N'),
+  parent_fullname: getIdentifierValue('parent_fullname'),
 }))
 
 async function initCustomer() {
@@ -69,7 +70,7 @@ initCustomer()
 const data = computed(() =>
   [
     [
-      identifier.value.parent.fullname ? t('title.minorName') : t('title.customerName'),
+      identifier.value.parent_fullname ? t('title.minorName') : t('title.customerName'),
       identifier.value.title18N
         ? `${t(identifier.value.title18N)} ${identifier.value.fullname}`
         : identifier.value.fullname,
@@ -85,14 +86,16 @@ const data = computed(() =>
   ].filter((item) => item[1])
 )
 
-const parentData = computed(() => [
+const parentData = computed(() =>
   [
-    t('title.parentName'),
-    identifier.value.title18N
-      ? `${t(identifier.value.parent.title18N)} ${identifier.value.parent.fullname}`
-      : identifier.value.parent.fullname,
-  ],
-])
+    [
+      t('title.parentName'),
+      identifier.value.title18N
+        ? `${t(identifier.value.parent_title18N)} ${identifier.value.parent_fullname}`
+        : identifier.value.parent_fullname,
+    ],
+  ].filter((item) => item[1])
+)
 
 // ----------------------------------------------------------------
 </script>

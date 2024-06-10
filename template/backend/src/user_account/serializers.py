@@ -179,7 +179,6 @@ class UserInfoSerializer(UserAccountSerializer):
     affiliates = serializers.SerializerMethodField()
     parent_profile = serializers.SerializerMethodField()
     parent_id = serializers.SerializerMethodField()
-    parent_name = serializers.SerializerMethodField()
 
     class Meta:
         model = customer
@@ -244,17 +243,6 @@ class UserInfoSerializer(UserAccountSerializer):
     def get_parent_id(self, obj):
         if obj.parent:
             return obj.parent.id
-        return None
-    
-    def get_parent_name(self, obj):
-        if obj.parent:
-            parent_obj = custom_user.objects.get(user_id=obj.parent.id)
-            return {
-                "title": parent_obj.title,
-                "first_name": parent_obj.first_name,
-                "middle_name": parent_obj.middle_name,
-                "last_name": parent_obj.last_name
-            }
         return None
 
 

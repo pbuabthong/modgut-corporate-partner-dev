@@ -102,10 +102,8 @@ export interface ICustomerIdentifier {
   title18N: string
   fullname: string
   dob: string
-  parent: {
-    title18N: string
-    fullname: string
-  }
+  parent_title18N: string;
+  parent_fullname: string;
 }
 
 export interface ICustomerRegistrationIdentifier {
@@ -114,10 +112,8 @@ export interface ICustomerRegistrationIdentifier {
   title18N: string;
   fullname: string;
   dob: string;
-  parent: {
-    title18N: string;
-    fullname: string;
-  }
+  parent_title18N: string;
+  parent_fullname: string;
 }
 
 export interface IExistingCustomerDT {
