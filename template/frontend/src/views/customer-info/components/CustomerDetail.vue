@@ -196,7 +196,6 @@
       @check="$emit('checkExisting')"
       @selectExisting="handleSelectedExisting"
       class="tw-z-50 tw-fixed"
-      @toHandleLeaveForExistCustomer="handleLeaveForExistingCustomer"
     />
   </div>
 </template>
@@ -229,7 +228,6 @@ const emit = defineEmits([
   'checkExisting',
   'selectExisting',
   'inputBlur',
-  'toHandleLeaveForExistCustomer',
 ])
 
 import { useI18n } from 'vue-i18n'
@@ -451,10 +449,4 @@ import { accountAuthStore } from '@/stores/auth'
 const disabledEditButton = computed(() => !accountAuthStore.permissions.includes('edit_customer'))
 
 // -----------------------------------------------------------
-
-// For Clear Dirty Before Post Affiliate Exisiting Customer
-
-function handleLeaveForExistingCustomer(selected: Object) {
-  emit('toHandleLeaveForExistCustomer', selected)
-}
 </script>

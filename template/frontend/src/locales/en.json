@@ -29,6 +29,8 @@
     "affiliatesCentralEmail": "Affiliate's Central E-Mail",
     "customerInfo": "Customer Information",
     "basicCustomerInfo": "Basic Customer Information",
+    "basicMinorInfo": "Basic Minor Information",
+    "basicParentInfo": "Basic Parent Information",
     "customer": "Customer",
     "customers": "List of Customers",
     "customersNumber": "Number of Customers",
@@ -161,7 +163,8 @@
     "parent":"Parent",
     "previewLogoBanner": "Preview logo on the email banner",
     "previewLogoWebsite": "Preview logo on the web application",
-    "kitStatuses": "Sample Collection Kit Statuses"
+    "kitStatuses": "Sample Collection Kit Statuses",
+    "accountType": "Account Type"
   },
   "id": {
     "account": "Account ID",

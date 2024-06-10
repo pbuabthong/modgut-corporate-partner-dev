@@ -12,6 +12,7 @@ export interface ICustomer {
   number_of_registered_kit: number
   affiliate: IAffiliate
   status: string
+  account_type: string
 }
 
 export interface ICustomerDT {
@@ -41,6 +42,7 @@ export interface ICustomerExistingDT {
   affiliate: ILocaleLabel
   location: string
   number_of_registered_kit: number
+  account_type: string
 }
 
 export interface ICustomerProfile {
@@ -114,6 +116,8 @@ export interface IExistingCustomerDT {
   fullname: string
   is_partner_customer: boolean
   is_affiliate_customer: boolean
+  account_type: string
+  parent_id: number
 }
 
 interface IExistingCustomer {

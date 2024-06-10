@@ -232,8 +232,8 @@ const router = createRouter({
           meta: { title: 'Choose Existing Customer' },
         },
         {
-          path: 'existing/customer/basic-info/:id',
-          name: 'customerBasicInfo',
+          path: 'existing/customer/basic-info/:cid',
+          name: 'registerCustomerBasicInfo',
           component: () => import('./views/customer-basic-info/CustomerBasicInfo.vue'),
           meta: { title: 'Customer Basic Info' },
         },

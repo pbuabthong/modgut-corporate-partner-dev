@@ -29,6 +29,8 @@
     "affiliatesCentralEmail": "อีเมลกลางของหน่วยงานย่อย",
     "customerInfo": "ข้อมูลลูกค้า",
     "basicCustomerInfo": "ข้อมูลลูกค้าพื้นฐาน",
+    "basicMinorInfo": "ข้อมูลผู้เยาว์พื้นฐาน",
+    "basicParentInfo": "ข้อมูลผู้ปกครองพื้นฐาน",
     "customer": "ลูกค้า",
     "customers": "รายการลูกค้า",
     "customersNumber": "จำนวนลูกค้า",
@@ -138,6 +140,7 @@
     "otherEmail": "อีเมลอื่น ๆ",
     "testReportApproval": "การอนุมัติรายงานผลการตรวจ",
     "customerName": "ชื่อลูกค้า",
+    "ofMinor": "ของผู้เยาว์",
     "customerAffiliates": "ข้อมูลลูกค้ากับหน่วยงานย่อย",
     "acknowledgedAndSendToDoctor": "รับทราบและส่งรายงานให้แพทย์",
     "notifications": "รายการการแจ้งเตือน",
@@ -158,6 +161,7 @@
     "minorAffiliates":"ข้อมูลผู้เยาว์กับหน่วยงานย่อย",
     "parentInfo":"ข้อมูลผู้ปกครอง",
     "relation": "ผู้เยาว์มีความสัมพันธ์เป็น",
+    "shortRelation": "ความสัมพันธ์",
     "parent":"ผู้ปกครอง",
     "registrationAndConsent": [
       "การลงทะเบียนบัญชีลูกค้า",
@@ -166,7 +170,8 @@
     ],
     "previewLogoBanner": "ตัวอย่างโลโก้ที่แบนเนอร์ของอีเมล",
     "previewLogoWebsite": "ตัวอย่างโลโก้ที่เว็บแอปพลิเคชัน",
-    "kitStatuses": "สถานะชุดเก็บตัวอย่าง"
+    "kitStatuses": "สถานะชุดเก็บตัวอย่าง",
+    "accountType": "ประเภทบัญชี"
   },
   "id": {
     "account": "รหัสผู้ใช้",
@@ -527,6 +532,10 @@
     },
     "confirmAddExistingCustomer": {
       "title": "ยืนยันการเพิ่มข้อมูลลูกค้าใหม่",
+      "subtitle": "จะถูกเพิ่มเข้าไปในหน่วยงานย่อย"
+    },
+    "confirmAddNewParent": {
+      "title": "ยืนยันการเพิ่มข้อมูลผู้ปกครองใหม่",
       "subtitle": "จะถูกเพิ่มเข้าไปในหน่วยงานย่อย"
     },
     "cannotAddDisplayRole": "{role} มีได้เพียงชื่อบทบาทเดียวเท่านั้น",

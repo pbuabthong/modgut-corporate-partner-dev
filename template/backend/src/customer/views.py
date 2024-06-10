@@ -10,6 +10,7 @@ from customer.utils import group_by_partner_id
 from customer.models import register_with_partner
 from partner.models import partner
 from account.models import User
+from user_account.models import customer
 from consents.models import consent
 from affiliate.models import affiliate, affiliate_customer
 
@@ -18,12 +19,8 @@ class ActivePermission(APIView):
     def get(self, request):
         try:
             customer_id = request.GET.get("customer_id")
-
-            if not customer_id:
-                return JsonResponse(
-                    {"error": "customer_id are required"},
-                    status=status.HTTP_400_BAD_REQUEST,
-                )
+            customer_obj = customer.objects.get(pk=customer_id)
+            is_minor_customer = customer_obj.parent
 
             # Get the list of affiliate IDs for the given customer
             customer_affiliate_ids = (
@@ -33,29 +30,79 @@ class ActivePermission(APIView):
             )
 
             # Get the affiliate objects for the customer's affiliates
-            affiliates = affiliate.objects.filter(id__in=customer_affiliate_ids)
-            registered_partners = group_by_partner_id(list(affiliates.values()))
+            customer_affiliates = affiliate.objects.filter(
+                id__in=customer_affiliate_ids
+            )
+            customer_registered_partners = group_by_partner_id(
+                list(customer_affiliates.values())
+            )
 
             # Check if there are active consents
             is_active = consent.objects.filter(
                 user_id=customer_id, status="active"
             ).exists()
 
-            if registered_partners:
-                requester_partner_id = request.user.partner.id
+            requester_partner_id = request.user.partner.id
+            parent_registration_exists = None
+
+            if customer_registered_partners:
                 is_requester_registered = any(
                     partner["partner_id"] == requester_partner_id
-                    for partner in registered_partners
+                    for partner in customer_registered_partners
                 )
 
                 if not is_requester_registered:
                     partner_obj = partner.objects.get(id=requester_partner_id)
-                    registration_exists = register_with_partner.objects.filter(
+                    customer_registration_exists = register_with_partner.objects.filter(
                         user=customer_id, partner=partner_obj
                     ).exists()
-                    return JsonResponse(
-                        {"is_active": is_active, "is_permitted": registration_exists}
+                else:
+                    customer_registration_exists = True
+
+            if is_minor_customer:
+                parent_id = customer_obj.parent.id
+
+                parent_affiliate_ids = (
+                    affiliate_customer.objects.filter(customer_id=parent_id)
+                    .order_by("created_at")
+                    .values_list("affiliate_id", flat=True)
+                )
+
+                parent_affiliates = affiliate.objects.filter(
+                    id__in=parent_affiliate_ids
+                )
+                parent_registered_partners = group_by_partner_id(
+                    list(parent_affiliates.values())
+                )
+
+                if parent_registered_partners:
+                    is_requester_registered = any(
+                        partner["partner_id"] == requester_partner_id
+                        for partner in parent_registered_partners
                     )
+                    if not is_requester_registered:
+                        parent_registration_exists = (
+                            register_with_partner.objects.filter(
+                                user=parent_id, partner=partner_obj
+                            ).exists()
+                        )
+                    else:
+                        parent_registration_exists = True
+
+            if is_minor_customer:
+                return JsonResponse(
+                    {
+                        "is_active": is_active,
+                        "is_permitted": customer_registration_exists,
+                        "is_parent_permitted": parent_registration_exists,
+                    }
+                )
+            return JsonResponse(
+                {
+                    "is_active": is_active,
+                    "is_permitted": customer_registration_exists,
+                }
+            )
 
         except Exception as e:
             return JsonResponse(
@@ -149,7 +196,7 @@ class CheckHN(APIView):
     def get(self, request):
         hn = request.query_params.get("hn")
 
-        # Check if the HN is already used   
+        # Check if the HN is already used
         is_hn_already_used = affiliate_customer.objects.filter(
             hn=hn, affiliate=request.user.affiliate
         ).exists()

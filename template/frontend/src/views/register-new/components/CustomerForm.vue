@@ -20,7 +20,6 @@
       @inputBlur="handleBlurInputBox"
       :validationError="validationError"
       editable
-      @toHandleLeaveForExistCustomer="handleLeaveForExistingCustomer"
     />
     <HealthDetail
       :data="customer"
@@ -70,7 +69,7 @@ import AffiliateCustomerForm from './AffiliateCustomerForm.vue'
 import ConfirmDialog from './ConfirmDialog.vue'
 
 import { AFFILIATE_FORM_INIT_STATE, CUSTOMER_PROFILE_FORM_INIT_STATE } from '@/defaults'
-import { IAffiliate, ICustomerProfile, IExistingCustomer } from '@/types/data'
+import { IAffiliate, ICustomerProfile } from '@/types/data'
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
@@ -175,30 +174,6 @@ async function handleSuccessfulLeave(cid: number) {
       ...route.query,
     },
   })
-}
-
-async function handleLeaveForExistingCustomer(existingCustomer: IExistingCustomer) {
-  clearDirty()
-
-  if (existingCustomer.customer.is_partner_customer) {
-    // เข้าหน้าผูกหลอด
-    return router.push({
-      name: 'registerKit',
-      query: { cid: existingCustomer.customer.id, ...route.query },
-    })
-  } else if (!existingCustomer.customer.is_partner_customer) {
-    // เข้าหน้าขอ permission
-    router.push({
-      name: 'consentTypes',
-      query: {
-        cid: existingCustomer.customer.id,
-        hn: existingCustomer.customer.hn,
-        isExistingCustomer: 1,
-        isActive: existingCustomer.customer_permission.data.is_active ? 1 : undefined,
-        isPermitted: existingCustomer.customer_permission.data.is_permitted ? 1 : undefined,
-      },
-    })
-  }
 }
 
 // ----------------------------------------------------------------------
