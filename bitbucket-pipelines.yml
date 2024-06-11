@@ -265,6 +265,7 @@ definitions:
             IP_LIST="${REMOTE_IP}
             ${REMOTE_IP}
             ${IP_LIST}"
+          - echo "$IP_LIST"
           
           # Make IP_LIST to an array ip_list
           - |
@@ -272,7 +273,8 @@ definitions:
             for IP in $IP_LIST; do
               ip_list+=("$each_instance_name")
             done
-
+          - echo "$ip_list"
+          - echo "${ip_list[@]}"
           # Get unique IPs from the list
           - unique_ips=$(echo $ip_list | sort -u)
           - echo "$unique_ips"
