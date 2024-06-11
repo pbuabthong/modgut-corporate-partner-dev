@@ -304,6 +304,7 @@ definitions:
                 echo "$IP need to update app version."
                 instance_list+=("$each_instance_name")
                 echo "Deploying to $IP"
+              fi
             done
           - echo "${instance_list[@]}"
           - export INSTANCE_LIST="${instance_list[@]}"
