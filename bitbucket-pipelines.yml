@@ -275,9 +275,15 @@ definitions:
             done
           - echo "${ip_list[@]}"
           # Get unique IPs from the list
-          - cleaned_ips=$(echo "${ip_list[@]}" | tr -d '[:cntrl:]')
-          - echo "$cleaned_ips"
-          - unique_ips=$(echo "$cleaned_ips" | sort -u)
+          - declare -A seen  # Declare an associative array to store seen IPs
+          - |
+            unique_ips=()
+            for ip in "${ip_list[@]}"; do
+              if [[ ! ${seen[$ip]} ]]; then
+                seen[$ip]=1
+                unique_ips+=("$ip")
+              fi
+            done
           - echo "$unique_ips"
           - |
             instance_list=()
