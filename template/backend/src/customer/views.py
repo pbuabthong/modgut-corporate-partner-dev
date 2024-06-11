@@ -34,7 +34,7 @@ class ActivePermission(APIView):
             is_minor_customer = request.GET.get("is_minor_customer", False)
 
             if not customer_id:
-                if not parent_id and not is_minor_customer:
+                if not parent_id or not is_minor_customer:
                     return JsonResponse(
                         {
                             "error": "parent_id and is_minor_customer is require when customer_id is NoneType"
