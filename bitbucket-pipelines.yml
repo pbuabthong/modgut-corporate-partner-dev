@@ -275,6 +275,7 @@ definitions:
             done
           - echo "${ip_list[@]}"
           # Get unique IPs from the list
+          - echo "${ip_list[@]}" | uniq
           - unique_ips=$(echo "${ip_list[@]}" | sort -u)
           - echo "$unique_ips"
           - |
