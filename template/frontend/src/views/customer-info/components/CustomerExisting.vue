@@ -278,7 +278,7 @@ function checkCustomerRegister() {
       if (selected.value.is_partner_customer && selected.value.is_affiliate_customer) {
         return router.push({
           name: 'parentTypes',
-          params: { cid: selected.value.id },
+          query: { cid: selected.value.id },
         })
       }
       return router.push({

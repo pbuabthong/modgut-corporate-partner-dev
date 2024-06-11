@@ -126,8 +126,6 @@
 <script lang="ts" setup>
 import { ref, watch } from 'vue'
 
-import axios from 'axios'
-
 import { ICustomerExistingDT } from '@/types/data'
 import { DEFAULT_FILTERS } from '@/defaults/filtering'
 
