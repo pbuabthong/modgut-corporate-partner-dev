@@ -74,10 +74,8 @@ export const CUSTOMER_IDENTIFIER_INIT_STATE: ICustomerIdentifier = {
   titleI8N: '',
   fullname: '',
   dob: '',
-  parent: {
-    titleI8N: '',
-    fullname: '',
-  }
+  parent_titleI8N: '',
+  parent_fullname: '',
 }
 
 export const CUSTOMER_REGISTRATION_STORE_INIT_STATE: ICustomerRegistrationIdentifier = {
@@ -86,10 +84,8 @@ export const CUSTOMER_REGISTRATION_STORE_INIT_STATE: ICustomerRegistrationIdenti
   titleI8N: '',
   fullname: '',
   dob: '',
-  parent: {
-    titleI8N: '',
-    fullname: '',
-  }
+  parent_titleI8N: '',
+  parent_fullname: '',
 }
 
 export const PROFILE_NATIONALITY_OTHER_CHOICES: IChoice[] = NATIONALITY_LIST.map((nation) => ({
