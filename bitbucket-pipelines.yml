@@ -300,16 +300,14 @@ definitions:
               each_app_version=$(ssh -A $REMOTE_USER@$IP "cat /opt/partner-template-web/template/frontend/public/version.txt")
               echo "App version on $IP is $each_app_version"
               each_instance_name=$(gcloud compute instances list --project="$GCLOUD_PROJECT" --filter="networkInterfaces.accessConfigs[0].natIP=$IP" --format="value(name)")
-              if [ "$each_app_version" != "$APP_VERSION" ]; then
-                echo "$IP need to update app version."
-                instance_list+=("$each_instance_name")
-                echo "Deploying to $IP"
-              fi
+              echo "$IP need to update app version."
+              instance_list+=("$each_instance_name")
+              echo "Deploying to $IP"
             done
           - echo "${instance_list[@]}"
           - export INSTANCE_LIST="${instance_list[@]}"
 
-          # - ssh -A $REMOTE_USER@$34.142.209.228 "cd /opt/partner-template-web/template/backend/src && pip install -r requirements.txt && python3 update_app_version_pipeline.py $INSTANCE_LIST &APP_VERSION $NEW_TEMPLATE_NAME"
+          - ssh -A $REMOTE_USER@$34.142.209.228 "cd /opt/partner-template-web/template/backend/src && pip install -r requirements.txt && python3 update_app_version_pipeline.py $INSTANCE_LIST &APP_VERSION $NEW_TEMPLATE_NAME"
 
           #  Add db7:partner_template and update db7:partner.app_ver of each running instance(s) via Python script
           # - pip install -r ./requirements.txt
