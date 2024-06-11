@@ -149,7 +149,7 @@
 </template>
 
 <script lang="ts" setup>
-import { computed, ref } from 'vue'
+import { computed, ref, onBeforeMount } from 'vue'
 import Container from '@/components/Container.vue'
 import RadioButton from 'primevue/radiobutton'
 import ConfirmAddExistingCustomerDialog from '../customer-basic-info/components/ConfirmAddExistingCustomerDialog.vue'
@@ -198,7 +198,9 @@ async function initCustomerInfo() {
   }
 }
 
-initCustomerInfo()
+onBeforeMount(async () => {
+  await initCustomerInfo()
+})
 
 // Form Config ----------------------------------------------
 

@@ -160,6 +160,7 @@ import { getCSRFConfig } from '@/utils/auth'
 import { VALIDATION_STATE_INIT_STATE } from '@/defaults/form'
 import { IValidationState } from '@/types/form'
 import { validateOTPToken } from '../validators/otp'
+import { getDefaultLandingRoute } from '@/utils/route'
 
 import { useLoading } from '@/composables/loading'
 const { isLoading, setLoading } = useLoading(false)
@@ -192,7 +193,7 @@ async function verifyOTP() {
     const redirectPath = route.query.next as string
     if (result.data.had_password) return router.push({ name: 'changePassword' })
     if (redirectPath) return router.push(redirectPath)
-    return router.push({ name: 'dashboard' })
+    return router.push({ name: getDefaultLandingRoute(result.data.system_roles[0]) })
   } catch (error) {
     if (error instanceof ValidationError) {
       validationState.value.state = true
