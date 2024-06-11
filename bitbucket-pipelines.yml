@@ -138,10 +138,6 @@ definitions:
         name: Clone S2 VM Image, Create new Instance Template, Update Code, Label and app version (For Running Instances)
         image: google/cloud-sdk
         script:
-          # Install Python3 and pip
-          # - apt-get update
-          # - apt-get install -y python3 python3-pip
-
           # Install rsync
           - apt-get update && apt-get install -y rsync
 
@@ -267,11 +263,27 @@ definitions:
           - IP_LIST=$(gcloud compute instances list --project=$GCLOUD_PROJECT --filter="name~^modgut-s2-partner AND status=RUNNING" --format="value(networkInterfaces[0].accessConfigs[0].natIP)")
           - >
             IP_LIST="${REMOTE_IP}
+            ${REMOTE_IP}
             ${IP_LIST}"
-          - echo $IP_LIST
+          
+          # Make IP_LIST to an array ip_list
+          - |
+            ip_list=()
+            for IP in $IP_LIST; do
+              ip_list+=("$each_instance_name")
+            done
+
+          # Get unique IPs from the list
+          - unique_ips=$(echo $ip_list | sort -u)
+          - echo "$unique_ips"
+          - |
+            instance_list=()
+            for IP in $unique_ips; do
+              echo "Deploying to $IP"
+            done
           # - |
           #   instance_list=()
-          #   for IP in $IP_LIST; do
+          #   for IP in $unique_ips; do
           #     each_app_version=$(ssh -A $REMOTE_USER@$IP "cat /opt/partner-template-web/template/frontend/public/version.txt")
           #     echo "App version on $IP is $each_app_version"
           #     each_instance_name=$(gcloud compute instances list --project="$GCLOUD_PROJECT" --filter="networkInterfaces.accessConfigs[0].natIP=$IP" --format="value(name)")
@@ -294,25 +306,15 @@ definitions:
           #       ssh -A $REMOTE_USER@$IP "cd $REMOTE_PATH && $DEPLOY_COMMAND"
           #     fi
           #   done
-          - |
-            instance_list=()
-            for IP in $IP_LIST; do
-              each_app_version=$(ssh -A $REMOTE_USER@$IP "cat /opt/partner-template-web/template/frontend/public/version.txt")
-              echo "App version on $IP is $each_app_version"
-              each_instance_name=$(gcloud compute instances list --project="$GCLOUD_PROJECT" --filter="networkInterfaces.accessConfigs[0].natIP=$IP" --format="value(name)")
-              echo "$IP need to update app version."
-              instance_list+=("$each_instance_name")
-              echo "Deploying to $IP"
-            done
-          - echo "${instance_list[@]}"
-          - export INSTANCE_LIST="${instance_list[@]}"
-          - representative_ip=$(echo $IP_LIST | cut -d ' ' -f 1)
-          - echo "representative_ip=$representative_ip"
-          - ssh -A $REMOTE_USER@34.142.209.228 "cd /opt/partner-template-web/template/backend/src && pip install -r requirements.txt && python3 update_app_version_pipeline.py $INSTANCE_LIST $APP_VERSION $NEW_TEMPLATE_NAME"
-
-          #  Add db7:partner_template and update db7:partner.app_ver of each running instance(s) via Python script
-          # - pip install -r ./requirements.txt
-          # - python3 ./update_app_version_pipeline.py
+          # - export INSTANCE_LIST="${instance_list[@]}"
+          # If INSTANCE_LIST is empty, exit the script else update the app version of all running instances that are not up-to-date
+          # Use the first IP as a representative ip in the list to update the app version of all running instances that are not up-to-date
+          # - |
+          #   if [ -z "$INSTANCE_LIST" ]; then exit 0; 
+          #   else
+          #     representative_ip=$(echo $IP_LIST | cut -d ' ' -f 1)
+          #     ssh -A $REMOTE_USER@$representative_ip "cd /opt/partner-template-web/template/backend/src && pip install -r requirements.txt && python3 update_app_version_pipeline.py $INSTANCE_LIST $APP_VERSION $NEW_TEMPLATE_NAME"
+          #   fi
 
     - step: &rsync-update-and-ssh-run
         name: Update files and run deploy commands
