@@ -233,15 +233,10 @@ async function handleSuccessfulLeave() {
   if (selected.value?.account_type == 'adult') {
     router.push({ name: 'registerKit', query: { cid, ...route.query } })
   } else {
-    const params = { customer_id: selected.value?.id }
-    const customerPermission = await axios.get('/api/partner-customer/is-permitted', { params })
     router.push({
       name: 'parentTypes',
       query: {
         cid,
-        isActive: customerPermission.data.is_active,
-        isPermitted: customerPermission.data.is_permitted,
-        isParentPermitted: customerPermission.data.is_parent_permitted,
       },
     })
   }

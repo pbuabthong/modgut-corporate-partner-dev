@@ -1,7 +1,12 @@
 <template>
   <div class="tw-relative">
     <div class="tw-flex xl:tw-absolute">
-      <RequestList />
+      <RequestList
+        :isActive="isActive"
+        :isPermitted="isPermitted"
+        :isParentPermitted="isParentPermitted"
+        :isMinorCustomer="isMinorCustomer"
+      />
     </div>
     <div class="tw-flex tw-flex-row-reverse xl:tw-absolute xl:tw-right-0">
       <CurrentRegistrationInfo linebreak />
@@ -38,7 +43,7 @@
   </div>
 </template>
 <script lang="ts" setup>
-import { computed } from 'vue'
+import { ref, computed } from 'vue'
 
 import JumboButton from '@/components/JumboButton.vue'
 import RequestList from '@/views/register/components/RequestList.vue'
@@ -52,18 +57,47 @@ const route = useRoute()
 
 // --------------------------------------------------------------------------
 
+import axios from 'axios'
+
+const isActive = ref()
+const isPermitted = ref()
+const isParentPermitted = ref()
+const isMinorCustomer = ref()
+
+async function initConsentAndPerm() {
+  if (
+    route.query.isActive == undefined &&
+    route.query.isPermitted == undefined &&
+    route.query.isParentPermitted == undefined
+  ) {
+    const params = { customer_id: route.query.cid }
+    const customerPermission = await axios.get('/api/partner-customer/is-permitted', { params })
+
+    isActive.value = customerPermission.data.is_active
+    isPermitted.value = customerPermission.data.is_permitted
+    isParentPermitted.value = customerPermission.data.is_parent_permitted
+    isMinorCustomer.value = isParentPermitted.value != undefined
+  } else {
+    isActive.value = route.query.isActive === 'true'
+    isPermitted.value = route.query.isPermitted === 'true'
+    isParentPermitted.value = route.query.isParentPermitted === 'true'
+    isMinorCustomer.value = route.query.isMinorCustomer === 'true'
+  }
+}
+
+initConsentAndPerm()
+
 const getTitle = computed(() => {
   if (route.query.isWithdraw) {
     return t('instruction.chooseWithdrawConsentTypes')
-  } else if (route.query.isActive && !route.query.isPermitted) {
+  } else if (isActive.value && !isPermitted.value) {
     return `${t('instruction.chooseconsentTypes[1]')}<br>${t('instruction.chooseconsentTypes[2]')}`
-  } else if (!route.query.isActive && !route.query.isPermitted && route.query.isExistingCustomer) {
+  } else if (!isActive.value && !isPermitted.value) {
     return `${t('instruction.chooseconsentTypes[1]')}<br>${t(
       'instruction.chooseconsentTypes[2]'
     )} ${t('instruction.chooseconsentTypes[3]')}`
-  } else if (!route.query.isActive && route.query.isPermitted) {
+  } else if (!isActive.value && isPermitted.value) {
     return `${t('instruction.chooseconsentTypes[0]')}`
   }
-  return `${t('instruction.chooseconsentTypes[0]')}`
 })
 </script>
