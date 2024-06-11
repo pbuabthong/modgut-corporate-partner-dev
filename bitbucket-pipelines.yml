@@ -287,7 +287,7 @@ definitions:
           - echo "$unique_ips"
           - |
             instance_list=()
-            for IP in $unique_ips; do
+            for IP in "${unique_ips[@]}"; do
               echo "Deploying to $IP"
             done
           # - |
