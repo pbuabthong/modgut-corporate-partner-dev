@@ -275,8 +275,9 @@ definitions:
             done
           - echo "${ip_list[@]}"
           # Get unique IPs from the list
-          - echo "${ip_list[@]}" | uniq
-          - unique_ips=$(echo "${ip_list[@]}" | sort -u)
+          - cleaned_ips=$(echo "${ip_list[@]}" | tr -d '[:cntrl:]')
+          - echo "$cleaned_ips"
+          - unique_ips=$(echo "$cleaned_ips" | sort -u)
           - echo "$unique_ips"
           - |
             instance_list=()
