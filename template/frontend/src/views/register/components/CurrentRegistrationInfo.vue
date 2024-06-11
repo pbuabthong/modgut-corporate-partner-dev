@@ -7,6 +7,7 @@ import { computed } from 'vue'
 import BoxDisplay from '@/components/BoxDisplay.vue'
 
 import { ICustomerIdentifier } from '@/types/data'
+import { formatDate } from '@/utils/date'
 
 defineProps({
   linebreak: { type: Boolean, default: false },
@@ -23,7 +24,7 @@ const { t } = useI18n()
 const data = computed(() =>
   [
     [t('title.customerName'), identifier.value.fullname],
-    [t('title.birthDate'), identifier.value.dob],
+    [t('title.birthDate'), formatDate(identifier.value.dob) || ''],
     [
       t('title.hn'),
       route.query.isExistingCustomer == '1' && route.query.hn
