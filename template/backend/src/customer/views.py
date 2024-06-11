@@ -5,6 +5,7 @@ from rest_framework import status
 from rest_framework.views import APIView
 from django.http import JsonResponse
 from datetime import datetime
+import logging
 
 from django.conf import settings
 from customer.utils import group_by_partner_id
@@ -14,6 +15,8 @@ from account.models import User
 from user_account.models import customer
 from consents.models import consent
 from affiliate.models import affiliate, affiliate_customer
+
+logging = logging.getLogger(__name__)
 
 
 class ActivePermission(APIView):
@@ -117,6 +120,9 @@ class ActivePermission(APIView):
             )
 
         except Exception as e:
+            logging.error(
+                "Error while checking Customer's Permitted and Consent."
+            )
             return JsonResponse(
                 {"error": str(e)}, status=status.HTTP_500_INTERNAL_SERVER_ERROR
             )
@@ -173,9 +179,11 @@ class PermissionRequest(APIView):
                 customer_register_with_partner.user = customer_id
                 customer_register_with_partner.partner = partner_obj
                 customer_register_with_partner.permission_method = permission_method
-                customer_register_with_partner.permission_destination = permission_destination
+                customer_register_with_partner.permission_destination = (
+                    permission_destination
+                )
                 customer_register_with_partner.permission_requester = staff_obj
-                customer_register_with_partner.permission_date=datetime.now()
+                customer_register_with_partner.permission_date = datetime.now()
                 customer_register_with_partner.save()
 
                 if parent_id:
@@ -187,9 +195,11 @@ class PermissionRequest(APIView):
                     parent_register_with_partner.user = customer_id
                     parent_register_with_partner.partner = partner_obj
                     parent_register_with_partner.permission_method = permission_method
-                    parent_register_with_partner.permission_destination = permission_destination
+                    parent_register_with_partner.permission_destination = (
+                        permission_destination
+                    )
                     parent_register_with_partner.permission_requester = staff_obj
-                    parent_register_with_partner.permission_date=datetime.now()
+                    parent_register_with_partner.permission_date = datetime.now()
                     parent_register_with_partner.save()
 
                 return JsonResponse(
@@ -200,6 +210,9 @@ class PermissionRequest(APIView):
                 )
 
             except Exception as error:
+                logging.error(
+                    "Can't create affiliate_customer and customer_register_with_partner."
+                )
                 return JsonResponse(
                     {
                         "error": str(error),
@@ -207,6 +220,9 @@ class PermissionRequest(APIView):
                 )
 
         except Exception as error:
+            logging.error(
+                "Error while Request Permission."
+            )
             return JsonResponse(
                 {
                     "error": str(error),
