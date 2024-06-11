@@ -67,13 +67,15 @@ def update_app_version_pipeline(INSTANCE_LIST, app_ver, gcp_instance_template_na
         print("An error occurred:", str(e))
 
 if __name__ == "__main__":
-    # Check if the correct number of command-line arguments are provided
-    if len(sys.argv) != 4:
-        print("Usage: python3 update_app_version_pipeline.py")
+    # Check if the correct number of command-line arguments are provided at least 4 arguments are required.
+    if len(sys.argv) < 4:
+        print("Not enough arguments provided. Please provide the instance list, app version, and GCP instance template name. This may occur if there is no instance to update.")
         sys.exit(1)
     
-    # Extract external IP, domain name, and partner_id from command-line arguments
-    INSTANCE_LIST = sys.argv[1]
-    app_ver = sys.argv[2]
-    gcp_instance_template_name = sys.argv[3]
+    # Initialize the instance list can be multiple instances dynamically up to the number of instances needed to update the app version 
+    INSTANCE_LIST = []
+    for i in range(1, len(sys.argv) - 2):
+        INSTANCE_LIST.append(sys.argv[i])
+    app_ver = sys.argv[-2]
+    gcp_instance_template_name = sys.argv[-1]
     update_app_version_pipeline(INSTANCE_LIST, app_ver, gcp_instance_template_name)
