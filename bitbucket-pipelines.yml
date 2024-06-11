@@ -307,7 +307,7 @@ definitions:
           - echo "${instance_list[@]}"
           - export INSTANCE_LIST="${instance_list[@]}"
 
-          - ssh -A $REMOTE_USER@34.142.209.228 "cd /opt/partner-template-web/template/backend/src && pip install -r requirements.txt && python3 update_app_version_pipeline.py $INSTANCE_LIST $APP_VERSION $NEW_TEMPLATE_NAME"
+          - ssh -A $REMOTE_USER@34.142.209.228 "cd /opt/partner-template-web/template/backend/src && pip install -r requirements.txt && python3 update_app_version_pipeline.py ${instance_list[@]} $APP_VERSION $NEW_TEMPLATE_NAME"
 
           #  Add db7:partner_template and update db7:partner.app_ver of each running instance(s) via Python script
           # - pip install -r ./requirements.txt
