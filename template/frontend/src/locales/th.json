@@ -140,6 +140,8 @@
     "otherEmail": "อีเมลอื่น ๆ",
     "testReportApproval": "การอนุมัติรายงานผลการตรวจ",
     "customerName": "ชื่อลูกค้า",
+    "minorName": "ชื่อผู้เยาว์",
+    "parentName": "ชื่อผู้ปกครอง",
     "ofMinor": "ของผู้เยาว์",
     "customerAffiliates": "ข้อมูลลูกค้ากับหน่วยงานย่อย",
     "acknowledgedAndSendToDoctor": "รับทราบและส่งรายงานให้แพทย์",
@@ -171,7 +173,12 @@
     "previewLogoBanner": "ตัวอย่างโลโก้ที่แบนเนอร์ของอีเมล",
     "previewLogoWebsite": "ตัวอย่างโลโก้ที่เว็บแอปพลิเคชัน",
     "kitStatuses": "สถานะชุดเก็บตัวอย่าง",
-    "accountType": "ประเภทบัญชี"
+    "accountType": "ประเภทบัญชี",
+    "requestAndDocs": "คำขอ/เอกสารที่จัดส่ง",
+    "requestToRegisterMinor": "คำขอลงทะเบียนบัญชีผู้เยาว์",
+    "requestToRegisterAdult": "คำขอลงทะเบียนบัญชีผู้ใหญ่",
+    "consentForMinor": "เอกสารให้คำยินยอมสำหรับผู้เยาว์",
+    "consentForAdult": "เอกสารให้คำยินยอมสำหรับผู้ใหญ่"
   },
   "id": {
     "account": "รหัสผู้ใช้",

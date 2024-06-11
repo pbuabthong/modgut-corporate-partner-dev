@@ -142,7 +142,7 @@
 </template>
 
 <script lang="ts" setup>
-import { computed, ref } from 'vue'
+import { computed, ref, onBeforeMount } from 'vue'
 import Container from '@/components/Container.vue'
 import RadioButton from 'primevue/radiobutton'
 import ConfirmAddExistingCustomerDialog from '../customer-basic-info/components/ConfirmAddExistingCustomerDialog.vue'
@@ -182,13 +182,16 @@ async function initCustomerInfo() {
   const cid = parseInt(cidString, 10)
   // Fetch customer info
   formData.value = await getCustomerInfo(cid)
+  
   if (formData.value.parent_id) {
     const pid = formData.value.parent_id
     parentFormData.value = await getCustomerInfo(Number(route.query.pid) || pid)
   }
 }
 
-initCustomerInfo()
+onBeforeMount(async () => {
+  await initCustomerInfo()
+})
 
 // Form Config ----------------------------------------------
 
@@ -267,6 +270,7 @@ async function handleSuccessfulLeave(data: emitDataType) {
             hn: data.hn ? data.hn : formData.value.hn,
             isActive: customerPermission.data.is_active,
             isPermitted: customerPermission.data.is_permitted,
+            isExistingCustomer: 'true'
           },
         })
       }
@@ -279,6 +283,8 @@ async function handleSuccessfulLeave(data: emitDataType) {
           isActive: customerPermission.data.is_active,
           isPermitted: customerPermission.data.is_permitted,
           isParentPermitted: customerPermission.data.is_parent_permitted,
+          isMinorCustomer: 'true',
+          isExistingCustomer: 'true'
         },
       })
     }

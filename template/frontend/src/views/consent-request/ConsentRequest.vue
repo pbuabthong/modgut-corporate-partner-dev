@@ -440,16 +440,21 @@ initCustomerInfo()
 
 // --------------------------------------------------------------------------
 
+const isWithdraw = computed(() => route.query.isWithdraw === 'true')
+const isActive = computed(() => route.query.isActive === 'true')
+const isPermitted = computed(() => route.query.isPermitted === 'true')
+const isExistingCustomer = computed(() => route.query.isExistingCustomer === 'true')
+
 const getTitle = computed(() => {
-  if (route.query.isWithdraw) {
+  if (isWithdraw.value) {
     return t('title.withdrawConsent')
-  } else if (route.query.isActive && !route.query.isPermitted) {
+  } else if (isActive.value && !isPermitted.value) {
     return t('title.registrationAndConsent[0]')
-  } else if (!route.query.isActive && !route.query.isPermitted && route.query.isExistingCustomer) {
+  } else if (!isActive.value && !isPermitted.value && isExistingCustomer.value) {
     return `${t('title.registrationAndConsent[0]')} ${t('title.registrationAndConsent[1]')} ${t(
       'title.registrationAndConsent[2]'
     )}`
-  } else if (!route.query.isActive && route.query.isPermitted) {
+  } else if (!isActive.value && isPermitted.value) {
     return t('title.registrationAndConsent[2]')
   }
   return t('title.registrationAndConsent[2]')

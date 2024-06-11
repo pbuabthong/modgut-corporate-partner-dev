@@ -35,7 +35,7 @@
     </p>
     <p class="tw-text-center tw-font-medium">
       {{ t('title.hn') }}:
-      {{ route.query.isExistingCustomer == '1' && route.query.hn ? route.query.hn : identifier.hn }}
+      {{ route.query.isExistingCustomer == 'true' && route.query.hn ? route.query.hn : identifier.hn }}
     </p>
   </Dialog>
 </template>

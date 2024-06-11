@@ -153,7 +153,6 @@
     "affiliateInfo": "Affiliate Information",
     "download": "Download",
     "registrationAndConsent": ["Customer account registration", "and", "Consent"],
-    "accountType": "Account Type",
     "adult": "Adult",
     "minor": "Minor",
     "minorInfo":"Minor Information",
@@ -164,7 +163,12 @@
     "previewLogoBanner": "Preview logo on the email banner",
     "previewLogoWebsite": "Preview logo on the web application",
     "kitStatuses": "Sample Collection Kit Statuses",
-    "accountType": "Account Type"
+    "accountType": "Account Type",
+    "requestAndDocs": "Request/Documents Submitted",
+    "requestToRegisterMinor": "Request to Register Minor Account",
+    "requestToRegisterAdult": "Request to Register Adult Account",
+    "consentForMinor": "Consent Document for Minor",
+    "consentForAdult": "Consent Document for Adult"
   },
   "id": {
     "account": "Account ID",
