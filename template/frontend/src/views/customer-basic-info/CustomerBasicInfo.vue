@@ -347,6 +347,16 @@ async function handleSuccessfulLeave(data: emitDataType) {
         }
         // --------------------------------------------
       } else if (isMinorCustomer) {
+        // 📌 Existing Minor: same partner, diff affiliate
+        // 📌 Existing Parent: same partner, diff affiliate
+        if (
+          customerPermission.data.is_partner_customer &&
+          !customerPermission.data.is_affiliate_customer
+        ) {
+          formData.value.hn = data.hn
+          await axios.post('/api/customer_account/info', formData.value, getCSRFConfig())
+        }
+
         return router.push({
           name: 'parentTypes',
           query: {

@@ -137,20 +137,25 @@ async function handleAddExistingParent() {
           getCSRFConfig()
         )
 
-        emit('success', { success: true, cid: result.data.id, hn: result.data.hn, from: 'registerNewMinorBasicInfo' })
+        emit('success', {
+          success: true,
+          cid: result.data.id,
+          hn: result.data.hn,
+          from: 'registerNewMinorBasicInfo',
+        })
       }
+    } else {
+      // update new parent
+      const body = {
+        cid: props.customer?.id,
+        pid: route.query.pid,
+        relation: relation.value,
+      }
+      await axios.put('/api/customer_account/parent', body, getCSRFConfig())
+
+      // Emit event for success
+      emit('success', { success: true })
     }
-
-    // update new parent
-    // const body = {
-    //   cid: props.customer?.id,
-    //   pid: route.query.pid,
-    //   relation: relation.value,
-    // }
-    // await axios.put('/api/customer_account/parent', body, getCSRFConfig())
-
-    // Emit event for success
-    emit('success', { success: true })
   } catch (error) {
     displayMessage.value.severity = 'error'
     console.error(error)
