@@ -164,33 +164,33 @@ class PermissionRequest(APIView):
             )
 
             try:
-                affiliate_customer.objects.create(
-                    hn=hn,
-                    customer_id=customer_id,
-                    affiliate_id=request.user.affiliate_id,
-                )
-                register_with_partner.objects.create(
-                    user=customer_id,
-                    partner=partner_obj,
-                    permission_method=permission_method,
-                    permission_destination=permission_destination,
-                    permission_requester=staff_obj,
-                    permission_date=datetime.now(),
-                )
+                affiliate_customer_obj = affiliate_customer()
+                affiliate_customer_obj.hn = hn
+                affiliate_customer_obj.customer_id = customer_id
+                affiliate_customer_obj.affiliate = request.user.affiliate
+                affiliate_customer_obj.save()
+                customer_register_with_partner = register_with_partner()
+                customer_register_with_partner.user = customer_id
+                customer_register_with_partner.partner = partner_obj
+                customer_register_with_partner.permission_method = permission_method
+                customer_register_with_partner.permission_destination = permission_destination
+                customer_register_with_partner.permission_requester = staff_obj
+                customer_register_with_partner.permission_date=datetime.now()
+                customer_register_with_partner.save()
 
                 if parent_id:
-                    affiliate_customer.objects.create(
-                        customer_id=parent_id,
-                        affiliate_id=request.user.affiliate_id,
-                    )
-                    register_with_partner.objects.create(
-                        user=parent_id,
-                        partner=partner_obj,
-                        permission_method=permission_method,
-                        permission_destination=permission_destination,
-                        permission_requester=staff_obj,
-                        permission_date=datetime.now(),
-                    )
+                    affiliate_parent_obj = affiliate_customer()
+                    affiliate_parent_obj.customer_id = customer_id
+                    affiliate_parent_obj.affiliate = request.user.affiliate
+                    affiliate_parent_obj.save()
+                    parent_register_with_partner = register_with_partner()
+                    parent_register_with_partner.user = customer_id
+                    parent_register_with_partner.partner = partner_obj
+                    parent_register_with_partner.permission_method = permission_method
+                    parent_register_with_partner.permission_destination = permission_destination
+                    parent_register_with_partner.permission_requester = staff_obj
+                    parent_register_with_partner.permission_date=datetime.now()
+                    parent_register_with_partner.save()
 
                 return JsonResponse(
                     {
