@@ -140,6 +140,8 @@
     "otherEmail": "อีเมลอื่น ๆ",
     "testReportApproval": "การอนุมัติรายงานผลการตรวจ",
     "customerName": "ชื่อลูกค้า",
+    "minorName": "ชื่อผู้เยาว์",
+    "parentName": "ชื่อผู้ปกครอง",
     "ofMinor": "ของผู้เยาว์",
     "customerAffiliates": "ข้อมูลลูกค้ากับหน่วยงานย่อย",
     "acknowledgedAndSendToDoctor": "รับทราบและส่งรายงานให้แพทย์",

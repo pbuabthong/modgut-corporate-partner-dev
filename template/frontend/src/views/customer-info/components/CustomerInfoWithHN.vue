@@ -1,4 +1,11 @@
 <template>
+  <BoxDisplay
+    v-if="parentData && identifier.parent_titleI8N != 'nameTitle.' && identifier.parent_fullname"
+    :data="parentData"
+    width="6rem"
+    :linebreak="linebreak"
+    class="tw-mb-2 tw-bg-sky-50"
+  />
   <BoxDisplay :data="data" width="6rem" :linebreak="linebreak" />
 </template>
 <script lang="ts" setup>
@@ -18,9 +25,19 @@ const { t } = useI18n()
 // Data -----------------------------------------------------------
 
 const data = computed(() => [
-  [t('title.customerName'), identifier.value.fullname],
+  [
+    identifier.value.parent_fullname != '' ? t('title.minorName') : t('title.customerName'),
+    `${identifier.value.titleI8N} ${identifier.value.fullname}`,
+  ],
+  [t('title.birthDate'), identifier.value.dob],
   [t('title.hn'), identifier.value.hn],
-  [t('title.birthDate'), identifier.value.dob]
+])
+
+const parentData = computed(() => [
+  [
+    t('title.parentName'),
+    `${identifier.value.parent_titleI8N} ${identifier.value.parent_fullname}`,
+  ],
 ])
 
 // ----------------------------------------------------------------
@@ -31,8 +48,11 @@ import { customerRegistrationIdentifier } from '@/stores/customer'
 
 const identifier = computed<ICustomerIdentifier>(() => ({
   hn: customerRegistrationIdentifier.value.hn,
+  titleI8N: t(customerRegistrationIdentifier.value.titleI8N),
   fullname: customerRegistrationIdentifier.value.fullname,
   dob: customerRegistrationIdentifier.value.dob,
+  parent_titleI8N: t(customerRegistrationIdentifier.value.parent_titleI8N),
+  parent_fullname: customerRegistrationIdentifier.value.parent_fullname,
 }))
 
 // -----------------------------------------------------------------
