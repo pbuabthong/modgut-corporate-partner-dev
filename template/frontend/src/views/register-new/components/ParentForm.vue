@@ -210,7 +210,6 @@ async function handleSuccessfulLeave(cid: any) {
     name: 'consentTypes',
     query: {
       cid,
-      isPermitted: 'true',
       ...route.query,
     },
   })
