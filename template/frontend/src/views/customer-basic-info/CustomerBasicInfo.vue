@@ -109,7 +109,7 @@
       </div>
     </Container>
 
-    <div class="tw-flex tw-justify-between tw-items-center">
+    <div v-if="route.name=='registerCustomerBasicInfo'" class="tw-flex tw-justify-between tw-items-center">
       <Button
         buttonType="leftSlash"
         :label="t('common.previous')"
@@ -127,6 +127,7 @@
         @click="handleConfirmDialog"
       />
     </div>
+    
     <ConfirmAddExistingCustomerDialog
       ref="confirmAddExistingCustomer"
       :customer="formData"
