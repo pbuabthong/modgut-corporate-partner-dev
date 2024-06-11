@@ -3,6 +3,24 @@ import { NavigationGuardNext, RouteLocationNormalized } from 'vue-router'
 import { accountAuthStore } from '@/stores/auth'
 import { partnerStore, refreshPartnerStore } from '@/stores/partner'
 
+export function getDefaultLandingRoute(systemRole: string) {
+  /**
+   * Get default landing route
+   * @returns string
+   */
+  switch (systemRole) {
+    case 'Site Admin':
+      return 'accounts'
+    case 'Doctor':
+    case 'Nurse':
+      return 'customers'
+    default:
+      return 'dashboard'
+  }
+}
+
+// Route Guard -----------------------------------------------
+
 export async function kitRegistrationRouteGuard(
   to: RouteLocationNormalized,
   _: RouteLocationNormalized,
@@ -20,7 +38,9 @@ export async function kitRegistrationRouteGuard(
   else next()
 }
 
-// Route Config ---------------------------------------------
+// -----------------------------------------------------------
+
+// Route Config ----------------------------------------------
 
 function setWebTitle(to: RouteLocationNormalized, slug: string) {
   /**
