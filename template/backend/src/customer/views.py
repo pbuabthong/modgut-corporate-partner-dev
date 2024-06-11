@@ -33,6 +33,14 @@ class ActivePermission(APIView):
             parent_id = request.GET.get("parent_id", None)
             is_minor_customer = request.GET.get("is_minor_customer", False)
 
+            if not customer_id:
+                if not parent_id and not is_minor_customer:
+                    return JsonResponse(
+                        {
+                            "error": "parent_id and is_minor_customer is require when customer_id is NoneType"
+                        }
+                    )
+
             # for existing adult/minor customer
             if customer_id:
                 customer_obj = customer.objects.get(pk=customer_id)
@@ -40,9 +48,14 @@ class ActivePermission(APIView):
 
             # get parent permitted for minor customer
             if is_minor_customer:
-                parent_registration_exists = check_customer_permitted(
-                    parent_id, request.user.partner.id
-                )
+                if not customer_id and parent_id:
+                    parent_registration_exists = check_customer_permitted(
+                        parent_id, request.user.partner.id
+                    )
+                elif customer_id:
+                    parent_registration_exists = check_customer_permitted(
+                        customer_obj.parent.id, request.user.partner.id
+                    )
 
             customer_is_partner_customer = check_is_partner_customer(
                 customer_id, request.user.partner
