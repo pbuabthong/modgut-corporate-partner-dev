@@ -271,7 +271,7 @@ definitions:
           - |
             ip_list=()
             for IP in $IP_LIST; do
-              ip_list+=("$each_instance_name")
+              ip_list+=("$IP")
             done
           - echo "$ip_list"
           - echo "${ip_list[@]}"
