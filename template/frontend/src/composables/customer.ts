@@ -19,11 +19,11 @@ export function useCustomer() {
 
   const customerRegistrationIdentifier = computed<ICustomerRegistrationIdentifier>(() => ({
     id: customerProfile.value.id,
-    title18N: customerProfile.value.id && getTitleI18N(customerProfile.value) || '',
+    titleI8N: customerProfile.value.id && getTitleI18N(customerProfile.value) || '',
     fullname: customerProfile.value.id && getFullname(customerProfile.value) || '',
     hn: customerProfile.value.hn,
     dob: customerProfile.value.dob && formatDate(customerProfile.value.dob) || '',
-    parent_title18N: customerProfile.value.parent_profile && getTitleI18N(customerProfile.value.parent_profile) || '',
+    parent_titleI8N: customerProfile.value.parent_profile && getTitleI18N(customerProfile.value.parent_profile) || '',
     parent_fullname: customerProfile.value.parent_profile && getFullname(customerProfile.value.parent_profile) || '',
   }));
 

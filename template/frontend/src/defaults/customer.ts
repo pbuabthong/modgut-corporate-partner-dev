@@ -71,11 +71,11 @@ export const CUSTOMER_PROFILE_FORM_INIT_STATE: ICustomerProfile = {
 
 export const CUSTOMER_IDENTIFIER_INIT_STATE: ICustomerIdentifier = {
   hn: '',
-  title18N: '',
+  titleI8N: '',
   fullname: '',
   dob: '',
   parent: {
-    title18N: '',
+    titleI8N: '',
     fullname: '',
   }
 }
@@ -83,11 +83,11 @@ export const CUSTOMER_IDENTIFIER_INIT_STATE: ICustomerIdentifier = {
 export const CUSTOMER_REGISTRATION_STORE_INIT_STATE: ICustomerRegistrationIdentifier = {
   id: undefined,
   hn: '',
-  title18N: '',
+  titleI8N: '',
   fullname: '',
   dob: '',
   parent: {
-    title18N: '',
+    titleI8N: '',
     fullname: '',
   }
 }

@@ -46,12 +46,12 @@ const getIdentifierValue = (key: keyof ICustomerIdentifier) => {
 
 const identifier = computed<ICustomerIdentifier>(() => ({
   hn: getIdentifierValue('hn'),
-  title18N: getIdentifierValue('title18N'),
+  titleI8N: getIdentifierValue('titleI8N'),
   fullname:
     getIdentifierValue('fullname') ||
     (!isHidden.value && (minor.first_name ? `${minor.first_name} ${minor.last_name}` : '')),
   dob: getIdentifierValue('dob'),
-  parent_title18N: getIdentifierValue('parent_title18N'),
+  parent_titleI8N: getIdentifierValue('parent_titleI8N'),
   parent_fullname: getIdentifierValue('parent_fullname'),
 }))
 
@@ -71,8 +71,8 @@ const data = computed(() =>
   [
     [
       identifier.value.parent_fullname ? t('title.minorName') : t('title.customerName'),
-      identifier.value.title18N
-        ? `${t(identifier.value.title18N)} ${identifier.value.fullname}`
+      identifier.value.titleI8N
+        ? `${t(identifier.value.titleI8N)} ${identifier.value.fullname}`
         : identifier.value.fullname,
     ],
     [t('title.birthDate'), identifier.value.dob],
@@ -90,8 +90,8 @@ const parentData = computed(() =>
   [
     [
       t('title.parentName'),
-      identifier.value.title18N
-        ? `${t(identifier.value.parent_title18N)} ${identifier.value.parent_fullname}`
+      identifier.value.titleI8N
+        ? `${t(identifier.value.parent_titleI8N)} ${identifier.value.parent_fullname}`
         : identifier.value.parent_fullname,
     ],
   ].filter((item) => item[1])

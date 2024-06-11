@@ -1,6 +1,6 @@
 <template>
   <BoxDisplay
-    v-if="parentData && identifier.parent_title18N != 'nameTitle.' && identifier.parent_fullname"
+    v-if="parentData && identifier.parent_titleI8N != 'nameTitle.' && identifier.parent_fullname"
     :data="parentData"
     width="6rem"
     :linebreak="linebreak"
@@ -27,7 +27,7 @@ const { t } = useI18n()
 const data = computed(() => [
   [
     identifier.value.parent_fullname != '' ? t('title.minorName') : t('title.customerName'),
-    `${identifier.value.title18N} ${identifier.value.fullname}`,
+    `${identifier.value.titleI8N} ${identifier.value.fullname}`,
   ],
   [t('title.birthDate'), identifier.value.dob],
   [t('title.hn'), identifier.value.hn],
@@ -36,7 +36,7 @@ const data = computed(() => [
 const parentData = computed(() => [
   [
     t('title.parentName'),
-    `${identifier.value.parent_title18N} ${identifier.value.parent_fullname}`,
+    `${identifier.value.parent_titleI8N} ${identifier.value.parent_fullname}`,
   ],
 ])
 
@@ -48,10 +48,10 @@ import { customerRegistrationIdentifier } from '@/stores/customer'
 
 const identifier = computed<ICustomerIdentifier>(() => ({
   hn: customerRegistrationIdentifier.value.hn,
-  title18N: t(customerRegistrationIdentifier.value.title18N),
+  titleI8N: t(customerRegistrationIdentifier.value.titleI8N),
   fullname: customerRegistrationIdentifier.value.fullname,
   dob: customerRegistrationIdentifier.value.dob,
-  parent_title18N: t(customerRegistrationIdentifier.value.parent_title18N),
+  parent_titleI8N: t(customerRegistrationIdentifier.value.parent_titleI8N),
   parent_fullname: customerRegistrationIdentifier.value.parent_fullname,
 }))
 
