@@ -9,7 +9,7 @@ import {
   IRelatedAffiliate,
   IRelatedAffiliateDT,
 } from '@/types/data'
-import { getFullname } from '@/utils/profile'
+import { getFullname, getTitleI18N } from '@/utils/profile'
 import { formatDate } from '@/utils/date'
 import axios from 'axios'
 import { computed, ref } from 'vue'
@@ -19,10 +19,13 @@ export function useCustomer() {
 
   const customerRegistrationIdentifier = computed<ICustomerRegistrationIdentifier>(() => ({
     id: customerProfile.value.id,
+    titleI8N: customerProfile.value.id && getTitleI18N(customerProfile.value) || '',
     fullname: customerProfile.value.id && getFullname(customerProfile.value) || '',
     hn: customerProfile.value.hn,
     dob: customerProfile.value.dob && formatDate(customerProfile.value.dob) || '',
-  }))
+    parent_titleI8N: customerProfile.value.parent_profile && getTitleI18N(customerProfile.value.parent_profile) || '',
+    parent_fullname: customerProfile.value.parent_profile && getFullname(customerProfile.value.parent_profile) || '',
+  }));
 
   async function getCustomers(
     filters: IFilters,
@@ -40,6 +43,7 @@ export function useCustomer() {
     const params = { id }
     const result = await axios.get('/api/customer_account/info', { params })
     customerProfile.value = result.data as ICustomerProfile
+
     return result.data as ICustomerProfile
   }
 
