@@ -22,9 +22,6 @@ def update_app_version_pipeline(INSTANCE_LIST, app_ver, gcp_instance_template_na
         inserted_count = 0
         updated_count = 0
 
-        # Formatting the instance list
-        format_instance_list = [instance for instance in INSTANCE_LIST.split(' ') if instance]
-        print("Instance List that will be updated:", format_instance_list)
         try:
             # Establishing the connection with a context manager
             with psycopg2.connect(dbname=dbname, user=user, password=password, host=host, port=port) as connection:
@@ -39,7 +36,7 @@ def update_app_version_pipeline(INSTANCE_LIST, app_ver, gcp_instance_template_na
                     inserted_count += cursor.rowcount
 
                     # 2. Updating app_ver in partner_partner table using a loop
-                    for instance_name in format_instance_list:
+                    for instance_name in INSTANCE_LIST:
 
                         # Constructing UPDATE query for partner_partner table
                         update_query = """

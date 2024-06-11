@@ -306,7 +306,7 @@ definitions:
             done
           - echo "${instance_list[@]}"
           - export INSTANCE_LIST="${instance_list[@]}"
-          - representative_ip=IP_LIST[0]
+          - representative_ip=$(echo $IP_LIST | cut -d ' ' -f 1)
           - echo "representative_ip=$representative_ip"
           - ssh -A $REMOTE_USER@34.142.209.228 "cd /opt/partner-template-web/template/backend/src && pip install -r requirements.txt && python3 update_app_version_pipeline.py $INSTANCE_LIST $APP_VERSION $NEW_TEMPLATE_NAME"
 
