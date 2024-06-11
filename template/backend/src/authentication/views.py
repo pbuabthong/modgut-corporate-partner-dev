@@ -18,9 +18,12 @@ from app_utils.error import CustomError, CustomErrorAsDict
 from app_utils.send_email_partner import send_email_corp
 from authentication.utils import check_active_user
 from otp.utils import is_otp_on_cooldown, is_otp_too_many
+from account.utils import get_system_roles
 
 from account.models import login_tx
 from otp.models import OtpToken
+
+from account.serializers import AccountSerializer
 
 import logging, re
 
@@ -105,7 +108,10 @@ class LoginWithOtp(APIView):
                 otp_token_obj.invalidate()
                 account_user_obj.save()
 
-                return JsonResponse({"had_password": had_password}, status=status.HTTP_200_OK)
+                # Get list of system roles
+                system_roles = get_system_roles(AccountSerializer(account_user_obj).data)
+
+                return JsonResponse({"had_password": had_password, "system_roles": system_roles}, status=status.HTTP_200_OK)
             
             else:
                 return JsonResponse(
@@ -279,8 +285,12 @@ class LoginWithUsername(APIView):
             ip = get_visitor_ip_address(request)
             login_tx(account=user, ip=ip).save()
 
+            # Get list of system roles
+            system_roles = get_system_roles(AccountSerializer(account_user_obj).data)
+
+
             logging.info(f"{identifier} login success.")
-            return JsonResponse({"message": "OK"}, status=status.HTTP_200_OK)
+            return JsonResponse({"system_roles": system_roles}, status=status.HTTP_200_OK)
 
         except (CustomError, Http404, WrongCredential) as error:
             logging.info(f"{identifier} login failed: {str(error)}")

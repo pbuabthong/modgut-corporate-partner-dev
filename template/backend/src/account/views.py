@@ -268,7 +268,10 @@ class AccountInfo(APIView):
             logging.info(
                 f"user '{request.user}' was creating {len(new_staffs)} new staff(s)."
             )
-            return JsonResponse({"new_staff_length": len(new_staffs), "notified": notified_account}, status=status.HTTP_200_OK)
+            return JsonResponse(
+                {"new_staff_length": len(new_staffs), "notified": notified_account},
+                status=status.HTTP_200_OK,
+            )
 
         except PermissionError as e:
             logging.error(f"Permission Denied: {str(e)}")
@@ -421,11 +424,30 @@ class AccountInfo(APIView):
             role_reached_maximum = None
             current_affiliate_obj = account_user_obj.affiliate
             new_affiliate_obj = affiliate.objects.filter(id=affiliate_id).first()
-            is_same_affiliate = current_affiliate_obj.id == new_affiliate_obj.id
+            is_same_affiliate = (
+                current_affiliate_obj.id == new_affiliate_obj.id
+                if current_affiliate_obj and new_affiliate_obj
+                else True
+            )
             for role in new_system_roles:
+                # Validate maximum account of new role for
+                # * Is a new admin role
+                # * Or, is a new affiliate role on both same affiliate and different affiliate
+                # * Or, is an existing affiliate role but different affiliate
+                is_new_admin_role = (
+                    role in ADMIN_ROLES and role not in current_system_roles
+                )
+                is_new_affiliate_role = (
+                    role in AFFILIATE_ROLES and role not in current_system_roles
+                )
+                is_existing_affiliate_role = (
+                    role in AFFILIATE_ROLES and role in current_system_roles
+                )
+                
                 if (
-                    (is_same_affiliate and role not in current_system_roles)
-                    or not is_same_affiliate
+                    is_new_admin_role
+                    or is_new_affiliate_role
+                    or (is_existing_affiliate_role and not is_same_affiliate)
                 ) and not validate_maximum_accounts(1, role, new_affiliate_obj):
                     role_reached_maximum = role
                     break
@@ -451,6 +473,8 @@ class AccountInfo(APIView):
             affiliate_obj = (
                 affiliate.objects.filter(id=affiliate_id).first()
                 or request.user.affiliate
+                if affiliate_id
+                else None
             )
             account_user_obj.affiliate = affiliate_obj
 
