@@ -210,6 +210,7 @@ async function checkExistingCustomer() {
     // Check existing customer
     const result = await axios.post('/api/customer_account/existing', body, getCSRFConfig())
     existings.value = result.data
+    console.log(existings.value)
 
     // Check if existing customer found
     if (!existings.value.length) return
@@ -252,15 +253,18 @@ function checkCustomerRegister() {
   const isMinorCustomer = selected.value.parent_id != undefined
 
   if (selected.value) {
-    // case: เจอลูกค้าผู้ใหญ่ที่เคยลงทะเบียน
+    // case: ผู้ปกครอง
     if (route.name == 'registerNewParent') {
       // 😺 TODO: if parent of minor is already is route.query.pid, push router to consentTypes or registerKit
+      // case: เจอลูกค้าผู้ใหญ่ที่เคยลงทะเบียน
       return router.push({
         name: 'registerCustomerBasicInfo',
         params: { cid: route.query.cid as string },
         query: { pid: selected.value.id },
       })
-    } else if (!isMinorCustomer) {
+    }
+    // case: ลูกค้าผู้ใหญ่
+    else if (!isMinorCustomer) {
       // case: เคยลงทะเบียนกับ partner เจ้านี้ + เคยลงทะเบียนกับ aff นี้
       if (selected.value.is_partner_customer && selected.value.is_affiliate_customer) {
         handleSelectExisting() // เข้าหน้าผูกหลอดเลย
@@ -273,7 +277,9 @@ function checkCustomerRegister() {
           params: { cid: selected.value.id },
         })
       }
-    } else if (isMinorCustomer) {
+    }
+    // case: ลูกค้าผู้เยาว์
+    else if (isMinorCustomer) {
       return router.push({
         name: 'registerCustomerBasicInfo',
         params: { cid: selected.value.id },
