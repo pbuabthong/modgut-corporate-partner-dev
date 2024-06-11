@@ -331,28 +331,4 @@ async function handleSuccessfulLeave(data: emitDataType) {
     setLoading(false)
   }
 }
-
-async function createAffiliateCustomer(customer: ICustomerProfile) {
-  try {
-    // Prevent multiple submission
-    if (isLoading.value) return
-    setLoading(true)
-
-    const result = await axios.post('/api/customer_account/info', customer, getCSRFConfig())
-    console.log(result.data)
-    console.log('createAffiliateCustomer')
-  } catch (error) {
-    displayMessage.value.severity = 'error'
-    console.error(error)
-    if (error instanceof AxiosError) {
-      const e = getResponseErrorMessage(error)
-      displayMessage.value.message = e.message
-    } else {
-      displayMessage.value.message = t('error.unknown')
-    }
-    displayMessage.value.isShown = true
-  } finally {
-    setLoading(false)
-  }
-}
 </script>
