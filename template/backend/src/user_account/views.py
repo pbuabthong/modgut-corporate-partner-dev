@@ -556,15 +556,31 @@ class Parent(APIView):
             )
 
         try:
-            customer_obj.parent = parent_obj
-            customer_obj.relation = relation
-            customer_obj.save()
+            if (not customer_obj.parent == parent_obj) or (not customer_obj.relation == relation) :
+                customer_obj.parent = parent_obj
+                customer_obj.relation = relation
+                customer_obj.save()
 
+                # Get current active consent
+                current_active_consents = consent.objects.filter(
+                    user=cid, status="active"
+                )
+                # Unconsent the current active consent
+                if current_active_consents.exists():
+                    current_active_consents.update(status="archived")
+
+                return JsonResponse(
+                    {
+                        "message": f"customer({id}) parent was updated and consent was archived.",
+                    }
+                )
+            
             return JsonResponse(
                 {
-                    "message": f"customer({id}) parent was updated.",
+                    "message": f"Nothing Changed",
                 }
             )
+        
         except Exception as e:
             logging.error(f"Cannot update customer information: {e}")
             return JsonResponse(

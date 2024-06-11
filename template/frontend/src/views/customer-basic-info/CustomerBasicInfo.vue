@@ -1,7 +1,7 @@
 <template>
   <div>
     <Container
-      v-if="formData.parent_id && parentFormData && lastRoute=='registerNewParent'"
+      v-if="formData.parent_id && parentFormData && lastRoute == 'registerNewParent'"
       :title="t('title.basicParentInfo')"
       bordered
     >
@@ -182,7 +182,6 @@ async function initCustomerInfo() {
   const cid = parseInt(cidString, 10)
   // Fetch customer info
   formData.value = await getCustomerInfo(cid)
-  
   if (formData.value.parent_id) {
     const pid = formData.value.parent_id
     parentFormData.value = await getCustomerInfo(Number(route.query.pid) || pid)
@@ -220,10 +219,18 @@ function formatType(field: any) {
 }
 
 // confirm dialog
+import { registrationStore, storeRegistrationPersist } from '@/stores/kit'
+
 const confirmAddExistingCustomer = ref()
 const confirmAddExistingParent = ref()
+
 function handleConfirmDialog() {
-  if (!route.query.pid) {
+  if (formData.value.hn) {
+    // Store edited customer profile
+    Object.assign(registrationStore.customer, formData.value)
+    storeRegistrationPersist()
+    handleSuccessfulLeave({ success: true, hn: formData.value.hn })
+  } else if (!route.query.pid) {
     confirmAddExistingCustomer.value.visible = true
   } else {
     confirmAddExistingParent.value.visible = true
@@ -270,7 +277,7 @@ async function handleSuccessfulLeave(data: emitDataType) {
             hn: data.hn ? data.hn : formData.value.hn,
             isActive: customerPermission.data.is_active,
             isPermitted: customerPermission.data.is_permitted,
-            isExistingCustomer: 'true'
+            isExistingCustomer: 'true',
           },
         })
       }
@@ -284,7 +291,7 @@ async function handleSuccessfulLeave(data: emitDataType) {
           isPermitted: customerPermission.data.is_permitted,
           isParentPermitted: customerPermission.data.is_parent_permitted,
           isMinorCustomer: 'true',
-          isExistingCustomer: 'true'
+          isExistingCustomer: 'true',
         },
       })
     }

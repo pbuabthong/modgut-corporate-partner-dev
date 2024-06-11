@@ -136,17 +136,28 @@ async function confirmSubmit() {
     // Prevent multiple submission
     if (isLoading.value) return
     setLoading(true)
-
     // Request to create new customer
-    const parent_result = await axios.post('/api/customer_account/info', parent, getCSRFConfig())
+    const parent_result = await axios.post('/api/customer_account/info', parent, getCSRFConfig()) 
     registrationStore.customer.parent_id = parent_result.data.id
     registrationStore.customer.relation = parent.relation
-    const minor_result = await axios.post(
-      '/api/customer_account/info',
-      registrationStore.customer,
-      getCSRFConfig()
-    )
-    handleSuccessfulLeave(minor_result.data.id)
+    let minor_result
+    if (!route.query.isExistingCustomer) {
+      minor_result = await axios.post(
+        '/api/customer_account/info',
+        registrationStore.customer,
+        getCSRFConfig()
+      )
+      handleSuccessfulLeave(minor_result.data.id)
+    }
+    else {
+      let params = {
+        cid: registrationStore.customer.id,
+        pid: registrationStore.customer.parent_id,
+        relation: registrationStore.customer.relation,
+      }
+      await axios.put('/api/customer_account/parent', params, getCSRFConfig())
+      handleSuccessfulLeave(registrationStore.customer.id)
+    }
   } catch (error) {
     displayMessage.value.severity = 'error'
     console.error(error)
@@ -209,9 +220,11 @@ async function handleSuccessfulLeave(cid: any) {
   router.push({
     name: 'consentTypes',
     query: {
-      cid,
-      isPermitted: 1,
       ...route.query,
+      cid,
+      isActive: 'false',
+      isPermitted: 'true',
+      isParentPermitted: 'true'
     },
   })
   setLoading(false)
