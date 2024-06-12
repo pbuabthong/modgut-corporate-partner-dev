@@ -138,10 +138,6 @@ definitions:
         name: Clone S2 VM Image, Create new Instance Template, Update Code, Label and app version (For Running Instances)
         image: google/cloud-sdk
         script:
-          # Install Python3 and pip
-          - apt-get update
-          - apt-get install -y python3 python3-pip
-
           # Install rsync
           - apt-get update && apt-get install -y rsync
 
@@ -268,10 +264,34 @@ definitions:
           - >
             IP_LIST="${REMOTE_IP}
             ${IP_LIST}"
-          - echo $IP_LIST
+          - echo "$IP_LIST"
+          
+          # We need to add {REMOTE_IP} to the IP_LIST because in the development environment {REMOTE_IP}'s VM name is different from the production environment. 
+          # so in production if we use this script {REMOTE_IP} will be duplicated.
+          # so we need to make IP_LIST to an array ip_list first
+          - |
+            ip_list=()
+            for IP in $IP_LIST; do
+              ip_list+=("$IP")
+            done
+          - echo "${ip_list[@]}"
+
+          # Remove duplicate IPs from the ip_list
+          # Declare an associative array to store seen IPs
+          - declare -A seen  
+          - |
+            unique_ips=()
+            for ip in "${ip_list[@]}"; do
+              if [[ ! ${seen[$ip]} ]]; then
+                seen[$ip]=1
+                unique_ips+=("$ip")
+              fi
+            done
+          
+          # Now we have a unique list of IPs
           - |
             instance_list=()
-            for IP in $IP_LIST; do
+            for IP in  "${unique_ips[@]}"; do
               each_app_version=$(ssh -A $REMOTE_USER@$IP "cat /opt/partner-template-web/template/frontend/public/version.txt")
               echo "App version on $IP is $each_app_version"
               each_instance_name=$(gcloud compute instances list --project="$GCLOUD_PROJECT" --filter="networkInterfaces.accessConfigs[0].natIP=$IP" --format="value(name)")
@@ -294,12 +314,15 @@ definitions:
                 ssh -A $REMOTE_USER@$IP "cd $REMOTE_PATH && $DEPLOY_COMMAND"
               fi
             done
-          - echo "${instance_list[@]}"
           - export INSTANCE_LIST="${instance_list[@]}"
-
-          #  Add db7:partner_template and update db7:partner.app_ver of each running instance(s) via Python script
-          - pip install -r ./requirements.txt
-          - python3 ./update_app_version_pipeline.py
+          # If INSTANCE_LIST is empty, exit the script else update the app version of all running instances that are not up-to-date
+          # Use the first IP as a representative ip in the list to update the app version of all running instances that are not up-to-date
+          - |
+            if [ -z "$INSTANCE_LIST" ]; then exit 0; 
+            else
+              representative_ip=$(echo $IP_LIST | cut -d ' ' -f 1)
+              ssh -A $REMOTE_USER@$representative_ip "cd /opt/partner-template-web/template/backend/src && pip install -r requirements.txt && python3 update_app_version_pipeline.py $INSTANCE_LIST $APP_VERSION $NEW_TEMPLATE_NAME"
+            fi
 
     - step: &rsync-update-and-ssh-run
         name: Update files and run deploy commands
@@ -407,8 +430,7 @@ pipelines:
                 - "template/frontend/**"
       - step:
           <<: *update-s2-instance-template-update-code-update-label-and-update-app-ver
-          # TODO: Update deployment to production
-          deployment: Test
+          deployment: Production
 
   custom:
     label-vm:
