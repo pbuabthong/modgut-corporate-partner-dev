@@ -29,17 +29,17 @@
   "existingCustomers": {
     "identification_card_number": {
       "titleKey": "title.citizenId",
-      "sortable": true,
+      "sortable": false,
       "scale": 1
     },
     "fullname": {
       "titleKey": "title.fullname",
-      "sortable": true,
+      "sortable": false,
       "scale": 1
     },
     "account_type": {
       "titleKey": "title.accountType",
-      "sortable": true,
+      "sortable": false,
       "scale": 1
     },
     "is_partner_customer": {
