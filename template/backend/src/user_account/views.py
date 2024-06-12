@@ -456,6 +456,15 @@ class User(APIView):
             if changed:
                 update_customer_data(id=id, data=data)
 
+            # If hn change
+            affiliate_id = request.user.affiliate_id
+            affiliate_customer_obj = get_object_or_404(affiliate_customer, customer_id=id, affiliate_id = affiliate_id)
+            new_hn = data['hn']
+            if not new_hn == affiliate_customer_obj.hn:
+                if check_existing_hn(new_hn, affiliate_id): 
+                    affiliate_customer_obj.hn = new_hn
+                    affiliate_customer_obj.save()
+
             # Get current active consent
             current_active_consents = consent.objects.filter(
                 user=data["id"], status="active"
