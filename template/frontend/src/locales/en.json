@@ -682,7 +682,8 @@
     "adultAgeRange": "Age 18 years and older",
     "minorAgeRange": "Age 6 - 17 years",
     "contactModgutToEdit": "Please contact Modgut's IT administrators to make changes in this category",
-    "notifyEditedPartner": "Main partner information editing notification has been sent to the main partner's email."
+    "notifyEditedPartner": "Main partner information editing notification has been sent to the main partner's email.",
+    "notHaveRequestAndDocs": "No Request/Document Submitted"
   },
   "common": {
     "removeAll": "Remove All",

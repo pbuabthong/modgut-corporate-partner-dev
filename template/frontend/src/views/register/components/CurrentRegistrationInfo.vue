@@ -1,7 +1,11 @@
 <template>
   <div>
     <BoxDisplay
-      v-if="identifier.parent_fullname != ' ' && identifier.parent_fullname && route.name != 'registerNewParent'"
+      v-if="
+        identifier.parent_fullname != ' ' &&
+        identifier.parent_fullname &&
+        route.name != 'registerNewParent'
+      "
       :data="parentData"
       width="6rem"
       :linebreak="linebreak"
@@ -16,6 +20,7 @@ import { computed } from 'vue'
 import BoxDisplay from '@/components/BoxDisplay.vue'
 
 import { ICustomerIdentifier } from '@/types/data'
+import { formatDate } from '@/utils/date'
 
 defineProps({
   linebreak: { type: Boolean, default: false },
@@ -75,7 +80,7 @@ const data = computed(() =>
         ? `${t(identifier.value.titleI8N)} ${identifier.value.fullname}`
         : identifier.value.fullname,
     ],
-    [t('title.birthDate'), identifier.value.dob],
+    [t('title.birthDate'), formatDate(identifier.value.dob) || ''],
     [
       t('title.hn'),
       route.query.isExistingCustomer == '1' && route.query.hn

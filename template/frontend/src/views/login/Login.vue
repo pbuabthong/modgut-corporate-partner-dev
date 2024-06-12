@@ -86,6 +86,7 @@ import axios, { AxiosError } from 'axios'
 import { getCSRFConfig } from '@/utils/auth'
 
 import { useLoading } from '@/composables/loading'
+import { getDefaultLandingRoute } from '@/utils/route'
 const { isLoading, setLoading } = useLoading(false)
 
 const identifier = ref('')
@@ -104,14 +105,14 @@ async function login() {
 
     // Send login request
     const body = { identifier: identifier.value, password: password.value }
-    await axios.post('/api/auth/login/username', body, getCSRFConfig())
+    const result = await axios.post('/api/auth/login/username', body, getCSRFConfig())
 
     // Refresh partner data in the store
     await refreshPartnerStore()
 
     // Go to the next page (dashboard or the page before login)
     const redirectPath = route.query.next as string
-    redirectPath ? router.push(redirectPath) : router.push({ name: 'dashboard' })
+    redirectPath ? router.push(redirectPath) : router.push({ name: getDefaultLandingRoute(result.data.system_roles[0]) })
   } catch (error) {
     displayMessage.value.isShown = true
     if (error instanceof AxiosError) {
