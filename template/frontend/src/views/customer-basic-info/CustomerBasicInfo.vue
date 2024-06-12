@@ -195,8 +195,6 @@ const { getResponseErrorMessage } = useError()
 
 // Customer Data --------------------------------------------------
 
-import { registrationStore } from '@/stores/kit'
-
 import { useCustomer } from '@/composables/customer'
 const { getCustomerInfo } = useCustomer()
 
