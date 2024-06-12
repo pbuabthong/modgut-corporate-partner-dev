@@ -59,12 +59,7 @@
           </div>
         </template>
         <template #col(account_type)="slotProps">
-          <div>
-            <p v-if="!slotProps.datatable.data.parent_id">
-              {{ t('title.kitAccountType.my') }}
-            </p>
-            <p v-else>{{ t('title.kitAccountType.family') }}</p>
-          </div>
+          {{ t(`title.${slotProps.datatable.data.account_type}`) }}
         </template>
         <template #action="slotProps">
           <div class="tw-flex tw-justify-end tw-gap-2">
@@ -217,8 +212,8 @@ function getNoRightTooltipMessage(customerAffiliateEN: string) {
 // Data Table Sorting ---------------------------------------
 
 const sortOrderingMap = ref({
-  status: CONSENT_STATUS_ORDERING,
   affiliate: [],
+  status: CONSENT_STATUS_ORDERING,
 })
 
 const sortKeysForValue = ref({
