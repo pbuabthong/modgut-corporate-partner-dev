@@ -373,8 +373,6 @@ const maximumAccountsForValidation = computed(() => {
 
 // Submit & Validation
 function submit() {
-  console.log(maximumAccountsForValidation.value)
-  console.log(availableAccounts.value)
   validationError.value = undefined
   try {
     // Validation
