@@ -38,7 +38,7 @@
     />
     <div class="tw-flex tw-justify-between tw-items-center">
       <Button
-        @click="router.push({ name: 'register' })"
+        @click="router.go(-1)"
         buttonType="leftSlash"
         :label="t('common.previous')"
         icon="fa-solid fa-caret-left"
@@ -231,7 +231,6 @@ async function confirmSubmit() {
     console.error(error)
     if (error instanceof ValidationError) {
       validationError.value = error
-      scrollToTop()
       displayMessage.value.message = t('error.invalidCustomerProfile')
     } else if (error instanceof AxiosError) {
       const e = getResponseErrorMessage(error)
@@ -240,6 +239,7 @@ async function confirmSubmit() {
       displayMessage.value.message = t('error.unknown')
     }
     displayMessage.value.isShown = true
+    scrollToTop()
   } finally {
     setLoading(false)
   }
