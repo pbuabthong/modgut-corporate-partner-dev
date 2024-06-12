@@ -67,14 +67,7 @@
       </div>
     </Container>
 
-    <Container
-      v-if="
-        (route.name == 'registerCustomerBasicInfo' && formData.parent_id && parentFormData) ||
-        (route.name == 'registerNewMinorBasicInfo' && parentFormData)
-      "
-      :title="t('title.basicParentInfo')"
-      bordered
-    >
+    <Container v-if="parentFormData" :title="t('title.basicParentInfo')" bordered>
       <div class="tw-grid tw-grid-cols-12 tw-gap-3">
         <template v-for="(field, key) in form">
           <div v-if="key === 'nationality'" :class="field.span" class="tw-my-3">
@@ -134,7 +127,10 @@
       </div>
     </Container>
 
-    <div v-if="route.name=='registerCustomerBasicInfo'" class="tw-flex tw-justify-between tw-items-center">
+    <div
+      v-if="route.name == 'registerCustomerBasicInfo'"
+      class="tw-flex tw-justify-between tw-items-center"
+    >
       <Button
         buttonType="leftSlash"
         :label="t('common.previous')"
@@ -152,7 +148,7 @@
         @click="handleConfirmDialog"
       />
     </div>
-    
+
     <ConfirmAddExistingCustomerDialog
       ref="confirmAddExistingCustomer"
       :customer="formData"
