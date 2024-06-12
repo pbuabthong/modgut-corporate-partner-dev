@@ -165,10 +165,14 @@
 
 <script lang="ts" setup>
 import { computed, ref, onBeforeMount } from 'vue'
-import Container from '@/components/Container.vue'
+
 import RadioButton from 'primevue/radiobutton'
-import ConfirmAddExistingCustomerDialog from '../customer-basic-info/components/ConfirmAddExistingCustomerDialog.vue'
-import ConfirmAddExistingParent from '../customer-basic-info/components/ConfirmAddExistingParent.vue'
+import Container from '@/components/Container.vue'
+import ConfirmAddExistingCustomerDialog from './components/ConfirmAddExistingCustomerDialog.vue'
+import ConfirmAddExistingParent from './components/ConfirmAddExistingParent.vue'
+
+import { CUSTOMER_PROFILE_FORM_INIT_STATE } from '@/defaults'
+import { ICustomerProfile } from '@/types/data'
 
 import axios, { AxiosError } from 'axios'
 import { getCSRFConfig } from '@/utils/auth'
@@ -180,15 +184,24 @@ const router = useRouter()
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
 
-// Customer Data
+import { useLoading } from '@/composables/loading'
+const { isLoading, setLoading } = useLoading(false)
+
+import { useDisplayMessage } from '@/composables/displayMessage'
+const { displayMessage } = useDisplayMessage()
+
+import { useError } from '@/composables/error'
+const { getResponseErrorMessage } = useError()
+
+// Customer Data --------------------------------------------------
+
+import { registrationStore } from '@/stores/kit'
+
 import { useCustomer } from '@/composables/customer'
 const { getCustomerInfo } = useCustomer()
-import { CUSTOMER_PROFILE_FORM_INIT_STATE } from '@/defaults'
-import { ICustomerProfile } from '@/types/data'
 
 const formData = ref<ICustomerProfile>(JSON.parse(JSON.stringify(CUSTOMER_PROFILE_FORM_INIT_STATE)))
 const parentFormData = ref<ICustomerProfile>()
-import { registrationStore } from '@/stores/kit'
 
 // Get customer information from API
 async function initCustomerInfo() {
@@ -217,7 +230,9 @@ onBeforeMount(async () => {
   await initCustomerInfo()
 })
 
-// Form Config ----------------------------------------------
+// ----------------------------------------------------------------
+
+// Form Config ----------------------------------------------------
 
 import { adultConfig } from '../customer-info/configs/customerConfig'
 
@@ -228,7 +243,10 @@ const otherNationalityValue = computed(() => {
   return formData.value.nationality
 })
 
-// Formatter
+// ----------------------------------------------------------------
+
+// Formatter ------------------------------------------------------
+
 function formatLabel(field: any) {
   if (field.dataKey === 'identification_card_number') {
     return formData.value.nationality === 'Thai' ? t('title.citizenId') : t('title.passportNumber')
@@ -243,9 +261,13 @@ function formatType(field: any) {
   return field.type
 }
 
-// confirm dialog
+// ----------------------------------------------------------------
+
+// Confirm Dialog -------------------------------------------------
+
 const confirmAddExistingCustomer = ref()
 const confirmAddExistingParent = ref()
+
 function handleConfirmDialog() {
   // Existing Parent
   if (route.name == 'registerNewMinorBasicInfo' || route.query.pid) {
@@ -257,24 +279,18 @@ function handleConfirmDialog() {
   }
 }
 
-// successful leave
-import { useLoading } from '@/composables/loading'
-const { isLoading, setLoading } = useLoading(false)
+// ----------------------------------------------------------------
 
-import { useDisplayMessage } from '@/composables/displayMessage'
-const { displayMessage } = useDisplayMessage()
+// Successful Leave -----------------------------------------------
 
-import { useError } from '@/composables/error'
-const { getResponseErrorMessage } = useError()
-
-interface emitDataType {
+interface IEmitData {
   success: boolean
   hn: string
   cid: string
   from: string
 }
 
-async function handleSuccessfulLeave(data: emitDataType) {
+async function handleSuccessfulLeave(data: IEmitData) {
   try {
     if (!data.success) return
 
@@ -404,4 +420,8 @@ async function handleSuccessfulLeave(data: emitDataType) {
     setLoading(false)
   }
 }
+
+// ----------------------------------------------------------------
+
+
 </script>
