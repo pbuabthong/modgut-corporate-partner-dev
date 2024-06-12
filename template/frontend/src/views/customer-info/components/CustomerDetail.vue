@@ -394,6 +394,7 @@ async function handleSelectedExisting(id: number) {
   Object.assign(formData.value, result)
   // Emit update event
   emit('selectExisting')
+  // Store edited customer profile
 }
 
 // -----------------------------------------------------------

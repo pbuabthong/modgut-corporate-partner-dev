@@ -166,6 +166,7 @@ async function handleSuccessfulLeave(cid: number) {
   clearDirty()
   // Store the customer information
   await refreshCustomerStore(cid)
+  storeCustomerProfile()
   router.push({
     name: 'consentTypes',
     query: {
