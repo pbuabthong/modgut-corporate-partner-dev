@@ -8,16 +8,26 @@
   >
     <div class="tw-text-center">
       <div class="tw-text-lg tw-font-medium">
-        {{ t(parent ? 'instruction.confirmNewMinor' : 'instruction.confirmNewCustomer[0]') }}
+        {{
+          t(
+            parent && !route.query.isExistingCustomer && !route.query.cid
+              ? 'instruction.confirmNewMinor'
+              : parent && (route.query.isExistingCustomer || route.query.cid)
+              ? 'instruction.confirmNewParent'
+              : 'instruction.confirmNewCustomer[0]'
+          )
+        }}
       </div>
       <div class="tw-my-3">
         <div class="tw-text-lg tw-font-bold tw-pb-1">
-          {{ getFullname(customer) }}
+          {{ customerRegistrationIdentifier.fullname ? customerRegistrationIdentifier.fullname : getFullname(customer) }}
         </div>
-        <div class="tw-text-sm tw-font-semibold">(HN: {{ customer.hn }})</div>
+        <div class="tw-text-sm tw-font-semibold">
+          (HN: {{ customerRegistrationIdentifier.hn ? customerRegistrationIdentifier.hn : customer.hn }})
+        </div>
       </div>
       <div v-if="parent" class="tw-my-3 tw-flex tw-gap-1 tw-justify-center tw-items-center">
-        <div class="tw-text-md">{{ t('title.parent') }}: </div>
+        <div class="tw-text-md">{{ t('title.parent') }}:</div>
         <div class="tw-text-lg tw-font-medium">{{ getFullname(parent) }}</div>
       </div>
       <div>{{ t('instruction.confirmNewCustomer[1]') }}</div>
@@ -36,6 +46,11 @@ import Dialog from '@/components/Dialog.vue'
 import { IAffiliate, ICustomerProfile } from '@/types/data'
 import { getFullname } from '@/utils/profile'
 
+import { useRoute } from 'vue-router'
+const route = useRoute()
+
+import { customerRegistrationIdentifier } from '@/stores/customer'
+
 defineProps({
   customer: { type: Object as PropType<ICustomerProfile>, required: true },
   parent: { type: Object as PropType<ICustomerProfile> },
@@ -49,4 +64,6 @@ const { t } = useI18n()
 const visible = ref(false)
 
 defineExpose({ visible })
+
 </script>
+

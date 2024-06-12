@@ -569,6 +569,7 @@
     ],
     "confirmNewMinor": 
       "Confirm to create a new minor customer?",
+    "confirmNewParent": "Confirm to create a new parent for the minor customer?",
     "notRequiredQuestionnaire": "The lifestyle questionnaire is not required.",
     "confirmConsented": "Confirm that the customer has given consent and proceed.",
     "confirmCustomerGivenConsent": "Confirm that the customer has given consent.",

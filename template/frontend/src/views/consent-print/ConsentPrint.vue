@@ -279,7 +279,7 @@ function handleNext() {
       break
     case 'consentPreview':
       // check user already fill kit form
-      if (getRegistrationPersist()) return router.push({ name: 'registerKitConfirmProfile' })
+      if (getRegistrationPersist()?.registration.hash_code) return router.push({ name: 'registerKitConfirmProfile' })
       else router.push({ name: 'registerKit', query: route.query })
   }
 }

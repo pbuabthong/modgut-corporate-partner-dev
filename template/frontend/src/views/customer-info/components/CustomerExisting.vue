@@ -244,11 +244,13 @@ function toggleSelect(id: number, is_partner_customer: boolean, is_affiliate_cus
 const alreadyHavePendingTestKit = ref()
 
 function checkCustomerRegister() {
+  
   const isMinorCustomer = selected.value.parent_id != undefined
 
   if (selected.value) {
-    // case: เจอลูกค้าผู้ใหญ่ที่เคยลงทะเบียน
+    // case: ผู้ปกครอง
     if (route.name == 'registerNewParent') {
+      storeCustomerProfile('parent')
       // 😺 TODO: if parent of minor is already is route.query.pid, push router to consentTypes or registerKit
       if (route.query.cid) {
         return router.push({
@@ -257,11 +259,15 @@ function checkCustomerRegister() {
           query: { pid: selected.value.id },
         })
       }
+      // case: เจอลูกค้าผู้ใหญ่ที่เคยลงทะเบียน
       return router.push({
         name: 'registerNewMinorBasicInfo',
         params: { pid: selected.value.id },
       })
-    } else if (!isMinorCustomer) {
+    }
+    // case: ลูกค้าผู้ใหญ่
+    else if (!isMinorCustomer) {
+      storeCustomerProfile('customer')
       // case: เคยลงทะเบียนกับ partner เจ้านี้ + เคยลงทะเบียนกับ aff นี้
       if (selected.value.is_partner_customer && selected.value.is_affiliate_customer) {
         handleSelectExisting() // เข้าหน้าผูกหลอดเลย
@@ -274,7 +280,10 @@ function checkCustomerRegister() {
           params: { cid: selected.value.id },
         })
       }
-    } else if (isMinorCustomer) {
+    } 
+    // case: ลูกค้าผู้เยาว์
+    else if (isMinorCustomer) {
+      storeCustomerProfile('customer')
       if (selected.value.is_partner_customer && selected.value.is_affiliate_customer) {
         return router.push({
           name: 'parentTypes',
@@ -333,4 +342,16 @@ function viewCustomerInfo(cid: number) {
 }
 
 // -------------------------------------------------------------------------------------------
+
+// Store edited customer profile -------------------------------------------------------------
+
+import { registrationStore, storeRegistrationPersist } from '@/stores/kit'
+
+function storeCustomerProfile(profileType:string) {
+  Object.assign(profileType=='customer'?registrationStore.customer:registrationStore.parent, selected.value)
+  storeRegistrationPersist()
+}
+
+// -------------------------------------------------------------------------------------------
+
 </script>
