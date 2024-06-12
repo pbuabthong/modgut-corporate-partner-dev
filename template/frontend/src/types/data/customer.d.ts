@@ -8,10 +8,10 @@ export interface ICustomer {
   first_name: string
   middle_name: string
   last_name: string
-  parent_id: number
   number_of_registered_kit: number
   affiliate: IAffiliate
   status: string
+  parent_id: number
   account_type: string
 }
 
@@ -19,11 +19,12 @@ export interface ICustomerDT {
   id: number
   hn: string
   fullname: string
-  parent_id: number
   affiliate: ILocaleLabel
   location: string
   number_of_registered_kit: number
   status: string
+  parent_id: number
+  account_type: string
 }
 
 export interface IRelatedAffiliateDT {

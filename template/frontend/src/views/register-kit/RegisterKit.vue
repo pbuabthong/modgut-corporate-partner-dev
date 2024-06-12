@@ -69,9 +69,13 @@
       >
         <div class="tw-text-slate-500 tw-mb-1">{{ t('title.kitRegisterableAccountType') }}</div>
         <div>
-          {{
-            kit.package_account_type ? t(`title.kitAccountType.${kit.package_account_type}`) : '—'
-          }}
+          <template v-if="kit.package_account_type === 'my'">
+            {{ t('title.adult') }}
+          </template>
+          <template v-else-if="kit.package_account_type === 'family'">
+            {{ t('title.minor') }}
+          </template>
+          <template v-else>—</template>
         </div>
       </div>
       <div

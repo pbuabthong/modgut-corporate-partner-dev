@@ -93,13 +93,13 @@ export const PROFILE_NATIONALITY_OTHER_CHOICES: IChoice[] = NATIONALITY_LIST.map
   value: nation,
 }))
 
-export const PROFILE_TITLE_CHOICES: IChoice[] = [
+export const ADULT_TITLE_CHOICES: IChoice[] = [
   { label: 'nameTitle.mr', value: 'Mr.' },
   { label: 'nameTitle.mrs', value: 'Mrs.' },
   { label: 'nameTitle.ms', value: 'Ms.' },
 ]
 
-export const MINOR_TITLE_CHOICES: IChoice[] = [
+export const ALL_TITLE_CHOICES: IChoice[] = [
   { label: 'nameTitle.master', value: 'Master' },
   { label: 'nameTitle.miss', value: 'Miss' },
   { label: 'nameTitle.mr', value: 'Mr.' },

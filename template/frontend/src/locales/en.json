@@ -92,10 +92,6 @@
     "kitRegisterableAccountType": "Types of Registrable Accounts",
     "kitDoctorPartner": "Doctor",
     "kitCustomer": "Customer",
-    "kitAccountType": {
-      "my": "Adult",
-      "family": "Minor"
-    },
     "labNumber": "Lab Number",
     "questionnaire": "Questionnaire",
     "orderInfo": "Test Order Information",
