@@ -92,10 +92,6 @@
     "kitRegisterableAccountType": "ประเภทบัญชีที่ลงทะเบียนได้",
     "kitDoctorPartner": "แพทย์ผู้ดูแล",
     "kitCustomer": "ลูกค้า",
-    "kitAccountType": {
-      "my": "ผู้ใหญ่",
-      "family": "ผู้เยาว์"
-    },
     "labNumber": "Lab Number",
     "questionnaire": "แบบสอบถาม",
     "orderInfo": "ข้อมูลคำสั่งส่งตรวจ",
