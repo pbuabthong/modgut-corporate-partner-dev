@@ -123,16 +123,39 @@ async function handleAddExistingParent() {
     if (isLoading.value) return
     setLoading(true)
 
-    // update new parent
-    const body = {
-      cid: props.customer?.id,
-      pid: route.query.pid,
-      relation: relation.value,
-    }
-    await axios.put('/api/customer_account/parent', body, getCSRFConfig())
+    // New Minor: Existing Adult
+    if (route.name == 'registerNewMinorBasicInfo') {
+      const customer = props.customer
+      if (customer) {
+        customer.parent_id = props.parent?.id
+        customer.relation = relation.value
 
-    // Emit event for success
-    emit('success', { success: true })
+        // Create New Minor with Existing Parent
+        const result = await axios.post(
+          '/api/customer_account/info',
+          props.customer,
+          getCSRFConfig()
+        )
+
+        emit('success', {
+          success: true,
+          cid: result.data.id,
+          hn: result.data.hn,
+          from: 'registerNewMinorBasicInfo',
+        })
+      }
+    } else {
+      // update new parent
+      const body = {
+        cid: props.customer?.id,
+        pid: route.query.pid,
+        relation: relation.value,
+      }
+      await axios.put('/api/customer_account/parent', body, getCSRFConfig())
+
+      // Emit event for success
+      emit('success', { success: true })
+    }
   } catch (error) {
     displayMessage.value.severity = 'error'
     console.error(error)

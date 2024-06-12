@@ -226,6 +226,12 @@ const router = createRouter({
           meta: { title: 'Register New Customer', permissions: ['create_customer'] },
         },
         {
+          path: 'new/minor/existing/parent/basic-info/:pid',
+          name: 'registerNewMinorBasicInfo',
+          component: () => import('./views/customer-basic-info/CustomerBasicInfo.vue'),
+          meta: { title: 'Customer Basic Info' },
+        },
+        {
           path: 'existing',
           name: 'registerExisting',
           component: () => import('./views/register-existing/RegisterExisting.vue'),

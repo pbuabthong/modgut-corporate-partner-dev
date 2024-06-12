@@ -71,15 +71,21 @@ export const CUSTOMER_PROFILE_FORM_INIT_STATE: ICustomerProfile = {
 
 export const CUSTOMER_IDENTIFIER_INIT_STATE: ICustomerIdentifier = {
   hn: '',
+  titleI8N: '',
   fullname: '',
   dob: '',
+  parent_titleI8N: '',
+  parent_fullname: '',
 }
 
 export const CUSTOMER_REGISTRATION_STORE_INIT_STATE: ICustomerRegistrationIdentifier = {
   id: undefined,
   hn: '',
+  titleI8N: '',
   fullname: '',
   dob: '',
+  parent_titleI8N: '',
+  parent_fullname: '',
 }
 
 export const PROFILE_NATIONALITY_OTHER_CHOICES: IChoice[] = NATIONALITY_LIST.map((nation) => ({
@@ -102,8 +108,8 @@ export const MINOR_TITLE_CHOICES: IChoice[] = [
 ]
 
 export const RELATION_CHOICES: IChoice[] = [
-  { label: 'relation.child', value: 'child' },
-  { label: 'relation.grandchild', value: 'grandchild' },
+  { label: 'relation.child', value: 'CHILD' },
+  { label: 'relation.grandchild', value: 'GRANCHILD' },
 ]
 
 export const PROFILE_RELIGION_CHOICES: IChoice[] = [

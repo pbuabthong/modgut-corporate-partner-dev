@@ -53,15 +53,13 @@
 </template>
 
 <script lang="ts" setup>
-import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
 
-import { useRoute } from 'vue-router'
-const route = useRoute()
-
-const isActive = computed(() => route.query.isActive === 'true')
-const isPermitted = computed(() => route.query.isPermitted === 'true')
-const isParentPermitted = computed(() => route.query.isParentPermitted === 'true')
-const isMinorCustomer = computed(() => route.query.isMinorCustomer === 'true')
+defineProps({
+  isActive: { type: Boolean },
+  isPermitted: { type: Boolean },
+  isParentPermitted: { type: Boolean },
+  isMinorCustomer: { type: Boolean },
+})
 </script>

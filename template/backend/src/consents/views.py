@@ -187,9 +187,13 @@ class ConsentRequest(APIView):
             # - Allow existing contact if it's the same as the current customer
             # - Check if the customer already has contact (email/mobile no.)
             # - Convert `channel` to `consent_type`
+
+            # Get the ID to check, if the customer has a parent, use the parent ID, otherwise use the customer ID
+            cid_to_check = cid if not customer_obj.parent else customer_obj.parent_id
+
             if channel == "mobile":
                 is_unique = check_contact_uniqueness(
-                    destination, channel, except_id=cid
+                    destination, channel, except_id=cid_to_check
                 )
                 if not is_unique:
                     raise CustomErrorAsDict(
@@ -200,7 +204,7 @@ class ConsentRequest(APIView):
                         }
                     )
                 matched_existing = check_contact_match_existing(
-                    cid, destination, channel
+                    cid_to_check, destination, channel
                 )
                 if not matched_existing:
                     raise CustomErrorAsDict(
@@ -213,7 +217,7 @@ class ConsentRequest(APIView):
                 consent_type = "partner_sms"
             elif channel == "email":
                 is_unique = check_contact_uniqueness(
-                    destination, channel, except_id=cid
+                    destination, channel, except_id=cid_to_check
                 )
                 if not is_unique:
                     raise CustomErrorAsDict(
@@ -224,7 +228,7 @@ class ConsentRequest(APIView):
                         }
                     )
                 matched_existing = check_contact_match_existing(
-                    cid, destination, channel
+                    cid_to_check, destination, channel
                 )
                 if not matched_existing:
                     raise CustomErrorAsDict(
@@ -485,8 +489,11 @@ class ConsentResponse(APIView):
             # Get customer object (account_user, custom_user)
             customer_obj = customer.objects.get(id=customer_id)
             custom_user_obj = custom_user.objects.get(user_id=customer_obj)
-            customer_account_setting_obj = account_setting.objects.get(
-                account_user=customer_obj
+
+            # For minor consent, set the email/phone number to the parent account, otherwise set to the customer account
+            contact_account_obj = customer_obj.parent if customer_obj.parent else customer_obj
+            contact_account_setting_obj = account_setting.objects.get(
+                account_user=contact_account_obj
             )
 
         except (
@@ -506,7 +513,6 @@ class ConsentResponse(APIView):
             )
 
         except Exception as error:
-            # logging.error(f"Error occured while preparing consent data: {error}")
             logging.error(
                 f"customer({customer_id}) failed to give consent: Error occured, {error}."
             )
@@ -517,10 +523,14 @@ class ConsentResponse(APIView):
 
         # Validation
         try:
+            
+            # Get the ID to check, if the customer has a parent, use the parent ID, otherwise use the customer ID
+            id_to_except = customer_id if not customer_obj.parent else customer_obj.parent_id
+            
             # Re-check if the email/phone number is unique
             if consent_type == "partner_email":
                 is_unique = check_contact_uniqueness(
-                    consent_destination, "email", customer_id
+                    consent_destination, "email", id_to_except
                 )
                 if not is_unique:
                     raise CustomErrorAsDict(
@@ -532,7 +542,7 @@ class ConsentResponse(APIView):
                     )
             elif consent_type == "partner_sms":
                 is_unique = check_contact_uniqueness(
-                    consent_destination, "mobile", customer_id
+                    consent_destination, "mobile", id_to_except
                 )
                 if not is_unique:
                     raise CustomErrorAsDict(
@@ -570,16 +580,16 @@ class ConsentResponse(APIView):
         # Set customer email/phone number and update verification status
         try:
             if consent_type == "partner_email":
-                customer_obj.email = consent_destination
-                customer_obj.is_email_verified = True
-                customer_account_setting_obj.default_contact_channel = "email"
+                contact_account_obj.email = consent_destination
+                contact_account_obj.is_email_verified = True
+                contact_account_setting_obj.default_contact_channel = "email"
             elif consent_type == "partner_sms":
-                customer_obj.account_mobile = consent_destination
-                customer_obj.is_account_mobile_verified = True
-                customer_account_setting_obj.default_contact_channel = "sms"
+                contact_account_obj.account_mobile = consent_destination
+                contact_account_obj.is_account_mobile_verified = True
+                contact_account_setting_obj.default_contact_channel = "sms"
 
-            customer_obj.save()
-            customer_account_setting_obj.save()
+            contact_account_obj.save()
+            contact_account_setting_obj.save()
 
         except Exception as error:
             logging.error(
