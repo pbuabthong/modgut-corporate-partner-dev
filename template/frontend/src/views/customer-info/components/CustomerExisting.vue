@@ -333,15 +333,10 @@ function closeDialog() {
 
 // View Customer Profile ---------------------------------------------------------------------
 
-function viewCustomerInfo(id: number) {
-  // TODO: view page
-  console.log(id)
-
-  // const routeData = router.resolve({ name: 'customerBasicInfo', params: { id } })
-  // window.open(routeData.href, '_blank')
+function viewCustomerInfo(cid: number) {
+  const routeData = router.resolve({ name: 'viewCustomerBasicInfo', params: { cid } })
+  window.open(routeData.href, '_blank')
 }
 
 // -------------------------------------------------------------------------------------------
-
-// For Clear Dirty Before Post Affiliate Exisiting Customer
 </script>
