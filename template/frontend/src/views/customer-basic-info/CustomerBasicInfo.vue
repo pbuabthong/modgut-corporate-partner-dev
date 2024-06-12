@@ -412,5 +412,4 @@ function storeCustomerProfile(hn?: string) {
   registrationStore.customer.hn = hn ? hn : formData.value.hn
   storeRegistrationPersist()
 }
-
 </script>
