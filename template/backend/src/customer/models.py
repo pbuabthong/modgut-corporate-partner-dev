@@ -13,7 +13,7 @@ class register_with_partner(models.Model):
         ('active', 'Active'),
         ('unregistered', 'Unregistered'),
     ]
-    user = models.IntegerField() # customer: d3
+    customer_id = models.IntegerField() # d3:account_user.id (customer_id)
     partner = models.ForeignKey(partner, on_delete=models.CASCADE)
     clientship_status = models.CharField(max_length=32, choices=CLIENTSHIP_STATUSES, default="active")
     permission_method = models.CharField(max_length=50, choices=PERMISSION_METHODS)

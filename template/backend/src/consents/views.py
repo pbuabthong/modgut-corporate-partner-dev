@@ -97,7 +97,7 @@ class ConsentRequest(APIView):
                     partner_obj = partner.objects.get(id=requester_partner_id)
                     customer_has_permission_for_partner = (
                         register_with_partner.objects.filter(
-                            user=cid, partner=partner_obj
+                            customer_id=cid, partner=partner_obj
                         ).exists()
                     )
                 else:
@@ -162,7 +162,7 @@ class ConsentRequest(APIView):
                         partner_obj = partner.objects.get(id=requester_partner_id)
                         parent_has_permission_for_partner = (
                             register_with_partner.objects.filter(
-                                user=pid, partner=partner_obj
+                                customer_id=pid, partner=partner_obj
                             ).exists()
                         )
                     else:
