@@ -199,7 +199,7 @@ async function submit() {
   validationError.value = undefined
   try {
     displayMessage.value.isShown = false
-    const validation = validateCustomer(customer.value)
+    const validation = validateCustomer(customer.value, customer.value.parent_id?'minor':'adult')
     if (validation.error) throw validation.error
     confirmDialog.value.visible = true
   } catch (error) {
