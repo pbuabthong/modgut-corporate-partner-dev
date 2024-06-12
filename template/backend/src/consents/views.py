@@ -23,12 +23,12 @@ from app_utils.send_email_partner import send_email_corp
 from app_utils.send_sms_partner import send_sms_corp
 from app_utils.error import CustomErrorAsDict, get_custom_error_dict
 from consents.utils.decrypt import decrypt_customer_info
-from consents.utils.consent import consent_adult_create_pdf
+from consents.utils.consent import consent_adult_create_pdf, consent_kid_create_pdf
 from authentication.utils import generate_token_from_uid
 from user_account.utils import check_contact_match_existing, check_contact_uniqueness
 from customer.utils import group_by_partner_id
 
-from user_profile.models import account_setting, custom_user
+from user_profile.models import account_setting, custom_user, address
 from user_account.models import customer
 from consents.models import consent
 from affiliate.models import affiliate, affiliate_customer
@@ -495,6 +495,8 @@ class ConsentResponse(APIView):
             contact_account_setting_obj = account_setting.objects.get(
                 account_user=contact_account_obj
             )
+            custom_user_obj_parent = custom_user.objects.get(user_id=customer_obj.parent_id) if customer_obj.parent else None
+            address_obj = address.objects.get(custom_user_id_id=custom_user_obj.id)
 
         except (
             customer.DoesNotExist,
@@ -616,6 +618,8 @@ class ConsentResponse(APIView):
 
         real_path = consent_adult_create_pdf(
             request, customer_id, custom_user_obj, running_number
+        ) if customer_obj.parent is None else consent_kid_create_pdf(
+            request, customer_id, custom_user_obj, address_obj, custom_user_obj_parent, running_number
         )
         use_hash, key = hash_route_to_view_pdf_consent(real_path)
         owner_pwd = LIST_PROTECTED_PDF_PWD[random.randint(0, 4)]
@@ -953,7 +957,7 @@ class ConsentInfo(APIView):
                 # If not store in this system, create and encrypt pdf
                 if not is_consent_store_in_sys:
                     logging.info(
-                        "Creating PDF file for an active ADULT consent which not store in this system ..."
+                        "Creating PDF file for an active consent which not store in this system ..."
                     )
 
                     # Define running number, default is 01
@@ -973,6 +977,15 @@ class ConsentInfo(APIView):
                         request,
                         user_id,
                         custom_user_obj,
+                        running_number,
+                        active_consent_obj.consent_date,
+                        version=active_consent_obj.version,
+                    ) if customer_obj.parent is None else consent_kid_create_pdf(
+                        request,
+                        user_id,
+                        custom_user_obj,
+                        address.objects.get(custom_user_id_id=custom_user_obj.id),
+                        custom_user.objects.get(user_id=customer_obj.parent_id),
                         running_number,
                         active_consent_obj.consent_date,
                         version=active_consent_obj.version,
