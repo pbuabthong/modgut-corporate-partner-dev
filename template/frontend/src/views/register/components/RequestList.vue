@@ -39,19 +39,27 @@
       </div>
       <p>{{ t('title.consentForAdult') }}</p>
     </div>
+
+    <div
+      v-if="
+        (isMinorCustomer && isActive && isPermitted && isParentPermitted) ||
+        (!isMinorCustomer && isActive && isPermitted)
+      "
+      class="tw-bg-slate-200 tw-flex tw-items-center tw-pr-4 tw-py-2 tw-rounded-full tw-my-2"
+    >
+      <p class="tw-mx-auto">{{ t('instruction.notHaveRequestAndDocs') }}</p>
+    </div>
   </div>
 </template>
 
 <script lang="ts" setup>
-import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
 
-import { useRoute } from 'vue-router'
-const route = useRoute()
-
-const isActive = computed(() => route.query.isActive === 'true')
-const isPermitted = computed(() => route.query.isPermitted === 'true')
-const isParentPermitted = computed(() => route.query.isParentPermitted === 'true')
-const isMinorCustomer = computed(() => route.query.isMinorCustomer === 'true')
+defineProps({
+  isActive: { type: Boolean },
+  isPermitted: { type: Boolean },
+  isParentPermitted: { type: Boolean },
+  isMinorCustomer: { type: Boolean },
+})
 </script>

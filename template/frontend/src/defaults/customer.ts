@@ -108,8 +108,8 @@ export const MINOR_TITLE_CHOICES: IChoice[] = [
 ]
 
 export const RELATION_CHOICES: IChoice[] = [
-  { label: 'relation.child', value: 'child' },
-  { label: 'relation.grandchild', value: 'grandchild' },
+  { label: 'relation.child', value: 'CHILD' },
+  { label: 'relation.grandchild', value: 'GRANCHILD' },
 ]
 
 export const PROFILE_RELIGION_CHOICES: IChoice[] = [

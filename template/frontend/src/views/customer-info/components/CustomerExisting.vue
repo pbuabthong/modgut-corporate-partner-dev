@@ -122,11 +122,6 @@
       ref="alreadyHavePendingTestKit"
       @confirm="checkCustomerRegister"
     />
-    <ConfirmAddExistingCustomerDialog
-      ref="addExistingCustomer"
-      v-if="selected"
-      :selected="selected"
-    />
   </div>
 </template>
 <script lang="ts" setup>
@@ -255,10 +250,16 @@ function checkCustomerRegister() {
     // case: เจอลูกค้าผู้ใหญ่ที่เคยลงทะเบียน
     if (route.name == 'registerNewParent') {
       // 😺 TODO: if parent of minor is already is route.query.pid, push router to consentTypes or registerKit
+      if (route.query.cid) {
+        return router.push({
+          name: 'registerCustomerBasicInfo',
+          params: { cid: route.query.cid as string },
+          query: { pid: selected.value.id },
+        })
+      }
       return router.push({
-        name: 'registerCustomerBasicInfo',
-        params: { cid: route.query.cid as string },
-        query: { pid: selected.value.id },
+        name: 'registerNewMinorBasicInfo',
+        params: { pid: selected.value.id },
       })
     } else if (!isMinorCustomer) {
       // case: เคยลงทะเบียนกับ partner เจ้านี้ + เคยลงทะเบียนกับ aff นี้
@@ -274,6 +275,12 @@ function checkCustomerRegister() {
         })
       }
     } else if (isMinorCustomer) {
+      if (selected.value.is_partner_customer && selected.value.is_affiliate_customer) {
+        return router.push({
+          name: 'parentTypes',
+          query: { cid: selected.value.id },
+        })
+      }
       return router.push({
         name: 'registerCustomerBasicInfo',
         params: { cid: selected.value.id },
