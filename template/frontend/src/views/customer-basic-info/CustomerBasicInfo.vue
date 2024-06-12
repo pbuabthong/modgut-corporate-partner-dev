@@ -39,7 +39,16 @@
             </div>
           </div>
           <InputBox
-            v-else-if="!['pref_lang', 'notify_lang', 'weight', 'height', 'bmi', 'inter_call_code', 'mobile'].includes(key as string)"
+            v-else-if="key === 'gender'"
+            :modelValue="formData[field.dataKey] && t(`gender.${formData[field.dataKey]}`)"
+            :id="(key as string)"
+            :label="formatLabel(field)"
+            :type="formatType(field)"
+            disabled
+            :class="field.span"
+          />
+          <InputBox
+            v-else-if="!['pref_lang', 'notify_lang', 'weight', 'height', 'bmi', 'inter_call_code', 'mobile', 'religion'].includes(key as string)"
             v-model="formData[field.dataKey]"
             :id="key"
             :label="formatLabel(field)"
@@ -97,7 +106,16 @@
             </div>
           </div>
           <InputBox
-            v-else-if="!['pref_lang', 'notify_lang', 'weight', 'height', 'bmi', 'inter_call_code', 'mobile'].includes(key as string)"
+            v-else-if="key === 'gender'"
+            :modelValue="formData[field.dataKey] && t(`gender.${formData[field.dataKey]}`)"
+            :id="(key as string)"
+            :label="formatLabel(field)"
+            :type="formatType(field)"
+            disabled
+            :class="field.span"
+          />
+          <InputBox
+            v-else-if="!['pref_lang', 'notify_lang', 'weight', 'height', 'bmi', 'inter_call_code', 'mobile', 'religion'].includes(key as string)"
             v-model="parentFormData[field.dataKey]"
             :id="key"
             :label="formatLabel(field)"
