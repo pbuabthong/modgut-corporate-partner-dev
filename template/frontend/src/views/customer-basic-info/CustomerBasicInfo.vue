@@ -39,7 +39,16 @@
             </div>
           </div>
           <InputBox
-            v-else-if="!['pref_lang', 'notify_lang', 'weight', 'height', 'bmi', 'inter_call_code', 'mobile'].includes(key as string)"
+            v-else-if="key === 'gender'"
+            :modelValue="formData[field.dataKey] && t(`gender.${formData[field.dataKey]}`)"
+            :id="(key as string)"
+            :label="formatLabel(field)"
+            :type="formatType(field)"
+            disabled
+            :class="field.span"
+          />
+          <InputBox
+            v-else-if="!['pref_lang', 'notify_lang', 'weight', 'height', 'bmi', 'inter_call_code', 'mobile', 'religion'].includes(key as string)"
             v-model="formData[field.dataKey]"
             :id="key"
             :label="formatLabel(field)"
@@ -58,14 +67,7 @@
       </div>
     </Container>
 
-    <Container
-      v-if="
-        (route.name == 'registerCustomerBasicInfo' && formData.parent_id && parentFormData) ||
-        (route.name == 'registerNewMinorBasicInfo' && parentFormData)
-      "
-      :title="t('title.basicParentInfo')"
-      bordered
-    >
+    <Container v-if="parentFormData" :title="t('title.basicParentInfo')" bordered>
       <div class="tw-grid tw-grid-cols-12 tw-gap-3">
         <template v-for="(field, key) in form">
           <div v-if="key === 'nationality'" :class="field.span" class="tw-my-3">
@@ -97,7 +99,16 @@
             </div>
           </div>
           <InputBox
-            v-else-if="!['pref_lang', 'notify_lang', 'weight', 'height', 'bmi', 'inter_call_code', 'mobile'].includes(key as string)"
+            v-else-if="key === 'gender'"
+            :modelValue="formData[field.dataKey] && t(`gender.${formData[field.dataKey]}`)"
+            :id="(key as string)"
+            :label="formatLabel(field)"
+            :type="formatType(field)"
+            disabled
+            :class="field.span"
+          />
+          <InputBox
+            v-else-if="!['pref_lang', 'notify_lang', 'weight', 'height', 'bmi', 'inter_call_code', 'mobile', 'religion'].includes(key as string)"
             v-model="parentFormData[field.dataKey]"
             :id="key"
             :label="formatLabel(field)"
@@ -116,7 +127,10 @@
       </div>
     </Container>
 
-    <div class="tw-flex tw-justify-between tw-items-center">
+    <div
+      v-if="route.name == 'registerCustomerBasicInfo'"
+      class="tw-flex tw-justify-between tw-items-center"
+    >
       <Button
         buttonType="leftSlash"
         :label="t('common.previous')"
@@ -134,6 +148,7 @@
         @click="handleConfirmDialog"
       />
     </div>
+
     <ConfirmAddExistingCustomerDialog
       ref="confirmAddExistingCustomer"
       :customer="formData"
