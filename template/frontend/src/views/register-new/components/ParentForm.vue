@@ -223,7 +223,6 @@ async function handleSuccessfulLeave(cid: any) {
       ...route.query,
       cid,
       isActive: 'false',
-      isPermitted: 'true',
       isParentPermitted: 'true'
     },
   })

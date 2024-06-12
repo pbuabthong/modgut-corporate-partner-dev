@@ -219,16 +219,12 @@ function formatType(field: any) {
 }
 
 // confirm dialog
-import { registrationStore, storeRegistrationPersist } from '@/stores/kit'
-
 const confirmAddExistingCustomer = ref()
 const confirmAddExistingParent = ref()
 
 function handleConfirmDialog() {
   if (formData.value.hn) {
-    // Store edited customer profile
-    Object.assign(registrationStore.customer, formData.value)
-    storeRegistrationPersist()
+    storeCustomerProfile()
     handleSuccessfulLeave({ success: true, hn: formData.value.hn })
   } else if (!route.query.pid) {
     confirmAddExistingCustomer.value.visible = true
@@ -282,6 +278,7 @@ async function handleSuccessfulLeave(data: emitDataType) {
         })
       }
     } else if (isMinorCustomer) {
+      storeCustomerProfile(data.hn)
       return router.push({
         name: 'parentTypes',
         query: {
@@ -310,5 +307,14 @@ async function handleSuccessfulLeave(data: emitDataType) {
   } finally {
     setLoading(false)
   }
+}
+
+// Store customer profile
+import { registrationStore, storeRegistrationPersist } from '@/stores/kit'
+
+function storeCustomerProfile(hn?: string) {
+  Object.assign(registrationStore.customer, formData.value)
+  registrationStore.customer.hn = hn ? hn : formData.value.hn
+  storeRegistrationPersist()
 }
 </script>
