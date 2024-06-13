@@ -25,7 +25,7 @@ from app_utils.error import CustomErrorAsDict, get_custom_error_dict
 from consents.utils.decrypt import decrypt_customer_info
 from consents.utils.consent import consent_adult_create_pdf, consent_kid_create_pdf
 from authentication.utils import generate_token_from_uid
-from user_account.utils import check_contact_match_existing, check_contact_uniqueness
+from user_account.utils import check_active_client, check_contact_match_existing, check_contact_uniqueness
 from customer.utils import group_by_partner_id
 
 from user_profile.models import account_setting, custom_user, address
@@ -924,6 +924,21 @@ class ConsentInfo(APIView):
 
             # make user_id to int
             user_id = int(user_id)
+
+            # Check if the customer is an active client of the partner
+            is_active_client = check_active_client(user_id)
+            if not is_active_client:
+                logging.error(
+                    f"Cannot get consent info: Customer (id:{user_id}) is not an active client of the partner."
+                )
+                return JsonResponse(
+                    {
+                        "error": "Customer is not an active client of the partner.",
+                        "error_i18n": "isNotActiveClient",
+                    },
+                    status=status.HTTP_404_NOT_FOUND,
+                )
+
             # Get related objects
             consent_objs = consent.objects.filter(user_id=user_id).order_by(
                 "-created_at"

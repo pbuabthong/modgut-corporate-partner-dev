@@ -303,6 +303,7 @@
     "editAccountWithHigherRole": "You are not allowed to edit a user account with a higher role or with the same role as yours.",
     "duplicateIDCard": "This ID already exists in the system. Please check the data with the existing customer account in the system.",
     "duplicateIDWithMinor": "This identification card number or passport number is duplicated with a minor.",
+    "isNotActiveClient": "Your organization is not authorized to access the data of this customer.",
     "error400": "Invalid input, please check again. (400) (Reason: {info})",
     "error500": "An unspecified error occurred. Please contact Modgut's IT administrators for more information. (500) (Reason: {info})",
     "unknown": "An unknown error occurred. Please refresh the page and try again. If the problem persists, please contact Modgut's IT administrators for more information.",

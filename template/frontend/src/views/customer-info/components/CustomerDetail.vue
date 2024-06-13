@@ -32,6 +32,7 @@
               icon="fa-solid fa-circle-info"
               buttonType="rightSlash"
               rounded
+              :disabled="disabledButton"
               :class="{ 'tw-hidden': isHiddenButton }"
               class="c-btn-pri"
             ></Button>
@@ -43,6 +44,7 @@
               icon="fa-solid fa-file-pdf"
               buttonType="rightSlash"
               rounded
+              :disabled="disabledButton"
               :class="{ 'tw-hidden': isHiddenButton }"
               class="c-btn-pri"
             ></Button>
@@ -52,7 +54,7 @@
               icon="fa-solid fa-edit"
               buttonType="rightSlash"
               rounded
-              :disabled="disabledEditButton"
+              :disabled="disabledButton || disabledEditButton"
               :class="{ 'tw-hidden': isHiddenButton }"
               class="c-btn-pri"
             ></Button>
@@ -418,6 +420,11 @@ const isHiddenButton = computed(() => {
     'editCustomerInfo',
   ]
   if (HIDDEN_ROUTE_NAMES.includes(route.name as string)) return true
+})
+
+const disabledButton = computed(() => {
+  // Disabled if there's no customer data yet
+  return !props.data?.identification_card_number
 })
 
 // -----------------------------------------------------------
