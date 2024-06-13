@@ -20,7 +20,7 @@ from authentication.utils import check_active_user
 from otp.utils import is_otp_on_cooldown, is_otp_too_many
 from account.utils import get_system_roles, is_identified_as_ssa_account
 
-from account.models import display_role, login_tx
+from account.models import display_role, login_tx, user_display_role
 from otp.models import OtpToken
 
 from account.serializers import AccountSerializer
@@ -105,6 +105,18 @@ class LoginWithOtp(APIView):
                 ip = get_visitor_ip_address(request)
                 login_tx(account=account_user_obj, ip=ip).save()
                 otp_token_obj.invalidate()
+
+                # ! Update partner, reset affiliate and roles if login at the different partner for Super Super Admin
+                if is_ssa and account_user_obj.partner.id != settings.PARTNER_ID:
+                    # Reset partner and affiliate
+                    account_user_obj.partner.id = settings.PARTNER_ID
+                    account_user_obj.affiliate = None
+
+                    # Remove all roles and replace with Super Super Admin role of a new partner
+                    user_display_role.objects.filter(user=account_user_obj).delete()
+                    ssa_role_obj = display_role.objects.get(role__name="Super Super Admin", partner=settings.PARTNER_ID)
+                    user_display_role.objects.create(user=account_user_obj, display_role=ssa_role_obj)
+
                 account_user_obj.save()
 
                 # Get list of system roles
@@ -146,9 +158,11 @@ class LoginRequestOtp(APIView):
         try:
             type_login = "login-email"
             channel = "email"
-            account_user_obj = get_object_or_404(
-                User, email=destination, partner=settings.PARTNER_ID
-            )
+            account_user_obj = User.objects.filter(email=destination, partner=settings.PARTNER_ID).first()
+
+            # ! Get the account_user object based on the identifier (Email) if the identifier is not None (Super Super Admin login)
+            if identifier:
+                account_user_obj = get_object_or_404(User, email=identifier, is_superuser=True, is_staff=True, belong_admin_unit=True)
 
             # Check if user is active
             if not check_active_user(account_user_obj):
@@ -264,15 +278,13 @@ class LoginWithUsername(APIView):
                 raise CustomError("Invalid authentication data")
             
             # Get account_user object based on identifier (Email)
-            account_user_obj = get_object_or_404(
-                User, email=identifier, partner=settings.PARTNER_ID
-            )
+            account_user_obj = User.objects.filter(email=identifier, partner=settings.PARTNER_ID).first()
 
             # ! [VALIDATION] Check if user is Super Super Admin if user object is not found
             is_ssa = is_identified_as_ssa_account(account_user_obj) if account_user_obj else False
             if not account_user_obj:
                 candidate_obj = get_object_or_404(User, email=identifier, is_superuser=True, is_staff=True, belong_admin_unit=True)
-                is_ssa = display_role.objects.filter(user=candidate_obj, display_role__role__name="Super Super Admin").exists()
+                is_ssa = user_display_role.objects.filter(user=candidate_obj, display_role__role__name="Super Super Admin").exists()
                 if not is_ssa:
                     logging.info(f"{identifier} login failed: User is not Super Super Admin.")
                     raise CustomError("Invalid authentication data")
