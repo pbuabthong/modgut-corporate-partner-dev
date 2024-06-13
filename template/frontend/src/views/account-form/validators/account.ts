@@ -99,7 +99,7 @@ function validateRole(value: string[], helpers: Joi.CustomHelpers) {
     if (!available || S1_RESERVED_ROLES.includes(role)) return
     if (!maximumAccounts) return
     const maximumAccount = maximumAccounts[role as keyof IMaximumAccounts]
-    if (maximumAccount !== undefined && maximumAccount >= 0) available = true
+    if (maximumAccount !== undefined && maximumAccount > 0) available = true
     else available = false
   })
   return available || helpers.error('custom.invalid.maximumAccounts')

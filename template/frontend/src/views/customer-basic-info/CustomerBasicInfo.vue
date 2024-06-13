@@ -195,13 +195,12 @@ const { getResponseErrorMessage } = useError()
 
 // Customer Data --------------------------------------------------
 
-import { registrationStore } from '@/stores/kit'
-
 import { useCustomer } from '@/composables/customer'
 const { getCustomerInfo } = useCustomer()
 
 const formData = ref<ICustomerProfile>(JSON.parse(JSON.stringify(CUSTOMER_PROFILE_FORM_INIT_STATE)))
 const parentFormData = ref<ICustomerProfile>()
+import { registrationStore, storeRegistrationPersist } from '@/stores/kit'
 
 // Get customer information from API
 async function initCustomerInfo() {
@@ -382,6 +381,7 @@ async function handleSuccessfulLeave(data: IEmitData) {
       } else if (isMinorCustomer) {
         // 📌 Existing Minor: same partner, diff affiliate
         // 📌 Existing Parent: same partner, diff affiliate
+        storeCustomerProfile(data.hn)
         if (
           customerPermission.data.is_partner_customer &&
           !customerPermission.data.is_affiliate_customer
@@ -421,7 +421,10 @@ async function handleSuccessfulLeave(data: IEmitData) {
   }
 }
 
-// ----------------------------------------------------------------
-
-
+// Store customer profile
+function storeCustomerProfile(hn?: string) {
+  Object.assign(registrationStore.customer, formData.value)
+  registrationStore.customer.hn = hn ? hn : formData.value.hn
+  storeRegistrationPersist()
+}
 </script>

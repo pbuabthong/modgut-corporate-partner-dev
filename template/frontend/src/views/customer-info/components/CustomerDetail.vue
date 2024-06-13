@@ -32,6 +32,7 @@
               icon="fa-solid fa-circle-info"
               buttonType="rightSlash"
               rounded
+              :disabled="disabledButton"
               :class="{ 'tw-hidden': isHiddenButton }"
               class="c-btn-pri"
             ></Button>
@@ -43,6 +44,7 @@
               icon="fa-solid fa-file-pdf"
               buttonType="rightSlash"
               rounded
+              :disabled="disabledButton"
               :class="{ 'tw-hidden': isHiddenButton }"
               class="c-btn-pri"
             ></Button>
@@ -52,7 +54,7 @@
               icon="fa-solid fa-edit"
               buttonType="rightSlash"
               rounded
-              :disabled="disabledEditButton"
+              :disabled="disabledButton || disabledEditButton"
               :class="{ 'tw-hidden': isHiddenButton }"
               class="c-btn-pri"
             ></Button>
@@ -223,12 +225,7 @@ const props = defineProps({
   isEdit: { type: Boolean, default: false },
   profileType: { type: String as PropType<ProfileType>, default: 'adult' },
 })
-const emit = defineEmits([
-  'update:data',
-  'checkExisting',
-  'selectExisting',
-  'inputBlur',
-])
+const emit = defineEmits(['update:data', 'checkExisting', 'selectExisting', 'inputBlur'])
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
@@ -272,10 +269,13 @@ const profileType = computed(() => {
 })
 
 const form = computed(() => {
-  switch (profileType.value){
-    case 'minor': return minorConfig
-    case 'parent': return parentConfig
-    case 'adult': return adultConfig
+  switch (profileType.value) {
+    case 'minor':
+      return minorConfig
+    case 'parent':
+      return parentConfig
+    case 'adult':
+      return adultConfig
   }
 })
 const NAME_KEYS = ['first_name', 'last_name', 'middle_name']
@@ -396,6 +396,7 @@ async function handleSelectedExisting(id: number) {
   Object.assign(formData.value, result)
   // Emit update event
   emit('selectExisting')
+  // Store edited customer profile
 }
 
 // -----------------------------------------------------------
@@ -419,6 +420,11 @@ const isHiddenButton = computed(() => {
     'editCustomerInfo',
   ]
   if (HIDDEN_ROUTE_NAMES.includes(route.name as string)) return true
+})
+
+const disabledButton = computed(() => {
+  // Disabled if there's no customer data yet
+  return !props.data?.identification_card_number
 })
 
 // -----------------------------------------------------------

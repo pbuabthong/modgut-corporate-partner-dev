@@ -14,7 +14,7 @@ from app_utils.error import CustomErrorAsDict, get_custom_error_dict
 from app_utils.send_email_partner import send_email_corp
 
 from mykits.utils import get_accepted_biz_dis
-from user_account.utils import update_customer_data
+from user_account.utils import check_active_client, update_customer_data
 from account.utils import is_exactly_doctor
 
 from affiliate.models import affiliate, affiliate_customer
@@ -500,6 +500,21 @@ class RegisteredKitList(APIView):
             # Filter by `customer_id` if provided
             customer_id = request.GET.get("customer_id", None)
             if customer_id:
+
+                # Check if the customer is an active client of the partner
+                is_active_client = check_active_client(customer_id)
+                if not is_active_client:
+                    logging.error(
+                        f"Cannot get consent info: Customer (id:{customer_id}) is not an active client of the partner."
+                    )
+                    return JsonResponse(
+                        {
+                            "error": "Customer is not an active client of the partner.",
+                            "error_i18n": "isNotActiveClient",
+                        },
+                        status=status.HTTP_404_NOT_FOUND,
+                    )
+
                 lab_test_objs = lab_test_objs.filter(custom_user__user_id=customer_id)
 
             #################################

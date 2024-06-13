@@ -22,6 +22,7 @@
         </div>
       </div>
     </Container>
+    <Message :displayMessage="displayMessage" />
     <template v-if="section === 'info'">
       <CustomerDetail
         v-if="customer.parent_id && customer.parent_profile"
@@ -29,7 +30,7 @@
         :key="customer.parent_id"
         :data="customer.parent_profile"
       />
-      <CustomerAffiliate :profileType="customer.parent_id?'minor':'adult'"/>
+      <CustomerAffiliate :profileType="customer.parent_id ? 'minor' : 'adult'" />
       <CustomerDetail :key="customer.id" :data="customer" />
       <HealthDetail :key="customer.id" :data="customer" />
     </template>
@@ -44,6 +45,7 @@
 <script lang="ts" setup>
 import { ref, watch } from 'vue'
 
+import Message from '@/components/Message.vue'
 import ConsentInfo from './components/ConsentInfo.vue'
 import RegisteredKits from './components/RegisteredKits.vue'
 import Container from '@/components/Container.vue'
@@ -63,13 +65,19 @@ const route = useRoute()
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
 
+import { useError } from '@/composables/error'
+const { getResponseErrorMessage } = useError()
+
+import { useDisplayMessage } from '@/composables/displayMessage'
+const { displayMessage } = useDisplayMessage()
+
 // Customer Info --------------------------------------------------
 
 import { refreshCustomerStore, clearCustomerStore } from '@/stores/customer'
 
 interface ICustomer {
-  hn: string,
-  fullname: string,
+  hn: string
+  fullname: string
   dob: string
 }
 
@@ -77,11 +85,23 @@ const customer = ref<ICustomerProfile>({ ...CUSTOMER_PROFILE_FORM_INIT_STATE })
 const identifier = ref<ICustomer>({ ...CUSTOMER_IDENTIFIER_INIT_STATE })
 
 async function initCustomerInfo() {
-  customer.value = await refreshCustomerStore(parseInt(route.params.id as string))
-  identifier.value = {
-    hn: customer.value.hn,
-    fullname: `${t(`${getTitleI18N(customer.value)}`)} ${getFullname(customer.value)}`,
-    dob: customer.value.dob,
+  try {
+    customer.value = await refreshCustomerStore(parseInt(route.params.id as string))
+    identifier.value = {
+      hn: customer.value.hn,
+      fullname: `${t(`${getTitleI18N(customer.value)}`)} ${getFullname(customer.value)}`,
+      dob: customer.value.dob,
+    }
+  } catch (error) {
+    console.error(error)
+    displayMessage.value.severity = 'error'
+    if (error instanceof AxiosError) {
+      const e = getResponseErrorMessage(error)
+      displayMessage.value.message = e.message
+    } else {
+      displayMessage.value.message = t('error.unknown')
+    }
+    displayMessage.value.isShown = true
   }
 }
 
@@ -97,6 +117,7 @@ initCustomerInfo()
 // ------------------------------------------------------------------
 
 import { useSection } from '@/composables/section'
+import { AxiosError } from 'axios'
 const { section } = useSection('info')
 
 // Section selector
