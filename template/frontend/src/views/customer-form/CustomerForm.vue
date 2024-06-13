@@ -204,7 +204,7 @@ async function submit() {
   validationError.value = undefined
   try {
     displayMessage.value.isShown = false
-    const validation = validateCustomer(customer.value)
+    const validation = validateCustomer(customer.value, customer.value.parent_id?'minor':'adult')
     if (validation.error) throw validation.error
     confirmDialog.value.visible = true
   } catch (error) {
@@ -236,7 +236,6 @@ async function confirmSubmit() {
     console.error(error)
     if (error instanceof ValidationError) {
       validationError.value = error
-      scrollToTop()
       displayMessage.value.message = t('error.invalidCustomerProfile')
     } else if (error instanceof AxiosError) {
       const e = getResponseErrorMessage(error)
@@ -245,6 +244,7 @@ async function confirmSubmit() {
       displayMessage.value.message = t('error.unknown')
     }
     displayMessage.value.isShown = true
+    scrollToTop()
   } finally {
     setLoading(false)
   }
