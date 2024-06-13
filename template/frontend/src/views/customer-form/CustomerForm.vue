@@ -38,7 +38,7 @@
     />
     <div class="tw-flex tw-justify-between tw-items-center">
       <Button
-        @click="router.push({ name: 'register' })"
+        @click="handleLeave"
         buttonType="leftSlash"
         :label="t('common.previous')"
         icon="fa-solid fa-caret-left"
@@ -156,7 +156,7 @@ initCurrentAffiliate()
 
 // ----------------------------------------------------------------
 
-// Unsaved changes or nothing changes------------------------------------------------
+// Unsaved changes or nothing changes -----------------------------
 
 import { useDirty } from '@/composables/dirty'
 const { setDirty, clearDirty, isDirty } = useDirty()
@@ -170,6 +170,11 @@ watch(customer, () => {
 function handleCancel() {
   clearDirty()
   router.go(-1)
+}
+
+function handleLeave() {
+  if (route.name === 'editCustomerInfo') return router.go(-1)
+  return router.push({ name: 'register' })
 }
 
 function handleSuccessfulLeave() {
