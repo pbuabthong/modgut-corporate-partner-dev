@@ -1,4 +1,4 @@
-from app_utils.datetime import convert_date
+from django.conf import settings
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404
 from django.views.decorators.csrf import csrf_protect
@@ -11,6 +11,7 @@ from rest_framework import status
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.views import APIView
 
+from customer.models import register_with_partner
 from consents.models import consent
 from user_account.models import customer
 from user_profile.models import custom_user, address, account_setting
@@ -18,6 +19,7 @@ from affiliate.models import affiliate_customer
 from mykits.models import lab_test
 
 from .utils import generate_username_randstr
+from app_utils.datetime import convert_date
 
 from user_account.serializers import (
     AffiliateCustomerDetailedSerializer,
@@ -193,7 +195,21 @@ class User(APIView):
                 status=status.HTTP_400_BAD_REQUEST,
             )
         try:
+            # Get customer information
             customer_obj = customer.objects.get(id=id)
+
+            # Check if customer is an active client of this partner
+            is_active_client = register_with_partner.objects.filter(partner_id=settings.PARTNER_ID, customer_id=id, status="active").exists()
+            if not is_active_client:
+                logging.error(f"requester({request.user}) has no permission to access customer({id}) information. Customer is not an active client of this partner.")
+                return JsonResponse(
+                    {
+                        "error": "Customer is not an active client of this partner",
+                        "error_i18n": "isNotActiveClient",
+                    },
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+
             customer_obj = UserInfoSerializer(
                 customer_obj, context={"request": request}
             )
