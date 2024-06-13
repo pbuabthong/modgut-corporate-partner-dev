@@ -92,10 +92,6 @@
     "kitRegisterableAccountType": "ประเภทบัญชีที่ลงทะเบียนได้",
     "kitDoctorPartner": "แพทย์ผู้ดูแล",
     "kitCustomer": "ลูกค้า",
-    "kitAccountType": {
-      "my": "ผู้ใหญ่",
-      "family": "ผู้เยาว์"
-    },
     "labNumber": "Lab Number",
     "questionnaire": "แบบสอบถาม",
     "orderInfo": "ข้อมูลคำสั่งส่งตรวจ",
@@ -588,6 +584,7 @@
       "จะถูกเพิ่มเข้าไปในหน่วยงานย่อย:"
     ],
     "confirmNewMinor": "ยืนยันการเพิ่มข้อมูลลูกค้าผู้เยาว์ใหม่",
+    "confirmNewParent": "ยืนยันการเพิ่มข้อมูลผู้ปกครองใหม่ของลูกค้าผู้เยาว์",
     "notRequiredQuestionnaire": "ไม่จำเป็นต้องทำแบบสอบถาม",
     "confirmConsented": "ยืนยันว่าลูกค้าได้ให้คำยินยอมแล้วและดำเนินการต่อ",
     "confirmCustomerGivenConsent": "ยืนยันว่าลูกค้าได้ให้คำยินยอมแล้ว",

@@ -74,7 +74,7 @@ def check_customer_permitted(customer_id, requester_partner_id):
         if not is_requester_registered:
             partner_obj = partner.objects.get(id=requester_partner_id)
             customer_registration_exists = register_with_partner.objects.filter(
-                user=customer_id, partner=partner_obj
+                customer_id=customer_id, partner=partner_obj
             ).exists()
         else:
             customer_registration_exists = True

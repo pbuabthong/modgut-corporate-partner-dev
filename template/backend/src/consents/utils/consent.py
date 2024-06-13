@@ -112,6 +112,83 @@ def consent_adult_create_pdf(
     )
     return real_path
 
+def consent_kid_create_pdf(request, user_id, children_obj,address_obj, parent_obj, running_number, consent_date=date.today(), version=None):
+    if version is None:
+        # First Time Consent
+        version = 'ENG02' if children_obj.pref_lang == 'english' else 'TH02'
+    # dynamic version and language
+    format_lang, format_version = version[:-2].lower(), int(version[-2:])
+    template_file = f'static/consents/v{format_version}/minor_{format_lang}.pdf'
+    title_name_me = parent_obj.title if format_lang == 'eng' else mapper_thai_title_name(parent_obj.title)
+    title_name_kid = children_obj.title if format_lang == 'eng' else mapper_thai_title_name(children_obj.title)
+
+    # create folder deployment/{}/consent/
+    root_path = os.path.join(PROJECT_DIR, 'protected/client/u_{}/consent/'.format(format(user_id, '08d')))
+    os.makedirs(root_path, exist_ok=True)
+
+    # create pdf of text if we want to add
+    pdf = PDF(version=version)
+    pdf.set_margins(0,0,0)
+    pdf.set_auto_page_break( False, margin = 0.0)
+    pdf.add_page()
+    pdf.add_font('THSarabun', fname='THSarabun.ttf', uni=True)
+    pdf.set_font('THSarabun', size=16)
+    pdf.set_text_color(0, 0, 0)
+
+    if format_lang == 'th':
+        if format_version == 1:
+            pdf.kid_address_th(strip_whitespace(address_obj.address))
+            # Thai Address
+            if address_obj.sub_district != '':
+                pdf.kid_address2_th(strip_whitespace(address_obj.sub_district), strip_whitespace(address_obj.district), strip_whitespace(address_obj.province), strip_whitespace(address_obj.zip_code), strip_whitespace('ไทย'))
+            # Other Address
+            else:
+                pdf.kid_address2_th(strip_whitespace(address_obj.city), strip_whitespace(address_obj.county), strip_whitespace(address_obj.loc_state), strip_whitespace(address_obj.zip_code), strip_whitespace(address_obj.country))
+        elif format_version == 2:
+            pdf.kid_birthdate_th(children_obj.dob.strftime("%d/%m/%Y"))
+        pdf.kid_date_th(consent_date.strftime("%d/%m/%Y"))
+        pdf.kid_parent_name_th(title_name_me, strip_whitespace(parent_obj.first_name), strip_whitespace(parent_obj.middle_name), strip_whitespace(parent_obj.last_name))
+        pdf.kid_name_th(title_name_kid, strip_whitespace(children_obj.first_name), strip_whitespace(children_obj.middle_name), strip_whitespace(children_obj.last_name))
+        pdf.kid_card_number_th(strip_whitespace(children_obj.identification_card_number))
+        pdf.add_page()
+        pdf.kid_sign_th(title_name_me, strip_whitespace(parent_obj.first_name), strip_whitespace(parent_obj.middle_name), strip_whitespace(parent_obj.last_name))
+        
+
+    elif format_lang == 'eng':
+        pdf.kid_date_eng(consent_date.strftime("%d/%m/%Y"))
+        pdf.kid_parent_name_eng(title_name_me, strip_whitespace(parent_obj.first_name), strip_whitespace(parent_obj.middle_name), strip_whitespace(parent_obj.last_name))
+        pdf.kid_name_eng(title_name_kid, strip_whitespace(children_obj.first_name), strip_whitespace(children_obj.middle_name), strip_whitespace(children_obj.last_name))
+        pdf.kid_card_number_eng(strip_whitespace(parent_obj.identification_card_number))
+        if format_version == 2:
+            pdf.kid_birthdate_eng(children_obj.dob.strftime("%d/%m/%Y"))
+        elif format_version == 1:
+            pdf.kid_address_eng(strip_whitespace(address_obj.address))
+            # Thai Address
+            if address_obj.sub_district != '':
+                pdf.kid_address2_eng(strip_whitespace(address_obj.sub_district), strip_whitespace(address_obj.district), strip_whitespace(address_obj.province), strip_whitespace(address_obj.zip_code), strip_whitespace('ไทย'))
+            # Other Address
+            else:
+                pdf.kid_address2_eng(strip_whitespace(address_obj.city), strip_whitespace(address_obj.county), strip_whitespace(address_obj.loc_state), strip_whitespace(address_obj.zip_code), strip_whitespace(address_obj.country))
+            pdf.add_page()
+        pdf.add_page()
+        pdf.kid_sign_eng(title_name_me, strip_whitespace(parent_obj.first_name), strip_whitespace(parent_obj.middle_name), strip_whitespace(parent_obj.last_name))
+
+    # merge pdf between template and add text pdf
+    reader = PdfReader(fdata=bytes(pdf.output()))
+    infile = PdfReader(os.path.join(PROJECT_DIR , template_file))
+    writer = PdfWriter()
+    writer.addpage(infile.pages[0])
+    writer.addpage(infile.pages[1])
+    if version == 'ENG01':
+        writer.addpage(infile.pages[2])
+    PageMerge(writer.pagearray[0]).add(reader.pages[0]).render()
+    PageMerge(writer.pagearray[1]).add(reader.pages[1]).render()
+    if version == 'ENG01':
+        PageMerge(writer.pagearray[2]).add(reader.pages[2]).render()
+    real_path = 'u_{}/consent/{}_cfv{}_{}_{}.pdf'.format(format(user_id, '08d'), format(user_id, '08d'), version, consent_date.strftime("%d%m%Y"), running_number)
+    writer.write(os.path.join(PROJECT_DIR ,'protected/client/u_{}/consent/{}_cfv{}_{}_{}.pdf'.format(format(user_id, '08d'), format(user_id, '08d'), version, consent_date.strftime("%d%m%Y"), running_number)))
+    return real_path
+
 
 class PDF(fpdf.FPDF):
 

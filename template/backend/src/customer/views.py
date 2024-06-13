@@ -143,7 +143,7 @@ class PermissionRequest(APIView):
                 affiliate_customer_obj.affiliate = request.user.affiliate
                 affiliate_customer_obj.save()
                 customer_register_with_partner = register_with_partner()
-                customer_register_with_partner.user = customer_id
+                customer_register_with_partner.customer_id = customer_id
                 customer_register_with_partner.partner = partner_obj
                 customer_register_with_partner.permission_method = permission_method
                 customer_register_with_partner.permission_destination = (
@@ -159,7 +159,7 @@ class PermissionRequest(APIView):
                     affiliate_parent_obj.affiliate = request.user.affiliate
                     affiliate_parent_obj.save()
                     parent_register_with_partner = register_with_partner()
-                    parent_register_with_partner.user = customer_id
+                    parent_register_with_partner.customer_id = customer_id
                     parent_register_with_partner.partner = partner_obj
                     parent_register_with_partner.permission_method = permission_method
                     parent_register_with_partner.permission_destination = (

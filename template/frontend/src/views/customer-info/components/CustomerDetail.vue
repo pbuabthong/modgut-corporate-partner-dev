@@ -223,12 +223,7 @@ const props = defineProps({
   isEdit: { type: Boolean, default: false },
   profileType: { type: String as PropType<ProfileType>, default: 'adult' },
 })
-const emit = defineEmits([
-  'update:data',
-  'checkExisting',
-  'selectExisting',
-  'inputBlur',
-])
+const emit = defineEmits(['update:data', 'checkExisting', 'selectExisting', 'inputBlur'])
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
@@ -272,10 +267,13 @@ const profileType = computed(() => {
 })
 
 const form = computed(() => {
-  switch (profileType.value){
-    case 'minor': return minorConfig
-    case 'parent': return parentConfig
-    case 'adult': return adultConfig
+  switch (profileType.value) {
+    case 'minor':
+      return minorConfig
+    case 'parent':
+      return parentConfig
+    case 'adult':
+      return adultConfig
   }
 })
 const NAME_KEYS = ['first_name', 'last_name', 'middle_name']
@@ -396,6 +394,7 @@ async function handleSelectedExisting(id: number) {
   Object.assign(formData.value, result)
   // Emit update event
   emit('selectExisting')
+  // Store edited customer profile
 }
 
 // -----------------------------------------------------------
