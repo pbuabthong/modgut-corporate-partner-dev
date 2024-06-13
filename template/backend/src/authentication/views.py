@@ -109,7 +109,7 @@ class LoginWithOtp(APIView):
                 # ! Update partner, reset affiliate and roles if login at the different partner for Super Super Admin
                 if is_ssa and account_user_obj.partner.id != settings.PARTNER_ID:
                     # Reset partner and affiliate
-                    account_user_obj.partner.id = settings.PARTNER_ID
+                    account_user_obj.partner_id = settings.PARTNER_ID
                     account_user_obj.affiliate = None
 
                     # Remove all roles and replace with Super Super Admin role of a new partner
