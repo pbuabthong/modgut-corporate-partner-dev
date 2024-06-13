@@ -172,7 +172,12 @@ const hasRightToEdit = computed(() => {
 
 // Form ----------------------------------------------------------
 
-import { ACCOUNT_PROFILE_INIT_STATE, ACCOUNT_STATUSES, AFFILIATE_ROLES, PARTNER_ROLES } from '@/defaults/account'
+import {
+  ACCOUNT_PROFILE_INIT_STATE,
+  ACCOUNT_STATUSES,
+  AFFILIATE_ROLES,
+  PARTNER_ROLES,
+} from '@/defaults/account'
 
 import { useProfileForm } from './composables/form'
 const { fields, hasAffiliate, roles, EDITABLE_FIELD } = useProfileForm()
@@ -332,7 +337,8 @@ const availableAccounts = computed(() => {
   systemRolesBeforeChanged.forEach((role) => {
     const count = available[role as keyof IMaximumAccounts] || 0
     const isSameAffiliate = data.affiliate === dataBeforeChange.value.affiliate
-    available[role as keyof IMaximumAccounts] = count + (isSameAffiliate ? 1 : 0)
+    const isPartnerRole = PARTNER_ROLES.includes(role)
+    available[role as keyof IMaximumAccounts] = count + (isPartnerRole || isSameAffiliate ? 1 : 0)
   })
   const selectedSystemRoles = getSystemRoles(data)
   Object.entries(available).forEach(([role, max]) => {
@@ -353,7 +359,7 @@ const validationError = ref<ValidationError>()
 
 // Maximum Accounts without couting current staff's roles
 const maximumAccountsForValidation = computed(() => {
-  const available = { ...availableAccounts.value }
+  const available = { ...initialAvailableAccounts.value }
   const systemRolesBeforeChanged = getSystemRoles(dataBeforeChange.value)
   systemRolesBeforeChanged.forEach((role) => {
     const count = available[role as keyof IMaximumAccounts] || 0

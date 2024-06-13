@@ -518,7 +518,7 @@
       "The deleted data cannot be recovered."
     ],
     "mobileWithoutZero": "Don't include the leading 0. (For example, 912345678)",
-    "maximumAccounts": "The number of accounts that can be created for each role",
+    "maximumAccounts": "The role has reached the maximum number of accounts that can be created.",
     "undergoingTestKit": {
       "title": "A new sample collection kit cannot be registered with the account of this customer because this customer still has a test order that is undergoing testing.",
       "subtitle": "For any inquiry, please contact customer service."
