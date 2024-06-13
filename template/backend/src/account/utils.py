@@ -120,6 +120,12 @@ def is_exactly_ssa(account_system_roles):
         and account_system_roles[0] == "Super Super Admin"
     )
 
+def is_identified_as_ssa_account(account_user_obj):
+    """
+    Check if account user object is super super admin
+    """
+    all_identified_as_admin = account_user_obj.is_superuser and account_user_obj.is_staff and account_user_obj.belong_admin_unit
+    return all_identified_as_admin
 
 def check_permission(user, permissions):
     """
