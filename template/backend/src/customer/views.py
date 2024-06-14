@@ -105,7 +105,6 @@ class PermissionRequest(APIView):
     def put(self, request):
         try:
             customer_id = request.data.get("customer_id")
-            parent_id = request.data.get("parent_id", None)
             permission_method = request.data.get("permission_method")
             permission_destination = request.data.get("permission_destination")
 
@@ -129,19 +128,6 @@ class PermissionRequest(APIView):
                 customer_register_with_partner.permission_date = datetime.now()
                 customer_register_with_partner.clientship_status = "active"
                 customer_register_with_partner.save()
-
-                if parent_id:
-                    parent_register_with_partner = register_with_partner.objects.get(customer_id=parent_id)
-                    parent_register_with_partner.customer_id = customer_id
-                    parent_register_with_partner.partner = partner_obj
-                    parent_register_with_partner.permission_method = permission_method
-                    parent_register_with_partner.permission_destination = (
-                        permission_destination
-                    )
-                    parent_register_with_partner.permission_requester = staff_obj
-                    parent_register_with_partner.permission_date = datetime.now()
-                    parent_register_with_partner.clientship_status = "active"
-                    parent_register_with_partner.save()
 
                 return JsonResponse(
                     {
