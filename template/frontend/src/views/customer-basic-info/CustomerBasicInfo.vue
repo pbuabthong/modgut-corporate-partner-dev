@@ -278,13 +278,14 @@ function formatType(field: any) {
 const confirmAddExistingCustomer = ref()
 const confirmAddExistingParent = ref()
 
-function handleConfirmDialog() {
+async function handleConfirmDialog() {
   // Existing Parent
   if (route.name == 'registerNewMinorBasicInfo' || route.query.pid) {
     confirmAddExistingParent.value.visible = true
   }
   // for Existing Minor, Existing Adult
   else {
+    await initCustomerPermission()
     // Adult
     if (!isMinorCustomer.value) {
       if (isAffiliateCustomer.value) {
