@@ -241,6 +241,8 @@ async function goCreateParentProfile() {
 }
 
 async function confirmSubmit() {
+  console.log("FROM HERE ?");
+  
   try {
     // Prevent multiple submission
     if (isLoading.value) return

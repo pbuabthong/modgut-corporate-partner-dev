@@ -1,4 +1,4 @@
-<template>
+<!-- <template>
   <div>
     <BoxDisplay
       v-if="
@@ -103,4 +103,10 @@ const parentData = computed(() =>
 )
 
 // ----------------------------------------------------------------
-</script>
+</script> -->
+
+<template>
+  <div>
+    
+  </div>
+</template>

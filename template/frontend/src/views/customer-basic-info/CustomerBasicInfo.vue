@@ -368,6 +368,8 @@ async function initCustomerPermission() {
 }
 
 async function handleSuccessfulLeave(data: IEmitData) {
+  console.log("FROM HERE");
+  
   try {
     if (!data.success) return
 

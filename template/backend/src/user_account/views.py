@@ -39,6 +39,7 @@ from .utils import (
     check_unique_identification_card_number,
     update_customer_data,
     get_existing_customers,
+    check_existing_hn
 )
 
 from .validators import validate_customer_data
@@ -276,6 +277,8 @@ class User(APIView):
         # Try to convert full datetime string to date, otherwise convert date string to date
         if dob:
             dob = convert_date(dob)
+
+        print("FROM HERE", identification_card_number, first_name)
 
         try:
             # Validate current user has affiliate
