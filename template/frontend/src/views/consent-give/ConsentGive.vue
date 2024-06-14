@@ -65,7 +65,7 @@
         />
       </div>
       <div class="tw-text-right tw-mt-6">
-        <CButton
+        <Button
           @click="handleConsentAndPermission"
           :label="t('action.consentGive')"
           icon="fa-solid fa-check"
@@ -92,7 +92,7 @@
       </div>
       <template #action>
         <div class="tw-flex tw-items-center tw-justify-center tw-gap-2 tw-mt-6">
-          <CButton
+          <Button
             @click="viewConsent(false)"
             :label="t('common.close')"
             icon="fa-solid fa-xmark"
@@ -128,7 +128,7 @@ import axios, { AxiosError } from 'axios'
 import Message from 'primevue/message'
 import Checkbox from 'primevue/checkbox'
 import Dialog from '@/components/Dialog.vue'
-import CButton from '@/components/Button.vue'
+import Button from '@/components/Button.vue'
 import InputBox from '@/components/InputBox.vue'
 import MinorConsentPlainText from '../consent-give/components/MinorConsentPlainText.vue'
 import ConsentPlainText from '../consent-give/components/ConsentPlainText.vue'
@@ -212,7 +212,11 @@ async function decryptURL() {
     const customerPermission = await axios.get('/api/partner-customer/is-permitted', {
       params: { customer_id: customer_id.value },
     })
-    is_minor_customer.value = result.data.customer_info.parent_id != undefined
+    console.log(customerPermission.data)
+
+    parent_id.value = result.data.customer_info.parent_id
+    
+    is_minor_customer.value = parent_id.value != undefined
     is_active.value = customerPermission.data.is_active
     is_partner_customer.value = customerPermission.data.is_partner_customer
     if (is_minor_customer.value) {
@@ -328,6 +332,7 @@ async function createPermission() {
       permission_method: consent_type.value,
       permission_destination: consent_destination.value,
     }
+
     const result = await axios.put('/api/partner-customer/permission', body, getCSRFConfig())
 
     // Display success message
@@ -378,16 +383,11 @@ onBeforeMount(async () => {
 // handle consent and permission
 
 async function handleConsentAndPermission() {
-  // existing customer
-  if (!is_active.value && !is_partner_customer.value) {
-    await createConsent()
-    await createPermission()
-  } else if (is_active.value && !is_partner_customer.value) {
-    await createPermission()
+  if (!is_active.value) {
+    createConsent()
   }
-  // new customer
-  else if (!is_active.value && is_partner_customer.value) {
-    await createConsent()
+  if (!is_partner_customer.value) {
+    createPermission()
   }
 }
 

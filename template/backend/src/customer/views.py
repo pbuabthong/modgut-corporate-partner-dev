@@ -118,7 +118,7 @@ class PermissionRequest(APIView):
             )
 
             try:
-                customer_register_with_partner = register_with_partner()
+                customer_register_with_partner = register_with_partner.objects.get(customer_id=customer_id)
                 customer_register_with_partner.customer_id = customer_id
                 customer_register_with_partner.partner = partner_obj
                 customer_register_with_partner.permission_method = permission_method
@@ -131,7 +131,7 @@ class PermissionRequest(APIView):
                 customer_register_with_partner.save()
 
                 if parent_id:
-                    parent_register_with_partner = register_with_partner()
+                    parent_register_with_partner = register_with_partner.objects.get(customer_id=parent_id)
                     parent_register_with_partner.customer_id = customer_id
                     parent_register_with_partner.partner = partner_obj
                     parent_register_with_partner.permission_method = permission_method
