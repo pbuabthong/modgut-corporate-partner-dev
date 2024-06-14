@@ -46,6 +46,7 @@ export interface IAccountDT {
   account_mobile: string | null | undefined
   affiliate: ILocaleLabel | null | undefined
   location: string | null | undefined
+  affiliate_id: string | null | undefined
   roles: IAccountRole[]
   is_active: boolean
 }

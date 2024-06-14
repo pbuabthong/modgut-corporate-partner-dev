@@ -43,7 +43,20 @@
         </template>
         <template #col(affiliate)="slotProps">
           <RichCell v-if="slotProps.datatable.data.affiliate">
-            <template #title>{{ t('template', slotProps.datatable.data.affiliate) }}</template>
+            <template #title>
+              <a
+                :href="
+                  router.resolve({
+                    name: 'viewAffiliate',
+                    params: { id: slotProps.datatable.data.affiliate_id },
+                  }).href
+                "
+                target="_blank"
+                class="tw-underline tw-text-blue-500 tw-cursor-pointer"
+              >
+                {{ t('template', slotProps.datatable.data.affiliate) }}
+              </a>
+            </template>
             <template #subtitle>{{ slotProps.datatable.data.location }}</template>
           </RichCell>
           <span v-else>-</span>
