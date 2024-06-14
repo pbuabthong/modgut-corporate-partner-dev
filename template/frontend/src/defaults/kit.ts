@@ -31,6 +31,9 @@ export const TEST_KIT_INFO_INIT_STATE: ITestKitInfo = {
   consent_requester: '',
   status: '',
   partner_report_status: null,
+  lab_number: '',
+  profile_type: '',
+  consent_provider: ''
 }
 
 export const TEST_KIT_AFFILIATE_INFO_INIT_STATE: ITestKitAffiliateInfo = {

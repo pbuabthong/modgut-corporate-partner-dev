@@ -121,6 +121,8 @@
     "consentPaper": "เอกสารกระดาษ",
     "consentNumberGiven": "จำนวนครั้งที่ให้คำยินยอม",
     "consentType": "ช่องทางในการส่งเอกสารให้คำยินยอม",
+    "consentTypeBaseOnProfileType": "ประเภทเอกสารให้คำยินยอม",
+    "consentProvider": "ผู้ให้คำยินยอม",
     "consentRequester": "เจ้าหน้าที่ผู้ร้องขอให้คำยินยอม",
     "consentDestination": "อีเมล/เบอร์ที่ใช้ให้คำยินยอม",
     "consentStatus": "สถานะการให้คำยินยอม",

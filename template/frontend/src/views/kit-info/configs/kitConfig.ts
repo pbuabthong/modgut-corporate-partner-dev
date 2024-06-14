@@ -12,37 +12,53 @@ export const config = {
     label: 'title.kitPackage',
     span: 'sm:tw-col-span-6 tw-col-span-12',
   },
+  lab_number: {
+    dataKey: 'lab_number',
+    label: 'title.labNumber',
+    type: 'text',
+    span: 'sm:tw-col-span-4 tw-col-span-12',
+  },
   doctor_partner: {
     dataKey: 'doctor_partner',
     label: 'title.kitDoctorPartner',
-    span: 'sm:tw-col-span-6 tw-col-span-12',
+    span: 'sm:tw-col-span-4 tw-col-span-12',
   },
   register_date: {
     dataKey: 'register_date',
     type: 'date',
     label: 'date.kitRegister',
-    span: 'tw-col-span-6',
+    span: 'sm:tw-col-span-4 tw-col-span-12',
+  },
+  profile_type: {
+    dataKey: 'profile_type',
+    label: 'title.consentTypeBaseOnProfileType',
+    span: 'lg:tw-col-span-4 tw-col-span-6',
+  },
+  consent_provider: {
+    dataKey: 'consent_provider',
+    label: 'title.consentProvider',
+    span: 'lg:tw-col-span-4 tw-col-span-6',
   },
   consent_requester: {
     dataKey: 'consent_requester',
     label: 'title.consentRequester',
-    span: 'lg:tw-col-span-3 tw-col-span-6',
+    span: 'lg:tw-col-span-4 tw-col-span-6',
   },
   consent_type: {
     dataKey: 'consent_type',
     label: 'title.consentType',
-    span: 'lg:tw-col-span-3 tw-col-span-6',
+    span: 'lg:tw-col-span-4 tw-col-span-6',
   },
   consent_destination: {
     dataKey: 'consent_destination',
     label: 'title.consentDestination',
-    span: 'lg:tw-col-span-3 tw-col-span-6',
+    span: 'lg:tw-col-span-4 tw-col-span-6',
   },
   consent_date: {
     dataKey: 'consent_date',
     type: 'date',
     label: 'date.consent',
-    span: 'lg:tw-col-span-3 tw-col-span-6',
+    span: 'lg:tw-col-span-4 tw-col-span-6',
   },
 } as ITestKitForm
 

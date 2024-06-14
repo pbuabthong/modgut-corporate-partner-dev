@@ -121,6 +121,8 @@
     "consentPaper": "Paper Document",
     "consentNumberGiven": "Number of Given Consents",
     "consentType": "Consent Method",
+    "consentTypeBaseOnProfileType": "Consent Type",
+    "consentProvider": "Consent Provider",
     "consentRequester": "Consent Requester",
     "consentDestination": "E-Mail/Tel. Destination",
     "consentStatus": "Consent Status",
