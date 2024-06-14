@@ -319,19 +319,19 @@ async function createPermission() {
     if (isLoading.value) return
     setLoading(true)
     
-    // const body = {
-    //   customer_id: customer_id.value,
-    //   parent_id: parent_id.value,
-    //   permission_method: consent_type.value,
-    //   permission_destination: consent_destination.value,
-    // }
-    // const result = await axios.put('/api/partner-customer/permission', body, getCSRFConfig())
+    const body = {
+      customer_id: customer_id.value,
+      parent_id: parent_id.value,
+      permission_method: consent_type.value,
+      permission_destination: consent_destination.value,
+    }
+    const result = await axios.put('/api/partner-customer/permission', body, getCSRFConfig())
 
     // Display success message
-    // let responseMessageI18n = result.data.message_i18n
-    // success.value = responseMessageI18n == 'success.givenConsent'
-    // responseDialog.value = true
-    // responseMessage.value = t(`${responseMessageI18n}`)
+    let responseMessageI18n = result.data.message_i18n
+    success.value = responseMessageI18n == 'success.givenConsent'
+    responseDialog.value = true
+    responseMessage.value = t(`${responseMessageI18n}`)
 
     // remove localStorage
     if (localStorage.getItem('changeLocaleOnConsentPage')) {
