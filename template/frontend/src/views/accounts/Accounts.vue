@@ -38,26 +38,7 @@
                 >
               </RichCell>
             </div>
-            <Badge
-              v-if="slotProps.datatable.data.roles.length > 1"
-              :value="`+${slotProps.datatable.data.roles.length - 1}`"
-              class="hover:tw-bg-slate-300 tw-bg-slate-200 tw-text-inherit tw-cursor-pointer mx-1"
-              @click="toggleRoleList($event, slotProps.datatable.data.id)"
-            />
-            <Menu ref="roleList" :model="onAccount" :popup="true" disabled="True">
-              <template #item="account">
-                <div class="tw-bg-white tw-rounded-lg tw-px-2">
-                  <div class="hover:tw-bg-slate-200 tw-bg-slate-100 tw-my-2 tw-px-2 tw-rounded-lg">
-                    <div class="tw-font-bold tw-text-pri-800">
-                      {{ account.item.display_role }}
-                    </div>
-                    <div class="tw-text-sm">
-                      {{ account.item.system_role }}
-                    </div>
-                  </div>
-                </div>
-              </template>
-            </Menu>
+            <AdditionalRolesBadge :roles="slotProps.datatable.data.roles" />
           </div>
         </template>
         <template #col(affiliate)="slotProps">
@@ -94,8 +75,9 @@
               :key="accountAuthStore.id || 0"
               @click="handleViewProfile(slotProps.datatable.data.id)"
               v-tooltip:left="
-                checkDisabledViewProfile(slotProps.datatable.data)?
-                t('instruction.noRightToAccess'):t('action.viewUserAccount')
+                checkDisabledViewProfile(slotProps.datatable.data)
+                  ? t('instruction.noRightToAccess')
+                  : t('action.viewUserAccount')
               "
               :disabled="checkDisabledViewProfile(slotProps.datatable.data)"
               class="c-btn-slate-light c-btn-square tw-rounded-lg tw-shadow"
@@ -111,12 +93,11 @@
 <script lang="ts" setup>
 import { ref } from 'vue'
 
-import Menu from 'primevue/menu'
-import Badge from 'primevue/badge'
 import Container from '@/components/Container.vue'
 import RichCell from '@/components/RichCell.vue'
 import DataTable from '@/components/DataTable.vue'
 import FilterPanel from '@/components/FilterPanel.vue'
+import AdditionalRolesBadge from './components/AdditionalRolesBadge.vue'
 
 import { IAccountDT } from '@/types/data'
 import { checkRightToAccess } from '@/utils/auth'
@@ -125,6 +106,7 @@ import { AFFILIATE_ROLES, PARTNER_ROLES } from '@/defaults/account'
 import { DEFAULT_FILTERS, DEFAULT_STATUS_REPLACE_VALUES } from '@/defaults/filtering'
 import { IFilters } from '@/types'
 import { replaceSearchTexts } from '@/utils/filtering'
+import { getStatusClasses } from '@/utils/style'
 
 import { useI18n } from 'vue-i18n'
 const { t, locale: currentLocale } = useI18n()
@@ -149,23 +131,6 @@ const filters = ref<IFilters>({ ...DEFAULT_FILTERS })
 function handleSearch({ searches, limit }: IFilters) {
   filters.value = { searches: replaceSearchTexts(searches, DEFAULT_STATUS_REPLACE_VALUES), limit }
   initAccountList()
-}
-
-// ----------------------------------------
-
-// Display Addition Roles -----------------
-
-const onAccount = ref()
-const roleList = ref()
-
-function toggleRoleList(event: any, accountID: Number) {
-  roleList.value.toggle(event)
-  onAccount.value = getAdditionalRoles(accountID)
-}
-
-function getAdditionalRoles(accountID: any) {
-  const additionalRoles = accounts.value.filter((obj) => accountID.includes(obj.id))
-  return additionalRoles[0].roles.slice(1)
 }
 
 // ----------------------------------------
@@ -225,15 +190,6 @@ const sortKeysForValue = ref({
   roles: [0, 'system_role'],
   affiliate: [currentLocale.value],
 })
-
-// -----------------------------------------
-
-// Column 'Status' -------------------------
-
-function getStatusClasses(isActive: boolean) {
-  if (isActive) return { color: 'tw-text-emerald-500', icon: 'fa-circle-check' }
-  return { color: 'tw-text-rose-500', icon: 'fa-circle-xmark' }
-}
 
 // -----------------------------------------
 </script>

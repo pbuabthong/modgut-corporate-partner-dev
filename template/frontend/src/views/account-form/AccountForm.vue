@@ -56,28 +56,7 @@
                   >
                 </RichCell>
               </div>
-              <Badge
-                v-if="slotProps.datatable.data.roles.length > 1"
-                :value="`+${slotProps.datatable.data.roles.length - 1}`"
-                class="hover:tw-bg-slate-300 tw-bg-slate-200 tw-text-inherit tw-cursor-pointer mx-1"
-                @click="toggleRoleList($event, slotProps.datatable.data.id)"
-              />
-              <Menu ref="roleList" :model="onAccount" :popup="true" disabled="True">
-                <template #item="account">
-                  <div class="tw-bg-white tw-rounded-lg tw-px-2">
-                    <div
-                      class="hover:tw-bg-slate-200 tw-bg-slate-100 tw-my-2 tw-px-2 tw-rounded-lg"
-                    >
-                      <div class="tw-font-bold tw-text-pri-800">
-                        {{ account.item.display_role }}
-                      </div>
-                      <div class="tw-text-sm">
-                        {{ account.item.system_role }}
-                      </div>
-                    </div>
-                  </div>
-                </template>
-              </Menu>
+              <AdditionalRolesBadge :roles="slotProps.datatable.data.roles" />
             </div>
           </template>
           <template #col(affiliate)="slotProps">
@@ -124,6 +103,7 @@
               ? t('template', { th: data.affiliate.name_th, en: data.affiliate.name_en })
               : ''
           "
+          class="tw-mt-6"
         />
       </template>
       <template #right>
@@ -216,8 +196,6 @@
 import { computed, reactive, ref, watch } from 'vue'
 import axios, { AxiosError } from 'axios'
 
-import Menu from 'primevue/menu'
-import Badge from 'primevue/badge'
 import InputBox from '@/components/InputBox.vue'
 import Container from '@/components/Container.vue'
 import InlineDisplay from '@/components/InlineDisplay.vue'
@@ -230,10 +208,12 @@ import MaximumAccounts from './components/MaximumAccounts.vue'
 import ConfirmEditDialog from './components/ConfirmEditDialog.vue'
 import ConfirmRemoveDialog from './components/ConfirmRemoveDialog.vue'
 import RolePermissions from './components/RolePermissions.vue'
+import AdditionalRolesBadge from '../accounts/components/AdditionalRolesBadge.vue'
 
 import { IAccount, IAccountDT, IMaximumAccounts } from '@/types/data'
 import { ACCOUNT_STATUSES, ACCOUNT_FORM_INIT_STATE } from '@/defaults/account'
 import { DEFAULT_FILTERS } from '@/defaults/filtering'
+import { getStatusClasses } from '@/utils/style'
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
@@ -341,21 +321,6 @@ const accounts = ref<IAccountDT[]>([])
 const newAccounts = ref<IAccount[]>([])
 const amount = computed(() => accounts.value.length)
 const additional = computed(() => newAccounts.value.length)
-
-// Display Addition Roles
-
-const onAccount = ref()
-const roleList = ref()
-
-function toggleRoleList(event: any, accountID: Number) {
-  roleList.value.toggle(event)
-  onAccount.value = getAdditionalRoles(accountID)
-}
-
-function getAdditionalRoles(accountID: any) {
-  const additionalRoles = accounts.value.filter((obj) => accountID.includes(obj.id))
-  return additionalRoles[0].roles.slice(1)
-}
 
 async function initAccounts() {
   const affiliateId = route.query.affiliate as string
@@ -583,15 +548,6 @@ async function init() {
   }
 }
 init()
-
-// ------------------------------------------------------------------------
-
-// Column 'Status' --------------------------------------------------------
-
-function getStatusClasses(isActive: boolean) {
-  if (isActive) return { color: 'tw-text-emerald-500', icon: 'fa-circle-check' }
-  return { color: 'tw-text-rose-500', icon: 'fa-circle-xmark' }
-}
 
 // ------------------------------------------------------------------------
 </script>

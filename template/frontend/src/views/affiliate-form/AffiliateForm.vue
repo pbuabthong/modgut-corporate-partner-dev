@@ -202,7 +202,7 @@
       <template #bottom>
         <div class="tw-flex tw-items-center tw-justify-end tw-gap-3 tw-mt-12">
           <Button
-            @click="router.push({ name: 'affiliates' })"
+            @click="router.go(-1)"
             :label="t('common.cancel')"
             icon="fa-solid fa-xmark"
             buttonType="rightSlash"

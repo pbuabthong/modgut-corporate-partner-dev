@@ -38,6 +38,12 @@ const router = createRouter({
           meta: { title: 'Add new Affiliate', permissions: ['create_affiliate'], isGroup: true },
         },
         {
+          path: 'affiliate/info/:id',
+          name: 'viewAffiliate',
+          component: () => import('./views/affiliate-info/AffiliateInfo.vue'),
+          meta: { title: 'View Affiliate', isGroup: true },
+        },
+        {
           path: 'affiliate/edit/:id',
           name: 'editAffiliate',
           component: () => import('./views/affiliate-form/AffiliateForm.vue'),

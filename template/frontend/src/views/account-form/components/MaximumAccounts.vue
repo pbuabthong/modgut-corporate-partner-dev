@@ -1,7 +1,7 @@
 <template>
-  <div class="tw-mt-6 tw-text-slate-500 tw-rounded-lg">
-    <div class="tw-grid xl:tw-grid-cols-2 tw-gap-1">
-      <div v-if="accountAuthStore.belong_admin_unit" class="tw-mb-3">
+  <div class="tw-text-slate-500 tw-rounded-lg">
+    <div :class="{ 'tw-gap-1': !noAdmin }" class="tw-grid xl:tw-grid-cols-2">
+      <div v-if="!noAdmin && accountAuthStore.belong_admin_unit" class="tw-mb-3">
         <div class="tw-font-bold tw-text-slate-500 tw-mb-2">{{ t('title.partner') }}</div>
         Admin:
         {{ (maximumAccounts['Admin'] || 0) - (availableAccounts['Admin'] || 0) }}/{{
@@ -9,8 +9,14 @@
         }}
         {{ t('unit.account') }}
       </div>
-      <div class="tw-mb-2 xl:tw-border-l xl:tw-border-0 tw-border-t tw-border-slate-200" v-if="affiliateName">
-        <div class="xl:tw-pl-5 xl:tw-pt-0 tw-pt-5">
+      <div
+        :class="{
+          'xl:tw-border-l xl:tw-border-0 tw-border-t tw-border-slate-200': !noAdmin,
+        }"
+        class="tw-mb-2"
+        v-if="affiliateName"
+      >
+        <div :class="{ 'xl:tw-pl-5': !noAdmin }" class="xl:tw-pt-0 tw-pt-5">
           <div class="tw-font-bold tw-text-slate-500 tw-mb-2">
             {{ affiliateName }}
           </div>
@@ -47,6 +53,10 @@ defineProps({
   },
   affiliateName: {
     type: String,
+  },
+  noAdmin: {
+    type: Boolean,
+    default: false,
   },
 })
 

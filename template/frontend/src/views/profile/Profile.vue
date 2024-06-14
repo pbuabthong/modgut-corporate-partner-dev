@@ -53,6 +53,7 @@
           :maximumAccounts="maximumAccounts"
           :availableAccounts="availableAccounts"
           :affiliateName="affiliateName"
+          class="tw-mt-6"
         />
         <RolePermissions :roles="data.roles" :class="{ 'tw-col-span-2': !isEditing }" />
       </div>
