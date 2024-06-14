@@ -15,9 +15,15 @@
     ></p>
     <div v-if="consentPlainText">
       <div v-if="is_minor_customer">
-        <MinorPermissionPlainText v-if="!is_partner_customer" :consent-plain-text="consentPlainText" />
+        <MinorPermissionPlainText
+          v-if="!is_partner_customer"
+          :consent-plain-text="consentPlainText"
+        />
         <hr v-if="!is_partner_customer && !parent_is_partner_customer" class="tw-my-10" />
-        <PermissionPlaintext v-if="!parent_is_partner_customer" :consent-plain-text="consentPlainText" />
+        <PermissionPlaintext
+          v-if="!parent_is_partner_customer"
+          :consent-plain-text="consentPlainText"
+        />
         <hr v-if="!parent_is_partner_customer && !is_active" class="tw-my-10" />
         <MinorConsentPlainText v-if="!is_active" :consent-plain-text="consentPlainText" />
       </div>
@@ -161,6 +167,7 @@ const is_active = ref()
 const is_partner_customer = ref()
 const is_minor_customer = ref()
 const parent_is_partner_customer = ref()
+
 const ws_token = ref('')
 const customer_id = ref('')
 const parent_id = ref()
@@ -190,39 +197,35 @@ async function decryptURL() {
     const params = {
       params: {
         uidb64: route.params.uidb64,
-        pidb64: route.params.pidb64,
         token: route.params.token,
         contact: route.params.contact,
         consent_type: route.params.consent_type,
         staff_id: route.params.staff_id,
         ws_token: route.params.ws_token,
-        is_minor_customer: route.params.is_minor_customer,
-        is_active: route.params.is_active,
-        is_partner_customer: route.params.is_partner_customer,
-        parent_is_partner_customer: route.params.parent_is_partner_customer,
       },
     }
 
     const result = await axios.get(`/api/consent/response`, params)
-
-    console.log(result.data);
-    
-
-
-    is_active.value = result.data.is_active === 'False' ? false : true
-    is_partner_customer.value = result.data.is_partner_customer === 'False' ? false : true
-    is_minor_customer.value = result.data.is_minor_customer === 'False' ? false : true
-    parent_is_partner_customer.value = result.data.parent_is_partner_customer === 'False' ? false : true
     customer_id.value = result.data.uid
-    parent_id.value = result.data.pid
 
-    console.log(is_active.value, is_partner_customer.value, is_minor_customer.value, parent_is_partner_customer.value);
-    
-    
+    // consent and perm info
+    const customerPermission = await axios.get('/api/partner-customer/is-permitted', {
+      params: { customer_id: customer_id.value },
+    })
+    is_minor_customer.value = result.data.customer_info.parent_id != undefined
+    is_active.value = customerPermission.data.is_active
+    is_partner_customer.value = customerPermission.data.is_partner_customer
+    if (is_minor_customer.value) {
+      parent_is_partner_customer.value = customerPermission.data.parent_is_partner_customer
+      consent_giver.value = getFullname(result.data.customer_info.parent_profile)
+    } else {
+      consent_giver.value = getFullname(result.data.customer_info)
+    }
+
     consent_destination.value = result.data.contact
     consent_type.value = result.data.consent_type
     staff_id.value = result.data.staff_id
-    consent_giver.value = getFullname(result.data.customer_info)
+
     consentPlainText.value = result.data.customer_info.pref_lang == 'english' ? 'en' : 'th'
 
     // Set locale in localStorage based on customer's preferred language
@@ -318,7 +321,7 @@ async function createPermission() {
     // Prevent multiple submission
     if (isLoading.value) return
     setLoading(true)
-    
+
     const body = {
       customer_id: customer_id.value,
       parent_id: parent_id.value,

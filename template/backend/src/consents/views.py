@@ -182,10 +182,6 @@ class ConsentRequest(APIView):
                 consent_type=consent_type,
                 staff_id=request.user.id,
                 ws_token=token,
-                is_minor_customer=is_minor_customer,
-                is_active=customer_has_active_consent,
-                is_partner_customer=customer_is_partner_customer,
-                parent_is_partner_customer=parent_is_partner_customer,
             )
 
             # Send Email or SMS
@@ -291,58 +287,61 @@ class ConsentResponse(APIView):
         try:
             # Get parameters from url
             uidb64 = request.query_params.get("uidb64")
-            pidb64 = request.query_params.get("pidb64")
             token = request.query_params.get("token")
             contact = request.query_params.get("contact")
             consent_type = request.query_params.get("consent_type")
             staff_id = request.query_params.get("staff_id")
             ws_token = request.query_params.get("ws_token")
             is_withdraw = request.query_params.get("is_withdraw")
-            is_minor_customer = request.query_params.get("is_minor_customer")
-            is_active = request.query_params.get("is_active")
-            is_partner_customer = request.query_params.get("is_partner_customer")
-            parent_is_partner_customer = request.query_params.get(
-                "parent_is_partner_customer"
-            )
 
             # Decrypt parameters
             [
                 uid,
-                pid,
                 contact_val,
                 cs_type,
                 sid,
                 ws_token,
-                is_minor_customer,
-                is_active,
-                is_partner_customer,
-                parent_is_partner_customer,
             ] = decrypt_customer_info(
                 request,
                 uidb64,
-                pidb64,
                 token,
                 contact,
                 consent_type,
                 staff_id,
                 ws_token,
-                is_minor_customer,
-                is_active,
-                is_partner_customer,
-                parent_is_partner_customer,
             )
+
+            customer_obj = customer.objects.get(id=uid)
+
+            # check customer clientship status
+            customer_is_partner_customer = check_customer_clientship_status(
+                uid, request.user.partner
+            )
+
+            is_minor_customer = customer_obj.parent is not None
+            parent_is_partner_customer = False
+
+            if is_minor_customer:
+                pid = customer_obj.parent.id
+                parent_is_partner_customer = check_customer_clientship_status(
+                    pid, request.user.partner
+                )
 
             # Check if customer has active consent
             has_active_consent = consent.objects.filter(
                 user_id=uid, status="active"
             ).exists()
 
-            if (
-                not is_withdraw
-                and has_active_consent
-                and is_partner_customer == "True"
-                and parent_is_partner_customer == "True"
-            ):
+            already_has_active_consent = (
+                not is_withdraw and has_active_consent and customer_is_partner_customer
+            )
+
+            if is_minor_customer:
+                already_has_active_consent = (
+                    already_has_active_consent and parent_is_partner_customer
+                )
+
+            if already_has_active_consent:
                 logging.info(f"Customer (id:{uid}) already has active consent.")
                 return JsonResponse(
                     {
@@ -362,16 +361,11 @@ class ConsentResponse(APIView):
             return JsonResponse(
                 {
                     "uid": uid,
-                    "pid": pid,
                     "contact": contact_val,
                     "consent_type": cs_type,
                     "staff_id": sid,
                     "customer_info": customer_data,
                     "ws_token": ws_token,
-                    "is_minor_customer": is_minor_customer,
-                    "is_active": is_active,
-                    "is_partner_customer": is_partner_customer,
-                    "parent_is_partner_customer": parent_is_partner_customer,
                 },
                 safe=False,
             )
