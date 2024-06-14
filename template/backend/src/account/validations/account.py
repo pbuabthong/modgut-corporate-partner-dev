@@ -77,10 +77,16 @@ def validate_account_info(data):
         raise e
 
 
-def validate_maximum_accounts(number_of_new_accounts, system_role, affiliate_obj):
+def validate_maximum_accounts(number_of_new_accounts, system_role, affiliate_obj, is_active=True):
     """
-    Validate limit number of account on each role
+    Validate limit number of account on each role.
+    On inactive account, the limit is not applied.
     """
+
+    # If account is inactive, return True (no limit applied)
+    if not is_active:
+        return True
+
     partner_obj = partner.objects.get(id=settings.PARTNER_ID)
     # Get current number of accounts
     if system_role in AFFILIATE_ROLES:

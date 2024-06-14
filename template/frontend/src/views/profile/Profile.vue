@@ -331,14 +331,24 @@ watch(
 )
 
 const availableAccounts = computed(() => {
+
   const available = { ...initialAvailableAccounts.value }
+  
+  // Do not remove current staff's role from available if staff is inactive
+  if (!data.is_active) return available
+
+  // Get system roles before change
+  // If staff is changed from inactive to active, Do not count roles before change
+  const isChangedToActive = dataBeforeChange.value.is_active !== data.is_active && data.is_active
+  const systemRolesBeforeChanged = isChangedToActive ? [] : getSystemRoles(dataBeforeChange.value)
+  
   // Remove current staff's role from available
-  const systemRolesBeforeChanged = getSystemRoles(dataBeforeChange.value)
   systemRolesBeforeChanged.forEach((role) => {
     const count = available[role as keyof IMaximumAccounts] || 0
     const isSameAffiliate = data.affiliate === dataBeforeChange.value.affiliate
     const isPartnerRole = PARTNER_ROLES.includes(role)
-    available[role as keyof IMaximumAccounts] = count + (isPartnerRole || isSameAffiliate ? 1 : 0)
+    const needRoleRemoval = isPartnerRole || isSameAffiliate
+    available[role as keyof IMaximumAccounts] = count + (needRoleRemoval ? 1 : 0)
   })
   const selectedSystemRoles = getSystemRoles(data)
   Object.entries(available).forEach(([role, max]) => {
@@ -360,13 +370,28 @@ const validationError = ref<ValidationError>()
 // Maximum Accounts without couting current staff's roles
 const maximumAccountsForValidation = computed(() => {
   const available = { ...initialAvailableAccounts.value }
-  const systemRolesBeforeChanged = getSystemRoles(dataBeforeChange.value)
+  const systemRoles = getSystemRoles(data)
+
+  // If staff is changed from inactive to active, co not count roles before change
+  const isChangedToActive = dataBeforeChange.value.is_active !== data.is_active && data.is_active
+  const systemRolesBeforeChanged = isChangedToActive ? [] : getSystemRoles(dataBeforeChange.value)
+
+  // If staff is inactive, add every role by 1 to prevent including role of current staff
+  if (!data.is_active) {
+    systemRoles.forEach((role) => {
+      const count = available[role as keyof IMaximumAccounts] || 0
+      available[role as keyof IMaximumAccounts] = count + 1
+    })
+    return available
+  }
+
+  // Otherwise, if it's partner role or same affiliate, add 1 to prevent including role of current staff
   systemRolesBeforeChanged.forEach((role) => {
     const count = available[role as keyof IMaximumAccounts] || 0
     const isPartnerRole = PARTNER_ROLES.includes(role)
     const isSameAffiliate = data.affiliate === dataBeforeChange.value.affiliate
-    // If it's partner role or same affiliate, add 1 to prevent including role of current staff
-    available[role as keyof IMaximumAccounts] = count + (isPartnerRole || isSameAffiliate ? 1 : 0)
+    const needRoleRemoval = isPartnerRole || isSameAffiliate
+    available[role as keyof IMaximumAccounts] = count + (needRoleRemoval ? 1 : 0)
   })
   return available
 })

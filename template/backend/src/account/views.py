@@ -448,7 +448,7 @@ class AccountInfo(APIView):
                     is_new_admin_role
                     or is_new_affiliate_role
                     or (is_existing_affiliate_role and not is_same_affiliate)
-                ) and not validate_maximum_accounts(1, role, new_affiliate_obj):
+                ) and not validate_maximum_accounts(1, role, new_affiliate_obj, is_active):
                     role_reached_maximum = role
                     break
             if role_reached_maximum:
