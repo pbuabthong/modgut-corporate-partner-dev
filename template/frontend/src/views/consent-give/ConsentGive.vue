@@ -212,7 +212,6 @@ async function decryptURL() {
     const customerPermission = await axios.get('/api/partner-customer/is-permitted', {
       params: { customer_id: customer_id.value },
     })
-    console.log(customerPermission.data)
 
     parent_id.value = result.data.customer_info.parent_id
     
@@ -317,7 +316,7 @@ async function createConsent() {
   }
 }
 
-async function createPermission() {
+async function createPermission(cid :number) {
   try {
     // Reset display message
     displayMessage.value.isShown = false
@@ -327,8 +326,7 @@ async function createPermission() {
     setLoading(true)
 
     const body = {
-      customer_id: customer_id.value,
-      parent_id: parent_id.value,
+      customer_id: cid,
       permission_method: consent_type.value,
       permission_destination: consent_destination.value,
     }
@@ -387,7 +385,10 @@ async function handleConsentAndPermission() {
     createConsent()
   }
   if (!is_partner_customer.value) {
-    createPermission()
+    createPermission(Number(customer_id.value))
+  }
+  if (is_minor_customer && !parent_is_partner_customer) {
+    createPermission(parent_id.value)
   }
 }
 
