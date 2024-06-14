@@ -3,6 +3,7 @@ from sesame.utils import get_token
 
 User = get_user_model()
 
+ALLOW_SSA_EMAIL_DOMAINS = ['modgut.co.th', 'thaibiogenix.com', 'aideta.com']
 
 def generate_token_from_uid(uid):
     user = User.objects.get(id=uid)
