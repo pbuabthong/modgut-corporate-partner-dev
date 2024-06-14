@@ -48,7 +48,7 @@ defineProps({
     required: true,
   },
   availableAccounts: {
-    type: Object as PropType<{ [key: string]: number }>,
+    type: Object as PropType<IMaximumAccounts>,
     required: true,
   },
   affiliateName: {
