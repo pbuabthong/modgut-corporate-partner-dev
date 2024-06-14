@@ -26,7 +26,7 @@ from consents.utils.decrypt import decrypt_customer_info
 from consents.utils.consent import consent_adult_create_pdf, consent_kid_create_pdf
 from authentication.utils import generate_token_from_uid
 from user_account.utils import check_contact_match_existing, check_contact_uniqueness
-from customer.utils import group_by_partner_id
+from customer.utils import check_is_affiliate_customer, check_customer_clientship_status
 
 from user_profile.models import account_setting, custom_user, address
 from user_account.models import customer
@@ -63,117 +63,49 @@ class ConsentRequest(APIView):
             destination = request.data.get("destination")
             channel = request.data.get("channel")
 
-            # for new customer: no need hn for create affiliate_customer after customer giving consent
-            hn = request.data.get("hn", "None")
+            customer_obj = customer.objects.get(id=cid)
 
-            # Check is need customer's permission ? ------------------------------
-            # Get the list of affiliate IDs for the given customer
-            customer_affiliate_ids = (
-                affiliate_customer.objects.filter(customer_id=cid)
-                .order_by("created_at")
-                .values_list("affiliate_id", flat=True)
+            # check customer clientship status
+            customer_is_partner_customer = check_customer_clientship_status(
+                cid, request.user.partner
             )
 
-            # Get the affiliate objects for the customer's affiliates
-            customer_affiliates = affiliate.objects.filter(
-                id__in=customer_affiliate_ids
-            )
-            customer_registered_partners = group_by_partner_id(
-                list(customer_affiliates.values())
-            )
+            is_minor_customer = customer_obj.parent is not None
+            parent_is_partner_customer = False
 
-            customer_has_permission_for_partner = False
-            parent_has_permission_for_partner = None
-            is_requester_registered = False
-
-            if customer_registered_partners:
-                requester_partner_id = request.user.partner.id
-                is_requester_registered = any(
-                    partner["partner_id"] == requester_partner_id
-                    for partner in customer_registered_partners
-                )
-
-                if not is_requester_registered:
-                    partner_obj = partner.objects.get(id=requester_partner_id)
-                    customer_has_permission_for_partner = (
-                        register_with_partner.objects.filter(
-                            customer_id=cid, partner=partner_obj
-                        ).exists()
-                    )
-                else:
-                    customer_has_permission_for_partner = True
-            # -------------------------------------------------------------------
-
-            # in case Exist Customer: re-check hn
-            if not customer_has_permission_for_partner:
-                if not hn or hn == "None":
-                    return JsonResponse(
-                        {
-                            "error": "HN is required",
-                            "error_i18n": "hnIsRequired",
-                        },
-                        status=status.HTTP_400_BAD_REQUEST,
-                    )
-
-                is_hn_already_used = affiliate_customer.objects.filter(
-                    hn=hn, affiliate=request.user.affiliate
-                ).exists()
-
-                if is_hn_already_used:
-                    return JsonResponse(
-                        {
-                            "error": "HN is already used",
-                            "error_i18n": "hnIsAlreadyUsed",
-                        },
-                        status=status.HTTP_400_BAD_REQUEST,
-                    )
-
-            # -------------------------------------------------------------------
-
-            customer_obj = customer.objects.get(pk=cid)
-
-            if customer_obj.parent:
-                # Get the list of affiliate IDs for the given customer
+            if is_minor_customer:
                 pid = customer_obj.parent.id
-                parent_affiliate_ids = (
-                    affiliate_customer.objects.filter(customer_id=pid)
-                    .order_by("created_at")
-                    .values_list("affiliate_id", flat=True)
+                parent_is_partner_customer = check_customer_clientship_status(
+                    pid, request.user.partner
                 )
-
-                # Get the affiliate objects for the customer's affiliates
-                parent_affiliates = affiliate.objects.filter(
-                    id__in=parent_affiliate_ids
-                )
-                parent_registered_partners = group_by_partner_id(
-                    list(parent_affiliates.values())
-                )
-
-                is_requester_registered = False
-
-                if parent_registered_partners:
-                    requester_partner_id = request.user.partner.id
-                    is_requester_registered = any(
-                        partner["partner_id"] == requester_partner_id
-                        for partner in parent_registered_partners
-                    )
-
-                    if not is_requester_registered:
-                        partner_obj = partner.objects.get(id=requester_partner_id)
-                        parent_has_permission_for_partner = (
-                            register_with_partner.objects.filter(
-                                customer_id=pid, partner=partner_obj
-                            ).exists()
-                        )
-                    else:
-                        parent_has_permission_for_partner = True
 
             # [VALIDATION] Check if customer has active consent
             customer_has_active_consent = consent.objects.filter(
                 user=customer_obj, status="active"
             ).exists()
 
-            if customer_has_active_consent and customer_has_permission_for_partner:
+            # [VALIDATION] Adult customer already give consent
+            if (
+                not is_minor_customer
+                and customer_has_active_consent
+                and customer_is_partner_customer
+            ):
+                logging.info(f"Customer (id:{cid}) already has active consent.")
+                return JsonResponse(
+                    {
+                        "error": "Customer already has active consent.",
+                        "error_i18n": "alreadyHasActiveConsent",
+                    },
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+
+            # [VALIDATION] Minor customer already give consent
+            if (
+                is_minor_customer
+                and customer_has_active_consent
+                and customer_is_partner_customer
+                and parent_is_partner_customer
+            ):
                 logging.info(f"Customer (id:{cid}) already has active consent.")
                 return JsonResponse(
                     {
@@ -245,17 +177,15 @@ class ConsentRequest(APIView):
 
             # Generate url for customer
             url = generate_url_consent_slug(
-                customer_obj,
-                destination,
-                consent_type,
-                request.user.id,
-                token,
-                hn,
-                customer_has_active_consent,
-                customer_has_permission_for_partner,
-                "None"
-                if parent_has_permission_for_partner is None
-                else parent_has_permission_for_partner,
+                user=customer_obj,
+                contact=destination,
+                consent_type=consent_type,
+                staff_id=request.user.id,
+                ws_token=token,
+                is_minor_customer=is_minor_customer,
+                is_active=customer_has_active_consent,
+                is_partner_customer=customer_is_partner_customer,
+                parent_is_partner_customer=parent_is_partner_customer,
             )
 
             # Send Email or SMS
@@ -367,13 +297,13 @@ class ConsentResponse(APIView):
             consent_type = request.query_params.get("consent_type")
             staff_id = request.query_params.get("staff_id")
             ws_token = request.query_params.get("ws_token")
-            is_withdraw = request.query_params.get("is_withdraw", None)
-            hn = request.query_params.get("hn", None)
-            is_active = request.query_params.get("is_active", None)
-            is_permitted = request.query_params.get(
-                "is_permitted", None
+            is_withdraw = request.query_params.get("is_withdraw")
+            is_minor_customer = request.query_params.get("is_minor_customer")
+            is_active = request.query_params.get("is_active")
+            is_partner_customer = request.query_params.get("is_partner_customer")
+            parent_is_partner_customer = request.query_params.get(
+                "parent_is_partner_customer"
             )
-            is_parent_permitted = request.query_params.get("is_parent_permitted", None)
 
             # Decrypt parameters
             [
@@ -383,10 +313,10 @@ class ConsentResponse(APIView):
                 cs_type,
                 sid,
                 ws_token,
-                hn,
+                is_minor_customer,
                 is_active,
-                is_permitted,
-                is_parent_permitted,
+                is_partner_customer,
+                parent_is_partner_customer,
             ] = decrypt_customer_info(
                 request,
                 uidb64,
@@ -396,10 +326,10 @@ class ConsentResponse(APIView):
                 consent_type,
                 staff_id,
                 ws_token,
-                hn,
+                is_minor_customer,
                 is_active,
-                is_permitted,
-                is_parent_permitted,
+                is_partner_customer,
+                parent_is_partner_customer,
             )
 
             # Check if customer has active consent
@@ -410,8 +340,8 @@ class ConsentResponse(APIView):
             if (
                 not is_withdraw
                 and has_active_consent
-                and is_permitted == "True"
-                and is_parent_permitted == "True"
+                and is_partner_customer == "True"
+                and parent_is_partner_customer == "True"
             ):
                 logging.info(f"Customer (id:{uid}) already has active consent.")
                 return JsonResponse(
@@ -438,10 +368,10 @@ class ConsentResponse(APIView):
                     "staff_id": sid,
                     "customer_info": customer_data,
                     "ws_token": ws_token,
-                    "hn": hn,
+                    "is_minor_customer": is_minor_customer,
                     "is_active": is_active,
-                    "is_permitted": is_permitted,
-                    "is_parent_permitted": is_parent_permitted,
+                    "is_partner_customer": is_partner_customer,
+                    "parent_is_partner_customer": parent_is_partner_customer,
                 },
                 safe=False,
             )
@@ -491,11 +421,17 @@ class ConsentResponse(APIView):
             custom_user_obj = custom_user.objects.get(user_id=customer_obj)
 
             # For minor consent, set the email/phone number to the parent account, otherwise set to the customer account
-            contact_account_obj = customer_obj.parent if customer_obj.parent else customer_obj
+            contact_account_obj = (
+                customer_obj.parent if customer_obj.parent else customer_obj
+            )
             contact_account_setting_obj = account_setting.objects.get(
                 account_user=contact_account_obj
             )
-            custom_user_obj_parent = custom_user.objects.get(user_id=customer_obj.parent_id) if customer_obj.parent else None
+            custom_user_obj_parent = (
+                custom_user.objects.get(user_id=customer_obj.parent_id)
+                if customer_obj.parent
+                else None
+            )
             address_obj = address.objects.get(custom_user_id_id=custom_user_obj.id)
 
         except (
@@ -525,10 +461,11 @@ class ConsentResponse(APIView):
 
         # Validation
         try:
-            
             # Get the ID to check, if the customer has a parent, use the parent ID, otherwise use the customer ID
-            id_to_except = customer_id if not customer_obj.parent else customer_obj.parent_id
-            
+            id_to_except = (
+                customer_id if not customer_obj.parent else customer_obj.parent_id
+            )
+
             # Re-check if the email/phone number is unique
             if consent_type == "partner_email":
                 is_unique = check_contact_uniqueness(
@@ -616,10 +553,19 @@ class ConsentResponse(APIView):
         except:
             running_number = "01"
 
-        real_path = consent_adult_create_pdf(
-            request, customer_id, custom_user_obj, running_number
-        ) if customer_obj.parent is None else consent_kid_create_pdf(
-            request, customer_id, custom_user_obj, address_obj, custom_user_obj_parent, running_number
+        real_path = (
+            consent_adult_create_pdf(
+                request, customer_id, custom_user_obj, running_number
+            )
+            if customer_obj.parent is None
+            else consent_kid_create_pdf(
+                request,
+                customer_id,
+                custom_user_obj,
+                address_obj,
+                custom_user_obj_parent,
+                running_number,
+            )
         )
         use_hash, key = hash_route_to_view_pdf_consent(real_path)
         owner_pwd = LIST_PROTECTED_PDF_PWD[random.randint(0, 4)]
@@ -859,7 +805,7 @@ class ConsentWithdraw(APIView):
                 hn="None",
                 is_active="None",
                 is_customer_permitted="None",
-                is_parent_permitted="None",
+                parent_is_partner_customer="None",
             )
 
             # 😺TODO: Send Email or SMS
@@ -973,22 +919,26 @@ class ConsentInfo(APIView):
                     ]
 
                     # Create PDF consent for adult
-                    real_path = consent_adult_create_pdf(
-                        request,
-                        user_id,
-                        custom_user_obj,
-                        running_number,
-                        active_consent_obj.consent_date,
-                        version=active_consent_obj.version,
-                    ) if customer_obj.parent is None else consent_kid_create_pdf(
-                        request,
-                        user_id,
-                        custom_user_obj,
-                        address.objects.get(custom_user_id_id=custom_user_obj.id),
-                        custom_user.objects.get(user_id=customer_obj.parent_id),
-                        running_number,
-                        active_consent_obj.consent_date,
-                        version=active_consent_obj.version,
+                    real_path = (
+                        consent_adult_create_pdf(
+                            request,
+                            user_id,
+                            custom_user_obj,
+                            running_number,
+                            active_consent_obj.consent_date,
+                            version=active_consent_obj.version,
+                        )
+                        if customer_obj.parent is None
+                        else consent_kid_create_pdf(
+                            request,
+                            user_id,
+                            custom_user_obj,
+                            address.objects.get(custom_user_id_id=custom_user_obj.id),
+                            custom_user.objects.get(user_id=customer_obj.parent_id),
+                            running_number,
+                            active_consent_obj.consent_date,
+                            version=active_consent_obj.version,
+                        )
                     )
 
                     # Encrypt PDF

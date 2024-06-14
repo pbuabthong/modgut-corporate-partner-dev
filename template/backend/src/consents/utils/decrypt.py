@@ -22,10 +22,10 @@ def decrypt_customer_info(
     consent_type,
     staff_id,
     ws_token,
-    hn,
+    is_minor_customer,
     is_active,
-    is_permitted,
-    is_parent_permitted,
+    is_partner_customer,
+    parent_is_partner_customer,
 ):
     uid = force_str(urlsafe_base64_decode(uidb64))
     pid = force_str(urlsafe_base64_decode(pidb64))
@@ -33,10 +33,10 @@ def decrypt_customer_info(
     consent_type = force_str(urlsafe_base64_decode(consent_type))
     staff_id = force_str(urlsafe_base64_decode(staff_id))
     ws_token = force_str(urlsafe_base64_decode(ws_token))
-    hn = force_str(urlsafe_base64_decode(hn))
+    is_minor_customer = force_str(urlsafe_base64_decode(is_minor_customer))
     is_active = force_str(urlsafe_base64_decode(is_active))
-    is_permitted = force_str(urlsafe_base64_decode(is_permitted))
-    is_parent_permitted = force_str(urlsafe_base64_decode(is_parent_permitted))
+    is_partner_customer = force_str(urlsafe_base64_decode(is_partner_customer))
+    parent_is_partner_customer = force_str(urlsafe_base64_decode(parent_is_partner_customer))
 
     try:
         customer_obj = customer.objects.get(pk=uid)
@@ -59,8 +59,8 @@ def decrypt_customer_info(
             consent_type,
             staff_id,
             ws_token,
-            hn,
+            is_minor_customer,
             is_active,
-            is_permitted,
-            is_parent_permitted,
+            is_partner_customer,
+            parent_is_partner_customer,
         ]

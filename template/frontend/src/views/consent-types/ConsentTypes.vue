@@ -3,8 +3,8 @@
     <div class="tw-flex xl:tw-absolute">
       <RequestList
         :isActive="isActive"
-        :isPermitted="isPermitted"
-        :isParentPermitted="isParentPermitted"
+        :isPartnerCustomer="isPartnerCustomer"
+        :parentIsPartnerCustomer="parentIsPartnerCustomer"
         :isMinorCustomer="isMinorCustomer"
       />
     </div>
@@ -60,29 +60,30 @@ const route = useRoute()
 import axios from 'axios'
 
 const isActive = ref()
-const isPermitted = ref()
-const isParentPermitted = ref()
+const isPartnerCustomer = ref()
+const parentIsPartnerCustomer = ref()
 const isMinorCustomer = ref()
 
 async function initConsentAndPerm() {
   if (
     route.query.isActive == undefined &&
-    route.query.isPermitted == undefined &&
-    route.query.isParentPermitted == undefined
+    route.query.isPartnerCustomer == undefined &&
+    route.query.parentIsPartnerCustomer == undefined
   ) {
     const params = { customer_id: route.query.cid }
     const customerPermission = await axios.get('/api/partner-customer/is-permitted', { params })
 
     isActive.value = customerPermission.data.is_active
-    isPermitted.value = customerPermission.data.is_permitted
-    isParentPermitted.value = customerPermission.data.is_parent_permitted
-    isMinorCustomer.value = isParentPermitted.value != undefined
+    isPartnerCustomer.value = customerPermission.data.is_partner_customer
+    parentIsPartnerCustomer.value = customerPermission.data.parent_is_partner_customer
+    isMinorCustomer.value = parentIsPartnerCustomer.value != undefined
   } else {
     isActive.value = route.query.isActive === 'true'
-    isPermitted.value = route.query.isPermitted === 'true'
-    isParentPermitted.value = route.query.isParentPermitted === 'true'
+    isPartnerCustomer.value = route.query.isPartnerCustomer === 'true'
+    parentIsPartnerCustomer.value = route.query.parentIsPartnerCustomer === 'true'
     isMinorCustomer.value = route.query.isMinorCustomer === 'true'
   }
+  console.log(isActive.value, isPartnerCustomer.value, parentIsPartnerCustomer.value, isMinorCustomer.value);
 }
 
 initConsentAndPerm()
@@ -90,13 +91,13 @@ initConsentAndPerm()
 const getTitle = computed(() => {
   if (route.query.isWithdraw) {
     return t('instruction.chooseWithdrawConsentTypes')
-  } else if (isActive.value && !isPermitted.value) {
+  } else if (isActive.value && !isPartnerCustomer.value) {
     return `${t('instruction.chooseconsentTypes[1]')}<br>${t('instruction.chooseconsentTypes[2]')}`
-  } else if (!isActive.value && !isPermitted.value) {
+  } else if (!isActive.value && !isPartnerCustomer.value) {
     return `${t('instruction.chooseconsentTypes[1]')}<br>${t(
       'instruction.chooseconsentTypes[2]'
     )} ${t('instruction.chooseconsentTypes[3]')}`
-  } else if (!isActive.value && isPermitted.value) {
+  } else if (!isActive.value && isPartnerCustomer.value) {
     return `${t('instruction.chooseconsentTypes[0]')}`
   }
 })

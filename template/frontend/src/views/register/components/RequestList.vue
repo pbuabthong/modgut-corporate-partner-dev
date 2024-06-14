@@ -3,7 +3,7 @@
     <p class="tw-text-base tw-ml-2">{{ t('title.requestAndDocs') }}</p>
 
     <div
-      v-if="!isPermitted && isMinorCustomer"
+      v-if="!isPartnerCustomer && isMinorCustomer"
       class="tw-bg-slate-200 tw-flex tw-items-center tw-pr-4 tw-py-2 tw-rounded-full tw-my-2"
     >
       <div class="tw-w-10 tw-text-center"><i class="fa-solid fa-user tw-text-slate-500"></i></div>
@@ -11,7 +11,7 @@
     </div>
 
     <div
-      v-if="(!isPermitted && !isMinorCustomer) || (!isParentPermitted && isMinorCustomer)"
+      v-if="(!isPartnerCustomer && !isMinorCustomer) || (!parentIsPartnerCustomer && isMinorCustomer)"
       class="tw-bg-slate-200 tw-flex tw-items-center tw-pr-4 tw-py-2 tw-rounded-full tw-my-2"
     >
       <div class="tw-w-10 tw-text-center">
@@ -42,8 +42,8 @@
 
     <div
       v-if="
-        (isMinorCustomer && isActive && isPermitted && isParentPermitted) ||
-        (!isMinorCustomer && isActive && isPermitted)
+        (isMinorCustomer && isActive && isPartnerCustomer && parentIsPartnerCustomer) ||
+        (!isMinorCustomer && isActive && isPartnerCustomer)
       "
       class="tw-bg-slate-200 tw-flex tw-items-center tw-pr-4 tw-py-2 tw-rounded-full tw-my-2"
     >
@@ -58,8 +58,8 @@ const { t } = useI18n()
 
 defineProps({
   isActive: { type: Boolean },
-  isPermitted: { type: Boolean },
-  isParentPermitted: { type: Boolean },
+  isPartnerCustomer: { type: Boolean },
+  parentIsPartnerCustomer: { type: Boolean },
   isMinorCustomer: { type: Boolean },
 })
 </script>

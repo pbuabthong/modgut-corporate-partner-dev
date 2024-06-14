@@ -10,11 +10,12 @@ import string
 
 User = get_user_model()
 
+
 def generate_username_randstr(partner_id):
     """
     Generate username from partner_id and random str
     """
-    random_str = ''.join(random.choices(string.ascii_lowercase + string.digits, k=4))
+    random_str = "".join(random.choices(string.ascii_lowercase + string.digits, k=4))
     username = f"partner_{partner_id}_{random_str}"
     users = User.objects.filter(username__contains=username)
     return f"{username}_{str(len(users)).zfill(3)}" if users else username
@@ -126,6 +127,8 @@ def check_unique_identification_card_number(
     @param identification_card_number     The identification_card_number to be validated
     """
     # Check if identification_card_number is already used
+    if identification_card_number is None:
+        return False
     founds = custom_user.objects.filter(
         identification_card_number=identification_card_number
     )
@@ -157,7 +160,9 @@ def get_existing_customers(identification_card_number, first_name, last_name):
     ).distinct()
 
     if identification_card_number:
-        related_customers = related_customers.filter(custom_user__identification_card_number=identification_card_number)
+        related_customers = related_customers.filter(
+            custom_user__identification_card_number=identification_card_number
+        )
 
     return related_customers
 

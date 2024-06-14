@@ -11,7 +11,7 @@ from affiliate.serializers import AffiliateSerializer
 
 from app_utils.censor import censor_string
 from app_utils.formatter import format_fullname
-
+from customer.utils import check_is_affiliate_customer, check_customer_clientship_status
 
 class UserAccountSerializer(serializers.ModelSerializer):
     affiliate = serializers.SerializerMethodField()
@@ -290,10 +290,7 @@ class ExistingUserSerializer(serializers.ModelSerializer):
         request = self.context.get("request", None)
         if not request:
             return False
-        affiliate_customer_objs = affiliate_customer.objects.filter(
-            customer_id=obj.id, affiliate__partner=request.user.partner
-        )
-        return len(affiliate_customer_objs) > 0
+        return check_customer_clientship_status(obj.id, request.user.partner)
 
     def get_is_affiliate_customer(self, obj):
         """
@@ -302,10 +299,7 @@ class ExistingUserSerializer(serializers.ModelSerializer):
         request = self.context.get("request", None)
         if not request:
             return False
-        affiliate_customer_objs = affiliate_customer.objects.filter(
-            customer_id=obj.id, affiliate=request.user.affiliate
-        )
-        return len(affiliate_customer_objs) > 0
+        return check_is_affiliate_customer(obj.id, request.user.affiliate, request.user.partner)
     
     def get_account_type(self, obj):
         if obj.parent:

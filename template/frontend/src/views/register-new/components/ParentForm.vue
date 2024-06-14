@@ -222,8 +222,6 @@ async function handleSuccessfulLeave(cid: any) {
     query: {
       ...route.query,
       cid,
-      isActive: 'false',
-      isParentPermitted: 'true'
     },
   })
   setLoading(false)

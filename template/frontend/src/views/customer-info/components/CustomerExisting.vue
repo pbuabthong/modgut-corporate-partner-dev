@@ -251,7 +251,7 @@ function checkCustomerRegister() {
     // case: ผู้ปกครอง
     if (route.name == 'registerNewParent') {
       storeCustomerProfile('parent')
-      // 😺 TODO: if parent of minor is already is route.query.pid, push router to consentTypes or registerKit
+      // TODO: 😺 if parent of minor is already is route.query.pid, push router to consentTypes or registerKit
       if (route.query.cid) {
         return router.push({
           name: 'registerCustomerBasicInfo',

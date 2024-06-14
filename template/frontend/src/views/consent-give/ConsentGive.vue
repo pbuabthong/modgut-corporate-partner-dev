@@ -15,15 +15,15 @@
     ></p>
     <div v-if="consentPlainText">
       <div v-if="is_minor_customer">
-        <MinorPermissionPlainText v-if="!is_permitted" :consent-plain-text="consentPlainText" />
-        <hr v-if="!is_permitted && !is_parent_permitted" class="tw-my-10" />
-        <PermissionPlaintext v-if="!is_parent_permitted" :consent-plain-text="consentPlainText" />
-        <hr v-if="!is_parent_permitted && !is_active" class="tw-my-10" />
+        <MinorPermissionPlainText v-if="!is_partner_customer" :consent-plain-text="consentPlainText" />
+        <hr v-if="!is_partner_customer && !parent_is_partner_customer" class="tw-my-10" />
+        <PermissionPlaintext v-if="!parent_is_partner_customer" :consent-plain-text="consentPlainText" />
+        <hr v-if="!parent_is_partner_customer && !is_active" class="tw-my-10" />
         <MinorConsentPlainText v-if="!is_active" :consent-plain-text="consentPlainText" />
       </div>
       <div v-else>
-        <PermissionPlaintext v-if="!is_permitted" :consent-plain-text="consentPlainText" />
-        <hr v-if="!is_permitted && !is_active" class="tw-my-10" />
+        <PermissionPlaintext v-if="!is_partner_customer" :consent-plain-text="consentPlainText" />
+        <hr v-if="!is_partner_customer && !is_active" class="tw-my-10" />
         <ConsentPlainText v-if="!is_active" :consent-plain-text="consentPlainText" />
       </div>
     </div>
@@ -157,11 +157,10 @@ const responseDialog = ref(false)
 const consentPlainText = ref()
 const consent_giver = ref('')
 
-const hn = ref()
 const is_active = ref()
-const is_permitted = ref()
+const is_partner_customer = ref()
 const is_minor_customer = ref()
-const is_parent_permitted = ref()
+const parent_is_partner_customer = ref()
 const ws_token = ref('')
 const customer_id = ref('')
 const parent_id = ref()
@@ -197,22 +196,28 @@ async function decryptURL() {
         consent_type: route.params.consent_type,
         staff_id: route.params.staff_id,
         ws_token: route.params.ws_token,
-        hn: route.params.hn,
+        is_minor_customer: route.params.is_minor_customer,
         is_active: route.params.is_active,
-        is_permitted: route.params.is_permitted,
-        is_parent_permitted: route.params.is_parent_permitted,
+        is_partner_customer: route.params.is_partner_customer,
+        parent_is_partner_customer: route.params.parent_is_partner_customer,
       },
     }
 
     const result = await axios.get(`/api/consent/response`, params)
 
-    hn.value = result.data.hn
-    is_active.value = result.data.is_active === 'False' ? undefined : true
-    is_permitted.value = result.data.is_permitted === 'False' ? undefined : true
-    is_minor_customer.value = result.data.is_parent_permitted != 'None'
-    is_parent_permitted.value = result.data.is_parent_permitted === 'False' ? undefined : true
+    console.log(result.data);
+    
+
+
+    is_active.value = result.data.is_active === 'False' ? false : true
+    is_partner_customer.value = result.data.is_partner_customer === 'False' ? false : true
+    is_minor_customer.value = result.data.is_minor_customer === 'False' ? false : true
+    parent_is_partner_customer.value = result.data.parent_is_partner_customer === 'False' ? false : true
     customer_id.value = result.data.uid
     parent_id.value = result.data.pid
+
+    console.log(is_active.value, is_partner_customer.value, is_minor_customer.value, parent_is_partner_customer.value);
+    
     
     consent_destination.value = result.data.contact
     consent_type.value = result.data.consent_type
@@ -314,20 +319,19 @@ async function createPermission() {
     if (isLoading.value) return
     setLoading(true)
     
-    const body = {
-      customer_id: customer_id.value,
-      parent_id: parent_id.value,
-      hn: hn.value,
-      permission_method: consent_type.value,
-      permission_destination: consent_destination.value,
-    }
-    const result = await axios.post('/api/partner-customer/permission', body, getCSRFConfig())
+    // const body = {
+    //   customer_id: customer_id.value,
+    //   parent_id: parent_id.value,
+    //   permission_method: consent_type.value,
+    //   permission_destination: consent_destination.value,
+    // }
+    // const result = await axios.put('/api/partner-customer/permission', body, getCSRFConfig())
 
     // Display success message
-    let responseMessageI18n = result.data.message_i18n
-    success.value = responseMessageI18n == 'success.givenConsent'
-    responseDialog.value = true
-    responseMessage.value = t(`${responseMessageI18n}`)
+    // let responseMessageI18n = result.data.message_i18n
+    // success.value = responseMessageI18n == 'success.givenConsent'
+    // responseDialog.value = true
+    // responseMessage.value = t(`${responseMessageI18n}`)
 
     // remove localStorage
     if (localStorage.getItem('changeLocaleOnConsentPage')) {
@@ -372,14 +376,14 @@ onBeforeMount(async () => {
 
 async function handleConsentAndPermission() {
   // existing customer
-  if (!is_active.value && !is_permitted.value) {
+  if (!is_active.value && !is_partner_customer.value) {
     await createConsent()
     await createPermission()
-  } else if (is_active.value && !is_permitted.value) {
+  } else if (is_active.value && !is_partner_customer.value) {
     await createPermission()
   }
   // new customer
-  else if (!is_active.value && is_permitted.value) {
+  else if (!is_active.value && is_partner_customer.value) {
     await createConsent()
   }
 }
@@ -401,24 +405,24 @@ const handleScroll = () => {
 }
 
 const getTitle = computed(() => {
-  if (is_active.value && !is_permitted.value) {
+  if (is_active.value && !is_partner_customer.value) {
     return t('title.registrationAndConsent[0]')
-  } else if (!is_active.value && !is_permitted.value) {
+  } else if (!is_active.value && !is_partner_customer.value) {
     return `${t('title.registrationAndConsent[0]')} ${t('title.registrationAndConsent[1]')} ${t(
       'title.registrationAndConsent[2]'
     )}`
-  } else if (!is_active.value && is_permitted.value) {
+  } else if (!is_active.value && is_partner_customer.value) {
     return t('title.registrationAndConsent[2]')
   }
   return ''
 })
 
 const getCheckBox = computed(() => {
-  if (is_active.value && !is_permitted.value) {
+  if (is_active.value && !is_partner_customer.value) {
     return t('instruction.confirmConsentByCustomer[1]')
-  } else if (!is_active.value && !is_permitted.value) {
+  } else if (!is_active.value && !is_partner_customer.value) {
     return t('instruction.confirmConsentByCustomer[2]')
-  } else if (!is_active.value && is_permitted.value) {
+  } else if (!is_active.value && is_partner_customer.value) {
     return t('instruction.confirmConsentByCustomer[0]')
   }
   return ''

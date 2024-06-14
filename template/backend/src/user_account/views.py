@@ -199,9 +199,15 @@ class User(APIView):
             customer_obj = customer.objects.get(id=id)
 
             # Check if customer is an active client of this partner
-            is_active_client = register_with_partner.objects.filter(partner_id=settings.PARTNER_ID, customer_id=id, status="active").exists()
+            is_active_client = register_with_partner.objects.filter(
+                partner=request.user.partner,
+                customer_id=id,
+                clientship_status="active",
+            ).exists()
             if not is_active_client:
-                logging.error(f"requester({request.user}) has no permission to access customer({id}) information. Customer is not an active client of this partner.")
+                logging.error(
+                    f"requester({request.user}) has no permission to access customer({id}) information. Customer is not an active client of this partner."
+                )
                 return JsonResponse(
                     {
                         "error": "Customer is not an active client of this partner",
@@ -235,7 +241,7 @@ class User(APIView):
         """
 
         # Prepare incoming data
-        hn = request.data.get("hn")
+        hn = request.data.get("hn", "")
         nationality = request.data.get("nationality")
         identification_card_number = request.data.get("identification_card_number")
         pref_lang = request.data.get("pref_lang")
@@ -372,13 +378,24 @@ class User(APIView):
                 customer_address.save()
                 customer_account_setting.save()
 
+                # First Registration : Create customer_register_with_partner with clientship_status as active
+                customer_register_with_partner = register_with_partner(
+                    customer_id=customer_account_user.id,
+                    partner=request.user.partner,
+                    permission_requester=request.user,
+                )
+                customer_register_with_partner.save()
+
             # Create new d3:affiliate_customer
             is_already_affiliate_customer = affiliate_customer.objects.filter(
                 customer_id=customer_account_user.id, affiliate=request.user.affiliate
             ).exists()
             if is_already_affiliate_customer:
                 return JsonResponse(
-                    {"error": "Already Have this customer in current affiliate", "error_i18n": "alreadyHaveCustomerInAffiliate"},
+                    {
+                        "error": "Already Have this customer in current affiliate",
+                        "error_i18n": "alreadyHaveCustomerInAffiliate",
+                    },
                     status=status.HTTP_400_BAD_REQUEST,
                 )
             affiliate_customer.objects.create(
@@ -386,6 +403,22 @@ class User(APIView):
                 customer_id=customer_account_user.id,
                 affiliate_id=request.user.affiliate_id,
             )
+
+            # Check if customer is an active client of this partner
+            is_active_client = register_with_partner.objects.filter(
+                partner=request.user.partner,
+                customer_id=customer_account_user.id,
+                clientship_status="active",
+            ).exists()
+
+            if not is_active_client:
+                customer_register_with_partner = register_with_partner(
+                    customer_id=customer_account_user.id,
+                    partner=request.user.partner,
+                    permission_requester=request.user,
+                    clientship_status="unregistered",
+                )
+                customer_register_with_partner.save()
 
             # Return new customer information
             customer_obj = customer.objects.get(id=customer_account_user.id)
@@ -580,7 +613,9 @@ class Parent(APIView):
             )
 
         try:
-            if (not customer_obj.parent == parent_obj) or (not customer_obj.relation == relation) :
+            if (not customer_obj.parent == parent_obj) or (
+                not customer_obj.relation == relation
+            ):
                 customer_obj.parent = parent_obj
                 customer_obj.relation = relation
                 customer_obj.save()
@@ -598,13 +633,13 @@ class Parent(APIView):
                         "message": f"customer({id}) parent was updated and consent was archived.",
                     }
                 )
-            
+
             return JsonResponse(
                 {
                     "message": f"Nothing Changed",
                 }
             )
-        
+
         except Exception as e:
             logging.error(f"Cannot update customer information: {e}")
             return JsonResponse(

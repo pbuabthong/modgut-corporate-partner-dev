@@ -25,9 +25,7 @@
           </template>
         </JumboButton>
         <JumboButton
-          @click.native="
-            router.push({ name: 'consentTypes', query: { ...route.query } })
-          "
+          @click.native="router.push({ name: 'consentTypes', query: { ...route.query } })"
           outlined
         >
           <i class="fa-solid fa-user tw-text-6xl"></i>
@@ -73,11 +71,11 @@ const existingParent = ref<IExistingCustomerDT>()
 async function initCustomerInfo() {
   const cid = parseInt(route.query.cid as string)
   // Fetch customer info
-  formData.value = await getCustomerInfo(cid)
+  const result = await axios.get('/api/partner-customer/info', { params: { customer_id: cid } })
+  formData.value = result.data
 
-  if (formData.value.parent_id) {
-    const params = { cid: cid }
-    const result = await axios.get('/api/customer_account/parent', { params })
+  if (formData.value && formData.value.parent_id) {
+    const result = await axios.get('/api/customer_account/parent', { params: { cid } })
     existingParent.value = result.data
   }
 }
