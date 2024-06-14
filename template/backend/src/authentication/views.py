@@ -16,7 +16,7 @@ from authentication.validations.password import validate_changing_password
 from app_utils.helpers import get_visitor_ip_address
 from app_utils.error import CustomError, CustomErrorAsDict
 from app_utils.send_email_partner import send_email_corp
-from authentication.utils import check_active_user
+from authentication.utils import ALLOW_SSA_EMAIL_DOMAINS, check_active_user
 from otp.utils import is_otp_on_cooldown, is_otp_too_many
 from account.utils import get_system_roles, is_identified_as_ssa_account
 
@@ -297,6 +297,11 @@ class LoginWithUsername(APIView):
                 raise CustomErrorAsDict(
                     {"error": "User is not active", "error_i18n": "userNotActive"}
                 )
+            
+            # ! [VALIDATION] Check if user email is from allow email domains
+            identifier_email_domain = identifier.split("@")[1]
+            if is_ssa and identifier_email_domain not in ALLOW_SSA_EMAIL_DOMAINS:
+                raise CustomError("Invalid authentication data")
 
             # Authenticate user and get user object
             user = authenticate(
