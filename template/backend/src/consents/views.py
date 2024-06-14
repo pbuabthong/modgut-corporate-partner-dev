@@ -25,7 +25,11 @@ from app_utils.error import CustomErrorAsDict, get_custom_error_dict
 from consents.utils.decrypt import decrypt_customer_info
 from consents.utils.consent import consent_adult_create_pdf, consent_kid_create_pdf
 from authentication.utils import generate_token_from_uid
-from user_account.utils import check_contact_match_existing, check_contact_uniqueness, check_active_client
+from user_account.utils import (
+    check_contact_match_existing,
+    check_contact_uniqueness,
+    check_active_client,
+)
 from customer.utils import check_is_affiliate_customer, check_customer_clientship_status
 
 from user_profile.models import account_setting, custom_user, address
@@ -312,20 +316,15 @@ class ConsentResponse(APIView):
             )
 
             customer_obj = customer.objects.get(id=uid)
+            partner_obj = partner.objects.get(id=settings.PARTNER_ID)
 
-            # check customer clientship status
-            customer_is_partner_customer = check_customer_clientship_status(
-                uid, request.user.partner
-            )
+            is_partner_customer = check_customer_clientship_status(uid, partner_obj)
 
-            is_minor_customer = customer_obj.parent is not None
+            is_minor_customer = customer_obj.parent
             parent_is_partner_customer = False
-
             if is_minor_customer:
-                pid = customer_obj.parent.id
-                parent_is_partner_customer = check_customer_clientship_status(
-                    pid, request.user.partner
-                )
+                parent_id = customer_obj.parent.id
+                parent_is_partner_customer = check_customer_clientship_status(parent_id, partner_obj)
 
             # Check if customer has active consent
             has_active_consent = consent.objects.filter(
@@ -333,13 +332,11 @@ class ConsentResponse(APIView):
             ).exists()
 
             already_has_active_consent = (
-                not is_withdraw and has_active_consent and customer_is_partner_customer
+                not is_withdraw and has_active_consent and is_partner_customer
             )
 
             if is_minor_customer:
-                already_has_active_consent = (
-                    already_has_active_consent and parent_is_partner_customer
-                )
+                already_has_active_consent = already_has_active_consent and parent_is_partner_customer
 
             if already_has_active_consent:
                 logging.info(f"Customer (id:{uid}) already has active consent.")
@@ -366,6 +363,9 @@ class ConsentResponse(APIView):
                     "staff_id": sid,
                     "customer_info": customer_data,
                     "ws_token": ws_token,
+                    "is_active": has_active_consent,
+                    "is_partner_customer": is_partner_customer,
+                    "parent_is_partner_customer": parent_is_partner_customer
                 },
                 safe=False,
             )

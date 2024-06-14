@@ -168,6 +168,7 @@ const is_partner_customer = ref()
 const is_minor_customer = ref()
 const parent_is_partner_customer = ref()
 
+const partner_id = ref()
 const ws_token = ref('')
 const customer_id = ref('')
 const parent_id = ref()
@@ -206,25 +207,25 @@ async function decryptURL() {
     }
 
     const result = await axios.get(`/api/consent/response`, params)
+    console.log(result.data);
+    
     customer_id.value = result.data.uid
 
-    // consent and perm info
-    const customerPermission = await axios.get('/api/partner-customer/is-permitted', {
-      params: { customer_id: customer_id.value },
-    })
-
     parent_id.value = result.data.customer_info.parent_id
-    
     is_minor_customer.value = parent_id.value != undefined
-    is_active.value = customerPermission.data.is_active
-    is_partner_customer.value = customerPermission.data.is_partner_customer
+
+    console.log("is_minor_customer", is_minor_customer.value);
+
+    is_active.value = result.data.is_active
+    is_partner_customer.value = result.data.is_partner_customer
     if (is_minor_customer.value) {
-      parent_is_partner_customer.value = customerPermission.data.parent_is_partner_customer
+      parent_is_partner_customer.value = result.data.parent_is_partner_customer
       consent_giver.value = getFullname(result.data.customer_info.parent_profile)
     } else {
       consent_giver.value = getFullname(result.data.customer_info)
     }
 
+    partner_id.value = result.data.partner_id
     consent_destination.value = result.data.contact
     consent_type.value = result.data.consent_type
     staff_id.value = result.data.staff_id
