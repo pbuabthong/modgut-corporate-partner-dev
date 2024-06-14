@@ -45,10 +45,26 @@
             :label="formatLabel(field)"
             :type="formatType(field)"
             disabled
-            :class="field.span"
+            class="tw-col-span-4"
           />
           <InputBox
-            v-else-if="!['pref_lang', 'notify_lang', 'weight', 'height', 'bmi', 'inter_call_code', 'mobile', 'religion'].includes(key as string)"
+            v-else-if="['dob', 'age_at_reg'].includes(key as string)"
+            v-model="formData[field.dataKey]"
+            :id="key"
+            :label="formatLabel(field)"
+            :type="formatType(field)"
+            :options="field.options"
+            :showFilter="field.showFilter"
+            :isI18n="field.isI18n"
+            :lqPresent="field.lqPresent"
+            :mask="field.mask"
+            :required="field.required"
+            disabled
+            class="tw-col-span-4"
+            readOnly
+          />
+          <InputBox
+            v-else-if="!['pref_lang', 'notify_lang', 'weight', 'height', 'bmi', 'inter_call_code', 'mobile', 'religion', 'relation'].includes(key as string)"
             v-model="formData[field.dataKey]"
             :id="key"
             :label="formatLabel(field)"
@@ -69,7 +85,7 @@
 
     <Container v-if="parentFormData" :title="t('title.basicParentInfo')" bordered>
       <div class="tw-grid tw-grid-cols-12 tw-gap-3">
-        <template v-for="(field, key) in form">
+        <template v-for="(field, key) in parentForm">
           <div v-if="key === 'nationality'" :class="field.span" class="tw-my-3">
             <label>
               {{ t(field.label) }}
@@ -108,7 +124,20 @@
             :class="field.span"
           />
           <InputBox
-            v-else-if="!['pref_lang', 'notify_lang', 'weight', 'height', 'bmi', 'inter_call_code', 'mobile', 'religion'].includes(key as string)"
+            v-else-if="key == 'relation' && formData['relation']"
+            v-model="formData['relation']"
+            :id="key"
+            :label="formatLabel(field)"
+            :type="formatType(field)"
+            :options="field.options"
+            :isI18n="field.isI18n"
+            :lqPresent="field.lqPresent"
+            disabled
+            :class="field.span"
+            readOnly
+          />
+          <InputBox
+            v-else-if="!['pref_lang', 'notify_lang', 'weight', 'height', 'bmi', 'inter_call_code', 'mobile', 'religion', 'relation'].includes(key as string)"
             v-model="parentFormData[field.dataKey]"
             :id="key"
             :label="formatLabel(field)"
@@ -223,6 +252,7 @@ async function initCustomerInfo() {
       parentFormData.value = await getCustomerInfo(Number(route.query.pid) || pid)
     }
   }
+  updateFormConfig()
 }
 
 onBeforeMount(async () => {
@@ -233,9 +263,14 @@ onBeforeMount(async () => {
 
 // Form Config ----------------------------------------------------
 
-import { adultConfig } from '../customer-info/configs/customerConfig'
+import { adultConfig, parentConfig, minorConfig } from '../customer-info/configs/customerConfig'
+import { ICustomerForm } from '@/types/form'
+const form = ref<ICustomerForm>()
+const parentForm = ref(parentConfig)
 
-const form = ref(adultConfig)
+function updateFormConfig() {
+  form.value = parentFormData.value ? minorConfig : adultConfig
+}
 
 const otherNationalityValue = computed(() => {
   if (formData.value.nationality === 'Thai') return ''
