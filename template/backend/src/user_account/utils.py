@@ -1,4 +1,6 @@
 from app_utils.datetime import convert_date
+from customer.models import register_with_partner
+from django.conf import settings
 from django.db.models import Q
 from consents.models import consent
 from user_account.models import customer
@@ -207,3 +209,10 @@ def check_contact_match_existing(user_id, destination, channel):
             if customer_obj.account_mobile == None
             else customer_obj.account_mobile == destination
         )
+
+
+def check_active_client(customer_id):
+    """
+    Check if customer is an active client of this partner
+    """
+    return register_with_partner.objects.filter(partner_id=settings.PARTNER_ID, customer_id=customer_id, clientship_status="active").exists()

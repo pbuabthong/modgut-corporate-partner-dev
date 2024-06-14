@@ -40,7 +40,7 @@ export const adultConfig = {
     dataKey: 'title',
     label: 'title.nameTitle',
     type: 'dropdown',
-    options: ALL_TITLE_CHOICES,
+    options: ADULT_TITLE_CHOICES,
     isI18n: true,
     required: true,
     span: 'sm:tw-col-span-2 tw-col-span-12',

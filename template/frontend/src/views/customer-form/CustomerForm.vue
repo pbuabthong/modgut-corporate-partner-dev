@@ -38,7 +38,7 @@
     />
     <div class="tw-flex tw-justify-between tw-items-center">
       <Button
-        @click="router.push({ name: 'register' })"
+        @click="handleLeave"
         buttonType="leftSlash"
         :label="t('common.previous')"
         icon="fa-solid fa-caret-left"
@@ -156,7 +156,7 @@ initCurrentAffiliate()
 
 // ----------------------------------------------------------------
 
-// Unsaved changes or nothing changes------------------------------------------------
+// Unsaved changes or nothing changes -----------------------------
 
 import { useDirty } from '@/composables/dirty'
 const { setDirty, clearDirty, isDirty } = useDirty()
@@ -170,6 +170,11 @@ watch(customer, () => {
 function handleCancel() {
   clearDirty()
   router.go(-1)
+}
+
+function handleLeave() {
+  if (route.name === 'editCustomerInfo') return router.go(-1)
+  return router.push({ name: 'register' })
 }
 
 function handleSuccessfulLeave() {
@@ -199,7 +204,7 @@ async function submit() {
   validationError.value = undefined
   try {
     displayMessage.value.isShown = false
-    const validation = validateCustomer(customer.value)
+    const validation = validateCustomer(customer.value, customer.value.parent_id?'minor':'adult')
     if (validation.error) throw validation.error
     confirmDialog.value.visible = true
   } catch (error) {
@@ -231,7 +236,6 @@ async function confirmSubmit() {
     console.error(error)
     if (error instanceof ValidationError) {
       validationError.value = error
-      scrollToTop()
       displayMessage.value.message = t('error.invalidCustomerProfile')
     } else if (error instanceof AxiosError) {
       const e = getResponseErrorMessage(error)
@@ -240,6 +244,7 @@ async function confirmSubmit() {
       displayMessage.value.message = t('error.unknown')
     }
     displayMessage.value.isShown = true
+    scrollToTop()
   } finally {
     setLoading(false)
   }

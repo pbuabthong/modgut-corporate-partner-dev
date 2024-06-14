@@ -18,7 +18,7 @@ from user_profile.models import custom_user, address, account_setting
 from affiliate.models import affiliate_customer
 from mykits.models import lab_test
 
-from .utils import generate_username_randstr
+from .utils import check_active_client, generate_username_randstr
 from app_utils.datetime import convert_date
 
 from user_account.serializers import (
@@ -36,7 +36,6 @@ from app_utils.changes import check_changes
 from app_utils.query_request import filter_by_parts_single, get_limit
 from account.utils import is_exactly_doctor
 from .utils import (
-    check_existing_hn,
     check_unique_identification_card_number,
     update_customer_data,
     get_existing_customers,
@@ -99,6 +98,10 @@ class UserList(APIView):
             include_parent = request.GET.get("include_parent")
             if not include_parent:
                 affiliate_customer_objs = affiliate_customer_objs.exclude(hn="")
+
+            # Filter out the customer that is not an active client of this partner
+            active_customer_ids = register_with_partner.objects.filter(partner_id=settings.PARTNER_ID, clientship_status="active").values_list("customer_id", flat=True)
+            affiliate_customer_objs = affiliate_customer_objs.filter(customer_id__in=active_customer_ids)
 
             #################################
             # Serialize data
@@ -199,11 +202,7 @@ class User(APIView):
             customer_obj = customer.objects.get(id=id)
 
             # Check if customer is an active client of this partner
-            is_active_client = register_with_partner.objects.filter(
-                partner=request.user.partner,
-                customer_id=id,
-                clientship_status="active",
-            ).exists()
+            is_active_client = check_active_client(id)
             if not is_active_client:
                 logging.error(
                     f"requester({request.user}) has no permission to access customer({id}) information. Customer is not an active client of this partner."
@@ -273,6 +272,7 @@ class User(APIView):
 
         # Format / Calculate data
         username = generate_username_randstr(request.user.partner.id)
+        
         # Try to convert full datetime string to date, otherwise convert date string to date
         if dob:
             dob = convert_date(dob)
@@ -469,9 +469,22 @@ class User(APIView):
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
-        # Check allow edit by third party
         try:
             customer_obj = customer.objects.get(id=id)
+
+            # Check if customer is an active client of this partner
+            is_active_client = check_active_client(id)
+            if not is_active_client:
+                logging.error(f"requester({request.user}) has no permission to update customer({id}) information. Customer is not an active client of this partner.")
+                return JsonResponse(
+                    {
+                        "error": "Customer is not an active client of this partner",
+                        "error_i18n": "isNotActiveClient",
+                    },
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+        
+            # Check allow edit by third party
             if not customer_obj.allow_edit_by_third_party:
                 return JsonResponse(
                     {
@@ -480,6 +493,7 @@ class User(APIView):
                     },
                     status=status.HTTP_400_BAD_REQUEST,
                 )
+            
         except customer.DoesNotExist:
             return JsonResponse(
                 {
@@ -504,6 +518,15 @@ class User(APIView):
             )
             if changed:
                 update_customer_data(id=id, data=data)
+
+            # If hn change
+            affiliate_id = request.user.affiliate_id
+            affiliate_customer_obj = get_object_or_404(affiliate_customer, customer_id=id, affiliate_id = affiliate_id)
+            new_hn = data['hn']
+            if not new_hn == affiliate_customer_obj.hn:
+                if check_existing_hn(new_hn, affiliate_id): 
+                    affiliate_customer_obj.hn = new_hn
+                    affiliate_customer_obj.save()
 
             # Get current active consent
             current_active_consents = consent.objects.filter(

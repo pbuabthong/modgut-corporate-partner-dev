@@ -870,6 +870,21 @@ class ConsentInfo(APIView):
 
             # make user_id to int
             user_id = int(user_id)
+
+            # Check if the customer is an active client of the partner
+            is_active_client = check_active_client(user_id)
+            if not is_active_client:
+                logging.error(
+                    f"Cannot get consent info: Customer (id:{user_id}) is not an active client of the partner."
+                )
+                return JsonResponse(
+                    {
+                        "error": "Customer is not an active client of the partner.",
+                        "error_i18n": "isNotActiveClient",
+                    },
+                    status=status.HTTP_404_NOT_FOUND,
+                )
+
             # Get related objects
             consent_objs = consent.objects.filter(user_id=user_id).order_by(
                 "-created_at"
