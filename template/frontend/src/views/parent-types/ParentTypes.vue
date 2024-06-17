@@ -50,8 +50,6 @@ import { ref } from 'vue'
 import JumboButton from '@/components/JumboButton.vue'
 
 // Customer Data
-import { useCustomer } from '@/composables/customer'
-const { getCustomerInfo } = useCustomer()
 import { ICustomerProfile } from '@/types/data'
 
 import axios from 'axios'

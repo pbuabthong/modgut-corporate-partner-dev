@@ -195,12 +195,9 @@ const { getResponseErrorMessage } = useError()
 
 // Customer Data --------------------------------------------------
 
-import { useCustomer } from '@/composables/customer'
-const { getCustomerInfo } = useCustomer()
-
 const formData = ref<ICustomerProfile>(JSON.parse(JSON.stringify(CUSTOMER_PROFILE_FORM_INIT_STATE)))
 const parentFormData = ref<ICustomerProfile>()
-import { registrationStore, storeRegistrationPersist } from '@/stores/kit'
+import { registrationStore } from '@/stores/kit'
 
 async function initCustomerInfo() {
   const fetchCustomerData = async (customerId: number) => {
@@ -244,7 +241,6 @@ onBeforeMount(async () => {
 // Form Config ----------------------------------------------------
 
 import { adultConfig } from '../customer-info/configs/customerConfig'
-import { e } from 'vitest/dist/types-3c7dbfa5.js'
 
 const form = ref(adultConfig)
 
@@ -363,13 +359,9 @@ async function initCustomerPermission() {
     parentIsPartnerCustomer.value = customerPermission.data.parent_is_partner_customer
     parentIsAffiliateCustomer.value = customerPermission.data.parent_is_affiliate_customer
   }
-
-  console.log('customerPermission', customerPermission.data)
 }
 
 async function handleSuccessfulLeave(data: IEmitData) {
-  console.log("FROM HERE");
-  
   try {
     if (!data.success) return
 
@@ -475,167 +467,7 @@ async function handleSuccessfulLeave(data: IEmitData) {
             cid: formData.value.id,
           },
         })
-        // if (!isActive.value || !isPartnerCustomer.value || !parentIsPartnerCustomer.value) {
-        //   return router.push({
-        //     name: 'parentTypes',
-        //     query: {
-        //       cid: formData.value.id,
-        //       isActive: isActive.value,
-        //       isPartnerCustomer: isPartnerCustomer.value,
-        //       parentIsPartnerCustomer: parentIsPartnerCustomer.value,
-        //       isMinorCustomer: 'true',
-        //       isExistingCustomer: 'true',
-        //     },
-        //   })
-        // }
-        // return router.push({ name: 'registerKit', query: { cid: formData.value.id } })
       }
-
-      // Minor -------------------------------------------------
-      // else {
-      //   const parentIsPartnerCustomer = customerPermission.data.parent_is_partner_customer
-      //   const parentIsAffiliateCustomer = customerPermission.data.parent_is_affiliate_customer
-      //   if (!parentIsPartnerCustomer || !parentIsAffiliateCustomer) {
-      //     await axios.post('/api/customer_account/info', parentFormData.value, getCSRFConfig())
-      //   }
-      //   if (!isPartnerCustomer || !isAffiliateCustomer) {
-      //     await axios.post('/api/customer_account/info', formData.value, getCSRFConfig())
-      //   }
-      //   if (!isActive || isPartnerCustomer) {
-      //     return router.push({
-      //       name: 'parentTypes',
-      //       query: {
-      //         cid: formData.value.id,
-      //         isActive: isActive.value,
-      //         isPartnerCustomer: isPartnerCustomer.value,
-      //         parentIsPartnerCustomer: parentIsPartnerCustomer,
-      //         isMinorCustomer: 'true',
-      //         isExistingCustomer: 'true',
-      //       },
-      //     })
-      //   }
-      //   return router.push({ name: 'registerKit', query: { cid: formData.value.id } })
-      // }
-
-      // if (!isMinorCustomer) {
-      //   // 📌 Adult : curr.partner diff.aff
-      //   // 📌 Adult : diff.partner
-      //   if (
-      //     !customerPermission.data.is_permitted
-      //   ) {
-      //     formData.value.hn = data.hn
-      //     await axios.post('/api/customer_account/info', formData.value, getCSRFConfig())
-      //   }
-      //   // 📌 Adult : curr.partner curr.aff
-      //   if (
-      //     customerPermission.data.is_partner_customer &&
-      //     customerPermission.data.is_affiliate_customer
-      //   ) {
-      //     // 🟢 Consent
-      //     if (customerPermission.data.is_active) {
-      //       return router.push({ name: 'registerKit', query: { cid: formData.value.id } })
-      //     }
-      //     // 🔴 Consent
-      //     else {
-      //       return router.push({
-      //         name: 'consentTypes',
-      //         query: {
-      //           cid: formData.value.id,
-      //           isActive: customerPermission.data.is_active,
-      //           isPermitted: customerPermission.data.is_permitted,
-      //           isExistingCustomer: 'true',
-      //         },
-      //       })
-      //     }
-      //   }
-      // }
-      // // --------------------------------------------
-      // if (isMinorCustomer) {
-      //   if (!customerPermission) {
-
-      //   }
-      // }
-
-      // // check consent and permission
-      // const isMinorCustomer = formData.value.parent_id != undefined
-      // if (!isMinorCustomer) {
-      //   // routing to consent if not have perm/consent
-
-      //   // 📌 Existing Adult: diff partner
-      //   if (!customerPermission.data.is_partner_customer) {
-      //     return router.push({
-      //       name: 'consentTypes',
-      //       query: {
-      //         cid: formData.value.id,
-      //         hn: data.hn ? data.hn : formData.value.hn,
-      //         isActive: customerPermission.data.is_active,
-      //         isPermitted: customerPermission.data.is_permitted,
-      //         isExistingCustomer: 'true',
-      //       },
-      //     })
-      //   }
-      //   // --------------------------------------------
-
-      //   // customer already in this partner and this affiliate, routing to registerKit
-      //   if (
-      //     customerPermission.data.is_partner_customer &&
-      //     customerPermission.data.is_affiliate_customer
-      //   ) {
-      //     return router.push({ name: 'registerKit', query: { cid: formData.value.id } })
-      //   }
-      //   // --------------------------------------------
-
-      //   // 📌 Existing Adult: same partner, diff affiliate
-      //   else if (
-      //     customerPermission.data.is_partner_customer &&
-      //     !customerPermission.data.is_affiliate_customer
-      //   ) {
-      //     formData.value.hn = data.hn
-      //     await axios.post('/api/customer_account/info', formData.value, getCSRFConfig())
-
-      //     // 📌 Existing Adult: same partner, diff affiliate, not consent
-      //     if (!customerPermission.data.is_active || !customerPermission.data.is_permitted) {
-      //       return router.push({
-      //         name: 'consentTypes',
-      //         query: {
-      //           cid: formData.value.id,
-      //           hn: data.hn ? data.hn : formData.value.hn,
-      //           isActive: customerPermission.data.is_active,
-      //           isPermitted: customerPermission.data.is_permitted,
-      //           isExistingCustomer: 'true',
-      //         },
-      //       })
-      //     }
-
-      //     // 📌 Existing Adult: same partner, diff affiliate, have consent
-      //     return router.push({ name: 'registerKit', query: { cid: formData.value.id } })
-      //   }
-      //   // --------------------------------------------
-      // } else if (isMinorCustomer) {
-      //   // 📌 Existing Minor: same partner, diff affiliate
-      //   // 📌 Existing Parent: same partner, diff affiliate
-      //   storeCustomerProfile(data.hn)
-      //   if (
-      //     customerPermission.data.is_partner_customer &&
-      //     !customerPermission.data.is_affiliate_customer
-      //   ) {
-      //     formData.value.hn = data.hn
-      //     await axios.post('/api/customer_account/info', formData.value, getCSRFConfig())
-      //   }
-
-      //   return router.push({
-      //     name: 'parentTypes',
-      //     query: {
-      //       cid: formData.value.id,
-      //       hn: data.hn ? data.hn : formData.value.hn,
-      //       isActive: customerPermission.data.is_active,
-      //       isPermitted: customerPermission.data.is_permitted,
-      //       isParentPermitted: customerPermission.data.is_parent_permitted,
-      //       isMinorCustomer: 'true',
-      //       isExistingCustomer: 'true',
-      //     },
-      //   })
-      // }
     }
   } catch (error) {
     displayMessage.value.severity = 'error'
@@ -653,11 +485,4 @@ async function handleSuccessfulLeave(data: IEmitData) {
     setLoading(false)
   }
 }
-
-// Store customer profile
-// function storeCustomerProfile(hn?: string) {
-//   Object.assign(registrationStore.customer, formData.value)
-//   registrationStore.customer.hn = hn ? hn : formData.value.hn
-//   storeRegistrationPersist()
-// }
 </script>
