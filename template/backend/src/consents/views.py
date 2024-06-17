@@ -25,7 +25,11 @@ from app_utils.error import CustomErrorAsDict, get_custom_error_dict
 from consents.utils.decrypt import decrypt_customer_info
 from consents.utils.consent import consent_adult_create_pdf, consent_kid_create_pdf
 from authentication.utils import generate_token_from_uid
-from user_account.utils import check_contact_match_existing, check_contact_uniqueness, check_active_client
+from user_account.utils import (
+    check_contact_match_existing,
+    check_contact_uniqueness,
+    check_active_client,
+)
 from customer.utils import check_customer_clientship_status
 
 from user_profile.models import account_setting, custom_user, address
@@ -320,7 +324,9 @@ class ConsentResponse(APIView):
             parent_is_partner_customer = False
             if is_minor_customer:
                 parent_id = customer_obj.parent.id
-                parent_is_partner_customer = check_customer_clientship_status(parent_id, partner_obj)
+                parent_is_partner_customer = check_customer_clientship_status(
+                    parent_id, partner_obj
+                )
 
             # Check if customer has active consent
             has_active_consent = consent.objects.filter(
@@ -332,7 +338,9 @@ class ConsentResponse(APIView):
             )
 
             if is_minor_customer:
-                already_has_active_consent = already_has_active_consent and parent_is_partner_customer
+                already_has_active_consent = (
+                    already_has_active_consent and parent_is_partner_customer
+                )
 
             if already_has_active_consent:
                 logging.info(f"Customer (id:{uid}) already has active consent.")
@@ -361,7 +369,7 @@ class ConsentResponse(APIView):
                     "ws_token": ws_token,
                     "is_active": has_active_consent,
                     "is_partner_customer": is_partner_customer,
-                    "parent_is_partner_customer": parent_is_partner_customer
+                    "parent_is_partner_customer": parent_is_partner_customer,
                 },
                 safe=False,
             )
@@ -688,13 +696,17 @@ class ConsentWithdraw(APIView):
         try:
             cid = request.data.get("cid")
             staff_id = request.data.get("staff_id")
-            consent_obj = consent.objects.filter(user_id=cid).filter(status="active")
+            withdrawal_type = request.data.get("withdrawal_type")
+            withdrawal_destination = request.data.get("withdrawal_destination")
+            consent_obj = consent.objects.get(user_id=cid, status="active")
 
-            if len(consent_obj):
-                consent_obj[0].status = "archived"
-                consent_obj[0].withdrawn_at = datetime.now()
-                consent_obj[0].withdrawal_requester = staff_id
-                consent_obj[0].save()
+            if consent_obj:
+                consent_obj.status = "archived"
+                consent_obj.withdrawn_at = datetime.now()
+                consent_obj.withdrawal_requester = staff_id
+                consent_obj.withdrawal_destination = withdrawal_destination
+                consent_obj.withdrawal_type = withdrawal_type
+                consent_obj.save()
                 logging.info(
                     f"Customer (id: {cid}) consent are withdrawn by {request.user}."
                 )
@@ -787,15 +799,11 @@ class ConsentWithdraw(APIView):
 
             # Generate url for customer
             url = generate_url_consent_slug(
-                customer_obj,
-                destination,
-                consent_type,
-                request.user.id,
-                token,
-                hn="None",
-                is_active="None",
-                is_customer_permitted="None",
-                parent_is_partner_customer="None",
+                user=customer_obj,
+                contact=destination,
+                consent_type=consent_type,
+                staff_id=request.user.id,
+                ws_token=token,
             )
 
             # 😺TODO: Send Email or SMS
