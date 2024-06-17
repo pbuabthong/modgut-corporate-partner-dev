@@ -9,6 +9,7 @@ import {
   AFFILIATE_FORM_INIT_STATE,
   AFFILIATE_TYPE_CHOICES,
   DEFAULT_FILTERS_ALL,
+  MAXIMUM_ACCOUNTS_INIT_STATE,
 } from '@/defaults'
 import { IAffiliateForm } from '@/types/form'
 import { IAccount, IAccountDT, IAffiliate, IMaximumAccounts } from '@/types/data'
@@ -59,8 +60,8 @@ export function useAffiliateInfo() {
   const siteAdmin = ref<IAccount>({ ...ACCOUNT_FORM_INIT_STATE })
 
   const accountTable = ref<IAccountDT[]>([])
-  const maximumAccounts = ref<IMaximumAccounts>({})
-  const availableAccounts = ref<IMaximumAccounts>({})
+  const maximumAccounts = ref<IMaximumAccounts>({...MAXIMUM_ACCOUNTS_INIT_STATE})
+  const availableAccounts = ref<IMaximumAccounts>({...MAXIMUM_ACCOUNTS_INIT_STATE})
 
   async function getSiteAdmin(affiliateId: string) {
     const params = { role_id: ROLE_IDS['Site Admin'], affiliate_id: affiliateId }
