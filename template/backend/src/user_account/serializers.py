@@ -6,7 +6,7 @@ from mykits.models import lab_test
 from affiliate.models import affiliate_customer
 from consents.models import consent
 
-from user_profile.serializers import CustomUserSerializer, CustomParentSerializer
+from user_profile.serializers import CustomUserBasicInfoSerializer, CustomUserSerializer, CustomParentSerializer
 from affiliate.serializers import AffiliateSerializer
 
 from app_utils.censor import censor_string
@@ -178,11 +178,10 @@ class UserInfoSerializer(UserAccountSerializer):
     custom_user = serializers.SerializerMethodField()
     affiliates = serializers.SerializerMethodField()
     parent_profile = serializers.SerializerMethodField()
-    parent_id = serializers.SerializerMethodField()
 
     class Meta:
         model = customer
-        fields = ["id", "hn", "custom_user", "affiliates", "parent_id", "allow_edit_by_third_party", "parent_id", "relation", "parent_profile"]
+        fields = ["id", "hn", "custom_user", "affiliates", "allow_edit_by_third_party", "relation", "parent_profile"]
 
     def get_custom_user(self, obj):
         custom_user_obj = custom_user.objects.filter(user_id=obj.id)
@@ -200,12 +199,7 @@ class UserInfoSerializer(UserAccountSerializer):
         parent_affiliate_customer_obj = affiliate_customer.objects.filter(customer_id=obj.parent_id).first()
         parent_hn = parent_affiliate_customer_obj.hn if parent_affiliate_customer_obj else None
 
-        parent_data = CustomParentSerializer(parent_user_obj).data
-        parent_data.update({
-            "id": obj.parent_id,
-            "relation": obj.relation,
-            "hn": parent_hn
-        })
+        parent_data = ParentUserSerializer(parent_user_obj).data
         return parent_data
 
     def get_affiliates(self, obj):
@@ -245,6 +239,98 @@ class UserInfoSerializer(UserAccountSerializer):
             return obj.parent.id
         return None
 
+
+class UserBasicInfoSerializer(serializers.ModelSerializer):
+    hn = serializers.SerializerMethodField()
+    parent_profile = serializers.SerializerMethodField()
+    custom_user = serializers.SerializerMethodField()
+
+    class Meta:
+        model = customer
+        fields = [
+            "id",
+            "hn",
+            "custom_user",
+            "parent_profile",
+            "relation"
+        ]
+    
+    def get_hn(self, obj):
+        """
+        Get HN of user
+        """
+        affiliate_id = self.context.get("affiliate_id", None)
+
+        # No affiliate ID provided, return None
+        if affiliate_id:
+            return None
+        
+        # Get HN of user
+        affiliate_customer_obj = affiliate_customer.objects.filter(customer_id=obj.id, affiliate_id=affiliate_id).first()
+        if affiliate_customer_obj:
+            return affiliate_customer_obj.hn
+        return None
+    
+    def get_parent_profile(self, obj):
+        """
+        Get parent profile of user
+        """
+        if obj.parent_id:
+            return ParentUserSerializer(obj.parent).data
+        return None
+    
+    def get_custom_user(self, obj):
+        """
+        Get user profile of user
+        """
+        custom_user_obj = custom_user.objects.filter(user_id=obj.id).first()
+        if custom_user_obj:
+            return CustomUserBasicInfoSerializer(custom_user_obj).data
+        return None
+    
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        custom_user_data = data.pop("custom_user", {})
+        data.update(custom_user_data)
+        return data
+
+
+class ParentUserSerializer(serializers.ModelSerializer):
+    hn = serializers.SerializerMethodField()
+    custom_user = serializers.SerializerMethodField()
+
+    class Meta:
+        model = customer
+        fields = [
+            "id",
+            "hn",
+            "custom_user"
+        ]
+
+    def get_hn(self, obj):
+        """
+        Get HN of user
+        """
+        affiliate_id = self.context.get("affiliate_id", None)
+
+        # No affiliate ID provided, return None
+        if affiliate_id:
+            return None
+        
+        # Get HN of user
+        affiliate_customer_obj = affiliate_customer.objects.filter(customer_id=obj.id, affiliate_id=affiliate_id).first()
+        if affiliate_customer_obj:
+            return affiliate_customer_obj.hn
+        return None
+
+    def get_custom_user(self, obj):
+        return CustomParentSerializer(obj).data
+    
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        custom_user_data = data.pop("custom_user", {})
+        data.update(custom_user_data)
+        return data
 
 class ExistingUserSerializer(serializers.ModelSerializer):
     fullname = serializers.SerializerMethodField()

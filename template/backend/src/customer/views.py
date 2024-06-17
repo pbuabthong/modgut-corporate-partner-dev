@@ -18,10 +18,7 @@ from customer.models import register_with_partner
 from partner.models import partner
 from account.models import User
 from user_account.models import customer
-from user_profile.models import custom_user
 from affiliate.models import affiliate_customer
-
-from user_profile.serializers import BasicInfoSerializer
 
 logging = logging.getLogger(__name__)
 
@@ -181,13 +178,3 @@ class CheckHN(APIView):
         )
 
 
-class CustomerBasicInfo(APIView):
-    def get(self, request):
-        customer_id = request.query_params.get("customer_id")
-
-        custom_user_obj = get_object_or_404(custom_user, user_id=customer_id)
-        serializer = BasicInfoSerializer(
-            custom_user_obj,
-            context={"customer_id": customer_id, "affiliate": request.user.affiliate},
-        )
-        return JsonResponse(serializer.data)

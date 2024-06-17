@@ -24,6 +24,7 @@ from app_utils.datetime import convert_date
 from user_account.serializers import (
     AffiliateCustomerDetailedSerializer,
     UserInfoSerializer,
+    UserBasicInfoSerializer,
     ExistingUserSerializer,
 )
 
@@ -46,7 +47,6 @@ from .validators import validate_customer_data
 
 from datetime import datetime
 
-import pytz
 import logging
 
 logging = logging.getLogger(__name__)
@@ -563,6 +563,27 @@ class User(APIView):
                 },
                 status=status.HTTP_500_INTERNAL_SERVER_ERROR,
             )
+
+
+class UserBasicInfo(APIView):
+
+    @method_decorator(csrf_protect)
+    def get(self, request):
+        """
+        Get basic customer information by customer_id
+        """
+        customer_id = request.query_params.get("customer_id")
+
+        account_user_obj = get_object_or_404(customer, id=customer_id)
+        custom_user_obj = get_object_or_404(custom_user, user_id=account_user_obj)
+        serializer = UserBasicInfoSerializer(
+            account_user_obj,
+            context={
+                "custom_user_obj": custom_user_obj,
+                "affiliate_id": request.user.affiliate_id,
+            },
+        )
+        return JsonResponse(serializer.data)
 
 
 class Parent(APIView):
