@@ -55,6 +55,15 @@
           <div class="tw-flex tw-justify-end tw-gap-2">
             <button
               @click="
+                router.push({ name: 'viewAffiliate', params: { id: slotProps.datatable.data.id } })
+              "
+              v-tooltip.left="t('action.viewAffiliate')"
+              class="c-btn-slate-light c-btn-square tw-rounded-lg tw-shadow"
+            >
+              <i class="fa-solid fa-info-circle"></i>
+            </button>
+            <button
+              @click="
                 router.push({
                   name: 'addAccount',
                   query: { affiliate: slotProps.datatable.data.id },
@@ -69,18 +78,6 @@
               class="c-btn-slate-light c-btn-square tw-rounded-lg tw-shadow"
             >
               <i class="fa-solid fa-user-plus"></i>
-            </button>
-            <button
-              @click="
-                router.push({ name: 'editAffiliate', params: { id: slotProps.datatable.data.id } })
-              "
-              v-tooltip.left="
-                rightToEditAffiliate ? t('action.editAffiliate') : t('instruction.noRightToAccess')
-              "
-              :disabled="!rightToEditAffiliate"
-              class="c-btn-slate-light c-btn-square tw-rounded-lg tw-shadow"
-            >
-              <i class="fa-solid fa-edit"></i>
             </button>
           </div>
         </template>
@@ -102,6 +99,7 @@ import { IAffiliate } from '@/types/data'
 import { replaceSearchTexts } from '@/utils/filtering'
 import { DEFAULT_FILTERS, DEFAULT_STATUS_REPLACE_VALUES } from '@/defaults/filtering'
 import { checkRightToAccess } from '@/utils/auth'
+import { getStatusClasses } from '@/utils/style'
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
@@ -139,7 +137,6 @@ function handleSearch({ searches, limit }: IFilters) {
 // Access Right -------------------------------------------
 
 const rightToCreateStaffAccount = computed(() => checkRightToAccess(['create_staff_account']))
-const rightToEditAffiliate = computed(() => checkRightToAccess(['edit_affiliate']))
 
 // --------------------------------------------------------
 
@@ -169,15 +166,6 @@ async function initAffiliateList() {
   }
 }
 initAffiliateList()
-
-// --------------------------------------------------------
-
-// Column 'Status' ----------------------------------------
-
-function getStatusClasses(isActive: boolean) {
-  if (isActive) return { color: 'tw-text-emerald-500', icon: 'fa-circle-check' }
-  return { color: 'tw-text-rose-500', icon: 'fa-circle-xmark' }
-}
 
 // --------------------------------------------------------
 </script>

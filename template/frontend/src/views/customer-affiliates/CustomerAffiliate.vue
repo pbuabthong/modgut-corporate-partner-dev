@@ -1,6 +1,8 @@
 <template>
   <div>
-    <Container :title="t(profileType == 'minor' ? 'title.minorAffiliates' : 'title.customerAffiliates')">
+    <Container
+      :title="t(profileType == 'minor' ? 'title.minorAffiliates' : 'title.customerAffiliates')"
+    >
       <DataTable :data="affiliates" :headers="headers" fullscreen>
         <template #col(hn)="slotProps">
           {{ slotProps.datatable.data.hn }}
@@ -35,13 +37,15 @@ import Container from '@/components/Container.vue'
 import RichCell from '@/components/RichCell.vue'
 
 import { IRelatedAffiliateDT, ProfileType } from '@/types/data'
+import { getStatusClasses } from '@/utils/style'
+
 import headers from './configs/headers.json'
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
 
 defineProps({
-  profileType: { type: String as PropType<ProfileType>, default: 'adult'}
+  profileType: { type: String as PropType<ProfileType>, default: 'adult' },
 })
 
 // Customer Data --------------------------------------------
@@ -58,15 +62,6 @@ watch(
   () => (affiliates.value = formatRelatedAffiliatesDT(customerStore.value.affiliates)),
   { immediate: true }
 )
-
-// ----------------------------------------------------------
-
-// Status Column --------------------------------------------
-
-function getStatusClasses(isActive: boolean) {
-  if (isActive) return { color: 'tw-text-emerald-500', icon: 'fa-circle-check' }
-  return { color: 'tw-text-rose-500', icon: 'fa-circle-xmark' }
-}
 
 // ----------------------------------------------------------
 </script>
