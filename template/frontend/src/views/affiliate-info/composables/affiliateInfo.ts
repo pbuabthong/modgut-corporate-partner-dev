@@ -65,7 +65,7 @@ export function useAffiliateInfo() {
   async function getSiteAdmin(affiliateId: string) {
     const params = { role_id: ROLE_IDS['Site Admin'], affiliate_id: affiliateId }
     const result = await axios.get('/api/staff_account/list', { params })
-    if (!result.data) return { ...ACCOUNT_FORM_INIT_STATE }
+    if (!result.data.length) return { ...ACCOUNT_FORM_INIT_STATE }
     return result.data[0] as IAccount
   }
 

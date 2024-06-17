@@ -2,7 +2,7 @@
   <div>
     <Container :title="t('title.affiliateStaffInfo')" icon="fa-solid fa-user-doctor" bordered>
         <div>
-          <div class="tw-grid tw-grid-cols-2 tw-gap-3 tw-mb-6">
+          <div class="tw-grid tw-grid-cols-1 md:tw-grid-cols-2 tw-gap-3 tw-mb-6">
             <InputBox
               id="siteAdmin"
               :modelValue="getFullname(siteAdmin)"
