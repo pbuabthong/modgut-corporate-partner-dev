@@ -836,7 +836,45 @@ class ConsentWithdraw(APIView):
                 ws_token=token,
             )
 
-            # 😺TODO: Send Email or SMS
+            # Send Email or SMS (G2-5 / G2-6)
+            # * BYPASS-ABLE FOR DEVELOPMENT
+            if not settings.BYPASS_EXTERNAL_SERVICE:
+                # prepare recipient
+                pref_lang, partner_name, affiliate_name, recipient = prepare_recipient(requester=request, customer_obj=customer_obj)
+                
+                try:
+                    if consent_type == "partner_email":
+                        # Send email to customer using celery
+                        send_email_corp(
+                            mail_template_no="G2-6" if customer_obj.parent else "G2-5",
+                            recipient_email_list=[recipient],
+                            pref_lang=pref_lang,
+                            sender_id=request.user.id,
+                            affiliate_name=affiliate_name,
+                            partner_name=partner_name,
+                            url=f"{settings.CSRF_TRUSTED_ORIGINS[0]}/consent/withdraw/{url}",
+                            partner_domain_slug=request.user.partner.domain_slug,
+                            destination=destination
+                        )
+
+                    else:
+                        # Send SMS to customer using celery
+                        sms_recipient = dict(
+                            id=customer_obj.custom_user.id,
+                            partner=request.user.partner.id,
+                        )
+                        send_sms_corp(
+                            mail_template_no="G2-6" if customer_obj.parent else "G2-5",
+                            recipient=sms_recipient,
+                            pref_lang=pref_lang,
+                            sender_id=request.user.id,
+                            affiliate_name=affiliate_name,
+                            url=f"{settings.CSRF_TRUSTED_ORIGINS[0]}/consent/withdraw/{url}",
+                            destination=destination
+                        )
+
+                except Exception as e:
+                    logging.error(f"Can't connect to RabbitMQ. {str(e)}")
 
             response_body = {"token": token}
             if settings.BYPASS_EXTERNAL_SERVICE:
