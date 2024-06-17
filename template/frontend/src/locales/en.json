@@ -148,7 +148,11 @@
     "siteAdmin": "Site Admin",
     "affiliateInfo": "Affiliate Information",
     "download": "Download",
-    "registrationAndConsent": ["Customer account registration", "and", "Consent"],
+    "registrationAndConsent": [
+      "Customer account registration",
+      "and",
+      "Consent"
+    ],
     "adult": "Adult",
     "minor": "Minor",
     "minorInfo": "Minor Information",
@@ -166,7 +170,9 @@
     "consentForMinor": "Consent Document for Minor",
     "consentForAdult": "Consent Document for Adult",
     "affiliateStaffInfo": "Affiliate's Staff Information",
-    "numberOfAffiliateAccounts": "Number of Accounts in Affiliate"
+    "numberOfAffiliateAccounts": "Number of Accounts in Affiliate",
+    "minorName": "Minor Name",
+    "parentName": "Parent Name"
   },
   "id": {
     "account": "Account ID",
@@ -450,7 +456,10 @@
     "willNotSaveChange": "If you leave this page, your changes will not be saved.",
     "inputAbnormalities": "Please specify abnormalities.",
     "inputUnderlying": "Please specify underlying diseases.",
-    "fillInCosentChannel": ["Please fill in", "of a customer to send a consent document."],
+    "fillInCosentChannel": [
+      "Please fill in",
+      "of a customer to send a consent document."
+    ],
     "fillInWithdrawCosentChannel": [
       "Please fill in",
       "of a customer to send a consent withdrawal document."
@@ -631,7 +640,9 @@
           "The location/branch will be displayed in tables for filtering/searching purposes, so it is recommended to enter it in the same format.",
           "(This information will not be used in email display)"
         ],
-        "list": ["Both Thai and English languages can be used, but it is recommended to use Thai."]
+        "list": [
+          "Both Thai and English languages can be used, but it is recommended to use Thai."
+        ]
       }
     },
     "notAllowThirdPartyToEditCustomerData": "Please inform the customer to edit their own data in the Modgut Retail system (client.modgut.com)",
@@ -809,7 +820,10 @@
   "webSetting": {
     "webSetting": "Website Setting",
     "logoAndInfo": "Logo & Website Information",
-    "logo": ["Logo", "No Logo"],
+    "logo": [
+      "Logo",
+      "No Logo"
+    ],
     "partnerCustomer": "A. Setting about Customers of Main Partner",
     "notification": "B. Define Workflow and Notification",
     "questionnaire": "C. Lifestyle Questionnaire",

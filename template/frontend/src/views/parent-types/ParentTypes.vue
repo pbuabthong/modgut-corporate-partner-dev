@@ -31,7 +31,6 @@
           <i class="fa-solid fa-user tw-text-6xl"></i>
           <template #label>
             <div>
-              <!-- TODO: Show real name and ID Number -->
               <p>{{ existingParent?.fullname }}</p>
               <div class="tw-text-base tw-mt-2">
                 <p>{{ t('title.citizenId') }}</p>
@@ -69,7 +68,7 @@ const existingParent = ref<IExistingCustomerDT>()
 async function initCustomerInfo() {
   const cid = parseInt(route.query.cid as string)
   // Fetch customer info
-  const result = await axios.get('/api/partner-customer/info', { params: { customer_id: cid } })
+  const result = await axios.get('/api/customer_account/basic-info', { params: { customer_id: cid } })
   formData.value = result.data
 
   if (formData.value && formData.value.parent_id) {

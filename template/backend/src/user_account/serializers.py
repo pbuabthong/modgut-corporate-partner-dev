@@ -324,7 +324,13 @@ class ParentUserSerializer(serializers.ModelSerializer):
         return None
 
     def get_custom_user(self, obj):
-        return CustomParentSerializer(obj).data
+        """
+        Get custom user
+        """
+        custom_user_obj = custom_user.objects.filter(user_id=obj.id).first()
+        if not custom_user_obj:
+            return None
+        return CustomParentSerializer(custom_user_obj).data
     
     def to_representation(self, instance):
         data = super().to_representation(instance)

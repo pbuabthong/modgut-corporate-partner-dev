@@ -1,4 +1,4 @@
-<!-- <template>
+<template>
   <div>
     <BoxDisplay
       v-if="
@@ -19,7 +19,6 @@ import { computed } from 'vue'
 
 import BoxDisplay from '@/components/BoxDisplay.vue'
 
-import { ICustomerIdentifier } from '@/types/data'
 import { formatDate } from '@/utils/date'
 
 defineProps({
@@ -34,35 +33,23 @@ const { t } = useI18n()
 
 // Customer Info --------------------------------------------------
 
-import { customerRegistrationIdentifier, refreshCustomerStore } from '@/stores/customer'
+import { customerRegistrationIdentifier, getCustomerBasicInfo } from '@/stores/customer'
 import { registrationStore } from '@/stores/kit'
-const minor = registrationStore.customer
 
-const HIDDEN_ROUTE_NAMES = ['registerExisting', 'registerAgeRange', 'registerNewMinor']
+import { useCustomer } from '@/composables/customer';
+const { formatRegistrationIdentifer } = useCustomer();
 
-const isHidden = computed(() => HIDDEN_ROUTE_NAMES.includes(route.name as string))
+// const HIDDEN_ROUTE_NAMES = ['registerExisting', 'registerAgeRange', 'registerNewMinor']
 
-const getIdentifierValue = (key: keyof ICustomerIdentifier) => {
-  if (!isHidden.value) {
-    return customerRegistrationIdentifier.value[key] || minor[key] || ''
-  }
-  return ''
-}
-
-const identifier = computed<ICustomerIdentifier>(() => ({
-  hn: getIdentifierValue('hn'),
-  titleI8N: getIdentifierValue('titleI8N'),
-  fullname:
-    getIdentifierValue('fullname') ||
-    (!isHidden.value && (minor.first_name ? `${minor.first_name} ${minor.last_name}` : '')),
-  dob: getIdentifierValue('dob'),
-  parent_titleI8N: getIdentifierValue('parent_titleI8N'),
-  parent_fullname: getIdentifierValue('parent_fullname'),
-}))
+const identifier = computed(() => {
+  if (registrationStore.customer.id) return formatRegistrationIdentifer(registrationStore.customer)
+  return customerRegistrationIdentifier.value
+})
 
 async function initCustomer() {
-  if (!identifier.value.hn && route.query.cid) {
-    await refreshCustomerStore(parseInt(route.query.cid as string))
+  if (!customerRegistrationIdentifier.value.hn && route.query.cid) {
+    await getCustomerBasicInfo(parseInt(route.query.cid as string))
+    console.log(customerRegistrationIdentifier.value)
   }
 }
 
@@ -70,15 +57,13 @@ initCustomer()
 
 // -----------------------------------------------------------------
 
-// Data -----------------------------------------------------------
+// Data ------------------------------------------------------------
 
 const data = computed(() =>
   [
     [
       identifier.value.parent_fullname ? t('title.minorName') : t('title.customerName'),
-      identifier.value.titleI8N
-        ? `${t(identifier.value.titleI8N)} ${identifier.value.fullname}`
-        : identifier.value.fullname,
+      appendNameTitle(identifier.value.fullname, identifier.value.titleI18N),
     ],
     [t('title.birthDate'), formatDate(identifier.value.dob) || ''],
     [
@@ -95,20 +80,18 @@ const parentData = computed(() =>
   [
     [
       t('title.parentName'),
-      identifier.value.titleI8N
-        ? `${t(identifier.value.parent_titleI8N)} ${identifier.value.parent_fullname}`
-        : identifier.value.parent_fullname,
+      appendNameTitle(identifier.value.parent_fullname, identifier.value.parent_titleI18N),
     ],
   ].filter((item) => item[1])
 )
 
+function appendNameTitle(
+  fullname: string | null | undefined,
+  titleI18n: string | null | undefined
+) {
+  if (!fullname) return ''
+  return titleI18n ? `${t(titleI18n)} ${fullname}` : fullname
+}
+
 // ----------------------------------------------------------------
-</script> -->
-
-<template>
-  <div></div>
-</template>
-
-<script lang="ts" setup>
-// TODO: Registration Info Card
 </script>

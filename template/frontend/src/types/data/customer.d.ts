@@ -100,21 +100,21 @@ export interface IParentProfile {
 
 export interface ICustomerIdentifier {
   hn: string
-  titleI8N: string
+  titleI18N: string
   fullname: string
   dob: string
-  parent_titleI8N: string;
-  parent_fullname: string;
+  parent_titleI18N: string | null | undefined
+  parent_fullname: string | null | undefined
 }
 
 export interface ICustomerRegistrationIdentifier {
-  id: number | undefined;
-  hn: string;
-  titleI8N: string;
-  fullname: string;
-  dob: string;
-  parent_titleI8N: string;
-  parent_fullname: string;
+  id: number | undefined
+  hn: string
+  titleI18N: string
+  fullname: string
+  dob: string
+  parent_titleI18N: string | null | undefined
+  parent_fullname: string | null | undefined
 }
 
 export interface IExistingCustomerDT {

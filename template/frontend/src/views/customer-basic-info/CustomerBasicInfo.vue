@@ -231,7 +231,7 @@ import { registrationStore, storeRegistrationPersist } from '@/stores/kit'
 async function initCustomerInfo() {
   const fetchCustomerData = async (customerId: number) => {
     const params = { customer_id: customerId }
-    const result = await axios.get('/api/partner-customer/info', { params })
+    const result = await axios.get('/api/customer_account/basic-info', { params })
     return result.data
   }
 
