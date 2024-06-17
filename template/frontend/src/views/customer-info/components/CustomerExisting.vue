@@ -274,7 +274,6 @@ function closeDialog() {
 
 const alreadyHavePendingTestKit = ref()
 
-
 async function checkAlreadyHavePendingTestKit() {
   try {
     const params = { user_id: selected.value.id }
@@ -298,14 +297,13 @@ async function checkAlreadyHavePendingTestKit() {
 // Check Profile Registration ----------------------------------------------------------------
 
 function checkCustomerRegister() {
-  
   const isMinorCustomer = selected.value.parent_id != undefined
 
   if (selected.value) {
     // case: ผู้ปกครอง
     if (route.name == 'registerNewParent') {
       storeCustomerProfile('parent')
-      // TODO: 😺 if parent of minor is already is route.query.pid, push router to consentTypes or registerKit
+
       if (route.query.cid) {
         return router.push({
           name: 'registerCustomerBasicInfo',
@@ -334,7 +332,7 @@ function checkCustomerRegister() {
           params: { cid: selected.value.id },
         })
       }
-    } 
+    }
     // case: ลูกค้าผู้เยาว์
     else if (isMinorCustomer) {
       storeCustomerProfile('customer')
@@ -379,11 +377,13 @@ function checkDisabledSelection(data: IExistingCustomerDT) {
 
 import { registrationStore, storeRegistrationPersist } from '@/stores/kit'
 
-function storeCustomerProfile(profileType:string) {
-  Object.assign(profileType=='customer'?registrationStore.customer:registrationStore.parent, selected.value)
+function storeCustomerProfile(profileType: string) {
+  Object.assign(
+    profileType == 'customer' ? registrationStore.customer : registrationStore.parent,
+    selected.value
+  )
   storeRegistrationPersist()
 }
 
 // -------------------------------------------------------------------------------------------
-
 </script>

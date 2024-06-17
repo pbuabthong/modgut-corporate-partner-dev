@@ -274,7 +274,14 @@ const confirmAddExistingParent = ref()
 async function handleConfirmDialog() {
   // Existing Parent
   if (route.name == 'registerNewMinorBasicInfo' || route.query.pid) {
-    confirmAddExistingParent.value.visible = true
+    if (formData.value.parent_id === Number(route.query.pid)) {
+      router.push({
+        name: 'registerKit',
+        query: { cid: formData.value.id },
+      })
+    } else {
+      confirmAddExistingParent.value.visible = true
+    }
   }
   // for Existing Minor, Existing Adult
   else {
