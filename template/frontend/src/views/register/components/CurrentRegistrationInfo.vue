@@ -1,4 +1,4 @@
-<template>
+<!-- <template>
   <div>
     <BoxDisplay
       v-if="
@@ -103,4 +103,12 @@ const parentData = computed(() =>
 )
 
 // ----------------------------------------------------------------
+</script> -->
+
+<template>
+  <div></div>
+</template>
+
+<script lang="ts" setup>
+// TODO: Registration Info Card
 </script>

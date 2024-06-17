@@ -140,9 +140,10 @@ async function confirmSubmit() {
     const parent_result = await axios.post('/api/customer_account/info', parent, getCSRFConfig()) 
     registrationStore.customer.parent_id = parent_result.data.id
     registrationStore.customer.relation = parent.relation
-    let minor_result
-    if (!route.query.isExistingCustomer) {
-      minor_result = await axios.post(
+
+    // Must not have query cid from parentTypes
+    if (!route.query.cid) {
+      const minor_result = await axios.post(
         '/api/customer_account/info',
         registrationStore.customer,
         getCSRFConfig()
@@ -150,13 +151,13 @@ async function confirmSubmit() {
       handleSuccessfulLeave(minor_result.data.id)
     }
     else {
-      let params = {
-        cid: registrationStore.customer.id,
-        pid: registrationStore.customer.parent_id,
+      const body = {
+        cid: route.query.cid,
+        pid: parent_result.data.id,
         relation: registrationStore.customer.relation,
       }
-      await axios.put('/api/customer_account/parent', params, getCSRFConfig())
-      handleSuccessfulLeave(registrationStore.customer.id)
+      await axios.put('/api/customer_account/parent', body, getCSRFConfig())
+      handleSuccessfulLeave(route.query.cid)
     }
   } catch (error) {
     displayMessage.value.severity = 'error'
@@ -216,14 +217,13 @@ async function handleSuccessfulLeave(cid: any) {
   clearDirty()
   setLoading(true)
   // Store the customer information
-  await refreshCustomerStore(cid)
+  // TODO: refreshCustomerStore(cid)
+  // await refreshCustomerStore(cid)
   router.push({
     name: 'consentTypes',
     query: {
       ...route.query,
       cid,
-      isActive: 'false',
-      isParentPermitted: 'true'
     },
   })
   setLoading(false)
@@ -231,7 +231,6 @@ async function handleSuccessfulLeave(cid: any) {
 
 // Store edited parent profile
 import { registrationStore, storeRegistrationPersist, restoreRegistrationStore } from '@/stores/kit'
-import { refreshCustomerStore } from '@/stores/customer'
 
 function storeParentProfile() {
   Object.assign(registrationStore.parent, parent)
