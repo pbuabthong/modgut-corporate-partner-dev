@@ -233,7 +233,7 @@ async function handleSuccessfulLeave(cid: any) {
 
 // Store edited parent profile
 import { registrationStore, storeRegistrationPersist, restoreRegistrationStore } from '@/stores/kit'
-import { refreshCustomerStore } from '@/stores/customer'
+// import { refreshCustomerStore } from '@/stores/customer'
 
 function storeParentProfile() {
   Object.assign(registrationStore.parent, parent)
