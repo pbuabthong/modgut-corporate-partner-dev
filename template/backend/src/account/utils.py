@@ -68,13 +68,16 @@ def get_role_maximum_accounts(
     if only_available:
         if system_role in ADMIN_UNIT_ROLES:
             current_number_of_accounts = user_display_role.objects.filter(
-                display_role__role__name=system_role, user__partner=partner_obj
+                display_role__role__name=system_role,
+                user__partner=partner_obj,
+                user__is_active=True,
             ).count()
         else:
             current_number_of_accounts = user_display_role.objects.filter(
                 display_role__role__name=system_role,
                 user__partner=partner_obj,
                 user__affiliate=affiliate_obj,
+                user__is_active=True,
             ).count()
         maximum = maximum - current_number_of_accounts
         maximum = maximum if maximum >= 0 else 0
