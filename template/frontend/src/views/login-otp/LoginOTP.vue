@@ -20,10 +20,13 @@
   />
 </template>
 <script lang="ts" setup>
-import { ref } from 'vue'
+import { onBeforeMount, ref } from 'vue'
 
 import FormOTP from './components/FormOTP.vue'
 import FormVerify from './components/FormVerify.vue'
+
+import { useRoute } from 'vue-router'
+const route = useRoute()
 
 import { useDirty } from '@/composables/dirty'
 const { isDirty, setDirty } = useDirty()
@@ -41,16 +44,17 @@ const { isLoading, setLoading } = useLoading(false)
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
 
-const isRequestSent = ref(false)
-const isCounting = ref(false)
-const refCode = ref('')
-const destination = ref('')
 
 // Send OTP Request -------------------------------------------------------------
 
 import axios, { AxiosError } from 'axios'
 import { getCSRFConfig } from '@/utils/auth'
 import { INITIAL_DISPLAY_STATE } from '@/defaults'
+
+const isRequestSent = ref(false)
+const isCounting = ref(false)
+const refCode = ref('')
+const destination = ref('')
 
 const isForceDisabled = ref(false)
 
@@ -94,6 +98,19 @@ async function sendOTPRequest(dest: string) {
     setLoading(false)
   }
 }
+
+// -----------------------------------------------------------------------------
+
+// Check OTP Request Sent ------------------------------------------------------
+
+onBeforeMount(() => {
+  // Check if OTP request has been sent
+  if (!route.query.refCode || !route.query.destination) return
+  refCode.value = route.query.refCode as string
+  destination.value = route.query.destination as string
+  isRequestSent.value = true
+  if (route.query.otp_token) alert(route.query.otp_token)
+})
 
 // -----------------------------------------------------------------------------
 </script>

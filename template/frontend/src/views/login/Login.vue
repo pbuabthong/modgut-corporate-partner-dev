@@ -107,12 +107,27 @@ async function login() {
     const body = { identifier: identifier.value, password: password.value }
     const result = await axios.post('/api/auth/login/username', body, getCSRFConfig())
 
+    // If the returned result has `ref_code`, redirect to OTP page
+    if (result.data.ref_code) {
+      return router.push({
+        name: 'loginOTP',
+        query: {
+          ...route.query,
+          refCode: result.data.ref_code,
+          destination: identifier.value,
+          otp_token: result.data.otp_token, // On development, display OTP token
+        },
+      })
+    }
+
     // Refresh partner data in the store
     await refreshPartnerStore()
 
     // Go to the next page (dashboard or the page before login)
     const redirectPath = route.query.next as string
-    redirectPath ? router.push(redirectPath) : router.push({ name: getDefaultLandingRoute(result.data.system_roles[0]) })
+    redirectPath
+      ? router.push(redirectPath)
+      : router.push({ name: getDefaultLandingRoute(result.data.system_roles[0]) })
   } catch (error) {
     displayMessage.value.isShown = true
     if (error instanceof AxiosError) {

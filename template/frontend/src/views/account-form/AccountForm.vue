@@ -128,15 +128,6 @@
       </template>
       <template #right>
         <div class="sm:tw-w-5/6 tw-w-11/12 tw-mx-auto">
-          <div class="tw-w-full tw-flex tw-items-center tw-justify-end tw-gap-1 tw-mb-8">
-            <div class="tw-font-medium">{{ t('title.status') }} :</div>
-            <SwitchToggler
-              v-model="data.is_active"
-              :offLabel="ACCOUNT_STATUSES[0]"
-              :onLabel="ACCOUNT_STATUSES[1]"
-              class="tw-pl-2"
-            />
-          </div>
           <div class="tw-grid tw-grid-cols-6 tw-gap-3">
             <template v-for="(field, key) in fields">
               <InputBox
@@ -224,7 +215,6 @@ import InlineDisplay from '@/components/InlineDisplay.vue'
 import DataTable from '@/components/DataTable.vue'
 import RichCell from '@/components/RichCell.vue'
 import Dialog from '@/components/Dialog.vue'
-import SwitchToggler from '@/components/SwitchToggler.vue'
 import Message from 'primevue/message'
 import MaximumAccounts from './components/MaximumAccounts.vue'
 import ConfirmEditDialog from './components/ConfirmEditDialog.vue'
@@ -232,7 +222,7 @@ import ConfirmRemoveDialog from './components/ConfirmRemoveDialog.vue'
 import RolePermissions from './components/RolePermissions.vue'
 
 import { IAccount, IAccountDT, IMaximumAccounts } from '@/types/data'
-import { ACCOUNT_STATUSES, ACCOUNT_FORM_INIT_STATE } from '@/defaults/account'
+import { ACCOUNT_FORM_INIT_STATE } from '@/defaults/account'
 import { DEFAULT_FILTERS } from '@/defaults/filtering'
 
 import { useI18n } from 'vue-i18n'

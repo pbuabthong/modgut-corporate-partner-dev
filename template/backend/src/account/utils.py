@@ -68,13 +68,16 @@ def get_role_maximum_accounts(
     if only_available:
         if system_role in ADMIN_UNIT_ROLES:
             current_number_of_accounts = user_display_role.objects.filter(
-                display_role__role__name=system_role, user__partner=partner_obj
+                display_role__role__name=system_role,
+                user__partner=partner_obj,
+                user__is_active=True,
             ).count()
         else:
             current_number_of_accounts = user_display_role.objects.filter(
                 display_role__role__name=system_role,
                 user__partner=partner_obj,
                 user__affiliate=affiliate_obj,
+                user__is_active=True,
             ).count()
         maximum = maximum - current_number_of_accounts
         maximum = maximum if maximum >= 0 else 0
@@ -120,6 +123,12 @@ def is_exactly_ssa(account_system_roles):
         and account_system_roles[0] == "Super Super Admin"
     )
 
+def is_identified_as_ssa_account(account_user_obj):
+    """
+    Check if account user object is super super admin
+    """
+    all_identified_as_admin = account_user_obj.is_superuser and account_user_obj.is_staff and account_user_obj.belong_admin_unit
+    return all_identified_as_admin
 
 def check_permission(user, permissions):
     """

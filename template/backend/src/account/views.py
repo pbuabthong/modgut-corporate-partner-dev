@@ -161,13 +161,17 @@ class AccountInfo(APIView):
             new_staffs = request.data.get("new_staffs")
             affiliate_id = request.data.get("affiliate_id", None)
 
-            # Validate maximum number of accounts
-            new_staff_role_counts = {}
+            # Get system roles of staffs
             system_roles = []
             for staff in new_staffs:
                 system_roles.extend(get_system_roles(staff))
+
+            # Count number of each role
+            new_staff_role_counts = {}
             for role in system_roles:
                 new_staff_role_counts[role] = new_staff_role_counts.get(role, 0) + 1
+
+            # Validate maximum number of accounts
             role_reached_maximum = None
             affiliate_objs = affiliate.objects.filter(id=affiliate_id)
             affiliate_obj = affiliate_objs[0] if len(affiliate_objs) else None
@@ -211,7 +215,6 @@ class AccountInfo(APIView):
                 username = generate_username_from_email(staff["email"])
                 inter_call_code = staff["inter_call_code"] or None
                 account_mobile = staff["account_mobile"] or None
-                is_active = staff["is_active"]
                 belong_admin_unit = any(
                     map(lambda r: r in ADMIN_UNIT_ROLES, get_system_roles(staff))
                 )
@@ -228,7 +231,7 @@ class AccountInfo(APIView):
                     affiliate=affiliate_obj,
                     partner=partner_obj,
                     username=username,
-                    is_active=is_active,
+                    is_active=True, # Always create an active account
                     belong_admin_unit=belong_admin_unit,
                 )
                 new_user.set_unusable_password()
@@ -448,7 +451,7 @@ class AccountInfo(APIView):
                     is_new_admin_role
                     or is_new_affiliate_role
                     or (is_existing_affiliate_role and not is_same_affiliate)
-                ) and not validate_maximum_accounts(1, role, new_affiliate_obj):
+                ) and not validate_maximum_accounts(1, role, new_affiliate_obj, is_active):
                     role_reached_maximum = role
                     break
             if role_reached_maximum:
