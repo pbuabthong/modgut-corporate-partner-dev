@@ -189,7 +189,7 @@ class ConsentRequest(APIView):
                 ws_token=token,
             )
 
-            # Send Email or SMS
+            # Send Email or SMS (G2-1 / G2-2)
             # * BYPASS-ABLE FOR DEVELOPMENT
             if not settings.BYPASS_EXTERNAL_SERVICE:
                 # prepare recipient
@@ -634,6 +634,43 @@ class ConsentResponse(APIView):
                 },
                 status=status.HTTP_500_INTERNAL_SERVER_ERROR,
             )
+        
+        # Send Email or SMS (G2-3 / G2-4)
+        # * BYPASS-ABLE FOR DEVELOPMENT
+        if not settings.BYPASS_EXTERNAL_SERVICE:
+            # prepare recipient
+            pref_lang, partner_name, affiliate_name, recipient = prepare_recipient(requester=request, customer_obj=customer_obj)
+            
+            try:
+                if consent_type == "partner_email":
+                    # Send email to customer using celery
+                    send_email_corp(
+                        mail_template_no="G2-4" if custom_user_obj_parent else "G2-3",
+                        recipient_email_list=[recipient],
+                        pref_lang=pref_lang,
+                        sender_id=request.user.id,
+                        affiliate_name=affiliate_name,
+                        partner_name=partner_name,
+                        destination=contact_account_obj.email,
+                    )
+
+                else:
+                    # Send SMS to customer using celery
+                    sms_recipient = dict(
+                        id=customer_obj.custom_user.id,
+                        partner=request.user.partner.id,
+                    )
+                    send_sms_corp(
+                        mail_template_no="G2-4" if custom_user_obj_parent else "G2-3",
+                        recipient=sms_recipient,
+                        pref_lang=pref_lang,
+                        sender_id=request.user.id,
+                        affiliate_name=affiliate_name,
+                        destination=contact_account_obj.account_mobile,
+                    )
+
+            except Exception as e:
+                logging.error(f"Can't connect to RabbitMQ. {str(e)}")
 
         # Send notification to nurse
         try:
