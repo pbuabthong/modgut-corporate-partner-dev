@@ -14,14 +14,12 @@ from customer.utils import (
     check_customer_clientship_status,
     check_customer_consent,
 )
-from user_account.utils import check_unique_identification_card_number
 from customer.models import register_with_partner
 from partner.models import partner
 from account.models import User
 from user_account.models import customer
 from user_profile.models import custom_user
-from consents.models import consent
-from affiliate.models import affiliate, affiliate_customer
+from affiliate.models import affiliate_customer
 
 from user_profile.serializers import BasicInfoSerializer
 
@@ -104,36 +102,11 @@ class ActivePermission(APIView):
 
 class PermissionRequest(APIView):
     @method_decorator(permission_required("create_customer"))
-    def post(self, request):
+    def put(self, request):
         try:
-            # hn = request.data.get("hn")
-            # if not hn:
-            #     return JsonResponse(
-            #         {
-            #             "error": "HN is required",
-            #             "error_i18n": "hnIsRequired",
-            #         },
-            #         status=status.HTTP_400_BAD_REQUEST,
-            #     )
-
             customer_id = request.data.get("customer_id")
-            parent_id = request.data.get("parent_id", None)
             permission_method = request.data.get("permission_method")
             permission_destination = request.data.get("permission_destination")
-
-            # # Check if the HN is already used
-            # is_hn_already_used = affiliate_customer.objects.filter(
-            #     hn=hn, affiliate=request.user.affiliate
-            # ).exists()
-
-            # if is_hn_already_used:
-            #     return JsonResponse(
-            #         {
-            #             "error": "HN is already used",
-            #             "error_i18n": "hnIsAlreadyUsed",
-            #         },
-            #         status=status.HTTP_400_BAD_REQUEST,
-            #     )
 
             # Get partner object
             partner_obj = partner.objects.get(id=settings.PARTNER_ID)
@@ -144,7 +117,7 @@ class PermissionRequest(APIView):
             )
 
             try:
-                customer_register_with_partner = register_with_partner()
+                customer_register_with_partner = register_with_partner.objects.get(customer_id=customer_id)
                 customer_register_with_partner.customer_id = customer_id
                 customer_register_with_partner.partner = partner_obj
                 customer_register_with_partner.permission_method = permission_method
@@ -155,19 +128,6 @@ class PermissionRequest(APIView):
                 customer_register_with_partner.permission_date = datetime.now()
                 customer_register_with_partner.clientship_status = "active"
                 customer_register_with_partner.save()
-
-                if parent_id:
-                    parent_register_with_partner = register_with_partner()
-                    parent_register_with_partner.customer_id = customer_id
-                    parent_register_with_partner.partner = partner_obj
-                    parent_register_with_partner.permission_method = permission_method
-                    parent_register_with_partner.permission_destination = (
-                        permission_destination
-                    )
-                    parent_register_with_partner.permission_requester = staff_obj
-                    parent_register_with_partner.permission_date = datetime.now()
-                    parent_register_with_partner.clientship_status = "active"
-                    parent_register_with_partner.save()
 
                 return JsonResponse(
                     {
