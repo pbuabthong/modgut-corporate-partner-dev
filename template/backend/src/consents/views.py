@@ -22,6 +22,7 @@ from app_utils.encrypt_pdf import encrypt_pdf
 from app_utils.send_email_partner import send_email_corp
 from app_utils.send_sms_partner import send_sms_corp
 from app_utils.error import CustomErrorAsDict, get_custom_error_dict
+from app_utils.client_noti_utils import dynamic_consent_case, prepare_recipient
 from consents.utils.decrypt import decrypt_customer_info
 from consents.utils.consent import consent_adult_create_pdf, consent_kid_create_pdf
 from authentication.utils import generate_token_from_uid
@@ -191,47 +192,41 @@ class ConsentRequest(APIView):
             # Send Email or SMS
             # * BYPASS-ABLE FOR DEVELOPMENT
             if not settings.BYPASS_EXTERNAL_SERVICE:
-                # create client notification log
-                pref_lang = customer_obj.custom_user.notify_lang[:2].upper()
-                # affiliate_name = affiliate.affiliate.name_th if pref_lang == "TH" else affiliate.affiliate.name_en
-                affiliate_name = (
-                    request.user.affiliate.name_th
-                    if pref_lang == "TH"
-                    else request.user.affiliate.name_en
-                )
-                recipient = dict(
-                    id=None,
-                    partner=request.user.partner.id,
-                    client_receiver=customer_obj.custom_user.id,
-                    title=customer_obj.custom_user.title,
-                    first_name=customer_obj.custom_user.first_name,
-                    middle_name=customer_obj.custom_user.middle_name,
-                    last_name=customer_obj.custom_user.last_name,
-                )
+                # prepare recipient
+                pref_lang, partner_name, affiliate_name, recipient = prepare_recipient(requester=request, customer_obj=customer_obj)
 
+                # dynamiconsent case
+                dynamic_case = dynamic_consent_case(
+                    customer_is_partner_customer=customer_is_partner_customer, 
+                    customer_has_active_consent=customer_has_active_consent, 
+                    is_minor_customer=is_minor_customer, 
+                    parent_is_partner_customer=parent_is_partner_customer
+                )
+                
                 try:
                     if channel == "email":
                         # Send email to customer using celery
                         send_email_corp(
-                            mail_template_no="consent-adult",
+                            mail_template_no="G2-2" if is_minor_customer else "G2-1",
                             recipient_email_list=[recipient],
                             pref_lang=pref_lang,
                             sender_id=request.user.id,
                             affiliate_name=affiliate_name,
-                            url=f"{settings.CSRF_TRUSTED_ORIGINS[0]}/consent/give/{url}",
-                            partner_domain_slug=f"{settings.CSRF_TRUSTED_ORIGINS[0]}",
+                            dynamic_url=f"{settings.CSRF_TRUSTED_ORIGINS[0]}/consent/give/{url}",
+                            dynamic_partner_domain_slug=f"{settings.CSRF_TRUSTED_ORIGINS[0]}",
+                            dynamic_partner_name=partner_name,
+                            dynamic_case=dynamic_case,
                             destination=destination,
                         )
 
                     else:
                         # Send SMS to customer using celery
-                        # sms_recipient = dict(id=customer_obj.custom_user.id, partner=affiliate.affiliate.partner.id)
                         sms_recipient = dict(
                             id=customer_obj.custom_user.id,
                             partner=request.user.partner.id,
                         )
                         send_sms_corp(
-                            mail_template_no="consent-adult",
+                            mail_template_no="G2-2" if is_minor_customer else "G2-1",
                             recipient=sms_recipient,
                             pref_lang=pref_lang,
                             sender_id=request.user.id,
@@ -240,10 +235,8 @@ class ConsentRequest(APIView):
                             destination=destination,
                         )
 
-                except:
-                    error_msg = "Can't connect to RabbitMQ"
-                    Exception(error_msg)
-                    logging.error(error_msg)
+                except Exception as e:
+                    logging.error(f"Can't connect to RabbitMQ. {str(e)}")
 
             response_body = {"token": token}
             if settings.BYPASS_EXTERNAL_SERVICE:
