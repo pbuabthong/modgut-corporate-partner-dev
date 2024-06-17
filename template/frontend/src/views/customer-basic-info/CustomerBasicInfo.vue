@@ -197,7 +197,7 @@ const { getResponseErrorMessage } = useError()
 
 const formData = ref<ICustomerProfile>(JSON.parse(JSON.stringify(CUSTOMER_PROFILE_FORM_INIT_STATE)))
 const parentFormData = ref<ICustomerProfile>()
-import { registrationStore } from '@/stores/kit'
+import { registrationStore, storeRegistrationPersist } from '@/stores/kit'
 
 async function initCustomerInfo() {
   const fetchCustomerData = async (customerId: number) => {
@@ -227,9 +227,6 @@ async function initCustomerInfo() {
       parentFormData.value = await fetchCustomerData(pid)
     }
   }
-
-  console.log('customer', formData.value)
-  console.log('parent', parentFormData.value)
 }
 
 onBeforeMount(async () => {
@@ -422,11 +419,7 @@ async function handleSuccessfulLeave(data: IEmitData) {
       })
     } else {
       // check perm and consent
-
-      // prepare data for create affiliate_customer
       formData.value.hn = data.hn
-
-      console.log(formData.value)
 
       // Adult -------------------------------------------------
       if (!isMinorCustomer.value) {
@@ -461,6 +454,11 @@ async function handleSuccessfulLeave(data: IEmitData) {
             await axios.post('/api/customer_account/info', parentFormData.value, getCSRFConfig())
           }
         }
+
+        // Store customer profile
+        Object.assign(registrationStore.customer, formData.value)
+        storeRegistrationPersist()
+
         return router.push({
           name: 'parentTypes',
           query: {
