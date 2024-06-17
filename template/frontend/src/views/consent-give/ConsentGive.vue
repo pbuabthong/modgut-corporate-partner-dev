@@ -207,7 +207,6 @@ async function decryptURL() {
     }
 
     const result = await axios.get(`/api/consent/response`, params)
-    console.log(result.data);
     
     customer_id.value = result.data.uid
 
