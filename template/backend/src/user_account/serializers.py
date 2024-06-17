@@ -299,7 +299,7 @@ class ExistingUserSerializer(serializers.ModelSerializer):
         request = self.context.get("request", None)
         if not request:
             return False
-        return check_is_affiliate_customer(obj.id, request.user.affiliate, request.user.partner)
+        return check_is_affiliate_customer(obj.id, request.user.affiliate)
     
     def get_account_type(self, obj):
         if obj.parent:

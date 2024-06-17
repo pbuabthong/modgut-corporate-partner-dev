@@ -59,10 +59,10 @@ const route = useRoute()
 
 import axios from 'axios'
 
-const isActive = ref()
-const isPartnerCustomer = ref()
-const parentIsPartnerCustomer = ref()
-const isMinorCustomer = ref()
+const isActive = ref(false)
+const isPartnerCustomer = ref(false)
+const parentIsPartnerCustomer = ref(false)
+const isMinorCustomer = ref(false)
 
 async function initConsentAndPerm() {
   if (
@@ -83,7 +83,6 @@ async function initConsentAndPerm() {
     parentIsPartnerCustomer.value = route.query.parentIsPartnerCustomer === 'true'
     isMinorCustomer.value = route.query.isMinorCustomer === 'true'
   }
-  console.log(isActive.value, isPartnerCustomer.value, parentIsPartnerCustomer.value, isMinorCustomer.value);
 }
 
 initConsentAndPerm()

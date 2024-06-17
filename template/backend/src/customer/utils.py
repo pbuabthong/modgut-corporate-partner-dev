@@ -6,7 +6,7 @@ from customer.models import register_with_partner
 from consents.models import consent
 
 
-def check_is_affiliate_customer(customer_id, request_affiliate, request_partner):
+def check_is_affiliate_customer(customer_id, request_affiliate):
     if customer_id:
         affiliate_customer_objs = affiliate_customer.objects.filter(
             customer_id=customer_id, affiliate=request_affiliate

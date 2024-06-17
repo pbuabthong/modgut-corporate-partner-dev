@@ -158,8 +158,6 @@ async function confirmSubmit() {
       }
       await axios.put('/api/customer_account/parent', body, getCSRFConfig())
       handleSuccessfulLeave(route.query.cid)
-      console.log("TEST");
-      
     }
   } catch (error) {
     displayMessage.value.severity = 'error'
@@ -233,7 +231,6 @@ async function handleSuccessfulLeave(cid: any) {
 
 // Store edited parent profile
 import { registrationStore, storeRegistrationPersist, restoreRegistrationStore } from '@/stores/kit'
-// import { refreshCustomerStore } from '@/stores/customer'
 
 function storeParentProfile() {
   Object.assign(registrationStore.parent, parent)

@@ -214,8 +214,6 @@ async function decryptURL() {
     parent_id.value = result.data.customer_info.parent_id
     is_minor_customer.value = parent_id.value != undefined
 
-    console.log("is_minor_customer", is_minor_customer.value);
-
     is_active.value = result.data.is_active
     is_partner_customer.value = result.data.is_partner_customer
     if (is_minor_customer.value) {

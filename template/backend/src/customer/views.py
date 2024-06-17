@@ -55,23 +55,21 @@ class ActivePermission(APIView):
                         parent_id, request.user.partner
                     )
                     parent_is_affiliate_customer = check_is_affiliate_customer(
-                        parent_id, request.user.affiliate, request.user.partner
+                        parent_id, request.user.affiliate
                     )
                 elif customer_id:
                     parent_is_partner_customer = check_customer_clientship_status(
                         customer_obj.parent.id, request.user.partner
                     )
                     parent_is_affiliate_customer = check_is_affiliate_customer(
-                        customer_obj.parent.id,
-                        request.user.affiliate,
-                        request.user.partner,
+                        customer_obj.parent.id, request.user.affiliate
                     )
 
             customer_is_partner_customer = check_customer_clientship_status(
                 customer_id, request.user.partner
             )
             customer_is_affiliate_customer = check_is_affiliate_customer(
-                customer_id, request.user.affiliate, request.user.partner
+                customer_id, request.user.affiliate
             )
             is_active = check_customer_consent(customer_id)
 
@@ -117,7 +115,9 @@ class PermissionRequest(APIView):
             )
 
             try:
-                customer_register_with_partner = register_with_partner.objects.get(customer_id=customer_id)
+                customer_register_with_partner = register_with_partner.objects.get(
+                    customer_id=customer_id
+                )
                 customer_register_with_partner.customer_id = customer_id
                 customer_register_with_partner.partner = partner_obj
                 customer_register_with_partner.permission_method = permission_method
@@ -138,7 +138,7 @@ class PermissionRequest(APIView):
 
             except Exception as error:
                 logging.error(
-                    "Can't create affiliate_customer and customer_register_with_partner."
+                    f"Can't create affiliate_customer and customer_register_with_partner: {error}"
                 )
                 return JsonResponse(
                     {
@@ -147,7 +147,7 @@ class PermissionRequest(APIView):
                 )
 
         except Exception as error:
-            logging.error("Error while Request Permission.")
+            logging.error(f"Error while Request Permission: {error}")
             return JsonResponse(
                 {
                     "error": str(error),
