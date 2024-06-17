@@ -99,10 +99,10 @@ class ActivePermission(APIView):
 
 
 class PermissionRequest(APIView):
-    @method_decorator(permission_required("create_customer"))
     def put(self, request):
         try:
             customer_id = request.data.get("customer_id")
+            staff_id = request.data.get("staff_id")
             permission_method = request.data.get("permission_method")
             permission_destination = request.data.get("permission_destination")
 
@@ -111,12 +111,12 @@ class PermissionRequest(APIView):
 
             # Get staff object
             staff_obj = User.objects.get(
-                id=request.user.id, partner=settings.PARTNER_ID
+                id=staff_id, partner=partner_obj
             )
 
             try:
                 customer_register_with_partner = register_with_partner.objects.get(
-                    customer_id=customer_id
+                    customer_id=customer_id, partner=partner_obj
                 )
                 customer_register_with_partner.customer_id = customer_id
                 customer_register_with_partner.partner = partner_obj

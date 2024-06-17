@@ -325,6 +325,7 @@ async function createPermission(cid :number) {
 
     const body = {
       customer_id: cid,
+      staff_id: staff_id.value,
       permission_method: consent_type.value,
       permission_destination: consent_destination.value,
     }
@@ -385,7 +386,7 @@ async function handleConsentAndPermission() {
   if (!is_partner_customer.value) {
     createPermission(Number(customer_id.value))
   }
-  if (is_minor_customer && !parent_is_partner_customer) {
+  if (is_minor_customer.value && !parent_is_partner_customer.value) {
     createPermission(parent_id.value)
   }
 }
