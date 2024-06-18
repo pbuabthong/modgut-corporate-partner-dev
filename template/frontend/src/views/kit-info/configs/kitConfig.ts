@@ -28,8 +28,8 @@ export const config = {
     label: 'title.consentRequester',
     span: 'lg:tw-col-span-3 tw-col-span-6',
   },
-  consent_type: {
-    dataKey: 'consent_type',
+  consent_method: {
+    dataKey: 'consent_method',
     label: 'title.consentType',
     span: 'lg:tw-col-span-3 tw-col-span-6',
   },

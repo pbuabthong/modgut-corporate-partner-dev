@@ -53,7 +53,7 @@
         />
         <InputBox
           id="consent-method"
-          :modelValue="consentInfo.consent_type"
+          :modelValue="consentInfo.consent_method"
           :label="t('title.consentType')"
           :disabled="true"
         />
