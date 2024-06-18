@@ -259,7 +259,7 @@ function handleSelectExisting() {
   if (!selected.value) return
   if (isAffiliateCustomer.value) {
     route.meta.bypass = true
-    return router.push({ name: 'registerKit', query: { cid: selected.value.id } })
+    return router.push({ name: 'registerKit', query: { ...route.query, cid: selected.value.id } })
   }
   emit('selectExisting', selected.value.id)
   chosen.value = true
@@ -308,13 +308,14 @@ function checkCustomerRegister() {
         return router.push({
           name: 'registerCustomerBasicInfo',
           params: { cid: route.query.cid as string },
-          query: { pid: selected.value.id },
+          query: { ...route.query, pid: selected.value.id },
         })
       }
       // case: เจอลูกค้าผู้ใหญ่ที่เคยลงทะเบียน
       return router.push({
         name: 'registerNewMinorBasicInfo',
         params: { pid: selected.value.id },
+        query: { ...route.query },
       })
     }
     // case: ลูกค้าผู้ใหญ่
@@ -330,6 +331,7 @@ function checkCustomerRegister() {
         return router.push({
           name: 'registerCustomerBasicInfo',
           params: { cid: selected.value.id },
+          query: { ...route.query },
         })
       }
     }
@@ -339,12 +341,13 @@ function checkCustomerRegister() {
       if (selected.value.is_partner_customer && selected.value.is_affiliate_customer) {
         return router.push({
           name: 'parentTypes',
-          query: { cid: selected.value.id },
+          query: { ...route.query, cid: selected.value.id },
         })
       }
       return router.push({
         name: 'registerCustomerBasicInfo',
         params: { cid: selected.value.id },
+        query: { ...route.query },
       })
     }
   }
