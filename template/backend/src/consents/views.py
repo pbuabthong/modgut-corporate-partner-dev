@@ -779,7 +779,7 @@ class ConsentWithdraw(APIView):
                 if withdrawal_type == "partner_email":
                     # Send email to customer using celery
                     send_email_corp(
-                        mail_template_no="G2-6" if customer_obj.parent else "G2-5",
+                        mail_template_no="G2-8" if customer_obj.parent else "G2-7",
                         recipient_email_list=[recipient],
                         pref_lang=pref_lang,
                         sender_id=request.user.id,
@@ -796,7 +796,7 @@ class ConsentWithdraw(APIView):
                         partner=request.user.partner.id,
                     )
                     send_sms_corp(
-                        mail_template_no="G2-6" if customer_obj.parent else "G2-5",
+                        mail_template_no="G2-8" if customer_obj.parent else "G2-7",
                         recipient=sms_recipient,
                         pref_lang=pref_lang,
                         sender_id=request.user.id,
@@ -896,7 +896,7 @@ class ConsentWithdraw(APIView):
                 pref_lang, partner_name, affiliate_name, recipient = prepare_recipient(requester=request, customer_obj=customer_obj)
                 
                 try:
-                    if consent_type == "partner_email":
+                    if consent_method == "partner_email":
                         # Send email to customer using celery
                         send_email_corp(
                             mail_template_no="G2-6" if customer_obj.parent else "G2-5",
