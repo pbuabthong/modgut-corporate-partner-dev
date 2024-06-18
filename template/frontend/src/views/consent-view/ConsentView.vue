@@ -40,7 +40,7 @@
         />
         <InputBox
           id="consent-method"
-          :modelValue="consentInfo.consent_type"
+          :modelValue="consentInfo.consent_method"
           :label="t('title.consentType')"
           :disabled="true"
           readOnly
@@ -101,6 +101,7 @@ async function getActiveConsent() {
       params: { user_id: route.params.customer_id },
     })
     consentInfo.value = result.data as IConsentInfo
+    
     consentInfo.value.consent_date = dayjs(consentInfo.value.consent_date).format('DD/MM/YYYY')
     consentFile.value = `${window.location.origin}/api/consent/files/${result.data.file_path}`
   } catch (error) {
