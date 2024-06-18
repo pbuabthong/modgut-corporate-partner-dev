@@ -285,7 +285,7 @@ async function handleConfirmDialog() {
     if (formData.value.parent_id === Number(route.query.pid)) {
       router.push({
         name: 'registerKit',
-        query: { cid: formData.value.id },
+        query: { ...route.query, cid: formData.value.id },
       })
     } else {
       confirmAddExistingParent.value.visible = true
@@ -300,14 +300,12 @@ async function handleConfirmDialog() {
         if (!isActive.value || !isPartnerCustomer.value) {
           return router.push({
             name: 'consentTypes',
-            query: {
-              cid: formData.value.id,
-            },
+            query: { ...route.query, cid: formData.value.id },
           })
         } else if (isActive.value && isPartnerCustomer.value) {
           return router.push({
             name: 'registerKit',
-            query: { cid: formData.value.id },
+            query: { ...route.query, cid: formData.value.id },
           })
         }
       } else {
@@ -319,9 +317,7 @@ async function handleConfirmDialog() {
       if (isAffiliateCustomer.value) {
         return router.push({
           name: 'parentTypes',
-          query: {
-            cid: formData.value.id,
-          },
+          query: { ...route.query, cid: formData.value.id },
         })
       } else {
         confirmAddExistingCustomer.value.visible = true
@@ -401,9 +397,7 @@ async function handleSuccessfulLeave(data: IEmitData) {
       // go to parentTypes
       return router.push({
         name: 'parentTypes',
-        query: {
-          cid: result.data.id,
-        },
+        query: { ...route.query, cid: result.data.id },
       })
     }
 
@@ -428,9 +422,7 @@ async function handleSuccessfulLeave(data: IEmitData) {
       // go to parentTypes
       return router.push({
         name: 'parentTypes',
-        query: {
-          cid: formData.value.id,
-        },
+        query: { ...route.query, cid: formData.value.id },
       })
     } else {
       // check perm and consent
@@ -445,12 +437,13 @@ async function handleSuccessfulLeave(data: IEmitData) {
         if (!isActive.value || !isPartnerCustomer.value) {
           return router.push({
             name: 'consentTypes',
-            query: {
-              cid: formData.value.id,
-            },
+            query: { ...route.query, cid: formData.value.id },
           })
         }
-        return router.push({ name: 'registerKit', query: { cid: formData.value.id } })
+        return router.push({
+          name: 'registerKit',
+          query: { ...route.query, cid: formData.value.id },
+        })
       }
 
       // Minor -------------------------------------------------
@@ -476,9 +469,7 @@ async function handleSuccessfulLeave(data: IEmitData) {
 
         return router.push({
           name: 'parentTypes',
-          query: {
-            cid: formData.value.id,
-          },
+          query: { ...route.query, cid: formData.value.id },
         })
       }
     }
