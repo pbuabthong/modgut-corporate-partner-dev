@@ -157,7 +157,7 @@
     </Container>
 
     <div
-      v-if="route.name == 'registerCustomerBasicInfo'"
+      v-if="route.name == 'registerCustomerBasicInfo' || route.name == 'registerNewMinorBasicInfo'"
       class="tw-flex tw-justify-between tw-items-center"
     >
       <Button
@@ -224,32 +224,36 @@ const { getResponseErrorMessage } = useError()
 
 // Customer Data --------------------------------------------------
 
-import { useCustomer } from '@/composables/customer'
-const { getCustomerInfo } = useCustomer()
-
 const formData = ref<ICustomerProfile>(JSON.parse(JSON.stringify(CUSTOMER_PROFILE_FORM_INIT_STATE)))
 const parentFormData = ref<ICustomerProfile>()
 import { registrationStore, storeRegistrationPersist } from '@/stores/kit'
 
-// Get customer information from API
 async function initCustomerInfo() {
-  if (route.name == 'registerNewMinorBasicInfo') {
+  const fetchCustomerData = async (customerId: number) => {
+    const params = { customer_id: customerId }
+    const result = await axios.get('/api/partner-customer/info', { params })
+    return result.data
+  }
+
+  const parseRouteParam = (param: string | string[]) => {
+    const paramString = Array.isArray(param) ? param[0] : param
+    return parseInt(paramString, 10)
+  }
+
+  if (route.name === 'registerNewMinorBasicInfo') {
     // for minor
     formData.value = registrationStore.customer
     // for parent
-    const pidParam = route.params.pid
-    const pidString = Array.isArray(pidParam) ? pidParam[0] : pidParam
-    const pid = parseInt(pidString, 10)
-    parentFormData.value = await getCustomerInfo(pid)
+    const pid = parseRouteParam(route.params.pid)
+    parentFormData.value = await fetchCustomerData(pid)
   } else {
-    const cidParam = route.params.cid
-    const cidString = Array.isArray(cidParam) ? cidParam[0] : cidParam
-    const cid = parseInt(cidString, 10)
-    formData.value = await getCustomerInfo(cid)
-    // get parent data if is minor customer
+    const cid = parseRouteParam(route.params.cid)
+    formData.value = await fetchCustomerData(cid)
+
+    // get parent data if customer is minor
     if (formData.value.parent_id) {
-      const pid = formData.value.parent_id
-      parentFormData.value = await getCustomerInfo(Number(route.query.pid) || pid)
+      const pid = Number(route.query.pid) || formData.value.parent_id
+      parentFormData.value = await fetchCustomerData(pid)
     }
   }
   updateFormConfig()
@@ -302,14 +306,54 @@ function formatType(field: any) {
 const confirmAddExistingCustomer = ref()
 const confirmAddExistingParent = ref()
 
-function handleConfirmDialog() {
+async function handleConfirmDialog() {
   // Existing Parent
   if (route.name == 'registerNewMinorBasicInfo' || route.query.pid) {
-    confirmAddExistingParent.value.visible = true
+    if (formData.value.parent_id === Number(route.query.pid)) {
+      router.push({
+        name: 'registerKit',
+        query: { cid: formData.value.id },
+      })
+    } else {
+      confirmAddExistingParent.value.visible = true
+    }
   }
   // for Existing Minor, Existing Adult
-  else if (!route.query.pid) {
-    confirmAddExistingCustomer.value.visible = true
+  else {
+    await initCustomerPermission()
+    // Adult
+    if (!isMinorCustomer.value) {
+      if (isAffiliateCustomer.value) {
+        if (!isActive.value || !isPartnerCustomer.value) {
+          return router.push({
+            name: 'consentTypes',
+            query: {
+              cid: formData.value.id,
+            },
+          })
+        } else if (isActive.value && isPartnerCustomer.value) {
+          return router.push({
+            name: 'registerKit',
+            query: { cid: formData.value.id },
+          })
+        }
+      } else {
+        confirmAddExistingCustomer.value.visible = true
+      }
+    }
+    // Minor
+    else {
+      if (isAffiliateCustomer.value) {
+        return router.push({
+          name: 'parentTypes',
+          query: {
+            cid: formData.value.id,
+          },
+        })
+      } else {
+        confirmAddExistingCustomer.value.visible = true
+      }
+    }
   }
 }
 
@@ -321,7 +365,39 @@ interface IEmitData {
   success: boolean
   hn: string
   cid: string
+  relation: string
   from: string
+}
+
+const isActive = ref()
+const isPartnerCustomer = ref()
+const isAffiliateCustomer = ref()
+const isMinorCustomer = ref()
+const parentIsPartnerCustomer = ref()
+const parentIsAffiliateCustomer = ref()
+
+async function initCustomerPermission() {
+  let params
+  // New Minor // Existing Parent
+  if (route.name == 'registerNewMinorBasicInfo' && parentFormData.value) {
+    params = { parent_id: parentFormData.value.id, is_minor_customer: true }
+    isMinorCustomer.value = true
+  }
+  // Other
+  else {
+    params = { customer_id: formData.value.id }
+    isMinorCustomer.value = formData.value.parent_id != undefined
+  }
+
+  const customerPermission = await axios.get('/api/partner-customer/is-permitted', { params })
+  isPartnerCustomer.value = customerPermission.data.is_partner_customer
+  isAffiliateCustomer.value = customerPermission.data.is_affiliate_customer
+  isActive.value = customerPermission.data.is_active
+
+  if (isMinorCustomer.value) {
+    parentIsPartnerCustomer.value = customerPermission.data.parent_is_partner_customer
+    parentIsAffiliateCustomer.value = customerPermission.data.parent_is_affiliate_customer
+  }
 }
 
 async function handleSuccessfulLeave(data: IEmitData) {
@@ -334,107 +410,101 @@ async function handleSuccessfulLeave(data: IEmitData) {
     if (isLoading.value) return
     setLoading(true)
 
-    // 🟢 New Customer
-    // 📌 New Minor: Existing Adult
-    if (data.from == 'registerNewMinorBasicInfo' && parentFormData.value) {
-      const params = { parent_id: parentFormData.value.id, is_minor_customer: true }
-      const customerPermission = await axios.get('/api/partner-customer/is-permitted', { params })
+    // trigger emit from dialog ConfirmAddExistingParent
+    if (data.from == 'NewMinorExistingParent' && parentFormData.value) {
+      // create New Minor
+      formData.value.parent_id = parentFormData.value.id
+      formData.value.relation = data.relation
+      const result = await axios.post('/api/customer_account/info', formData.value, getCSRFConfig())
+
+      // check perm and consent
+      await initCustomerPermission()
+
+      // if Existing Parent not in this Affiliate, create it
+      if (!parentIsAffiliateCustomer.value) {
+        await axios.post('/api/customer_account/info', parentFormData.value, getCSRFConfig())
+      }
+
+      // go to parentTypes
       return router.push({
-        name: 'consentTypes',
+        name: 'parentTypes',
         query: {
-          cid: data.cid,
-          hn: data.hn,
-          isActive: customerPermission.data.is_active,
-          isPermitted: customerPermission.data.is_permitted,
-          isParentPermitted: customerPermission.data.is_parent_permitted,
-          isMinorCustomer: 'true',
+          cid: result.data.id,
         },
       })
     }
-    // --------------------------------------------
 
-    // 🟢 Existing Customer
-    else {
-      const params = { customer_id: formData.value.id }
-      const customerPermission = await axios.get('/api/partner-customer/is-permitted', { params })
+    // trigger emit from dialog ConfirmAddExistingParent
+    else if (data.from == 'MinorUpdateParent' && parentFormData.value) {
+      // update Parent
+      const body = {
+        cid: formData.value.id,
+        pid: route.query.pid,
+        relation: data.relation,
+      }
+      await axios.put('/api/customer_account/parent', body, getCSRFConfig())
 
-      // check consent and permission
-      const isMinorCustomer = formData.value.parent_id != undefined
-      if (!isMinorCustomer) {
-        // routing to consent if not have perm/consent
+      // check perm and consent
+      await initCustomerPermission()
 
-        // 📌 Existing Adult: diff partner
-        if (!customerPermission.data.is_partner_customer) {
+      // if Existing Parent not in this Affiliate, create it
+      if (!parentIsAffiliateCustomer.value) {
+        await axios.post('/api/customer_account/info', parentFormData.value, getCSRFConfig())
+      }
+
+      // go to parentTypes
+      return router.push({
+        name: 'parentTypes',
+        query: {
+          cid: formData.value.id,
+        },
+      })
+    } else {
+      // check perm and consent
+      formData.value.hn = data.hn
+
+      // Adult -------------------------------------------------
+      if (!isMinorCustomer.value) {
+        // curr.partner diff.aff || diff.partner
+        if ((isPartnerCustomer.value && !isAffiliateCustomer.value) || !isPartnerCustomer.value) {
+          await axios.post('/api/customer_account/info', formData.value, getCSRFConfig())
+        }
+        if (!isActive.value || !isPartnerCustomer.value) {
           return router.push({
             name: 'consentTypes',
             query: {
               cid: formData.value.id,
-              hn: data.hn ? data.hn : formData.value.hn,
-              isActive: customerPermission.data.is_active,
-              isPermitted: customerPermission.data.is_permitted,
-              isExistingCustomer: 'true',
             },
           })
         }
-        // --------------------------------------------
+        return router.push({ name: 'registerKit', query: { cid: formData.value.id } })
+      }
 
-        // customer already in this partner and this affiliate, routing to registerKit
-        if (
-          customerPermission.data.is_partner_customer &&
-          customerPermission.data.is_affiliate_customer
-        ) {
-          return router.push({ name: 'registerKit', query: { cid: formData.value.id } })
-        }
-        // --------------------------------------------
-
-        // 📌 Existing Adult: same partner, diff affiliate
-        else if (
-          customerPermission.data.is_partner_customer &&
-          !customerPermission.data.is_affiliate_customer
-        ) {
-          formData.value.hn = data.hn
+      // Minor -------------------------------------------------
+      else {
+        // curr.partner diff.aff || diff.partner
+        if ((isPartnerCustomer.value && !isAffiliateCustomer.value) || !isPartnerCustomer.value) {
           await axios.post('/api/customer_account/info', formData.value, getCSRFConfig())
-
-          // 📌 Existing Adult: same partner, diff affiliate, not consent
-          if (!customerPermission.data.is_active || !customerPermission.data.is_permitted) {
-            return router.push({
-              name: 'consentTypes',
-              query: {
-                cid: formData.value.id,
-                hn: data.hn ? data.hn : formData.value.hn,
-                isActive: customerPermission.data.is_active,
-                isPermitted: customerPermission.data.is_permitted,
-                isExistingCustomer: 'true',
-              },
-            })
+        }
+        // Parent ----------------------------------------------
+        // curr.partner diff.aff || diff.partner
+        if (
+          (parentIsPartnerCustomer.value && !parentIsAffiliateCustomer.value) ||
+          !parentIsPartnerCustomer.value
+        ) {
+          if (parentFormData.value) {
+            await axios.post('/api/customer_account/info', parentFormData.value, getCSRFConfig())
           }
+        }
 
-          // 📌 Existing Adult: same partner, diff affiliate, have consent
-          return router.push({ name: 'registerKit', query: { cid: formData.value.id } })
-        }
-        // --------------------------------------------
-      } else if (isMinorCustomer) {
-        // 📌 Existing Minor: same partner, diff affiliate
-        // 📌 Existing Parent: same partner, diff affiliate
-        storeCustomerProfile(data.hn)
-        if (
-          customerPermission.data.is_partner_customer &&
-          !customerPermission.data.is_affiliate_customer
-        ) {
-          formData.value.hn = data.hn
-          await axios.post('/api/customer_account/info', formData.value, getCSRFConfig())
-        }
+        // Store customer profile
+        Object.assign(registrationStore.customer, formData.value)
+        storeRegistrationPersist()
 
         return router.push({
           name: 'parentTypes',
           query: {
             cid: formData.value.id,
-            hn: data.hn ? data.hn : formData.value.hn,
-            isActive: customerPermission.data.is_active,
-            isPermitted: customerPermission.data.is_permitted,
-            isParentPermitted: customerPermission.data.is_parent_permitted,
-            isMinorCustomer: 'true',
-            isExistingCustomer: 'true',
           },
         })
       }
@@ -454,12 +524,5 @@ async function handleSuccessfulLeave(data: IEmitData) {
   } finally {
     setLoading(false)
   }
-}
-
-// Store customer profile
-function storeCustomerProfile(hn?: string) {
-  Object.assign(registrationStore.customer, formData.value)
-  registrationStore.customer.hn = hn ? hn : formData.value.hn
-  storeRegistrationPersist()
 }
 </script>

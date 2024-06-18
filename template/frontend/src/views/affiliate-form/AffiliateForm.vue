@@ -80,23 +80,13 @@
             </template>
           </DataTable>
         </template>
-        <template v-else-if="route.name === 'editAffiliate'">
-          <TitleBox
-            :title="t('title.dataBeforeChange')"
-            backgroundClass="tw-bg-pri-900 tw-text-white"
-            class="tw-mb-6"
-          />
-          <DataBeforeChange class="tw-w-full" :data="dataBeforeChange">
-            <tr v-if="siteAdminBeforeChange.id">
-              <td class="tw-text-slate-500 sm:tw-min-w-[6rem] tw-text-left">
-                {{ t('title.siteAdmin') }}
-              </td>
-              <td class="tw-w-auto">
-                <SiteAdminButton :data="siteAdminBeforeChange" />
-              </td>
-            </tr>
-          </DataBeforeChange>
-        </template>
+        <AffiliateData
+          v-else-if="route.name === 'editAffiliate'"
+          :data="affiliate"
+          :siteAdmin="siteAdmin"
+          :maximumAccounts="maximumAccounts"
+          :availableAccounts="availableAccounts"
+        />
       </template>
       <template #right>
         <div class="sm:tw-w-2/3 tw-w-11/12 tw-mx-auto xl:tw-mt-auto tw-mt-10">
@@ -202,7 +192,7 @@
       <template #bottom>
         <div class="tw-flex tw-items-center tw-justify-end tw-gap-3 tw-mt-12">
           <Button
-            @click="router.push({ name: 'affiliates' })"
+            @click="router.go(-1)"
             :label="t('common.cancel')"
             icon="fa-solid fa-xmark"
             buttonType="rightSlash"
@@ -294,7 +284,6 @@ import axios, { AxiosError } from 'axios'
 import Container from '@/components/Container.vue'
 import InlineDisplay from '@/components/InlineDisplay.vue'
 import DataTable from '@/components/DataTable.vue'
-import TitleBox from '@/components/TitleBox.vue'
 import Dialog from '@/components/Dialog.vue'
 import RichCell from '@/components/RichCell.vue'
 import Header from '@/components/Header.vue'
@@ -303,10 +292,9 @@ import ConfirmEditDialog from './components/ConfirmEditDialog.vue'
 import ConfirmRemoveDialog from './components/ConfirmRemoveDialog.vue'
 import NamingInstruction from './components/NamingInstruction.vue'
 import ConfirmUpdateStatusDialog from './components/ConfirmUpdateStatusDialog.vue'
-import DataBeforeChange from './components/DataBeforeChange.vue'
 import SelectExistingModal from './components/SelectExistingModal.vue'
 import SwitchToggler from '@/components/SwitchToggler.vue'
-import SiteAdminButton from './components/SiteAdminButton.vue'
+import AffiliateData from './components/AffiliateData.vue'
 
 import type { IAffiliate } from '@/types/data'
 import { AFFILIATE_FORM_INIT_STATE, AFFILIATE_STATUSES } from '@/defaults'
@@ -434,14 +422,14 @@ const confirming = ref(false)
 const successMessage = ref<string>('')
 
 // Data of the form
-const data = reactive<IAffiliate>({ ...AFFILIATE_FORM_INIT_STATE })
+const data = ref<IAffiliate>({ ...AFFILIATE_FORM_INIT_STATE })
 const tempAffiliateInstance = ref<IAffiliate>()
 
 // Reset data of the form to initial state
 function resetAffiliateFormData() {
   isSiteAdminSection.value = false
   Object.entries(AFFILIATE_FORM_INIT_STATE).forEach(([key, val]) => {
-    data[key as keyof IAffiliate] = val as never
+    data.value[key as keyof IAffiliate] = val as never
   })
 }
 
@@ -450,10 +438,10 @@ function addAffiliate() {
   displayMessage.value.isShown = false
   try {
     // Generate temporary id with timestamp
-    data.id = `TEMP_${dayjs().unix()}`
+    data.value.id = `TEMP_${dayjs().unix()}`
 
     // Validation
-    const validation = validateAffiliate(data)
+    const validation = validateAffiliate(data.value)
     if (validation.error) throw validation.error
 
     // Check localized name, if not exist, duplicate English name
@@ -574,7 +562,7 @@ function confirmEditAffiliate() {
     // Prevent adding TH name if it's the same as EN name
     if (key === 'name_th' && val === affiliate.name_en) return
     // Assign to data
-    data[key as keyof IAffiliate] = val as never
+    data.value[key as keyof IAffiliate] = val as never
   })
   Object.entries(account).forEach(([key, val]) => {
     if (account.id != null) isSelectedExisting.value = true
@@ -601,59 +589,21 @@ function removeAddedAffiliate(affiliate: IAffiliate) {
 
 // Edting page ------------------------------------------------------------------------------------
 
-import { ROLE_IDS } from '@/modules/role'
+import { useAffiliateInfo } from '@/views/affiliate-info/composables/affiliateInfo'
+const { affiliate, siteAdmin, maximumAccounts, availableAccounts, loadAffiliateInfo } =
+  useAffiliateInfo()
 
 const dataBeforeChange = ref<IAffiliate>({ ...AFFILIATE_FORM_INIT_STATE })
 const id = ref<string>()
 
-async function getSpecificAffiliate(affiliateId: string) {
-  try {
-    const params = { params: { affiliate_id: affiliateId } }
-    const result = await axios.get('/api/affiliate/info', params)
-    Object.assign(data, result.data as IAffiliate)
-    // Assign to dataBeforeChange
-    dataBeforeChange.value = JSON.parse(JSON.stringify(data))
-  } catch (error) {
-    console.error(error)
-    displayMessage.value.severity = 'error'
-    if (error instanceof AxiosError) {
-      const e = getResponseErrorMessage(error)
-      displayMessage.value.message = e.message
-    }
-    displayMessage.value.isShown = true
-  }
+async function initAffiliate() {
+  await loadAffiliateInfo(route.params.id as string)
+  data.value = JSON.parse(JSON.stringify(affiliate.value))
+  dataBeforeChange.value = JSON.parse(JSON.stringify(data.value))
 }
 
-// Get Site Admin
-
-const siteAdminBeforeChange = ref<IAccount>({ ...ACCOUNT_FORM_INIT_STATE })
-
-async function getSiteAdmin() {
-  const params = { role_id: ROLE_IDS['Site Admin'], affiliate_id: route.params.id }
-  try {
-    const result = await axios.get('/api/staff_account/list', { params })
-    if (result.data[0]) siteAdminBeforeChange.value = JSON.parse(JSON.stringify(result.data[0]))
-  } catch (error) {
-    console.error(error)
-    displayMessage.value.severity = 'error'
-    if (error instanceof AxiosError) {
-      const e = getResponseErrorMessage(error)
-      displayMessage.value.message = e.message
-    } else {
-      displayMessage.value.message = t('error.unknown')
-    }
-    displayMessage.value.isShown = true
-  }
-}
-
-// On editing page
-if (route.name === 'editAffiliate') {
-  ;(async () => {
-    id.value = route.params.id as string
-    await getSpecificAffiliate(id.value)
-    await getSiteAdmin()
-  })()
-}
+// Load affiliate information
+if (route.name === 'editAffiliate') initAffiliate()
 
 // -------------------------------------------------------------------------------------------------
 
@@ -668,7 +618,7 @@ function updateStatus() {
 
 // Update affiliate status and close the dialog
 function confirmUpdateStatus() {
-  data.is_active = !data.is_active
+  data.value.is_active = !data.value.is_active
   confirmUpdateStatusDialog.value.visible = false
 }
 
@@ -688,7 +638,7 @@ watch(data, () => {
 // Handle successful close
 function handleSuccessfulClose() {
   clearDirty()
-  router.push({ name: 'affiliates' })
+  router.go(-1)
 }
 
 // ------------------------------------------------------------------------------------------------
@@ -722,7 +672,7 @@ function submit() {
   // Send submit request
   try {
     id.value = route.params.id as string
-    const validation = validateAffiliate(data)
+    const validation = validateAffiliate(data.value)
     if (validation.error) throw validation.error
     displayMessage.value.isShown = false
     saveSpecificAffiliate(id.value)
@@ -814,12 +764,12 @@ async function saveSpecificAffiliate(affiliateId: string) {
   try {
     const body = {
       id: affiliateId,
-      name_en: data.name_en,
-      name_th: data.name_th,
-      location: data.location,
-      type: data.type,
-      primary_email: data.primary_email,
-      is_active: data.is_active,
+      name_en: data.value.name_en,
+      name_th: data.value.name_th,
+      location: data.value.location,
+      type: data.value.type,
+      primary_email: data.value.primary_email,
+      is_active: data.value.is_active,
     }
     const result = await axios.put(`/api/affiliate/info`, body, getCSRFConfig())
     confirming.value = true

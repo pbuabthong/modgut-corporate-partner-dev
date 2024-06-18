@@ -1,6 +1,6 @@
 <template>
   <div class="tw-flex tw-justify-between">
-    <div class="tw-flex tw-items-center tw-mb-2">
+    <div class="tw-flex tw-items-center">
       <div
         v-if="icon"
         :key="icon"

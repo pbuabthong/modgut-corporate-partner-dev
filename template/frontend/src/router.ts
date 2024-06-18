@@ -38,6 +38,12 @@ const router = createRouter({
           meta: { title: 'Add new Affiliate', permissions: ['create_affiliate'], isGroup: true },
         },
         {
+          path: 'affiliate/info/:id',
+          name: 'viewAffiliate',
+          component: () => import('./views/affiliate-info/AffiliateInfo.vue'),
+          meta: { title: 'View Affiliate', permissions: ['custom_view_affiliate'], isGroup: true },
+        },
+        {
           path: 'affiliate/edit/:id',
           name: 'editAffiliate',
           component: () => import('./views/affiliate-form/AffiliateForm.vue'),
@@ -316,7 +322,7 @@ const router = createRouter({
       component: () => import('./templates/light/Light.vue'),
       children: [
         {
-          path: 'give/:uidb64/:pidb64/:token/:contact/:consent_type/:staff_id/:ws_token/:hn/:is_active/:is_permitted/:is_parent_permitted',
+          path: 'give/:uidb64/:token/:contact/:consent_type/:staff_id/:ws_token',
           name: 'customerGiveConsent',
           component: () => import('./views/consent-give/ConsentGive.vue'),
           meta: { title: 'Customer Give Consent', cannotExit: true },
