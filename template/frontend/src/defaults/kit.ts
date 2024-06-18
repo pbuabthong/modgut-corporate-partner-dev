@@ -27,7 +27,7 @@ export const TEST_KIT_INFO_INIT_STATE: ITestKitInfo = {
   register_date: '',
   consent_date: '',
   consent_destination: '',
-  consent_type: '',
+  consent_method: '',
   consent_requester: '',
   status: '',
   partner_report_status: null,
