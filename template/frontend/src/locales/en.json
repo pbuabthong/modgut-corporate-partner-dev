@@ -167,6 +167,7 @@
     "requestToRegisterAdult": "Request to Register Adult Account",
     "consentForMinor": "Consent Document for Minor",
     "consentForAdult": "Consent Document for Adult",
+    "forWithdraw":  "Withdraw Consent Document",
     "affiliateStaffInfo": "Affiliate's Staff Information",
     "numberOfAffiliateAccounts": "Number of Accounts in Affiliate"
   },

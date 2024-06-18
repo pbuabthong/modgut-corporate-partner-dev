@@ -2,6 +2,7 @@
   <div class="tw-relative">
     <div class="tw-flex xl:tw-absolute">
       <RequestList
+        :isWithdraw="isWithdraw"
         :isActive="isActive"
         :isPartnerCustomer="isPartnerCustomer"
         :parentIsPartnerCustomer="parentIsPartnerCustomer"
@@ -59,12 +60,14 @@ const route = useRoute()
 
 import axios from 'axios'
 
+const isWithdraw = ref(false)
 const isActive = ref(false)
 const isPartnerCustomer = ref(false)
 const parentIsPartnerCustomer = ref(false)
 const isMinorCustomer = ref(false)
 
 async function initConsentAndPerm() {
+  isWithdraw.value = route.query.isWithdraw === 'true'
   if (
     route.query.isActive == undefined &&
     route.query.isPartnerCustomer == undefined &&
@@ -88,7 +91,7 @@ async function initConsentAndPerm() {
 initConsentAndPerm()
 
 const getTitle = computed(() => {
-  if (route.query.isWithdraw) {
+  if (isWithdraw.value) {
     return t('instruction.chooseWithdrawConsentTypes')
   } else if (isActive.value && !isPartnerCustomer.value) {
     return `${t('instruction.chooseconsentTypes[1]')}<br>${t('instruction.chooseconsentTypes[2]')}`
