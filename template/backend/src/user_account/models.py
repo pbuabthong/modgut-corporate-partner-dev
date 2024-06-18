@@ -37,6 +37,9 @@ class customer(models.Model):
 
 
 class parental_history(models.Model):
+    class Meta:
+        db_table = "user_profile_parental_history"
+        managed = False
     parent = models.ForeignKey(customer, on_delete=models.CASCADE, related_name='parent_histories')
     child = models.ForeignKey(customer, on_delete=models.CASCADE, related_name='child_histories')
     status = models.CharField(max_length=10, choices=STATUS_CHOICES)
