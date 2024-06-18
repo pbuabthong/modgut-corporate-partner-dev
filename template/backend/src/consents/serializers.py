@@ -12,7 +12,6 @@ User = get_user_model()
 class ConsentSerializer(serializers.ModelSerializer):
     consent_requester = serializers.SerializerMethodField()
     amount = serializers.SerializerMethodField()
-    consent_type = serializers.SerializerMethodField()
     consent_method = serializers.SerializerMethodField()
 
     class Meta:
@@ -20,7 +19,6 @@ class ConsentSerializer(serializers.ModelSerializer):
         fields = [
             "consent_date",
             "consent_destination",
-            "consent_type",
             "consent_method",
             "consent_requester",
             "amount",
@@ -40,18 +38,13 @@ class ConsentSerializer(serializers.ModelSerializer):
             )
         return None
 
-    def get_consent_type(self, obj):
+    def get_consent_method(self, obj):
         """
         Get consent type
         """
-        return obj.get_consent_type_display()
-    
-    def get_consent_method(self, obj):
-        """
-        Get consent method
-        """
-        return obj.get_consent_method_display()
-    
+        # return obj.get_consent_type_display()
+        return obj.consent_method
+
     def get_amount(self, obj):
         """
         Get amount of time user has consented to

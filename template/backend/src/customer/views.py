@@ -126,7 +126,6 @@ class PermissionRequest(APIView):
                 )
                 customer_register_with_partner.permission_requester = staff_obj
                 customer_register_with_partner.permission_date = datetime.now()
-                customer_register_with_partner.updated_at = datetime.now()
                 customer_register_with_partner.clientship_status = "active"
                 customer_register_with_partner.save()
 

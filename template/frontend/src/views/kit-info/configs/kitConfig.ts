@@ -29,8 +29,8 @@ export const config = {
     label: 'date.kitRegister',
     span: 'sm:tw-col-span-4 tw-col-span-12',
   },
-  consent_type: {
-    dataKey: 'consent_type',
+  consent_method: {
+    dataKey: 'consent_method',
     label: 'title.consentType',
     span: 'lg:tw-col-span-4 tw-col-span-6',
   },
