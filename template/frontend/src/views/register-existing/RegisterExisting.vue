@@ -3,7 +3,6 @@
     <div class="sm:tw-text-2xl tw-text-xl tw-font-medium tw-mr-6">
       {{ t('instruction.chooseRegisterAccount') }}
     </div>
-    <CurrentRegistrationInfo />
   </div>
   <div>
     <FilterPanel @search="handleSearch" :isLoading="isLoading" class="tw-mb-3" />
@@ -132,7 +131,6 @@ import { DEFAULT_FILTERS } from '@/defaults/filtering'
 import FilterPanel from '@/components/FilterPanel.vue'
 import DataTable from '@/components/DataTable.vue'
 import RichCell from '@/components/RichCell.vue'
-import CurrentRegistrationInfo from '@/views/register/components/CurrentRegistrationInfo.vue'
 
 import { useI18n } from 'vue-i18n'
 const { t, locale: currentLocale } = useI18n()

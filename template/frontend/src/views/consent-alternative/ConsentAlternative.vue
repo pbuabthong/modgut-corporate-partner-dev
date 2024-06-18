@@ -1,8 +1,5 @@
 <template>
   <div class="tw-relative">
-    <div class="tw-flex tw-flex-row-reverse">
-      <CurrentRegistrationInfo linebreak />
-    </div>
     <div class="tw-py-12">
       <div class="sm:tw-text-2xl tw-text-xl tw-font-medium tw-text-center tw-mb-12">
         {{ t('instruction.chooseConsentAlternativeMethods') }}
@@ -31,7 +28,6 @@
 </template>
 <script lang="ts" setup>
 import JumboButton from '@/components/JumboButton.vue'
-import CurrentRegistrationInfo from '@/views/register/components/CurrentRegistrationInfo.vue'
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()

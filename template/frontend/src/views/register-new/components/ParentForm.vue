@@ -1,7 +1,4 @@
 <template>
-  <div class="tw-flex tw-justify-end tw-my-6">
-    <CurrentRegistrationInfo />
-  </div>
   <Message v-if="displayMessage.isShown" :severity="displayMessage.severity" :closable="false">
     {{ displayMessage.message }}
   </Message>
@@ -46,7 +43,6 @@
 <script lang="ts" setup>
 import { IAffiliate, ICustomerProfile } from '@/types/data'
 import CustomerDetail from '@/views/customer-info/components/CustomerDetail.vue'
-import CurrentRegistrationInfo from '@/views/register/components/CurrentRegistrationInfo.vue'
 import Message from 'primevue/message'
 import ConfirmDialog from './ConfirmDialog.vue'
 

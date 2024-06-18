@@ -8,9 +8,6 @@
           {{ t('instruction.fillInCosentChannel[1]') }}
         </template>
       </Header>
-      <div class="tw-mr-0 tw-ml-auto tw-mt-6 xl:tw-mt-0">
-        <CurrentRegistrationInfo linebreak />
-      </div>
     </div>
     <br />
     <div class="xl:tw-my-16 tw-my-6 xl:tw-w-1/3 lg:tw-w-2/3 tw-w-full tw-mx-auto">
@@ -157,7 +154,6 @@ import Message from 'primevue/message'
 import ConfirmSendConsentRequestDialog from './components/ConfirmSendConsentRequestDialog.vue'
 import ReceivedDialog from './components/ReceivedDialog.vue'
 import ConfirmConsentedDialog from './components/ConfirmConsentedDialog.vue'
-import CurrentRegistrationInfo from '@/views/register/components/CurrentRegistrationInfo.vue'
 
 import { ConsentChannel, InputBoxType } from '@/types'
 

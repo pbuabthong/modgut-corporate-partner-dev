@@ -5,7 +5,6 @@
     <div class="sm:tw-text-2xl tw-text-xl tw-font-medium">
       {{ t('instruction.chooseRegisterType') }}
     </div>
-    <CurrentRegistrationInfo />
     <div
       class="tw-flex tw-items-center tw-justify-center sm:tw-flex-row tw-flex-col sm:tw-gap-12 tw-gap-6"
     >
@@ -37,7 +36,6 @@ import { computed } from 'vue'
 
 import Message from 'primevue/message'
 import JumboButton from '@/components/JumboButton.vue'
-import CurrentRegistrationInfo from './components/CurrentRegistrationInfo.vue'
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()

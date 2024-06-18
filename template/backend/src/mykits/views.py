@@ -290,7 +290,7 @@ class KitRegistration(APIView):
                 )
 
             # Check types of registrable accounts
-            is_minor = bool(data["parent_id"])
+            is_minor = bool(data["parent_profile"]["id"] if data["parent_profile"] else False)
             is_minor_package = bool(package_id in MINOR_PACKAGES)
             if ( (is_minor_package and not is_minor) or ( not is_minor_package and is_minor)):
                 return JsonResponse(

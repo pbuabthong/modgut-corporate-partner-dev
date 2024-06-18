@@ -2,7 +2,6 @@
   <div>
     <div class="tw-mb-10 tw-flex sm:tw-flex-row tw-flex-col tw-justify-between tw-gap-2">
       <Header :title="t('title.kitRegister')" icon="fa-solid fa-vial" class="tw-mr-5"></Header>
-      <CurrentRegistrationInfo linebreak />
     </div>
     <Message v-if="displayMessage.isShown" :severity="displayMessage.severity" :closable="false">
       {{ displayMessage.message }}
@@ -134,7 +133,6 @@ import InputBox from '@/components/InputBox.vue'
 import ConsentWarningDialog from './components/ConsentWarningDialog.vue'
 import UndergoingKitWarningDialog from './components/UndergoingKitWarningDialog.vue'
 import ExistingLabNumberConfirmDialog from './components/ExistingLabNumberConfirmDialog.vue'
-import CurrentRegistrationInfo from '@/views/register/components/CurrentRegistrationInfo.vue'
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()

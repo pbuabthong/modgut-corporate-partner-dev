@@ -8,9 +8,6 @@
         :isMinorCustomer="isMinorCustomer"
       />
     </div>
-    <div class="tw-flex tw-flex-row-reverse md:tw-absolute md:tw-right-0 md:tw-top-0">
-      <CurrentRegistrationInfo linebreak />
-    </div>
     <div class="tw-py-12">
       <div class="sm:tw-text-2xl tw-text-xl tw-font-medium tw-text-center tw-mb-12">
         <div v-html="getTitle"></div>
@@ -47,7 +44,6 @@ import { ref, computed } from 'vue'
 
 import JumboButton from '@/components/JumboButton.vue'
 import RequestList from '@/views/register/components/RequestList.vue'
-import CurrentRegistrationInfo from '@/views/register/components/CurrentRegistrationInfo.vue'
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
 

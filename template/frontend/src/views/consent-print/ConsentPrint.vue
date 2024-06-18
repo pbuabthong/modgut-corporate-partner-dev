@@ -1,8 +1,5 @@
 <template>
   <div>
-    <div class="tw-flex tw-justify-end tw-mb-6">
-      <CurrentRegistrationInfo linebreak />
-    </div>
     <Message v-if="displayMessage.isShown" :severity="displayMessage.severity" :closable="false">
       {{ displayMessage.message }}
     </Message>
@@ -115,7 +112,6 @@ import Checkbox from 'primevue/checkbox'
 import Dialog from '@/components/Dialog.vue'
 import Button from '@/components/Button.vue'
 import InputBox from '@/components/InputBox.vue'
-import CurrentRegistrationInfo from '@/views/register/components/CurrentRegistrationInfo.vue'
 
 import { accountAuthStore } from '@/stores/auth'
 import { scrollToBottom } from '@/utils/screen'
