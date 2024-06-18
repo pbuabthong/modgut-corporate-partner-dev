@@ -6,6 +6,11 @@ CREATE_ACC_CHOICES = [
     ('partner', 'partner system'),
 ]
 
+STATUS_CHOICES = [
+    ('active', 'Active'),
+    ('inactive', 'Inactive'),
+]
+
 class customer(models.Model):
     class Meta:
         db_table = "account_user"
@@ -29,3 +34,16 @@ class customer(models.Model):
     is_account_mobile_verified = models.BooleanField('account mobile verified',default=False)
     system_created_acc = models.CharField(max_length=10, choices=CREATE_ACC_CHOICES, default='client')
     allow_edit_by_third_party = models.BooleanField(default=False, null=True)
+
+
+class parental_history(models.Model):
+    class Meta:
+        db_table = "user_profile_parental_history"
+        managed = False
+    parent = models.ForeignKey(customer, on_delete=models.CASCADE, related_name='parent_histories')
+    child = models.ForeignKey(customer, on_delete=models.CASCADE, related_name='child_histories')
+    status = models.CharField(max_length=10, choices=STATUS_CHOICES)
+    recent_active_at = models.DateTimeField(null=True, blank=True)
+    recent_deactive_at = models.DateTimeField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
