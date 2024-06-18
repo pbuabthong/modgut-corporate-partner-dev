@@ -291,7 +291,7 @@ async function createConsent() {
       ws_token: ws_token.value,
     }
     const result = await axios.post('/api/consent/response', body, getCSRFConfig())
-
+    
     // Display success message
     let responseMessageI18n = result.data.message_i18n
     success.value = responseMessageI18n == 'success.givenConsent'
@@ -382,13 +382,13 @@ onBeforeMount(async () => {
 
 async function handleConsentAndPermission() {
   if (!is_active.value) {
-    createConsent()
+    await createConsent()
   }
   if (!is_partner_customer.value) {
-    createPermission(Number(customer_id.value))
+    await createPermission(Number(customer_id.value))
   }
   if (is_minor_customer.value && !parent_is_partner_customer.value) {
-    createPermission(parent_id.value)
+    await createPermission(parent_id.value)
   }
 }
 

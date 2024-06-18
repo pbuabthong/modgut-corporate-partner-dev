@@ -121,9 +121,7 @@ class PermissionRequest(APIView):
                 customer_register_with_partner.customer_id = customer_id
                 customer_register_with_partner.partner = partner_obj
                 customer_register_with_partner.permission_method = permission_method
-                customer_register_with_partner.permission_destination = (
-                    permission_destination
-                )
+                customer_register_with_partner.permission_destination = permission_destination
                 customer_register_with_partner.permission_requester = staff_obj
                 customer_register_with_partner.permission_date = datetime.now()
                 customer_register_with_partner.clientship_status = "active"
