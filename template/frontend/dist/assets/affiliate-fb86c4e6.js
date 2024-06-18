@@ -1,2 +1,0 @@
-const a=["inactive","active"],e={id:null,name_en:"",name_th:"",location:"",type:"",primary_email:"",is_active:!0},l=[{label:"affiliateType.Hospital",value:"Hospital"},{label:"affiliateType.Clinic",value:"Clinic"},{label:"affiliateType.Wellness Center",value:"Wellness Center"},{label:"affiliateType.Laboratory",value:"Laboratory"}];export{l as A,a,e as b};
-//# sourceMappingURL=affiliate-fb86c4e6.js.map

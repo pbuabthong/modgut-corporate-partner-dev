@@ -120,7 +120,9 @@
     "consentCantMobile": "Don't have mobile number",
     "consentPaper": "Paper Document",
     "consentNumberGiven": "Number of Given Consents",
-    "consentType": "Consent Method",
+    "consentMethod": "Consent Method",
+    "consentType": "Consent Type",
+    "consentProvider": "Consent Provider",
     "consentRequester": "Consent Requester",
     "consentDestination": "E-Mail/Tel. Destination",
     "consentStatus": "Consent Status",
@@ -165,6 +167,7 @@
     "requestToRegisterAdult": "Request to Register Adult Account",
     "consentForMinor": "Consent Document for Minor",
     "consentForAdult": "Consent Document for Adult",
+    "forWithdraw":  "Withdraw Consent Document",
     "affiliateStaffInfo": "Affiliate's Staff Information",
     "numberOfAffiliateAccounts": "Number of Accounts in Affiliate"
   },

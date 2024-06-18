@@ -851,9 +851,9 @@ class ConsentWithdraw(APIView):
             # Validation
             try:
                 if channel == "mobile":
-                    consent_type = "partner_sms"
+                    consent_method = "partner_sms"
                 elif channel == "email":
-                    consent_type = "partner_email"
+                    consent_method = "partner_email"
 
                 # Check if customer has withdraw consent already
                 latest_consent = consent_obj.order_by("-created_at").first()
