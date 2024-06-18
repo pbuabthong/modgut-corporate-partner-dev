@@ -39,7 +39,7 @@ from .utils import (
     check_unique_identification_card_number,
     update_customer_data,
     get_existing_customers,
-    check_existing_hn
+    check_existing_hn,
 )
 
 from .validators import validate_customer_data
@@ -49,6 +49,7 @@ from datetime import datetime
 import pytz
 import logging
 from datetime import datetime
+
 logging = logging.getLogger(__name__)
 
 
@@ -101,8 +102,12 @@ class UserList(APIView):
                 affiliate_customer_objs = affiliate_customer_objs.exclude(hn="")
 
             # Filter out the customer that is not an active client of this partner
-            active_customer_ids = register_with_partner.objects.filter(partner_id=settings.PARTNER_ID, clientship_status="active").values_list("customer_id", flat=True)
-            affiliate_customer_objs = affiliate_customer_objs.filter(customer_id__in=active_customer_ids)
+            active_customer_ids = register_with_partner.objects.filter(
+                partner_id=settings.PARTNER_ID, clientship_status="active"
+            ).values_list("customer_id", flat=True)
+            affiliate_customer_objs = affiliate_customer_objs.filter(
+                customer_id__in=active_customer_ids
+            )
 
             #################################
             # Serialize data
@@ -273,7 +278,7 @@ class User(APIView):
 
         # Format / Calculate data
         username = generate_username_randstr(request.user.partner.id)
-        
+
         # Try to convert full datetime string to date, otherwise convert date string to date
         if dob:
             dob = convert_date(dob)
@@ -478,7 +483,9 @@ class User(APIView):
             # Check if customer is an active client of this partner
             is_active_client = check_active_client(id)
             if not is_active_client:
-                logging.error(f"requester({request.user}) has no permission to update customer({id}) information. Customer is not an active client of this partner.")
+                logging.error(
+                    f"requester({request.user}) has no permission to update customer({id}) information. Customer is not an active client of this partner."
+                )
                 return JsonResponse(
                     {
                         "error": "Customer is not an active client of this partner",
@@ -486,7 +493,7 @@ class User(APIView):
                     },
                     status=status.HTTP_400_BAD_REQUEST,
                 )
-        
+
             # Check allow edit by third party
             if not customer_obj.allow_edit_by_third_party:
                 return JsonResponse(
@@ -496,7 +503,7 @@ class User(APIView):
                     },
                     status=status.HTTP_400_BAD_REQUEST,
                 )
-            
+
         except customer.DoesNotExist:
             return JsonResponse(
                 {
@@ -524,10 +531,12 @@ class User(APIView):
 
             # If hn change
             affiliate_id = request.user.affiliate_id
-            affiliate_customer_obj = get_object_or_404(affiliate_customer, customer_id=id, affiliate_id = affiliate_id)
-            new_hn = data['hn']
+            affiliate_customer_obj = get_object_or_404(
+                affiliate_customer, customer_id=id, affiliate_id=affiliate_id
+            )
+            new_hn = data["hn"]
             if not new_hn == affiliate_customer_obj.hn:
-                if check_existing_hn(new_hn, affiliate_id): 
+                if check_existing_hn(new_hn, affiliate_id):
                     affiliate_customer_obj.hn = new_hn
                     affiliate_customer_obj.save()
 
@@ -690,10 +699,12 @@ class Parent(APIView):
         # Validate customer
         try:
             customer_obj = customer.objects.get(id=cid)
+            parent_obj = customer.objects.get(id=pid)
         except customer.DoesNotExist:
+            logging.error(f"some data does not exist cid: {cid}, pid: {pid}")
             return JsonResponse(
                 {
-                    "error": "Customer does not exist",
+                    "error": "some data does not exist",
                 },
                 status=status.HTTP_400_BAD_REQUEST,
             )
@@ -707,16 +718,6 @@ class Parent(APIView):
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
-        try:
-            parent_obj = customer.objects.get(id=pid)
-        except customer.DoesNotExist:
-            return JsonResponse(
-                {
-                    "error": "Parent does not exist",
-                },
-                status=status.HTTP_400_BAD_REQUEST,
-            )
-
         if parent_obj.parent:
             return JsonResponse(
                 {
@@ -724,7 +725,7 @@ class Parent(APIView):
                 },
                 status=status.HTTP_400_BAD_REQUEST,
             )
-        
+
         try:
             if (not customer_obj.parent == parent_obj) or (
                 not customer_obj.relation == relation
@@ -743,19 +744,19 @@ class Parent(APIView):
 
                 # ---------- Create Praental_history ----------
                 # Check if there is any existing active parent
-                existing_parent = parental_history.objects.filter(child_id=cid, status='active').first()
+                existing_parent = parental_history.objects.filter(
+                    child_id=cid, status="active"
+                ).first()
 
                 if existing_parent:
                     # Mark the existing active parent as inactive
-                    existing_parent.status = 'inactive'
+                    existing_parent.status = "inactive"
                     existing_parent.recent_deactive_at = datetime.now()
                     existing_parent.save()
 
                 # Insert the new parent
                 new_parent = parental_history(
-                    parent_id=customer_obj,
-                    child_id=parent_obj,
-                    status='active'
+                    parent_id=customer_obj, child_id=parent_obj, status="active"
                 )
                 new_parent.save()
                 # ---------- Create Praental_history (end) ----------
@@ -765,7 +766,7 @@ class Parent(APIView):
                 # if not settings.BYPASS_EXTERNAL_SERVICE:
                 #     # prepare recipient
                 #     pref_lang, partner_name, affiliate_name, recipient = prepare_recipient(requester=request, customer_obj=customer_obj)
-                    
+
                 #     # previous parent name
                 #     prev_parent = dict(
                 #         prev_parent_first_name=existing_parent.parent.first_name,
@@ -774,7 +775,7 @@ class Parent(APIView):
                 #     )
 
                 #     recipient = recipient | prev_parent
-                    
+
                 #     try:
                 #         if existing_parent and existing_parent.parent.email:
                 #             # Send email to customer using celery
