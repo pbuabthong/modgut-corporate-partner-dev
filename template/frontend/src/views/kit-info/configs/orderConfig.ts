@@ -7,13 +7,7 @@ export const config = {
   order_id: {
     dataKey: 'order_id',
     label: 'title.orderId',
-    span: 'sm:tw-col-span-6 tw-col-span-12',
-  },
-  lab_number: {
-    dataKey: 'lab_number',
-    label: 'title.labNumber',
-    type: 'text',
-    span: 'sm:tw-col-span-6 tw-col-span-12',
+    span: 'tw-col-span-12',
   },
   received_date: {
     dataKey: 'received_date',

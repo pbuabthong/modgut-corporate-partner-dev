@@ -13,6 +13,7 @@ class ConsentSerializer(serializers.ModelSerializer):
     consent_requester = serializers.SerializerMethodField()
     amount = serializers.SerializerMethodField()
     consent_method = serializers.SerializerMethodField()
+    consent_type = serializers.SerializerMethodField()
 
     class Meta:
         model = consent
@@ -20,6 +21,7 @@ class ConsentSerializer(serializers.ModelSerializer):
             "consent_date",
             "consent_destination",
             "consent_method",
+            "consent_type",
             "consent_requester",
             "amount",
         ]
@@ -40,10 +42,15 @@ class ConsentSerializer(serializers.ModelSerializer):
 
     def get_consent_method(self, obj):
         """
+        Get consent method
+        """
+        return obj.consent_method
+    
+    def get_consent_type(self, obj):
+        """
         Get consent type
         """
-        # return obj.get_consent_type_display()
-        return obj.consent_method
+        return obj.get_consent_type_display()
 
     def get_amount(self, obj):
         """
