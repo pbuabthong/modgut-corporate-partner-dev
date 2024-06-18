@@ -43,6 +43,7 @@ export function getGender(title: NameTitle) {
 }
 
 export function getTitleI18N(customer: SeparatedName) {
+  if (!customer.title) return null
   return `nameTitle.${customer.title.toLowerCase().replaceAll('.', '')}`
 }
 
