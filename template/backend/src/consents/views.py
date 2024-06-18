@@ -653,10 +653,10 @@ class ConsentResponse(APIView):
             pref_lang, partner_name, affiliate_name, recipient = prepare_recipient(requester=request, customer_obj=customer_obj)
             
             try:
-                if consent_type == "partner_email":
+                if consent_method == "partner_email":
                     # Send email to customer using celery
                     send_email_corp(
-                        mail_template_no="G2-4" if custom_user_obj_parent else "G2-3",
+                        mail_template_no="G2-4" if consent_type ==  "minor" else "G2-3",
                         recipient_email_list=[recipient],
                         pref_lang=pref_lang,
                         sender_id=request.user.id,
@@ -672,7 +672,7 @@ class ConsentResponse(APIView):
                         partner=request.user.partner.id,
                     )
                     send_sms_corp(
-                        mail_template_no="G2-4" if custom_user_obj_parent else "G2-3",
+                        mail_template_no="G2-4" if consent_type ==  "minor" else "G2-3",
                         recipient=sms_recipient,
                         pref_lang=pref_lang,
                         sender_id=request.user.id,
