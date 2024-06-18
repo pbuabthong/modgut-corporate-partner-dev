@@ -174,7 +174,7 @@ const customer_id = ref('')
 const parent_id = ref()
 const staff_id = ref('')
 const consent_destination = ref('')
-const consent_type = ref('')
+const consent_method = ref('')
 const preFillConsent = ref({
   consent_date: new Date().toLocaleDateString('en-GB', {
     day: 'numeric',
@@ -200,7 +200,7 @@ async function decryptURL() {
         uidb64: route.params.uidb64,
         token: route.params.token,
         contact: route.params.contact,
-        consent_type: route.params.consent_type,
+        consent_method: route.params.consent_method,
         staff_id: route.params.staff_id,
         ws_token: route.params.ws_token,
       },
@@ -224,7 +224,7 @@ async function decryptURL() {
 
     partner_id.value = result.data.partner_id
     consent_destination.value = result.data.contact
-    consent_type.value = result.data.consent_type
+    consent_method.value = result.data.consent_method
     staff_id.value = result.data.staff_id
 
     consentPlainText.value = result.data.customer_info.pref_lang == 'english' ? 'en' : 'th'
@@ -284,7 +284,8 @@ async function createConsent() {
     // Send consent response
     const body = {
       customer_id: customer_id.value,
-      consent_type: consent_type.value,
+      consent_provider: is_minor_customer.value ? parent_id.value : customer_id.value,
+      consent_method: consent_method.value,
       consent_destination: consent_destination.value,
       staff_id: staff_id.value,
       ws_token: ws_token.value,
@@ -326,7 +327,7 @@ async function createPermission(cid :number) {
     const body = {
       customer_id: cid,
       staff_id: staff_id.value,
-      permission_method: consent_type.value,
+      permission_method: consent_method.value,
       permission_destination: consent_destination.value,
     }
 

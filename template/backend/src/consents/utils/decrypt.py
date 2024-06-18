@@ -18,13 +18,13 @@ def decrypt_customer_info(
     uidb64,
     token,
     contact,
-    consent_type,
+    consent_method,
     staff_id,
     ws_token,
 ):
     uid = force_str(urlsafe_base64_decode(uidb64))
     contact = force_str(urlsafe_base64_decode(contact))
-    consent_type = force_str(urlsafe_base64_decode(consent_type))
+    consent_method = force_str(urlsafe_base64_decode(consent_method))
     staff_id = force_str(urlsafe_base64_decode(staff_id))
     ws_token = force_str(urlsafe_base64_decode(ws_token))
 
@@ -45,7 +45,7 @@ def decrypt_customer_info(
         return [
             uid,
             contact,
-            consent_type,
+            consent_method,
             staff_id,
             ws_token,
         ]

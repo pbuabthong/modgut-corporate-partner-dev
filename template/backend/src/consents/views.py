@@ -146,7 +146,7 @@ class ConsentRequest(APIView):
                             "info": destination,
                         }
                     )
-                consent_type = "partner_sms"
+                consent_method = "partner_sms"
             elif channel == "email":
                 is_unique = check_contact_uniqueness(
                     destination, channel, except_id=cid_to_check
@@ -170,7 +170,7 @@ class ConsentRequest(APIView):
                             "info": destination,
                         }
                     )
-                consent_type = "partner_email"
+                consent_method = "partner_email"
 
             # Create token for nurse
             token = generate_token_from_uid(request.user.id)
@@ -179,7 +179,7 @@ class ConsentRequest(APIView):
             url = generate_url_consent_slug(
                 user=customer_obj,
                 contact=destination,
-                consent_type=consent_type,
+                consent_method=consent_method,
                 staff_id=request.user.id,
                 ws_token=token,
             )
@@ -289,7 +289,7 @@ class ConsentResponse(APIView):
             uidb64 = request.query_params.get("uidb64")
             token = request.query_params.get("token")
             contact = request.query_params.get("contact")
-            consent_type = request.query_params.get("consent_type")
+            consent_method = request.query_params.get("consent_method")
             staff_id = request.query_params.get("staff_id")
             ws_token = request.query_params.get("ws_token")
             is_withdraw = request.query_params.get("is_withdraw")
@@ -298,7 +298,7 @@ class ConsentResponse(APIView):
             [
                 uid,
                 contact_val,
-                cs_type,
+                cs_method,
                 sid,
                 ws_token,
             ] = decrypt_customer_info(
@@ -306,7 +306,7 @@ class ConsentResponse(APIView):
                 uidb64,
                 token,
                 contact,
-                consent_type,
+                consent_method,
                 staff_id,
                 ws_token,
             )
@@ -355,7 +355,7 @@ class ConsentResponse(APIView):
                 {
                     "uid": uid,
                     "contact": contact_val,
-                    "consent_type": cs_type,
+                    "consent_method": cs_method,
                     "staff_id": sid,
                     "customer_info": customer_data,
                     "ws_token": ws_token,
@@ -402,13 +402,22 @@ class ConsentResponse(APIView):
         try:
             staff_id = request.data.get("staff_id")  # Nurse ID
             customer_id = int(request.data.get("customer_id"))
-            consent_type = request.data.get("consent_type")
+            consent_provider = int(request.data.get("consent_provider"))
+            consent_method = request.data.get("consent_method")
             consent_destination = request.data.get("consent_destination")
             ws_token = request.data.get("ws_token")
 
             # Get customer object (account_user, custom_user)
             customer_obj = customer.objects.get(id=customer_id)
             custom_user_obj = custom_user.objects.get(user_id=customer_obj)
+            consent_provider_obj = customer.objects.get(id=consent_provider)
+
+            # declare consent_type
+            is_minor_customer = customer_obj.parent is not None
+            if is_minor_customer:
+                consent_type = "minor"
+            else:
+                consent_type = "adult"
 
             # For minor consent, set the email/phone number to the parent account, otherwise set to the customer account
             contact_account_obj = (
@@ -457,7 +466,7 @@ class ConsentResponse(APIView):
             )
 
             # Re-check if the email/phone number is unique
-            if consent_type == "partner_email":
+            if consent_method == "partner_email":
                 is_unique = check_contact_uniqueness(
                     consent_destination, "email", id_to_except
                 )
@@ -469,7 +478,7 @@ class ConsentResponse(APIView):
                             "info": consent_destination,
                         }
                     )
-            elif consent_type == "partner_sms":
+            elif consent_method == "partner_sms":
                 is_unique = check_contact_uniqueness(
                     consent_destination, "mobile", id_to_except
                 )
@@ -508,11 +517,11 @@ class ConsentResponse(APIView):
 
         # Set customer email/phone number and update verification status
         try:
-            if consent_type == "partner_email":
+            if consent_method == "partner_email":
                 contact_account_obj.email = consent_destination
                 contact_account_obj.is_email_verified = True
                 contact_account_setting_obj.default_contact_channel = "email"
-            elif consent_type == "partner_sms":
+            elif consent_method == "partner_sms":
                 contact_account_obj.account_mobile = consent_destination
                 contact_account_obj.is_account_mobile_verified = True
                 contact_account_setting_obj.default_contact_channel = "sms"
@@ -614,9 +623,11 @@ class ConsentResponse(APIView):
             consent_obj.user = customer_obj
             consent_obj.consent_date = date.today().strftime("%Y-%m-%d")
             consent_obj.protected_pwd = LIST_PROTECTED_PDF_PWD.index(owner_pwd)
-            consent_obj.consent_type = consent_type
+            consent_obj.consent_method = consent_method
             consent_obj.consent_destination = consent_destination
             consent_obj.consent_requester = staff_id
+            consent_obj.consent_provider = consent_provider_obj
+            consent_obj.consent_type = consent_type
             consent_obj.save()
 
             logging.info(f"Customer (id:{customer_id}) has successfully given consent.")
