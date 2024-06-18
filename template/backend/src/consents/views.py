@@ -212,6 +212,7 @@ class ConsentRequest(APIView):
                             pref_lang=pref_lang,
                             sender_id=request.user.id,
                             affiliate_name=affiliate_name,
+                            partner_name=partner_name,
                             dynamic_url=f"{settings.CSRF_TRUSTED_ORIGINS[0]}/consent/give/{url}",
                             dynamic_partner_domain_slug=f"{settings.CSRF_TRUSTED_ORIGINS[0]}",
                             dynamic_partner_name=partner_name,
