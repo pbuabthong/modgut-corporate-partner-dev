@@ -29,9 +29,9 @@ export const config = {
     label: 'date.kitRegister',
     span: 'sm:tw-col-span-4 tw-col-span-12',
   },
-  profile_type: {
-    dataKey: 'profile_type',
-    label: 'title.consentTypeBaseOnProfileType',
+  consent_type: {
+    dataKey: 'consent_type',
+    label: 'title.consentType',
     span: 'lg:tw-col-span-4 tw-col-span-6',
   },
   consent_provider: {
@@ -44,9 +44,9 @@ export const config = {
     label: 'title.consentRequester',
     span: 'lg:tw-col-span-4 tw-col-span-6',
   },
-  consent_type: {
-    dataKey: 'consent_type',
-    label: 'title.consentType',
+  consent_medthod: {
+    dataKey: 'consent_medthod',
+    label: 'title.consentMethod',
     span: 'lg:tw-col-span-4 tw-col-span-6',
   },
   consent_destination: {

@@ -64,12 +64,12 @@ export interface ITestKitInfo {
   affiliate: ILocaleLabel
   location: string
   register_date: string
+  consent_type: string
   consent_date: string
   consent_destination: string
-  consent_type: string
-  consent_requester: string | null,
-  lab_number: string,
-  profile_type: ProfileType,
+  consent_medthod: string
+  consent_requester: string | null
+  lab_number: string
   consent_provider: string
 }
 

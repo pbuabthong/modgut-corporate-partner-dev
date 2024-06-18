@@ -25,14 +25,14 @@ export const TEST_KIT_INFO_INIT_STATE: ITestKitInfo = {
   affiliate: { th: '', en: '' },
   location: '',
   register_date: '',
+  consent_type: '',
   consent_date: '',
   consent_destination: '',
-  consent_type: '',
+  consent_medthod: '',
   consent_requester: '',
   status: '',
   partner_report_status: null,
   lab_number: '',
-  profile_type: '',
   consent_provider: ''
 }
 
