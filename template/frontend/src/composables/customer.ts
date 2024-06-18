@@ -54,6 +54,7 @@ export function useCustomer() {
     const params = { customer_id: id }
     const result = await axios.get('/api/customer_account/basic-info', { params })
     const identifier = formatRegistrationIdentifer(result.data as ICustomerProfile)
+    customerProfile.value = result.data as ICustomerProfile
     customerRegistrationIdentifier.value = identifier
     return { identifier, customer: result.data as ICustomerProfile }
   }

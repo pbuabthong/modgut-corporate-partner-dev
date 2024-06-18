@@ -262,7 +262,7 @@ class UserBasicInfoSerializer(serializers.ModelSerializer):
         affiliate_id = self.context.get("affiliate_id", None)
 
         # No affiliate ID provided, return None
-        if affiliate_id:
+        if not affiliate_id:
             return None
         
         # Get HN of user

@@ -102,8 +102,7 @@ function appendNameTitle(
 
 const INITIAL_ROUTES = ['registerExisting', 'registerNewAdult', 'registerNewMinor']
 
-// Every time the route changes, we need to re-fetch the customer data or clear it
-
+// Every time the route changes, we need to clear it if it's one of the initial routes
 watch(
   () => route.name,
   (routeName) => {
@@ -111,7 +110,8 @@ watch(
       clearRegistrationStoreAndPersist()
       clearCustomerStore()
     }
-  }
+  },
+  { immediate: true }
 )
 
 // ----------------------------------------------------------------

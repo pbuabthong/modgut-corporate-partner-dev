@@ -427,18 +427,7 @@ function handleWSMessage() {
 
 // --------------------------------------------------------------------------
 
-// Customer Info ------------------------------------------------------------
-
-import { customerRegistrationIdentifier, refreshCustomerStore } from '@/stores/customer'
-
-async function initCustomerInfo() {
-  if (!customerRegistrationIdentifier.value.hn) {
-    await refreshCustomerStore(parseInt(route.query.cid as string))
-  }
-}
-initCustomerInfo()
-
-// --------------------------------------------------------------------------
+// Check Consent and Permission State ---------------------------------------
 
 const isWithdraw = computed(() => route.query.isWithdraw === 'true')
 const isActive = computed(() => route.query.isActive === 'true')
@@ -459,4 +448,6 @@ const getTitle = computed(() => {
   }
   return t('title.registrationAndConsent[2]')
 })
+
+// --------------------------------------------------------------------------
 </script>

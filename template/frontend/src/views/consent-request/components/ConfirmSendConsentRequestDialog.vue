@@ -31,16 +31,17 @@
       {{ props.destination }}
     </div>
     <p class="tw-text-center tw-font-medium">
-      {{ t('title.customerName') }}: <span class="tw-font-bold">{{ identifier.fullname }}</span>
+      {{ t('title.customerName') }}:
+      <span class="tw-font-bold">{{ customerRegistrationIdentifier.fullname }}</span>
     </p>
     <p class="tw-text-center tw-font-medium">
       {{ t('title.hn') }}:
-      {{ route.query.isExistingCustomer == 'true' && route.query.hn ? route.query.hn : identifier.hn }}
+      {{ customerRegistrationIdentifier.hn }}
     </p>
   </Dialog>
 </template>
 <script lang="ts" setup>
-import { ref, computed } from 'vue'
+import { ref } from 'vue'
 import Dialog from '@/components/Dialog.vue'
 
 import { useRoute } from 'vue-router'
@@ -49,35 +50,18 @@ const route = useRoute()
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
 
-const visible = ref(false)
-const emit = defineEmits(['confirm'])
 const props = defineProps({
   destination: { type: String, required: true },
 })
+const emit = defineEmits(['confirm'])
+
+const visible = ref(false)
 
 defineExpose({ visible })
 
 // Customer Info --------------------------------------------------
 
-import { customerRegistrationIdentifier, refreshCustomerStore } from '@/stores/customer'
+import { customerRegistrationIdentifier } from '@/stores/customer'
 
-interface ICustomerIdentifier {
-  hn: string
-  fullname: string,
-}
-
-const identifier = computed<ICustomerIdentifier>(() => {
-  return {
-    hn: route.name != 'registerExisting' ? customerRegistrationIdentifier.value.hn : '',
-    fullname: route.name != 'registerExisting' ? customerRegistrationIdentifier.value.fullname : '',
-  }
-})
-
-async function initCustomer() {
-  if (!identifier.value.hn && route.query.cid) {
-    await refreshCustomerStore(parseInt(route.query.cid as string))
-  }
-}
-
-initCustomer()
+// ----------------------------------------------------------------
 </script>

@@ -2,14 +2,14 @@
   <div>
     <Container
       :title="
-        formData.parent_id || route.name == 'registerNewMinorBasicInfo'
+        parentFormData.id || route.name == 'registerNewMinorBasicInfo'
           ? t('title.basicMinorInfo')
           : t('title.basicCustomerInfo')
       "
       bordered
     >
       <div class="tw-grid tw-grid-cols-12 tw-gap-3">
-        <template v-for="(field, key) in form">
+        <template v-for="(field, key) in formConfig">
           <div v-if="key === 'nationality'" :class="field.span" class="tw-my-3">
             <label>
               {{ t(field.label) }}
@@ -82,10 +82,9 @@
         </template>
       </div>
     </Container>
-
-    <Container v-if="parentFormData" :title="t('title.basicParentInfo')" bordered>
+    <Container v-if="parentFormData.id" :title="t('title.basicParentInfo')" bordered>
       <div class="tw-grid tw-grid-cols-12 tw-gap-3">
-        <template v-for="(field, key) in parentForm">
+        <template v-for="(field, key) in parentConfig">
           <div v-if="key === 'nationality'" :class="field.span" class="tw-my-3">
             <label>
               {{ t(field.label) }}
@@ -155,7 +154,6 @@
         </template>
       </div>
     </Container>
-
     <div
       v-if="route.name == 'registerCustomerBasicInfo' || route.name == 'registerNewMinorBasicInfo'"
       class="tw-flex tw-justify-between tw-items-center"
@@ -177,7 +175,6 @@
         @click="handleConfirmDialog"
       />
     </div>
-
     <ConfirmAddExistingCustomerDialog
       ref="confirmAddExistingCustomer"
       :customer="formData"
@@ -193,7 +190,7 @@
 </template>
 
 <script lang="ts" setup>
-import { computed, ref, onBeforeMount } from 'vue'
+import { computed, onBeforeMount, ref } from 'vue'
 
 import RadioButton from 'primevue/radiobutton'
 import Container from '@/components/Container.vue'
@@ -201,7 +198,6 @@ import ConfirmAddExistingCustomerDialog from './components/ConfirmAddExistingCus
 import ConfirmAddExistingParent from './components/ConfirmAddExistingParent.vue'
 
 import { CUSTOMER_PROFILE_FORM_INIT_STATE } from '@/defaults'
-import { ICustomerProfile } from '@/types/data'
 
 import axios, { AxiosError } from 'axios'
 import { getCSRFConfig } from '@/utils/auth'
@@ -224,43 +220,20 @@ const { getResponseErrorMessage } = useError()
 
 // Customer Data --------------------------------------------------
 
-const formData = ref<ICustomerProfile>(JSON.parse(JSON.stringify(CUSTOMER_PROFILE_FORM_INIT_STATE)))
-const parentFormData = ref<ICustomerProfile>()
 import { registrationStore, storeRegistrationPersist } from '@/stores/kit'
+import { customerStore, getCustomerBasicInfo } from '@/stores/customer'
 
-async function initCustomerInfo() {
-  const fetchCustomerData = async (customerId: number) => {
-    const params = { customer_id: customerId }
-    const result = await axios.get('/api/customer_account/basic-info', { params })
-    return result.data
-  }
-
-  const parseRouteParam = (param: string | string[]) => {
-    const paramString = Array.isArray(param) ? param[0] : param
-    return parseInt(paramString, 10)
-  }
-
-  if (route.name === 'registerNewMinorBasicInfo') {
-    // for minor
-    formData.value = registrationStore.customer
-    // for parent
-    const pid = parseRouteParam(route.params.pid)
-    parentFormData.value = await fetchCustomerData(pid)
-  } else {
-    const cid = parseRouteParam(route.params.cid)
-    formData.value = await fetchCustomerData(cid)
-
-    // get parent data if customer is minor
-    if (formData.value.parent_id) {
-      const pid = Number(route.query.pid) || formData.value.parent_id
-      parentFormData.value = await fetchCustomerData(pid)
-    }
-  }
-  updateFormConfig()
-}
+const formData = computed(() => customerStore.value)
+const parentFormData = computed(
+  () =>
+    customerStore.value.parent_profile ||
+    JSON.parse(JSON.stringify(CUSTOMER_PROFILE_FORM_INIT_STATE))
+)
 
 onBeforeMount(async () => {
-  await initCustomerInfo()
+  if (formData.value.id) return
+  const cid = parseInt(route.params.cid as string)
+  await getCustomerBasicInfo(cid)
 })
 
 // ----------------------------------------------------------------
@@ -269,12 +242,12 @@ onBeforeMount(async () => {
 
 import { adultConfig, parentConfig, minorConfig } from '../customer-info/configs/customerConfig'
 import { ICustomerForm } from '@/types/form'
-const form = ref<ICustomerForm>()
-const parentForm = ref(parentConfig)
 
-function updateFormConfig() {
-  form.value = parentFormData.value ? minorConfig : adultConfig
-}
+const formConfig = computed<ICustomerForm>(() => (parentFormData.value ? minorConfig : adultConfig))
+
+// function updateFormConfig() {
+//   form.value = parentFormData.value ? minorConfig : adultConfig
+// }
 
 const otherNationalityValue = computed(() => {
   if (formData.value.nationality === 'Thai') return ''
