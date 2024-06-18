@@ -322,13 +322,13 @@ const router = createRouter({
       component: () => import('./templates/light/Light.vue'),
       children: [
         {
-          path: 'give/:uidb64/:token/:contact/:consent_type/:staff_id/:ws_token',
+          path: 'give/:uidb64/:token/:contact/:consent_method/:staff_id/:ws_token',
           name: 'customerGiveConsent',
           component: () => import('./views/consent-give/ConsentGive.vue'),
           meta: { title: 'Customer Give Consent', cannotExit: true },
         },
         {
-          path: 'withdraw/:uidb64/:token/:contact/:consent_type/:staff_id/:ws_token',
+          path: 'withdraw/:uidb64/:token/:contact/:consent_method/:staff_id/:ws_token',
           name: 'customerWithdrawConsent',
           component: () => import('./views/consent-withdraw/ConsentWithdraw.vue'),
           meta: { title: 'Customer Withdraw Consent', cannotExit: true },
