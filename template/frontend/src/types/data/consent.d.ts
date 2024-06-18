@@ -4,7 +4,7 @@ export interface IConsentInfo {
   consent_date: string
   consent_destination: string
   consent_requester: string | null
-  consent_method: string
+  consent_type: string
 }
 
 export interface IConsentNotify {
