@@ -44,8 +44,8 @@ export const config = {
     label: 'title.consentRequester',
     span: 'lg:tw-col-span-4 tw-col-span-6',
   },
-  consent_medthod: {
-    dataKey: 'consent_medthod',
+  consent_method: {
+    dataKey: 'consent_method',
     label: 'title.consentMethod',
     span: 'lg:tw-col-span-4 tw-col-span-6',
   },

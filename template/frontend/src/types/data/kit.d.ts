@@ -67,7 +67,7 @@ export interface ITestKitInfo {
   consent_type: string
   consent_date: string
   consent_destination: string
-  consent_medthod: string
+  consent_method: string
   consent_requester: string | null
   lab_number: string
   consent_provider: string
