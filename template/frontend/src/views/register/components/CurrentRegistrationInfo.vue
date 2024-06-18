@@ -15,7 +15,7 @@
   </div>
 </template>
 <script lang="ts" setup>
-import { computed } from 'vue'
+import { computed, watch } from 'vue'
 
 import BoxDisplay from '@/components/BoxDisplay.vue'
 
@@ -33,11 +33,15 @@ const { t } = useI18n()
 
 // Customer Info --------------------------------------------------
 
-import { customerRegistrationIdentifier, getCustomerBasicInfo } from '@/stores/customer'
-import { registrationStore } from '@/stores/kit'
+import {
+  customerRegistrationIdentifier,
+  getCustomerBasicInfo,
+  clearCustomerStore,
+} from '@/stores/customer'
+import { registrationStore, clearRegistrationStoreAndPersist } from '@/stores/kit'
 
-import { useCustomer } from '@/composables/customer';
-const { formatRegistrationIdentifer } = useCustomer();
+import { useCustomer } from '@/composables/customer'
+const { formatRegistrationIdentifer } = useCustomer()
 
 // const HIDDEN_ROUTE_NAMES = ['registerExisting', 'registerAgeRange', 'registerNewMinor']
 
@@ -49,7 +53,6 @@ const identifier = computed(() => {
 async function initCustomer() {
   if (!customerRegistrationIdentifier.value.hn && route.query.cid) {
     await getCustomerBasicInfo(parseInt(route.query.cid as string))
-    console.log(customerRegistrationIdentifier.value)
   }
 }
 
@@ -92,6 +95,24 @@ function appendNameTitle(
   if (!fullname) return ''
   return titleI18n ? `${t(titleI18n)} ${fullname}` : fullname
 }
+
+// ----------------------------------------------------------------
+
+// Data Cleaner ---------------------------------------------------
+
+const INITIAL_ROUTES = ['registerExisting', 'registerNewAdult', 'registerNewMinor']
+
+// Every time the route changes, we need to re-fetch the customer data or clear it
+
+watch(
+  () => route.name,
+  (routeName) => {
+    if (INITIAL_ROUTES.includes(routeName as string)) {
+      clearRegistrationStoreAndPersist()
+      clearCustomerStore()
+    }
+  }
+)
 
 // ----------------------------------------------------------------
 </script>

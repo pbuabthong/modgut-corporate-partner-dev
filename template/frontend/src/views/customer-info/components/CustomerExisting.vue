@@ -377,11 +377,18 @@ function checkDisabledSelection(data: IExistingCustomerDT) {
 
 import { registrationStore, storeRegistrationPersist } from '@/stores/kit'
 
-function storeCustomerProfile(profileType: string) {
-  Object.assign(
-    profileType == 'customer' ? registrationStore.customer : registrationStore.parent,
-    selected.value
-  )
+import { getCustomerBasicInfo } from '@/stores/customer'
+
+async function storeCustomerProfile(profileType: string) {
+  // Get and store customer basic info
+  const cid = selected.value.id
+  const { customer } = await getCustomerBasicInfo(cid)
+
+  // Assign to registration store depending on profile type
+  if (profileType == 'customer') Object.assign(registrationStore.customer, customer)
+  else Object.assign(registrationStore.parent, customer)
+
+  // Persist registration store
   storeRegistrationPersist()
 }
 
