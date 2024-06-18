@@ -884,7 +884,7 @@ class ConsentWithdraw(APIView):
             url = generate_url_consent_slug(
                 user=customer_obj,
                 contact=destination,
-                consent_type=consent_type,
+                consent_method=consent_method,
                 staff_id=request.user.id,
                 ws_token=token,
             )
