@@ -32,14 +32,12 @@ export function useError(resetValidationStateCallback: () => void = () => {}) {
     // Format error message
     if (data.error_i18n) {
       result.isI18n = true
-      result.message = t(`error.${data.error_i18n}`)
+      result.message = t(`error.${data.error_i18n}`, { info: data.info })
     } else if (data.error) {
       result.message = data.error
     } else {
       result.message = error.message
     }
-    // Format error info
-    if (data.info) result.message += ` (${data.info})`
     // Format error key
     if (data.key) result.key = data.key
     return result
