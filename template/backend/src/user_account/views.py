@@ -283,8 +283,6 @@ class User(APIView):
         if dob:
             dob = convert_date(dob)
 
-        print("FROM HERE", identification_card_number, first_name)
-
         try:
             # Validate current user has affiliate
             if not request.user.affiliate:
@@ -736,7 +734,7 @@ class Parent(APIView):
 
                 # Get current active consent
                 current_active_consents = consent.objects.filter(
-                    user=cid, status="active"
+                    user=customer_obj, status="active"
                 )
                 # Unconsent the current active consent
                 if current_active_consents.exists():
@@ -745,7 +743,7 @@ class Parent(APIView):
                 # ---------- Create Praental_history ----------
                 # Check if there is any existing active parent
                 existing_parent = parental_history.objects.filter(
-                    child_id=cid, status="active"
+                    child=customer_obj, status="active"
                 ).first()
 
                 if existing_parent:
@@ -756,7 +754,7 @@ class Parent(APIView):
 
                 # Insert the new parent
                 new_parent = parental_history(
-                    parent_id=customer_obj, child_id=parent_obj, status="active"
+                    parent=parent_obj, child=customer_obj, status="active"
                 )
                 new_parent.save()
                 # ---------- Create Praental_history (end) ----------
