@@ -496,7 +496,7 @@ function resetAccountFormData(clearAffilateName: Boolean) {
 function addAffiliateWithAccount() {
   try {
     // Validation
-    const validation = validateAccount(accountData, {'Site Admin': 1}, 'Site Admin')
+    const validation = validateAccount(accountData, { ...NEW_AFFILIATE_MAXIMUM_ACCOUNTS }, 'Site Admin')
     if (validation.error) throw validation.error
 
     // Push affiliate and account to the list
@@ -709,7 +709,7 @@ watch(validationError, (ve: ValidationError) => {
 // Submit -----------------------------------------------------------------------------------------
 
 import { useToast } from '@/composables/toast'
-import { ACCOUNT_FORM_INIT_STATE, ROLE_GROUP_TEMPLATE } from '@/defaults/account'
+import { ACCOUNT_FORM_INIT_STATE, NEW_AFFILIATE_MAXIMUM_ACCOUNTS, ROLE_GROUP_TEMPLATE } from '@/defaults/account'
 import { IChoice } from '@/types'
 const { showToast } = useToast()
 
