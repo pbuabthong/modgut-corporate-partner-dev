@@ -442,7 +442,7 @@ async function handleSuccessfulLeave(data: IEmitData) {
         pid: route.query.pid,
         relation: data.relation,
       }
-      await axios.put('/api/customer_account/parent', body, getCSRFConfig())
+      await axios.post('/api/customer_account/parent', body, getCSRFConfig())
 
       // check perm and consent
       await initCustomerPermission()
