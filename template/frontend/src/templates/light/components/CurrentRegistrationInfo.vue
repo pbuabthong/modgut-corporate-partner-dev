@@ -92,7 +92,7 @@ const parentData = computed(() =>
 
 // Data Cleaner ---------------------------------------------------
 
-const INITIAL_ROUTES = ['registerExisting', 'registerNewAdult']
+const INITIAL_ROUTES = ['registerExisting', 'registerNewAdult', 'ageRange']
 
 // Every time the route changes, we need to clear it if it's one of the initial routes
 watch(
