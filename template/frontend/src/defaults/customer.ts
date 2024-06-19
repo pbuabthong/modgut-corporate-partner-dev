@@ -84,6 +84,7 @@ export const CUSTOMER_REGISTRATION_STORE_INIT_STATE: ICustomerRegistrationIdenti
   titleI18N: '',
   fullname: '',
   dob: '',
+  parent_identification_card_number: undefined,
   parent_titleI18N: undefined,
   parent_fullname: undefined,
 }
