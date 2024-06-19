@@ -1,5 +1,5 @@
 import Joi from 'joi'
-import { IAccount, IAccountProfile, IAffiliate, IMaximumAccounts } from '@/types/data'
+import { IAccount, IAccountProfile, IMaximumAccounts } from '@/types/data'
 import { MOBILE_REGEX } from '@/defaults'
 import { AFFILIATE_ROLES, MAXIMUM_ACCOUNTS_INIT_STATE, S1_RESERVED_ROLES } from '@/defaults/account'
 import { ALLOW_EMPTY } from '@/utils/form'
