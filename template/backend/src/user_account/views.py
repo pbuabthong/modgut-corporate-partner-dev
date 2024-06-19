@@ -748,7 +748,7 @@ class Parent(APIView):
                 # ---------- Create Praental_history ----------
                 # Check if there is any existing active parent
                 existing_parent = parental_history.objects.filter(
-                    child_id=cid, status="active"
+                    child=customer_obj, status="active"
                 ).first()
 
                 if existing_parent:
@@ -759,7 +759,7 @@ class Parent(APIView):
 
                 # Insert the new parent
                 new_parent = parental_history(
-                    parent_id=customer_obj, child_id=parent_obj, status="active"
+                    parent=parent_obj, child=customer_obj, status="active"
                 )
                 new_parent.save()
                 # ---------- Create Praental_history (end) ----------
