@@ -30,6 +30,14 @@ export const MAXIMUM_ACCOUNTS_INIT_STATE: IMaximumAccounts = {
   'Nurse': 0,
 }
 
+export const NEW_AFFILIATE_MAXIMUM_ACCOUNTS: IMaximumAccounts = {
+  'Super Admin': 1,
+  'Admin': 1,
+  'Site Admin': 1,
+  'Doctor': 1,
+  'Nurse': 1,
+}
+
 export const ACCOUNT_STATUSES: AccountStatus[] = ['inactive', 'active']
 
 export const ACCOUNT_ROLE_INIT_STATE: IAccountRole = { system_role: '', display_role: '' }
