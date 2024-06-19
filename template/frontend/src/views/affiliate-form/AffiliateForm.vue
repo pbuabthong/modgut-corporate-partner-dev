@@ -387,9 +387,10 @@ const newAffiliates = ref<IAffiliate[]>([])
 const amount = computed(() => affiliates.value.length)
 const additional = computed(() => newAffiliates.value.length)
 
-// Remove new affiliate from the table (unsave)
+// Remove new affiliate and site admin from the table (unsave)
 function removeNewAffiliate(id: string) {
   newAffiliates.value = newAffiliates.value.filter((affiliate) => affiliate.id !== id)
+  newSiteAdmins.value = newSiteAdmins.value.filter((account) => account.affiliate.id !== id)
 }
 
 async function initAffiliates() {
