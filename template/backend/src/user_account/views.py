@@ -286,8 +286,6 @@ class User(APIView):
         if dob:
             dob = convert_date(dob)
 
-        print("FROM HERE", identification_card_number, first_name)
-
         try:
             # Validate current user has affiliate
             if not request.user.affiliate:
@@ -739,7 +737,7 @@ class Parent(APIView):
 
                 # Get current active consent
                 current_active_consents = consent.objects.filter(
-                    user=cid, status="active"
+                    user=customer_obj, status="active"
                 )
                 # Unconsent the current active consent
                 if current_active_consents.exists():

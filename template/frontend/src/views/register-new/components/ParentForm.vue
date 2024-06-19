@@ -156,6 +156,8 @@ async function confirmSubmit() {
         pid: parent_result.data.id,
         relation: registrationStore.customer.relation,
       }
+      console.log(body);
+      
       await axios.post('/api/customer_account/parent', body, getCSRFConfig())
       handleSuccessfulLeave(route.query.cid)
     }
