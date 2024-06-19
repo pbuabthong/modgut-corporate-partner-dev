@@ -743,74 +743,72 @@ class Parent(APIView):
                 if current_active_consents.exists():
                     current_active_consents.update(status="archived")
 
-                # ---------- Create Praental_history ----------
-                # Check if there is any existing active parent
-                existing_parent = parental_history.objects.filter(
-                    child=customer_obj, status="active"
-                ).first()
-
-                if existing_parent:
-                    # Mark the existing active parent as inactive
-                    existing_parent.status = "inactive"
-                    existing_parent.recent_deactive_at = datetime.now()
-                    existing_parent.save()
-
-                # Insert the new parent
-                new_parent = parental_history(
-                    parent=parent_obj, child=customer_obj, status="active"
+                logging.info(
+                    f"customer({id}) parent was updated and consent was archived."
                 )
-                new_parent.save()
-                # ---------- Create Praental_history (end) ----------
 
-                # Send Email or SMS (G2-9)
-                # * BYPASS-ABLE FOR DEVELOPMENT
-                if not settings.BYPASS_EXTERNAL_SERVICE:
-                    # prepare recipient
-                    pref_lang, partner_name, affiliate_name, recipient = prepare_recipient(requester=request, customer_obj=customer_obj)
+            # ---------- Create Parental_history ----------
+            # Check if there is any existing active parent
+            existing_parent = parental_history.objects.filter(
+                child=customer_obj, status="active"
+            ).first()
 
-                    # previous parent name
-                    prev_parent = dict(
-                        prev_parent_first_name=existing_parent.parent.first_name,
-                        prev_parent_middle_name=existing_parent.parent.middle_name,
-                        prev_parent_last_name=existing_parent.parent.last_name
-                    )
+            if existing_parent:
+                # Mark the existing active parent as inactive
+                existing_parent.status = "inactive"
+                existing_parent.recent_deactive_at = datetime.now()
+                existing_parent.save()
 
-                    recipient = recipient | prev_parent
+            # Insert the new parent
+            new_parent = parental_history(
+                parent=parent_obj, child=customer_obj, status="active"
+            )
+            new_parent.save()
+            # ---------- Create Praental_history (end) ----------
 
-                    try:
-                        if existing_parent and existing_parent.parent.email:
-                            # Send email to customer using celery
-                            send_email_corp(
-                                mail_template_no="G2-9",
-                                recipient_email_list=[recipient],
-                                pref_lang=pref_lang,
-                                sender_id=request.user.id,
-                                affiliate_name=affiliate_name,
-                                partner_name=partner_name,
-                                partner_domain_slug=request.user.partner.domain_slug,
-                                destination=existing_parent.parent.email
-                            )
+            # Send Email or SMS (G2-9)
+            # * BYPASS-ABLE FOR DEVELOPMENT
+            if not settings.BYPASS_EXTERNAL_SERVICE:
+                # prepare recipient
+                pref_lang, partner_name, affiliate_name, recipient = prepare_recipient(requester=request, customer_obj=customer_obj)
 
-                        elif existing_parent and existing_parent.parent.account_mobile:
-                            # Send SMS to customer using celery
-                            recipient["id"] = customer_obj.custom_user.id
-                            send_sms_corp(
-                                mail_template_no="G2-9",
-                                recipient=recipient,
-                                pref_lang=pref_lang,
-                                sender_id=request.user.id,
-                                affiliate_name=affiliate_name,
-                                destination=existing_parent.parent.account_mobile
-                            )
-
-                    except Exception as e:
-                        logging.error(f"Can't connect to RabbitMQ. {str(e)}")
-
-                return JsonResponse(
-                    {
-                        "message": f"customer({id}) parent was updated and consent was archived.",
-                    }
+                # previous parent name
+                prev_parent = dict(
+                    prev_parent_first_name=existing_parent.parent.first_name,
+                    prev_parent_middle_name=existing_parent.parent.middle_name,
+                    prev_parent_last_name=existing_parent.parent.last_name
                 )
+
+                recipient = recipient | prev_parent
+
+                try:
+                    if existing_parent and existing_parent.parent.email:
+                        # Send email to customer using celery
+                        send_email_corp(
+                            mail_template_no="G2-9",
+                            recipient_email_list=[recipient],
+                            pref_lang=pref_lang,
+                            sender_id=request.user.id,
+                            affiliate_name=affiliate_name,
+                            partner_name=partner_name,
+                            partner_domain_slug=request.user.partner.domain_slug,
+                            destination=existing_parent.parent.email
+                        )
+
+                    elif existing_parent and existing_parent.parent.account_mobile:
+                        # Send SMS to customer using celery
+                        recipient["id"] = customer_obj.custom_user.id
+                        send_sms_corp(
+                            mail_template_no="G2-9",
+                            recipient=recipient,
+                            pref_lang=pref_lang,
+                            sender_id=request.user.id,
+                            affiliate_name=affiliate_name,
+                            destination=existing_parent.parent.account_mobile
+                        )
+
+                except Exception as e:
+                    logging.error(f"Can't connect to RabbitMQ. {str(e)}")
 
             return JsonResponse(
                 {
