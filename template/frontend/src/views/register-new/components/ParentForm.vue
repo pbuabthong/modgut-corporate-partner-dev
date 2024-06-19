@@ -132,9 +132,10 @@ async function confirmSubmit() {
     // Prevent multiple submission
     if (isLoading.value) return
     setLoading(true)
-    // Request to create new customer
-    const parent_result = await axios.post('/api/customer_account/info', parent, getCSRFConfig()) 
-    registrationStore.customer.parent_id = parent_result.data.id
+
+    // Request to create new customer for parent
+    const parentResult = await axios.post('/api/customer_account/info', parent, getCSRFConfig()) 
+    registrationStore.customer.parent_id = parentResult.data.id
     registrationStore.customer.relation = parent.relation
 
     // Must not have query cid from parentTypes
@@ -149,7 +150,7 @@ async function confirmSubmit() {
     else {
       const body = {
         cid: route.query.cid,
-        pid: parent_result.data.id,
+        pid: parentResult.data.id,
         relation: registrationStore.customer.relation,
       }
       await axios.put('/api/customer_account/parent', body, getCSRFConfig())

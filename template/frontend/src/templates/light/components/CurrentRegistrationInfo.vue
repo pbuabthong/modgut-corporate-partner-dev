@@ -43,17 +43,14 @@ import { registrationStore, clearRegistrationStoreAndPersist } from '@/stores/ki
 import { useCustomer } from '@/composables/customer'
 const { formatRegistrationIdentifer } = useCustomer()
 
-// const HIDDEN_ROUTE_NAMES = ['registerExisting', 'registerAgeRange', 'registerNewMinor']
-
 const identifier = computed(() => {
-  if (registrationStore.customer.id) return formatRegistrationIdentifer(registrationStore.customer)
+  if (registrationStore.customer.hn) return formatRegistrationIdentifer(registrationStore.customer)
   return customerRegistrationIdentifier.value
 })
 
 async function initCustomer() {
-  if (!customerRegistrationIdentifier.value.hn && route.query.cid) {
-    await getCustomerBasicInfo(parseInt(route.query.cid as string))
-  }
+  const isExistingCustomerDataNotLoad = !customerRegistrationIdentifier.value.hn && route.query.cid
+  if (isExistingCustomerDataNotLoad) await getCustomerBasicInfo(parseInt(route.query.cid as string))
 }
 
 initCustomer()
@@ -100,7 +97,7 @@ function appendNameTitle(
 
 // Data Cleaner ---------------------------------------------------
 
-const INITIAL_ROUTES = ['registerExisting', 'registerNewAdult', 'registerNewMinor']
+const INITIAL_ROUTES = ['registerExisting', 'registerNewAdult']
 
 // Every time the route changes, we need to clear it if it's one of the initial routes
 watch(

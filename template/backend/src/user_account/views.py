@@ -278,8 +278,6 @@ class User(APIView):
         if dob:
             dob = convert_date(dob)
 
-        print("FROM HERE", identification_card_number, first_name)
-
         try:
             # Validate current user has affiliate
             if not request.user.affiliate:
@@ -424,14 +422,13 @@ class User(APIView):
                 customer_register_with_partner.save()
 
             # Return new customer information
-            customer_obj = customer.objects.get(id=customer_account_user.id)
-            customer_obj = UserInfoSerializer(
-                customer_obj, context={"request": request}
-            )
+            customer_data = UserInfoSerializer(
+                customer_account_user, context={"request": request}
+            ).data
             logging.info(
                 f"user '{request.user}' was creating new customer (id: {customer_account_user.id})."
             )
-            return JsonResponse(customer_obj.data, safe=False)
+            return JsonResponse(customer_data, safe=False)
 
         except ValidationError as e:
             logging.error(f"Cannot create a new customer account, invalid data: {e}")

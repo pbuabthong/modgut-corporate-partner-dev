@@ -184,10 +184,9 @@ class UserInfoSerializer(UserAccountSerializer):
         fields = ["id", "hn", "custom_user", "affiliates", "allow_edit_by_third_party", "relation", "parent_profile"]
 
     def get_custom_user(self, obj):
-        custom_user_obj = custom_user.objects.filter(user_id=obj.id)
-        if not len(custom_user_obj):
+        custom_user_obj = custom_user.objects.filter(user_id=obj.id).first()
+        if not custom_user_obj:
             return None
-        custom_user_obj = custom_user_obj[0]
         return CustomUserSerializer(custom_user_obj).data
     
     def get_parent_profile(self, obj):
@@ -231,13 +230,10 @@ class UserInfoSerializer(UserAccountSerializer):
     def to_representation(self, instance):
         data = super().to_representation(instance)
         custom_user_data = data.pop("custom_user", {})
-        data.update(custom_user_data)
+        if custom_user_data: # ! This should be check to prevent NoneType error
+            data.update(custom_user_data)
         return data
-    
-    def get_parent_id(self, obj):
-        if obj.parent:
-            return obj.parent.id
-        return None
+
 
 
 class UserBasicInfoSerializer(serializers.ModelSerializer):
@@ -291,7 +287,8 @@ class UserBasicInfoSerializer(serializers.ModelSerializer):
     def to_representation(self, instance):
         data = super().to_representation(instance)
         custom_user_data = data.pop("custom_user", {})
-        data.update(custom_user_data)
+        if custom_user_data: # ! This should be check to prevent NoneType error
+            data.update(custom_user_data)
         return data
 
 
@@ -314,7 +311,7 @@ class ParentUserSerializer(serializers.ModelSerializer):
         affiliate_id = self.context.get("affiliate_id", None)
 
         # No affiliate ID provided, return None
-        if affiliate_id:
+        if not affiliate_id:
             return None
         
         # Get HN of user
@@ -335,7 +332,8 @@ class ParentUserSerializer(serializers.ModelSerializer):
     def to_representation(self, instance):
         data = super().to_representation(instance)
         custom_user_data = data.pop("custom_user", {})
-        data.update(custom_user_data)
+        if custom_user_data: # ! This should be check to prevent NoneType error
+            data.update(custom_user_data)
         return data
 
 class ExistingUserSerializer(serializers.ModelSerializer):

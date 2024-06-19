@@ -53,7 +53,7 @@
   </div>
 </template>
 <script lang="ts" setup>
-import { onMounted, reactive, ref, watch } from 'vue'
+import { onBeforeMount, reactive, ref, watch } from 'vue'
 import axios, { AxiosError } from 'axios'
 import { ValidationError } from 'joi'
 
@@ -272,7 +272,8 @@ watch(
 
 // ----------------------------------------------------------------------
 
-// Store edited customer profile
+// Store Edited Customer Profile ----------------------------------------
+
 import { registrationStore, storeRegistrationPersist, restoreRegistrationStore } from '@/stores/kit'
 
 function storeCustomerProfile() {
@@ -281,9 +282,11 @@ function storeCustomerProfile() {
 }
 
 // Initialize form data from persisted data
-onMounted(() => {
+onBeforeMount(() => {
   if (registrationStore.customer.identification_card_number) existingChecked.value = true
   restoreRegistrationStore()
   Object.assign(customer, JSON.parse(JSON.stringify(registrationStore.customer)))
 })
+
+// ----------------------------------------------------------------------
 </script>
