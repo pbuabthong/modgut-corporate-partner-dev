@@ -73,7 +73,7 @@ def prepare_recipient(requester, customer_obj):
     # recipient parent data
     if customer_obj.parent:
         parent = dict(
-            parent_title_name   = customer_obj.parent.custom_user.title,
+            parent_title        = customer_obj.parent.custom_user.title,
             parent_first_name   = customer_obj.parent.custom_user.first_name,
             parent_middle_name  = customer_obj.parent.custom_user.middle_name,
             parent_last_name    = customer_obj.parent.custom_user.last_name
