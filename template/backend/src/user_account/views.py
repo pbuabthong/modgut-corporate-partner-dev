@@ -761,7 +761,7 @@ class Parent(APIView):
                 new_parent.save()
                 # ---------- Create Praental_history (end) ----------
 
-                # # TODO: Send Email or SMS (G2-9)
+                # TODO: Send Email or SMS (G2-9)
                 # # * BYPASS-ABLE FOR DEVELOPMENT
                 # if not settings.BYPASS_EXTERNAL_SERVICE:
                 #     # prepare recipient
@@ -792,13 +792,10 @@ class Parent(APIView):
 
                 #         elif existing_parent and existing_parent.parent.account_mobile:
                 #             # Send SMS to customer using celery
-                #             sms_recipient = dict(
-                #                 id=customer_obj.custom_user.id,
-                #                 partner=request.user.partner.id,
-                #             )
+                #             recipient["id"] = customer_obj.custom_user.id
                 #             send_sms_corp(
                 #                 mail_template_no="G2-9",
-                #                 recipient=sms_recipient,
+                #                 recipient=recipient,
                 #                 pref_lang=pref_lang,
                 #                 sender_id=request.user.id,
                 #                 affiliate_name=affiliate_name,
