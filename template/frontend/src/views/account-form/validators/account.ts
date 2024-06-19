@@ -1,5 +1,5 @@
 import Joi from 'joi'
-import { IAccount, IAccountProfile, IMaximumAccounts } from '@/types/data'
+import { IAccount, IAccountProfile, IAffiliate, IMaximumAccounts } from '@/types/data'
 import { MOBILE_REGEX } from '@/defaults'
 import { AFFILIATE_ROLES, MAXIMUM_ACCOUNTS_INIT_STATE, S1_RESERVED_ROLES } from '@/defaults/account'
 import { ALLOW_EMPTY } from '@/utils/form'
@@ -15,7 +15,7 @@ export function setMaximumAccounts(setter: any) {
   Object.assign(maximumAccounts, setter)
 }
 
-export const accountSchema = Joi.object({
+const accountSchema = Joi.object({
   first_name: Joi.string().required(),
   middle_name: Joi.string()
     .allow(...ALLOW_EMPTY)
@@ -56,9 +56,6 @@ export const accountSchema = Joi.object({
   affiliate: Joi.custom(validateRequiredAffiliate).messages({
     'custom.invalid.requiredAffiliate': 'validation.invalid.requiredAffiliate',
   }),
-  location: Joi.string()
-    .allow(...ALLOW_EMPTY)
-    .optional(),
   roles: Joi.custom(validateRole).messages({
     'custom.invalid.maximumAccounts': 'validation.number.maximumAccounts',
     'custom.invalid.empty': 'validation.empty.any',
@@ -71,6 +68,12 @@ export const accountSchema = Joi.object({
   .unknown(true)
   .messages({ 'string.empty': 'validation.empty.any' })
 
+const accountProfileSchema = accountSchema.append({
+  location: Joi.string()
+    .allow(...ALLOW_EMPTY)
+    .optional(),
+})
+
 const accountBatchSchema = Joi.object({
   emails: Joi.array().unique().messages({
     'array.unique': 'validation.invalid.uniqueEmail',
@@ -81,6 +84,7 @@ const accountBatchSchema = Joi.object({
 })
 
 function validateRole(value: string[], helpers: Joi.CustomHelpers) {
+
   // Check no role selected
   if (!value.length) return helpers.error('custom.invalid.empty')
 
@@ -92,7 +96,7 @@ function validateRole(value: string[], helpers: Joi.CustomHelpers) {
   const data = helpers.state.ancestors[0]
   const affiliate = data?.affiliate as string
   const hasAffiliateRole = value.some((role) => AFFILIATE_ROLES.includes(role))
-  if (!affiliate && hasAffiliateRole) return true
+  if (!affiliate && hasAffiliateRole) return value
   // Check maximum accounts
   let available = true
   value.forEach((role) => {
@@ -102,9 +106,10 @@ function validateRole(value: string[], helpers: Joi.CustomHelpers) {
     if (maximumAccount !== undefined && maximumAccount > 0) available = true
     else available = false
   })
-  return available || helpers.error('custom.invalid.maximumAccounts')
+  return available ? value : helpers.error('custom.invalid.maximumAccounts')
 }
 
+// Validate required affiliate from string ID
 function validateRequiredAffiliate(value: string, helpers: Joi.CustomHelpers) {
   const data = helpers.state.ancestors[0]
   const roles = data?.roles as string[]
@@ -142,7 +147,7 @@ export function validateAccountProfile(
     affiliate: account.affiliate || null,
     roles: getSystemRoles(account),
   }
-  return accountSchema.validate(dataForValidation, { abortEarly: false })
+  return accountProfileSchema.validate(dataForValidation, { abortEarly: false })
 }
 
 export function validateAccountBatch(accounts: IAccount[]) {

@@ -296,9 +296,8 @@ import SelectExistingModal from './components/SelectExistingModal.vue'
 import SwitchToggler from '@/components/SwitchToggler.vue'
 import AffiliateData from './components/AffiliateData.vue'
 
-import type { IAffiliate } from '@/types/data'
 import { AFFILIATE_FORM_INIT_STATE, AFFILIATE_STATUSES } from '@/defaults'
-import { IAccount } from '@/types/data'
+import { IAccount, IAffiliate } from '@/types/data'
 import { IAffiliateForm } from '@/types/form'
 import { getCSRFConfig } from '@/utils/auth'
 import { DEFAULT_FILTERS_ALL } from '@/defaults/filtering'
@@ -444,11 +443,14 @@ function addAffiliate() {
     const validation = validateAffiliate(data.value)
     if (validation.error) throw validation.error
 
+    // Set TH name like EN name if it's not exist
+    if (!data.value.name_th) data.value.name_th = data.value.name_en
+
     // Check localized name, if not exist, duplicate English name
-    tempAffiliateInstance.value = JSON.parse(JSON.stringify(data))
+    tempAffiliateInstance.value = JSON.parse(JSON.stringify(data.value))
 
     // Set affiliate of the account (Clone to prevent reactivity after reset)
-    accountData.affiliate = JSON.parse(JSON.stringify(data))
+    accountData.affiliate = JSON.parse(JSON.stringify(data.value))
 
     // Switch to site admin section
     isSiteAdminSection.value = true
@@ -493,7 +495,7 @@ function resetAccountFormData(clearAffilateName: Boolean) {
 function addAffiliateWithAccount() {
   try {
     // Validation
-    const validation = validateAccount(accountData, {}, 'Site Admin')
+    const validation = validateAccount(accountData, {'Site Admin': 1}, 'Site Admin')
     if (validation.error) throw validation.error
 
     // Push affiliate and account to the list
@@ -506,6 +508,7 @@ function addAffiliateWithAccount() {
     resetAffiliateFormData()
     resetAccountFormData(true)
   } catch (error) {
+    console.error(error)
     if (error instanceof ValidationError) {
       const ve = error as ValidationError
       const invalidKeys = getInvalidKeys(ve)
@@ -631,8 +634,8 @@ import { getInvalidKeys, setFormValidationStates, isDiffer, createRoleChoice } f
 import { useDirty } from '@/composables/dirty'
 const { setDirty, clearDirty, isDirty } = useDirty()
 
-watch(data, () => {
-  if (isEditing.value && isDiffer(dataBeforeChange.value, data)) setDirty()
+watch(() => data.value, () => {
+  if (isEditing.value && isDiffer(dataBeforeChange.value, data.value)) setDirty()
 })
 
 // Handle successful close
