@@ -2,10 +2,7 @@
   <div class="tw-font-medium">
     <p class="tw-text-base tw-ml-2">{{ t('title.requestAndDocs') }}</p>
     <div v-if="isWithdraw">
-      <div class="tw-bg-slate-200 tw-flex tw-items-center tw-pr-4 tw-py-2 tw-rounded-full tw-my-2">
-        <div class="tw-w-10 tw-text-center">
-          <i class="fa-solid fa-signature tw-text-slate-500"></i>
-        </div>
+      <div class="tw-bg-slate-200 tw-flex tw-items-center tw-p-4 tw-py-2 tw-rounded-full tw-my-2">
         <p>{{ t('title.forWithdraw') }}</p>
       </div>
     </div>

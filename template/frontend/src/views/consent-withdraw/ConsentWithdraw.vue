@@ -182,7 +182,7 @@ async function getConsent() {
       },
     })
     disableAction.value = result.data.is_archived
-    consentFile.value = `${import.meta.env.VITE_WEB_URL}/api/consent/files/${result.data.file_path}`
+    consentFile.value = `${window.location.origin}/api/consent/files/${result.data.file_path}`
   } catch (error) {
     if (error instanceof AxiosError) {
       const e = getResponseErrorMessage(error)
