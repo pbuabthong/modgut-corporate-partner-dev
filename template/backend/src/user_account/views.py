@@ -768,7 +768,7 @@ class Parent(APIView):
 
             # Send Email or SMS (G2-9)
             # * BYPASS-ABLE FOR DEVELOPMENT
-            if not settings.BYPASS_EXTERNAL_SERVICE:
+            if not settings.BYPASS_EXTERNAL_SERVICE and existing_parent:
                 # prepare recipient
                 pref_lang, partner_name, affiliate_name, recipient = prepare_recipient(requester=request, customer_obj=customer_obj)
 
@@ -782,7 +782,7 @@ class Parent(APIView):
                 recipient = recipient | prev_parent
 
                 try:
-                    if existing_parent and existing_parent.parent.email:
+                    if  existing_parent.parent.email:
                         # Send email to customer using celery
                         send_email_corp(
                             mail_template_no="G2-9",
