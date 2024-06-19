@@ -205,7 +205,7 @@ const router = createRouter({
           meta: {
             title: 'Choose Registration Type',
             permissions: ['create_test_kit'], // Use by main navigation menu
-            showCurrentRegistration: true
+            showCurrentRegistration: true,
           },
         },
         {
@@ -342,6 +342,11 @@ const router = createRouter({
           path: 'parent',
           name: 'parentTypes',
           component: () => import('./views/parent-types/ParentTypes.vue'),
+          meta: {
+            title: 'Choose Parent Account',
+            showCurrentRegistration: true,
+            floatCurrentRegistration: true,
+          },
         },
       ],
     },

@@ -31,10 +31,17 @@
           <i class="fa-solid fa-user tw-text-6xl"></i>
           <template #label>
             <div>
-              <p>{{ existingParent?.fullname }}</p>
+              <p>
+                {{
+                  appendNameTitle(
+                    customerRegistrationIdentifier.parent_fullname,
+                    customerRegistrationIdentifier.parent_titleI18N
+                  )
+                }}
+              </p>
               <div class="tw-text-base tw-mt-2">
                 <p>{{ t('title.citizenId') }}</p>
-                <p>{{ existingParent?.identification_card_number }}</p>
+                <p>{{ customerRegistrationIdentifier.parent_identification_card_number }}</p>
               </div>
             </div>
           </template>
@@ -45,13 +52,7 @@
 </template>
 
 <script lang="ts" setup>
-import { ref } from 'vue'
 import JumboButton from '@/components/JumboButton.vue'
-
-// Customer Data
-import { ICustomerProfile } from '@/types/data'
-
-import axios from 'axios'
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
@@ -60,22 +61,20 @@ import { useRouter, useRoute } from 'vue-router'
 const router = useRouter()
 const route = useRoute()
 
-import { IExistingCustomerDT } from '@/types/data'
-const formData = ref<ICustomerProfile>()
-const existingParent = ref<IExistingCustomerDT>()
+import { useFormatter } from '@/composables/formatter'
+const { appendNameTitle } = useFormatter()
 
-// Get customer information from API
+// Customer Information --------------------------------------------------
+
+import { customerRegistrationIdentifier, getCustomerBasicInfo } from '@/stores/customer'
+
 async function initCustomerInfo() {
+  if (customerRegistrationIdentifier.value.hn) return
   const cid = parseInt(route.query.cid as string)
-  // Fetch customer info
-  const result = await axios.get('/api/customer_account/basic-info', { params: { customer_id: cid } })
-  formData.value = result.data
-
-  if (formData.value && formData.value.parent_id) {
-    const result = await axios.get('/api/customer_account/parent', { params: { cid } })
-    existingParent.value = result.data
-  }
+  await getCustomerBasicInfo(cid)
 }
 
 initCustomerInfo()
+
+// -----------------------------------------------------------------------
 </script>

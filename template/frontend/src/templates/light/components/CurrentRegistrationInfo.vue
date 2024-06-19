@@ -31,6 +31,9 @@ const route = useRoute()
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
 
+import { useFormatter } from '@/composables/formatter'
+const { appendNameTitle } = useFormatter()
+
 // Customer Info --------------------------------------------------
 
 import {
@@ -84,14 +87,6 @@ const parentData = computed(() =>
     ],
   ].filter((item) => item[1])
 )
-
-function appendNameTitle(
-  fullname: string | null | undefined,
-  titleI18n: string | null | undefined
-) {
-  if (!fullname) return ''
-  return titleI18n ? `${t(titleI18n)} ${fullname}` : fullname
-}
 
 // ----------------------------------------------------------------
 

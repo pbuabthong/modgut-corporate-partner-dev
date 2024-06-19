@@ -113,6 +113,7 @@ export interface ICustomerRegistrationIdentifier {
   titleI18N: string
   fullname: string
   dob: string
+  parent_identification_card_number: string | null | undefined
   parent_titleI18N: string | null | undefined
   parent_fullname: string | null | undefined
 }

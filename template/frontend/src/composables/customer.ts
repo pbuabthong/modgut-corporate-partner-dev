@@ -115,6 +115,7 @@ export function useCustomer() {
     // If customer is minor, return identifier with parent info
     return {
       ...identifier,
+      parent_identification_card_number: customer.parent_profile.identification_card_number,
       parent_titleI18N: getTitleI18N(customer.parent_profile),
       parent_fullname: getFullname(customer.parent_profile),
     }
