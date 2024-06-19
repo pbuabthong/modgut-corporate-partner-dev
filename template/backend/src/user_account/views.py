@@ -20,6 +20,9 @@ from mykits.models import lab_test
 
 from .utils import check_active_client, generate_username_randstr
 from app_utils.datetime import convert_date
+from app_utils.client_noti_utils import prepare_recipient
+from app_utils.send_email_partner import send_email_corp
+from app_utils.send_sms_partner import send_sms_corp
 
 from user_account.serializers import (
     AffiliateCustomerDetailedSerializer,
@@ -761,49 +764,49 @@ class Parent(APIView):
                 new_parent.save()
                 # ---------- Create Praental_history (end) ----------
 
-                # TODO: Send Email or SMS (G2-9)
-                # # * BYPASS-ABLE FOR DEVELOPMENT
-                # if not settings.BYPASS_EXTERNAL_SERVICE:
-                #     # prepare recipient
-                #     pref_lang, partner_name, affiliate_name, recipient = prepare_recipient(requester=request, customer_obj=customer_obj)
+                # Send Email or SMS (G2-9)
+                # * BYPASS-ABLE FOR DEVELOPMENT
+                if not settings.BYPASS_EXTERNAL_SERVICE:
+                    # prepare recipient
+                    pref_lang, partner_name, affiliate_name, recipient = prepare_recipient(requester=request, customer_obj=customer_obj)
 
-                #     # previous parent name
-                #     prev_parent = dict(
-                #         prev_parent_first_name=existing_parent.parent.first_name,
-                #         prev_parent_middle_name=existing_parent.parent.middle_name,
-                #         prev_parent_last_name=existing_parent.parent.last_name
-                #     )
+                    # previous parent name
+                    prev_parent = dict(
+                        prev_parent_first_name=existing_parent.parent.first_name,
+                        prev_parent_middle_name=existing_parent.parent.middle_name,
+                        prev_parent_last_name=existing_parent.parent.last_name
+                    )
 
-                #     recipient = recipient | prev_parent
+                    recipient = recipient | prev_parent
 
-                #     try:
-                #         if existing_parent and existing_parent.parent.email:
-                #             # Send email to customer using celery
-                #             send_email_corp(
-                #                 mail_template_no="G2-9",
-                #                 recipient_email_list=[recipient],
-                #                 pref_lang=pref_lang,
-                #                 sender_id=request.user.id,
-                #                 affiliate_name=affiliate_name,
-                #                 partner_name=partner_name,
-                #                 partner_domain_slug=request.user.partner.domain_slug,
-                #                 destination=existing_parent.parent.email
-                #             )
+                    try:
+                        if existing_parent and existing_parent.parent.email:
+                            # Send email to customer using celery
+                            send_email_corp(
+                                mail_template_no="G2-9",
+                                recipient_email_list=[recipient],
+                                pref_lang=pref_lang,
+                                sender_id=request.user.id,
+                                affiliate_name=affiliate_name,
+                                partner_name=partner_name,
+                                partner_domain_slug=request.user.partner.domain_slug,
+                                destination=existing_parent.parent.email
+                            )
 
-                #         elif existing_parent and existing_parent.parent.account_mobile:
-                #             # Send SMS to customer using celery
-                #             recipient["id"] = customer_obj.custom_user.id
-                #             send_sms_corp(
-                #                 mail_template_no="G2-9",
-                #                 recipient=recipient,
-                #                 pref_lang=pref_lang,
-                #                 sender_id=request.user.id,
-                #                 affiliate_name=affiliate_name,
-                #                 destination=existing_parent.parent.account_mobile
-                #             )
+                        elif existing_parent and existing_parent.parent.account_mobile:
+                            # Send SMS to customer using celery
+                            recipient["id"] = customer_obj.custom_user.id
+                            send_sms_corp(
+                                mail_template_no="G2-9",
+                                recipient=recipient,
+                                pref_lang=pref_lang,
+                                sender_id=request.user.id,
+                                affiliate_name=affiliate_name,
+                                destination=existing_parent.parent.account_mobile
+                            )
 
-                #     except Exception as e:
-                #         logging.error(f"Can't connect to RabbitMQ. {str(e)}")
+                    except Exception as e:
+                        logging.error(f"Can't connect to RabbitMQ. {str(e)}")
 
                 return JsonResponse(
                     {
