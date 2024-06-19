@@ -148,6 +148,14 @@ async function confirmSubmit() {
         registrationStore.customer,
         getCSRFConfig()
       )
+
+      // create parental_history
+      const body = {
+        cid: minor_result.data.id,
+        pid: parent_result.data.id,
+        relation: registrationStore.customer.relation,
+      }
+      await axios.post('/api/customer_account/parent', body, getCSRFConfig())
       handleSuccessfulLeave(minor_result.data.id)
     }
     else {
@@ -156,8 +164,6 @@ async function confirmSubmit() {
         pid: parent_result.data.id,
         relation: registrationStore.customer.relation,
       }
-      console.log(body);
-      
       await axios.post('/api/customer_account/parent', body, getCSRFConfig())
       handleSuccessfulLeave(route.query.cid)
     }
