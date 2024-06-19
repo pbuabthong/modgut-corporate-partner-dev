@@ -1,2 +1,0 @@
-import{_ as t}from"./_plugin-vue_export-helper-c27b6911.js";import{e as s,f as o,h as r,Q as c}from"./index-5512dc3d.js";const n={},a={class:"tw-flex tw-justify-center tw-items-center"},i={class:"tw-bg-white tw-rounded-2xl tw-p-6 tw-w-screen"};function _(e,d){return s(),o("div",a,[r("div",i,[c(e.$slots,"default")])])}const w=t(n,[["render",_]]);export{w as B};
-//# sourceMappingURL=BoxContainer-e42c2266.js.map
