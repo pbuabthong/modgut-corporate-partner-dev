@@ -194,6 +194,7 @@ class User(APIView):
         """
         id = request.GET.get("id")
         if not id:
+            logging.error(f"requester({request.user}) cannot get the customer information. Missing customer id.")
             return JsonResponse(
                 {"error": "Missing customer id", "error_i18n": "missingCustomerId"},
                 status=status.HTTP_400_BAD_REQUEST,
@@ -204,27 +205,29 @@ class User(APIView):
 
             # Check if customer is an active client of this partner
             is_active_client = check_active_client(id)
-            if not is_active_client:
-                logging.error(
-                    f"requester({request.user}) has no permission to access customer({id}) information. Customer is not an active client of this partner."
-                )
-                return JsonResponse(
-                    {
-                        "error": "Customer is not an active client of this partner",
-                        "error_i18n": "isNotActiveClient",
+            if is_active_client:
+                # Return customer information
+                customer_data = UserInfoSerializer(
+                    customer_obj, context={"request": request}
+                ).data
+            else:
+                # Return customer information with limited fields
+                custom_user_obj = get_object_or_404(custom_user, user_id_id=id)
+                customer_data = UserBasicInfoSerializer(
+                    customer_obj,
+                    context={
+                        "custom_user_obj": custom_user_obj,
+                        "affiliate_id": request.user.affiliate_id,
                     },
-                    status=status.HTTP_400_BAD_REQUEST,
-                )
-
-            customer_obj = UserInfoSerializer(
-                customer_obj, context={"request": request}
-            )
+                ).data
+                logging.info(f"requester({request.user}) try to get the customer({id}) information. Customer is not an active client of this partner and return basic information instead.")
+            
             logging.info(
-                f"user '{request.user}' was searching customer(id: {id}) information."
+                f"requester({request.user}) was searching customer(id: {id}) information."
             )
-            return JsonResponse(customer_obj.data, safe=False)
+            return JsonResponse(customer_data, safe=False)
         except Exception as e:
-            logging.error(e)
+            logging.error(f"requester({request.user}) cannot get the customer({id}) information: {e}")
             return JsonResponse(
                 {
                     "error": "Error occured while getting customer information",
@@ -560,27 +563,6 @@ class User(APIView):
                 },
                 status=status.HTTP_500_INTERNAL_SERVER_ERROR,
             )
-
-
-class UserBasicInfo(APIView):
-
-    @method_decorator(csrf_protect)
-    def get(self, request):
-        """
-        Get basic customer information by customer_id
-        """
-        customer_id = request.query_params.get("customer_id")
-
-        account_user_obj = get_object_or_404(customer, id=customer_id)
-        custom_user_obj = get_object_or_404(custom_user, user_id=account_user_obj)
-        serializer = UserBasicInfoSerializer(
-            account_user_obj,
-            context={
-                "custom_user_obj": custom_user_obj,
-                "affiliate_id": request.user.affiliate_id,
-            },
-        )
-        return JsonResponse(serializer.data)
 
 
 class Parent(APIView):
