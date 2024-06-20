@@ -12,7 +12,7 @@ export interface ICustomer {
   number_of_registered_kit: number
   affiliate: IAffiliate
   status: string
-  parent_id: number
+  parent_id: number | null
   account_type: string
 }
 
@@ -24,7 +24,7 @@ export interface ICustomerDT {
   location: string
   number_of_registered_kit: number
   status: string
-  parent_id: number
+  parent_id: number | null
   account_type: string
 }
 
@@ -48,7 +48,7 @@ export interface ICustomerExistingDT {
 }
 
 export interface IParentProfile {
-  id: number | undefined
+  id: number | null
   title: string
   first_name: string
   middle_name: string
@@ -83,7 +83,7 @@ export interface ICustomerProfile extends IParentProfile {
   // Config
   allow_edit_by_third_party: boolean
   // Minor Profile
-  parent_id: number | undefined
+  parent_id: number | null
   relation: string | null
   parent_profile: IParentProfile | null
 }
@@ -115,7 +115,7 @@ export interface IExistingCustomerDT {
   is_partner_customer: boolean
   is_affiliate_customer: boolean
   account_type: string
-  parent_id: number
+  parent_id: number | null
 }
 
 interface IExistingCustomer {

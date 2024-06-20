@@ -18,7 +18,7 @@ export const ENGLISH_NAME_REGEX = /^[a-zA-Z\s]+$/
 export const MASK_HN = '99-99-999999'
 
 export const PARENT_PROFILE_FORM_INIT_STATE: IParentProfile = {
-  id: undefined,
+  id: null,
   title: '',
   first_name: '',
   middle_name: '',
@@ -33,7 +33,7 @@ export const PARENT_PROFILE_FORM_INIT_STATE: IParentProfile = {
 }
 
 export const CUSTOMER_PROFILE_FORM_INIT_STATE: ICustomerProfile = {
-  id: undefined,
+  id: null,
   hn: '',
   affiliates: [],
   nationality: 'Thai',
@@ -65,7 +65,7 @@ export const CUSTOMER_PROFILE_FORM_INIT_STATE: ICustomerProfile = {
   allow_edit_by_third_party: true,
   // Minor Profile
   relation: null,
-  parent_id: undefined,
+  parent_id: null,
   parent_profile: { ...PARENT_PROFILE_FORM_INIT_STATE },
 }
 

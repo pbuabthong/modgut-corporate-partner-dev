@@ -53,7 +53,7 @@ export function useCustomer() {
   }
 
   async function getCustomerBasicInfo(id: number) {
-    const params = { customer_id: id }
+    const params = { id }
     const result = await axios.get('/api/customer_account/info', { params })
     const identifier = formatRegistrationIdentifier(result.data as ICustomerProfile)
     customerProfile.value = result.data as ICustomerProfile

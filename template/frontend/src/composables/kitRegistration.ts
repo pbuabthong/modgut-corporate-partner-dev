@@ -19,10 +19,10 @@ import { storedCustomer, storedParent } from '@/stores/kitRegistration'
 export function useKitRegistration() {
   const { getCustomerInfo, formatRegistrationIdentifier } = useCustomer()
 
-  const registration = ref<ITestKitRegistration>({ ...TEST_KIT_REGISTRATION_INIT_STATE })
-  const customer = ref<ICustomerProfile>({ ...CUSTOMER_PROFILE_FORM_INIT_STATE })
-  const parent = ref<IParentProfile | null>({ ...PARENT_PROFILE_FORM_INIT_STATE })
-  const kitPackage = ref<ITestKitPackage>({ ...TEST_KIT_PACKAGE_INIT_STATE })
+  const registration = ref<ITestKitRegistration>(JSON.parse(JSON.stringify(TEST_KIT_REGISTRATION_INIT_STATE)))
+  const customer = ref<ICustomerProfile>(JSON.parse(JSON.stringify(CUSTOMER_PROFILE_FORM_INIT_STATE)))
+  const parent = ref<IParentProfile | null>(JSON.parse(JSON.stringify(PARENT_PROFILE_FORM_INIT_STATE)))
+  const kitPackage = ref<ITestKitPackage>(JSON.parse(JSON.stringify(TEST_KIT_PACKAGE_INIT_STATE)))
 
   const storedKitRegistration = computed<ITestKitRegistrationStore>(() => ({
     registration: registration.value,
@@ -47,7 +47,7 @@ export function useKitRegistration() {
   }
 
   function clearStoredParent() {
-    parent.value = { ...PARENT_PROFILE_FORM_INIT_STATE }
+    parent.value = JSON.parse(JSON.stringify(PARENT_PROFILE_FORM_INIT_STATE))
   }
 
   /**
@@ -71,10 +71,10 @@ export function useKitRegistration() {
 
   function clearRegistrationStoreAndPersist() {
     sessionStorage.removeItem('kitRegistrationStore')
-    registration.value = { ...TEST_KIT_REGISTRATION_INIT_STATE }
-    customer.value = { ...CUSTOMER_PROFILE_FORM_INIT_STATE }
-    parent.value = { ...PARENT_PROFILE_FORM_INIT_STATE }
-    kitPackage.value = { ...TEST_KIT_PACKAGE_INIT_STATE }
+    registration.value = JSON.parse(JSON.stringify(TEST_KIT_REGISTRATION_INIT_STATE))
+    customer.value = JSON.parse(JSON.stringify(CUSTOMER_PROFILE_FORM_INIT_STATE))
+    parent.value = JSON.parse(JSON.stringify(PARENT_PROFILE_FORM_INIT_STATE))
+    kitPackage.value = JSON.parse(JSON.stringify(TEST_KIT_PACKAGE_INIT_STATE))
   }
 
   // Auto persist the `kitRegistrationStore` in sessionStorage

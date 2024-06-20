@@ -66,6 +66,7 @@ import ConfirmDialog from './ConfirmDialog.vue'
 
 import { AFFILIATE_FORM_INIT_STATE, CUSTOMER_PROFILE_FORM_INIT_STATE } from '@/defaults'
 import { IAffiliate, ICustomerProfile } from '@/types/data'
+import { generateTemporaryIDNumber } from '@/utils/form'
 
 const props = defineProps({
   errorMessage: { type: String, default: undefined },
@@ -130,6 +131,9 @@ async function handleBlurInputBox(key: string) {
       }
   }
 }
+
+// Auto generate customer ID
+if (!customer.id) customer.id = generateTemporaryIDNumber()
 
 // ----------------------------------------------------------------------
 

@@ -1,3 +1,5 @@
+import dayjs from 'dayjs'
+
 export function formatHashCode(code: string) {
   try {
     // If code is url, get value of htid

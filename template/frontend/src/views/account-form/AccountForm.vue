@@ -204,6 +204,7 @@ import { IAccount, IAccountDT, IMaximumAccounts } from '@/types/data'
 import { ACCOUNT_FORM_INIT_STATE } from '@/defaults/account'
 import { DEFAULT_FILTERS } from '@/defaults/filtering'
 import { getStatusClasses } from '@/utils/style'
+import { generateTemporaryID } from '@/utils/form'
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
@@ -412,7 +413,6 @@ async function saveNewStaff() {
 
 // Add new account -------------------------------------------------------
 
-import dayjs from 'dayjs'
 import { ValidationError } from 'joi'
 import { validateAccount, validateAccountBatch } from './validators/account'
 import { IFormValidationState } from '@/types/form'
@@ -452,7 +452,7 @@ function addAccount() {
     const validation = validateAccount(data, availableAccounts.value)
     if (validation.error) throw validation.error
     // Generate temporary id
-    data.id = `TEMP_U${dayjs().unix()}`
+    data.id = generateTemporaryID('U')
     const dataInstance = JSON.parse(JSON.stringify(data)) as IAccount
     newAccounts.value.push(dataInstance)
     resetFormData()

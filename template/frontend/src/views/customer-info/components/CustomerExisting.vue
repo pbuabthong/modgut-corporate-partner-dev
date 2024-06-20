@@ -278,12 +278,11 @@ async function checkAlreadyHavePendingTestKit() {
   try {
     const params = { user_id: selected.value.id }
     const result = await axios.get('/api/kit/register', { params })
-    // case: เจอ test kit ค้างในระบบ
-    // ps: no need check pending test kit for parent
-    if (result.data.has_undergoing && route.name !== 'registerNewParent')
-      alreadyHavePendingTestKit.value.visible = true
-    // case: ไม่เจอ test kit ค้างในระบบ
-    else navigateNextRegistration()
+    // On no undergoing test kit, or is registering new parent, go to next page
+    if (!result.data.has_undergoing || route.name === 'registerNewParent')
+      navigateNextRegistration()
+    // Otherwise, show dialog
+    else alreadyHavePendingTestKit.value.visible = true
   } catch (error) {
     console.error(`Error getting allowance of register new test kit: ${error}`)
   }
@@ -293,7 +292,7 @@ async function checkAlreadyHavePendingTestKit() {
 
 // Check Profile Registration ----------------------------------------------------------------
 
-function navigateNextRegistration() {
+async function navigateNextRegistration() {
   // Do nothing if no customer selected
   if (!selected.value) return
 
@@ -302,9 +301,9 @@ function navigateNextRegistration() {
    */
   if (route.name === 'registerNewParent') {
     // Store parent profile
-    storeProfile(true)
+    await storeProfile(true)
 
-    // TODO: identified what is this case
+    // On changing parent of existing minor customer
     if (route.query.cid) {
       return router.push({
         name: 'registerCustomerBasicInfo',
@@ -313,7 +312,7 @@ function navigateNextRegistration() {
       })
     }
 
-    // case: เจอลูกค้าผู้ใหญ่ที่เคยลงทะเบียน
+    // On new minor registration and found existing account for parent
     return router.push({
       name: 'registerNewMinorBasicInfo',
       params: { pid: selected.value.id },
@@ -327,7 +326,7 @@ function navigateNextRegistration() {
   const isMinorCustomer = selected.value.parent_id != undefined
 
   // Store profile
-  storeProfile()
+  await storeProfile()
 
   if (!isMinorCustomer) {
     // case: เคยลงทะเบียนกับ partner เจ้านี้ + เคยลงทะเบียนกับ aff นี้
@@ -402,8 +401,9 @@ async function storeProfile(isParent: boolean = false) {
 
   // Assign to registration store depending on profile type
   if (isParent) {
-    const parentProfile = convertCustomerToParentProfile(customer)
-    storedParent.value = JSON.parse(JSON.stringify(parentProfile))
+    const parentProfile = JSON.parse(JSON.stringify(convertCustomerToParentProfile(customer)))
+    storedCustomer.value.parent_profile = parentProfile
+    storedParent.value = parentProfile
   } else {
     storedCustomer.value = JSON.parse(JSON.stringify(customer))
   }

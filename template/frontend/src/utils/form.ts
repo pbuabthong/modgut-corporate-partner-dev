@@ -1,7 +1,9 @@
+import dayjs from 'dayjs'
+import { ValidationError } from 'joi'
+
 import { ROLE_GROUP_TEMPLATE } from '@/defaults/account'
 import { IChoice, IGroupChoice } from '@/types'
 import { IAccountRole } from '@/types/data'
-import { ValidationError } from 'joi'
 
 export const ALLOW_EMPTY = ['', null]
 
@@ -41,4 +43,12 @@ export function isDiffer(beforeChange: any, afterChange: any) {
   var dataBeforeChange = JSON.stringify(beforeChange)
   var dataAfterChange = JSON.stringify(afterChange)
   return dataBeforeChange != dataAfterChange
+}
+
+export function generateTemporaryID(prefix: string = '') {
+  return `TEMP_${prefix}${dayjs().unix()}`
+}
+
+export function generateTemporaryIDNumber() {
+  return dayjs().unix()
 }

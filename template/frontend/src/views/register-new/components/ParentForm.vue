@@ -50,6 +50,7 @@ import Message from 'primevue/message'
 import ConfirmDialog from './ConfirmDialog.vue'
 
 import { AFFILIATE_FORM_INIT_STATE, PARENT_PROFILE_FORM_INIT_STATE } from '@/defaults'
+import { generateTemporaryIDNumber } from '@/utils/form'
 
 const emit = defineEmits(['error'])
 
@@ -85,6 +86,9 @@ function handleCustomerUpdate(update: ICustomerProfile) {
 
 // Set dirty state when customer information is updated
 watch(parent, () => setDirty())
+
+// Auto generate temporary ID number for parent
+if (!parent.id) parent.id = generateTemporaryIDNumber()
 
 // ----------------------------------------------------------------------
 
