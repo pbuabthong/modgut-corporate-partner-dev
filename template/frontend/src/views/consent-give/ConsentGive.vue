@@ -66,7 +66,7 @@
       </div>
       <div class="tw-text-right tw-mt-6">
         <Button
-          @click="handleConsentAndPermission"
+          @click="createConsent"
           :label="t('action.consentGive')"
           icon="fa-solid fa-check"
           size="large"
@@ -291,48 +291,7 @@ async function createConsent() {
       ws_token: ws_token.value,
     }
     const result = await axios.post('/api/consent/response', body, getCSRFConfig())
-
-    // Display success message
-    let responseMessageI18n = result.data.message_i18n
-    success.value = responseMessageI18n == 'success.givenConsent'
-    responseDialog.value = true
-    responseMessage.value = t(`${responseMessageI18n}`)
-
-    // remove localStorage
-    if (localStorage.getItem('changeLocaleOnConsentPage')) {
-      localStorage.removeItem('changeLocaleOnConsentPage')
-    }
-  } catch (error) {
-    console.error(error)
-    displayMessage.value.severity = 'error'
-    if (error instanceof AxiosError) {
-      const e = getResponseErrorMessage(error)
-      displayMessage.value.message = e.message
-    }
-    displayMessage.value.isShown = true
-  } finally {
-    setLoading(false)
-  }
-}
-
-async function createPermission(cid :number) {
-  try {
-    // Reset display message
-    displayMessage.value.isShown = false
-
-    // Prevent multiple submission
-    if (isLoading.value) return
-    setLoading(true)
-
-    const body = {
-      customer_id: cid,
-      staff_id: staff_id.value,
-      permission_method: consent_method.value,
-      permission_destination: consent_destination.value,
-    }
-
-    const result = await axios.put('/api/partner-customer/permission', body, getCSRFConfig())
-
+    
     // Display success message
     let responseMessageI18n = result.data.message_i18n
     success.value = responseMessageI18n == 'success.givenConsent'
@@ -375,22 +334,6 @@ onBeforeMount(async () => {
     }
   })
 })
-
-// -------------------------------------------
-
-// handle consent and permission
-
-async function handleConsentAndPermission() {
-  if (!is_active.value) {
-    createConsent()
-  }
-  if (!is_partner_customer.value) {
-    createPermission(Number(customer_id.value))
-  }
-  if (is_minor_customer.value && !parent_is_partner_customer.value) {
-    createPermission(parent_id.value)
-  }
-}
 
 // -------------------------------------------
 

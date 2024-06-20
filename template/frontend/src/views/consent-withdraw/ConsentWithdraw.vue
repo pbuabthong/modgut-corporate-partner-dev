@@ -111,7 +111,7 @@ const ws_token = ref('')
 const customer_id = ref('')
 const staff_id = ref('')
 const consent_destination = ref('')
-const consent_type = ref('')
+const consent_method = ref('')
 const preFillConsent = ref({
   consent_date: new Date().toLocaleDateString('en-GB', {
     day: 'numeric',
@@ -129,18 +129,26 @@ async function decryptURL() {
         uidb64: route.params.uidb64,
         token: route.params.token,
         contact: route.params.contact,
-        consent_type: route.params.consent_type,
+        consent_method: route.params.consent_method,
         staff_id: route.params.staff_id,
         ws_token: route.params.ws_token,
         is_withdraw: true,
       },
     }
     const result = await axios.get(`/api/consent/response`, params)
+    const isMinorCustomer = result.data.customer_info.parent_id != undefined
     customer_id.value = result.data.uid
     consent_destination.value = result.data.contact
-    consent_type.value = result.data.consent_type
+    consent_method.value = result.data.consent_method
     staff_id.value = result.data.staff_id
-    consent_giver.value = getFullname(result.data.customer_info)
+
+    if (isMinorCustomer) {
+      consent_giver.value = getFullname(result.data.customer_info.parent_profile)
+    }
+    else {
+      consent_giver.value = getFullname(result.data.customer_info)
+    }
+
     ws_token.value = result.data.ws_token
 
     // Call getConsent after customer_id.value is set
@@ -174,7 +182,7 @@ async function getConsent() {
       },
     })
     disableAction.value = result.data.is_archived
-    consentFile.value = `${import.meta.env.VITE_WEB_URL}/api/consent/files/${result.data.file_path}`
+    consentFile.value = `${window.location.origin}/api/consent/files/${result.data.file_path}`
   } catch (error) {
     if (error instanceof AxiosError) {
       const e = getResponseErrorMessage(error)
@@ -207,7 +215,7 @@ async function withdrawConsent() {
     const body = {
       cid: customer_id.value,
       staff_id: staff_id.value,
-      withdrawal_type: consent_type.value,
+      withdrawal_type: consent_method.value,
       withdrawal_destination: consent_destination.value,
       ws_token: ws_token.value,
     }

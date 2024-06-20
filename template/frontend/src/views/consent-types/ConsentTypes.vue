@@ -2,6 +2,7 @@
   <div class="tw-relative">
     <div class="tw-flex xl:tw-absolute">
       <RequestList
+        :isWithdraw="isWithdraw"
         :isActive="isActive"
         :isPartnerCustomer="isPartnerCustomer"
         :parentIsPartnerCustomer="parentIsPartnerCustomer"
@@ -55,13 +56,14 @@ const route = useRoute()
 
 import axios from 'axios'
 
+const isWithdraw = ref(false)
 const isActive = ref(false)
 const isPartnerCustomer = ref(false)
 const parentIsPartnerCustomer = ref(false)
 const isMinorCustomer = ref(false)
 
 const getTitle = computed(() => {
-  if (route.query.isWithdraw) {
+  if (isWithdraw.value) {
     return t('instruction.chooseWithdrawConsentTypes')
   } else if (isActive.value && !isPartnerCustomer.value) {
     return `${t('instruction.chooseconsentTypes[1]')}<br>${t('instruction.chooseconsentTypes[2]')}`
@@ -75,6 +77,7 @@ const getTitle = computed(() => {
 })
 
 async function initConsentAndPerm() {
+  isWithdraw.value = route.query.isWithdraw === 'true'
   if (
     route.query.isActive == undefined &&
     route.query.isPartnerCustomer == undefined &&
@@ -96,19 +99,6 @@ async function initConsentAndPerm() {
 }
 
 initConsentAndPerm()
-
-// -------------------------------------------------------------------------------------
-
-// Refresh Kit Registration Store ------------------------------------------------------
-
-/**
- * ! Need to refresh the kit registration store to get the latest data from the database instead of using the persisted data
- */
-
-// import { initCustomerStore } from '@/stores/kitRegistration'
-
-// const cid = parseInt(route.query.cid as string)
-// initCustomerStore(cid)
 
 // -------------------------------------------------------------------------------------
 </script>
