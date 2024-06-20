@@ -87,9 +87,6 @@ function handleCustomerUpdate(update: ICustomerProfile) {
 // Set dirty state when customer information is updated
 watch(parent, () => setDirty())
 
-// Auto generate temporary ID number for parent
-if (!parent.id) parent.id = generateTemporaryIDNumber()
-
 // ----------------------------------------------------------------------
 
 // Submit Form ----------------------------------------------------------
@@ -106,11 +103,16 @@ const existingSelected = ref(false)
 const confirmDialog = ref()
 
 async function submit() {
-  if (!existingChecked.value) return
-  validationError.value = undefined
   try {
-    // Hide error message
+    // If existing customer is not checked, do nothing
+    if (!existingChecked.value) return
+
+    // Clear previous validation error and message
+    validationError.value = undefined
     displayMessage.value.isShown = false
+
+    // Auto generate temporary ID number for parent
+    parent.id = generateTemporaryIDNumber()
 
     // Validate customer information
     const validation = validateParent(parent)

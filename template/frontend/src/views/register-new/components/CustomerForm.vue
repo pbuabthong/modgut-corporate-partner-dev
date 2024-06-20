@@ -132,9 +132,6 @@ async function handleBlurInputBox(key: string) {
   }
 }
 
-// Auto generate customer ID
-if (!customer.id) customer.id = generateTemporaryIDNumber()
-
 // ----------------------------------------------------------------------
 
 // Affiliate Info -------------------------------------------------------
@@ -159,18 +156,14 @@ const { setDirty, clearDirty } = useDirty()
 
 watch(customer, () => setDirty())
 
-// only for new customer
+// Handle successful leave for new customer
 async function handleSuccessfulLeave(cid: number) {
-  clearDirty()
   // Store the customer information
   storeCustomerProfile()
-  router.push({
-    name: 'consentTypes',
-    query: {
-      cid,
-      ...route.query,
-    },
-  })
+
+  // Clear dirty state and go to consent types page
+  clearDirty()
+  router.push({ name: 'consentTypes', query: { cid, ...route.query } })
 }
 
 // ----------------------------------------------------------------------
@@ -188,11 +181,16 @@ const existingSelected = ref(false)
 const confirmDialog = ref()
 
 async function submit() {
-  if (!existingChecked.value) return
-  validationError.value = undefined
   try {
-    // Clear previous error message
+    // If existing customer is not checked, do nothing
+    if (!existingChecked.value) return
+
+    // Clear previous validation error and message
+    validationError.value = undefined
     displayMessage.value.isShown = false
+
+    // Auto generate customer ID
+    customer.id = generateTemporaryIDNumber()
 
     // Validate customer information
     const isMinorRegistration = route.name === 'registerNewMinor'
