@@ -41,9 +41,18 @@
         </JumboButton>
       </div>
     </div>
+    <div class="tw-flex tw-justify-between tw-items-center tw-mt-6">
+      <Button
+        @click="router.go(-1)"
+        buttonType="leftSlash"
+        :label="t('common.previous')"
+        icon="fa-solid fa-caret-left"
+        rounded
+        class="c-btn-slate"
+      />
+    </div>
   </div>
 </template>
-
 <script lang="ts" setup>
 import JumboButton from '@/components/JumboButton.vue'
 

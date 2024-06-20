@@ -85,7 +85,7 @@
       <div
         class="sm:tw-col-span-6 tw-col-span-12 tw-flex tw-flex-col tw-justify-center sm:tw-order-7 tw-order-5 sm:tw-ml-5 tw-ml-0 lg:tw-ml-0"
       >
-        {{ getFullname(customer) }}
+        {{ getFullname(storedCustomer) }}
       </div>
     </div>
     <div class="tw-flex tw-justify-between tw-items-center tw-mt-6">
@@ -121,7 +121,7 @@
   </div>
 </template>
 <script lang="ts" setup>
-import { reactive, ref, watch, onMounted } from 'vue'
+import { reactive, ref, watch, onMounted, onBeforeMount } from 'vue'
 import axios, { AxiosError } from 'axios'
 
 import { IChoice } from '@/types'
@@ -219,8 +219,8 @@ async function getKitPackage(hash_code: string) {
     kit.package_account_type = result.data.package_account_type
     kit.package_id = result.data.package_id
     if (
-      (kit.package_id == 'P4' && !customer.value.parent_id) ||
-      (kit.package_id != 'P4' && customer.value.parent_id)
+      (kit.package_id == 'P4' && !storedCustomer.value.parent_id) ||
+      (kit.package_id != 'P4' && storedCustomer.value.parent_id)
     )
       throw new TypeError()
     allowPackage.value = true
@@ -246,35 +246,24 @@ async function getKitPackage(hash_code: string) {
 // Stored kit and customer --------------------------------------
 
 import {
-  registrationStore,
-  storeRegistrationPersist,
-  getRegistrationPersist,
-  restoreRegistrationStore,
-} from '@/stores/kit'
-import { customerStore, refreshCustomerStore } from '@/stores/customer'
+  storedRegistration,
+  storedKitPackage,
+  storedCustomer,
+  initCustomerStore,
+} from '@/stores/kitRegistration'
 
-const cid = ref(parseInt(route.query.cid as string))
-const customer = ref(registrationStore.customer)
-
-// Get customer info and set to store
-async function storeCustomerInfo() {
+onBeforeMount(async () => {
   try {
-    if (!customerStore.value.id) await refreshCustomerStore(cid.value)
-    Object.assign(registrationStore.customer, customerStore.value)
+    // Init customer information
+    const cid = parseInt(route.query.cid as string)
+    if (!storedCustomer.value.id) await initCustomerStore(cid)
+
+    // Assign registration form with stored data
+    Object.assign(formData, JSON.parse(JSON.stringify(storedRegistration.value)))
   } catch (error) {
     // TODO: Handle error on getting customer info
   }
-}
-
-storeCustomerInfo()
-
-// Initialize form data from persisted data on same customer id
-const persistedKitRegistration = getRegistrationPersist()
-if (persistedKitRegistration && cid.value === persistedKitRegistration.customer.id) {
-  restoreRegistrationStore()
-  Object.assign(formData, { ...registrationStore.registration })
-  customer.value = registrationStore.customer
-}
+})
 
 // --------------------------------------------------------------
 
@@ -317,15 +306,11 @@ function handleGoBack() {
   router.push({ name: 'registerExisting', query: { htid: route.query.htid } })
 }
 
-// Set test kit registration into a store
-function storeRegistration() {
-  Object.assign(registrationStore.registration, formData)
-  Object.assign(registrationStore.kit_package, kit)
-  storeRegistrationPersist()
-}
-
 async function submit() {
-  storeRegistration()
+  // Store registration data
+  storedRegistration.value = formData
+  storedKitPackage.value = kit
+
   // Check if `hash_code` is available to register
   try {
     const params = { params: { hash_code: formData.hash_code } }
@@ -344,7 +329,7 @@ async function submit() {
 
 // --------------------------------------------------------------
 
-// Consent Warning ---------------------------------------------
+// Consent Warning ----------------------------------------------
 
 import { useLoading } from '@/composables/loading'
 const { isLoading: isLoadingConsentStatus, setLoading: setConsentStatusLoading } = useLoading()
@@ -371,7 +356,7 @@ onMounted(() => {
 
 // –-------------------------------------------------------------
 
-// Check exist lab test ----------------------------------------
+// Check exist lab test -----------------------------------------
 
 const undergoingKitWarningDialog = ref()
 const existingLabNumberConfirmDialog = ref()

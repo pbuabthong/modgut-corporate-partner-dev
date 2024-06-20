@@ -170,8 +170,6 @@ function handleSearch({ searches, limit }: IFilters) {
 // Customers ----------------------------------------------
 
 import { accountAuthStore } from '@/stores/auth'
-import { clearCustomerStore } from '@/stores/customer'
-import { clearRegistrationStoreAndPersist } from '@/stores/kit'
 
 import { useCustomer } from '@/composables/customer'
 const { formatExistingCustomerDT, getCustomers } = useCustomer()
@@ -180,8 +178,6 @@ const customers = ref<ICustomerExistingDT[]>([])
 const selected = ref<ICustomerExistingDT | undefined>(undefined)
 
 async function initExistingCustomers() {
-  clearCustomerStore()
-  clearRegistrationStoreAndPersist()
   try {
     const result = await getCustomers(filters.value, accountAuthStore.affiliate?.id)
     customers.value = formatExistingCustomerDT(result)
