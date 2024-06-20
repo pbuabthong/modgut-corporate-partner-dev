@@ -147,8 +147,6 @@ async function confirmSubmit() {
     // Convert parent back to customer profile
     const parentAsCustomerProfile = convertParentToCustomerProfile(parent)
 
-    console.log(parentAsCustomerProfile)
-
     // Request to create new customer for parent and set the minor <> parent relation
     const parentResult = await axios.post(
       '/api/customer_account/info',
@@ -169,13 +167,14 @@ async function confirmSubmit() {
     }
 
     // Otherwise, update the existing parent account with the new minor <> parent relation
+    const cid = parseInt(route.query.cid as string)
     const body = {
-      cid: route.query.cid,
-      pid: parentResult.data.id,
+      cid: cid,
+      pid: storedCustomer.value.parent_id,
       relation: storedCustomer.value.relation,
     }
     await axios.put('/api/customer_account/parent', body, getCSRFConfig())
-    handleSuccessfulLeave(route.query.cid)
+    handleSuccessfulLeave(cid)
   } catch (error) {
     displayMessage.value.severity = 'error'
     console.error(error)
@@ -232,29 +231,18 @@ initCurrentAffiliate()
 
 // ----------------------------------------------------------------------
 
-async function handleSuccessfulLeave(cid: any) {
+async function handleSuccessfulLeave(cid: number) {
+  // Update stored parent profile
+  updateStoredParent(parent)
+
+  // Go to the next page
   clearDirty()
-  setLoading(true)
-  // Store the customer information
-  // TODO: refreshCustomerStore(cid)
-  // await refreshCustomerStore(cid)
-  router.push({
-    name: 'consentTypes',
-    query: {
-      ...route.query,
-      cid,
-    },
-  })
-  setLoading(false)
+  router.push({ name: 'consentTypes', query: { ...route.query, cid } })
 }
 
 // Store Parent Profile ------------------------------------------
 
-import { storedCustomer, storedParent } from '@/stores/kitRegistration'
-
-function storeParentProfile() {
-  storedParent.value = JSON.parse(JSON.stringify(parent))
-}
+import { storedCustomer, storedParent, updateStoredParent } from '@/stores/kitRegistration'
 
 // Initialize form data from persisted data
 onBeforeMount(() => {
@@ -263,7 +251,7 @@ onBeforeMount(() => {
 })
 
 function handleGoBack() {
-  storeParentProfile()
+  updateStoredParent(parent)
   clearDirty()
   router.go(-1)
 }

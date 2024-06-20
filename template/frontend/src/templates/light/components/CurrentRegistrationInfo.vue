@@ -37,20 +37,19 @@ const { appendNameTitle } = useFormatter()
 // Customer Info --------------------------------------------------
 
 import {
-  storedCustomer,
   clearRegistrationStoreAndPersist,
   initCustomerStore,
   storedCustomerIdentifier,
 } from '@/stores/kitRegistration'
 
-const identifier = computed(() => storedCustomerIdentifier.value)
+const identifier = storedCustomerIdentifier
 
 async function initCustomer() {
-  const isExistingCustomerDataNotLoad = !storedCustomer.value.hn && route.query.cid
-  if (isExistingCustomerDataNotLoad) await initCustomerStore(parseInt(route.query.cid as string))
+  const cid = parseInt(route.query.cid as string)
+  if (cid) await initCustomerStore(cid)
 }
 
-initCustomer()
+watch(() => route.query.cid, initCustomer, { immediate: true })
 
 // -----------------------------------------------------------------
 

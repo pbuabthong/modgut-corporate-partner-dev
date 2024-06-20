@@ -8,14 +8,7 @@
       <div
         class="tw-flex sm:tw-flex-row tw-flex-col tw-items-center sm:tw-items-stretch tw-justify-center sm:tw-gap-12 tw-gap-6"
       >
-        <JumboButton
-          @click="
-            router.push({
-              name: 'registerNewParent',
-              query: { ...route.query },
-            })
-          "
-        >
+        <JumboButton @click="handleRegisterNewParent">
           <i class="fa-solid fa-children tw-text-6xl"></i>
           <template #label>
             <div>
@@ -34,14 +27,14 @@
               <p>
                 {{
                   appendNameTitle(
-                    customerRegistrationIdentifier.parent_fullname,
-                    customerRegistrationIdentifier.parent_titleI18N
+                    storedCustomerIdentifier.parent_fullname,
+                    storedCustomerIdentifier.parent_titleI18N
                   )
                 }}
               </p>
               <div class="tw-text-base tw-mt-2">
                 <p>{{ t('title.citizenId') }}</p>
-                <p>{{ customerRegistrationIdentifier.parent_identification_card_number }}</p>
+                <p>{{ storedCustomerIdentifier.parent_identification_card_number }}</p>
               </div>
             </div>
           </template>
@@ -66,15 +59,19 @@ const { appendNameTitle } = useFormatter()
 
 // Customer Information --------------------------------------------------
 
-import { customerRegistrationIdentifier, getCustomerBasicInfo } from '@/stores/customer'
+import { storedCustomerIdentifier, clearStoredParent } from '@/stores/kitRegistration'
 
-async function initCustomerInfo() {
-  if (customerRegistrationIdentifier.value.hn) return
-  const cid = parseInt(route.query.cid as string)
-  await getCustomerBasicInfo(cid)
+// -----------------------------------------------------------------------
+
+// Handle new Parent -----------------------------------------------------
+
+function handleRegisterNewParent() {
+  clearStoredParent()
+  router.push({
+    name: 'registerNewParent',
+    query: { ...route.query },
+  })
 }
-
-initCustomerInfo()
 
 // -----------------------------------------------------------------------
 </script>

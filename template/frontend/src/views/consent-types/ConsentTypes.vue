@@ -51,7 +51,7 @@ import { useRouter, useRoute } from 'vue-router'
 const router = useRouter()
 const route = useRoute()
 
-// --------------------------------------------------------------------------
+// Dynamic Rendering -------------------------------------------------------------------
 
 import axios from 'axios'
 
@@ -59,6 +59,20 @@ const isActive = ref(false)
 const isPartnerCustomer = ref(false)
 const parentIsPartnerCustomer = ref(false)
 const isMinorCustomer = ref(false)
+
+const getTitle = computed(() => {
+  if (route.query.isWithdraw) {
+    return t('instruction.chooseWithdrawConsentTypes')
+  } else if (isActive.value && !isPartnerCustomer.value) {
+    return `${t('instruction.chooseconsentTypes[1]')}<br>${t('instruction.chooseconsentTypes[2]')}`
+  } else if (!isActive.value && !isPartnerCustomer.value) {
+    return `${t('instruction.chooseconsentTypes[1]')}<br>${t(
+      'instruction.chooseconsentTypes[2]'
+    )} ${t('instruction.chooseconsentTypes[3]')}`
+  } else if (!isActive.value && isPartnerCustomer.value) {
+    return `${t('instruction.chooseconsentTypes[0]')}`
+  }
+})
 
 async function initConsentAndPerm() {
   if (
@@ -83,17 +97,18 @@ async function initConsentAndPerm() {
 
 initConsentAndPerm()
 
-const getTitle = computed(() => {
-  if (route.query.isWithdraw) {
-    return t('instruction.chooseWithdrawConsentTypes')
-  } else if (isActive.value && !isPartnerCustomer.value) {
-    return `${t('instruction.chooseconsentTypes[1]')}<br>${t('instruction.chooseconsentTypes[2]')}`
-  } else if (!isActive.value && !isPartnerCustomer.value) {
-    return `${t('instruction.chooseconsentTypes[1]')}<br>${t(
-      'instruction.chooseconsentTypes[2]'
-    )} ${t('instruction.chooseconsentTypes[3]')}`
-  } else if (!isActive.value && isPartnerCustomer.value) {
-    return `${t('instruction.chooseconsentTypes[0]')}`
-  }
-})
+// -------------------------------------------------------------------------------------
+
+// Refresh Kit Registration Store ------------------------------------------------------
+
+/**
+ * ! Need to refresh the kit registration store to get the latest data from the database instead of using the persisted data
+ */
+
+// import { initCustomerStore } from '@/stores/kitRegistration'
+
+// const cid = parseInt(route.query.cid as string)
+// initCustomerStore(cid)
+
+// -------------------------------------------------------------------------------------
 </script>

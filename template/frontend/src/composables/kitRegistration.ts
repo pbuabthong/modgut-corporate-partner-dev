@@ -14,9 +14,10 @@ import {
 } from '@/types/data'
 
 import { useCustomer } from '@/composables/customer'
+import { storedCustomer, storedParent } from '@/stores/kitRegistration'
 
 export function useKitRegistration() {
-  const { getCustomerBasicInfo, formatRegistrationIdentifier } = useCustomer()
+  const { getCustomerInfo, formatRegistrationIdentifier } = useCustomer()
 
   const registration = ref<ITestKitRegistration>({ ...TEST_KIT_REGISTRATION_INIT_STATE })
   const customer = ref<ICustomerProfile>({ ...CUSTOMER_PROFILE_FORM_INIT_STATE })
@@ -31,6 +32,27 @@ export function useKitRegistration() {
   }))
 
   const customerIdentifier = computed(() => formatRegistrationIdentifier(customer.value))
+
+  // Get a full/basic customer info and init the store (depends on customer's clientship status)
+  async function initCustomerStore(cid: number) {
+    const customerInfo = await getCustomerInfo(cid)
+    customer.value = customerInfo
+    parent.value = customerInfo.parent_profile
+  }
+
+  function updateStoredParent(parent: IParentProfile) {
+    const clonedParent = JSON.parse(JSON.stringify(parent))
+    storedCustomer.value.parent_profile = clonedParent
+    storedParent.value = clonedParent
+  }
+
+  function clearStoredParent() {
+    parent.value = { ...PARENT_PROFILE_FORM_INIT_STATE }
+  }
+
+  /**
+   * Persistantly store in sessionStorage
+   */
 
   // Persistantly store the `kitRegistrationStore` in sessionStorage
   function storeRegistrationPersist() {
@@ -55,12 +77,6 @@ export function useKitRegistration() {
     kitPackage.value = { ...TEST_KIT_PACKAGE_INIT_STATE }
   }
 
-  async function initCustomerStore(cid: number) {
-    const customerInfo = await getCustomerBasicInfo(cid)
-    customer.value = customerInfo.customer
-    parent.value = customerInfo.customer.parent_profile
-  }
-
   // Auto persist the `kitRegistrationStore` in sessionStorage
   watch(
     () => storedKitRegistration.value,
@@ -77,7 +93,9 @@ export function useKitRegistration() {
     customerIdentifier,
     storeRegistrationPersist,
     loadRegistrationPersist,
+    updateStoredParent,
     clearRegistrationStoreAndPersist,
+    clearStoredParent,
     initCustomerStore,
   }
 }

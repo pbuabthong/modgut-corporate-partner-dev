@@ -9,7 +9,9 @@ const {
   customerIdentifier,
   storeRegistrationPersist,
   loadRegistrationPersist,
+  updateStoredParent,
   clearRegistrationStoreAndPersist,
+  clearStoredParent,
   initCustomerStore,
 } = useKitRegistration()
 
@@ -25,6 +27,8 @@ export {
   customerIdentifier as storedCustomerIdentifier,
   storeRegistrationPersist,
   loadRegistrationPersist,
+  updateStoredParent,
   clearRegistrationStoreAndPersist,
+  clearStoredParent,
   initCustomerStore,
 }
