@@ -190,15 +190,20 @@ class UserInfoSerializer(UserAccountSerializer):
         return CustomUserSerializer(custom_user_obj).data
     
     def get_parent_profile(self, obj):
-        parent_user_obj = custom_user.objects.filter(user_id=obj.parent_id).first()
-        if not parent_user_obj:
+        # Get request from context, if not exist, return None
+        request = self.context["request"] if "request" in self.context else None
+        if not request:
             return None
         
-        # Retrieve the hn of the parent
-        parent_affiliate_customer_obj = affiliate_customer.objects.filter(customer_id=obj.parent_id).first()
-        parent_hn = parent_affiliate_customer_obj.hn if parent_affiliate_customer_obj else None
+        # If user is not minor, return None
+        if not obj.parent:
+            return None
 
-        parent_data = ParentUserSerializer(parent_user_obj).data
+        parent_data = ParentUserSerializer(
+            obj.parent,
+            context={ "affiliate_id": request.user.affiliate.id }
+        ).data
+
         return parent_data
 
     def get_affiliates(self, obj):
@@ -324,7 +329,7 @@ class ParentUserSerializer(serializers.ModelSerializer):
         """
         Get custom user
         """
-        custom_user_obj = custom_user.objects.filter(user_id=obj.id).first()
+        custom_user_obj = custom_user.objects.filter(user_id_id=obj.id).first()
         if not custom_user_obj:
             return None
         return CustomParentSerializer(custom_user_obj).data
