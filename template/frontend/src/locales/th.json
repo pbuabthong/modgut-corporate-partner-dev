@@ -179,6 +179,7 @@
     "requestToRegisterAdult": "คำขอลงทะเบียนบัญชีผู้ใหญ่",
     "consentForMinor": "เอกสารให้คำยินยอมสำหรับผู้เยาว์",
     "consentForAdult": "เอกสารให้คำยินยอมสำหรับผู้ใหญ่",
+    "forWithdraw":  "เอกสารถอนคำยินยอม",
     "affiliateStaffInfo": "ข้อมูลบุคลากรของหน่วยงาน",
     "numberOfAffiliateAccounts": "จำนวนบัญชีผู้ใช้ทั้งหมดในหน่วยงาน"
   },
