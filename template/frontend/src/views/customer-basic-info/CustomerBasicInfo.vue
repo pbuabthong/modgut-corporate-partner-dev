@@ -1,11 +1,7 @@
 <template>
   <div>
     <Container
-      :title="
-        parentFormData.id || route.name == 'registerNewMinorBasicInfo'
-          ? t('title.basicMinorInfo')
-          : t('title.basicCustomerInfo')
-      "
+      :title="parentFormData.id ? t('title.basicMinorInfo') : t('title.basicCustomerInfo')"
       bordered
     >
       <div class="tw-grid tw-grid-cols-12 tw-gap-3">
@@ -155,7 +151,7 @@
       </div>
     </Container>
     <div
-      v-if="route.name == 'registerCustomerBasicInfo' || route.name == 'registerNewMinorBasicInfo'"
+      v-if="['registerCustomerBasicInfo', 'registerNewMinorBasicInfo'].includes(route.name as string)"
       class="tw-flex tw-justify-between tw-items-center"
     >
       <Button
@@ -233,7 +229,9 @@ const parentFormData = computed(
 onBeforeMount(async () => {
   if (formData.value.id) return
   const cid = parseInt(route.params.cid as string)
-  await getCustomerBasicInfo(cid)
+  const pid = parseInt(route.query.pid as string)
+  if (cid) await getCustomerBasicInfo(cid)
+  if (pid) await getCustomerBasicInfo(pid)
 })
 
 // ----------------------------------------------------------------
@@ -244,10 +242,6 @@ import { adultConfig, parentConfig, minorConfig } from '../customer-info/configs
 import { ICustomerForm } from '@/types/form'
 
 const formConfig = computed<ICustomerForm>(() => (parentFormData.value ? minorConfig : adultConfig))
-
-// function updateFormConfig() {
-//   form.value = parentFormData.value ? minorConfig : adultConfig
-// }
 
 const otherNationalityValue = computed(() => {
   if (formData.value.nationality === 'Thai') return ''

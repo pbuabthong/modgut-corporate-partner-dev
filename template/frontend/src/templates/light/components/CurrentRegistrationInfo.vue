@@ -37,23 +37,17 @@ const { appendNameTitle } = useFormatter()
 // Customer Info --------------------------------------------------
 
 import {
-  customerRegistrationIdentifier,
-  getCustomerBasicInfo,
-  clearCustomerStore,
-} from '@/stores/customer'
-import { registrationStore, clearRegistrationStoreAndPersist } from '@/stores/kit'
+  storedCustomer,
+  clearRegistrationStoreAndPersist,
+  initCustomerStore,
+  storedCustomerIdentifier,
+} from '@/stores/kitRegistration'
 
-import { useCustomer } from '@/composables/customer'
-const { formatRegistrationIdentifer } = useCustomer()
-
-const identifier = computed(() => {
-  if (registrationStore.customer.hn) return formatRegistrationIdentifer(registrationStore.customer)
-  return customerRegistrationIdentifier.value
-})
+const identifier = computed(() => storedCustomerIdentifier.value)
 
 async function initCustomer() {
-  const isExistingCustomerDataNotLoad = !customerRegistrationIdentifier.value.hn && route.query.cid
-  if (isExistingCustomerDataNotLoad) await getCustomerBasicInfo(parseInt(route.query.cid as string))
+  const isExistingCustomerDataNotLoad = !storedCustomer.value.hn && route.query.cid
+  if (isExistingCustomerDataNotLoad) await initCustomerStore(parseInt(route.query.cid as string))
 }
 
 initCustomer()
@@ -97,12 +91,7 @@ const INITIAL_ROUTES = ['registerExisting', 'registerNewAdult', 'ageRange']
 // Every time the route changes, we need to clear it if it's one of the initial routes
 watch(
   () => route.name,
-  (routeName) => {
-    if (INITIAL_ROUTES.includes(routeName as string)) {
-      clearRegistrationStoreAndPersist()
-      clearCustomerStore()
-    }
-  },
+  (routeName) => INITIAL_ROUTES.includes(routeName as string) && clearRegistrationStoreAndPersist(),
   { immediate: true }
 )
 

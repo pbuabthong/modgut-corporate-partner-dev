@@ -67,9 +67,7 @@ const { t } = useI18n()
 // Customer Data ----------------------------------------------------------
 
 // check type of customer
-const isMinorProfile = computed(() => {
-  if (route.name == 'registerNewMinor' || props.data.parent_id) return true
-})
+const isMinorProfile = computed(() => route.name === 'registerNewMinor' || props.data.parent_id)
 
 // Set initial data & update on props change
 const formData = computed({

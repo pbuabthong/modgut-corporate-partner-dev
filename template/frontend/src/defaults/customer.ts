@@ -29,7 +29,7 @@ export const PARENT_PROFILE_FORM_INIT_STATE: IParentProfile = {
   inter_call_code: null,
   mobile: null,
   relation: null,
-  hn: null
+  hn: '',
 }
 
 export const CUSTOMER_PROFILE_FORM_INIT_STATE: ICustomerProfile = {
@@ -137,5 +137,5 @@ export const CONSENT_INFO_INIT_STATE: IConsentInfo = {
   consent_destination: '',
   consent_method: '',
   consent_requester: null,
-  consent_type: ''
+  consent_type: '',
 }

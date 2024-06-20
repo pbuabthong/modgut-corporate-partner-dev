@@ -1,3 +1,4 @@
+import { extend } from 'joi'
 import { ILocaleLabel } from '..'
 
 export type ProfileType = 'adult' | 'minor' | 'parent'
@@ -46,18 +47,24 @@ export interface ICustomerExistingDT {
   account_type: string
 }
 
-export interface ICustomerProfile {
+export interface IParentProfile {
   id: number | undefined
-  hn: string
-  affiliates: IRelatedAffiliate[]
-  nationality: string
-  identification_card_number: string
-  pref_lang: string
-  notify_lang: string
   title: string
   first_name: string
   middle_name: string
   last_name: string
+  affiliates: IRelatedAffiliate[]
+  nationality: string
+  identification_card_number: string
+  inter_call_code: string | null
+  mobile: string | null
+  relation: string | null
+  hn: string
+}
+
+export interface ICustomerProfile extends IParentProfile {
+  pref_lang: string
+  notify_lang: string
   dob: string
   age_at_reg: number
   gender: string
@@ -65,8 +72,6 @@ export interface ICustomerProfile {
   weight: number
   height: number
   bmi: number
-  inter_call_code: string | null
-  mobile: string | null
   have_underlying_disease: boolean | null
   have_abnormality: boolean | null
   underlying_diseases: { [key: string]: boolean }
@@ -81,21 +86,6 @@ export interface ICustomerProfile {
   parent_id: number | undefined
   relation: string | null
   parent_profile: IParentProfile | null
-}
-
-export interface IParentProfile {
-  id: number | undefined
-  title: string
-  first_name: string
-  middle_name: string
-  last_name: string
-  affiliates: IRelatedAffiliate[]
-  nationality: string
-  identification_card_number: string
-  inter_call_code: string | null
-  mobile: string | null
-  relation: string | null
-  hn: string | null
 }
 
 export interface ICustomerIdentifier {

@@ -36,14 +36,14 @@
   <CompleteDialog ref="completeDialog" @next="handleComplete" />
   <ConfirmDialog
     ref="confirmDialog"
-    :registration="registration"
-    :kit="kit_package"
+    :registration="storedRegistration"
+    :kit="storedKitPackage"
     :customer="customer"
     @confirm="submit"
   />
 </template>
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { ref } from 'vue'
 
 import CustomerDetail from '../customer-info/components/CustomerDetail.vue'
 import HealthDetail from '../customer-info/components/HealthDetail.vue'
@@ -52,11 +52,16 @@ import ConfirmDialog from './components/ConfirmDialog.vue'
 import CompleteDialog from './components/CompleteDialog.vue'
 import Message from 'primevue/message'
 
+import { ICustomerProfile } from '@/types/data'
+
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
 
 import { useRouter } from 'vue-router'
 const router = useRouter()
+
+import { useRouteMetadata } from '@/composables/routeMetadata'
+const { lastRouteName } = useRouteMetadata()
 
 import { useError } from '@/composables/error'
 const { getResponseErrorMessage } = useError()
@@ -67,50 +72,38 @@ const { displayMessage } = useDisplayMessage()
 import { useLoading } from '@/composables/loading'
 const { isLoading, setLoading } = useLoading(false)
 
-// Customer Data -------------------------------------------
+// Kit Registration Data -----------------------------------
 
 import {
+  storedCustomer,
+  storedRegistration,
+  storedKitPackage,
   clearRegistrationStoreAndPersist,
-  registrationStore,
-  restoreRegistrationStore,
-  storeRegistrationPersist,
-} from '@/stores/kit'
-const registration = ref<ITestKitRegistration>({ ...registrationStore.registration })
-const kit_package = ref<ITestKitPackage>({ ...registrationStore.kit_package })
-const customer = ref<ICustomerProfile>(JSON.parse(JSON.stringify(CUSTOMER_PROFILE_FORM_INIT_STATE)))
+} from '@/stores/kitRegistration'
+
+const customer = ref<ICustomerProfile>(JSON.parse(JSON.stringify(storedCustomer.value)))
+
 // Update the customer data from emits
 // TODO: use v-model instead, but it's not working for now
 function updateCustomerData(data: ICustomerProfile) {
   Object.assign(customer, data)
 }
 
-// get last route name
-const lastRoute = computed(() => {
-  const backUrl = router.options.history.state.back
-  const route = router.resolve({ path: `${backUrl}` })
-  return route.name
-})
-
 // Initialize form data from persisted data
-onMounted(() => {
-  restoreRegistrationStore()
-  registration.value = { ...registrationStore.registration }
-  kit_package.value = { ...registrationStore.kit_package }
-  customer.value = JSON.parse(JSON.stringify(registrationStore.customer))
-  if(lastRoute.value!='registerKit') submit()
-})
+if (lastRouteName.value !== 'registerKit') submit()
 
 // ---------------------------------------------------------
 
 // Submit registration -------------------------------------
 
 import axios, { AxiosError } from 'axios'
-import { getCSRFConfig } from '@/utils/auth'
-import { ICustomerProfile, ITestKitPackage, ITestKitRegistration } from '@/types/data'
 import { ValidationError } from 'joi'
+
+import { getCSRFConfig } from '@/utils/auth'
 import { validateCustomer } from '@/views/customer-info/validators/customer'
+
 import { scrollToTop } from '@/utils/screen'
-import { CUSTOMER_PROFILE_FORM_INIT_STATE } from '@/defaults'
+
 import { refreshCustomerStore } from '@/stores/customer'
 
 import { useDirty } from '@/composables/dirty'
@@ -122,6 +115,12 @@ const validationError = ref<ValidationError>()
 const confirmDialog = ref()
 const completeDialog = ref()
 
+function handleGoBack() {
+  storeCustomerProfile()
+  clearDirty()
+  router.go(-1)
+}
+
 function handleConfirm() {
   confirmDialog.value.visible = true
 }
@@ -130,9 +129,14 @@ function handleComplete() {
   clearDirty()
   router.push({
     name: 'registerKitComplete',
-    query: { htid: registrationStore.registration.hash_code },
+    query: { htid: storedRegistration.value.hash_code },
   })
   clearRegistrationStoreAndPersist()
+}
+
+// Store edited customer profile
+function storeCustomerProfile() {
+  storedCustomer.value = JSON.parse(JSON.stringify(customer.value))
 }
 
 async function submit() {
@@ -146,11 +150,12 @@ async function submit() {
     validationError.value = undefined
 
     // Validate customer data
-    const validation = validateCustomer(customer.value, customer.value.parent_id?'minor':'adult')
+    const isMinorRegistration = !!customer.value.parent_id
+    const validation = validateCustomer(customer.value, isMinorRegistration)
     if (validation.error) throw validation.error
 
     // Send registration request
-    const body = JSON.parse(JSON.stringify({ ...registration.value, ...customer.value }))
+    const body = JSON.parse(JSON.stringify({ ...storedRegistration.value, ...customer.value }))
     await axios.post('/api/kit/register', body, getCSRFConfig())
 
     // Show complete dialog and clear persisted data
@@ -183,16 +188,4 @@ async function submit() {
 }
 
 // ---------------------------------------------------------
-
-// Store edited customer profile
-function storeCustomerProfile() {
-  Object.assign(registrationStore.customer, customer.value)
-  storeRegistrationPersist()
-}
-
-function handleGoBack() {
-  storeCustomerProfile()
-  clearDirty()
-  router.go(-1)
-}
 </script>

@@ -7,8 +7,7 @@ import { checkSinglePartner } from './utils/partner'
 
 import { accountAuthStore } from './stores/auth'
 import { partnerStore, refreshPartnerStore } from './stores/partner'
-import { clearRegistrationStoreAndPersist } from './stores/kit'
-import { clearCustomerStore } from './stores/customer'
+import { clearRegistrationStoreAndPersist } from './stores/kitRegistration'
 
 const router = createRouter({
   history: createWebHistory(),
@@ -195,7 +194,7 @@ const router = createRouter({
     {
       path: '/register/',
       component: () => import('./templates/light/Light.vue'),
-      meta: { permissions: ['create_test_kit'], storeToClear: ['kit', 'customer'] },
+      meta: { permissions: ['create_test_kit'], storeToClear: ['kit'] },
       beforeEnter: kitRegistrationRouteGuard,
       children: [
         {
@@ -422,7 +421,6 @@ router.beforeEach(async (to, from, next) => {
   if (toClear.length) {
     toClear.forEach((storeName: string) => {
       if (storeName === 'kit') return clearRegistrationStoreAndPersist()
-      if (storeName === 'customer') return clearCustomerStore()
     })
   }
 

@@ -124,7 +124,7 @@
     </Dialog>
     <AlreadyHavePendingTestKitDialog
       ref="alreadyHavePendingTestKit"
-      @confirm="checkCustomerRegister"
+      @confirm="navigateNextRegistration"
     />
   </div>
 </template>
@@ -280,13 +280,10 @@ async function checkAlreadyHavePendingTestKit() {
     const result = await axios.get('/api/kit/register', { params })
     // case: เจอ test kit ค้างในระบบ
     // ps: no need check pending test kit for parent
-    if (result.data.has_undergoing && route.name != 'registerNewParent') {
+    if (result.data.has_undergoing && route.name !== 'registerNewParent')
       alreadyHavePendingTestKit.value.visible = true
-    }
     // case: ไม่เจอ test kit ค้างในระบบ
-    else {
-      checkCustomerRegister()
-    }
+    else navigateNextRegistration()
   } catch (error) {
     console.error(`Error getting allowance of register new test kit: ${error}`)
   }
@@ -296,60 +293,74 @@ async function checkAlreadyHavePendingTestKit() {
 
 // Check Profile Registration ----------------------------------------------------------------
 
-function checkCustomerRegister() {
-  const isMinorCustomer = selected.value.parent_id != undefined
+function navigateNextRegistration() {
+  // Do nothing if no customer selected
+  if (!selected.value) return
 
-  if (selected.value) {
-    // case: ผู้ปกครอง
-    if (route.name == 'registerNewParent') {
-      storeCustomerProfile('parent')
+  /**
+   * CASE: PARENT REGISTRATION
+   */
+  if (route.name === 'registerNewParent') {
+    // Store parent profile
+    storeProfile(true)
 
-      if (route.query.cid) {
-        return router.push({
-          name: 'registerCustomerBasicInfo',
-          params: { cid: route.query.cid as string },
-          query: { ...route.query, pid: selected.value.id },
-        })
-      }
-      // case: เจอลูกค้าผู้ใหญ่ที่เคยลงทะเบียน
+    // TODO: identified what is this case
+    if (route.query.cid) {
       return router.push({
-        name: 'registerNewMinorBasicInfo',
-        params: { pid: selected.value.id },
-        query: { ...route.query },
+        name: 'registerCustomerBasicInfo',
+        params: { cid: route.query.cid as string },
+        query: { ...route.query, pid: selected.value.id },
       })
     }
-    // case: ลูกค้าผู้ใหญ่
-    else if (!isMinorCustomer) {
-      storeCustomerProfile('customer')
-      // case: เคยลงทะเบียนกับ partner เจ้านี้ + เคยลงทะเบียนกับ aff นี้
-      if (selected.value.is_partner_customer && selected.value.is_affiliate_customer) {
-        handleSelectExisting() // เข้าหน้าผูกหลอดเลย
-      }
-      // case: เคยลงทะเบียนกับ partner เจ้านี้ + ยังไม่เคยลงทะเบียนกับ aff นี้
-      // case: เคยลงกับ partner เจ้าอื่น ยังไม่เคยลงทะเบียนกับ partner เจ้านี้
-      else if (!selected.value.is_partner_customer || !selected.value.is_affiliate_customer) {
-        return router.push({
-          name: 'registerCustomerBasicInfo',
-          params: { cid: selected.value.id },
-          query: { ...route.query },
-        })
-      }
+
+    // case: เจอลูกค้าผู้ใหญ่ที่เคยลงทะเบียน
+    return router.push({
+      name: 'registerNewMinorBasicInfo',
+      params: { pid: selected.value.id },
+      query: { ...route.query },
+    })
+  }
+
+  /**
+   * CASE: ADULT REGISTRATION
+   */
+  const isMinorCustomer = selected.value.parent_id != undefined
+
+  // Store profile
+  storeProfile()
+
+  if (!isMinorCustomer) {
+    // case: เคยลงทะเบียนกับ partner เจ้านี้ + เคยลงทะเบียนกับ aff นี้
+    if (selected.value.is_partner_customer && selected.value.is_affiliate_customer) {
+      handleSelectExisting() // เข้าหน้าผูกหลอดเลย
     }
-    // case: ลูกค้าผู้เยาว์
-    else if (isMinorCustomer) {
-      storeCustomerProfile('customer')
-      if (selected.value.is_partner_customer && selected.value.is_affiliate_customer) {
-        return router.push({
-          name: 'parentTypes',
-          query: { ...route.query, cid: selected.value.id },
-        })
-      }
+
+    // case: เคยลงทะเบียนกับ partner เจ้านี้ + ยังไม่เคยลงทะเบียนกับ aff นี้
+    // case: เคยลงกับ partner เจ้าอื่น ยังไม่เคยลงทะเบียนกับ partner เจ้านี้
+    else if (!selected.value.is_partner_customer || !selected.value.is_affiliate_customer) {
       return router.push({
         name: 'registerCustomerBasicInfo',
         params: { cid: selected.value.id },
         query: { ...route.query },
       })
     }
+  }
+
+  /**
+   * CASE: MINOR REGISTRATION
+   */
+  if (isMinorCustomer) {
+    if (selected.value.is_partner_customer && selected.value.is_affiliate_customer) {
+      return router.push({
+        name: 'parentTypes',
+        query: { ...route.query, cid: selected.value.id },
+      })
+    }
+    return router.push({
+      name: 'registerCustomerBasicInfo',
+      params: { cid: selected.value.id },
+      query: { ...route.query },
+    })
   }
 }
 
@@ -378,21 +389,24 @@ function checkDisabledSelection(data: IExistingCustomerDT) {
 
 // Store edited customer profile -------------------------------------------------------------
 
-import { registrationStore, storeRegistrationPersist } from '@/stores/kit'
+import { useCustomer } from '@/composables/customer'
+const { convertCustomerToParentProfile } = useCustomer()
 
+import { storedCustomer, storedParent } from '@/stores/kitRegistration'
 import { getCustomerBasicInfo } from '@/stores/customer'
 
-async function storeCustomerProfile(profileType: string) {
+async function storeProfile(isParent: boolean = false) {
   // Get and store customer basic info
   const cid = selected.value.id
   const { customer } = await getCustomerBasicInfo(cid)
 
   // Assign to registration store depending on profile type
-  if (profileType == 'customer') Object.assign(registrationStore.customer, customer)
-  else Object.assign(registrationStore.parent, customer)
-
-  // Persist registration store
-  storeRegistrationPersist()
+  if (isParent) {
+    const parentProfile = convertCustomerToParentProfile(customer)
+    storedParent.value = JSON.parse(JSON.stringify(parentProfile))
+  } else {
+    storedCustomer.value = JSON.parse(JSON.stringify(customer))
+  }
 }
 
 // -------------------------------------------------------------------------------------------

@@ -1,5 +1,9 @@
 import Joi, { ErrorReport } from 'joi'
-import { ICustomerProfile, ProfileType } from '@/types/data'
+import axios, { AxiosError } from 'axios'
+import dayjs from 'dayjs'
+
+import { getCSRFConfig } from '@/utils/auth'
+import { ICustomerProfile, IParentProfile, ProfileType } from '@/types/data'
 import { checkValidThaiCitizenId, getAge } from '@/utils/profile'
 import nation from '@/assets/json/nation-wo-th.json'
 
@@ -11,9 +15,8 @@ import {
   THAI_NAME_REGEX,
   RELATION_CHOICES,
 } from '@/defaults'
-import dayjs from 'dayjs'
-import { getCSRFConfig } from '@/utils/auth'
-import axios, { AxiosError } from 'axios'
+
+let CUSTOMER_PROFILE_TYPE: ProfileType = 'adult'
 
 export const basicSchema = Joi.object({
   nationality: Joi.string()
@@ -172,7 +175,7 @@ function validateHealthData(value: { [key: string]: boolean }, helpers: Joi.Cust
 function validateAge(value: Date, helpers: Joi.CustomHelpers) {
   const date = dayjs(value).format('YYYY-MM-DD')
   const age = getAge(date)
-  if (customerType == 'minor') {
+  if (CUSTOMER_PROFILE_TYPE === 'minor') {
     if (age >= 6 && age <= 17) return true
     return helpers.error('custom.invalid.minorAge')
   } else {
@@ -204,15 +207,17 @@ export async function validateDuplicateIDCard(identification_card_number: string
     | ErrorReport
 }
 
-export async function validateDuplicateHN(HN: string) {
-  async function checkDuplicateHN(value: string) {
+export async function validateDuplicateHN(hn: string | null) {
+  async function checkDuplicateHN(value: string | null) {
     try {
       await axios.get('/api/partner-customer/check-hn', { params: { hn: value } })
       return true
     } catch (error) {
       if (error instanceof AxiosError) {
         console.error(error.response)
-        if (error.response?.data.error) { return false }
+        if (error.response?.data.error) {
+          return false
+        }
         return true
       }
       console.error(error)
@@ -224,24 +229,21 @@ export async function validateDuplicateHN(HN: string) {
     .allow('')
     .custom(checkDuplicateHN)
     .messages({ 'custom.invalid.hnIsAlreadyUsed': 'error.hnIsAlreadyUsed' })
-  return (await schema.validateAsync(HN)) as unknown as boolean | ErrorReport
+  return (await schema.validateAsync(hn)) as unknown as boolean | ErrorReport
 }
 
-let customerType: ProfileType = 'adult'
+export function validateCustomer(customer: ICustomerProfile, isMinor: boolean = false) {
+  CUSTOMER_PROFILE_TYPE = isMinor ? 'minor' : 'adult'
+  return customerSchema.validate(customer, { abortEarly: false })
+}
 
-export function validateCustomer(
-  customer: ICustomerProfile,
-  profileType?: ProfileType | undefined
-) {
-  customerType = profileType || 'adult'
-  return customerType == 'parent'
-    ? parentSchema.validate(customer, { abortEarly: false })
-    : customerSchema.validate(customer, { abortEarly: false })
+export function validateParent(parent: IParentProfile) {
+  return parentSchema.validate(parent, { abortEarly: false })
 }
 
 export function validateHN(hn: string) {
   const schema = Joi.string()
     .required()
-    .pattern(/^[a-zA-Z0-9]{1,32}$/);
+    .pattern(/^[a-zA-Z0-9]{1,32}$/)
   return schema.validate(hn)
 }

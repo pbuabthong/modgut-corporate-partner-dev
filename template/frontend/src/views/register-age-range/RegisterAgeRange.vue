@@ -31,21 +31,22 @@
     </Message>
   </div>
   <div class="tw-flex tw-justify-between tw-items-center tw-w-full">
-      <Button
-        @click="router.go(-1)"
-        buttonType="leftSlash"
-        :label="t('common.previous')"
-        icon="fa-solid fa-caret-left"
-        rounded
-        class="c-btn-slate"
-      />
-    </div>
+    <Button
+      @click="router.go(-1)"
+      buttonType="leftSlash"
+      :label="t('common.previous')"
+      icon="fa-solid fa-caret-left"
+      rounded
+      class="c-btn-slate"
+    />
+  </div>
 </template>
 <script lang="ts" setup>
 import { computed } from 'vue'
 
 import Message from 'primevue/message'
 import JumboButton from '@/components/JumboButton.vue'
+import Button from '@/components/Button.vue'
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()

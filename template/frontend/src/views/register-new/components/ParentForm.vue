@@ -33,7 +33,7 @@
   </div>
   <ConfirmDialog
     ref="confirmDialog"
-    :customer="registrationStore.customer"
+    :customer="storedCustomer"
     :parent="parent"
     :affiliate="affiliate"
     @confirm="confirmSubmit"
@@ -41,12 +41,17 @@
 </template>
 
 <script lang="ts" setup>
-import { IAffiliate, ICustomerProfile } from '@/types/data'
+import { onBeforeMount, reactive, ref, watch } from 'vue'
+import { ValidationError } from 'joi'
+
+import { IAffiliate, ICustomerProfile, IParentProfile } from '@/types/data'
 import CustomerDetail from '@/views/customer-info/components/CustomerDetail.vue'
 import Message from 'primevue/message'
 import ConfirmDialog from './ConfirmDialog.vue'
 
-import { ValidationError } from 'joi'
+import { AFFILIATE_FORM_INIT_STATE, PARENT_PROFILE_FORM_INIT_STATE } from '@/defaults'
+
+const emit = defineEmits(['error'])
 
 import { useDisplayMessage } from '@/composables/displayMessage'
 const { displayMessage } = useDisplayMessage()
@@ -61,26 +66,25 @@ const { t } = useI18n()
 import { useDirty } from '@/composables/dirty'
 const { setDirty, clearDirty } = useDirty()
 
-const emit = defineEmits(['error'])
-
-// Customer -------------------------------------------------------------
-
-import { onMounted, reactive, ref, watch } from 'vue'
-import { AFFILIATE_FORM_INIT_STATE, CUSTOMER_PROFILE_FORM_INIT_STATE } from '@/defaults'
-
 import { useLoading } from '@/composables/loading'
 const { isLoading, setLoading } = useLoading(false)
 
-const parent = reactive<ICustomerProfile>(
-  JSON.parse(JSON.stringify(CUSTOMER_PROFILE_FORM_INIT_STATE))
-)
+// Customer -------------------------------------------------------------
 
-watch(parent, () => setDirty())
+import { useCustomer } from '@/composables/customer'
+const { convertCustomerToParentProfile, convertParentToCustomerProfile } = useCustomer()
+
+const parent = reactive<IParentProfile>(JSON.parse(JSON.stringify(PARENT_PROFILE_FORM_INIT_STATE)))
 
 // Handle customer information update
 function handleCustomerUpdate(update: ICustomerProfile) {
-  Object.assign(parent, update)
+  // Convert from ICustomerProfile to IParentProfile
+  const updatedParent = convertCustomerToParentProfile(update)
+  Object.assign(parent, updatedParent)
 }
+
+// Set dirty state when customer information is updated
+watch(parent, () => setDirty())
 
 // ----------------------------------------------------------------------
 
@@ -88,7 +92,7 @@ function handleCustomerUpdate(update: ICustomerProfile) {
 import { useError } from '@/composables/error'
 const { getResponseErrorMessage } = useError()
 
-import { validateCustomer } from '@/views/customer-info/validators/customer'
+import { validateParent } from '@/views/customer-info/validators/customer'
 import { scrollToTop } from '@/utils/screen'
 
 const validationError = ref<ValidationError>()
@@ -101,16 +105,21 @@ async function submit() {
   if (!existingChecked.value) return
   validationError.value = undefined
   try {
+    // Hide error message
     displayMessage.value.isShown = false
-    const validation = validateCustomer(parent, 'parent')
+
+    // Validate customer information
+    const validation = validateParent(parent)
     if (validation.error) throw validation.error
-    else if (
-      parent.identification_card_number == registrationStore.customer.identification_card_number
-    ) {
+
+    // Check minor and parent ID card duplication
+    if (parent.identification_card_number === storedCustomer.value.identification_card_number) {
       displayMessage.value.message = t('error.duplicateIDWithMinor')
       displayMessage.value.isShown = true
       return
     }
+
+    // Show confirm dialog
     confirmDialog.value.visible = true
   } catch (error) {
     displayMessage.value.severity = 'error'
@@ -128,34 +137,45 @@ async function submit() {
 
 async function confirmSubmit() {
   try {
+    // Clear dirty state
     clearDirty()
+
     // Prevent multiple submission
     if (isLoading.value) return
     setLoading(true)
 
-    // Request to create new customer for parent
-    const parentResult = await axios.post('/api/customer_account/info', parent, getCSRFConfig()) 
-    registrationStore.customer.parent_id = parentResult.data.id
-    registrationStore.customer.relation = parent.relation
+    // Convert parent back to customer profile
+    const parentAsCustomerProfile = convertParentToCustomerProfile(parent)
 
-    // Must not have query cid from parentTypes
+    console.log(parentAsCustomerProfile)
+
+    // Request to create new customer for parent and set the minor <> parent relation
+    const parentResult = await axios.post(
+      '/api/customer_account/info',
+      parentAsCustomerProfile,
+      getCSRFConfig()
+    )
+    storedCustomer.value.parent_id = parentResult.data.id
+    storedCustomer.value.relation = parent.relation
+
+    // For parent registration (No query parameter: cid), also create minor account
     if (!route.query.cid) {
-      const minor_result = await axios.post(
+      const minorResult = await axios.post(
         '/api/customer_account/info',
-        registrationStore.customer,
+        storedCustomer.value,
         getCSRFConfig()
       )
-      handleSuccessfulLeave(minor_result.data.id)
+      return handleSuccessfulLeave(minorResult.data.id)
     }
-    else {
-      const body = {
-        cid: route.query.cid,
-        pid: parentResult.data.id,
-        relation: registrationStore.customer.relation,
-      }
-      await axios.put('/api/customer_account/parent', body, getCSRFConfig())
-      handleSuccessfulLeave(route.query.cid)
+
+    // Otherwise, update the existing parent account with the new minor <> parent relation
+    const body = {
+      cid: route.query.cid,
+      pid: parentResult.data.id,
+      relation: storedCustomer.value.relation,
     }
+    await axios.put('/api/customer_account/parent', body, getCSRFConfig())
+    handleSuccessfulLeave(route.query.cid)
   } catch (error) {
     displayMessage.value.severity = 'error'
     console.error(error)
@@ -164,8 +184,8 @@ async function confirmSubmit() {
       scrollToTop()
       displayMessage.value.message = t('error.invalidCustomerProfile')
 
-      // if parent account had created
-      if (!!registrationStore.customer.parent_id) {
+      // If parent account had created, show error message and go back to the previous page
+      if (!!storedCustomer.value.parent_id) {
         emit('error', t('error.invalidCustomerProfile'))
         handleGoBack()
       }
@@ -173,8 +193,8 @@ async function confirmSubmit() {
       const e = getResponseErrorMessage(error)
       displayMessage.value.message = e.message
 
-      // if parent account had created
-      if (!!registrationStore.customer.parent_id) {
+      // If parent account had created, show error message and go back to the previous page
+      if (!!storedCustomer.value.parent_id) {
         emit('error', e.message)
         handleGoBack()
       }
@@ -195,9 +215,10 @@ watch(
 
 // Affiliate Info -------------------------------------------------------
 
+import axios, { AxiosError } from 'axios'
+
 import { accountAuthStore } from '@/stores/auth'
 import { getCSRFConfig } from '@/utils/auth'
-import axios, { AxiosError } from 'axios'
 
 const affiliate = ref<IAffiliate>({ ...AFFILIATE_FORM_INIT_STATE })
 
@@ -206,6 +227,7 @@ async function initCurrentAffiliate() {
   if (!accountAuthStore.affiliate) return
   affiliate.value = accountAuthStore.affiliate
 }
+
 initCurrentAffiliate()
 
 // ----------------------------------------------------------------------
@@ -226,24 +248,25 @@ async function handleSuccessfulLeave(cid: any) {
   setLoading(false)
 }
 
-// Store edited parent profile
-import { registrationStore, storeRegistrationPersist, restoreRegistrationStore } from '@/stores/kit'
+// Store Parent Profile ------------------------------------------
+
+import { storedCustomer, storedParent } from '@/stores/kitRegistration'
 
 function storeParentProfile() {
-  Object.assign(registrationStore.parent, parent)
-  storeRegistrationPersist()
+  storedParent.value = JSON.parse(JSON.stringify(parent))
 }
 
 // Initialize form data from persisted data
-onMounted(() => {
-  if (registrationStore.parent.identification_card_number) existingChecked.value = true
-  restoreRegistrationStore()
-  Object.assign(parent, JSON.parse(JSON.stringify(registrationStore.parent)))
+onBeforeMount(() => {
+  if (storedParent.value?.identification_card_number) existingChecked.value = true
+  Object.assign(parent, JSON.parse(JSON.stringify(storedParent.value)))
 })
 
 function handleGoBack() {
-  clearDirty()
   storeParentProfile()
+  clearDirty()
   router.go(-1)
 }
+
+// -----------------------------------------------------------------------
 </script>

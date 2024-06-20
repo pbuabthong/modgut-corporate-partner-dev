@@ -67,6 +67,10 @@ import ConfirmDialog from './ConfirmDialog.vue'
 import { AFFILIATE_FORM_INIT_STATE, CUSTOMER_PROFILE_FORM_INIT_STATE } from '@/defaults'
 import { IAffiliate, ICustomerProfile } from '@/types/data'
 
+const props = defineProps({
+  errorMessage: { type: String, default: undefined },
+})
+
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
 
@@ -82,10 +86,6 @@ const { displayMessage } = useDisplayMessage()
 
 import { useLoading } from '@/composables/loading'
 const { isLoading, setLoading } = useLoading(false)
-
-const props = defineProps({
-  errorMessage: { type: String, default: undefined },
-})
 
 // Get and show error message when create minor account unsuccessful
 watch(
@@ -153,15 +153,12 @@ initCurrentAffiliate()
 import { useDirty } from '@/composables/dirty'
 const { setDirty, clearDirty } = useDirty()
 
-import { refreshCustomerStore } from '@/stores/customer'
-
 watch(customer, () => setDirty())
 
 // only for new customer
 async function handleSuccessfulLeave(cid: number) {
   clearDirty()
   // Store the customer information
-  await refreshCustomerStore(cid)
   storeCustomerProfile()
   router.push({
     name: 'consentTypes',
@@ -176,8 +173,8 @@ async function handleSuccessfulLeave(cid: number) {
 
 // Submit Form ----------------------------------------------------------
 
-import { getCSRFConfig } from '@/utils/auth'
 import { validateCustomer } from '@/views/customer-info/validators/customer'
+import { getCSRFConfig } from '@/utils/auth'
 import { scrollToTop } from '@/utils/screen'
 
 const validationError = ref<ValidationError>()
@@ -190,13 +187,17 @@ async function submit() {
   if (!existingChecked.value) return
   validationError.value = undefined
   try {
+    // Clear previous error message
     displayMessage.value.isShown = false
-    const validation = validateCustomer(
-      customer,
-      route.name == 'registerNewMinor' ? 'minor' : 'adult'
-    )
+
+    // Validate customer information
+    const isMinorRegistration = route.name === 'registerNewMinor'
+    const validation = validateCustomer(customer, isMinorRegistration)
     if (validation.error) throw validation.error
-    else if (route.name == 'registerNewMinor') goCreateParentProfile()
+
+    // On register minor profile, go to create parent profile
+    if (route.name == 'registerNewMinor') goCreateParentProfile()
+    // Otherwise, show confirm dialog
     else confirmDialog.value.visible = true
   } catch (error) {
     displayMessage.value.severity = 'error'
@@ -212,24 +213,28 @@ async function submit() {
   }
 }
 
-// if register minor profile
+// On register minor profile, go to create parent profile
 async function goCreateParentProfile() {
+  // Clear dirty state
   clearDirty()
+
+  // Check if HN and ID card number is unique
   const isUniqueHN = await validateDuplicateHN(customer.hn)
   const isUniqueIDCard = await validateDuplicateIDCard(customer.identification_card_number)
+
+  // Not unique, show error message
   if (!isUniqueHN) {
     displayMessage.value.message = t('error.hnIsAlreadyUsed')
+
+    // On existing ID card
   } else if (typeof isUniqueIDCard === 'object') {
     console.error(isUniqueIDCard)
     displayMessage.value.message = t('error.identificationCardNumberIsAlreadyUsed')
+
+    // Otherwise, go to create parent profile
   } else {
     storeCustomerProfile()
-    router.push({
-      name: 'registerNewParent',
-      query: {
-        ...route.query,
-      },
-    })
+    router.push({ name: 'registerNewParent', query: { ...route.query } })
     return
   }
   displayMessage.value.isShown = true
@@ -274,18 +279,16 @@ watch(
 
 // Store Edited Customer Profile ----------------------------------------
 
-import { registrationStore, storeRegistrationPersist, restoreRegistrationStore } from '@/stores/kit'
+import { storedCustomer, storedKitRegistration } from '@/stores/kitRegistration'
 
 function storeCustomerProfile() {
-  Object.assign(registrationStore.customer, customer)
-  storeRegistrationPersist()
+  Object.assign(storedCustomer.value, customer)
 }
 
 // Initialize form data from persisted data
-onBeforeMount(() => {
-  if (registrationStore.customer.identification_card_number) existingChecked.value = true
-  restoreRegistrationStore()
-  Object.assign(customer, JSON.parse(JSON.stringify(registrationStore.customer)))
+onBeforeMount(async () => {
+  if (storedKitRegistration.value.customer.identification_card_number) existingChecked.value = true
+  Object.assign(customer, JSON.parse(JSON.stringify(storedCustomer.value)))
 })
 
 // ----------------------------------------------------------------------

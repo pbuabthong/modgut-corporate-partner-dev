@@ -4,6 +4,7 @@ import axios from 'axios'
 import {
   CUSTOMER_PROFILE_FORM_INIT_STATE,
   CUSTOMER_REGISTRATION_STORE_INIT_STATE,
+  PARENT_PROFILE_FORM_INIT_STATE,
 } from '@/defaults'
 import { IFilters } from '@/types'
 import {
@@ -12,6 +13,7 @@ import {
   ICustomerExistingDT,
   ICustomerProfile,
   ICustomerRegistrationIdentifier,
+  IParentProfile,
   IRelatedAffiliate,
   IRelatedAffiliateDT,
 } from '@/types/data'
@@ -44,7 +46,7 @@ export function useCustomer() {
     const params = { id }
     const result = await axios.get('/api/customer_account/info', { params })
     customerProfile.value = result.data as ICustomerProfile
-    customerRegistrationIdentifier.value = formatRegistrationIdentifer(
+    customerRegistrationIdentifier.value = formatRegistrationIdentifier(
       result.data as ICustomerProfile
     )
     return result.data as ICustomerProfile
@@ -53,7 +55,7 @@ export function useCustomer() {
   async function getCustomerBasicInfo(id: number) {
     const params = { customer_id: id }
     const result = await axios.get('/api/customer_account/basic-info', { params })
-    const identifier = formatRegistrationIdentifer(result.data as ICustomerProfile)
+    const identifier = formatRegistrationIdentifier(result.data as ICustomerProfile)
     customerProfile.value = result.data as ICustomerProfile
     customerRegistrationIdentifier.value = identifier
     return { identifier, customer: result.data as ICustomerProfile }
@@ -101,7 +103,7 @@ export function useCustomer() {
     })) as ICustomerExistingDT[]
   }
 
-  function formatRegistrationIdentifer(customer: ICustomerProfile) {
+  function formatRegistrationIdentifier(customer: ICustomerProfile) {
     const identifier = {
       hn: customer.hn,
       titleI18N: getTitleI18N(customer),
@@ -121,6 +123,30 @@ export function useCustomer() {
     }
   }
 
+  function convertCustomerToParentProfile(customer: ICustomerProfile) {
+    const parentProfile: IParentProfile = JSON.parse(JSON.stringify(PARENT_PROFILE_FORM_INIT_STATE))
+    Object.keys(parentProfile).forEach(
+      (key) =>
+        (parentProfile[key as keyof IParentProfile] = customer[
+          key as keyof ICustomerProfile
+        ] as never)
+    )
+    return parentProfile
+  }
+
+  function convertParentToCustomerProfile(parent: IParentProfile) {
+    const customerProfile: ICustomerProfile = JSON.parse(
+      JSON.stringify(CUSTOMER_PROFILE_FORM_INIT_STATE)
+    )
+    Object.keys(parent).forEach(
+      (key) =>
+        (customerProfile[key as keyof ICustomerProfile] = parent[
+          key as keyof IParentProfile
+        ] as never)
+    )
+    return customerProfile
+  }
+
   return {
     customerProfile,
     customerRegistrationIdentifier,
@@ -131,6 +157,8 @@ export function useCustomer() {
     formatCustomerDT,
     formatRelatedAffiliatesDT,
     formatExistingCustomerDT,
-    formatRegistrationIdentifer,
+    formatRegistrationIdentifier,
+    convertCustomerToParentProfile,
+    convertParentToCustomerProfile,
   }
 }
