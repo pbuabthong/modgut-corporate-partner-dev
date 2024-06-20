@@ -24,6 +24,7 @@ from app_utils.send_sms_partner import send_sms_corp
 from app_utils.error import CustomErrorAsDict, get_custom_error_dict
 from consents.utils.decrypt import decrypt_customer_info
 from consents.utils.consent import consent_adult_create_pdf, consent_kid_create_pdf
+from consents.utils.permission import update_unregistered_to_active
 from authentication.utils import generate_token_from_uid
 from user_account.utils import (
     check_contact_match_existing,
@@ -420,6 +421,9 @@ class ConsentResponse(APIView):
             custom_user_obj = custom_user.objects.get(user_id=customer_obj)
             consent_provider_obj = customer.objects.get(id=consent_provider)
 
+            partner_obj = partner.objects.get(id=settings.PARTNER_ID)
+            staff_obj = User.objects.get(id=staff_id, partner=partner_obj)
+
             # declare consent_type
             is_minor_customer = customer_obj.parent is not None
             if is_minor_customer:
@@ -445,6 +449,8 @@ class ConsentResponse(APIView):
             customer.DoesNotExist,
             custom_user.DoesNotExist,
             account_setting.DoesNotExist,
+            partner.DoesNotExist,
+            User.DoesNotExist,
         ) as error:
             logging.error(
                 f"customer({customer_id}) trying to give consent but some data does not exist: {error}."
@@ -499,11 +505,37 @@ class ConsentResponse(APIView):
                         }
                     )
 
+            # check customer clientship status
+            customer_is_partner_customer = check_customer_clientship_status(
+                customer_id, partner_obj
+            )
+
+            is_minor_customer = customer_obj.parent is not None
+            parent_is_partner_customer = False
+
+            if is_minor_customer:
+                pid = customer_obj.parent.id
+                parent_is_partner_customer = check_customer_clientship_status(
+                    pid, partner_obj
+                )
+
             # Check if customer has active consent
             has_active_consent = consent.objects.filter(
                 user_id=customer_id, status="active"
             ).exists()
-            if has_active_consent:
+
+            # Check already have active consent and perm
+            alreadyActivePermAndConsent = (
+                has_active_consent and customer_is_partner_customer
+            )
+
+            # Check minor's parent perm
+            if is_minor_customer:
+                alreadyActivePermAndConsent = (
+                    alreadyActivePermAndConsent and parent_is_partner_customer
+                )
+
+            if alreadyActivePermAndConsent:
                 logging.info(
                     f"customer({customer_id}) try to give consent but already have active consent."
                 )
@@ -619,39 +651,85 @@ class ConsentResponse(APIView):
             )
 
         # Save consent data to the database
-        try:
-            consent_obj = consent()
-            consent_obj.hash_path = use_hash
-            consent_obj.key = key
-            consent_obj.real_path = real_path
-            consent_obj.status = "active"
-            consent_obj.version = (
-                "TH02" if custom_user_obj.pref_lang == "thai" else "ENG02"
-            )
-            consent_obj.user = customer_obj
-            consent_obj.consent_date = date.today().strftime("%Y-%m-%d")
-            consent_obj.protected_pwd = LIST_PROTECTED_PDF_PWD.index(owner_pwd)
-            consent_obj.consent_method = consent_method
-            consent_obj.consent_destination = consent_destination
-            consent_obj.consent_requester = staff_id
-            consent_obj.consent_provider = consent_provider_obj
-            consent_obj.consent_type = consent_type
-            consent_obj.save()
+        # Prevent Multiple row of consent
+        if not has_active_consent:
+            try:
+                consent_obj = consent()
+                consent_obj.hash_path = use_hash
+                consent_obj.key = key
+                consent_obj.real_path = real_path
+                consent_obj.status = "active"
+                consent_obj.version = (
+                    "TH02" if custom_user_obj.pref_lang == "thai" else "ENG02"
+                )
+                consent_obj.user = customer_obj
+                consent_obj.consent_date = date.today().strftime("%Y-%m-%d")
+                consent_obj.protected_pwd = LIST_PROTECTED_PDF_PWD.index(owner_pwd)
+                consent_obj.consent_method = consent_method
+                consent_obj.consent_destination = consent_destination
+                consent_obj.consent_requester = staff_id
+                consent_obj.consent_provider = consent_provider_obj
+                consent_obj.consent_type = consent_type
+                consent_obj.save()
 
-            logging.info(f"Customer (id:{customer_id}) has successfully given consent.")
+                logging.info(
+                    f"Customer (id:{customer_id}) has successfully given consent."
+                )
 
-        except Exception as error:
-            logging.error(
-                f"customer({customer_id}) failed to give consent while saving consent data: Error occured, {error}."
-            )
-            return JsonResponse(
-                {
-                    "error": "Internal server error.",
-                    "error_i18n": "error500",
-                    "info": str(error),
-                },
-                status=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            )
+            except Exception as error:
+                logging.error(
+                    f"customer({customer_id}) failed to give consent while saving consent data: Error occured, {error}."
+                )
+                return JsonResponse(
+                    {
+                        "error": "Internal server error.",
+                        "error_i18n": "error500",
+                        "info": str(error),
+                    },
+                    status=status.HTTP_500_INTERNAL_SERVER_ERROR,
+                )
+
+        if not customer_is_partner_customer:
+            try:
+                update_unregistered_to_active(
+                    partner_obj=partner_obj,
+                    staff_obj=staff_obj,
+                    customer_obj=customer_obj,
+                    permission_method=consent_method,
+                    permission_destination=consent_destination,
+                )
+                logging.info(
+                    f"Customer (id:{customer_id}) has successfully update permission for partner."
+                )
+            except Exception as error:
+                logging.error(f"Can't update permission for partner: {error}")
+                return JsonResponse(
+                    {
+                        "error": str(error),
+                    },
+                )
+
+        if is_minor_customer and not parent_is_partner_customer:
+            try:
+                update_unregistered_to_active(
+                    partner_obj=partner_obj,
+                    staff_obj=staff_obj,
+                    customer_obj=customer_obj.parent,
+                    permission_method=consent_method,
+                    permission_destination=consent_destination,
+                )
+                logging.info(
+                    f"Customer (id:{customer_id}) has successfully update permission for partner."
+                )
+            except Exception as error:
+                logging.error(
+                    f"Parent of customer id {customer_obj.id} Can't update permission for partner: {error}"
+                )
+                return JsonResponse(
+                    {
+                        "error": str(error),
+                    },
+                )
 
         # Send notification to nurse
         try:
