@@ -308,7 +308,7 @@ async function navigateNextRegistration() {
       return router.push({
         name: 'registerCustomerBasicInfo',
         params: { cid: route.query.cid as string },
-        query: { ...route.query, pid: selected.value.id },
+        query: { ...route.query, cid: undefined, pid: selected.value.id }, // Convert cid from 'query' to params
       })
     }
 
