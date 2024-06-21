@@ -689,6 +689,7 @@ class Parent(APIView):
     @method_decorator(csrf_protect)
     @method_decorator(permission_required("edit_customer"))
     def post(self, request):
+        # change to put route
         """
         Create customer parental-history (d3:user_account_parental_history)
         """
@@ -753,17 +754,23 @@ class Parent(APIView):
                 child=customer_obj, status="active"
             ).first()
 
-            if existing_parent:
-                # Mark the existing active parent as inactive
-                existing_parent.status = "inactive"
-                existing_parent.recent_deactive_at = datetime.now()
-                existing_parent.save()
+            # existing_parent is same person with pid
+            if existing_parent.parent.id == pid:
+                logging.info(f"{existing_parent.parent.first_name} {existing_parent.parent.middle_name} {existing_parent.parent.last_name} is currently active parent.")
 
-            # Insert the new parent
-            new_parent = parental_history(
-                parent=parent_obj, child=customer_obj, status="active"
-            )
-            new_parent.save()
+            # new parent
+            else:
+                if existing_parent:
+                    # Mark the existing active parent as inactive
+                    existing_parent.status = "inactive"
+                    existing_parent.recent_deactive_at = datetime.now()
+                    existing_parent.save()
+
+                # Insert the new parent
+                new_parent = parental_history(
+                    parent=parent_obj, child=customer_obj, status="active"
+                )
+                new_parent.save()
             # ---------- Create Praental_history (end) ----------
 
             # Send Email or SMS (G2-9)
