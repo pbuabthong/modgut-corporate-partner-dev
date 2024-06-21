@@ -225,6 +225,7 @@ class ConsentRequest(APIView):
                         sms_recipient = dict(
                             id=customer_obj.custom_user.id,
                             partner=request.user.partner.id,
+                            dynamic_case=dynamic_case,
                         )
                         send_sms_corp(
                             mail_template_no="G2-2" if is_minor_customer else "G2-1",
