@@ -1,0 +1,80 @@
+@import url('https://fonts.googleapis.com/css2?family=Chonburi&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Bai+Jamjuree:wght@300;400;500;600;700&display=swap');
+
+body {
+    font-family: 'Bai Jamjuree', sans-serif !important;
+    color: black;
+    font-weight: 300 !important;
+    font-size: 14px !important;
+}
+
+.font-header {
+    font-family: 'Chonburi', cursive !important;
+}
+
+.font-default {
+    font-family: 'Bai Jamjuree', sans-serif !important;
+}
+
+/* Logo */
+
+.app-header__logo .logo-src {
+    width: 155px;
+    height: 38px;
+}
+
+.app-header.header-text-light .app-header__logo .logo-src {
+    background: url(/images/logo-white.webp);
+}
+
+.app-logo,
+.app-logo-inverse,
+.app-logo-login-inverse,
+.app-header__logo .logo-src,
+.app-header.header-text-light .app-header__logo .logo-src,
+.app-header.header-text-dark .app-header__logo .logo-src,
+.app-sidebar.sidebar-text-light .app-header__logo .logo-src {
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+}
+
+.app-logo,
+.app-logo-inverse {
+    height: 38px;
+    width: 155px;
+}
+.app-logo-login-inverse {
+    height: 45px;
+    width: 162px;
+    background-image: url(/images/logo.webp);
+}
+
+.app-logo-login-face {
+    height: 468px;
+    width: 487px;
+    position: absolute;
+    margin-top: 380px;
+    margin-left: 900px;
+    background: url(/images/logo-25.webp);
+}
+
+/* Bootstrap Form Control */
+
+.form-control::placeholder {
+    overflow: visible;
+}
+
+input.form-control, select.form-control {
+    overflow: visible;
+    line-height: 3rem !important;
+    height: 3rem !important;
+    padding: 0 inherit !important;
+}
+
+textarea.form-control {
+    line-height: normal !important;
+    min-height: 4em !important;
+    padding: auto !important;
+    transition: none !important;
+}
