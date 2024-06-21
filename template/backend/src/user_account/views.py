@@ -795,7 +795,7 @@ class Parent(APIView):
                             destination=existing_parent.parent.email
                         )
 
-                    elif existing_parent and existing_parent.parent.account_mobile:
+                    elif existing_parent.parent.account_mobile:
                         # Send SMS to customer using celery
                         recipient["id"] = customer_obj.custom_user.id
                         send_sms_corp(
@@ -806,6 +806,9 @@ class Parent(APIView):
                             affiliate_name=affiliate_name,
                             destination=existing_parent.parent.account_mobile
                         )
+                    
+                    else:
+                        logging.info(f"Customer or Parent of customer have no email address and account mobile.")
 
                 except Exception as e:
                     logging.error(f"Can't connect to RabbitMQ. {str(e)}")
