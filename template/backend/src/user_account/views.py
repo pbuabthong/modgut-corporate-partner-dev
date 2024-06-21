@@ -749,28 +749,50 @@ class Parent(APIView):
                 )
 
             # ---------- Create Parental_history ----------
-            # Check if there is any existing active parent
-            existing_parent = parental_history.objects.filter(
-                child=customer_obj, status="active"
-            ).first()
+            try:
+                # Check if there is any existing active parent
+                existing_parent = parental_history.objects.filter(
+                    child=customer_obj, status="active"
+                ).first()
 
-            # existing_parent is same person with pid
-            if existing_parent.parent.id == pid:
-                logging.info(f"{existing_parent.parent.first_name} {existing_parent.parent.middle_name} {existing_parent.parent.last_name} is currently active parent.")
-
-            # new parent
-            else:
                 if existing_parent:
+                    # existing_parent is the same person with pid
+                    if existing_parent.parent.id == parent_obj.id:
+                        logging.info(
+                            f"The existing parent {existing_parent.parent.first_name} "
+                            f"{existing_parent.parent.middle_name} {existing_parent.parent.last_name} "
+                            "is currently the active parent."
+                        )
+
                     # Mark the existing active parent as inactive
                     existing_parent.status = "inactive"
                     existing_parent.recent_deactive_at = datetime.now()
                     existing_parent.save()
+                    logging.info(
+                        f"Deactivated parental {existing_parent.parent.first_name} "
+                        f"{existing_parent.parent.middle_name} {existing_parent.parent.last_name}."
+                    )
 
-                # Insert the new parent
-                new_parent = parental_history(
-                    parent=parent_obj, child=customer_obj, status="active"
+                # Use get_or_create to handle reactivation or new parent
+                new_parent, created = parental_history.objects.get_or_create(
+                    child=customer_obj,
+                    parent=parent_obj,
+                    defaults={'status': 'active'}
                 )
-                new_parent.save()
+
+                if not created:
+                    # Reactivate the existing parent
+                    new_parent.status = 'active'
+                    new_parent.recent_deactive_at = None
+                    new_parent.save()
+
+                logging.info(
+                    f"Changed parental to {new_parent.parent.first_name} "
+                    f"{new_parent.parent.middle_name} {new_parent.parent.last_name}."
+                )
+
+            except Exception as e:
+                logging.error(f"Error updating parental history: {e}")
             # ---------- Create Praental_history (end) ----------
 
             # Send Email or SMS (G2-9)
