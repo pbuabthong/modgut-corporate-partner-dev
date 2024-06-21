@@ -40,7 +40,7 @@ from .utils import (
     check_unique_identification_card_number,
     update_customer_data,
     get_existing_customers,
-    check_existing_hn
+    check_existing_hn,
 )
 
 from .validators import validate_customer_data
@@ -101,8 +101,12 @@ class UserList(APIView):
                 affiliate_customer_objs = affiliate_customer_objs.exclude(hn="")
 
             # Filter out the customer that is not an active client of this partner
-            active_customer_ids = register_with_partner.objects.filter(partner_id=settings.PARTNER_ID, clientship_status="active").values_list("customer_id", flat=True)
-            affiliate_customer_objs = affiliate_customer_objs.filter(customer_id__in=active_customer_ids)
+            active_customer_ids = register_with_partner.objects.filter(
+                partner_id=settings.PARTNER_ID, clientship_status="active"
+            ).values_list("customer_id", flat=True)
+            affiliate_customer_objs = affiliate_customer_objs.filter(
+                customer_id__in=active_customer_ids
+            )
 
             #################################
             # Serialize data
@@ -194,7 +198,9 @@ class User(APIView):
         """
         id = request.GET.get("id")
         if not id:
-            logging.error(f"requester({request.user}) cannot get the customer information. Missing customer id.")
+            logging.error(
+                f"requester({request.user}) cannot get the customer information. Missing customer id."
+            )
             return JsonResponse(
                 {"error": "Missing customer id", "error_i18n": "missingCustomerId"},
                 status=status.HTTP_400_BAD_REQUEST,
@@ -220,14 +226,18 @@ class User(APIView):
                         "affiliate_id": request.user.affiliate_id,
                     },
                 ).data
-                logging.info(f"requester({request.user}) try to get the customer({id}) information. Customer is not an active client of this partner and return basic information instead.")
-            
+                logging.info(
+                    f"requester({request.user}) try to get the customer({id}) information. Customer is not an active client of this partner and return basic information instead."
+                )
+
             logging.info(
                 f"requester({request.user}) was searching customer(id: {id}) information."
             )
             return JsonResponse(customer_data, safe=False)
         except Exception as e:
-            logging.error(f"requester({request.user}) cannot get the customer({id}) information: {e}")
+            logging.error(
+                f"requester({request.user}) cannot get the customer({id}) information: {e}"
+            )
             return JsonResponse(
                 {
                     "error": "Error occured while getting customer information",
@@ -276,7 +286,7 @@ class User(APIView):
 
         # Format / Calculate data
         username = generate_username_randstr(request.user.partner.id)
-        
+
         # Try to convert full datetime string to date, otherwise convert date string to date
         if dob:
             dob = convert_date(dob)
@@ -370,7 +380,9 @@ class User(APIView):
 
                 # Create new empty d3:address & d3:account_setting
                 customer_address = address(custom_user_id=customer_custom_user)
-                partner_config_A1_2 = request.user.partner.A1_2_is_market_noti_from_modgut_to_partner_customer_allowed
+                partner_config_A1_2 = (
+                    request.user.partner.A1_2_is_market_noti_from_modgut_to_partner_customer_allowed
+                )
                 customer_account_setting = account_setting(
                     account_user=customer_account_user,
                     is_market_noti_subscribed=partner_config_A1_2,
@@ -390,11 +402,14 @@ class User(APIView):
                 )
                 customer_register_with_partner.save()
 
-            # Create new d3:affiliate_customer
-            is_already_affiliate_customer = affiliate_customer.objects.filter(
-                customer_id=customer_account_user.id, affiliate=request.user.affiliate
-            ).exists()
+            # Check if customer is an affiliate customer
+            affiliate_customer_objs = affiliate_customer.objects.filter(
+                customer_id=customer_account_user.id,
+                affiliate=request.user.affiliate,
+            )
+            is_already_affiliate_customer = affiliate_customer_objs.exclude(hn="").exists()
             if is_already_affiliate_customer:
+                logging.error(f"requester({request.user}) cannot create new customer account. Already have this customer in current affiliate.")
                 return JsonResponse(
                     {
                         "error": "Already Have this customer in current affiliate",
@@ -402,11 +417,18 @@ class User(APIView):
                     },
                     status=status.HTTP_400_BAD_REQUEST,
                 )
-            affiliate_customer.objects.create(
-                hn=hn,
-                customer_id=customer_account_user.id,
-                affiliate_id=request.user.affiliate_id,
-            )
+            
+            # Create new d3:affiliate_customer if hn is not empty, otherwise update existing d3:affiliate_customer
+            affiliate_customer_obj = affiliate_customer_objs.first()
+            if not affiliate_customer_obj:
+                affiliate_customer.objects.create(
+                    hn=hn,
+                    customer_id=customer_account_user.id,
+                    affiliate_id=request.user.affiliate_id,
+                )
+            else:
+                affiliate_customer_obj.hn = hn
+                affiliate_customer_obj.save()
 
             # Check if customer is an active client of this partner
             is_active_client = register_with_partner.objects.filter(
@@ -478,7 +500,9 @@ class User(APIView):
             # Check if customer is an active client of this partner
             is_active_client = check_active_client(id)
             if not is_active_client:
-                logging.error(f"requester({request.user}) has no permission to update customer({id}) information. Customer is not an active client of this partner.")
+                logging.error(
+                    f"requester({request.user}) has no permission to update customer({id}) information. Customer is not an active client of this partner."
+                )
                 return JsonResponse(
                     {
                         "error": "Customer is not an active client of this partner",
@@ -486,7 +510,7 @@ class User(APIView):
                     },
                     status=status.HTTP_400_BAD_REQUEST,
                 )
-        
+
             # Check allow edit by third party
             if not customer_obj.allow_edit_by_third_party:
                 return JsonResponse(
@@ -496,7 +520,7 @@ class User(APIView):
                     },
                     status=status.HTTP_400_BAD_REQUEST,
                 )
-            
+
         except customer.DoesNotExist:
             return JsonResponse(
                 {
@@ -524,10 +548,12 @@ class User(APIView):
 
             # If hn change
             affiliate_id = request.user.affiliate_id
-            affiliate_customer_obj = get_object_or_404(affiliate_customer, customer_id=id, affiliate_id = affiliate_id)
-            new_hn = data['hn']
+            affiliate_customer_obj = get_object_or_404(
+                affiliate_customer, customer_id=id, affiliate_id=affiliate_id
+            )
+            new_hn = data["hn"]
             if not new_hn == affiliate_customer_obj.hn:
-                if check_existing_hn(new_hn, affiliate_id): 
+                if check_existing_hn(new_hn, affiliate_id):
                     affiliate_customer_obj.hn = new_hn
                     affiliate_customer_obj.save()
 
