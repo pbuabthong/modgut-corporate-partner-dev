@@ -40,6 +40,7 @@ import {
   clearRegistrationStoreAndPersist,
   initCustomerStore,
   storedCustomerIdentifier,
+  storedRegistration,
 } from '@/stores/kitRegistration'
 
 const identifier = storedCustomerIdentifier
@@ -64,11 +65,11 @@ const data = computed(() =>
     [t('title.birthDate'), formatDate(identifier.value.dob) || ''],
     [
       t('title.hn'),
-      route.query.isExistingCustomer == '1' && route.query.hn
+      route.query.isExistingCustomer === '1' && route.query.hn
         ? (route.query.hn as string)
         : identifier.value.hn,
     ],
-    [t('id.kit'), route.query.htid as string],
+    [t('id.kit'), (route.query.htid as string) || storedRegistration.value.hash_code],
   ].filter((item) => item[1])
 )
 

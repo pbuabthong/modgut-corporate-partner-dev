@@ -265,7 +265,7 @@ function handleBack() {
 }
 
 // Handle going to next page
-import { getRegistrationPersist } from '@/stores/kit'
+import { storedRegistration } from '@/stores/kitRegistration'
 
 function handleNext() {
   switch (route.name) {
@@ -275,7 +275,7 @@ function handleNext() {
       break
     case 'consentPreview':
       // check user already fill kit form
-      if (getRegistrationPersist()?.registration.hash_code) return router.push({ name: 'registerKitConfirmProfile' })
+      if (storedRegistration.value.hash_code) return router.push({ name: 'registerKitConfirmProfile' })
       else router.push({ name: 'registerKit', query: route.query })
   }
 }

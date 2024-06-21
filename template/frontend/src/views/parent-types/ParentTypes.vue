@@ -17,10 +17,7 @@
             </div>
           </template>
         </JumboButton>
-        <JumboButton
-          @click.native="router.push({ name: 'consentTypes', query: { ...route.query } })"
-          outlined
-        >
+        <JumboButton @click="handleExistingParent" outlined>
           <i class="fa-solid fa-user tw-text-6xl"></i>
           <template #label>
             <div>
@@ -54,6 +51,8 @@
   </div>
 </template>
 <script lang="ts" setup>
+import { computed, onBeforeMount } from 'vue'
+
 import JumboButton from '@/components/JumboButton.vue'
 
 import { useI18n } from 'vue-i18n'
@@ -68,11 +67,29 @@ const { appendNameTitle } = useFormatter()
 
 // Customer Information --------------------------------------------------
 
-import { storedCustomerIdentifier, clearStoredParent } from '@/stores/kitRegistration'
+import {
+  storedCustomer,
+  storedParent,
+  storedCustomerIdentifier,
+  clearStoredParent,
+} from '@/stores/kitRegistration'
+
+import { useCustomer } from '@/composables/customer'
+const { customerProfile, getCustomerInfo, getPermissionStatus } = useCustomer()
+
+const cid = computed(() => parseInt(route.query.cid as string))
+
+onBeforeMount(async () => {
+  // If parent_id exists but parent_profile does not, fetch parent_profile
+  if (customerProfile.value.parent_id && !customerProfile.value.parent_profile?.id) return
+  await getCustomerInfo(cid.value)
+  storedCustomer.value = JSON.parse(JSON.stringify(customerProfile.value))
+  storedParent.value = JSON.parse(JSON.stringify(customerProfile.value.parent_profile))
+})
 
 // -----------------------------------------------------------------------
 
-// Handle new Parent -----------------------------------------------------
+// Handle Select Parent --------------------------------------------------
 
 function handleRegisterNewParent() {
   clearStoredParent()
@@ -80,6 +97,18 @@ function handleRegisterNewParent() {
     name: 'registerNewParent',
     query: { ...route.query },
   })
+}
+
+async function handleExistingParent() {
+  if (!cid.value) return
+
+  // Get permission status
+  const permissionStatus = await getPermissionStatus(cid.value)
+
+  // Conditionally route to page
+  if (permissionStatus.__is_fully_active)
+    return router.push({ name: 'registerKit', query: { ...route.query } })
+  router.push({ name: 'consentTypes', query: { ...route.query } })
 }
 
 // -----------------------------------------------------------------------

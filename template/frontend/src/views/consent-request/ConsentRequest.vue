@@ -182,8 +182,6 @@ const { displayMessage } = useDisplayMessage()
 import { useLoading } from '@/composables/loading'
 const { isLoading, setLoading } = useLoading(false)
 
-import { getRegistrationPersist } from '@/stores/kit'
-
 // Page detail ---------------------------------------------------------------
 
 // Detail on the page
@@ -376,6 +374,8 @@ async function sendConsentRequest() {
 
 // Confirm consented ---------------------------------------------------------
 
+import { storedRegistration } from '@/stores/kitRegistration'
+
 const confirmSendConsentRequestDialog = ref()
 
 function openConfirmSendConsentRequestDialog() {
@@ -391,7 +391,7 @@ function openConfirmConsentedDialog() {
 
 function confirmConsented() {
   // check user already fill kit form
-  if (getRegistrationPersist()) router.push({ name: 'registerKitConfirmProfile' })
+  if (storedRegistration.value.hash_code) router.push({ name: 'registerKitConfirmProfile' })
   else
     router.push({
       name: 'registerKit',

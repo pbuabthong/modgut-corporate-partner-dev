@@ -223,14 +223,9 @@ async function handleSuccessfulLeave() {
   if (!cid) return
   await refreshCustomerStore(cid)
   if (selected.value?.account_type == 'adult') {
-    router.push({ name: 'registerKit', query: { cid, ...route.query } })
+    router.push({ name: 'registerKit', query: { ...route.query, cid } })
   } else {
-    router.push({
-      name: 'parentTypes',
-      query: {
-        cid,
-      },
-    })
+    router.push({ name: 'parentTypes', query: { ...route.query, cid } })
   }
 }
 

@@ -132,3 +132,13 @@ interface IExistingCustomer {
     }
   }
 }
+
+interface ICustomerPermissionStatus {
+  __is_minor: boolean
+  __is_fully_active: boolean
+  is_active: boolean
+  is_partner_customer: boolean
+  is_affiliate_customer: boolean
+  parent_is_partner_customer?: boolean
+  parent_is_affiliate_customer?: boolean
+}

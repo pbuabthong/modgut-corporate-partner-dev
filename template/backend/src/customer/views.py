@@ -70,9 +70,13 @@ class ActivePermission(APIView):
             )
             is_active = check_customer_consent(customer_id)
 
+            is_fully_active = is_active and customer_is_partner_customer and (parent_is_partner_customer if is_minor_customer else True)
+
             if is_minor_customer:
                 return JsonResponse(
                     {
+                        "__is_minor": is_minor_customer,
+                        "__is_fully_active": is_fully_active,
                         "is_active": is_active,
                         "is_partner_customer": customer_is_partner_customer,
                         "is_affiliate_customer": customer_is_affiliate_customer,
@@ -82,6 +86,8 @@ class ActivePermission(APIView):
                 )
             return JsonResponse(
                 {
+                    "__is_minor": is_minor_customer,
+                    "__is_fully_active": is_fully_active,
                     "is_active": is_active,
                     "is_partner_customer": customer_is_partner_customer,
                     "is_affiliate_customer": customer_is_affiliate_customer,

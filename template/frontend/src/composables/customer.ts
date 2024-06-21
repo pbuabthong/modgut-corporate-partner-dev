@@ -11,6 +11,7 @@ import {
   ICustomer,
   ICustomerDT,
   ICustomerExistingDT,
+  ICustomerPermissionStatus,
   ICustomerProfile,
   ICustomerRegistrationIdentifier,
   IParentProfile,
@@ -147,12 +148,25 @@ export function useCustomer() {
     return customerProfile
   }
 
+  /**
+   * Permission and Consent
+   */
+
+  async function getPermissionStatus(id: number) {
+    const params = { customer_id: id }
+    const result = await axios.get('/api/partner-customer/is-permitted', { params })
+    return result.data as ICustomerPermissionStatus
+  }
+
+
+
   return {
     customerProfile,
     customerRegistrationIdentifier,
     getCustomers,
     getCustomerInfo,
     getCustomerBasicInfo,
+    getPermissionStatus,
     clearCustomerProfile,
     formatCustomerDT,
     formatRelatedAffiliatesDT,
