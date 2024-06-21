@@ -648,7 +648,8 @@ watch(
   () => data.value,
   () => {
     if (isEditing.value && isDiffer(dataBeforeChange.value, data.value)) setDirty()
-  }
+  },
+  { deep: true }
 )
 
 // Handle successful close
