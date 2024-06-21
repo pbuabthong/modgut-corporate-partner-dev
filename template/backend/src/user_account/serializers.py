@@ -68,7 +68,7 @@ class UserAccountSerializer(serializers.ModelSerializer):
         affiliate_customer_obj = affiliate_customer.objects.filter(
             customer_id=obj.id, affiliate=affiliate_identifier
         ).first()
-        return affiliate_customer_obj.hn if affiliate_customer_obj else None
+        return affiliate_customer_obj.hn if affiliate_customer_obj else "" # ! HN should be return as empty string if not found (to prevent NoneType error)
 
     def get_number_of_registered_kit(self, obj):
         """
@@ -177,17 +177,24 @@ class AffiliateCustomerDetailedSerializer(AffiliateCustomerSerializer):
 class UserInfoSerializer(UserAccountSerializer):
     custom_user = serializers.SerializerMethodField()
     affiliates = serializers.SerializerMethodField()
+    parent_id = serializers.SerializerMethodField()
     parent_profile = serializers.SerializerMethodField()
 
     class Meta:
         model = customer
-        fields = ["id", "hn", "custom_user", "affiliates", "allow_edit_by_third_party", "relation", "parent_profile"]
+        fields = ["id", "hn", "custom_user", "affiliates", "allow_edit_by_third_party", "relation", "parent_id", "parent_profile"]
 
     def get_custom_user(self, obj):
         custom_user_obj = custom_user.objects.filter(user_id=obj.id).first()
         if not custom_user_obj:
             return None
         return CustomUserSerializer(custom_user_obj).data
+    
+    # ! This should be remove and send only parent_profile instead
+    def get_parent_id(self, obj):
+        if obj.parent:
+            return obj.parent.id
+        return None
     
     def get_parent_profile(self, obj):
         # Get request from context, if not exist, return None
@@ -243,6 +250,7 @@ class UserInfoSerializer(UserAccountSerializer):
 
 class UserBasicInfoSerializer(serializers.ModelSerializer):
     hn = serializers.SerializerMethodField()
+    parent_id = serializers.SerializerMethodField()
     parent_profile = serializers.SerializerMethodField()
     custom_user = serializers.SerializerMethodField()
 
@@ -252,6 +260,7 @@ class UserBasicInfoSerializer(serializers.ModelSerializer):
             "id",
             "hn",
             "custom_user",
+            "parent_id",
             "parent_profile",
             "relation"
         ]
@@ -262,23 +271,29 @@ class UserBasicInfoSerializer(serializers.ModelSerializer):
         """
         affiliate_id = self.context.get("affiliate_id", None)
 
-        # No affiliate ID provided, return None
+        # No affiliate ID provided, return empty string
         if not affiliate_id:
-            return None
+            return "" # ! HN should be return as empty string if not found (to prevent NoneType error)"
         
         # Get HN of user
         affiliate_customer_obj = affiliate_customer.objects.filter(customer_id=obj.id, affiliate_id=affiliate_id).first()
         if affiliate_customer_obj:
             return affiliate_customer_obj.hn
+        return "" # ! HN should be return as empty string if not found (to prevent NoneType error)
+    
+    # ! This should be remove and send only parent_profile instead
+    def get_parent_id(self, obj):
+        if obj.parent:
+            return obj.parent.id
         return None
     
     def get_parent_profile(self, obj):
         """
         Get parent profile of user
         """
-        if obj.parent_id:
-            return ParentUserSerializer(obj.parent).data
-        return None
+        if not obj.parent:
+            return None
+        return ParentUserSerializer(obj.parent).data
     
     def get_custom_user(self, obj):
         """
@@ -317,13 +332,13 @@ class ParentUserSerializer(serializers.ModelSerializer):
 
         # No affiliate ID provided, return None
         if not affiliate_id:
-            return None
+            return "" # ! HN should be return as empty string if not found (to prevent NoneType error)
         
         # Get HN of user
         affiliate_customer_obj = affiliate_customer.objects.filter(customer_id=obj.id, affiliate_id=affiliate_id).first()
         if affiliate_customer_obj:
             return affiliate_customer_obj.hn
-        return None
+        return "" # ! HN should be return as empty string if not found (to prevent NoneType error)
 
     def get_custom_user(self, obj):
         """
