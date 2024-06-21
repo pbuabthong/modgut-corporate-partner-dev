@@ -31,8 +31,8 @@
         :data="customer.parent_profile"
       />
       <CustomerAffiliate :profileType="customer.parent_id ? 'minor' : 'adult'" />
-      <CustomerDetail :key="customer.id" :data="customer" />
-      <HealthDetail :key="customer.id" :data="customer" />
+      <CustomerDetail :key="(customer.id as number)" :data="customer" />
+      <HealthDetail :key="(customer.id as number)" :data="customer" />
     </template>
     <template v-else-if="section === 'kits'">
       <RegisteredKits />
