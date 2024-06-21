@@ -42,7 +42,7 @@
           </div>
         </template>
         <template #col(affiliate)="slotProps">
-          <RichCell v-if="slotProps.datatable.data.affiliate">
+          <RichCell v-if="slotProps.datatable.data.affiliate_id">
             <template #title>
               <a
                 :href="

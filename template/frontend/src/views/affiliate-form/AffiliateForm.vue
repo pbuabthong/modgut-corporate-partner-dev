@@ -296,9 +296,8 @@ import SelectExistingModal from './components/SelectExistingModal.vue'
 import SwitchToggler from '@/components/SwitchToggler.vue'
 import AffiliateData from './components/AffiliateData.vue'
 
-import type { IAffiliate } from '@/types/data'
 import { AFFILIATE_FORM_INIT_STATE, AFFILIATE_STATUSES } from '@/defaults'
-import { IAccount } from '@/types/data'
+import { IAccount, IAffiliate } from '@/types/data'
 import { IAffiliateForm } from '@/types/form'
 import { getCSRFConfig } from '@/utils/auth'
 import { DEFAULT_FILTERS_ALL } from '@/defaults/filtering'
@@ -388,9 +387,10 @@ const newAffiliates = ref<IAffiliate[]>([])
 const amount = computed(() => affiliates.value.length)
 const additional = computed(() => newAffiliates.value.length)
 
-// Remove new affiliate from the table (unsave)
+// Remove new affiliate and site admin from the table (unsave)
 function removeNewAffiliate(id: string) {
   newAffiliates.value = newAffiliates.value.filter((affiliate) => affiliate.id !== id)
+  newSiteAdmins.value = newSiteAdmins.value.filter((account) => account.affiliate.id !== id)
 }
 
 async function initAffiliates() {
@@ -444,11 +444,14 @@ function addAffiliate() {
     const validation = validateAffiliate(data.value)
     if (validation.error) throw validation.error
 
+    // Set TH name like EN name if it's not exist
+    if (!data.value.name_th) data.value.name_th = data.value.name_en
+
     // Check localized name, if not exist, duplicate English name
-    tempAffiliateInstance.value = JSON.parse(JSON.stringify(data))
+    tempAffiliateInstance.value = JSON.parse(JSON.stringify(data.value))
 
     // Set affiliate of the account (Clone to prevent reactivity after reset)
-    accountData.affiliate = JSON.parse(JSON.stringify(data))
+    accountData.affiliate = JSON.parse(JSON.stringify(data.value))
 
     // Switch to site admin section
     isSiteAdminSection.value = true
@@ -493,7 +496,11 @@ function resetAccountFormData(clearAffilateName: Boolean) {
 function addAffiliateWithAccount() {
   try {
     // Validation
-    const validation = validateAccount(accountData, {}, 'Site Admin')
+    const validation = validateAccount(
+      accountData,
+      { ...NEW_AFFILIATE_MAXIMUM_ACCOUNTS },
+      'Site Admin'
+    )
     if (validation.error) throw validation.error
 
     // Push affiliate and account to the list
@@ -506,6 +513,7 @@ function addAffiliateWithAccount() {
     resetAffiliateFormData()
     resetAccountFormData(true)
   } catch (error) {
+    console.error(error)
     if (error instanceof ValidationError) {
       const ve = error as ValidationError
       const invalidKeys = getInvalidKeys(ve)
@@ -631,9 +639,13 @@ import { getInvalidKeys, setFormValidationStates, isDiffer, createRoleChoice } f
 import { useDirty } from '@/composables/dirty'
 const { setDirty, clearDirty, isDirty } = useDirty()
 
-watch(data, () => {
-  if (isEditing.value && isDiffer(dataBeforeChange.value, data)) setDirty()
-})
+watch(
+  () => data.value,
+  () => {
+    if (isEditing.value && isDiffer(dataBeforeChange.value, data.value)) setDirty()
+  },
+  { deep: true }
+)
 
 // Handle successful close
 function handleSuccessfulClose() {
@@ -705,7 +717,11 @@ watch(validationError, (ve: ValidationError) => {
 // Submit -----------------------------------------------------------------------------------------
 
 import { useToast } from '@/composables/toast'
-import { ACCOUNT_FORM_INIT_STATE, ROLE_GROUP_TEMPLATE } from '@/defaults/account'
+import {
+  ACCOUNT_FORM_INIT_STATE,
+  NEW_AFFILIATE_MAXIMUM_ACCOUNTS,
+  ROLE_GROUP_TEMPLATE,
+} from '@/defaults/account'
 import { IChoice } from '@/types'
 const { showToast } = useToast()
 
