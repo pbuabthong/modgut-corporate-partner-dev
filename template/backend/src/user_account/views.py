@@ -826,7 +826,7 @@ class Parent(APIView):
 
                     elif not (existing_parent.parent.account_mobile is None):
                         # Send SMS to customer using celery
-                        recipient["id"] = existing_parent.custom_user.id
+                        recipient["id"] = existing_parent.parent.id
                         send_sms_corp(
                             mail_template_no="G2-9",
                             recipient=recipient,
