@@ -811,7 +811,7 @@ class Parent(APIView):
                 recipient = recipient | prev_parent
 
                 try:
-                    if  existing_parent.parent.email:
+                    if  not (existing_parent.parent.email is None):
                         # Send email to customer using celery
                         send_email_corp(
                             mail_template_no="G2-9",
@@ -824,16 +824,16 @@ class Parent(APIView):
                             destination=existing_parent.parent.email
                         )
 
-                    elif existing_parent.parent.account_mobile:
+                    elif not (existing_parent.parent.account_mobile is None):
                         # Send SMS to customer using celery
-                        recipient["id"] = customer_obj.custom_user.id
+                        recipient["id"] = existing_parent.custom_user.id
                         send_sms_corp(
                             mail_template_no="G2-9",
                             recipient=recipient,
                             pref_lang=pref_lang,
                             sender_id=request.user.id,
                             affiliate_name=affiliate_name,
-                            destination=existing_parent.parent.account_mobile
+                            destination=str(existing_parent.parent.account_mobile)
                         )
                     
                     else:
