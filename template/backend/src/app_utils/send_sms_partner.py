@@ -45,4 +45,4 @@ def send_sms_corp(mail_template_no, recipient, pref_lang, sender_id, destination
         logging.info(f"Successfully delivered message {mail_template_no} (SMS) to queue.")
 
     except Exception as e:
-        logging.error("Can't connect to RabbitMQ", str(e))
+        raise str(e)
