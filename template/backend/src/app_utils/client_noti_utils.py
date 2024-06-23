@@ -68,6 +68,7 @@ def prepare_recipient(requester, customer_obj):
         customer_first_name     = customer_obj.custom_user.first_name,
         customer_middle_name    = customer_obj.custom_user.middle_name,
         customer_last_name      = customer_obj.custom_user.last_name,
+        partner_name            = partner_name
     )
 
     # recipient parent data
