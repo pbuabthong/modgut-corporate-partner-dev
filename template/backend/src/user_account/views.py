@@ -819,7 +819,6 @@ class Parent(APIView):
                             pref_lang=pref_lang,
                             sender_id=request.user.id,
                             affiliate_name=affiliate_name,
-                            partner_name=partner_name,
                             partner_domain_slug=request.user.partner.domain_slug,
                             destination=existing_parent.parent.email
                         )
