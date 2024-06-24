@@ -845,7 +845,7 @@ class ConsentWithdraw(APIView):
                 status=status.HTTP_500_INTERNAL_SERVER_ERROR,
             )
         
-        # TODO: Send Email or SMS (G2-7 / G2-8)
+        # Send Email or SMS (G2-7 / G2-8)
         # * BYPASS-ABLE FOR DEVELOPMENT
         if not settings.BYPASS_EXTERNAL_SERVICE:
             # customer
@@ -880,7 +880,7 @@ class ConsentWithdraw(APIView):
                         pref_lang=pref_lang,
                         sender_id=request.user.id,
                         affiliate_name=affiliate_name,
-                        destination=withdrawal_destination
+                        destination=str(withdrawal_destination)
                     )
 
             except Exception as e:
