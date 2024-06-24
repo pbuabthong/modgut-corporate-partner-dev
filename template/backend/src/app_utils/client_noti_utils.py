@@ -82,4 +82,4 @@ def prepare_recipient(requester, customer_obj):
 
         recipient = recipient | parent
     
-    return pref_lang, affiliate_name, recipient
+    return pref_lang, partner_name, affiliate_name, recipient

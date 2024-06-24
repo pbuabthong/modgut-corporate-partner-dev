@@ -799,7 +799,7 @@ class Parent(APIView):
             # * BYPASS-ABLE FOR DEVELOPMENT
             if not settings.BYPASS_EXTERNAL_SERVICE and existing_parent:
                 # prepare recipient
-                pref_lang, affiliate_name, recipient = prepare_recipient(requester=request, customer_obj=customer_obj)
+                pref_lang, partner_name, affiliate_name, recipient = prepare_recipient(requester=request, customer_obj=customer_obj)
 
                 # previous parent name
                 prev_parent = dict(
@@ -819,6 +819,7 @@ class Parent(APIView):
                             pref_lang=pref_lang,
                             sender_id=request.user.id,
                             affiliate_name=affiliate_name,
+                            partner_name=partner_name,
                             partner_domain_slug=request.user.partner.domain_slug,
                             destination=existing_parent.parent.email
                         )
@@ -832,7 +833,8 @@ class Parent(APIView):
                             pref_lang=pref_lang,
                             sender_id=request.user.id,
                             affiliate_name=affiliate_name,
-                            destination=str(existing_parent.parent.account_mobile)
+                            destination=str(existing_parent.parent.account_mobile),
+                            partner_name=partner_name
                         )
                     
                     else:
