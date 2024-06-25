@@ -5,6 +5,7 @@ export const DEFAULT_LIMIT_SELECTED = 50
 export const DEFAULT_FILTERS: IFilters = {
   limit: DEFAULT_LIMIT_SELECTED,
   searches: [],
+  toggles: {},
 }
 
 export const DEFAULT_FILTERS_ALL: IFilters = {
@@ -21,4 +22,8 @@ export const DEFAULT_LIMIT_CHOICES: IChoice[] = [
 export const DEFAULT_STATUS_REPLACE_VALUES = [
   ['Active', 'true'],
   ['Inactive', 'false'],
+]
+
+export const DEFAULT_ACTIVE_TOGGLER = [
+  { field: 'is_active', label: 'action.showOnlyActive', activeValue: true },
 ]
