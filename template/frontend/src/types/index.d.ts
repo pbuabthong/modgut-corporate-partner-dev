@@ -26,6 +26,7 @@ export interface ILocaleLabel {
 export interface IFilters {
   searches: string[]
   limit: number
+  toggles?: { [key: string]: any }
 }
 
 export interface IChoice {

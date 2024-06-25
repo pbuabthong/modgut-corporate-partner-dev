@@ -15,7 +15,11 @@
       <Message v-if="displayMessage.isShown" :severity="displayMessage.severity" :closable="false">
         {{ displayMessage.message }}
       </Message>
-      <FilterPanel @search="handleSearch" :isLoading="isLoading" class="tw-mb-3" />
+      <FilterPanel
+        @search="handleSearch"
+        :togglerValues="DEFAULT_ACTIVE_TOGGLER"
+        :isLoading="isLoading"
+      />
       <DataTable
         :data="affiliates"
         :headers="headers"
@@ -97,7 +101,7 @@ import Container from '@/components/Container.vue'
 import { IFilters } from '@/types'
 import { IAffiliate } from '@/types/data'
 import { replaceSearchTexts } from '@/utils/filtering'
-import { DEFAULT_FILTERS, DEFAULT_STATUS_REPLACE_VALUES } from '@/defaults/filtering'
+import { DEFAULT_FILTERS, DEFAULT_STATUS_REPLACE_VALUES, DEFAULT_ACTIVE_TOGGLER } from '@/defaults/filtering'
 import { checkRightToAccess } from '@/utils/auth'
 import { getStatusClasses } from '@/utils/style'
 
@@ -127,8 +131,8 @@ const { headers } = useAffiliateTable()
 
 const filters = ref<IFilters>({ ...DEFAULT_FILTERS })
 
-function handleSearch({ searches, limit }: IFilters) {
-  filters.value = { searches: replaceSearchTexts(searches, DEFAULT_STATUS_REPLACE_VALUES), limit }
+function handleSearch({ searches, limit, toggles }: IFilters) {
+  filters.value = { searches: replaceSearchTexts(searches, DEFAULT_STATUS_REPLACE_VALUES), limit, toggles }
   initAffiliateList()
 }
 
