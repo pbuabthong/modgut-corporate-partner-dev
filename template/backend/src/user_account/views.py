@@ -777,12 +777,16 @@ class Parent(APIView):
                 new_parent, created = parental_history.objects.get_or_create(
                     child=customer_obj,
                     parent=parent_obj,
-                    defaults={'status': 'active'}
+                    defaults={
+                        'relation'  : relation,
+                        'status'    : 'active'
+                    }
                 )
 
                 if not created:
                     # Reactivate the existing parent
                     new_parent.status = 'active'
+                    new_parent.relation = relation
                     new_parent.recent_deactive_at = None
                     new_parent.save()
 
