@@ -770,7 +770,7 @@ class Parent(APIView):
                     existing_parent.save()
                     logging.info(
                         f"Deactivated parental {existing_parent.parent.first_name} "
-                        f"{existing_parent.parent.middle_name} {existing_parent.parent.last_name}."
+                        f"{existing_parent.parent.middle_name} {existing_parent.parent.last_name} ({existing_parent.relation})."
                     )
 
                 # Use get_or_create to handle reactivation or new parent
@@ -791,7 +791,7 @@ class Parent(APIView):
 
                 logging.info(
                     f"Changed parental to {new_parent.parent.first_name} "
-                    f"{new_parent.parent.middle_name} {new_parent.parent.last_name}."
+                    f"{new_parent.parent.middle_name} {new_parent.parent.last_name} ({new_parent.relation})."
                 )
 
             except Exception as e:
