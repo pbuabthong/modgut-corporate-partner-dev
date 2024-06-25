@@ -787,7 +787,6 @@ class Parent(APIView):
                     # Reactivate the existing parent
                     new_parent.status = 'active'
                     new_parent.relation = relation
-                    new_parent.recent_deactive_at = None
                     new_parent.save()
 
                 logging.info(
