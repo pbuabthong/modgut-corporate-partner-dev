@@ -112,15 +112,30 @@ function getTitle(header: IHeaders[keyof IHeaders]) {
 // Data -----------------------------
 
 const filteredData = computed(() => {
+  // Get filtered data
   const searches = props.filters?.searches
-  if (!searches?.length) return props.data
-  return props.data.filter((row) => {
-    return searches.some((searchText) => {
-      // Format to string and remove the object keys
-      const stringified = JSON.stringify(Object.values(row)).replaceAll(/"\w+":/g, '')
-      return stringified.toUpperCase().includes(searchText.toUpperCase())
+  const toggles = props.filters?.toggles
+
+  // On search
+  let filtered = props.data
+  if (searches?.length) {
+    filtered = props.data.filter((row) => {
+      return searches.some((searchText) => {
+        // Format to string and remove the object keys
+        const stringified = JSON.stringify(Object.values(row)).replaceAll(/"\w+":/g, '')
+        return stringified.toUpperCase().includes(searchText.toUpperCase())
+      })
     })
-  })
+  }
+
+  // On toggle (If the toggle values not undefined, filter the data by toggles)
+  if (toggles) {
+    filtered = filtered.filter((row) =>
+      Object.keys(toggles).every((key) => toggles[key] === undefined || row[key] === toggles[key])
+    )
+  }
+
+  return filtered
 })
 
 // -----------------------------------------

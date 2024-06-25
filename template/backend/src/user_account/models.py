@@ -42,8 +42,9 @@ class parental_history(models.Model):
         managed = False
     parent = models.ForeignKey(customer, on_delete=models.CASCADE, related_name='parent_histories')
     child = models.ForeignKey(customer, on_delete=models.CASCADE, related_name='child_histories')
+    relation = models.CharField('relation', max_length=150, blank=True)
     status = models.CharField(max_length=10, choices=STATUS_CHOICES)
-    recent_active_at = models.DateTimeField(null=True, blank=True)
-    recent_deactive_at = models.DateTimeField(null=True, blank=True)
+    recent_active_at = models.DateTimeField(auto_now_add=True)
+    recent_deactive_at = models.DateTimeField(null=True, default=None)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)

@@ -34,14 +34,15 @@ def send_sms_corp(mail_template_no, recipient, pref_lang, sender_id, destination
     kwargs.update({'mail_template_no':mail_template_no, 'recipient':recipient, 'pref_lang':pref_lang, 'sender_id':sender_id, 'destination':destination})
 
     try:
-        # create shorten url
-        new_url         = Urls()
-        new_url.create_db_url(url=kwargs['url'])
-        kwargs['url']   = f'{settings.TINY_DOMAIN_NAME_URL}/{new_url.key}'
+        if not( mail_template_no in ["G2-3", "G2-4", "G2-7", "G2-8", "G2-9"] ):
+            # create shorten url
+            new_url         = Urls()
+            new_url.create_db_url(url=kwargs['url'])
+            kwargs['url']   = f'{settings.TINY_DOMAIN_NAME_URL}/{new_url.key}'
 
         # send sms
         app.send_task(task_name, queue=queue_name, kwargs=kwargs)
         logging.info(f"Successfully delivered message {mail_template_no} (SMS) to queue.")
 
     except Exception as e:
-        logging.error("Can't connect to RabbitMQ", str(e))
+        raise str(e)

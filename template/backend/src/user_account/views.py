@@ -13,13 +13,16 @@ from rest_framework.views import APIView
 
 from customer.models import register_with_partner
 from consents.models import consent
-from user_account.models import customer
+from user_account.models import customer, parental_history
 from user_profile.models import custom_user, address, account_setting
 from affiliate.models import affiliate_customer
 from mykits.models import lab_test
 
 from .utils import check_active_client, generate_username_randstr
 from app_utils.datetime import convert_date
+from app_utils.client_noti_utils import prepare_recipient
+from app_utils.send_email_partner import send_email_corp
+from app_utils.send_sms_partner import send_sms_corp
 
 from user_account.serializers import (
     AffiliateCustomerDetailedSerializer,
@@ -48,6 +51,7 @@ from .validators import validate_customer_data
 from datetime import datetime
 
 import logging
+from datetime import datetime
 
 logging = logging.getLogger(__name__)
 
@@ -685,6 +689,183 @@ class Parent(APIView):
                         "message": f"customer({id}) parent was updated and consent was archived.",
                     }
                 )
+
+            return JsonResponse(
+                {
+                    "message": f"Nothing Changed",
+                }
+            )
+
+        except Exception as e:
+            logging.error(f"Cannot update customer information: {e}")
+            return JsonResponse(
+                {
+                    "error": "Error occured while update customer parent",
+                    "error_i18n": "updateCustomerParent",
+                },
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            )
+
+    @method_decorator(csrf_protect)
+    @method_decorator(permission_required("edit_customer"))
+    def post(self, request):
+        # change to put route
+        """
+        Create customer parental-history (d3:user_account_parental_history)
+        """
+        # Get data
+        cid = request.data.get("cid")
+        pid = request.data.get("pid")
+        relation = request.data.get("relation")
+
+        # Validate customer
+        try:
+            customer_obj = customer.objects.get(id=cid)
+            parent_obj = customer.objects.get(id=pid)
+        except customer.DoesNotExist:
+            logging.error(f"some data does not exist cid: {cid}, pid: {pid}")
+            return JsonResponse(
+                {
+                    "error": "some data does not exist",
+                },
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        # Validate parent
+        if cid == pid:
+            return JsonResponse(
+                {
+                    "error": "Parent and child must be different people.",
+                },
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        if parent_obj.parent:
+            return JsonResponse(
+                {
+                    "error": "Parent must be adult account",
+                },
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        try:
+            if (not customer_obj.parent == parent_obj) or (
+                not customer_obj.relation == relation
+            ):
+                customer_obj.parent = parent_obj
+                customer_obj.relation = relation
+                customer_obj.save()
+
+                # Get current active consent
+                current_active_consents = consent.objects.filter(
+                    user=customer_obj, status="active"
+                )
+                # Unconsent the current active consent
+                if current_active_consents.exists():
+                    current_active_consents.update(status="archived")
+
+                logging.info(
+                    f"customer({id}) parent was updated and consent was archived."
+                )
+
+            # ---------- Create Parental_history ----------
+            try:
+                # Check if there is any existing active parent
+                existing_parent = parental_history.objects.filter(
+                    child=customer_obj, status="active"
+                ).first()
+
+                if existing_parent:
+                    # existing_parent is the same person with pid
+                    if existing_parent.parent.id == parent_obj.id:
+                        logging.info(
+                            f"The existing parent {existing_parent.parent.first_name} "
+                            f"{existing_parent.parent.middle_name} {existing_parent.parent.last_name} "
+                            "is currently the active parent."
+                        )
+
+                    # Mark the existing active parent as inactive
+                    existing_parent.status = "inactive"
+                    existing_parent.recent_deactive_at = datetime.now()
+                    existing_parent.save()
+                    logging.info(
+                        f"Deactivated parental {existing_parent.parent.first_name} "
+                        f"{existing_parent.parent.middle_name} {existing_parent.parent.last_name}."
+                    )
+
+                # Use get_or_create to handle reactivation or new parent
+                new_parent, created = parental_history.objects.get_or_create(
+                    child=customer_obj,
+                    parent=parent_obj,
+                    defaults={
+                        'relation'  : relation,
+                        'status'    : 'active'
+                    }
+                )
+
+                if not created:
+                    # Reactivate the existing parent
+                    new_parent.status = 'active'
+                    new_parent.relation = relation
+                    new_parent.recent_deactive_at = None
+                    new_parent.save()
+
+                logging.info(
+                    f"Changed parental to {new_parent.parent.first_name} "
+                    f"{new_parent.parent.middle_name} {new_parent.parent.last_name}."
+                )
+
+            except Exception as e:
+                logging.error(f"Error updating parental history: {e}")
+            # ---------- Create Praental_history (end) ----------
+
+            # Send Email or SMS (G2-9)
+            # * BYPASS-ABLE FOR DEVELOPMENT
+            if not settings.BYPASS_EXTERNAL_SERVICE and existing_parent:
+                # prepare recipient
+                pref_lang, partner_name, affiliate_name, recipient = prepare_recipient(requester=request, customer_obj=customer_obj)
+
+                # previous parent name
+                prev_parent = dict(
+                    prev_parent_first_name=existing_parent.parent.first_name,
+                    prev_parent_middle_name=existing_parent.parent.middle_name,
+                    prev_parent_last_name=existing_parent.parent.last_name
+                )
+
+                recipient = recipient | prev_parent
+
+                try:
+                    if  not (existing_parent.parent.email is None):
+                        # Send email to customer using celery
+                        send_email_corp(
+                            mail_template_no="G2-9",
+                            recipient_email_list=[recipient],
+                            pref_lang=pref_lang,
+                            sender_id=request.user.id,
+                            affiliate_name=affiliate_name,
+                            partner_name=partner_name,
+                            partner_domain_slug=request.user.partner.domain_slug,
+                            destination=existing_parent.parent.email
+                        )
+
+                    elif not (existing_parent.parent.account_mobile is None):
+                        # Send SMS to customer using celery
+                        recipient["id"] = existing_parent.parent.id
+                        send_sms_corp(
+                            mail_template_no="G2-9",
+                            recipient=recipient,
+                            pref_lang=pref_lang,
+                            sender_id=request.user.id,
+                            affiliate_name=affiliate_name,
+                            destination=str(existing_parent.parent.account_mobile),
+                            partner_name=partner_name
+                        )
+                    
+                    else:
+                        logging.info(f"Customer or Parent of customer have no email address and account mobile.")
+
+                except Exception as e:
+                    logging.error(f"Can't connect to RabbitMQ. {str(e)}")
 
             return JsonResponse(
                 {
