@@ -30,6 +30,7 @@ from mykits.serializers import (
     TestKitRegisteredListSerializer,
     TestKitRelatedInfoSerializer,
 )
+from customer.models import register_with_partner
 
 from rest_framework.views import APIView, status
 from rest_framework.permissions import IsAuthenticated
@@ -173,9 +174,22 @@ class KitRegistration(APIView):
             "In Process of Analysis",
         ]
         try:
-            # Get registered test kit from D3:lab_test
             user_id = request.GET.get("user_id", None)
             custom_user_obj = get_object_or_404(custom_user, user_id=user_id)
+
+            # If clientship_status is inactive
+            register_with_partner_obj = get_object_or_404(register_with_partner, customer_id=user_id)
+            clientship_status = register_with_partner_obj.clientship_status
+            if clientship_status == 'inactive':
+                return JsonResponse(
+                    {
+                        "error": "Customer's clientship_status is inactive.",
+                        "error_i18n": "clientshipStatusIsInactive"
+                     },
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+            
+            # Get registered test kit from D3:lab_test
             some_lab_test_in_undergoing_status = lab_test.objects.filter(
                 custom_user=custom_user_obj.id, status__in=UNDERGOING_STATUS
             ).exists()
@@ -243,6 +257,21 @@ class KitRegistration(APIView):
             custom_user_obj = get_object_or_404(custom_user, user_id=data["id"])
             qrcode_obj = get_object_or_404(qr_table, hash_code=data["hash_code"])
             batch_obj = qrcode_obj.batch_id
+
+            # If clientship_status is inactive
+            register_with_partner_obj = get_object_or_404(register_with_partner, customer_id=data["id"])
+            clientship_status = register_with_partner_obj.clientship_status
+            if clientship_status == 'inactive':
+                logging.info(
+                    f'user({request.user}) was trying to register new test kit with hash_code({qrcode_obj.hash_code}) for customer({data["id"]}) but clientship_status of this customer is inactive.'
+                )
+                return JsonResponse(
+                    {
+                        "error": "Customer's clientship_status is inactive.",
+                        "error_i18n": "clientshipStatusIsInactive"
+                     },
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
 
             # If changes are found, update customer data and unconsent, otherwise go to next step
             changed = check_changes(

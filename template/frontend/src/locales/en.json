@@ -265,6 +265,7 @@
     "getConsentInfo": "An error occurred. So, you are unable to retrieve consent information. Please try again later or contact admin.",
     "alreadyHasWithdrawConsent": "Cannot do this action because the customer has already withdrawn consent.",
     "hashCodeAlreadyRegistered": "This sample collection kit code has already been registered.",
+    "clientshipStatusIsInactive": "This customer has not given consent to access their profile with your partner",
     "permissionDenied": "You do not have permission to do this action.",
     "notFoundTubeId": "This sample collection kit code cannot be found in our system.",
     "currentUserHasNoAffiliate": "Cannot do this action because you are not assigned to any affiliate.",
