@@ -12,7 +12,11 @@
           class="c-btn-pri"
         />
       </template>
-      <FilterPanel @search="handleSearch" :isLoading="isLoading" class="tw-mb-3" />
+      <FilterPanel
+        @search="handleSearch"
+        :togglerValues="DEFAULT_ACTIVE_TOGGLER"
+        :isLoading="isLoading"
+      />
       <DataTable
         :data="accounts"
         :headers="headers"
@@ -116,7 +120,7 @@ import { IAccountDT } from '@/types/data'
 import { checkRightToAccess } from '@/utils/auth'
 import { getSystemRoles } from '@/utils/profile'
 import { AFFILIATE_ROLES, PARTNER_ROLES } from '@/defaults/account'
-import { DEFAULT_FILTERS, DEFAULT_STATUS_REPLACE_VALUES } from '@/defaults/filtering'
+import { DEFAULT_FILTERS, DEFAULT_STATUS_REPLACE_VALUES, DEFAULT_ACTIVE_TOGGLER } from '@/defaults/filtering'
 import { IFilters } from '@/types'
 import { replaceSearchTexts } from '@/utils/filtering'
 import { getStatusClasses } from '@/utils/style'
@@ -141,8 +145,8 @@ const { headers } = useAccountTable()
 
 const filters = ref<IFilters>({ ...DEFAULT_FILTERS })
 
-function handleSearch({ searches, limit }: IFilters) {
-  filters.value = { searches: replaceSearchTexts(searches, DEFAULT_STATUS_REPLACE_VALUES), limit }
+function handleSearch({ searches, limit, toggles }: IFilters) {
+  filters.value = { searches: replaceSearchTexts(searches, DEFAULT_STATUS_REPLACE_VALUES), limit, toggles }
   initAccountList()
 }
 
