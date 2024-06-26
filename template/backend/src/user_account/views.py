@@ -623,91 +623,6 @@ class Parent(APIView):
 
     @method_decorator(csrf_protect)
     @method_decorator(permission_required("edit_customer"))
-    def put(self, request):
-        """
-        Update customer parent (d3:account_user)
-        """
-        # Get data
-        cid = request.data.get("cid")
-        pid = request.data.get("pid")
-        relation = request.data.get("relation")
-
-        try:
-            customer_obj = customer.objects.get(id=cid)
-        except customer.DoesNotExist:
-            return JsonResponse(
-                {
-                    "error": "Customer does not exist",
-                },
-                status=status.HTTP_400_BAD_REQUEST,
-            )
-
-        if cid == pid:
-            return JsonResponse(
-                {
-                    "error": "Parent and child must be different people.",
-                },
-                status=status.HTTP_400_BAD_REQUEST,
-            )
-
-        try:
-            parent_obj = customer.objects.get(id=pid)
-        except customer.DoesNotExist:
-            return JsonResponse(
-                {
-                    "error": "Parent does not exist",
-                },
-                status=status.HTTP_400_BAD_REQUEST,
-            )
-
-        if parent_obj.parent:
-            return JsonResponse(
-                {
-                    "error": "Parent must be adult account",
-                },
-                status=status.HTTP_400_BAD_REQUEST,
-            )
-
-        try:
-            if (not customer_obj.parent == parent_obj) or (
-                not customer_obj.relation == relation
-            ):
-                customer_obj.parent = parent_obj
-                customer_obj.relation = relation
-                customer_obj.save()
-
-                # Get current active consent
-                current_active_consents = consent.objects.filter(
-                    user=cid, status="active"
-                )
-                # Unconsent the current active consent
-                if current_active_consents.exists():
-                    current_active_consents.update(status="archived")
-
-                return JsonResponse(
-                    {
-                        "message": f"customer({id}) parent was updated and consent was archived.",
-                    }
-                )
-
-            return JsonResponse(
-                {
-                    "message": f"Nothing Changed",
-                }
-            )
-
-        except Exception as e:
-            logging.error(f"Cannot update customer information: {e}")
-            return JsonResponse(
-                {
-                    "error": "Error occured while update customer parent",
-                    "error_i18n": "updateCustomerParent",
-                },
-                status=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            )
-
-    @method_decorator(csrf_protect)
-    @method_decorator(permission_required("edit_customer"))
     def post(self, request):
         # change to put route
         """
@@ -817,6 +732,7 @@ class Parent(APIView):
 
             except Exception as e:
                 logging.error(f"Error updating parental history: {e}")
+            
             # ---------- Create Praental_history (end) ----------
 
             # Send Email or SMS (G2-9)

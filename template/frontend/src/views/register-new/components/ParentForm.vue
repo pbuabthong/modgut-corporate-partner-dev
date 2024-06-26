@@ -169,6 +169,14 @@ async function confirmSubmit() {
         storedCustomer.value,
         getCSRFConfig()
       )
+
+      // Create parental_history
+      const body = {
+        cid: minorResult.data.id,
+        pid: parentResult.data.id,
+        relation: storedCustomer.value.relation,
+      }
+      await axios.post('/api/customer_account/parent', body, getCSRFConfig())
       return handleSuccessfulLeave(minorResult.data.id)
     }
 
@@ -179,7 +187,7 @@ async function confirmSubmit() {
       pid: storedCustomer.value.parent_id,
       relation: storedCustomer.value.relation,
     }
-    await axios.put('/api/customer_account/parent', body, getCSRFConfig())
+    await axios.post('/api/customer_account/parent', body, getCSRFConfig())
     handleSuccessfulLeave(cid)
   } catch (error) {
     displayMessage.value.severity = 'error'
