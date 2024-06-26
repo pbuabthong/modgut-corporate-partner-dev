@@ -338,15 +338,23 @@ async function navigateNextRegistration() {
   // Store profile
   await storeProfile()
 
+  // If customer is an unregistered customer of current partner, go to consent types page directly
+  if (selected.value.is_unregistered) {
+    return router.push({
+      name: 'consentTypes',
+      query: { ...route.query, cid: selected.value.id },
+    })
+  }
+
   if (!isMinorCustomer) {
     // case: เคยลงทะเบียนกับ partner เจ้านี้ + เคยลงทะเบียนกับ aff นี้
     if (selected.value.is_partner_customer && selected.value.is_affiliate_customer) {
-      handleSelectExisting() // เข้าหน้าผูกหลอดเลย
+      return handleSelectExisting() // เข้าหน้าผูกหลอดเลย
     }
 
     // case: เคยลงทะเบียนกับ partner เจ้านี้ + ยังไม่เคยลงทะเบียนกับ aff นี้
     // case: เคยลงกับ partner เจ้าอื่น ยังไม่เคยลงทะเบียนกับ partner เจ้านี้
-    else if (!selected.value.is_partner_customer || !selected.value.is_affiliate_customer) {
+    if (!selected.value.is_partner_customer || !selected.value.is_affiliate_customer) {
       return router.push({
         name: 'registerCustomerBasicInfo',
         params: { cid: selected.value.id },
@@ -359,19 +367,10 @@ async function navigateNextRegistration() {
    * CASE: MINOR REGISTRATION
    */
   if (isMinorCustomer) {
-
     // Is an active customer of current partner and affiliate
     if (selected.value.is_partner_customer && selected.value.is_affiliate_customer) {
       return router.push({
         name: 'parentTypes',
-        query: { ...route.query, cid: selected.value.id },
-      })
-    }
-
-    // Is an unregistered customer
-    if (selected.value.is_unregistered) {
-      return router.push({
-        name: 'consentTypes',
         query: { ...route.query, cid: selected.value.id },
       })
     }
