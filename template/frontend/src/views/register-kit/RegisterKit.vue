@@ -386,7 +386,14 @@ async function checkRegisterAllowance() {
 
 onMounted(() => {
   const hashCode = route.query.htid as string
-  if (hashCode) formData.hash_code = hashCode
+  // If there's a hash code in kitRegistration store and it's not the same as the one in URL
+  // then assign the hash code from the store and set the URL hash code as a stored value
+  // Otherwise, assign the hash code from the URL
+  if (storedRegistration.value.hash_code && storedRegistration.value.hash_code !== hashCode) {
+    formData.hash_code = storedRegistration.value.hash_code
+    clearDirty()
+    router.replace({ query: { ...route.query, htid: storedRegistration.value.hash_code } })
+  } else if (hashCode) formData.hash_code = hashCode
 })
 
 // --------------------------------------------------------------

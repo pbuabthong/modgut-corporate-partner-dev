@@ -178,7 +178,7 @@ class KitRegistration(APIView):
             custom_user_obj = get_object_or_404(custom_user, user_id=user_id)
 
             # If clientship_status is inactive
-            register_with_partner_obj = get_object_or_404(register_with_partner, customer_id=user_id)
+            register_with_partner_obj = get_object_or_404(register_with_partner, customer_id=user_id, partner_id=settings.PARTNER_ID)
             clientship_status = register_with_partner_obj.clientship_status
             if clientship_status == 'inactive':
                 return JsonResponse(
