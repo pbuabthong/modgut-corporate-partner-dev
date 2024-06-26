@@ -370,6 +370,12 @@ async function checkRegisterAllowance() {
       existingLabNumberConfirmDialog.value.visible = true
     else confirm()
   } catch (error) {
+    displayMessage.value.severity = 'error'
+    if (error instanceof AxiosError) {
+      const e = getResponseErrorMessage(error)
+      displayMessage.value.message = e.message
+    }
+    displayMessage.value.isShown = true
     console.error(`Error getting allowance of register new test kit: ${error}`)
   }
 }
