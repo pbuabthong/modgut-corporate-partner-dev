@@ -43,21 +43,31 @@
         <template #col(is_partner_customer)="slotProps">
           <div class="tw-flex tw-gap-3">
             <div
-              v-if="slotProps.datatable.data.is_partner_customer"
+              v-if="slotProps.datatable.data.is_unregistered"
               class="tw-text-slate-500 tw-text-center"
             >
-              <span v-tooltip="{ value: t('title.partnerCustomer') }">
-                <i class="fa-solid fa-hospital"></i>
+              <span v-tooltip="{ value: t('instruction.isUnregisteredCustomer') }">
+                <i class="fa-solid fa-signature"></i>
               </span>
             </div>
-            <div
-              v-if="slotProps.datatable.data.is_affiliate_customer"
-              class="tw-text-slate-500 tw-text-center"
-            >
-              <span v-tooltip="{ value: t('title.affiliateCustomer') }">
-                <i class="fa-solid fa-house-medical"></i>
-              </span>
-            </div>
+            <template v-else>
+              <div
+                v-if="slotProps.datatable.data.is_partner_customer"
+                class="tw-text-slate-500 tw-text-center"
+              >
+                <span v-tooltip="{ value: t('instruction.partnerCustomer') }">
+                  <i class="fa-solid fa-hospital"></i>
+                </span>
+              </div>
+              <div
+                v-if="slotProps.datatable.data.is_affiliate_customer"
+                class="tw-text-slate-500 tw-text-center"
+              >
+                <span v-tooltip="{ value: t('instruction.affiliateCustomer') }">
+                  <i class="fa-solid fa-house-medical"></i>
+                </span>
+              </div>
+            </template>
           </div>
         </template>
         <template #col(account_type)="slotProps">
@@ -349,12 +359,24 @@ async function navigateNextRegistration() {
    * CASE: MINOR REGISTRATION
    */
   if (isMinorCustomer) {
+
+    // Is an active customer of current partner and affiliate
     if (selected.value.is_partner_customer && selected.value.is_affiliate_customer) {
       return router.push({
         name: 'parentTypes',
         query: { ...route.query, cid: selected.value.id },
       })
     }
+
+    // Is an unregistered customer
+    if (selected.value.is_unregistered) {
+      return router.push({
+        name: 'consentTypes',
+        query: { ...route.query, cid: selected.value.id },
+      })
+    }
+
+    // Otherwise
     return router.push({
       name: 'registerCustomerBasicInfo',
       params: { cid: selected.value.id },

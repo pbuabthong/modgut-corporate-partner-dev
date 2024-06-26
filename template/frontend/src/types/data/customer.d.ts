@@ -112,6 +112,7 @@ export interface IExistingCustomerDT {
   id: number
   identification_card_number: string
   fullname: string
+  is_unregistered: boolean
   is_partner_customer: boolean
   is_affiliate_customer: boolean
   account_type: string
