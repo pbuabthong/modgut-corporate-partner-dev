@@ -34,10 +34,12 @@ class ActivePermission(APIView):
 
             if not customer_id:
                 if not parent_id or not is_minor_customer:
+                    logging.error(f"requester({request.user}) is trying to get the customer's permission statuses but missing customer_id, parent_id or is_minor_customer")
                     return JsonResponse(
                         {
                             "error": "parent_id and is_minor_customer is require when customer_id is NoneType"
-                        }
+                        },
+                        status=status.HTTP_400_BAD_REQUEST
                     )
 
             # for existing adult/minor customer
