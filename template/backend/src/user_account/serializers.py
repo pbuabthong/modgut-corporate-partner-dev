@@ -208,7 +208,7 @@ class UserInfoSerializer(UserAccountSerializer):
 
         parent_data = ParentUserSerializer(
             obj.parent,
-            context={ "affiliate_id": request.user.affiliate.id }
+            context={ "affiliate_id": request.user.affiliate.id, 'minor_id': obj.id }
         ).data
 
         return parent_data
@@ -293,7 +293,7 @@ class UserBasicInfoSerializer(serializers.ModelSerializer):
         """
         if not obj.parent:
             return None
-        return ParentUserSerializer(obj.parent).data
+        return ParentUserSerializer(obj.parent, context={'minor_id': obj.id}).data
     
     def get_custom_user(self, obj):
         """
@@ -314,6 +314,7 @@ class UserBasicInfoSerializer(serializers.ModelSerializer):
 
 class ParentUserSerializer(serializers.ModelSerializer):
     hn = serializers.SerializerMethodField()
+    relation = serializers.SerializerMethodField()
     custom_user = serializers.SerializerMethodField()
 
     class Meta:
@@ -321,6 +322,7 @@ class ParentUserSerializer(serializers.ModelSerializer):
         fields = [
             "id",
             "hn",
+            "relation",
             "custom_user"
         ]
 
@@ -339,6 +341,24 @@ class ParentUserSerializer(serializers.ModelSerializer):
         if affiliate_customer_obj:
             return affiliate_customer_obj.hn
         return "" # ! HN should be return as empty string if not found (to prevent NoneType error)
+    
+    def get_relation(self, obj):
+        """
+        Get minor relation to this parent user
+        """
+        minor_id = self.context.get("minor_id", None)
+
+        print("minor_id", minor_id)
+
+        if not minor_id:
+            return None
+        
+        # Get relation of minor to this parent
+        minor_obj = customer.objects.filter(id=minor_id).first()
+        if not minor_obj:
+            return None
+        return minor_obj.relation
+
 
     def get_custom_user(self, obj):
         """
