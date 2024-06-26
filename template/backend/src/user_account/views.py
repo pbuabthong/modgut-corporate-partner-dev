@@ -256,6 +256,9 @@ class User(APIView):
         """
         Create new customer account
         """
+        
+        # Prepare incoming flags
+        __is_parent_profile = request.data.get("__is_parent_profile", False)
 
         # Prepare incoming data
         hn = request.data.get("hn", "")
@@ -338,6 +341,10 @@ class User(APIView):
 
                 # Set None if empty for some fields
                 religion = religion if religion else None
+
+                if __is_parent_profile:
+                    have_abnormality = None
+                    have_underlying_disease = None
 
                 # Create new d3:account_user
                 customer_account_user = customer(
