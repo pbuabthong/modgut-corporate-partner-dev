@@ -32,11 +32,11 @@
     </div>
     <p class="tw-text-center tw-font-medium">
       {{ t('title.customerName') }}:
-      <span class="tw-font-bold">{{ customerRegistrationIdentifier.fullname }}</span>
+      <span class="tw-font-bold">{{ storedCustomerIdentifier.fullname }}</span>
     </p>
     <p class="tw-text-center tw-font-medium">
       {{ t('title.hn') }}:
-      {{ customerRegistrationIdentifier.hn }}
+      {{ storedCustomerIdentifier.hn }}
     </p>
   </Dialog>
 </template>
@@ -61,7 +61,7 @@ defineExpose({ visible })
 
 // Customer Info --------------------------------------------------
 
-import { customerRegistrationIdentifier } from '@/stores/customer'
+import { storedCustomerIdentifier } from '@/stores/kitRegistration'
 
 // ----------------------------------------------------------------
 </script>
