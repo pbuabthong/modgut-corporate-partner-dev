@@ -1,6 +1,13 @@
 from django.db import models
 from partner.models import partner
 from account.models import User
+from user_account.models import customer
+
+SECRET_KEY = (
+    ("1", "This is a Key!!!"),
+    ("2", "This is a Key$$$"),
+    ("3", "This is a Key???"),
+)
 
 # Create your models here.
 class register_with_partner(models.Model):
@@ -20,5 +27,14 @@ class register_with_partner(models.Model):
     permission_destination = models.CharField(max_length=100, null=True)
     permission_requester = models.ForeignKey(User, on_delete=models.CASCADE)
     permission_date = models.DateField(null=True)
+
+    permission_provider = models.ForeignKey(
+        customer, on_delete=models.CASCADE, null=True
+    )
+    protected_pwd = models.CharField(max_length=1, null=True)
+    hash_path = models.CharField(max_length=32, null=True)
+    real_path = models.CharField(max_length=100, null=True)
+    key = models.CharField(max_length=1, choices=SECRET_KEY)
+
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
