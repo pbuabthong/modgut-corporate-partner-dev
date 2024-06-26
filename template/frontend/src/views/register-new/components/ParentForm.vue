@@ -156,7 +156,7 @@ async function confirmSubmit() {
     // Request to create new customer for parent and set the minor <> parent relation
     const parentResult = await axios.post(
       '/api/customer_account/info',
-      parentAsCustomerProfile,
+      { __is_parent_profile: true, ...parentAsCustomerProfile },
       getCSRFConfig()
     )
     storedCustomer.value.parent_id = parentResult.data.id
