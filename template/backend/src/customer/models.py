@@ -28,13 +28,11 @@ class register_with_partner(models.Model):
     permission_requester = models.ForeignKey(User, on_delete=models.CASCADE)
     permission_date = models.DateField(null=True)
 
-    permission_provider = models.ForeignKey(
-        customer, on_delete=models.CASCADE, null=True
-    )
+    permission_provider = models.IntegerField(null=True)
     protected_pwd = models.CharField(max_length=1, null=True)
     hash_path = models.CharField(max_length=32, null=True)
     real_path = models.CharField(max_length=100, null=True)
-    key = models.CharField(max_length=1, choices=SECRET_KEY)
+    key = models.CharField(max_length=1, choices=SECRET_KEY, null=True)
 
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
