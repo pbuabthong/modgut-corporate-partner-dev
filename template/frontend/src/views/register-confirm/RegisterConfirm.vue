@@ -6,6 +6,7 @@
     :data="customer"
     @update:data="updateCustomerData"
     :validationError="validationError"
+    :isIncompleteProfile="isIncompleteProfile"
     isConfirm
     editable
   />
@@ -82,6 +83,7 @@ import {
 } from '@/stores/kitRegistration'
 
 const customer = ref<ICustomerProfile>(JSON.parse(JSON.stringify(storedCustomer.value)))
+const isIncompleteProfile = ref<boolean>(customer.value.dob === null)
 
 // Update the customer data from emits
 // TODO: use v-model instead, but it's not working for now

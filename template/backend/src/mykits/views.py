@@ -14,7 +14,7 @@ from app_utils.error import CustomErrorAsDict, get_custom_error_dict
 from app_utils.send_email_partner import send_email_corp
 
 from mykits.utils import get_accepted_biz_dis
-from user_account.utils import check_active_client, update_customer_data
+from user_account.utils import check_active_client, check_complete_profile, update_customer_data
 from account.utils import is_exactly_doctor
 
 from affiliate.models import affiliate, affiliate_customer
@@ -276,7 +276,13 @@ class KitRegistration(APIView):
                 custom_user_obj.__dict__, data, deep=True, except_id=True
             )
             if changed:
-                update_customer_data(id=data["id"], data=data, on_kit_registration=True)
+                is_incomplete_profile = not check_complete_profile(custom_user_obj)
+                update_customer_data(
+                    id=data["id"],
+                    data=data,
+                    on_kit_registration=True,
+                    is_incomplete_profile=is_incomplete_profile
+                )
 
             # Get current active consent
             current_active_consents = consent.objects.filter(
