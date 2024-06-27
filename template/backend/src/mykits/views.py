@@ -178,7 +178,7 @@ class KitRegistration(APIView):
             custom_user_obj = get_object_or_404(custom_user, user_id=user_id)
 
             # If clientship_status is not active
-            is_active_clientship = register_with_partner.objects.filter(customer_id=user_id, partner_id=settings.PARTNER_ID, clientship_status="active").exists()
+            is_active_clientship = check_active_client(user_id)
             if not is_active_clientship:
                 return JsonResponse(
                     {
@@ -258,7 +258,7 @@ class KitRegistration(APIView):
             batch_obj = qrcode_obj.batch_id
 
             # If clientship_status is not active
-            is_active_clientship = register_with_partner.objects.filter(customer_id=data["id"], partner_id=settings.PARTNER_ID, clientship_status="active").exists()
+            is_active_clientship = check_active_client(data["id"])
             if not is_active_clientship:
                 logging.info(
                     f'user({request.user}) was trying to register new test kit with hash_code({qrcode_obj.hash_code}) for customer({data["id"]}) but clientship_status of this customer is inactive.'

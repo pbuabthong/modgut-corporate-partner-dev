@@ -442,11 +442,7 @@ class User(APIView):
                 affiliate_customer_obj.save()
 
             # Check if customer is an active client of this partner
-            is_active_client = register_with_partner.objects.filter(
-                partner=request.user.partner,
-                customer_id=customer_account_user.id,
-                clientship_status="active",
-            ).exists()
+            is_active_client = check_active_client(customer_account_user.id)
 
             if not is_active_client:
                 customer_register_with_partner = register_with_partner(
