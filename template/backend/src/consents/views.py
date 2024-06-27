@@ -23,6 +23,7 @@ from app_utils.send_email_partner import send_email_corp
 from app_utils.send_sms_partner import send_sms_corp
 from app_utils.error import CustomErrorAsDict, get_custom_error_dict
 from app_utils.client_noti_utils import dynamic_consent_case, prepare_recipient
+from consents.utils.encrypt import system_process_and_encrypt_pdf
 from consents.utils.decrypt import decrypt_customer_info
 from consents.utils.consent import consent_adult_create_pdf, consent_minor_create_pdf
 from consents.utils.permission import update_unregistered_to_active
@@ -194,16 +195,18 @@ class ConsentRequest(APIView):
             # * BYPASS-ABLE FOR DEVELOPMENT
             if not settings.BYPASS_EXTERNAL_SERVICE:
                 # prepare recipient
-                pref_lang, partner_name, affiliate_name, recipient = prepare_recipient(requester=request, customer_obj=customer_obj)
+                pref_lang, partner_name, affiliate_name, recipient = prepare_recipient(
+                    requester=request, customer_obj=customer_obj
+                )
 
                 # dynamiconsent case
                 dynamic_case = dynamic_consent_case(
-                    customer_is_partner_customer=customer_is_partner_customer, 
-                    customer_has_active_consent=customer_has_active_consent, 
-                    is_minor_customer=is_minor_customer, 
-                    parent_is_partner_customer=parent_is_partner_customer
+                    customer_is_partner_customer=customer_is_partner_customer,
+                    customer_has_active_consent=customer_has_active_consent,
+                    is_minor_customer=is_minor_customer,
+                    parent_is_partner_customer=parent_is_partner_customer,
                 )
-                
+
                 try:
                     if channel == "email":
                         # Send email to customer using celery
@@ -416,8 +419,7 @@ class ConsentResponse(APIView):
             custom_user_obj = custom_user.objects.get(user_id=customer_obj)
             consent_provider_obj = customer.objects.get(id=consent_provider)
 
-            partner_obj = partner.objects.get(id=settings.PARTNER_ID)
-            staff_obj = User.objects.get(id=staff_id, partner=partner_obj)
+            staff_obj = User.objects.get(id=staff_id, partner_id=settings.PARTNER_ID)
 
             # declare consent_type
             is_minor_customer = customer_obj.parent is not None
@@ -444,7 +446,6 @@ class ConsentResponse(APIView):
             customer.DoesNotExist,
             custom_user.DoesNotExist,
             account_setting.DoesNotExist,
-            partner.DoesNotExist,
             User.DoesNotExist,
         ) as error:
             logging.error(
@@ -500,19 +501,16 @@ class ConsentResponse(APIView):
                         }
                     )
 
-            # check customer clientship status
-            customer_is_partner_customer = check_customer_clientship_status(
-                customer_id, partner_obj
-            )
+            # Check if the customer is an active client of the partner
+            customer_is_partner_customer = check_active_client(customer_id)
 
             is_minor_customer = customer_obj.parent is not None
             parent_is_partner_customer = False
 
+            # Check if the minor's parent is an active client of the partner
             if is_minor_customer:
-                pid = customer_obj.parent.id
-                parent_is_partner_customer = check_customer_clientship_status(
-                    pid, partner_obj
-                )
+                parent_id = customer_obj.parent.id
+                parent_is_partner_customer = check_active_client(parent_id)
 
             # Check if customer has active consent
             has_active_consent = consent.objects.filter(
@@ -520,17 +518,13 @@ class ConsentResponse(APIView):
             ).exists()
 
             # Check already have active consent and perm
-            alreadyActivePermAndConsent = (
-                has_active_consent and customer_is_partner_customer
-            )
+            is_fully_active = has_active_consent and customer_is_partner_customer
 
             # Check minor's parent perm
             if is_minor_customer:
-                alreadyActivePermAndConsent = (
-                    alreadyActivePermAndConsent and parent_is_partner_customer
-                )
+                is_fully_active = is_fully_active and parent_is_partner_customer
 
-            if alreadyActivePermAndConsent:
+            if is_fully_active:
                 logging.info(
                     f"customer({customer_id}) try to give consent but already have active consent."
                 )
@@ -566,7 +560,7 @@ class ConsentResponse(APIView):
 
         except Exception as error:
             logging.error(
-                f"customer({customer_id}) failed to give consent while checking contact uniqueness: Error occured, {error}."
+                f"customer({customer_id}) failed to update contact information for consent: Error occurred, {error}."
             )
             return JsonResponse(
                 {
@@ -577,7 +571,7 @@ class ConsentResponse(APIView):
                 status=status.HTTP_500_INTERNAL_SERVER_ERROR,
             )
 
-        # Create PDF consent for adult, define running number, default is 01
+        # Create PDF consent for adult and minor, define running number, default is 01
         try:
             number_of_consents = consent.objects.filter(user_id=customer_id).order_by(
                 "created_at"
@@ -587,12 +581,8 @@ class ConsentResponse(APIView):
         except:
             running_number = "01"
 
-        real_path = (
-            consent_adult_create_pdf(
-                request, customer_id, custom_user_obj, running_number
-            )
-            if customer_obj.parent is None
-            else consent_minor_create_pdf(
+        if is_minor_customer:
+            real_path = consent_minor_create_pdf(
                 request,
                 customer_id,
                 custom_user_obj,
@@ -600,41 +590,24 @@ class ConsentResponse(APIView):
                 custom_user_obj_parent,
                 running_number,
             )
-        )
+        else:
+            real_path = consent_adult_create_pdf(
+                request, customer_id, custom_user_obj, running_number
+            )
+
         use_hash, key = hash_route_to_view_pdf_consent(real_path)
         owner_pwd = LIST_PROTECTED_PDF_PWD[random.randint(0, 4)]
 
         try:
-            pdf_file_name = real_path.split("/")[2]
-            logging.info(
-                '{} is using "{}" for encryption.'.format(pdf_file_name, owner_pwd)
+            system_process_and_encrypt_pdf(
+                real_path=real_path,
+                folder_name="consent",
+                customer_id=customer_id,
+                owner_pwd=owner_pwd,
             )
-            consent_file = os.path.join(PROJECT_DIR, f"protected/client/{real_path}")
-            renamed_consent_file = os.path.join(
-                PROJECT_DIR,
-                f"protected/client/u_{format(customer_id, '08d')}/consent/renamed.pdf",
-            )
-            protected_file = os.path.join(
-                PROJECT_DIR,
-                f"protected/client/u_{format(customer_id, '08d')}/consent/{pdf_file_name}",
-            )
-
-            os.rename(consent_file, renamed_consent_file)
-
-            # Retry the file operation after a short delay if it fails due to a PermissionError
-
-            encrypt_pdf(renamed_consent_file, owner_pwd, protected_file)
-
-            while True:
-                try:
-                    os.remove(renamed_consent_file)
-                    break
-                except PermissionError:
-                    time.sleep(0.1)
-
         except Exception as error:
             logging.error(
-                f"customer({customer_id}) failed to give consent while encrypting pdf: Error occurred, {error}."
+                f"customer({customer_id}) failed to give consent while encrypting modgut consent pdf: Error occurred, {error}."
             )
             return JsonResponse(
                 {
@@ -687,9 +660,8 @@ class ConsentResponse(APIView):
         if not customer_is_partner_customer:
             try:
                 update_unregistered_to_active(
-                    partner_obj=partner_obj,
                     staff_obj=staff_obj,
-                    customer_obj=customer_obj,
+                    customer_id=customer_id,
                     permission_method=consent_method,
                     permission_destination=consent_destination,
                 )
@@ -703,18 +675,20 @@ class ConsentResponse(APIView):
                         "error": str(error),
                     },
                 )
-            
+
         # Send Email or SMS (G2-3 / G2-4)
         # * BYPASS-ABLE FOR DEVELOPMENT
         if not settings.BYPASS_EXTERNAL_SERVICE:
             # prepare recipient
-            pref_lang, partner_name, affiliate_name, recipient = prepare_recipient(requester=request, customer_obj=customer_obj)
-            
+            pref_lang, partner_name, affiliate_name, recipient = prepare_recipient(
+                requester=request, customer_obj=customer_obj
+            )
+
             try:
                 if consent_method == "partner_email":
                     # Send email to customer using celery
                     send_email_corp(
-                        mail_template_no="G2-4" if consent_type ==  "minor" else "G2-3",
+                        mail_template_no="G2-4" if consent_type == "minor" else "G2-3",
                         recipient_email_list=[recipient],
                         pref_lang=pref_lang,
                         sender_id=request.user.id,
@@ -730,7 +704,7 @@ class ConsentResponse(APIView):
                         partner=request.user.partner.id,
                     )
                     send_sms_corp(
-                        mail_template_no="G2-4" if consent_type ==  "minor" else "G2-3",
+                        mail_template_no="G2-4" if consent_type == "minor" else "G2-3",
                         recipient=sms_recipient,
                         pref_lang=pref_lang,
                         sender_id=request.user.id,
@@ -744,9 +718,8 @@ class ConsentResponse(APIView):
         if is_minor_customer and not parent_is_partner_customer:
             try:
                 update_unregistered_to_active(
-                    partner_obj=partner_obj,
                     staff_obj=staff_obj,
-                    customer_obj=customer_obj.parent,
+                    customer_id=parent_id,
                     permission_method=consent_method,
                     permission_destination=consent_destination,
                 )
@@ -844,7 +817,7 @@ class ConsentWithdraw(APIView):
                 },
                 status=status.HTTP_500_INTERNAL_SERVER_ERROR,
             )
-        
+
         # Send Email or SMS (G2-7 / G2-8)
         # * BYPASS-ABLE FOR DEVELOPMENT
         if not settings.BYPASS_EXTERNAL_SERVICE:
@@ -852,8 +825,10 @@ class ConsentWithdraw(APIView):
             customer_obj = consent_obj.user
 
             # prepare recipient
-            pref_lang, partner_name, affiliate_name, recipient = prepare_recipient(requester=request, customer_obj=customer_obj)
-            
+            pref_lang, partner_name, affiliate_name, recipient = prepare_recipient(
+                requester=request, customer_obj=customer_obj
+            )
+
             try:
                 if withdrawal_type == "partner_email":
                     # Send email to customer using celery
@@ -865,7 +840,7 @@ class ConsentWithdraw(APIView):
                         affiliate_name=affiliate_name,
                         partner_name=partner_name,
                         partner_domain_slug=request.user.partner.domain_slug,
-                        destination=withdrawal_destination
+                        destination=withdrawal_destination,
                     )
 
                 else:
@@ -880,7 +855,7 @@ class ConsentWithdraw(APIView):
                         pref_lang=pref_lang,
                         sender_id=request.user.id,
                         affiliate_name=affiliate_name,
-                        destination=str(withdrawal_destination)
+                        destination=str(withdrawal_destination),
                     )
 
             except Exception as e:
@@ -972,8 +947,10 @@ class ConsentWithdraw(APIView):
             # * BYPASS-ABLE FOR DEVELOPMENT
             if not settings.BYPASS_EXTERNAL_SERVICE:
                 # prepare recipient
-                pref_lang, partner_name, affiliate_name, recipient = prepare_recipient(requester=request, customer_obj=customer_obj)
-                
+                pref_lang, partner_name, affiliate_name, recipient = prepare_recipient(
+                    requester=request, customer_obj=customer_obj
+                )
+
                 try:
                     if consent_method == "partner_email":
                         # Send email to customer using celery
@@ -986,7 +963,7 @@ class ConsentWithdraw(APIView):
                             partner_name=partner_name,
                             url=f"{settings.CSRF_TRUSTED_ORIGINS[0]}/consent/withdraw/{url}",
                             partner_domain_slug=request.user.partner.domain_slug,
-                            destination=destination
+                            destination=destination,
                         )
 
                     else:
@@ -1002,7 +979,7 @@ class ConsentWithdraw(APIView):
                             sender_id=request.user.id,
                             affiliate_name=affiliate_name,
                             url=f"{settings.CSRF_TRUSTED_ORIGINS[0]}/consent/withdraw/{url}",
-                            destination=destination
+                            destination=destination,
                         )
 
                 except Exception as e:

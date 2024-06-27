@@ -76,9 +76,9 @@ class PDFConsent(fpdf.FPDF):
                 },
                 "minor": {
                     "date": (56, 6, 128, 34),
-                    "parent_name": (147, 6, 37, 43.5),
+                    "parent_name": (142, 6, 42, 43.5),
                     "id_card_number": (65, 6, 57, 52.7),
-                    "name": (94, 6, 90, 59.5),
+                    "name": (89, 6, 95, 59.5),
                     "birthdate": (40, 6, 38, 68.5),
                     "sign": (78, 6, 105, 115),
                 },
@@ -92,9 +92,9 @@ class PDFConsent(fpdf.FPDF):
                 },
                 "minor": {
                     "date": (65, 6, 119, 51.5),
-                    "parent_name": (105, 6, 35, 61),
+                    "parent_name": (100, 6, 40, 61),
                     "id_card_number": (65, 6, 65, 67.5),
-                    "name": (82, 6, 102, 74),
+                    "name": (77, 6, 107, 74),
                     "birthdate": (58, 6, 38, 80.5),
                     "sign": (55, 6, 122, 116.5),
                 },
@@ -121,10 +121,16 @@ class PDFConsent(fpdf.FPDF):
         self.add_element("sign", full_name, "C")
 
     def id_card_number(self, id_card_number):
-        self.add_element("id_card_number", id_card_number)
+        self.add_element(
+            "id_card_number",
+            id_card_number,
+            "C" if self.account_type == "minor" else "L",
+        )
 
     def birthdate(self, birthdate):
-        self.add_element("birthdate", birthdate)
+        self.add_element(
+            "birthdate", birthdate, "C" if self.account_type == "minor" else "L"
+        )
 
     def parent_name(self, title, first_name, middle_name, last_name):
         full_name = f"{title} {first_name} {middle_name} {last_name}".strip()
@@ -232,9 +238,7 @@ def consent_adult_create_pdf(
 
     # create folder deployment/{}/consent/
     folder_path = f"u_{format(customer_id, '08d')}/consent"
-    root_path = os.path.join(
-        PROJECT_DIR, f"protected/client/{folder_path}"
-    )
+    root_path = os.path.join(PROJECT_DIR, f"protected/client/{folder_path}")
     os.makedirs(root_path, exist_ok=True)
 
     # create pdf of text if we want to add
@@ -280,13 +284,20 @@ def consent_minor_create_pdf(
     request,
     customer_id,
     custom_user_obj,
+    address_obj,
+    parent_custom_user_obj,
     running_number,
     consent_date=date.today(),
     version=None,
 ):
     version = version or ("ENG02" if custom_user_obj.pref_lang == "english" else "TH02")
     format_lang, format_version = version[:-2].lower(), int(version[-2:])
-    template_file = f"static/consents/v{format_version}/adult_{format_lang}.pdf"
+    template_file = f"static/consents/v{format_version}/minor_{format_lang}.pdf"
+    parent_title_name = (
+        parent_custom_user_obj.title
+        if format_lang == "eng"
+        else mapper_thai_title_name(parent_custom_user_obj.title)
+    )
     title_name = (
         custom_user_obj.title
         if format_lang == "eng"
@@ -294,37 +305,60 @@ def consent_minor_create_pdf(
     )
 
     # create folder deployment/{}/consent/
-    root_path = os.path.join(
-        PROJECT_DIR, f"protected/client/u_{format(customer_id, '08d')}/consent"
-    )
+    folder_path = f"u_{format(customer_id, '08d')}/consent"
+    root_path = os.path.join(PROJECT_DIR, f"protected/client/{folder_path}")
     os.makedirs(root_path, exist_ok=True)
 
     # create pdf of text if we want to add
-    pdf = PDFConsent(account_type="adult", version=version)
+    pdf = PDFConsent(account_type="minor", version=version)
     pdf.set_margins(0, 0, 0)
     pdf.set_auto_page_break(False, margin=0.0)
-    pdf.add_page()
     pdf.add_font("THSarabun", fname="THSarabun.ttf", uni=True)
     pdf.set_font("THSarabun", size=15)
     pdf.set_text_color(0, 0, 0)
 
+    # first page
+    pdf.add_page()
     pdf.date(consent_date.strftime("%d/%m/%Y"))
+    pdf.parent_name(
+        parent_title_name,
+        strip_whitespace(parent_custom_user_obj.first_name),
+        strip_whitespace(parent_custom_user_obj.middle_name),
+        strip_whitespace(parent_custom_user_obj.last_name),
+    )
+
+    if format_version == 1:
+        pdf.id_card_number(
+            strip_whitespace(parent_custom_user_obj.identification_card_number)
+        )
+    else:
+        pdf.id_card_number(strip_whitespace(custom_user_obj.identification_card_number))
+
     pdf.name(
         title_name,
         strip_whitespace(custom_user_obj.first_name),
         strip_whitespace(custom_user_obj.middle_name),
         strip_whitespace(custom_user_obj.last_name),
     )
-    pdf.id_card_number(strip_whitespace(custom_user_obj.identification_card_number))
+    if format_version == 2:
+        pdf.birthdate(custom_user_obj.dob.strftime("%d/%m/%Y"))
+
+    # second page
+    pdf.add_page()
+
+    # third page
+    if version == "ENG01":
+        pdf.add_page()
+
     pdf.sign(
-        title_name,
-        strip_whitespace(custom_user_obj.first_name),
-        strip_whitespace(custom_user_obj.middle_name),
-        strip_whitespace(custom_user_obj.last_name),
+        parent_title_name,
+        strip_whitespace(parent_custom_user_obj.first_name),
+        strip_whitespace(parent_custom_user_obj.middle_name),
+        strip_whitespace(parent_custom_user_obj.last_name),
     )
 
     return create_pdf(
-        root_path,
+        folder_path,
         template_file,
         pdf,
         customer_id,
