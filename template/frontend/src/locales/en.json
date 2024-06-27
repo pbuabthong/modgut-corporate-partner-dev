@@ -353,7 +353,7 @@
     },
     "format": {
       "thaiMobile": "Must be numeric (0-9) and length 9-10 digits only.",
-      "otherMobile": "Must be numeric (0-9) only.",
+      "otherMobile": "Must be numeric (0-9) and length 5-20 digits only.",
       "thaiMobileOrEmail": "Must be numeric (0-9) or email address.",
       "thaiCitizenId": "Must be numeric (0-9) and length 13 digits only.",
       "englishName": "Must be English characters (A-Z, a-z) only.",

@@ -31,7 +31,7 @@ const accountSchema = Joi.object({
   inter_call_code: Joi.string()
     .allow(...ALLOW_EMPTY)
     .optional(),
-  account_mobile: Joi.alternatives().conditional('callcode', {
+  account_mobile: Joi.alternatives().conditional('inter_call_code', {
     is: 'Thailand +66',
     // Thai Calling Code
     then: Joi.string()
@@ -46,10 +46,13 @@ const accountSchema = Joi.object({
       }),
     // Other Calling Code
     otherwise: Joi.string()
-      .min(1)
+      .min(5)
+      .max(20)
       .pattern(/^[0-9]\d*$/)
       .allow(...ALLOW_EMPTY)
       .messages({
+        'string.min': 'validation.format.otherMobile',
+        'string.max': 'validation.format.otherMobile',
         'string.pattern.base': 'validation.format.otherMobile',
       }),
   }),
