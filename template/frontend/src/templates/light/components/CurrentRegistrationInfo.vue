@@ -39,6 +39,7 @@ const { appendNameTitle } = useFormatter()
 import {
   clearRegistrationStoreAndPersist,
   initCustomerStore,
+  storedCustomer,
   storedCustomerIdentifier,
   storedRegistration,
 } from '@/stores/kitRegistration'
@@ -47,7 +48,7 @@ const identifier = storedCustomerIdentifier
 
 async function initCustomer() {
   const cid = parseInt(route.query.cid as string)
-  if (cid) await initCustomerStore(cid)
+  if (cid && storedCustomer.value.id !== cid) await initCustomerStore(cid)
 }
 
 watch(() => route.query.cid, initCustomer, { immediate: true })

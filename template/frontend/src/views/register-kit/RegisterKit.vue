@@ -147,13 +147,13 @@ const { getResponseErrorMessage } = useError()
 import { useDisplayMessage } from '@/composables/displayMessage'
 const { displayMessage } = useDisplayMessage()
 
-import { TEST_KIT_REGISTRATION_INIT_STATE, TEST_KIT_PACKAGE_INIT_STATE } from '@/defaults'
-const formData = reactive({ ...TEST_KIT_REGISTRATION_INIT_STATE })
-const dataKeys = Object.keys(TEST_KIT_REGISTRATION_INIT_STATE)
-
 import { useDirty } from '@/composables/dirty'
 const { setDirty, clearDirty } = useDirty()
 setDirty()
+
+import { TEST_KIT_REGISTRATION_INIT_STATE, TEST_KIT_PACKAGE_INIT_STATE } from '@/defaults'
+const formData = reactive({ ...TEST_KIT_REGISTRATION_INIT_STATE })
+const dataKeys = Object.keys(TEST_KIT_REGISTRATION_INIT_STATE)
 
 // To toggle kit info
 const showKitInfo = ref(false)
@@ -189,23 +189,6 @@ const kit = reactive<ITestKitPackage>({ ...TEST_KIT_PACKAGE_INIT_STATE })
 const isChecking = ref(false)
 const havePackageName = ref(false)
 
-watch(
-  () => formData.hash_code,
-  async (codeOrURL) => {
-    // Reset old kit info
-    Object.assign(kit, { ...TEST_KIT_PACKAGE_INIT_STATE })
-
-    // Get hash code and check if it's a valid one
-    const code = formatHashCode(codeOrURL)
-    const validation = validateHashCode(code)
-    if (validation.error) return
-    formData.hash_code = code
-
-    // Get kit package
-    await getKitPackage(code)
-  }
-)
-
 const allowPackage = ref(false)
 
 async function getKitPackage(hash_code: string) {
@@ -240,6 +223,23 @@ async function getKitPackage(hash_code: string) {
     isChecking.value = false
   }
 }
+
+watch(
+  () => formData.hash_code,
+  async (codeOrURL) => {
+    // Reset old kit info
+    Object.assign(kit, { ...TEST_KIT_PACKAGE_INIT_STATE })
+
+    // Get hash code and check if it's a valid one
+    const code = formatHashCode(codeOrURL)
+    const validation = validateHashCode(code)
+    if (validation.error) return
+    formData.hash_code = code
+
+    // Get kit package
+    await getKitPackage(code)
+  }
+)
 
 // –-------------------------------------------------------------
 
@@ -308,8 +308,8 @@ function handleGoBack() {
 
 async function submit() {
   // Store registration data
-  storedRegistration.value = formData
-  storedKitPackage.value = kit
+  storedRegistration.value = JSON.parse(JSON.stringify(formData))
+  storedKitPackage.value = JSON.parse(JSON.stringify(kit))
 
   // Check if `hash_code` is available to register
   try {

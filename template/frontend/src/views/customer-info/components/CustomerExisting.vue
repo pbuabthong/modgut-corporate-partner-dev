@@ -330,11 +330,8 @@ async function navigateNextRegistration() {
     })
   }
 
-  /**
-   * CASE: ADULT REGISTRATION
-   */
   const isMinorCustomer = selected.value.parent_id != undefined
-
+  
   // Store profile
   await storeProfile()
 
@@ -345,6 +342,10 @@ async function navigateNextRegistration() {
       query: { ...route.query, cid: selected.value.id },
     })
   }
+
+  /**
+   * CASE: ADULT REGISTRATION
+   */
 
   if (!isMinorCustomer) {
     // case: เคยลงทะเบียนกับ partner เจ้านี้ + เคยลงทะเบียนกับ aff นี้

@@ -14,14 +14,19 @@ import {
 } from '@/types/data'
 
 import { useCustomer } from '@/composables/customer'
-import { storedCustomer, storedParent } from '@/stores/kitRegistration'
 
 export function useKitRegistration() {
   const { getCustomerInfo, formatRegistrationIdentifier } = useCustomer()
 
-  const registration = ref<ITestKitRegistration>(JSON.parse(JSON.stringify(TEST_KIT_REGISTRATION_INIT_STATE)))
-  const customer = ref<ICustomerProfile>(JSON.parse(JSON.stringify(CUSTOMER_PROFILE_FORM_INIT_STATE)))
-  const parent = ref<IParentProfile | null>(JSON.parse(JSON.stringify(PARENT_PROFILE_FORM_INIT_STATE)))
+  const registration = ref<ITestKitRegistration>(
+    JSON.parse(JSON.stringify(TEST_KIT_REGISTRATION_INIT_STATE))
+  )
+  const customer = ref<ICustomerProfile>(
+    JSON.parse(JSON.stringify(CUSTOMER_PROFILE_FORM_INIT_STATE))
+  )
+  const parent = ref<IParentProfile | null>(
+    JSON.parse(JSON.stringify(PARENT_PROFILE_FORM_INIT_STATE))
+  )
   const kitPackage = ref<ITestKitPackage>(JSON.parse(JSON.stringify(TEST_KIT_PACKAGE_INIT_STATE)))
 
   const storedKitRegistration = computed<ITestKitRegistrationStore>(() => ({
@@ -40,10 +45,10 @@ export function useKitRegistration() {
     parent.value = customerInfo.parent_profile
   }
 
-  function updateStoredParent(parent: IParentProfile) {
-    const clonedParent = JSON.parse(JSON.stringify(parent))
-    storedCustomer.value.parent_profile = clonedParent
-    storedParent.value = clonedParent
+  function updateStoredParent(parentToUpdate: IParentProfile) {
+    const clonedParent = JSON.parse(JSON.stringify(parentToUpdate))
+    customer.value.parent_profile = clonedParent
+    parent.value = clonedParent
   }
 
   function clearStoredParent() {

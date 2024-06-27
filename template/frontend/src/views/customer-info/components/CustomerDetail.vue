@@ -221,6 +221,7 @@ const props = defineProps({
   },
   validationError: { type: Object as PropType<ValidationError> },
   editable: { type: Boolean, default: false },
+  isIncompleteProfile: { type: Boolean, default: false },
   isConfirm: { type: Boolean, default: false },
   isEdit: { type: Boolean, default: false },
   profileType: { type: String as PropType<ProfileType>, default: 'adult' },
@@ -301,12 +302,18 @@ const EDITABLE_IN_CONFIRMS_ADULT = EDITABLE_IN_CONFIRMS_MINOR.concat([
 const EDITABLE_IN_EDITS = EDITABLE_IN_CONFIRMS_ADULT.concat(['notify_lang', 'dob'])
 
 function getDisabledConstraints(disabled: boolean | undefined, dataKey: string) {
-  const confirmConstraints =
-    props.isConfirm &&
-    (profileType.value == 'adult'
-      ? !EDITABLE_IN_CONFIRMS_ADULT.includes(dataKey)
-      : !EDITABLE_IN_CONFIRMS_MINOR.includes(dataKey))
+  // Check disabled fields from constraint keys
+  // On confirming incomplete profile, enable like the edit page
+  let confirmConstraints = false
+  if (!props.isConfirm) confirmConstraints = false
+  else if (props.isIncompleteProfile) confirmConstraints = !EDITABLE_IN_EDITS.includes(dataKey)
+  else if (profileType.value === 'adult') confirmConstraints = !EDITABLE_IN_CONFIRMS_ADULT.includes(dataKey)
+  else confirmConstraints = !EDITABLE_IN_CONFIRMS_MINOR.includes(dataKey)
+
+  // Check disabled fields from edit keys
   const editConstraints = props.isEdit && !EDITABLE_IN_EDITS.includes(dataKey)
+
+  // Return disabled if any constraints are met
   return disabled || !props.editable || isExisting.value || confirmConstraints || editConstraints
 }
 
