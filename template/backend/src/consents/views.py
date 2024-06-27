@@ -24,7 +24,7 @@ from app_utils.send_sms_partner import send_sms_corp
 from app_utils.error import CustomErrorAsDict, get_custom_error_dict
 from app_utils.client_noti_utils import dynamic_consent_case, prepare_recipient
 from consents.utils.decrypt import decrypt_customer_info
-from consents.utils.consent import consent_adult_create_pdf, consent_kid_create_pdf
+from consents.utils.consent import consent_adult_create_pdf, consent_minor_create_pdf
 from consents.utils.permission import update_unregistered_to_active
 from authentication.utils import generate_token_from_uid
 from user_account.utils import (
@@ -592,7 +592,7 @@ class ConsentResponse(APIView):
                 request, customer_id, custom_user_obj, running_number
             )
             if customer_obj.parent is None
-            else consent_kid_create_pdf(
+            else consent_minor_create_pdf(
                 request,
                 customer_id,
                 custom_user_obj,
@@ -1142,7 +1142,7 @@ class ConsentInfo(APIView):
                             version=active_consent_obj.version,
                         )
                         if customer_obj.parent is None
-                        else consent_kid_create_pdf(
+                        else consent_minor_create_pdf(
                             request,
                             user_id,
                             custom_user_obj,
