@@ -7,6 +7,7 @@
     @update:data="handleCustomerUpdate"
     @checkExisting="existingChecked = true"
     @selectExisting="existingSelected = true"
+    @inputBlur="handleBlurInputBox"
     :validationError="validationError"
     editable
     profileType="parent"
@@ -49,8 +50,10 @@ import CustomerDetail from '@/views/customer-info/components/CustomerDetail.vue'
 import Message from 'primevue/message'
 import ConfirmDialog from './ConfirmDialog.vue'
 
+import { validateDuplicateIDCard, validateParent } from '@/views/customer-info/validators/customer'
 import { AFFILIATE_FORM_INIT_STATE, PARENT_PROFILE_FORM_INIT_STATE } from '@/defaults'
 import { generateTemporaryIDNumber } from '@/utils/form'
+import { scrollToTop } from '@/utils/screen'
 
 const emit = defineEmits(['error'])
 
@@ -69,6 +72,9 @@ const { setDirty, clearDirty } = useDirty()
 
 import { useLoading } from '@/composables/loading'
 const { isLoading, setLoading } = useLoading(false)
+
+import { useError } from '@/composables/error'
+const { getResponseErrorMessage, convertToValidationError } = useError()
 
 // Customer -------------------------------------------------------------
 
@@ -90,17 +96,25 @@ watch(parent, () => setDirty())
 // ----------------------------------------------------------------------
 
 // Submit Form ----------------------------------------------------------
-import { useError } from '@/composables/error'
-const { getResponseErrorMessage } = useError()
-
-import { validateParent } from '@/views/customer-info/validators/customer'
-import { scrollToTop } from '@/utils/screen'
 
 const validationError = ref<ValidationError>()
 const existingChecked = ref(false)
 const existingSelected = ref(false)
 
 const confirmDialog = ref()
+
+// Handle input box blur event
+async function handleBlurInputBox(key: string) {
+  switch (key) {
+    case 'identification_card_number':
+      const result = await validateDuplicateIDCard(parent.identification_card_number)
+      if (typeof result === 'object') {
+        console.error(result)
+        const ve = convertToValidationError(result, key)
+        validationError.value = ve
+      }
+  }
+}
 
 async function submit() {
   try {

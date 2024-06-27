@@ -378,7 +378,7 @@ function viewCustomerInfo(cid: number) {
 
 function checkDisabledSelection(data: IExistingCustomerDT) {
   const isMinorInAdultRegistration =
-    data.account_type == 'minor' && route.name == 'registerNewAdult'
+    data.account_type == 'minor' && ['registerNewAdult', 'registerNewParent'].includes(route.name as string)
   const isAdultInMinorRegistration =
     data.account_type == 'adult' && route.name == 'registerNewMinor'
   return isMinorInAdultRegistration || isAdultInMinorRegistration
