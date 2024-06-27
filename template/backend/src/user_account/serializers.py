@@ -1,3 +1,5 @@
+from django.conf import settings
+
 from rest_framework import serializers
 
 from user_account.models import customer
@@ -5,6 +7,7 @@ from user_profile.models import custom_user
 from mykits.models import lab_test
 from affiliate.models import affiliate_customer
 from consents.models import consent
+from customer.models import register_with_partner
 
 from user_profile.serializers import CustomUserBasicInfoSerializer, CustomUserSerializer, CustomParentSerializer
 from affiliate.serializers import AffiliateSerializer
@@ -368,6 +371,7 @@ class ParentUserSerializer(serializers.ModelSerializer):
 class ExistingUserSerializer(serializers.ModelSerializer):
     fullname = serializers.SerializerMethodField()
     identification_card_number = serializers.SerializerMethodField()
+    is_unregistered = serializers.SerializerMethodField()
     is_partner_customer = serializers.SerializerMethodField()
     is_affiliate_customer = serializers.SerializerMethodField()
     account_type = serializers.SerializerMethodField()
@@ -379,6 +383,7 @@ class ExistingUserSerializer(serializers.ModelSerializer):
             "id",
             "fullname",
             "identification_card_number",
+            "is_unregistered",
             "is_partner_customer",
             "is_affiliate_customer",
             "account_type",
@@ -401,6 +406,12 @@ class ExistingUserSerializer(serializers.ModelSerializer):
         return censor_string(
             custom_user_obj.identification_card_number, shown_count=4, shown_tail=True
         )
+    
+    def get_is_unregistered(self, obj):
+        """
+        Return flag if user is an active customer of current partner
+        """
+        return register_with_partner.objects.filter(customer_id=obj.id, partner_id=settings.PARTNER_ID, clientship_status="unregistered").exists()
 
     def get_is_partner_customer(self, obj):
         """

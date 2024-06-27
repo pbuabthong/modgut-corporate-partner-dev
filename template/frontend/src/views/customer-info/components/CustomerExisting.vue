@@ -43,21 +43,31 @@
         <template #col(is_partner_customer)="slotProps">
           <div class="tw-flex tw-gap-3">
             <div
-              v-if="slotProps.datatable.data.is_partner_customer"
+              v-if="slotProps.datatable.data.is_unregistered"
               class="tw-text-slate-500 tw-text-center"
             >
-              <span v-tooltip="{ value: t('title.partnerCustomer') }">
-                <i class="fa-solid fa-hospital"></i>
+              <span v-tooltip="{ value: t('instruction.isUnregisteredCustomer') }">
+                <i class="fa-solid fa-signature"></i>
               </span>
             </div>
-            <div
-              v-if="slotProps.datatable.data.is_affiliate_customer"
-              class="tw-text-slate-500 tw-text-center"
-            >
-              <span v-tooltip="{ value: t('title.affiliateCustomer') }">
-                <i class="fa-solid fa-house-medical"></i>
-              </span>
-            </div>
+            <template v-else>
+              <div
+                v-if="slotProps.datatable.data.is_partner_customer"
+                class="tw-text-slate-500 tw-text-center"
+              >
+                <span v-tooltip="{ value: t('instruction.partnerCustomer') }">
+                  <i class="fa-solid fa-hospital"></i>
+                </span>
+              </div>
+              <div
+                v-if="slotProps.datatable.data.is_affiliate_customer"
+                class="tw-text-slate-500 tw-text-center"
+              >
+                <span v-tooltip="{ value: t('instruction.affiliateCustomer') }">
+                  <i class="fa-solid fa-house-medical"></i>
+                </span>
+              </div>
+            </template>
           </div>
         </template>
         <template #col(account_type)="slotProps">
@@ -328,15 +338,23 @@ async function navigateNextRegistration() {
   // Store profile
   await storeProfile()
 
+  // If customer is an unregistered customer of current partner, go to consent types page directly
+  if (selected.value.is_unregistered) {
+    return router.push({
+      name: 'consentTypes',
+      query: { ...route.query, cid: selected.value.id },
+    })
+  }
+
   if (!isMinorCustomer) {
     // case: เคยลงทะเบียนกับ partner เจ้านี้ + เคยลงทะเบียนกับ aff นี้
     if (selected.value.is_partner_customer && selected.value.is_affiliate_customer) {
-      handleSelectExisting() // เข้าหน้าผูกหลอดเลย
+      return handleSelectExisting() // เข้าหน้าผูกหลอดเลย
     }
 
     // case: เคยลงทะเบียนกับ partner เจ้านี้ + ยังไม่เคยลงทะเบียนกับ aff นี้
     // case: เคยลงกับ partner เจ้าอื่น ยังไม่เคยลงทะเบียนกับ partner เจ้านี้
-    else if (!selected.value.is_partner_customer || !selected.value.is_affiliate_customer) {
+    if (!selected.value.is_partner_customer || !selected.value.is_affiliate_customer) {
       return router.push({
         name: 'registerCustomerBasicInfo',
         params: { cid: selected.value.id },
@@ -349,12 +367,15 @@ async function navigateNextRegistration() {
    * CASE: MINOR REGISTRATION
    */
   if (isMinorCustomer) {
+    // Is an active customer of current partner and affiliate
     if (selected.value.is_partner_customer && selected.value.is_affiliate_customer) {
       return router.push({
         name: 'parentTypes',
         query: { ...route.query, cid: selected.value.id },
       })
     }
+
+    // Otherwise
     return router.push({
       name: 'registerCustomerBasicInfo',
       params: { cid: selected.value.id },

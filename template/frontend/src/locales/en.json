@@ -76,8 +76,6 @@
     "confirmNewPassword": "Confirm New Password",
     "preferLanguage": "Language for Test Report",
     "notifyLanguage": "Language in Notification and E-Mail",
-    "partnerCustomer": "Already be a Partner's Customer",
-    "affiliateCustomer": "Already be an Affiliate's Customer",
     "kit": "Sample Collection Kit",
     "kits": "List of Sample Collection Kits",
     "kitShort": "Collection Kit",
@@ -697,7 +695,10 @@
     "contactModgutToEdit": "Please contact Modgut's IT administrators to make changes in this category",
     "notifyEditedPartner": "Main partner information editing notification has been sent to the main partner's email.",
     "notHaveRequestAndDocs": "No Request/Document Submitted",
-    "disabledSelection": "Cannot select {type} account"
+    "disabledSelection": "Cannot select {type} account",
+    "partnerCustomer": "Already be a Partner's Customer",
+    "affiliateCustomer": "Already be an Affiliate's Customer",
+    "isUnregisteredCustomer": "Waiting for permission to access profile data"
   },
   "common": {
     "removeAll": "Remove All",
