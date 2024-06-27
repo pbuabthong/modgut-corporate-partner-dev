@@ -89,9 +89,6 @@ function updateCustomerData(data: ICustomerProfile) {
   Object.assign(customer, data)
 }
 
-// Initialize form data from persisted data
-if (lastRouteName.value !== 'registerKit') submit()
-
 // ---------------------------------------------------------
 
 // Submit registration -------------------------------------
@@ -186,6 +183,9 @@ async function submit() {
     setLoading(false)
   }
 }
+
+// If the registration not coming from the register kit page, submit the registration automatically
+if (lastRouteName.value !== 'registerKit') submit()
 
 // ---------------------------------------------------------
 </script>
