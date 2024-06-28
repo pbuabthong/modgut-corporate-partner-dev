@@ -56,7 +56,7 @@ export function useProfileForm() {
       dataKey: 'account_mobile',
       label: 'title.mobile',
       required: false,
-      helpText: t('instruction.mobileWithoutZero'),
+      helpText: t('instruction.mobileWithZero'),
       span: 'xl:tw-col-span-4 lg:tw-col-12 tw-col-span-6',
     },
     affiliate: {

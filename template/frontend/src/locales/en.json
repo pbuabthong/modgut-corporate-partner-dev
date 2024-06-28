@@ -519,7 +519,7 @@
       "Confirm to delete this display role?",
       "The deleted data cannot be recovered."
     ],
-    "mobileWithoutZero": "Don't include the leading 0. (For example, 912345678)",
+    "mobileWithZero": "For example, 0912345678",
     "maximumAccounts": "Maximum number of active and usable accounts for each role",
     "undergoingTestKit": {
       "title": "A new sample collection kit cannot be registered with the account of this customer because this customer still has a test order that is undergoing testing.",

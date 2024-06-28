@@ -48,7 +48,7 @@ const accountSchema = Joi.object({
     otherwise: Joi.string()
       .min(5)
       .max(20)
-      .pattern(/^[0-9]\d*$/)
+      .pattern(/^[0-9]{5,20}$/)
       .allow(...ALLOW_EMPTY)
       .messages({
         'string.min': 'validation.format.otherMobile',
