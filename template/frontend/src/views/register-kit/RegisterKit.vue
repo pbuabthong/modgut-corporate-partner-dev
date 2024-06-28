@@ -365,18 +365,31 @@ async function checkRegisterAllowance() {
   try {
     const params = { user_id: route.query.cid, lab_number: formData.lab_number }
     const result = await axios.get('/api/kit/register', { params })
-    if (result.data.has_undergoing) undergoingKitWarningDialog.value.visible = true
+    
+    // On not active customer
+    if (!result.data.is_active_clientship) throw Error(t('error.clientshipStatusIsInactive'))
+
+    // On under going test kit found
+    else if (result.data.has_undergoing) undergoingKitWarningDialog.value.visible = true
+
+    // On existing lab number found
     else if (formData.lab_number.length > 0 && result.data.existing_lab_number)
       existingLabNumberConfirmDialog.value.visible = true
+
+    // Otherwise
     else confirm()
   } catch (error) {
+    console.error(`Error getting allowance of register new test kit: ${error}`)
     displayMessage.value.severity = 'error'
     if (error instanceof AxiosError) {
       const e = getResponseErrorMessage(error)
       displayMessage.value.message = e.message
+    } else if (error instanceof Error) {
+      displayMessage.value.message = error.message
+    } else {
+      displayMessage.value.message = t('error.unknown')
     }
     displayMessage.value.isShown = true
-    console.error(`Error getting allowance of register new test kit: ${error}`)
   }
 }
 

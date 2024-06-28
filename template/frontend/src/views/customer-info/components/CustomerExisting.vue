@@ -294,7 +294,13 @@ async function checkAlreadyHavePendingTestKit() {
     // Otherwise, show dialog
     else alreadyHavePendingTestKit.value.visible = true
   } catch (error) {
-    console.error(`Error getting allowance of register new test kit: ${error}`)
+    console.error(error)
+    if (error instanceof AxiosError) {
+      const e = getResponseErrorMessage(error)
+      showToast('error', t(e.message))
+    } else {
+      showToast('error', t('error.unknown'))
+    }
   }
 }
 
@@ -331,7 +337,7 @@ async function navigateNextRegistration() {
   }
 
   const isMinorCustomer = selected.value.parent_id != undefined
-  
+
   // Store profile
   await storeProfile()
 
@@ -400,7 +406,8 @@ function viewCustomerInfo(cid: number) {
 
 function checkDisabledSelection(data: IExistingCustomerDT) {
   const isMinorInAdultRegistration =
-    data.account_type == 'minor' && ['registerNewAdult', 'registerNewParent'].includes(route.name as string)
+    data.account_type == 'minor' &&
+    ['registerNewAdult', 'registerNewParent'].includes(route.name as string)
   const isAdultInMinorRegistration =
     data.account_type == 'adult' && route.name == 'registerNewMinor'
   return isMinorInAdultRegistration || isAdultInMinorRegistration

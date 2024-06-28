@@ -176,17 +176,6 @@ class KitRegistration(APIView):
         try:
             user_id = request.GET.get("user_id", None)
             custom_user_obj = get_object_or_404(custom_user, user_id=user_id)
-
-            # If clientship_status is not active
-            is_active_clientship = check_active_client(user_id)
-            if not is_active_clientship:
-                return JsonResponse(
-                    {
-                        "error": "Customer's clientship_status is inactive.",
-                        "error_i18n": "clientshipStatusIsInactive"
-                     },
-                    status=status.HTTP_400_BAD_REQUEST,
-                )
             
             # Get registered test kit from D3:lab_test
             some_lab_test_in_undergoing_status = lab_test.objects.filter(
@@ -199,10 +188,14 @@ class KitRegistration(APIView):
                 lab_number=lab_number, affiliate_id=request.user.affiliate_id
             ).exists()
 
+            # If clientship_status is not active
+            is_active_clientship = check_active_client(user_id)
+
             return JsonResponse(
                 {
                     "has_undergoing": some_lab_test_in_undergoing_status,
                     "existing_lab_number": existing_lab_number,
+                    "is_active_clientship": is_active_clientship,
                 },
                 status=status.HTTP_200_OK,
             )
