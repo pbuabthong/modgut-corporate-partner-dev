@@ -183,7 +183,8 @@ class KitRegistration(APIView):
                 return JsonResponse(
                     {
                         "error": "Customer's clientship_status is inactive.",
-                        "error_i18n": "clientshipStatusIsInactive"
+                        "error_i18n": "clientshipStatusIsInactive",
+                        "key": "clientshipStatusIsInactive",
                      },
                     status=status.HTTP_400_BAD_REQUEST,
                 )
