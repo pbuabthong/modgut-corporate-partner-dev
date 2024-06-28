@@ -301,6 +301,13 @@ import { IAccount, IAffiliate } from '@/types/data'
 import { IAffiliateForm } from '@/types/form'
 import { getCSRFConfig } from '@/utils/auth'
 import { DEFAULT_FILTERS_ALL } from '@/defaults/filtering'
+import {
+  ACCOUNT_FORM_INIT_STATE,
+  NEW_AFFILIATE_MAXIMUM_ACCOUNTS,
+  ROLE_GROUP_TEMPLATE,
+} from '@/defaults/account'
+import { IChoice } from '@/types'
+import { generateTemporaryID } from '@/utils/form'
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
@@ -415,8 +422,6 @@ if (route.name === 'addAffiliate') initAffiliates()
 
 // Adding Affiliate -------------------------------------------------------------------------------
 
-import dayjs from 'dayjs'
-
 // Confirmation Modal
 const confirming = ref(false)
 const successMessage = ref<string>('')
@@ -437,8 +442,8 @@ function resetAffiliateFormData() {
 function addAffiliate() {
   displayMessage.value.isShown = false
   try {
-    // Generate temporary id with timestamp
-    data.value.id = `TEMP_${dayjs().unix()}`
+    // Generate temporary id
+    data.value.id = generateTemporaryID()
 
     // Validation
     const validation = validateAffiliate(data.value)
@@ -717,12 +722,6 @@ watch(validationError, (ve: ValidationError) => {
 // Submit -----------------------------------------------------------------------------------------
 
 import { useToast } from '@/composables/toast'
-import {
-  ACCOUNT_FORM_INIT_STATE,
-  NEW_AFFILIATE_MAXIMUM_ACCOUNTS,
-  ROLE_GROUP_TEMPLATE,
-} from '@/defaults/account'
-import { IChoice } from '@/types'
 const { showToast } = useToast()
 
 async function saveNewAffiliate() {

@@ -76,8 +76,6 @@
     "confirmNewPassword": "Confirm New Password",
     "preferLanguage": "Language for Test Report",
     "notifyLanguage": "Language in Notification and E-Mail",
-    "partnerCustomer": "Already be a Partner's Customer",
-    "affiliateCustomer": "Already be an Affiliate's Customer",
     "kit": "Sample Collection Kit",
     "kits": "List of Sample Collection Kits",
     "kitShort": "Collection Kit",
@@ -150,7 +148,15 @@
     "siteAdmin": "Site Admin",
     "affiliateInfo": "Affiliate Information",
     "download": "Download",
-    "registrationAndConsent": ["Customer account registration", "and", "Consent"],
+    "registrationAndConsent": [
+      "Customer account registration",
+      "and",
+      "Consent"
+    ],
+    "addOrSelectParent": [
+      "Create/Select",
+      "New Parent Account"
+    ],
     "adult": "Adult",
     "minor": "Minor",
     "minorInfo": "Minor Information",
@@ -158,6 +164,7 @@
     "parentInfo": "Parent Information",
     "relation": "The minor's relationship is",
     "parent": "Parent",
+    "ofMinor": "of Minor",
     "previewLogoBanner": "Preview logo on the email banner",
     "previewLogoWebsite": "Preview logo on the web application",
     "kitStatuses": "Sample Collection Kit Statuses",
@@ -169,7 +176,9 @@
     "consentForAdult": "Consent Document for Adult",
     "forWithdraw": "Withdraw Consent Document",
     "affiliateStaffInfo": "Affiliate's Staff Information",
-    "numberOfAffiliateAccounts": "Number of Accounts in Affiliate"
+    "numberOfAffiliateAccounts": "Number of Accounts in Affiliate",
+    "minorName": "Minor Name",
+    "parentName": "Parent Name"
   },
   "id": {
     "account": "Account ID",
@@ -455,7 +464,10 @@
     "willNotSaveChange": "If you leave this page, your changes will not be saved.",
     "inputAbnormalities": "Please specify abnormalities.",
     "inputUnderlying": "Please specify underlying diseases.",
-    "fillInCosentChannel": ["Please fill in", "of a customer to send a consent document."],
+    "fillInCosentChannel": [
+      "Please fill in",
+      "of a customer to send a consent document."
+    ],
     "fillInWithdrawCosentChannel": [
       "Please fill in",
       "of a customer to send a consent withdrawal document."
@@ -497,10 +509,6 @@
       "Please confirm the above information is correct.",
       "Should you confirm the registration, you will no longer edit the information later."
     ],
-    "confirmCustomerProfileOnKitRegister": [
-      "Confirm that the given customer information is correct",
-      "This customer information will be part of the sample collection kit information and cannot be changed later."
-    ],
     "confirmKitAndProfileOnKitRegister": [
       "Confirm that the above information and the given customer information is correct",
       "This registration and customer information will be part of the sample collection kit information and cannot be changed later."
@@ -531,6 +539,10 @@
     },
     "confirmAddExistingCustomer": {
       "title": "Confirm adding new customer information",
+      "subtitle": "Will be added to the affiliate"
+    },
+    "confirmAddNewParent": {
+      "title": "Confirm adding new parent",
       "subtitle": "Will be added to the affiliate"
     },
     "cannotAddDisplayRole": "{role} can have only one display role.",
@@ -636,7 +648,9 @@
           "The location/branch will be displayed in tables for filtering/searching purposes, so it is recommended to enter it in the same format.",
           "(This information will not be used in email display)"
         ],
-        "list": ["Both Thai and English languages can be used, but it is recommended to use Thai."]
+        "list": [
+          "Both Thai and English languages can be used, but it is recommended to use Thai."
+        ]
       }
     },
     "notAllowThirdPartyToEditCustomerData": "Please inform the customer to edit their own data in the Modgut Retail system (client.modgut.com)",
@@ -681,12 +695,19 @@
       "Your consent document is still in ",
       " language as set during account creation."
     ],
+    "selectParentType": [
+      "Please select a parent who has the authority to give consent for the test",
+      "and provide information about the minor to the service provider"
+    ],
     "adultAgeRange": "Age 18 years and older",
     "minorAgeRange": "Age 6 - 17 years",
     "contactModgutToEdit": "Please contact Modgut's IT administrators to make changes in this category",
     "notifyEditedPartner": "Main partner information editing notification has been sent to the main partner's email.",
     "notHaveRequestAndDocs": "No Request/Document Submitted",
-    "disabledSelection": "Cannot select {type} account"
+    "disabledSelection": "Cannot select {type} account",
+    "partnerCustomer": "Already be a Partner's Customer",
+    "affiliateCustomer": "Already be an Affiliate's Customer",
+    "isUnregisteredCustomer": "Waiting for permission to access profile data"
   },
   "common": {
     "removeAll": "Remove All",
@@ -814,7 +835,10 @@
   "webSetting": {
     "webSetting": "Website Setting",
     "logoAndInfo": "Logo & Website Information",
-    "logo": ["Logo", "No Logo"],
+    "logo": [
+      "Logo",
+      "No Logo"
+    ],
     "partnerCustomer": "A. Setting about Customers of Main Partner",
     "notification": "B. Define Workflow and Notification",
     "questionnaire": "C. Lifestyle Questionnaire",

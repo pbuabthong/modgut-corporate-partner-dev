@@ -8,9 +8,6 @@
           {{ t('instruction.fillInCosentChannel[1]') }}
         </template>
       </Header>
-      <div class="tw-mr-0 tw-ml-auto tw-mt-6 xl:tw-mt-0">
-        <CurrentRegistrationInfo linebreak />
-      </div>
     </div>
     <br />
     <div class="xl:tw-my-16 tw-my-6 xl:tw-w-1/3 lg:tw-w-2/3 tw-w-full tw-mx-auto">
@@ -157,7 +154,6 @@ import Message from 'primevue/message'
 import ConfirmSendConsentRequestDialog from './components/ConfirmSendConsentRequestDialog.vue'
 import ReceivedDialog from './components/ReceivedDialog.vue'
 import ConfirmConsentedDialog from './components/ConfirmConsentedDialog.vue'
-import CurrentRegistrationInfo from '@/views/register/components/CurrentRegistrationInfo.vue'
 
 import { ConsentChannel, InputBoxType } from '@/types'
 
@@ -185,8 +181,6 @@ const { displayMessage } = useDisplayMessage()
 
 import { useLoading } from '@/composables/loading'
 const { isLoading, setLoading } = useLoading(false)
-
-import { getRegistrationPersist } from '@/stores/kit'
 
 // Page detail ---------------------------------------------------------------
 
@@ -380,6 +374,8 @@ async function sendConsentRequest() {
 
 // Confirm consented ---------------------------------------------------------
 
+import { storedRegistration } from '@/stores/kitRegistration'
+
 const confirmSendConsentRequestDialog = ref()
 
 function openConfirmSendConsentRequestDialog() {
@@ -395,7 +391,7 @@ function openConfirmConsentedDialog() {
 
 function confirmConsented() {
   // check user already fill kit form
-  if (getRegistrationPersist()) router.push({ name: 'registerKitConfirmProfile' })
+  if (storedRegistration.value.hash_code) router.push({ name: 'registerKitConfirmProfile' })
   else
     router.push({
       name: 'registerKit',
@@ -427,18 +423,7 @@ function handleWSMessage() {
 
 // --------------------------------------------------------------------------
 
-// Customer Info ------------------------------------------------------------
-
-import { customerRegistrationIdentifier, refreshCustomerStore } from '@/stores/customer'
-
-async function initCustomerInfo() {
-  if (!customerRegistrationIdentifier.value.hn) {
-    await refreshCustomerStore(parseInt(route.query.cid as string))
-  }
-}
-initCustomerInfo()
-
-// --------------------------------------------------------------------------
+// Check Consent and Permission State ---------------------------------------
 
 const isWithdraw = computed(() => route.query.isWithdraw === 'true')
 const isActive = computed(() => route.query.isActive === 'true')
@@ -459,4 +444,6 @@ const getTitle = computed(() => {
   }
   return t('title.registrationAndConsent[2]')
 })
+
+// --------------------------------------------------------------------------
 </script>

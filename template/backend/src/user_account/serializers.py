@@ -1,3 +1,5 @@
+from django.conf import settings
+
 from rest_framework import serializers
 
 from user_account.models import customer
@@ -5,8 +7,9 @@ from user_profile.models import custom_user
 from mykits.models import lab_test
 from affiliate.models import affiliate_customer
 from consents.models import consent
+from customer.models import register_with_partner
 
-from user_profile.serializers import CustomUserSerializer, CustomParentSerializer
+from user_profile.serializers import CustomUserBasicInfoSerializer, CustomUserSerializer, CustomParentSerializer
 from affiliate.serializers import AffiliateSerializer
 
 from app_utils.censor import censor_string
@@ -68,7 +71,7 @@ class UserAccountSerializer(serializers.ModelSerializer):
         affiliate_customer_obj = affiliate_customer.objects.filter(
             customer_id=obj.id, affiliate=affiliate_identifier
         ).first()
-        return affiliate_customer_obj.hn if affiliate_customer_obj else None
+        return affiliate_customer_obj.hn if affiliate_customer_obj else "" # ! HN should be return as empty string if not found (to prevent NoneType error)
 
     def get_number_of_registered_kit(self, obj):
         """
@@ -177,35 +180,40 @@ class AffiliateCustomerDetailedSerializer(AffiliateCustomerSerializer):
 class UserInfoSerializer(UserAccountSerializer):
     custom_user = serializers.SerializerMethodField()
     affiliates = serializers.SerializerMethodField()
-    parent_profile = serializers.SerializerMethodField()
     parent_id = serializers.SerializerMethodField()
+    parent_profile = serializers.SerializerMethodField()
 
     class Meta:
         model = customer
-        fields = ["id", "hn", "custom_user", "affiliates", "parent_id", "allow_edit_by_third_party", "parent_id", "relation", "parent_profile"]
+        fields = ["id", "hn", "custom_user", "affiliates", "allow_edit_by_third_party", "relation", "parent_id", "parent_profile"]
 
     def get_custom_user(self, obj):
-        custom_user_obj = custom_user.objects.filter(user_id=obj.id)
-        if not len(custom_user_obj):
+        custom_user_obj = custom_user.objects.filter(user_id=obj.id).first()
+        if not custom_user_obj:
             return None
-        custom_user_obj = custom_user_obj[0]
         return CustomUserSerializer(custom_user_obj).data
     
+    # ! This should be remove and send only parent_profile instead
+    def get_parent_id(self, obj):
+        if obj.parent:
+            return obj.parent.id
+        return None
+    
     def get_parent_profile(self, obj):
-        parent_user_obj = custom_user.objects.filter(user_id=obj.parent_id).first()
-        if not parent_user_obj:
+        # Get request from context, if not exist, return None
+        request = self.context["request"] if "request" in self.context else None
+        if not request:
             return None
         
-        # Retrieve the hn of the parent
-        parent_affiliate_customer_obj = affiliate_customer.objects.filter(customer_id=obj.parent_id).first()
-        parent_hn = parent_affiliate_customer_obj.hn if parent_affiliate_customer_obj else None
+        # If user is not minor, return None
+        if not obj.parent:
+            return None
 
-        parent_data = CustomParentSerializer(parent_user_obj).data
-        parent_data.update({
-            "id": obj.parent_id,
-            "relation": obj.relation,
-            "hn": parent_hn
-        })
+        parent_data = ParentUserSerializer(
+            obj.parent,
+            context={ "affiliate_id": request.user.affiliate.id, "minor_relation": obj.relation }
+        ).data
+
         return parent_data
 
     def get_affiliates(self, obj):
@@ -237,18 +245,133 @@ class UserInfoSerializer(UserAccountSerializer):
     def to_representation(self, instance):
         data = super().to_representation(instance)
         custom_user_data = data.pop("custom_user", {})
-        data.update(custom_user_data)
+        if custom_user_data: # ! This should be check to prevent NoneType error
+            data.update(custom_user_data)
         return data
+
+
+
+class UserBasicInfoSerializer(serializers.ModelSerializer):
+    hn = serializers.SerializerMethodField()
+    parent_id = serializers.SerializerMethodField()
+    parent_profile = serializers.SerializerMethodField()
+    custom_user = serializers.SerializerMethodField()
+
+    class Meta:
+        model = customer
+        fields = [
+            "id",
+            "hn",
+            "custom_user",
+            "parent_id",
+            "parent_profile",
+            "relation"
+        ]
     
+    def get_hn(self, obj):
+        """
+        Get HN of user
+        """
+        affiliate_id = self.context.get("affiliate_id", None)
+
+        # No affiliate ID provided, return empty string
+        if not affiliate_id:
+            return "" # ! HN should be return as empty string if not found (to prevent NoneType error)"
+        
+        # Get HN of user
+        affiliate_customer_obj = affiliate_customer.objects.filter(customer_id=obj.id, affiliate_id=affiliate_id).first()
+        if affiliate_customer_obj:
+            return affiliate_customer_obj.hn
+        return "" # ! HN should be return as empty string if not found (to prevent NoneType error)
+    
+    # ! This should be remove and send only parent_profile instead
     def get_parent_id(self, obj):
         if obj.parent:
             return obj.parent.id
         return None
+    
+    def get_parent_profile(self, obj):
+        """
+        Get parent profile of user
+        """
+        if not obj.parent:
+            return None
+        return ParentUserSerializer(obj.parent, context={"minor_id": obj.relation}).data
+    
+    def get_custom_user(self, obj):
+        """
+        Get user profile of user
+        """
+        custom_user_obj = custom_user.objects.filter(user_id=obj.id).first()
+        if custom_user_obj:
+            return CustomUserBasicInfoSerializer(custom_user_obj).data
+        return None
+    
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        custom_user_data = data.pop("custom_user", {})
+        if custom_user_data: # ! This should be check to prevent NoneType error
+            data.update(custom_user_data)
+        return data
 
+
+class ParentUserSerializer(serializers.ModelSerializer):
+    hn = serializers.SerializerMethodField()
+    relation = serializers.SerializerMethodField()
+    custom_user = serializers.SerializerMethodField()
+
+    class Meta:
+        model = customer
+        fields = [
+            "id",
+            "hn",
+            "relation",
+            "custom_user"
+        ]
+
+    def get_hn(self, obj):
+        """
+        Get HN of user
+        """
+        affiliate_id = self.context.get("affiliate_id", None)
+
+        # No affiliate ID provided, return None
+        if not affiliate_id:
+            return "" # ! HN should be return as empty string if not found (to prevent NoneType error)
+        
+        # Get HN of user
+        affiliate_customer_obj = affiliate_customer.objects.filter(customer_id=obj.id, affiliate_id=affiliate_id).first()
+        if affiliate_customer_obj:
+            return affiliate_customer_obj.hn
+        return "" # ! HN should be return as empty string if not found (to prevent NoneType error)
+    
+    def get_relation(self, obj):
+        """
+        Get minor relation to this parent user
+        """
+        return self.context.get("minor_relation", None)
+
+
+    def get_custom_user(self, obj):
+        """
+        Get custom user
+        """
+        custom_user_obj = custom_user.objects.filter(user_id_id=obj.id).first()
+        if not custom_user_obj:
+            return None
+        return CustomParentSerializer(custom_user_obj).data
+    
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        custom_user_data = data.pop("custom_user", {})
+        if custom_user_data: # ! This should be check to prevent NoneType error
+            data.update(custom_user_data)
+        return data
 
 class ExistingUserSerializer(serializers.ModelSerializer):
     fullname = serializers.SerializerMethodField()
     identification_card_number = serializers.SerializerMethodField()
+    is_unregistered = serializers.SerializerMethodField()
     is_partner_customer = serializers.SerializerMethodField()
     is_affiliate_customer = serializers.SerializerMethodField()
     account_type = serializers.SerializerMethodField()
@@ -260,6 +383,7 @@ class ExistingUserSerializer(serializers.ModelSerializer):
             "id",
             "fullname",
             "identification_card_number",
+            "is_unregistered",
             "is_partner_customer",
             "is_affiliate_customer",
             "account_type",
@@ -282,6 +406,12 @@ class ExistingUserSerializer(serializers.ModelSerializer):
         return censor_string(
             custom_user_obj.identification_card_number, shown_count=4, shown_tail=True
         )
+    
+    def get_is_unregistered(self, obj):
+        """
+        Return flag if user is an active customer of current partner
+        """
+        return register_with_partner.objects.filter(customer_id=obj.id, partner_id=settings.PARTNER_ID, clientship_status="unregistered").exists()
 
     def get_is_partner_customer(self, obj):
         """

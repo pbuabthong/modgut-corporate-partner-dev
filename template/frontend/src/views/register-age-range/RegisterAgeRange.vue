@@ -5,7 +5,6 @@
     <div class="sm:tw-text-2xl tw-text-xl tw-font-medium">
       {{ t('instruction.chooseAgeRange') }}
     </div>
-    <CurrentRegistrationInfo />
     <div
       class="tw-flex tw-items-center tw-justify-center sm:tw-flex-row tw-flex-col sm:tw-gap-12 tw-gap-6"
     >
@@ -32,22 +31,22 @@
     </Message>
   </div>
   <div class="tw-flex tw-justify-between tw-items-center tw-w-full">
-      <Button
-        @click="router.go(-1)"
-        buttonType="leftSlash"
-        :label="t('common.previous')"
-        icon="fa-solid fa-caret-left"
-        rounded
-        class="c-btn-slate"
-      />
-    </div>
+    <Button
+      @click="router.go(-1)"
+      buttonType="leftSlash"
+      :label="t('common.previous')"
+      icon="fa-solid fa-caret-left"
+      rounded
+      class="c-btn-slate"
+    />
+  </div>
 </template>
 <script lang="ts" setup>
 import { computed } from 'vue'
 
 import Message from 'primevue/message'
 import JumboButton from '@/components/JumboButton.vue'
-import CurrentRegistrationInfo from '../register/components/CurrentRegistrationInfo.vue'
+import Button from '@/components/Button.vue'
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()

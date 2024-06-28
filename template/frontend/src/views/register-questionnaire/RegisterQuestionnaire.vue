@@ -14,7 +14,7 @@ import { ref } from 'vue'
 import Quesionnaire from '@/views/kit-info/components/Questionnaire.vue'
 import LoadingScreen from '@/components/built-in/LoadingScreen.vue'
 
-import { registrationStore } from '@/stores/kit'
+import { storedCustomer } from '@/stores/kitRegistration'
 import { ICustomerProfile, ITestKitRelatedInfo } from '@/types/data'
 import { CUSTOMER_PROFILE_FORM_INIT_STATE } from '@/defaults'
 
@@ -43,8 +43,8 @@ async function getRegistrationData() {
   const hashCode = route.query.htid as string
   try {
     // Check if `registrationStore` is valid
-    if (registrationStore.customer.id) {
-      Object.assign(customer.value, registrationStore.customer)
+    if (storedCustomer.value.id) {
+      Object.assign(customer.value, storedCustomer.value)
       return
     }
     // Otherwise, get the registration data from the server

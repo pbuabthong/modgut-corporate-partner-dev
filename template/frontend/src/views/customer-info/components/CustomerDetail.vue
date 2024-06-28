@@ -128,7 +128,8 @@
                   value="thai"
                   :disabled="
                     getDisabledConstraints(field.disabled, field.dataKey) ||
-                    (profileType == 'parent' && route.name != 'registerNewParent')
+                    (profileType == 'parent' && route.name != 'registerNewParent') || // Disable if it's a parent profile
+                    (key === 'pref_lang' && formData.nationality !== 'Thai') // Disable pref_lang if nationality is not Thai
                   "
                 />
                 <label :for="`${key}-thai`" class="tw-mb-0 tw-ml-2">{{ t('common.thai') }}</label>
@@ -221,6 +222,7 @@ const props = defineProps({
   },
   validationError: { type: Object as PropType<ValidationError> },
   editable: { type: Boolean, default: false },
+  isIncompleteProfile: { type: Boolean, default: false },
   isConfirm: { type: Boolean, default: false },
   isEdit: { type: Boolean, default: false },
   profileType: { type: String as PropType<ProfileType>, default: 'adult' },
@@ -301,12 +303,19 @@ const EDITABLE_IN_CONFIRMS_ADULT = EDITABLE_IN_CONFIRMS_MINOR.concat([
 const EDITABLE_IN_EDITS = EDITABLE_IN_CONFIRMS_ADULT.concat(['notify_lang', 'dob'])
 
 function getDisabledConstraints(disabled: boolean | undefined, dataKey: string) {
-  const confirmConstraints =
-    props.isConfirm &&
-    (profileType.value == 'adult'
-      ? !EDITABLE_IN_CONFIRMS_ADULT.includes(dataKey)
-      : !EDITABLE_IN_CONFIRMS_MINOR.includes(dataKey))
+  // Check disabled fields from constraint keys
+  // On confirming incomplete profile, enable like the edit page
+  let confirmConstraints = false
+  if (!props.isConfirm) confirmConstraints = false
+  else if (props.isIncompleteProfile) confirmConstraints = !EDITABLE_IN_EDITS.includes(dataKey)
+  else if (profileType.value === 'adult')
+    confirmConstraints = !EDITABLE_IN_CONFIRMS_ADULT.includes(dataKey)
+  else confirmConstraints = !EDITABLE_IN_CONFIRMS_MINOR.includes(dataKey)
+
+  // Check disabled fields from edit keys
   const editConstraints = props.isEdit && !EDITABLE_IN_EDITS.includes(dataKey)
+
+  // Return disabled if any constraints are met
   return disabled || !props.editable || isExisting.value || confirmConstraints || editConstraints
 }
 
@@ -315,6 +324,14 @@ function getDisabledConstraints(disabled: boolean | undefined, dataKey: string) 
 // Auto calculation ------------------------------------------
 
 import { getAge, getBMI, getGender } from '@/utils/profile'
+
+// [Preferred Language] from the nationality
+watch(
+  () => formData.value.nationality,
+  () => {
+    formData.value.pref_lang = formData.value.nationality === 'Thai' ? 'thai' : 'english'
+  }
+)
 
 // [BMI] from weight and height
 watch(
@@ -407,7 +424,7 @@ function getHelpText(key: keyof ICustomerProfile) {
   if (key == 'hn') return t('instruction.hnLength')
   if (key == 'mobile') return t('instruction.mobileWithoutZero')
   if (!NAME_KEYS.includes(key)) return
-  if (formData.value.nationality === 'Thai') return t('instruction.thaiName')
+  if (formData.value.pref_lang === 'thai') return t('instruction.thaiName')
   return t('instruction.englishName')
 }
 

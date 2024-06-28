@@ -20,10 +20,14 @@
       </div>
       <div class="tw-my-3">
         <div class="tw-text-lg tw-font-bold tw-pb-1">
-          {{ customerRegistrationIdentifier.fullname ? customerRegistrationIdentifier.fullname : getFullname(customer) }}
+          {{
+            storedCustomerIdentifier.fullname
+              ? storedCustomerIdentifier.fullname
+              : getFullname(customer)
+          }}
         </div>
         <div class="tw-text-sm tw-font-semibold">
-          (HN: {{ customerRegistrationIdentifier.hn ? customerRegistrationIdentifier.hn : customer.hn }})
+          (HN: {{ storedCustomerIdentifier.hn ? storedCustomerIdentifier.hn : customer.hn }})
         </div>
       </div>
       <div v-if="parent" class="tw-my-3 tw-flex tw-gap-1 tw-justify-center tw-items-center">
@@ -43,17 +47,15 @@ import { PropType, ref } from 'vue'
 
 import Dialog from '@/components/Dialog.vue'
 
-import { IAffiliate, ICustomerProfile } from '@/types/data'
+import { IAffiliate, ICustomerProfile, IParentProfile } from '@/types/data'
 import { getFullname } from '@/utils/profile'
 
 import { useRoute } from 'vue-router'
 const route = useRoute()
 
-import { customerRegistrationIdentifier } from '@/stores/customer'
-
 defineProps({
-  customer: { type: Object as PropType<ICustomerProfile>, required: true },
-  parent: { type: Object as PropType<ICustomerProfile> },
+  customer: { type: Object as PropType<ICustomerProfile | IParentProfile>, required: true },
+  parent: { type: Object as PropType<IParentProfile> },
   affiliate: { type: Object as PropType<IAffiliate>, required: true },
 })
 const emit = defineEmits(['confirm'])
@@ -65,5 +67,9 @@ const visible = ref(false)
 
 defineExpose({ visible })
 
-</script>
+// Customer ------------------------------------------------------
 
+import { storedCustomerIdentifier } from '@/stores/kitRegistration'
+
+// ---------------------------------------------------------------
+</script>

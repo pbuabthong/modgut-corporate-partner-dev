@@ -7,8 +7,7 @@ import { checkSinglePartner } from './utils/partner'
 
 import { accountAuthStore } from './stores/auth'
 import { partnerStore, refreshPartnerStore } from './stores/partner'
-import { clearRegistrationStoreAndPersist } from './stores/kit'
-import { clearCustomerStore } from './stores/customer'
+import { clearRegistrationStoreAndPersist } from './stores/kitRegistration'
 
 const router = createRouter({
   history: createWebHistory(),
@@ -195,7 +194,7 @@ const router = createRouter({
     {
       path: '/register/',
       component: () => import('./templates/light/Light.vue'),
-      meta: { permissions: ['create_test_kit'], storeToClear: ['kit', 'customer'] },
+      meta: { permissions: ['create_test_kit'], storeToClear: ['kit'] },
       beforeEnter: kitRegistrationRouteGuard,
       children: [
         {
@@ -205,109 +204,148 @@ const router = createRouter({
           meta: {
             title: 'Choose Registration Type',
             permissions: ['create_test_kit'], // Use by main navigation menu
+            showCurrentRegistration: true,
           },
         },
         {
           path: 'age-range',
           name: 'ageRange',
           component: () => import('./views/register-age-range/RegisterAgeRange.vue'),
-          meta: { title: 'Register New Customer', permissions: ['create_customer'] },
+          meta: {
+            title: 'Register New Customer',
+            permissions: ['create_customer'],
+            showCurrentRegistration: true,
+          },
         },
         {
           path: 'new/adult',
           name: 'registerNewAdult',
           component: () => import('./views/register-new/RegisterNew.vue'),
-          meta: { title: 'Register New Customer', permissions: ['create_customer'] },
+          meta: {
+            title: 'Register New Customer',
+            permissions: ['create_customer'],
+            showCurrentRegistration: true,
+          },
         },
         {
           path: 'new/minor',
           name: 'registerNewMinor',
           component: () => import('./views/register-new/RegisterNew.vue'),
-          meta: { title: 'Register New Customer', permissions: ['create_customer'] },
+          meta: {
+            title: 'Register New Customer',
+            permissions: ['create_customer'],
+            showCurrentRegistration: true,
+          },
         },
         {
           path: 'new/parent',
           name: 'registerNewParent',
           component: () => import('./views/register-new/RegisterNew.vue'),
-          meta: { title: 'Register New Customer', permissions: ['create_customer'] },
+          meta: {
+            title: 'Register New Customer',
+            permissions: ['create_customer'],
+            showCurrentRegistration: true,
+          },
         },
         {
           path: 'new/minor/existing/parent/basic-info/:pid',
           name: 'registerNewMinorBasicInfo',
           component: () => import('./views/customer-basic-info/CustomerBasicInfo.vue'),
-          meta: { title: 'Customer Basic Info' },
+          meta: { title: 'Customer Basic Info', showCurrentRegistration: true },
         },
         {
           path: 'existing',
           name: 'registerExisting',
           component: () => import('./views/register-existing/RegisterExisting.vue'),
-          meta: { title: 'Choose Existing Customer' },
+          meta: { title: 'Choose Existing Customer', showCurrentRegistration: true },
         },
         {
           path: 'existing/customer/view/basic-info/:cid',
           name: 'viewCustomerBasicInfo',
           component: () => import('./views/customer-basic-info/CustomerBasicInfo.vue'),
-          meta: { title: 'Customer Basic Info' },
+          meta: { title: 'Customer Basic Info', showCurrentRegistration: true },
         },
         {
           path: 'existing/customer/basic-info/:cid',
           name: 'registerCustomerBasicInfo',
           component: () => import('./views/customer-basic-info/CustomerBasicInfo.vue'),
-          meta: { title: 'Customer Basic Info' },
+          meta: { title: 'Customer Basic Info', showCurrentRegistration: true },
         },
         {
           path: 'consent',
           name: 'consentTypes',
           component: () => import('./views/consent-types/ConsentTypes.vue'),
+          meta: {
+            title: 'Choose Consent Method',
+            showCurrentRegistration: true,
+            floatCurrentRegistration: true,
+          },
         },
         {
           path: 'consent/request',
           name: 'consentRequest',
           component: () => import('./views/consent-request/ConsentRequest.vue'),
+          meta: {
+            title: 'Request for Consent',
+            showCurrentRegistration: true,
+            floatCurrentRegistration: true,
+          },
         },
         {
           path: 'consent/request/alternative',
           name: 'consentAlternative',
           component: () => import('./views/consent-alternative/ConsentAlternative.vue'),
+          meta: {
+            title: 'Other Consent Method',
+            showCurrentRegistration: true,
+            floatCurrentRegistration: true,
+          },
         },
         {
           path: 'consent/print',
           name: 'consentPrint',
           component: () => import('./views/consent-print/ConsentPrint.vue'),
+          meta: { title: 'Print Consent', showCurrentRegistration: true },
         },
         {
           path: 'consent/preview',
           name: 'consentPreview',
           component: () => import('./views/consent-print/ConsentPrint.vue'),
+          meta: { title: 'Preview Consent', showCurrentRegistration: true },
         },
         {
           path: 'kit',
           name: 'registerKit',
           component: () => import('./views/register-kit/RegisterKit.vue'),
-          meta: { title: 'Register Test Kit' },
+          meta: { title: 'Register Test Kit', showCurrentRegistration: true },
         },
         {
           path: 'kit/confirm',
           name: 'registerKitConfirmProfile',
           component: () => import('./views/register-confirm/RegisterConfirm.vue'),
-          meta: { title: 'Confirm Profile' },
+          meta: { title: 'Confirm Profile', showCurrentRegistration: true },
         },
         {
           path: 'kit/complete',
           name: 'registerKitComplete',
           component: () => import('./views/register-complete/RegisterComplete.vue'),
-          meta: { title: 'Registration Complete' },
+          meta: { title: 'Registration Complete', showCurrentRegistration: true },
         },
         {
           path: 'questionnaire',
           name: 'registerQuestionnaire',
           component: () => import('./views/register-questionnaire/RegisterQuestionnaire.vue'),
-          meta: { title: 'Questionnaire' },
+          meta: { title: 'Questionnaire', showCurrentRegistration: true },
         },
         {
           path: 'parent',
           name: 'parentTypes',
           component: () => import('./views/parent-types/ParentTypes.vue'),
+          meta: {
+            title: 'Choose Parent Account',
+            showCurrentRegistration: true,
+            floatCurrentRegistration: true,
+          },
         },
       ],
     },
@@ -325,19 +363,19 @@ const router = createRouter({
           path: 'give/:uidb64/:token/:contact/:consent_method/:staff_id/:ws_token',
           name: 'customerGiveConsent',
           component: () => import('./views/consent-give/ConsentGive.vue'),
-          meta: { title: 'Customer Give Consent', cannotExit: true },
+          meta: { title: 'Give Consent', cannotExit: true },
         },
         {
           path: 'withdraw/:uidb64/:token/:contact/:consent_method/:staff_id/:ws_token',
           name: 'customerWithdrawConsent',
           component: () => import('./views/consent-withdraw/ConsentWithdraw.vue'),
-          meta: { title: 'Customer Withdraw Consent', cannotExit: true },
+          meta: { title: 'Withdraw Consent', cannotExit: true },
         },
         {
           path: 'view/:customer_id',
           name: 'viewCustomerConsent',
           component: () => import('./views/consent-view/ConsentView.vue'),
-          meta: { title: 'View Customer Consent', cannotExit: true },
+          meta: { title: 'View Consent', cannotExit: true },
         },
       ],
     },
@@ -383,7 +421,6 @@ router.beforeEach(async (to, from, next) => {
   if (toClear.length) {
     toClear.forEach((storeName: string) => {
       if (storeName === 'kit') return clearRegistrationStoreAndPersist()
-      if (storeName === 'customer') return clearCustomerStore()
     })
   }
 

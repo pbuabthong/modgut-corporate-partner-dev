@@ -23,7 +23,7 @@ def generate_username_randstr(partner_id):
     return f"{username}_{str(len(users)).zfill(3)}" if users else username
 
 
-def update_customer_data(id, data, on_kit_registration=False):
+def update_customer_data(id, data, on_kit_registration=False, is_incomplete_profile=False):
     """
     Update user data in d3: account_user, custom_user and archive the current active consent
     @param id                   The id using in d3:account_user
@@ -77,8 +77,9 @@ def update_customer_data(id, data, on_kit_registration=False):
         custom_user_obj.abnormalities = data["abnormalities"]
         custom_user_obj.other_abnormalities = data["other_abnormalities"]
 
-        # Additional update if not on_kit_registration
-        if not on_kit_registration:
+        # Additional update if if not registering kit or registering kit for incomplete profile
+        is_kit_registration_for_incomplete_profile = on_kit_registration and is_incomplete_profile
+        if not on_kit_registration or is_kit_registration_for_incomplete_profile:
             # d3: custom_user
             custom_user_obj.identification_card_number = data[
                 "identification_card_number"
@@ -216,3 +217,48 @@ def check_active_client(customer_id):
     Check if customer is an active client of this partner
     """
     return register_with_partner.objects.filter(partner_id=settings.PARTNER_ID, customer_id=customer_id, clientship_status="active").exists()
+
+
+def check_complete_profile(custom_user_obj: custom_user):
+    """
+    Check if the user has completed the profile.
+    """
+
+    ############################
+    # Profile Validation
+    ############################
+
+    have_abnormality_some_true = custom_user_obj.have_abnormality and (
+        all(map(lambda a: not a, custom_user_obj.abnormalities.values()))
+        and not custom_user_obj.other_abnormalities
+    )
+    have_underlying_disease_some_true = custom_user_obj.have_underlying_disease and (
+        all(map(lambda u: not u, custom_user_obj.underlying_diseases.values()))
+        and not custom_user_obj.other_underlying_diseases
+    )
+
+    if (
+        # Name/Identifier validation
+        not custom_user_obj.title
+        or not custom_user_obj.first_name
+        or not custom_user_obj.last_name
+        or not custom_user_obj.identification_card_number
+        # Profile validation
+        or not custom_user_obj.nationality
+        or not custom_user_obj.nationality
+        or not custom_user_obj.gender
+        or not custom_user_obj.pref_lang
+        or not custom_user_obj.notify_lang
+        or not custom_user_obj.dob
+        # Contact validation
+        or not custom_user_obj.inter_call_code
+        or not custom_user_obj.mobile
+        # Health validation
+        or have_abnormality_some_true
+        or have_underlying_disease_some_true
+    ):
+        return False
+    
+    # ! No need to validate address for S2 because it is not required
+
+    return True

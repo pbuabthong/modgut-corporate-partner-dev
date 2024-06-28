@@ -1,8 +1,7 @@
 <template>
   <div>
-    <div class="tw-mb-10 tw-flex sm:tw-flex-row tw-flex-col tw-gap-2">
+    <div class="tw-mb-10 tw-flex sm:tw-flex-row tw-flex-col tw-justify-between tw-gap-2">
       <Header :title="t('title.kitRegister')" icon="fa-solid fa-vial" class="tw-mr-5"></Header>
-      <div class="tw-ml-auto"><CustomerInfoWithHN linebreak /></div>
     </div>
     <Message v-if="displayMessage.isShown" :severity="displayMessage.severity" :closable="false">
       {{ displayMessage.message }}
@@ -86,7 +85,7 @@
       <div
         class="sm:tw-col-span-6 tw-col-span-12 tw-flex tw-flex-col tw-justify-center sm:tw-order-7 tw-order-5 sm:tw-ml-5 tw-ml-0 lg:tw-ml-0"
       >
-        {{ getFullname(customer) }}
+        {{ getFullname(storedCustomer) }}
       </div>
     </div>
     <div class="tw-flex tw-justify-between tw-items-center tw-mt-6">
@@ -122,7 +121,7 @@
   </div>
 </template>
 <script lang="ts" setup>
-import { reactive, ref, watch, onMounted } from 'vue'
+import { reactive, ref, watch, onMounted, onBeforeMount } from 'vue'
 import axios, { AxiosError } from 'axios'
 
 import { IChoice } from '@/types'
@@ -134,7 +133,6 @@ import InputBox from '@/components/InputBox.vue'
 import ConsentWarningDialog from './components/ConsentWarningDialog.vue'
 import UndergoingKitWarningDialog from './components/UndergoingKitWarningDialog.vue'
 import ExistingLabNumberConfirmDialog from './components/ExistingLabNumberConfirmDialog.vue'
-import CustomerInfoWithHN from '@/views/customer-info/components/CustomerInfoWithHN.vue'
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
@@ -149,13 +147,13 @@ const { getResponseErrorMessage } = useError()
 import { useDisplayMessage } from '@/composables/displayMessage'
 const { displayMessage } = useDisplayMessage()
 
-import { TEST_KIT_REGISTRATION_INIT_STATE, TEST_KIT_PACKAGE_INIT_STATE } from '@/defaults'
-const formData = reactive({ ...TEST_KIT_REGISTRATION_INIT_STATE })
-const dataKeys = Object.keys(TEST_KIT_REGISTRATION_INIT_STATE)
-
 import { useDirty } from '@/composables/dirty'
 const { setDirty, clearDirty } = useDirty()
 setDirty()
+
+import { TEST_KIT_REGISTRATION_INIT_STATE, TEST_KIT_PACKAGE_INIT_STATE } from '@/defaults'
+const formData = reactive({ ...TEST_KIT_REGISTRATION_INIT_STATE })
+const dataKeys = Object.keys(TEST_KIT_REGISTRATION_INIT_STATE)
 
 // To toggle kit info
 const showKitInfo = ref(false)
@@ -191,23 +189,6 @@ const kit = reactive<ITestKitPackage>({ ...TEST_KIT_PACKAGE_INIT_STATE })
 const isChecking = ref(false)
 const havePackageName = ref(false)
 
-watch(
-  () => formData.hash_code,
-  async (codeOrURL) => {
-    // Reset old kit info
-    Object.assign(kit, { ...TEST_KIT_PACKAGE_INIT_STATE })
-
-    // Get hash code and check if it's a valid one
-    const code = formatHashCode(codeOrURL)
-    const validation = validateHashCode(code)
-    if (validation.error) return
-    formData.hash_code = code
-
-    // Get kit package
-    await getKitPackage(code)
-  }
-)
-
 const allowPackage = ref(false)
 
 async function getKitPackage(hash_code: string) {
@@ -221,8 +202,8 @@ async function getKitPackage(hash_code: string) {
     kit.package_account_type = result.data.package_account_type
     kit.package_id = result.data.package_id
     if (
-      (kit.package_id == 'P4' && !customer.value.parent_id) ||
-      (kit.package_id != 'P4' && customer.value.parent_id)
+      (kit.package_id == 'P4' && !storedCustomer.value.parent_id) ||
+      (kit.package_id != 'P4' && storedCustomer.value.parent_id)
     )
       throw new TypeError()
     allowPackage.value = true
@@ -243,40 +224,46 @@ async function getKitPackage(hash_code: string) {
   }
 }
 
+watch(
+  () => formData.hash_code,
+  async (codeOrURL) => {
+    // Reset old kit info
+    Object.assign(kit, { ...TEST_KIT_PACKAGE_INIT_STATE })
+
+    // Get hash code and check if it's a valid one
+    const code = formatHashCode(codeOrURL)
+    const validation = validateHashCode(code)
+    if (validation.error) return
+    formData.hash_code = code
+
+    // Get kit package
+    await getKitPackage(code)
+  }
+)
+
 // –-------------------------------------------------------------
 
 // Stored kit and customer --------------------------------------
 
 import {
-  registrationStore,
-  storeRegistrationPersist,
-  getRegistrationPersist,
-  restoreRegistrationStore,
-} from '@/stores/kit'
-import { customerStore, refreshCustomerStore } from '@/stores/customer'
+  storedRegistration,
+  storedKitPackage,
+  storedCustomer,
+  initCustomerStore,
+} from '@/stores/kitRegistration'
 
-const cid = ref(parseInt(route.query.cid as string))
-const customer = ref(registrationStore.customer)
-
-// Get customer info and set to store
-async function storeCustomerInfo() {
+onBeforeMount(async () => {
   try {
-    if (!customerStore.value.id) await refreshCustomerStore(cid.value)
-    Object.assign(registrationStore.customer, customerStore.value)
+    // Init customer information
+    const cid = parseInt(route.query.cid as string)
+    if (!storedCustomer.value.id) await initCustomerStore(cid)
+
+    // Assign registration form with stored data
+    Object.assign(formData, JSON.parse(JSON.stringify(storedRegistration.value)))
   } catch (error) {
     // TODO: Handle error on getting customer info
   }
-}
-
-storeCustomerInfo()
-
-// Initialize form data from persisted data on same customer id
-const persistedKitRegistration = getRegistrationPersist()
-if (persistedKitRegistration && cid.value === persistedKitRegistration.customer.id) {
-  restoreRegistrationStore()
-  Object.assign(formData, { ...registrationStore.registration })
-  customer.value = registrationStore.customer
-}
+})
 
 // --------------------------------------------------------------
 
@@ -319,15 +306,11 @@ function handleGoBack() {
   router.push({ name: 'registerExisting', query: { htid: route.query.htid } })
 }
 
-// Set test kit registration into a store
-function storeRegistration() {
-  Object.assign(registrationStore.registration, formData)
-  Object.assign(registrationStore.kit_package, kit)
-  storeRegistrationPersist()
-}
-
 async function submit() {
-  storeRegistration()
+  // Store registration data
+  storedRegistration.value = JSON.parse(JSON.stringify(formData))
+  storedKitPackage.value = JSON.parse(JSON.stringify(kit))
+
   // Check if `hash_code` is available to register
   try {
     const params = { params: { hash_code: formData.hash_code } }
@@ -346,7 +329,7 @@ async function submit() {
 
 // --------------------------------------------------------------
 
-// Consent Warning ---------------------------------------------
+// Consent Warning ----------------------------------------------
 
 import { useLoading } from '@/composables/loading'
 const { isLoading: isLoadingConsentStatus, setLoading: setConsentStatusLoading } = useLoading()
@@ -373,7 +356,7 @@ onMounted(() => {
 
 // –-------------------------------------------------------------
 
-// Check exist lab test ----------------------------------------
+// Check exist lab test -----------------------------------------
 
 const undergoingKitWarningDialog = ref()
 const existingLabNumberConfirmDialog = ref()
@@ -382,18 +365,31 @@ async function checkRegisterAllowance() {
   try {
     const params = { user_id: route.query.cid, lab_number: formData.lab_number }
     const result = await axios.get('/api/kit/register', { params })
-    if (result.data.has_undergoing) undergoingKitWarningDialog.value.visible = true
+    
+    // On not active customer
+    if (!result.data.is_active_clientship) throw Error(t('error.clientshipStatusIsInactive'))
+
+    // On under going test kit found
+    else if (result.data.has_undergoing) undergoingKitWarningDialog.value.visible = true
+
+    // On existing lab number found
     else if (formData.lab_number.length > 0 && result.data.existing_lab_number)
       existingLabNumberConfirmDialog.value.visible = true
+
+    // Otherwise
     else confirm()
   } catch (error) {
+    console.error(`Error getting allowance of register new test kit: ${error}`)
     displayMessage.value.severity = 'error'
     if (error instanceof AxiosError) {
       const e = getResponseErrorMessage(error)
       displayMessage.value.message = e.message
+    } else if (error instanceof Error) {
+      displayMessage.value.message = error.message
+    } else {
+      displayMessage.value.message = t('error.unknown')
     }
     displayMessage.value.isShown = true
-    console.error(`Error getting allowance of register new test kit: ${error}`)
   }
 }
 
@@ -403,7 +399,14 @@ async function checkRegisterAllowance() {
 
 onMounted(() => {
   const hashCode = route.query.htid as string
-  if (hashCode) formData.hash_code = hashCode
+  // If there's a hash code in kitRegistration store and it's not the same as the one in URL
+  // then assign the hash code from the store and set the URL hash code as a stored value
+  // Otherwise, assign the hash code from the URL
+  if (storedRegistration.value.hash_code && storedRegistration.value.hash_code !== hashCode) {
+    formData.hash_code = storedRegistration.value.hash_code
+    clearDirty()
+    router.replace({ query: { ...route.query, htid: storedRegistration.value.hash_code } })
+  } else if (hashCode) formData.hash_code = hashCode
 })
 
 // --------------------------------------------------------------

@@ -43,21 +43,31 @@
         <template #col(is_partner_customer)="slotProps">
           <div class="tw-flex tw-gap-3">
             <div
-              v-if="slotProps.datatable.data.is_partner_customer"
+              v-if="slotProps.datatable.data.is_unregistered"
               class="tw-text-slate-500 tw-text-center"
             >
-              <span v-tooltip="{ value: t('title.partnerCustomer') }">
-                <i class="fa-solid fa-hospital"></i>
+              <span v-tooltip="{ value: t('instruction.isUnregisteredCustomer') }">
+                <i class="fa-solid fa-signature"></i>
               </span>
             </div>
-            <div
-              v-if="slotProps.datatable.data.is_affiliate_customer"
-              class="tw-text-slate-500 tw-text-center"
-            >
-              <span v-tooltip="{ value: t('title.affiliateCustomer') }">
-                <i class="fa-solid fa-house-medical"></i>
-              </span>
-            </div>
+            <template v-else>
+              <div
+                v-if="slotProps.datatable.data.is_partner_customer"
+                class="tw-text-slate-500 tw-text-center"
+              >
+                <span v-tooltip="{ value: t('instruction.partnerCustomer') }">
+                  <i class="fa-solid fa-hospital"></i>
+                </span>
+              </div>
+              <div
+                v-if="slotProps.datatable.data.is_affiliate_customer"
+                class="tw-text-slate-500 tw-text-center"
+              >
+                <span v-tooltip="{ value: t('instruction.affiliateCustomer') }">
+                  <i class="fa-solid fa-house-medical"></i>
+                </span>
+              </div>
+            </template>
           </div>
         </template>
         <template #col(account_type)="slotProps">
@@ -124,7 +134,7 @@
     </Dialog>
     <AlreadyHavePendingTestKitDialog
       ref="alreadyHavePendingTestKit"
-      @confirm="checkCustomerRegister"
+      @confirm="navigateNextRegistration"
     />
   </div>
 </template>
@@ -259,7 +269,7 @@ function handleSelectExisting() {
   if (!selected.value) return
   if (isAffiliateCustomer.value) {
     route.meta.bypass = true
-    return router.push({ name: 'registerKit', query: { cid: selected.value.id } })
+    return router.push({ name: 'registerKit', query: { ...route.query, cid: selected.value.id } })
   }
   emit('selectExisting', selected.value.id)
   chosen.value = true
@@ -278,17 +288,19 @@ async function checkAlreadyHavePendingTestKit() {
   try {
     const params = { user_id: selected.value.id }
     const result = await axios.get('/api/kit/register', { params })
-    // case: เจอ test kit ค้างในระบบ
-    // ps: no need check pending test kit for parent
-    if (result.data.has_undergoing && route.name != 'registerNewParent') {
-      alreadyHavePendingTestKit.value.visible = true
-    }
-    // case: ไม่เจอ test kit ค้างในระบบ
-    else {
-      checkCustomerRegister()
-    }
+    // On no undergoing test kit, or is registering new parent, go to next page
+    if (!result.data.has_undergoing || route.name === 'registerNewParent')
+      navigateNextRegistration()
+    // Otherwise, show dialog
+    else alreadyHavePendingTestKit.value.visible = true
   } catch (error) {
-    console.error(`Error getting allowance of register new test kit: ${error}`)
+    console.error(error)
+    if (error instanceof AxiosError) {
+      const e = getResponseErrorMessage(error)
+      showToast('error', t(e.message))
+    } else {
+      showToast('error', t('error.unknown'))
+    }
   }
 }
 
@@ -296,57 +308,86 @@ async function checkAlreadyHavePendingTestKit() {
 
 // Check Profile Registration ----------------------------------------------------------------
 
-function checkCustomerRegister() {
-  const isMinorCustomer = selected.value.parent_id != undefined
+async function navigateNextRegistration() {
+  // Do nothing if no customer selected
+  if (!selected.value) return
 
-  if (selected.value) {
-    // case: ผู้ปกครอง
-    if (route.name == 'registerNewParent') {
-      storeCustomerProfile('parent')
+  /**
+   * CASE: PARENT REGISTRATION
+   */
+  if (route.name === 'registerNewParent') {
+    // Store parent profile
+    await storeProfile(true)
 
-      if (route.query.cid) {
-        return router.push({
-          name: 'registerCustomerBasicInfo',
-          params: { cid: route.query.cid as string },
-          query: { pid: selected.value.id },
-        })
-      }
-      // case: เจอลูกค้าผู้ใหญ่ที่เคยลงทะเบียน
+    // On changing parent of existing minor customer
+    if (route.query.cid) {
       return router.push({
-        name: 'registerNewMinorBasicInfo',
-        params: { pid: selected.value.id },
+        name: 'registerCustomerBasicInfo',
+        params: { cid: route.query.cid as string },
+        query: { ...route.query, cid: undefined, pid: selected.value.id }, // Convert cid from 'query' to params
       })
     }
-    // case: ลูกค้าผู้ใหญ่
-    else if (!isMinorCustomer) {
-      storeCustomerProfile('customer')
-      // case: เคยลงทะเบียนกับ partner เจ้านี้ + เคยลงทะเบียนกับ aff นี้
-      if (selected.value.is_partner_customer && selected.value.is_affiliate_customer) {
-        handleSelectExisting() // เข้าหน้าผูกหลอดเลย
-      }
-      // case: เคยลงทะเบียนกับ partner เจ้านี้ + ยังไม่เคยลงทะเบียนกับ aff นี้
-      // case: เคยลงกับ partner เจ้าอื่น ยังไม่เคยลงทะเบียนกับ partner เจ้านี้
-      else if (!selected.value.is_partner_customer || !selected.value.is_affiliate_customer) {
-        return router.push({
-          name: 'registerCustomerBasicInfo',
-          params: { cid: selected.value.id },
-        })
-      }
+
+    // On new minor registration and found existing account for parent
+    return router.push({
+      name: 'registerNewMinorBasicInfo',
+      params: { pid: selected.value.id },
+      query: { ...route.query },
+    })
+  }
+
+  const isMinorCustomer = selected.value.parent_id != undefined
+
+  // Store profile
+  await storeProfile()
+
+  // If customer is an unregistered customer of current partner, go to consent types page directly
+  if (selected.value.is_unregistered) {
+    return router.push({
+      name: 'consentTypes',
+      query: { ...route.query, cid: selected.value.id },
+    })
+  }
+
+  /**
+   * CASE: ADULT REGISTRATION
+   */
+
+  if (!isMinorCustomer) {
+    // case: เคยลงทะเบียนกับ partner เจ้านี้ + เคยลงทะเบียนกับ aff นี้
+    if (selected.value.is_partner_customer && selected.value.is_affiliate_customer) {
+      return handleSelectExisting() // เข้าหน้าผูกหลอดเลย
     }
-    // case: ลูกค้าผู้เยาว์
-    else if (isMinorCustomer) {
-      storeCustomerProfile('customer')
-      if (selected.value.is_partner_customer && selected.value.is_affiliate_customer) {
-        return router.push({
-          name: 'parentTypes',
-          query: { cid: selected.value.id },
-        })
-      }
+
+    // case: เคยลงทะเบียนกับ partner เจ้านี้ + ยังไม่เคยลงทะเบียนกับ aff นี้
+    // case: เคยลงกับ partner เจ้าอื่น ยังไม่เคยลงทะเบียนกับ partner เจ้านี้
+    if (!selected.value.is_partner_customer || !selected.value.is_affiliate_customer) {
       return router.push({
         name: 'registerCustomerBasicInfo',
         params: { cid: selected.value.id },
+        query: { ...route.query },
       })
     }
+  }
+
+  /**
+   * CASE: MINOR REGISTRATION
+   */
+  if (isMinorCustomer) {
+    // Is an active customer of current partner and affiliate
+    if (selected.value.is_partner_customer && selected.value.is_affiliate_customer) {
+      return router.push({
+        name: 'parentTypes',
+        query: { ...route.query, cid: selected.value.id },
+      })
+    }
+
+    // Otherwise
+    return router.push({
+      name: 'registerCustomerBasicInfo',
+      params: { cid: selected.value.id },
+      query: { ...route.query },
+    })
   }
 }
 
@@ -365,7 +406,8 @@ function viewCustomerInfo(cid: number) {
 
 function checkDisabledSelection(data: IExistingCustomerDT) {
   const isMinorInAdultRegistration =
-    data.account_type == 'minor' && route.name == 'registerNewAdult'
+    data.account_type == 'minor' &&
+    ['registerNewAdult', 'registerNewParent'].includes(route.name as string)
   const isAdultInMinorRegistration =
     data.account_type == 'adult' && route.name == 'registerNewMinor'
   return isMinorInAdultRegistration || isAdultInMinorRegistration
@@ -375,14 +417,25 @@ function checkDisabledSelection(data: IExistingCustomerDT) {
 
 // Store edited customer profile -------------------------------------------------------------
 
-import { registrationStore, storeRegistrationPersist } from '@/stores/kit'
+import { useCustomer } from '@/composables/customer'
+const { convertCustomerToParentProfile } = useCustomer()
 
-function storeCustomerProfile(profileType: string) {
-  Object.assign(
-    profileType == 'customer' ? registrationStore.customer : registrationStore.parent,
-    selected.value
-  )
-  storeRegistrationPersist()
+import { storedCustomer, storedParent } from '@/stores/kitRegistration'
+import { getCustomerBasicInfo } from '@/stores/customer'
+
+async function storeProfile(isParent: boolean = false) {
+  // Get and store customer basic info
+  const cid = selected.value.id
+  const { customer } = await getCustomerBasicInfo(cid)
+
+  // Assign to registration store depending on profile type
+  if (isParent) {
+    const parentProfile = JSON.parse(JSON.stringify(convertCustomerToParentProfile(customer)))
+    storedCustomer.value.parent_profile = parentProfile
+    storedParent.value = parentProfile
+  } else {
+    storedCustomer.value = JSON.parse(JSON.stringify(customer))
+  }
 }
 
 // -------------------------------------------------------------------------------------------

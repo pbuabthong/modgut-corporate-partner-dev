@@ -39,7 +39,7 @@ export interface ITestKitRegistrationStore {
   registration: ITestKitRegistration
   customer: ICustomerProfile
   parent: ICustomerProfile
-  kit_package: ITestKitPackage
+  kitPackage: ITestKitPackage
 }
 
 export interface ITestKitPackage {

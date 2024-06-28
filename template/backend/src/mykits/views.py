@@ -14,7 +14,7 @@ from app_utils.error import CustomErrorAsDict, get_custom_error_dict
 from app_utils.send_email_partner import send_email_corp
 
 from mykits.utils import get_accepted_biz_dis
-from user_account.utils import check_active_client, update_customer_data
+from user_account.utils import check_active_client, check_complete_profile, update_customer_data
 from account.utils import is_exactly_doctor
 
 from affiliate.models import affiliate, affiliate_customer
@@ -176,18 +176,6 @@ class KitRegistration(APIView):
         try:
             user_id = request.GET.get("user_id", None)
             custom_user_obj = get_object_or_404(custom_user, user_id=user_id)
-
-            # If clientship_status is inactive
-            register_with_partner_obj = get_object_or_404(register_with_partner, customer_id=user_id)
-            clientship_status = register_with_partner_obj.clientship_status
-            if clientship_status == 'inactive':
-                return JsonResponse(
-                    {
-                        "error": "Customer's clientship_status is inactive.",
-                        "error_i18n": "clientshipStatusIsInactive"
-                     },
-                    status=status.HTTP_400_BAD_REQUEST,
-                )
             
             # Get registered test kit from D3:lab_test
             some_lab_test_in_undergoing_status = lab_test.objects.filter(
@@ -200,10 +188,14 @@ class KitRegistration(APIView):
                 lab_number=lab_number, affiliate_id=request.user.affiliate_id
             ).exists()
 
+            # If clientship_status is not active
+            is_active_clientship = check_active_client(user_id)
+
             return JsonResponse(
                 {
                     "has_undergoing": some_lab_test_in_undergoing_status,
                     "existing_lab_number": existing_lab_number,
+                    "is_active_clientship": is_active_clientship,
                 },
                 status=status.HTTP_200_OK,
             )
@@ -258,10 +250,9 @@ class KitRegistration(APIView):
             qrcode_obj = get_object_or_404(qr_table, hash_code=data["hash_code"])
             batch_obj = qrcode_obj.batch_id
 
-            # If clientship_status is inactive
-            register_with_partner_obj = get_object_or_404(register_with_partner, customer_id=data["id"])
-            clientship_status = register_with_partner_obj.clientship_status
-            if clientship_status == 'inactive':
+            # If clientship_status is not active
+            is_active_clientship = check_active_client(data["id"])
+            if not is_active_clientship:
                 logging.info(
                     f'user({request.user}) was trying to register new test kit with hash_code({qrcode_obj.hash_code}) for customer({data["id"]}) but clientship_status of this customer is inactive.'
                 )
@@ -278,7 +269,13 @@ class KitRegistration(APIView):
                 custom_user_obj.__dict__, data, deep=True, except_id=True
             )
             if changed:
-                update_customer_data(id=data["id"], data=data, on_kit_registration=True)
+                is_incomplete_profile = not check_complete_profile(custom_user_obj)
+                update_customer_data(
+                    id=data["id"],
+                    data=data,
+                    on_kit_registration=True,
+                    is_incomplete_profile=is_incomplete_profile
+                )
 
             # Get current active consent
             current_active_consents = consent.objects.filter(
@@ -319,7 +316,7 @@ class KitRegistration(APIView):
                 )
 
             # Check types of registrable accounts
-            is_minor = bool(data["parent_id"])
+            is_minor = bool(data["parent_profile"]["id"] if data["parent_profile"] else False)
             is_minor_package = bool(package_id in MINOR_PACKAGES)
             if ( (is_minor_package and not is_minor) or ( not is_minor_package and is_minor)):
                 return JsonResponse(

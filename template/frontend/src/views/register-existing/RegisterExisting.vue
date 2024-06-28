@@ -3,7 +3,6 @@
     <div class="sm:tw-text-2xl tw-text-xl tw-font-medium tw-mr-6">
       {{ t('instruction.chooseRegisterAccount') }}
     </div>
-    <CurrentRegistrationInfo />
   </div>
   <div>
     <FilterPanel @search="handleSearch" :isLoading="isLoading" class="tw-mb-3" />
@@ -132,7 +131,6 @@ import { DEFAULT_FILTERS } from '@/defaults/filtering'
 import FilterPanel from '@/components/FilterPanel.vue'
 import DataTable from '@/components/DataTable.vue'
 import RichCell from '@/components/RichCell.vue'
-import CurrentRegistrationInfo from '@/views/register/components/CurrentRegistrationInfo.vue'
 
 import { useI18n } from 'vue-i18n'
 const { t, locale: currentLocale } = useI18n()
@@ -172,8 +170,6 @@ function handleSearch({ searches, limit }: IFilters) {
 // Customers ----------------------------------------------
 
 import { accountAuthStore } from '@/stores/auth'
-import { clearCustomerStore } from '@/stores/customer'
-import { clearRegistrationStoreAndPersist } from '@/stores/kit'
 
 import { useCustomer } from '@/composables/customer'
 const { formatExistingCustomerDT, getCustomers } = useCustomer()
@@ -182,8 +178,6 @@ const customers = ref<ICustomerExistingDT[]>([])
 const selected = ref<ICustomerExistingDT | undefined>(undefined)
 
 async function initExistingCustomers() {
-  clearCustomerStore()
-  clearRegistrationStoreAndPersist()
   try {
     const result = await getCustomers(filters.value, accountAuthStore.affiliate?.id)
     customers.value = formatExistingCustomerDT(result)
@@ -229,14 +223,9 @@ async function handleSuccessfulLeave() {
   if (!cid) return
   await refreshCustomerStore(cid)
   if (selected.value?.account_type == 'adult') {
-    router.push({ name: 'registerKit', query: { cid, ...route.query } })
+    router.push({ name: 'registerKit', query: { ...route.query, cid } })
   } else {
-    router.push({
-      name: 'parentTypes',
-      query: {
-        cid,
-      },
-    })
+    router.push({ name: 'parentTypes', query: { ...route.query, cid } })
   }
 }
 

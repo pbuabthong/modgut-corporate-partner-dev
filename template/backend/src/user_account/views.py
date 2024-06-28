@@ -27,6 +27,7 @@ from app_utils.send_sms_partner import send_sms_corp
 from user_account.serializers import (
     AffiliateCustomerDetailedSerializer,
     UserInfoSerializer,
+    UserBasicInfoSerializer,
     ExistingUserSerializer,
 )
 
@@ -49,7 +50,6 @@ from .validators import validate_customer_data
 
 from datetime import datetime
 
-import pytz
 import logging
 from datetime import datetime
 
@@ -202,6 +202,9 @@ class User(APIView):
         """
         id = request.GET.get("id")
         if not id:
+            logging.error(
+                f"requester({request.user}) cannot get the customer information. Missing customer id."
+            )
             return JsonResponse(
                 {"error": "Missing customer id", "error_i18n": "missingCustomerId"},
                 status=status.HTTP_400_BAD_REQUEST,
@@ -212,27 +215,33 @@ class User(APIView):
 
             # Check if customer is an active client of this partner
             is_active_client = check_active_client(id)
-            if not is_active_client:
-                logging.error(
-                    f"requester({request.user}) has no permission to access customer({id}) information. Customer is not an active client of this partner."
-                )
-                return JsonResponse(
-                    {
-                        "error": "Customer is not an active client of this partner",
-                        "error_i18n": "isNotActiveClient",
+            if is_active_client:
+                # Return customer information
+                customer_data = UserInfoSerializer(
+                    customer_obj, context={"request": request}
+                ).data
+            else:
+                # Return customer information with limited fields
+                custom_user_obj = get_object_or_404(custom_user, user_id_id=id)
+                customer_data = UserBasicInfoSerializer(
+                    customer_obj,
+                    context={
+                        "custom_user_obj": custom_user_obj,
+                        "affiliate_id": request.user.affiliate_id,
                     },
-                    status=status.HTTP_400_BAD_REQUEST,
+                ).data
+                logging.info(
+                    f"requester({request.user}) try to get the customer({id}) information. Customer is not an active client of this partner and return basic information instead."
                 )
 
-            customer_obj = UserInfoSerializer(
-                customer_obj, context={"request": request}
-            )
             logging.info(
-                f"user '{request.user}' was searching customer(id: {id}) information."
+                f"requester({request.user}) was searching customer(id: {id}) information."
             )
-            return JsonResponse(customer_obj.data, safe=False)
+            return JsonResponse(customer_data, safe=False)
         except Exception as e:
-            logging.error(e)
+            logging.error(
+                f"requester({request.user}) cannot get the customer({id}) information: {e}"
+            )
             return JsonResponse(
                 {
                     "error": "Error occured while getting customer information",
@@ -247,6 +256,9 @@ class User(APIView):
         """
         Create new customer account
         """
+        
+        # Prepare incoming flags
+        __is_parent_profile = request.data.get("__is_parent_profile", False)
 
         # Prepare incoming data
         hn = request.data.get("hn", "")
@@ -330,6 +342,10 @@ class User(APIView):
                 # Set None if empty for some fields
                 religion = religion if religion else None
 
+                if __is_parent_profile:
+                    have_abnormality = None
+                    have_underlying_disease = None
+
                 # Create new d3:account_user
                 customer_account_user = customer(
                     username=username,
@@ -375,7 +391,9 @@ class User(APIView):
 
                 # Create new empty d3:address & d3:account_setting
                 customer_address = address(custom_user_id=customer_custom_user)
-                partner_config_A1_2 = request.user.partner.A1_2_is_market_noti_from_modgut_to_partner_customer_allowed
+                partner_config_A1_2 = (
+                    request.user.partner.A1_2_is_market_noti_from_modgut_to_partner_customer_allowed
+                )
                 customer_account_setting = account_setting(
                     account_user=customer_account_user,
                     is_market_noti_subscribed=partner_config_A1_2,
@@ -395,11 +413,14 @@ class User(APIView):
                 )
                 customer_register_with_partner.save()
 
-            # Create new d3:affiliate_customer
-            is_already_affiliate_customer = affiliate_customer.objects.filter(
-                customer_id=customer_account_user.id, affiliate=request.user.affiliate
-            ).exists()
+            # Check if customer is an affiliate customer
+            affiliate_customer_objs = affiliate_customer.objects.filter(
+                customer_id=customer_account_user.id,
+                affiliate=request.user.affiliate,
+            )
+            is_already_affiliate_customer = affiliate_customer_objs.exclude(hn="").exists()
             if is_already_affiliate_customer:
+                logging.error(f"requester({request.user}) cannot create new customer account. Already have this customer in current affiliate.")
                 return JsonResponse(
                     {
                         "error": "Already Have this customer in current affiliate",
@@ -407,18 +428,21 @@ class User(APIView):
                     },
                     status=status.HTTP_400_BAD_REQUEST,
                 )
-            affiliate_customer.objects.create(
-                hn=hn,
-                customer_id=customer_account_user.id,
-                affiliate_id=request.user.affiliate_id,
-            )
+            
+            # Create new d3:affiliate_customer if hn is not empty, otherwise update existing d3:affiliate_customer
+            affiliate_customer_obj = affiliate_customer_objs.first()
+            if not affiliate_customer_obj:
+                affiliate_customer.objects.create(
+                    hn=hn,
+                    customer_id=customer_account_user.id,
+                    affiliate_id=request.user.affiliate_id,
+                )
+            else:
+                affiliate_customer_obj.hn = hn
+                affiliate_customer_obj.save()
 
             # Check if customer is an active client of this partner
-            is_active_client = register_with_partner.objects.filter(
-                partner=request.user.partner,
-                customer_id=customer_account_user.id,
-                clientship_status="active",
-            ).exists()
+            is_active_client = check_active_client(customer_account_user.id)
 
             if not is_active_client:
                 customer_register_with_partner = register_with_partner(
@@ -430,14 +454,13 @@ class User(APIView):
                 customer_register_with_partner.save()
 
             # Return new customer information
-            customer_obj = customer.objects.get(id=customer_account_user.id)
-            customer_obj = UserInfoSerializer(
-                customer_obj, context={"request": request}
-            )
+            customer_data = UserInfoSerializer(
+                customer_account_user, context={"request": request}
+            ).data
             logging.info(
                 f"user '{request.user}' was creating new customer (id: {customer_account_user.id})."
             )
-            return JsonResponse(customer_obj.data, safe=False)
+            return JsonResponse(customer_data, safe=False)
 
         except ValidationError as e:
             logging.error(f"Cannot create a new customer account, invalid data: {e}")
@@ -603,91 +626,6 @@ class Parent(APIView):
 
     @method_decorator(csrf_protect)
     @method_decorator(permission_required("edit_customer"))
-    def put(self, request):
-        """
-        Update customer parent (d3:account_user)
-        """
-        # Get data
-        cid = request.data.get("cid")
-        pid = request.data.get("pid")
-        relation = request.data.get("relation")
-
-        try:
-            customer_obj = customer.objects.get(id=cid)
-        except customer.DoesNotExist:
-            return JsonResponse(
-                {
-                    "error": "Customer does not exist",
-                },
-                status=status.HTTP_400_BAD_REQUEST,
-            )
-
-        if cid == pid:
-            return JsonResponse(
-                {
-                    "error": "Parent and child must be different people.",
-                },
-                status=status.HTTP_400_BAD_REQUEST,
-            )
-
-        try:
-            parent_obj = customer.objects.get(id=pid)
-        except customer.DoesNotExist:
-            return JsonResponse(
-                {
-                    "error": "Parent does not exist",
-                },
-                status=status.HTTP_400_BAD_REQUEST,
-            )
-
-        if parent_obj.parent:
-            return JsonResponse(
-                {
-                    "error": "Parent must be adult account",
-                },
-                status=status.HTTP_400_BAD_REQUEST,
-            )
-
-        try:
-            if (not customer_obj.parent == parent_obj) or (
-                not customer_obj.relation == relation
-            ):
-                customer_obj.parent = parent_obj
-                customer_obj.relation = relation
-                customer_obj.save()
-
-                # Get current active consent
-                current_active_consents = consent.objects.filter(
-                    user=cid, status="active"
-                )
-                # Unconsent the current active consent
-                if current_active_consents.exists():
-                    current_active_consents.update(status="archived")
-
-                return JsonResponse(
-                    {
-                        "message": f"customer({id}) parent was updated and consent was archived.",
-                    }
-                )
-
-            return JsonResponse(
-                {
-                    "message": f"Nothing Changed",
-                }
-            )
-
-        except Exception as e:
-            logging.error(f"Cannot update customer information: {e}")
-            return JsonResponse(
-                {
-                    "error": "Error occured while update customer parent",
-                    "error_i18n": "updateCustomerParent",
-                },
-                status=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            )
-
-    @method_decorator(csrf_protect)
-    @method_decorator(permission_required("edit_customer"))
     def post(self, request):
         # change to put route
         """
@@ -796,6 +734,7 @@ class Parent(APIView):
 
             except Exception as e:
                 logging.error(f"Error updating parental history: {e}")
+            
             # ---------- Create Praental_history (end) ----------
 
             # Send Email or SMS (G2-9)

@@ -74,40 +74,40 @@ import Dialog from '@/components/Dialog.vue'
 
 import { getFullname } from '@/utils/profile'
 
+const props = defineProps({
+  customer: { type: Object as PropType<ICustomerProfile>, require: true },
+  parent: { type: Object as PropType<IParentProfile>, require: true },
+})
+const emit = defineEmits(['success'])
+
 import { useRoute } from 'vue-router'
 const route = useRoute()
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
 
-import { RELATION_CHOICES } from '@/defaults'
-import { ICustomerProfile } from '@/types/data'
-const relation = ref()
-
 const visible = ref(false)
 defineExpose({ visible })
 
-const props = defineProps({
-  customer: { type: Object as PropType<ICustomerProfile>, require: true },
-  parent: { type: Object as PropType<ICustomerProfile>, require: true },
-})
+// Relation -------------------------------------------------------------------
 
-const emit = defineEmits(['success'])
+import { RELATION_CHOICES } from '@/defaults'
+import { ICustomerProfile, IParentProfile } from '@/types/data'
+
+const relation = ref()
 
 async function handleAddExistingParent() {
-  // New Minor: Existing Adult
-  if (route.name == 'registerNewMinorBasicInfo') {
-    const customer = props.customer
-    if (customer) {
-      emit('success', {
-        success: true,
-        relation: relation.value,
-        from: 'NewMinorExistingParent',
-      })
-    }
-  } else {
-    // Emit event for success
-    emit('success', { success: true, relation: relation.value, from: 'MinorUpdateParent' })
+  // For new minor and parent with existing account
+  if (route.name === 'registerNewMinorBasicInfo') {
+    return emit('success', {
+      success: true,
+      relation: relation.value,
+      from: 'NewMinorExistingParent',
+    })
   }
+  // For minor try updating parent
+  emit('success', { success: true, relation: relation.value, from: 'MinorUpdateParent' })
 }
+
+// ----------------------------------------------------------------------------
 </script>

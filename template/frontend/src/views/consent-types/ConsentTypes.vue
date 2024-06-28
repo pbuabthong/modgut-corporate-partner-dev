@@ -9,9 +9,6 @@
         :isMinorCustomer="isMinorCustomer"
       />
     </div>
-    <div class="tw-flex tw-flex-row-reverse md:tw-absolute md:tw-right-0 md:tw-top-0">
-      <CurrentRegistrationInfo linebreak />
-    </div>
     <div class="tw-py-12">
       <div class="sm:tw-text-2xl tw-text-xl tw-font-medium tw-text-center tw-mb-12">
         <div v-html="getTitle"></div>
@@ -48,7 +45,6 @@ import { ref, computed } from 'vue'
 
 import JumboButton from '@/components/JumboButton.vue'
 import RequestList from '@/views/register/components/RequestList.vue'
-import CurrentRegistrationInfo from '@/views/register/components/CurrentRegistrationInfo.vue'
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
 
@@ -56,7 +52,7 @@ import { useRouter, useRoute } from 'vue-router'
 const router = useRouter()
 const route = useRoute()
 
-// --------------------------------------------------------------------------
+// Dynamic Rendering -------------------------------------------------------------------
 
 import axios from 'axios'
 
@@ -65,6 +61,20 @@ const isActive = ref(false)
 const isPartnerCustomer = ref(false)
 const parentIsPartnerCustomer = ref(false)
 const isMinorCustomer = ref(false)
+
+const getTitle = computed(() => {
+  if (isWithdraw.value) {
+    return t('instruction.chooseWithdrawConsentTypes')
+  } else if (isActive.value && !isPartnerCustomer.value) {
+    return `${t('instruction.chooseconsentTypes[1]')}<br>${t('instruction.chooseconsentTypes[2]')}`
+  } else if (!isActive.value && !isPartnerCustomer.value) {
+    return `${t('instruction.chooseconsentTypes[1]')}<br>${t(
+      'instruction.chooseconsentTypes[2]'
+    )} ${t('instruction.chooseconsentTypes[3]')}`
+  } else if (!isActive.value && isPartnerCustomer.value) {
+    return `${t('instruction.chooseconsentTypes[0]')}`
+  }
+})
 
 async function initConsentAndPerm() {
   isWithdraw.value = route.query.isWithdraw === 'true'
@@ -90,17 +100,5 @@ async function initConsentAndPerm() {
 
 initConsentAndPerm()
 
-const getTitle = computed(() => {
-  if (isWithdraw.value) {
-    return t('instruction.chooseWithdrawConsentTypes')
-  } else if (isActive.value && !isPartnerCustomer.value) {
-    return `${t('instruction.chooseconsentTypes[1]')}<br>${t('instruction.chooseconsentTypes[2]')}`
-  } else if (!isActive.value && !isPartnerCustomer.value) {
-    return `${t('instruction.chooseconsentTypes[1]')}<br>${t(
-      'instruction.chooseconsentTypes[2]'
-    )} ${t('instruction.chooseconsentTypes[3]')}`
-  } else if (!isActive.value && isPartnerCustomer.value) {
-    return `${t('instruction.chooseconsentTypes[0]')}`
-  }
-})
+// -------------------------------------------------------------------------------------
 </script>

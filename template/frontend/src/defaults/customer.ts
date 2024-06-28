@@ -18,7 +18,7 @@ export const ENGLISH_NAME_REGEX = /^[a-zA-Z\s]+$/
 export const MASK_HN = '99-99-999999'
 
 export const PARENT_PROFILE_FORM_INIT_STATE: IParentProfile = {
-  id: undefined,
+  id: null,
   title: '',
   first_name: '',
   middle_name: '',
@@ -29,11 +29,11 @@ export const PARENT_PROFILE_FORM_INIT_STATE: IParentProfile = {
   inter_call_code: null,
   mobile: null,
   relation: null,
-  hn: null
+  hn: '',
 }
 
 export const CUSTOMER_PROFILE_FORM_INIT_STATE: ICustomerProfile = {
-  id: undefined,
+  id: null,
   hn: '',
   affiliates: [],
   nationality: 'Thai',
@@ -65,27 +65,28 @@ export const CUSTOMER_PROFILE_FORM_INIT_STATE: ICustomerProfile = {
   allow_edit_by_third_party: true,
   // Minor Profile
   relation: null,
-  parent_id: undefined,
+  parent_id: null,
   parent_profile: { ...PARENT_PROFILE_FORM_INIT_STATE },
 }
 
 export const CUSTOMER_IDENTIFIER_INIT_STATE: ICustomerIdentifier = {
   hn: '',
-  titleI8N: '',
+  titleI18N: '',
   fullname: '',
   dob: '',
-  parent_titleI8N: '',
+  parent_titleI18N: '',
   parent_fullname: '',
 }
 
 export const CUSTOMER_REGISTRATION_STORE_INIT_STATE: ICustomerRegistrationIdentifier = {
   id: undefined,
   hn: '',
-  titleI8N: '',
+  titleI18N: '',
   fullname: '',
   dob: '',
-  parent_titleI8N: '',
-  parent_fullname: '',
+  parent_identification_card_number: undefined,
+  parent_titleI18N: undefined,
+  parent_fullname: undefined,
 }
 
 export const PROFILE_NATIONALITY_OTHER_CHOICES: IChoice[] = NATIONALITY_LIST.map((nation) => ({
@@ -136,5 +137,5 @@ export const CONSENT_INFO_INIT_STATE: IConsentInfo = {
   consent_destination: '',
   consent_method: '',
   consent_requester: null,
-  consent_type: ''
+  consent_type: '',
 }

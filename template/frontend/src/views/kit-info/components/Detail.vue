@@ -66,7 +66,7 @@
       </template>
     </KitDetail>
     <AffiliateDetail :key="kitAffiliate.hn" :data="kitAffiliate" />
-    <CustomerDetail :key="customer.id" :data="customer">
+    <CustomerDetail :key="(customer.id as number)" :data="customer">
       <template #headerRight>
         <Button
           @click="
@@ -84,7 +84,7 @@
         />
       </template>
     </CustomerDetail>
-    <HealthDetail :key="customer.id" :data="customer" />
+    <HealthDetail :key="(customer.id as number)" :data="customer" />
   </div>
 </template>
 <script lang="ts" setup>
