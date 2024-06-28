@@ -355,7 +355,7 @@ class ConsentResponse(APIView):
 
             # Get customer object
             customer_obj = customer.objects.get(id=uid)
-            customer_data = UserInfoSerializer(customer_obj).data
+            customer_data = UserInfoSerializer(customer_obj, context={ "request": request }).data
 
             logging.info(f"Customer ({customer_obj.id}) was going to give consent.")
             return JsonResponse(
