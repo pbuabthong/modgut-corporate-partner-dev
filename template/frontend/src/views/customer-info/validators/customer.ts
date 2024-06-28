@@ -38,8 +38,8 @@ export const basicSchema = Joi.object({
     otherwise: Joi.string().min(1).allow(''),
   }),
   title: Joi.string().allow(...Object.keys(TITLE_GENDER_MAP)),
-  first_name: Joi.alternatives().conditional('nationality', {
-    is: 'Thai',
+  first_name: Joi.alternatives().conditional('pref_lang', {
+    is: 'thai',
     then: Joi.string().regex(THAI_NAME_REGEX).required().messages({
       'string.pattern.base': 'validation.format.thaiName',
     }),
@@ -47,8 +47,8 @@ export const basicSchema = Joi.object({
       'string.pattern.base': 'validation.format.englishName',
     }),
   }),
-  middle_name: Joi.alternatives().conditional('nationality', {
-    is: 'Thai',
+  middle_name: Joi.alternatives().conditional('pref_lang', {
+    is: 'thai',
     then: Joi.string().regex(THAI_NAME_REGEX).allow('').messages({
       'string.pattern.base': 'validation.format.thaiName',
     }),
@@ -56,8 +56,8 @@ export const basicSchema = Joi.object({
       'string.pattern.base': 'validation.format.englishName',
     }),
   }),
-  last_name: Joi.alternatives().conditional('nationality', {
-    is: 'Thai',
+  last_name: Joi.alternatives().conditional('pref_lang', {
+    is: 'thai',
     then: Joi.string().regex(THAI_NAME_REGEX).required().messages({
       'string.pattern.base': 'validation.format.thaiName',
     }),
