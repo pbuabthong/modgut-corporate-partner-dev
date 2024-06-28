@@ -39,10 +39,11 @@ def update_customer_data(id, data, on_kit_registration=False, is_incomplete_prof
     customer_obj = customer_objs[0]
     custom_user_obj = custom_user_objs[0]
 
-    # Check change on identification_card_number, first_name, middle_name, or last_name
+    # Check change on identification_card_number, title, first_name, middle_name, or last_name
     changes = [
         custom_user_obj.identification_card_number
         != data["identification_card_number"],
+        custom_user_obj.title != data["title"],
         customer_obj.first_name != data["first_name"],
         customer_obj.middle_name != data["middle_name"],
         customer_obj.last_name != data["last_name"],
@@ -52,7 +53,6 @@ def update_customer_data(id, data, on_kit_registration=False, is_incomplete_prof
     try:
         # Update customer data
         # d3: account_user
-        customer_obj.title = data["title"]
         customer_obj.first_name = data["first_name"]
         customer_obj.middle_name = data["middle_name"]
         customer_obj.last_name = data["last_name"]
