@@ -67,7 +67,7 @@ class custom_user(models.Model):
     weight = models.FloatField(null=True)
     height = models.FloatField(null=True)
     inter_call_code = models.CharField(max_length=30,null=True)
-    mobile = models.CharField(max_length=15,null=True)
+    mobile = models.CharField(max_length=20,null=True)
     gmail = models.CharField(max_length=254,null=True)
     gmail_token = models.CharField(max_length=128,null=True)
     fb = models.CharField(max_length=254,null=True)

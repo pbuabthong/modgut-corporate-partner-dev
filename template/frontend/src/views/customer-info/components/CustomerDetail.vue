@@ -422,7 +422,7 @@ async function handleSelectedExisting(id: number) {
 
 function getHelpText(key: keyof ICustomerProfile) {
   if (key == 'hn') return t('instruction.hnLength')
-  if (key == 'mobile') return t('instruction.mobileWithoutZero')
+  if (key == 'mobile') return t('instruction.mobileWithZero')
   if (!NAME_KEYS.includes(key)) return
   if (formData.value.pref_lang === 'thai') return t('instruction.thaiName')
   return t('instruction.englishName')

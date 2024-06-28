@@ -65,7 +65,7 @@ export const partnerInfoFormConfig = {
     label: 'title.mobile',
     type: 'text',
     span: 'xl:tw-col-span-7 tw-col-span-12',
-    helpText: 'instruction.mobileWithoutZero',
+    helpText: 'instruction.mobileWithZero',
   },
 } as IPartnerForm
 

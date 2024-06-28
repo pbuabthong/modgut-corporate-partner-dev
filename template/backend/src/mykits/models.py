@@ -117,7 +117,7 @@ class lab_test(models.Model):
     bmi = models.FloatField(null=True)
     weight = models.FloatField(null=True)
     height = models.FloatField(null=True)
-    mobile = models.CharField(max_length=15, null=True)
+    mobile = models.CharField(max_length=20, null=True)
     inter_call_code = models.CharField(max_length=30, null=True)
     address = models.CharField(max_length=255, null=True)
     sub_district = models.CharField(max_length=50, null=True)
