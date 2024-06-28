@@ -297,10 +297,7 @@ async function checkAlreadyHavePendingTestKit() {
     console.error(error)
     if (error instanceof AxiosError) {
       const e = getResponseErrorMessage(error)
-      // Ignore inactive clientship status on checking pending test kit and go to next page
-      if (e.key === 'clientshipStatusIsInactive') return navigateNextRegistration()
-      // Otherwise, show error message
-      showToast('error', t(e.message)) // Toast the error message instead. Because the component has no container to show error message
+      showToast('error', t(e.message))
     } else {
       showToast('error', t('error.unknown'))
     }
