@@ -48,6 +48,7 @@ class qr_table(models.Model):
     updated_at = models.DateTimeField(auto_now=True, null=True)
     registered_custom_user_id = models.IntegerField(null=True)
     registered_at = models.DateTimeField(null=True)
+    as_replacement_of_id = models.CharField(max_length=16, null=True)
 
 class master_qr_table(models.Model):
     class Meta:

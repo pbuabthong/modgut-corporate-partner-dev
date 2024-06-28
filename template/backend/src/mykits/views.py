@@ -84,7 +84,40 @@ class KitPackage(APIView):
             partner_obj = partner.objects.get(id=settings.PARTNER_ID)
             accepted = get_accepted_biz_dis(partner_obj, target_biz)
 
-            if target_biz not in accepted["businesses"]:
+            # If bussiness is rp (replacement)
+            if target_biz == 'RP':
+                # Get custom_user_id of who registing
+                user_id = request.GET.get("user_id", None)
+                custom_user_id = get_object_or_404(custom_user, user_id=user_id).id
+
+                # Get custom_user_id of customer that registered the old test kit
+                replacement_of_id = qr_table_obj.as_replacement_of_id
+                replacement_of_obj = get_object_or_404(qr_table, id=replacement_of_id)
+                registered_custom_id =  replacement_of_obj.registered_custom_user_id
+
+                # Check id of user who registered the kit that was replaced
+                if ( custom_user_id != registered_custom_id ):
+                    raise CustomErrorAsDict(
+                        {
+                            "error": f"This replacement sample collection kit cannot register in this account. It should register by customer_user_id = {registered_custom_id}",
+                            "error_i18n": "replacementNotAllowedThisAccount",
+                            "info": target_biz,
+                        }
+                )
+
+                # Check old test kit is registered from this partner
+                partner_id = str(request.user.partner_id)
+                replacement_partner_id = str(get_object_or_404(lab_test, tube_id=replacement_of_id).partner_id)
+                if (partner_id != replacement_partner_id):
+                    raise CustomErrorAsDict(
+                        {
+                            "error": f"This replacement sample collection kit cannot register in this partner. It should register in partner_id = {replacement_partner_id}",
+                            "error_i18n": "replacementNotAllowedThisPartner",
+                            "info": target_biz,
+                        }
+                )
+
+            if target_biz not in accepted["businesses"] and target_biz != 'RP':
                 raise CustomErrorAsDict(
                     {
                         "error": f"Business({target_biz}) is not allowed",
@@ -93,7 +126,7 @@ class KitPackage(APIView):
                     }
                 )
 
-            if target_dis not in accepted["distributors"]:
+            if target_dis not in accepted["distributors"] and target_biz != 'RP':
                 raise CustomErrorAsDict(
                     {
                         "error": f"Distributor({target_dis}) is not allowed",
