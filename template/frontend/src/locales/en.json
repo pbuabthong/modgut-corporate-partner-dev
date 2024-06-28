@@ -153,6 +153,10 @@
       "and",
       "Consent"
     ],
+    "addOrSelectParent": [
+      "Create/Select",
+      "New Parent Account"
+    ],
     "adult": "Adult",
     "minor": "Minor",
     "minorInfo": "Minor Information",
@@ -160,6 +164,7 @@
     "parentInfo": "Parent Information",
     "relation": "The minor's relationship is",
     "parent": "Parent",
+    "ofMinor": "of Minor",
     "previewLogoBanner": "Preview logo on the email banner",
     "previewLogoWebsite": "Preview logo on the web application",
     "kitStatuses": "Sample Collection Kit Statuses",
@@ -536,6 +541,10 @@
       "title": "Confirm adding new customer information",
       "subtitle": "Will be added to the affiliate"
     },
+    "confirmAddNewParent": {
+      "title": "Confirm adding new parent",
+      "subtitle": "Will be added to the affiliate"
+    },
     "cannotAddDisplayRole": "{role} can have only one display role.",
     "slug": "Used for website URL. (Ex: https://[sub-domain].modgut.com)",
     "pressEnterAfterTypingUnderlyingDisease": "Please press Enter after typing various underlying disease.",
@@ -685,6 +694,10 @@
     "warningWhileChangeLocaleOnConsent": [
       "Your consent document is still in ",
       " language as set during account creation."
+    ],
+    "selectParentType": [
+      "Please select a parent who has the authority to give consent for the test",
+      "and provide information about the minor to the service provider"
     ],
     "adultAgeRange": "Age 18 years and older",
     "minorAgeRange": "Age 6 - 17 years",
