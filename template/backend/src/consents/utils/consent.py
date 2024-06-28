@@ -366,3 +366,148 @@ def consent_minor_create_pdf(
         consent_date,
         running_number,
     )
+
+
+def reg_partner_adult_create_pdf(
+    request,
+    customer_id,
+    custom_user_obj,
+    partner_obj,
+    running_number,
+    consent_date=date.today(),
+    version=None,
+):
+    version = version or ("ENG01" if custom_user_obj.pref_lang == "english" else "TH01")
+    format_lang, format_version = version[:-2].lower(), int(version[-2:])
+    template_file = f"static/reg_partner/v{format_version}/adult_{format_lang}.pdf"
+    title_name = (
+        custom_user_obj.title
+        if format_lang == "eng"
+        else mapper_thai_title_name(custom_user_obj.title)
+    )
+    partner_name = (
+        partner_obj.name_en
+        if format_lang == "eng" or partner_obj.name_th is None
+        else partner_obj.name_th
+    )
+
+    # create folder deployment/{}/consent/
+    folder_path = f"u_{format(customer_id, '08d')}/reg_partner"
+    root_path = os.path.join(PROJECT_DIR, f"protected/client/{folder_path}")
+    os.makedirs(root_path, exist_ok=True)
+
+    # create pdf of text if we want to add
+    pdf = PDFRegPartner(account_type="adult", version=version)
+    pdf.set_margins(0, 0, 0)
+    pdf.set_auto_page_break(False, margin=0.0)
+    pdf.add_font("THSarabun", fname="THSarabun.ttf", uni=True)
+    pdf.set_font("THSarabun", size=15)
+    pdf.set_text_color(0, 0, 0)
+
+    # first page
+    pdf.add_page()
+    pdf.date(consent_date.strftime("%d/%m/%Y"))
+    pdf.name(
+        title_name,
+        strip_whitespace(custom_user_obj.first_name),
+        strip_whitespace(custom_user_obj.middle_name),
+        strip_whitespace(custom_user_obj.last_name),
+    )
+    pdf.id_card_number(strip_whitespace(custom_user_obj.identification_card_number))
+    pdf.partner_name(strip_whitespace(partner_name))
+    pdf.sign(
+        title_name,
+        strip_whitespace(custom_user_obj.first_name),
+        strip_whitespace(custom_user_obj.middle_name),
+        strip_whitespace(custom_user_obj.last_name),
+    )
+
+    return create_pdf(
+        folder_path,
+        template_file,
+        pdf,
+        customer_id,
+        version,
+        consent_date,
+        running_number,
+    )
+
+
+def reg_partner_minor_create_pdf(
+    request,
+    customer_id,
+    custom_user_obj,
+    parent_custom_user_obj,
+    partner_obj,
+    running_number,
+    consent_date=date.today(),
+    version=None,
+):
+    version = version or ("ENG01" if custom_user_obj.pref_lang == "english" else "TH01")
+    format_lang, format_version = version[:-2].lower(), int(version[-2:])
+    template_file = f"static/reg_partner/v{format_version}/minor_{format_lang}.pdf"
+    title_name = (
+        custom_user_obj.title
+        if format_lang == "eng"
+        else mapper_thai_title_name(custom_user_obj.title)
+    )
+    parent_title_name = (
+        parent_custom_user_obj.title
+        if format_lang == "eng"
+        else mapper_thai_title_name(custom_user_obj.title)
+    )
+    partner_name = (
+        partner_obj.name_en
+        if format_lang == "eng" or partner_obj.name_th is None
+        else partner_obj.name_th
+    )
+
+    # create folder deployment/{}/consent/
+    folder_path = f"u_{format(customer_id, '08d')}/reg_partner"
+    root_path = os.path.join(PROJECT_DIR, f"protected/client/{folder_path}")
+    os.makedirs(root_path, exist_ok=True)
+
+    # create pdf of text if we want to add
+    pdf = PDFRegPartner(account_type="minor", version=version)
+    pdf.set_margins(0, 0, 0)
+    pdf.set_auto_page_break(False, margin=0.0)
+    pdf.add_font("THSarabun", fname="THSarabun.ttf", uni=True)
+    pdf.set_font("THSarabun", size=15)
+    pdf.set_text_color(0, 0, 0)
+
+    # first page
+    pdf.add_page()
+    pdf.date(consent_date.strftime("%d/%m/%Y"))
+    pdf.parent_name(
+        parent_title_name,
+        strip_whitespace(parent_custom_user_obj.first_name),
+        strip_whitespace(parent_custom_user_obj.middle_name),
+        strip_whitespace(parent_custom_user_obj.last_name),
+    )
+    pdf.id_card_number(
+        strip_whitespace(parent_custom_user_obj.identification_card_number)
+    )
+    pdf.name(
+        title_name,
+        strip_whitespace(custom_user_obj.first_name),
+        strip_whitespace(custom_user_obj.middle_name),
+        strip_whitespace(custom_user_obj.last_name),
+    )
+    pdf.birthdate(custom_user_obj.dob.strftime("%d/%m/%Y"))
+    pdf.partner_name(strip_whitespace(partner_name))
+    pdf.sign(
+        parent_title_name,
+        strip_whitespace(parent_custom_user_obj.first_name),
+        strip_whitespace(parent_custom_user_obj.middle_name),
+        strip_whitespace(parent_custom_user_obj.last_name),
+    )
+
+    return create_pdf(
+        folder_path,
+        template_file,
+        pdf,
+        customer_id,
+        version,
+        consent_date,
+        running_number,
+    )
