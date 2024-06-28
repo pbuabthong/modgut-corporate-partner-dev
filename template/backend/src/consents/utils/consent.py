@@ -5,6 +5,7 @@ from django.conf import settings
 from datetime import date
 from app_utils.helpers import strip_whitespace
 from app_utils.mapper_translator import mapper_thai_title_name
+from partner.models import partner
 
 PROJECT_DIR = settings.BASE_DIR
 
@@ -372,7 +373,6 @@ def reg_partner_adult_create_pdf(
     request,
     customer_id,
     custom_user_obj,
-    partner_obj,
     running_number,
     consent_date=date.today(),
     version=None,
@@ -385,6 +385,7 @@ def reg_partner_adult_create_pdf(
         if format_lang == "eng"
         else mapper_thai_title_name(custom_user_obj.title)
     )
+    partner_obj = partner.objects.get(id=settings.PARTNER_ID)
     partner_name = (
         partner_obj.name_en
         if format_lang == "eng" or partner_obj.name_th is None
@@ -438,7 +439,6 @@ def reg_partner_minor_create_pdf(
     customer_id,
     custom_user_obj,
     parent_custom_user_obj,
-    partner_obj,
     running_number,
     consent_date=date.today(),
     version=None,
@@ -456,6 +456,7 @@ def reg_partner_minor_create_pdf(
         if format_lang == "eng"
         else mapper_thai_title_name(custom_user_obj.title)
     )
+    partner_obj = partner.objects.get(id=settings.PARTNER_ID)
     partner_name = (
         partner_obj.name_en
         if format_lang == "eng" or partner_obj.name_th is None
