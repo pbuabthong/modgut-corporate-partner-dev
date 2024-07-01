@@ -23,6 +23,12 @@ from app_utils.datetime import convert_date
 from app_utils.client_noti_utils import prepare_recipient
 from app_utils.send_email_partner import send_email_corp
 from app_utils.send_sms_partner import send_sms_corp
+from app_utils.encode import hash_route_to_view_pdf_consent
+from consents.utils.encrypt import system_process_and_encrypt_pdf
+from consents.utils.consent import (
+    reg_partner_adult_create_pdf,
+    reg_partner_minor_create_pdf,
+)
 
 from user_account.serializers import (
     AffiliateCustomerDetailedSerializer,
@@ -51,10 +57,10 @@ from .validators import validate_customer_data
 from datetime import datetime
 
 import logging
-from datetime import datetime
+import random
 
 logging = logging.getLogger(__name__)
-
+LIST_PROTECTED_PDF_PWD = settings.LIST_PROTECTED_PDF_PWD
 
 class UserList(APIView):
     permission_classes = [IsAuthenticated]
@@ -256,7 +262,7 @@ class User(APIView):
         """
         Create new customer account
         """
-        
+
         # Prepare incoming flags
         __is_parent_profile = request.data.get("__is_parent_profile", False)
 
@@ -391,9 +397,7 @@ class User(APIView):
 
                 # Create new empty d3:address & d3:account_setting
                 customer_address = address(custom_user_id=customer_custom_user)
-                partner_config_A1_2 = (
-                    request.user.partner.A1_2_is_market_noti_from_modgut_to_partner_customer_allowed
-                )
+                partner_config_A1_2 = request.user.partner.A1_2_is_market_noti_from_modgut_to_partner_customer_allowed
                 customer_account_setting = account_setting(
                     account_user=customer_account_user,
                     is_market_noti_subscribed=partner_config_A1_2,
@@ -413,14 +417,60 @@ class User(APIView):
                 )
                 customer_register_with_partner.save()
 
+                # First Registration : Create reg_partner PDF
+                try:
+                    # Create Reg Partner PDF for Adult and Minor customer
+                    if parent_id is not None:
+                        parent_custom_user = custom_user.objects.get(user_id=parent_id)
+                        real_path = reg_partner_minor_create_pdf(
+                            request,
+                            customer_account_user.id,
+                            customer_custom_user,
+                            parent_custom_user,
+                            "01",
+                        )
+                    else:
+                        real_path = reg_partner_adult_create_pdf(
+                            request,
+                            customer_account_user.id,
+                            customer_custom_user,
+                            "01",
+                        )
+
+                    use_hash, key = hash_route_to_view_pdf_consent(real_path)
+                    owner_pwd = LIST_PROTECTED_PDF_PWD[random.randint(0, 4)]
+
+                    system_process_and_encrypt_pdf(
+                        real_path=real_path,
+                        folder_name="reg_partner",
+                        customer_id=customer_account_user.id,
+                        owner_pwd=owner_pwd,
+                    )
+                except Exception as error:
+                    logging.error(
+                        f"customer({customer_account_user.id}) failed while create and encrypting reg partner pdf: Error occurred, {error}."
+                    )
+                    return JsonResponse(
+                        {
+                            "error": "Internal server error.",
+                            "error_i18n": "error500",
+                            "info": str(error),
+                        },
+                        status=status.HTTP_500_INTERNAL_SERVER_ERROR,
+                    )
+
             # Check if customer is an affiliate customer
             affiliate_customer_objs = affiliate_customer.objects.filter(
                 customer_id=customer_account_user.id,
                 affiliate=request.user.affiliate,
             )
-            is_already_affiliate_customer = affiliate_customer_objs.exclude(hn="").exists()
+            is_already_affiliate_customer = affiliate_customer_objs.exclude(
+                hn=""
+            ).exists()
             if is_already_affiliate_customer:
-                logging.error(f"requester({request.user}) cannot create new customer account. Already have this customer in current affiliate.")
+                logging.error(
+                    f"requester({request.user}) cannot create new customer account. Already have this customer in current affiliate."
+                )
                 return JsonResponse(
                     {
                         "error": "Already Have this customer in current affiliate",
@@ -428,7 +478,7 @@ class User(APIView):
                     },
                     status=status.HTTP_400_BAD_REQUEST,
                 )
-            
+
             # Create new d3:affiliate_customer if hn is not empty, otherwise update existing d3:affiliate_customer
             affiliate_customer_obj = affiliate_customer_objs.first()
             if not affiliate_customer_obj:
@@ -715,15 +765,12 @@ class Parent(APIView):
                 new_parent, created = parental_history.objects.get_or_create(
                     child=customer_obj,
                     parent=parent_obj,
-                    defaults={
-                        'relation'  : relation,
-                        'status'    : 'active'
-                    }
+                    defaults={"relation": relation, "status": "active"},
                 )
 
                 if not created:
                     # Reactivate the existing parent
-                    new_parent.status = 'active'
+                    new_parent.status = "active"
                     new_parent.relation = relation
                     new_parent.save()
 
@@ -734,26 +781,28 @@ class Parent(APIView):
 
             except Exception as e:
                 logging.error(f"Error updating parental history: {e}")
-            
+
             # ---------- Create Praental_history (end) ----------
 
             # Send Email or SMS (G2-9)
             # * BYPASS-ABLE FOR DEVELOPMENT
             if not settings.BYPASS_EXTERNAL_SERVICE and existing_parent:
                 # prepare recipient
-                pref_lang, partner_name, affiliate_name, recipient = prepare_recipient(requester=request, customer_obj=customer_obj)
+                pref_lang, partner_name, affiliate_name, recipient = prepare_recipient(
+                    requester=request, customer_obj=customer_obj
+                )
 
                 # previous parent name
                 prev_parent = dict(
                     prev_parent_first_name=existing_parent.parent.first_name,
                     prev_parent_middle_name=existing_parent.parent.middle_name,
-                    prev_parent_last_name=existing_parent.parent.last_name
+                    prev_parent_last_name=existing_parent.parent.last_name,
                 )
 
                 recipient = recipient | prev_parent
 
                 try:
-                    if  not (existing_parent.parent.email is None):
+                    if not (existing_parent.parent.email is None):
                         # Send email to customer using celery
                         send_email_corp(
                             mail_template_no="G2-9",
@@ -763,7 +812,7 @@ class Parent(APIView):
                             affiliate_name=affiliate_name,
                             partner_name=partner_name,
                             partner_domain_slug=request.user.partner.domain_slug,
-                            destination=existing_parent.parent.email
+                            destination=existing_parent.parent.email,
                         )
 
                     elif not (existing_parent.parent.account_mobile is None):
@@ -776,11 +825,13 @@ class Parent(APIView):
                             sender_id=request.user.id,
                             affiliate_name=affiliate_name,
                             destination=str(existing_parent.parent.account_mobile),
-                            partner_name=partner_name
+                            partner_name=partner_name,
                         )
-                    
+
                     else:
-                        logging.info(f"Customer or Parent of customer have no email address and account mobile.")
+                        logging.info(
+                            f"Customer or Parent of customer have no email address and account mobile."
+                        )
 
                 except Exception as e:
                     logging.error(f"Can't connect to RabbitMQ. {str(e)}")

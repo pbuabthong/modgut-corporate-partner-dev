@@ -56,7 +56,6 @@ async function getActiveConsent() {
   try {
     setLoading(true)
     const result = await getConsentInfo(Number(route.params.customer_id))
-    console.log(result);
     
     consentInfo.value = result.consent
     regPartnerInfo.value = result.reg_partner

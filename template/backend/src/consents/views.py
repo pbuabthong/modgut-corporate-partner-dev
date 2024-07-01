@@ -18,7 +18,6 @@ from rest_framework import status
 
 from app_utils.encode import hash_route_to_view_pdf_consent
 from app_utils.create_url_for_account import generate_url_consent_slug
-from app_utils.encrypt_pdf import encrypt_pdf
 from app_utils.send_email_partner import send_email_corp
 from app_utils.send_sms_partner import send_sms_corp
 from app_utils.error import CustomErrorAsDict, get_custom_error_dict
