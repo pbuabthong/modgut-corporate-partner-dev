@@ -117,6 +117,7 @@ const customer = reactive<ICustomerProfile>(
 // Handle customer information update
 function handleCustomerUpdate(update: ICustomerProfile) {
   Object.assign(customer, update)
+  clearDirty()
 }
 
 // Handle input box blur event
@@ -217,8 +218,6 @@ async function submit() {
 
 // On register minor profile, go to create parent profile
 async function goCreateParentProfile() {
-  // Clear dirty state
-  clearDirty()
 
   // Check if HN and ID card number is unique
   const isUniqueHN = await validateDuplicateHN(customer.hn)
@@ -236,6 +235,8 @@ async function goCreateParentProfile() {
     // Otherwise, go to create parent profile
   } else {
     storeCustomerProfile()
+    // Clear dirty state
+    clearDirty()
     router.push({ name: 'registerNewParent', query: { ...route.query } })
     return
   }
