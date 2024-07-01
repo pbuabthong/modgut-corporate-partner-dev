@@ -256,7 +256,7 @@ class User(APIView):
         """
         Create new customer account
         """
-        
+
         # Prepare incoming flags
         __is_parent_profile = request.data.get("__is_parent_profile", False)
 
@@ -391,9 +391,7 @@ class User(APIView):
 
                 # Create new empty d3:address & d3:account_setting
                 customer_address = address(custom_user_id=customer_custom_user)
-                partner_config_A1_2 = (
-                    request.user.partner.A1_2_is_market_noti_from_modgut_to_partner_customer_allowed
-                )
+                partner_config_A1_2 = request.user.partner.A1_2_is_market_noti_from_modgut_to_partner_customer_allowed
                 customer_account_setting = account_setting(
                     account_user=customer_account_user,
                     is_market_noti_subscribed=partner_config_A1_2,
@@ -410,6 +408,9 @@ class User(APIView):
                     customer_id=customer_account_user.id,
                     partner=request.user.partner,
                     permission_requester=request.user,
+                    permission_provider=parent_id
+                    if parent_id is not None
+                    else customer_account_user.id,
                 )
                 customer_register_with_partner.save()
 
@@ -418,9 +419,13 @@ class User(APIView):
                 customer_id=customer_account_user.id,
                 affiliate=request.user.affiliate,
             )
-            is_already_affiliate_customer = affiliate_customer_objs.exclude(hn="").exists()
+            is_already_affiliate_customer = affiliate_customer_objs.exclude(
+                hn=""
+            ).exists()
             if is_already_affiliate_customer:
-                logging.error(f"requester({request.user}) cannot create new customer account. Already have this customer in current affiliate.")
+                logging.error(
+                    f"requester({request.user}) cannot create new customer account. Already have this customer in current affiliate."
+                )
                 return JsonResponse(
                     {
                         "error": "Already Have this customer in current affiliate",
@@ -428,7 +433,7 @@ class User(APIView):
                     },
                     status=status.HTTP_400_BAD_REQUEST,
                 )
-            
+
             # Create new d3:affiliate_customer if hn is not empty, otherwise update existing d3:affiliate_customer
             affiliate_customer_obj = affiliate_customer_objs.first()
             if not affiliate_customer_obj:
@@ -715,15 +720,12 @@ class Parent(APIView):
                 new_parent, created = parental_history.objects.get_or_create(
                     child=customer_obj,
                     parent=parent_obj,
-                    defaults={
-                        'relation'  : relation,
-                        'status'    : 'active'
-                    }
+                    defaults={"relation": relation, "status": "active"},
                 )
 
                 if not created:
                     # Reactivate the existing parent
-                    new_parent.status = 'active'
+                    new_parent.status = "active"
                     new_parent.relation = relation
                     new_parent.save()
 
@@ -734,26 +736,28 @@ class Parent(APIView):
 
             except Exception as e:
                 logging.error(f"Error updating parental history: {e}")
-            
+
             # ---------- Create Praental_history (end) ----------
 
             # Send Email or SMS (G2-9)
             # * BYPASS-ABLE FOR DEVELOPMENT
             if not settings.BYPASS_EXTERNAL_SERVICE and existing_parent:
                 # prepare recipient
-                pref_lang, partner_name, affiliate_name, recipient = prepare_recipient(requester=request, customer_obj=customer_obj)
+                pref_lang, partner_name, affiliate_name, recipient = prepare_recipient(
+                    requester=request, customer_obj=customer_obj
+                )
 
                 # previous parent name
                 prev_parent = dict(
                     prev_parent_first_name=existing_parent.parent.first_name,
                     prev_parent_middle_name=existing_parent.parent.middle_name,
-                    prev_parent_last_name=existing_parent.parent.last_name
+                    prev_parent_last_name=existing_parent.parent.last_name,
                 )
 
                 recipient = recipient | prev_parent
 
                 try:
-                    if  not (existing_parent.parent.email is None):
+                    if not (existing_parent.parent.email is None):
                         # Send email to customer using celery
                         send_email_corp(
                             mail_template_no="G2-9",
@@ -763,7 +767,7 @@ class Parent(APIView):
                             affiliate_name=affiliate_name,
                             partner_name=partner_name,
                             partner_domain_slug=request.user.partner.domain_slug,
-                            destination=existing_parent.parent.email
+                            destination=existing_parent.parent.email,
                         )
 
                     elif not (existing_parent.parent.account_mobile is None):
@@ -776,11 +780,13 @@ class Parent(APIView):
                             sender_id=request.user.id,
                             affiliate_name=affiliate_name,
                             destination=str(existing_parent.parent.account_mobile),
-                            partner_name=partner_name
+                            partner_name=partner_name,
                         )
-                    
+
                     else:
-                        logging.info(f"Customer or Parent of customer have no email address and account mobile.")
+                        logging.info(
+                            f"Customer or Parent of customer have no email address and account mobile."
+                        )
 
                 except Exception as e:
                     logging.error(f"Can't connect to RabbitMQ. {str(e)}")

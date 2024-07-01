@@ -28,7 +28,7 @@ class register_with_partner(models.Model):
     permission_requester = models.ForeignKey(User, on_delete=models.CASCADE)
     permission_date = models.DateField(auto_now_add=True)
 
-    permission_provider = models.IntegerField(null=True)
+    permission_provider = models.IntegerField()
     protected_pwd = models.CharField(max_length=1, null=True)
     hash_path = models.CharField(max_length=32, null=True)
     real_path = models.CharField(max_length=100, null=True)
