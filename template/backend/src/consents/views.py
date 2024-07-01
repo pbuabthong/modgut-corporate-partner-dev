@@ -25,7 +25,12 @@ from app_utils.error import CustomErrorAsDict, get_custom_error_dict
 from app_utils.client_noti_utils import dynamic_consent_case, prepare_recipient
 from consents.utils.encrypt import system_process_and_encrypt_pdf
 from consents.utils.decrypt import decrypt_customer_info
-from consents.utils.consent import consent_adult_create_pdf, consent_minor_create_pdf
+from consents.utils.consent import (
+    consent_adult_create_pdf,
+    consent_minor_create_pdf,
+    reg_partner_adult_create_pdf,
+    reg_partner_minor_create_pdf,
+)
 from consents.utils.permission import update_unregistered_to_active
 from authentication.utils import generate_token_from_uid
 from user_account.utils import (
@@ -409,7 +414,6 @@ class ConsentResponse(APIView):
         try:
             staff_id = request.data.get("staff_id")  # Nurse ID
             customer_id = int(request.data.get("customer_id"))
-            consent_provider = int(request.data.get("consent_provider"))
             consent_method = request.data.get("consent_method")
             consent_destination = request.data.get("consent_destination")
             ws_token = request.data.get("ws_token")
@@ -417,7 +421,6 @@ class ConsentResponse(APIView):
             # Get customer object (account_user, custom_user)
             customer_obj = customer.objects.get(id=customer_id)
             custom_user_obj = custom_user.objects.get(user_id=customer_obj)
-            consent_provider_obj = customer.objects.get(id=consent_provider)
 
             staff_obj = User.objects.get(id=staff_id, partner_id=settings.PARTNER_ID)
 
@@ -571,56 +574,55 @@ class ConsentResponse(APIView):
                 status=status.HTTP_500_INTERNAL_SERVER_ERROR,
             )
 
-        # Create PDF consent for adult and minor, define running number, default is 01
-        try:
-            number_of_consents = consent.objects.filter(user_id=customer_id).order_by(
-                "created_at"
-            )
-            last = number_of_consents.last().real_path.split("_")[4][0:2]
-            running_number = format(int(last) + 1, "02d")
-        except:
-            running_number = "01"
-
-        if is_minor_customer:
-            real_path = consent_minor_create_pdf(
-                request,
-                customer_id,
-                custom_user_obj,
-                address_obj,
-                custom_user_obj_parent,
-                running_number,
-            )
-        else:
-            real_path = consent_adult_create_pdf(
-                request, customer_id, custom_user_obj, running_number
-            )
-
-        use_hash, key = hash_route_to_view_pdf_consent(real_path)
-        owner_pwd = LIST_PROTECTED_PDF_PWD[random.randint(0, 4)]
-
-        try:
-            system_process_and_encrypt_pdf(
-                real_path=real_path,
-                folder_name="consent",
-                customer_id=customer_id,
-                owner_pwd=owner_pwd,
-            )
-        except Exception as error:
-            logging.error(
-                f"customer({customer_id}) failed to give consent while encrypting modgut consent pdf: Error occurred, {error}."
-            )
-            return JsonResponse(
-                {
-                    "error": "Internal server error.",
-                    "error_i18n": "error500",
-                    "info": str(error),
-                },
-                status=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            )
-
-        # Save consent data to the database
-        # Prevent Multiple row of consent
         if not has_active_consent:
+            # Create PDF consent for adult and minor, define running number, default is 01
+            try:
+                number_of_consents = consent.objects.filter(
+                    user_id=customer_id
+                ).order_by("created_at")
+                last = number_of_consents.last().real_path.split("_")[4][0:2]
+                running_number = format(int(last) + 1, "02d")
+            except:
+                running_number = "01"
+
+            if is_minor_customer:
+                real_path = consent_minor_create_pdf(
+                    request,
+                    customer_id,
+                    custom_user_obj,
+                    address_obj,
+                    custom_user_obj_parent,
+                    running_number,
+                )
+            else:
+                real_path = consent_adult_create_pdf(
+                    request, customer_id, custom_user_obj, running_number
+                )
+
+            use_hash, key = hash_route_to_view_pdf_consent(real_path)
+            owner_pwd = LIST_PROTECTED_PDF_PWD[random.randint(0, 4)]
+
+            try:
+                system_process_and_encrypt_pdf(
+                    real_path=real_path,
+                    folder_name="consent",
+                    customer_id=customer_id,
+                    owner_pwd=owner_pwd,
+                )
+            except Exception as error:
+                logging.error(
+                    f"customer({customer_id}) failed to give consent while encrypting modgut consent pdf: Error occurred, {error}."
+                )
+                return JsonResponse(
+                    {
+                        "error": "Internal server error.",
+                        "error_i18n": "error500",
+                        "info": str(error),
+                    },
+                    status=status.HTTP_500_INTERNAL_SERVER_ERROR,
+                )
+
+            # Save consent data to the database
             try:
                 consent_obj = consent()
                 consent_obj.hash_path = use_hash
@@ -636,7 +638,9 @@ class ConsentResponse(APIView):
                 consent_obj.consent_method = consent_method
                 consent_obj.consent_destination = consent_destination
                 consent_obj.consent_requester = staff_id
-                consent_obj.consent_provider = consent_provider_obj
+                consent_obj.consent_provider = (
+                    customer_obj.parent if is_minor_customer else customer_obj
+                )
                 consent_obj.consent_type = consent_type
                 consent_obj.save()
 
@@ -657,24 +661,115 @@ class ConsentResponse(APIView):
                     status=status.HTTP_500_INTERNAL_SERVER_ERROR,
                 )
 
+        # Create Reg Partner PDF for Adult and Minor customer
         if not customer_is_partner_customer:
-            try:
+            if is_minor_customer:
+                real_path = reg_partner_minor_create_pdf(
+                    request,
+                    customer_id,
+                    custom_user_obj,
+                    custom_user_obj_parent,
+                    "01",
+                )
+            else:
+                real_path = reg_partner_adult_create_pdf(
+                    request,
+                    customer_id,
+                    custom_user_obj,
+                    "01",
+                )
+
+        use_hash, key = hash_route_to_view_pdf_consent(real_path)
+        owner_pwd = LIST_PROTECTED_PDF_PWD[random.randint(0, 4)]
+
+        try:
+            system_process_and_encrypt_pdf(
+                real_path=real_path,
+                folder_name="reg_partner",
+                customer_id=customer_id,
+                owner_pwd=owner_pwd,
+            )
+        except Exception as error:
+            logging.error(
+                f"customer({customer_id}) failed to give consent while encrypting reg partner pdf: Error occurred, {error}."
+            )
+            return JsonResponse(
+                {
+                    "error": "Internal server error.",
+                    "error_i18n": "error500",
+                    "info": str(error),
+                },
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            )
+
+        # Create Reg Partner PDF for Parent
+        if is_minor_customer and not parent_is_partner_customer:
+            real_path = reg_partner_adult_create_pdf(
+                request,
+                parent_id,
+                custom_user_obj_parent,
+                "01",
+            )
+
+        use_hash, key = hash_route_to_view_pdf_consent(real_path)
+        owner_pwd = LIST_PROTECTED_PDF_PWD[random.randint(0, 4)]
+
+        try:
+            system_process_and_encrypt_pdf(
+                real_path=real_path,
+                folder_name="reg_partner",
+                customer_id=parent_id,
+                owner_pwd=owner_pwd,
+            )
+        except Exception as error:
+            logging.error(
+                f"Parent of Minor customer (parent_id:{parent_id} customer_id:{customer_id}) failed to give consent while encrypting reg partner pdf: Error occurred, {error}."
+            )
+            return JsonResponse(
+                {
+                    "error": "Internal server error.",
+                    "error_i18n": "error500",
+                    "info": str(error),
+                },
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            )
+
+        # Updated Partner Petmission
+        try:
+            # For Adult and Minor Customer
+            if not customer_is_partner_customer:
                 update_unregistered_to_active(
                     staff_obj=staff_obj,
                     customer_id=customer_id,
                     permission_method=consent_method,
                     permission_destination=consent_destination,
+                    permission_provider_id=parent_id
+                    if is_minor_customer
+                    else customer_id,
                 )
                 logging.info(
                     f"Customer (id:{customer_id}) has successfully update permission for partner."
                 )
-            except Exception as error:
-                logging.error(f"Can't update permission for partner: {error}")
-                return JsonResponse(
-                    {
-                        "error": str(error),
-                    },
+
+            # Parent
+            if is_minor_customer and not parent_is_partner_customer:
+                update_unregistered_to_active(
+                    staff_obj=staff_obj,
+                    customer_id=parent_id,
+                    permission_method=consent_method,
+                    permission_destination=consent_destination,
+                    permission_provider_id=parent_id,
                 )
+                logging.info(
+                    f"Parent of Minor customer (parent_id:{parent_id} customer_id:{customer_id}) has successfully update permission for partner."
+                )
+        except Exception as error:
+            logging.error(f"Can't update permission for partner: {error}")
+            return JsonResponse(
+                {
+                    "error": str(error),
+                },
+            )
 
         # Send Email or SMS (G2-3 / G2-4)
         # * BYPASS-ABLE FOR DEVELOPMENT
@@ -714,27 +809,6 @@ class ConsentResponse(APIView):
 
             except Exception as e:
                 logging.error(f"Can't connect to RabbitMQ. {str(e)}")
-
-        if is_minor_customer and not parent_is_partner_customer:
-            try:
-                update_unregistered_to_active(
-                    staff_obj=staff_obj,
-                    customer_id=parent_id,
-                    permission_method=consent_method,
-                    permission_destination=consent_destination,
-                )
-                logging.info(
-                    f"Customer (id:{customer_id}) has successfully update permission for partner."
-                )
-            except Exception as error:
-                logging.error(
-                    f"Parent of customer id {customer_obj.id} Can't update permission for partner: {error}"
-                )
-                return JsonResponse(
-                    {
-                        "error": str(error),
-                    },
-                )
 
         # Send notification to nurse
         try:
