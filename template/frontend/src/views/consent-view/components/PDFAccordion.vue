@@ -76,6 +76,21 @@
             readOnly
           />
         </div>
+        <div class="tw-text-right tw-mt-5">
+        <Button
+        v-if="route.name=='customerInfo'"
+          @click="
+            router.push({
+              name: 'consentTypes',
+              query: { isWithdraw: 'true', cid: route.params.id },
+            })
+          "
+          :label="t('action.consentWithdraw')"
+          icon="fa-solid fa-times"
+          size="large"
+          class="c-btn-tri-light tw-pl-[0.6rem]"
+        />
+      </div>
       </div>
     </AccordionTab>
     <AccordionTab>
@@ -250,6 +265,9 @@ import InputBox from '@/components/InputBox.vue'
 import { IConsentInfo, IRegPartnerInfo } from '@/types/data'
 
 import { useI18n } from 'vue-i18n'
+import { useRoute, useRouter } from 'vue-router'
+const route = useRoute()
+const router = useRouter()
 const { t } = useI18n()
 
 defineProps<{
