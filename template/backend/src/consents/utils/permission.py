@@ -14,7 +14,7 @@ def update_unregistered_to_active(
     )
     customer_register_with_partner.customer_id = customer_id
 
-    partner_obj = partner.get(id=settings.PARTNER_ID)
+    partner_obj = partner.objects.get(id=settings.PARTNER_ID)
     customer_register_with_partner.partner = partner_obj
 
     customer_register_with_partner.permission_method = permission_method
