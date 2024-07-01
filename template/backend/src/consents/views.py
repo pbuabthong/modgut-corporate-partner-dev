@@ -1,4 +1,4 @@
-from consents.serializers import ConsentSerializer
+from consents.serializers import ConsentSerializer, RegPartnerSerializer
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404
 from django.utils.decorators import method_decorator
@@ -702,6 +702,33 @@ class ConsentResponse(APIView):
                 status=status.HTTP_500_INTERNAL_SERVER_ERROR,
             )
 
+        # Updated Partner Petmission
+        try:
+            # For Adult and Minor Customer
+            if not customer_is_partner_customer:
+                update_unregistered_to_active(
+                    staff_obj=staff_obj,
+                    customer_id=customer_id,
+                    permission_method=consent_method,
+                    permission_destination=consent_destination,
+                    permission_provider_id=parent_id
+                    if is_minor_customer
+                    else customer_id,
+                    key=key,
+                    hash_path=use_hash,
+                    real_path=real_path,
+                )
+                logging.info(
+                    f"Customer (id:{customer_id}) has successfully update permission for partner."
+                )
+        except Exception as error:
+            logging.error(f"Can't update permission for partner: {error}")
+            return JsonResponse(
+                {
+                    "error": str(error),
+                },
+            )
+
         # Create Reg Partner PDF for Parent
         if is_minor_customer and not parent_is_partner_customer:
             real_path = reg_partner_adult_create_pdf(
@@ -736,21 +763,6 @@ class ConsentResponse(APIView):
 
         # Updated Partner Petmission
         try:
-            # For Adult and Minor Customer
-            if not customer_is_partner_customer:
-                update_unregistered_to_active(
-                    staff_obj=staff_obj,
-                    customer_id=customer_id,
-                    permission_method=consent_method,
-                    permission_destination=consent_destination,
-                    permission_provider_id=parent_id
-                    if is_minor_customer
-                    else customer_id,
-                )
-                logging.info(
-                    f"Customer (id:{customer_id}) has successfully update permission for partner."
-                )
-
             # Parent
             if is_minor_customer and not parent_is_partner_customer:
                 update_unregistered_to_active(
@@ -759,6 +771,9 @@ class ConsentResponse(APIView):
                     permission_method=consent_method,
                     permission_destination=consent_destination,
                     permission_provider_id=parent_id,
+                    key=key,
+                    hash_path=use_hash,
+                    real_path=real_path,
                 )
                 logging.info(
                     f"Parent of Minor customer (parent_id:{parent_id} customer_id:{customer_id}) has successfully update permission for partner."
@@ -1143,16 +1158,6 @@ class ConsentInfo(APIView):
             customer_obj = customer.objects.get(id=user_id)
             custom_user_obj = custom_user.objects.get(user_id=customer_obj)
 
-            # lastest consent is archive already ?
-            try:
-                latest_conset_status_is_archive = (
-                    consent_objs.first().status == "archive"
-                )
-            except AttributeError:
-                logging.info("Unable to retrieve the first object from consent_objs")
-            except Exception as e:
-                logging.info(f"An error occurred: {str(e)}")
-
             # If customer has active consent, return consent info
             if active_consent_obj:
                 # Check if consent file is store in this system
@@ -1205,42 +1210,25 @@ class ConsentInfo(APIView):
                         )
                     )
 
-                    # Encrypt PDF
-                    pdf_file_name = real_path.split("/")[2]
-
-                    logging.info(
-                        f'{pdf_file_name} is using "{owner_pwd}" for encryption.'
-                    )
-
-                    consent_file = os.path.join(
-                        PROJECT_DIR, f"protected/client/{real_path}"
-                    )
-                    renamed_consent_file = os.path.join(
-                        PROJECT_DIR,
-                        f"protected/client/u_{format(user_id, '08d')}/consent/renamed.pdf",
-                    )
-                    protected_file = os.path.join(
-                        PROJECT_DIR,
-                        f"protected/client/u_{format(user_id, '08d')}/consent/{pdf_file_name}",
-                    )
-
-                    os.rename(consent_file, renamed_consent_file)
-
-                    # Retry the file operation after a short delay if it fails due to a PermissionError
-
-                    while True:
-                        try:
-                            encrypt_pdf(renamed_consent_file, owner_pwd, protected_file)
-                            break
-                        except PermissionError:
-                            time.sleep(0.1)
-
-                    while True:
-                        try:
-                            os.remove(renamed_consent_file)
-                            break
-                        except PermissionError:
-                            time.sleep(0.1)
+                    try:
+                        system_process_and_encrypt_pdf(
+                            real_path=real_path,
+                            folder_name="consent",
+                            customer_id=user_id,
+                            owner_pwd=owner_pwd,
+                        )
+                    except Exception as error:
+                        logging.error(
+                            f"customer({user_id}) failed to give consent while encrypting modgut consent pdf: Error occurred, {error}."
+                        )
+                        return JsonResponse(
+                            {
+                                "error": "Internal server error.",
+                                "error_i18n": "error500",
+                                "info": str(error),
+                            },
+                            status=status.HTTP_500_INTERNAL_SERVER_ERROR,
+                        )
 
                 if request.user:
                     logging.info(
@@ -1250,22 +1238,6 @@ class ConsentInfo(APIView):
                     logging.info(
                         f"Response the consent information to the customer({user_id})"
                     )
-
-                consent_data = ConsentSerializer(active_consent_obj).data
-                consent_data["file_path"] = os.path.join(
-                    active_consent_obj.hash_path, active_consent_obj.real_path
-                )
-
-                if latest_conset_status_is_archive:
-                    consent_data["is_archived"] = True
-
-                # ! Replace `\\` to `/` for Windows
-                if os.name == "nt":
-                    consent_data["file_path"] = consent_data["file_path"].replace(
-                        "\\", "/"
-                    )
-
-                return JsonResponse(consent_data)
 
             # If customer does not have active consent, return `None`
             else:
@@ -1278,6 +1250,33 @@ class ConsentInfo(APIView):
                     },
                     status=status.HTTP_404_NOT_FOUND,
                 )
+
+            is_minor_customer = customer_obj.parent is not None
+            reg_partner_data = None
+            parent_reg_partner_data = None
+            # TODO: ต้องไม่ใช้พาร์ทเนอร์ที่ลงทะเบียนเจ้าแรกด้วย
+            if check_active_client(user_id):
+                active_permission_obj = register_with_partner.objects.get(
+                    customer_id=user_id, partner_id=settings.PARTNER_ID
+                )
+                reg_partner_data = RegPartnerSerializer(active_permission_obj).data
+            if is_minor_customer and check_active_client(customer_obj.parent.id):
+                parent_active_permission_obj = register_with_partner.objects.get(
+                    customer_id=customer_obj.parent.id, partner_id=settings.PARTNER_ID
+                )
+                parent_reg_partner_data = RegPartnerSerializer(
+                    parent_active_permission_obj
+                ).data
+
+            consent_data = ConsentSerializer(active_consent_obj).data
+
+            return JsonResponse(
+                {
+                    "consent": consent_data,
+                    "reg_partner": reg_partner_data,
+                    "parent_reg_partner": parent_reg_partner_data,
+                }
+            )
 
         except lab_test.DoesNotExist:
             logging.error(
@@ -1361,6 +1360,27 @@ def get_report_consent(request, report_hash, report_name):
     if request.method == "GET":
         pdf_obj = get_object_or_404(
             consent, hash_path=report_hash, real_path=report_name
+        )
+        pdf_path = pdf_obj.real_path
+
+        if settings.DEBUG:
+            # Serve file directly
+            f = open(
+                os.path.join(settings.BASE_DIR, "protected/client/", pdf_path), "rb"
+            )
+            return FileResponse(f)
+
+        # Tell NGINX to serve file
+        response = HttpResponse()
+        response["X-Accel-Redirect"] = "/protected/client/" + pdf_path
+        response["Content-Type"] = "application/pdf"
+        return response
+
+
+def get_report_reg_partner(request, report_hash, report_name):
+    if request.method == "GET":
+        pdf_obj = get_object_or_404(
+            register_with_partner, hash_path=report_hash, real_path=report_name
         )
         pdf_path = pdf_obj.real_path
 
