@@ -7,7 +7,14 @@ from datetime import datetime
 
 
 def update_unregistered_to_active(
-    staff_obj, customer_id, permission_method, permission_destination, permission_provider_id
+    staff_obj,
+    customer_id,
+    permission_method,
+    permission_destination,
+    permission_provider_id,
+    key,
+    real_path,
+    hash_path,
 ):
     customer_register_with_partner = register_with_partner.objects.get(
         customer_id=customer_id, partner_id=settings.PARTNER_ID
@@ -22,4 +29,9 @@ def update_unregistered_to_active(
     customer_register_with_partner.permission_date = datetime.now()
     customer_register_with_partner.clientship_status = "active"
     customer_register_with_partner.permission_provider = permission_provider_id
+
+    customer_register_with_partner.key = key
+    customer_register_with_partner.hash_path = hash_path
+    customer_register_with_partner.real_path = real_path
+
     customer_register_with_partner.save()

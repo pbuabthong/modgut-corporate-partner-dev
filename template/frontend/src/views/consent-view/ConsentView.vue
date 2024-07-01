@@ -9,7 +9,9 @@
     <Message v-if="displayMessage.isShown" :severity="displayMessage.severity" :closable="false">
       {{ displayMessage.message }}
     </Message>
-    <div class="tw-relative sm:tw-block md:tw-hidden">
+    <PDFAccordion :consentInfo="consentInfo" :regPartnerInfo="regPartnerInfo" :parentRegPartnerInfo="parentRegPartnerInfo"/>
+    <!--  -->
+    <!-- <div class="tw-relative sm:tw-block md:tw-hidden">
       <div
         class="tw-w-full tw-aspect-a4 lg:tw-aspect-video tw-bg-black tw-absolute tw-bg-opacity-50 tw-flex tw-items-center tw-justify-center"
       >
@@ -22,14 +24,13 @@
         />
       </div>
       <object :data="consentFile" type="application/pdf" width="100%"></object>
-    </div>
-    <iframe
+    </div> -->
+    <!-- <iframe
       id="consent"
       :src="`${consentFile}`"
       class="tw-w-full tw-aspect-a4 lg:tw-aspect-video tw-hidden md:tw-block"
-    ></iframe>
-    <PDFViewer />
-    <div class="tw-mt-6">
+    ></iframe> -->
+    <!-- <div class="tw-mt-6">
       <div class="tw-grid sm:tw-grid-cols-2 tw-gap-6">
         <InputBox
           id="consent-number-given"
@@ -60,7 +61,7 @@
           readOnly
         />
       </div>
-    </div>
+    </div> -->
   </div>
 </template>
 
@@ -68,9 +69,12 @@
 import { ref } from 'vue'
 import axios, { AxiosError } from 'axios'
 
-import { IConsentInfo } from '@/types/data'
-import { CONSENT_INFO_INIT_STATE } from '@/defaults'
+import { IConsentInfo, IRegPartnerInfo } from '@/types/data'
+import { CONSENT_INFO_INIT_STATE, REG_PARTNER_INFO_INIT_STATE } from '@/defaults'
 
+import PDFAccordion from '../consent-view/components/PDFAccordion.vue'
+import Accordion from 'primevue/accordion'
+import AccordionTab from 'primevue/accordiontab'
 import InputBox from '@/components/InputBox.vue'
 import Message from 'primevue/message'
 import Button from '@/components/Button.vue'
@@ -88,22 +92,29 @@ const { displayMessage } = useDisplayMessage()
 import { useError } from '@/composables/error'
 const { getResponseErrorMessage } = useError()
 
-const consentInfo = ref<IConsentInfo>({ ...CONSENT_INFO_INIT_STATE })
-const consentFile = ref()
-
 // Active Consent ------------------------------------
+
+import { useConsent } from '@/composables/consent'
+const { getConsentInfo } = useConsent()
+
+const consentInfo = ref<IConsentInfo>({ ...CONSENT_INFO_INIT_STATE })
+const regPartnerInfo = ref<IRegPartnerInfo>({ ...REG_PARTNER_INFO_INIT_STATE })
+const parentRegPartnerInfo = ref<IRegPartnerInfo>({ ...REG_PARTNER_INFO_INIT_STATE })
+
+const consentFile = ref()
+const accordions = ref([
+  { title: 'Title 1', icon: '', file_path: undefined },
+  { title: 'Title 2', icon: '', file_path: undefined },
+  { title: 'Title 3', icon: '', file_path: undefined },
+  { title: 'Title 4', icon: '', file_path: undefined },
+])
 
 async function getActiveConsent() {
   try {
-    const result = await axios({
-      method: 'GET',
-      url: `/api/consent/info`,
-      params: { user_id: route.params.customer_id },
-    })
-    consentInfo.value = result.data as IConsentInfo
-    
-    consentInfo.value.consent_date = dayjs(consentInfo.value.consent_date).format('DD/MM/YYYY')
-    consentFile.value = `${window.location.origin}/api/consent/files/${result.data.file_path}`
+    const result = await getConsentInfo(Number(route.params.customer_id))
+    consentInfo.value = result.consent
+    regPartnerInfo.value = result.reg_partner
+    parentRegPartnerInfo.value = result.parent_reg_partner
   } catch (error) {
     console.error(error)
     displayMessage.value.severity = 'error'

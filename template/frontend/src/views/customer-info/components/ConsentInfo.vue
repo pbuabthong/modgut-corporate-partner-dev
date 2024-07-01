@@ -1,38 +1,54 @@
 <template>
   <Container notitle>
     <Message :displayMessage="displayMessage" />
-    <iframe
-      v-if="consentFile"
-      id="consent"
-      :src="`${consentFile}#view=fit`"
-      class="tw-w-full tw-h-fit tw-aspect-a4 lg:tw-aspect-video"
-    ></iframe>
-    <div class="tw-mt-6">
+    <Accordion :activeIndex="0" expandIcon="pi pi-chevron-up">
+      <AccordionTab v-for="consent in consentInfo">
+        <template #header>
+          <div class="tw-flex tw-justify-between tw-w-full">
+            <div class="tw-flex tw-items-center" v-if="consent">
+              <p :class="consent.accordion.icon" class="tw-w-10"></p>
+              <p>{{ t(consent.accordion.titleI18N) }}</p>
+              <!-- <p class="fa-solid fa-circle-check tw-w-10 tw-text-emerald-500"></p> -->
+            </div>
+            <Button
+              :label="t('title.download')"
+              icon="fa-solid fa-download"
+              size="large"
+              class="c-btn-pri tw-mr-4"
+            />
+          </div>
+        </template>
+        <iframe
+          id="consent"
+          :src="consent?.file_path"
+          class="tw-w-full tw-aspect-a4 lg:tw-aspect-video tw-hidden md:tw-block"
+        ></iframe>
+        <div class="tw-mt-6">
       <div class="tw-grid tw-grid-cols-2 tw-gap-6 tw-items-end">
         <InputBox
           id="consent-number-given"
-          :modelValue="consentInfo.amount"
+          :modelValue="consent?.amount"
           :label="t('title.consentNumberGiven')"
           :disabled="true"
           readOnly
         />
         <InputBox
           id="consent-method"
-          :modelValue="consentInfo.consent_method"
+          :modelValue="consent?.consent_method"
           :label="t('title.consentMethod')"
           :disabled="true"
           readOnly
         />
         <InputBox
           id="consent-date"
-          :modelValue="consentInfo.consent_date"
+          :modelValue="consent?.consent_date"
           :label="t('date.consent')"
           :disabled="true"
           readOnly
         />
         <InputBox
           id="consent-advisor"
-          :modelValue="consentInfo.consent_requester"
+          :modelValue="consent?.consent_requester"
           :label="t('title.consentRequester')"
           :disabled="true"
           readOnly
@@ -53,6 +69,14 @@
         />
       </div>
     </div>
+      </AccordionTab>
+    </Accordion>
+    <!-- <iframe
+      v-if="consentFile"
+      id="consent"
+      :src="`${consentFile}#view=fit`"
+      class="tw-w-full tw-h-fit tw-aspect-a4 lg:tw-aspect-video"
+    ></iframe> -->
   </Container>
   <ConsentWarningDialog
     ref="consentWarningDialog"
@@ -64,6 +88,8 @@ import { ref, onMounted } from 'vue'
 import axios, { AxiosError } from 'axios'
 import dayjs from 'dayjs'
 
+import Accordion from 'primevue/accordion'
+import AccordionTab from 'primevue/accordiontab'
 import Message from '@/components/Message.vue'
 import Button from '@/components/Button.vue'
 import InputBox from '@/components/InputBox.vue'
@@ -107,8 +133,11 @@ async function getConsentInfo() {
 
     // Set consent info
     consentInfo.value = result.data as IConsentInfo
-    consentInfo.value.consent_date = dayjs(consentInfo.value.consent_date).format('DD/MM/YYYY')
-    consentFile.value = `${window.location.origin}/api/consent/files/${result.data.file_path}`
+    consentInfo.value.consent.file_path = `${window.location.origin}/api/consent/files/${consentInfo.value.consent.file_path}`
+    console.log(consentInfo.value)
+
+    // consentInfo.value.consent_date = dayjs(consentInfo.value.consent_date).format('DD/MM/YYYY')
+    // consentFile.value = `${window.location.origin}/api/consent/files/${result.data.file_path}`
   } catch (error) {
     console.error(error)
     displayMessage.value.severity = 'error'
