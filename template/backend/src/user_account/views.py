@@ -48,10 +48,9 @@ from .utils import (
 
 from .validators import validate_customer_data
 
-from datetime import datetime
+from datetime import datetime, date
 
 import logging
-from datetime import datetime
 
 logging = logging.getLogger(__name__)
 
@@ -411,6 +410,7 @@ class User(APIView):
                     permission_provider=parent_id
                     if parent_id is not None
                     else customer_account_user.id,
+                    permission_date=date.now()
                 )
                 customer_register_with_partner.save()
 

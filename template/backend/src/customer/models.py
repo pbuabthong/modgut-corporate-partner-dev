@@ -12,6 +12,7 @@ SECRET_KEY = (
 # Create your models here.
 class register_with_partner(models.Model):
     PERMISSION_METHODS = [
+        ('default', 'Partner Default'),
         ('partner_sms', 'Partner SMS'),
         ('partner_email', 'Partner Email'),
         ('partner_paper', 'Partner Paper'),
@@ -26,7 +27,7 @@ class register_with_partner(models.Model):
     permission_method = models.CharField(max_length=50, choices=PERMISSION_METHODS, default="default")
     permission_destination = models.CharField(max_length=100, default="default")
     permission_requester = models.ForeignKey(User, on_delete=models.CASCADE)
-    permission_date = models.DateField(auto_now_add=True)
+    permission_date = models.DateField(null=True)
 
     permission_provider = models.IntegerField()
     protected_pwd = models.CharField(max_length=1, null=True)
