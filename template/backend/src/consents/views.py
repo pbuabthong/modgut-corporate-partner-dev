@@ -360,7 +360,9 @@ class ConsentResponse(APIView):
 
             # Get customer object
             customer_obj = customer.objects.get(id=uid)
-            customer_data = UserInfoSerializer(customer_obj, context={ "request": request }).data
+            customer_data = UserInfoSerializer(
+                customer_obj, context={"request": request}
+            ).data
 
             logging.info(f"Customer ({customer_obj.id}) was going to give consent.")
             return JsonResponse(
@@ -661,46 +663,46 @@ class ConsentResponse(APIView):
                     status=status.HTTP_500_INTERNAL_SERVER_ERROR,
                 )
 
-        # Create Reg Partner PDF for Adult and Minor customer
-        if not customer_is_partner_customer:
-            if is_minor_customer:
-                real_path = reg_partner_minor_create_pdf(
-                    request,
-                    customer_id,
-                    custom_user_obj,
-                    custom_user_obj_parent,
-                    "01",
-                )
-            else:
-                real_path = reg_partner_adult_create_pdf(
-                    request,
-                    customer_id,
-                    custom_user_obj,
-                    "01",
-                )
+            try:
+                # Create Reg Partner PDF for Adult and Minor customer
+                if not customer_is_partner_customer:
+                    if is_minor_customer:
+                        real_path = reg_partner_minor_create_pdf(
+                            request,
+                            customer_id,
+                            custom_user_obj,
+                            custom_user_obj_parent,
+                            "01",
+                        )
+                    else:
+                        real_path = reg_partner_adult_create_pdf(
+                            request,
+                            customer_id,
+                            custom_user_obj,
+                            "01",
+                        )
 
-        use_hash, key = hash_route_to_view_pdf_consent(real_path)
-        owner_pwd = LIST_PROTECTED_PDF_PWD[random.randint(0, 4)]
+                    use_hash, key = hash_route_to_view_pdf_consent(real_path)
+                    owner_pwd = LIST_PROTECTED_PDF_PWD[random.randint(0, 4)]
 
-        try:
-            system_process_and_encrypt_pdf(
-                real_path=real_path,
-                folder_name="reg_partner",
-                customer_id=customer_id,
-                owner_pwd=owner_pwd,
-            )
-        except Exception as error:
-            logging.error(
-                f"customer({customer_id}) failed to give consent while encrypting reg partner pdf: Error occurred, {error}."
-            )
-            return JsonResponse(
-                {
-                    "error": "Internal server error.",
-                    "error_i18n": "error500",
-                    "info": str(error),
-                },
-                status=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            )
+                    system_process_and_encrypt_pdf(
+                        real_path=real_path,
+                        folder_name="reg_partner",
+                        customer_id=customer_id,
+                        owner_pwd=owner_pwd,
+                    )
+            except Exception as error:
+                logging.error(
+                    f"customer({customer_id}) failed to give consent while encrypting reg partner pdf: Error occurred, {error}."
+                )
+                return JsonResponse(
+                    {
+                        "error": "Internal server error.",
+                        "error_i18n": "error500",
+                        "info": str(error),
+                    },
+                    status=status.HTTP_500_INTERNAL_SERVER_ERROR,
+                )
 
         # Updated Partner Petmission
         try:
@@ -717,7 +719,7 @@ class ConsentResponse(APIView):
                     key=key,
                     hash_path=use_hash,
                     real_path=real_path,
-                    owner_pwd=LIST_PROTECTED_PDF_PWD.index(owner_pwd)
+                    owner_pwd=LIST_PROTECTED_PDF_PWD.index(owner_pwd),
                 )
                 logging.info(
                     f"Customer (id:{customer_id}) has successfully update permission for partner."
@@ -730,25 +732,25 @@ class ConsentResponse(APIView):
                 },
             )
 
-        # Create Reg Partner PDF for Parent
-        if is_minor_customer and not parent_is_partner_customer:
-            real_path = reg_partner_adult_create_pdf(
-                request,
-                parent_id,
-                custom_user_obj_parent,
-                "01",
-            )
-
-        use_hash, key = hash_route_to_view_pdf_consent(real_path)
-        owner_pwd = LIST_PROTECTED_PDF_PWD[random.randint(0, 4)]
-
         try:
-            system_process_and_encrypt_pdf(
-                real_path=real_path,
-                folder_name="reg_partner",
-                customer_id=parent_id,
-                owner_pwd=owner_pwd,
-            )
+            # Create Reg Partner PDF for Parent
+            if is_minor_customer and not parent_is_partner_customer:
+                real_path = reg_partner_adult_create_pdf(
+                    request,
+                    parent_id,
+                    custom_user_obj_parent,
+                    "01",
+                )
+
+                use_hash, key = hash_route_to_view_pdf_consent(real_path)
+                owner_pwd = LIST_PROTECTED_PDF_PWD[random.randint(0, 4)]
+
+                system_process_and_encrypt_pdf(
+                    real_path=real_path,
+                    folder_name="reg_partner",
+                    customer_id=parent_id,
+                    owner_pwd=owner_pwd,
+                )
         except Exception as error:
             logging.error(
                 f"Parent of Minor customer (parent_id:{parent_id} customer_id:{customer_id}) failed to give consent while encrypting reg partner pdf: Error occurred, {error}."
@@ -775,7 +777,7 @@ class ConsentResponse(APIView):
                     key=key,
                     hash_path=use_hash,
                     real_path=real_path,
-                    owner_pwd=LIST_PROTECTED_PDF_PWD.index(owner_pwd)
+                    owner_pwd=LIST_PROTECTED_PDF_PWD.index(owner_pwd),
                 )
                 logging.info(
                     f"Parent of Minor customer (parent_id:{parent_id} customer_id:{customer_id}) has successfully update permission for partner."

@@ -1,7 +1,12 @@
 <template>
   <Container notitle>
     <Message :displayMessage="displayMessage" />
-    <PDFAccordion :consentInfo="consentInfo" :regPartnerInfo="regPartnerInfo" :parentRegPartnerInfo="parentRegPartnerInfo"/>
+    <PDFAccordion
+      :consentInfo="consentInfo"
+      :regPartnerInfo="regPartnerInfo"
+      :parentRegPartnerInfo="parentRegPartnerInfo"
+      :isLoading="isLoading"
+    />
   </Container>
   <ConsentWarningDialog
     ref="consentWarningDialog"
@@ -11,6 +16,9 @@
 <script lang="ts" setup>
 import { ref, onMounted } from 'vue'
 import axios, { AxiosError } from 'axios'
+
+import { useLoading } from '@/composables/loading'
+const { isLoading, setLoading } = useLoading()
 
 import PDFAccordion from '../../consent-view/components/PDFAccordion.vue'
 import Message from '@/components/Message.vue'
@@ -52,6 +60,7 @@ const consentWarningDialog = ref()
 
 async function getActiveConsent() {
   try {
+    setLoading(true)
     const result = await getConsentInfo(Number(route.params.id))
     consentInfo.value = result.consent
     regPartnerInfo.value = result.reg_partner
@@ -68,6 +77,8 @@ async function getActiveConsent() {
       displayMessage.value.message = t('error.unknown')
     }
     displayMessage.value.isShown = true
+  } finally {
+    setLoading(false)
   }
   // try {
 

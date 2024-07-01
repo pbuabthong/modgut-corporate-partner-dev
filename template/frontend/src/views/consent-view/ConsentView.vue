@@ -9,13 +9,21 @@
     <Message v-if="displayMessage.isShown" :severity="displayMessage.severity" :closable="false">
       {{ displayMessage.message }}
     </Message>
-    <PDFAccordion :consentInfo="consentInfo" :regPartnerInfo="regPartnerInfo" :parentRegPartnerInfo="parentRegPartnerInfo"/>
+    <PDFAccordion
+      :consentInfo="consentInfo"
+      :regPartnerInfo="regPartnerInfo"
+      :parentRegPartnerInfo="parentRegPartnerInfo"
+      :isLoading="isLoading"
+    />
   </div>
 </template>
 
 <script lang="ts" setup>
 import { ref } from 'vue'
 import { AxiosError } from 'axios'
+
+import { useLoading } from '@/composables/loading'
+const { isLoading, setLoading } = useLoading()
 
 import { IConsentInfo, IRegPartnerInfo } from '@/types/data'
 import { CONSENT_INFO_INIT_STATE, REG_PARTNER_INFO_INIT_STATE } from '@/defaults'
@@ -46,7 +54,10 @@ const parentRegPartnerInfo = ref<IRegPartnerInfo>({ ...REG_PARTNER_INFO_INIT_STA
 
 async function getActiveConsent() {
   try {
+    setLoading(true)
     const result = await getConsentInfo(Number(route.params.customer_id))
+    console.log(result);
+    
     consentInfo.value = result.consent
     regPartnerInfo.value = result.reg_partner
     parentRegPartnerInfo.value = result.parent_reg_partner
@@ -62,6 +73,8 @@ async function getActiveConsent() {
       displayMessage.value.message = t('error.unknown')
     }
     displayMessage.value.isShown = true
+  } finally {
+    setLoading(false)
   }
 }
 

@@ -23,7 +23,7 @@
           />
         </div>
       </template>
-      <div v-if="consentInfo.file_path">
+      <div v-if="!isLoading">
         <iframe
           id="consent"
           :src="getConsentFileUrl(consentInfo.file_path)"
@@ -44,7 +44,7 @@
           <object :data="consentInfo.file_path" type="application/pdf" width="100%"></object>
         </div>
       </div>
-      <ProgressSpinner class="tw-w-full" v-else />
+      <LoadingScreen v-else />
       <div class="tw-mt-6">
         <div class="tw-grid sm:tw-grid-cols-2 tw-gap-6">
           <InputBox
@@ -77,23 +77,23 @@
           />
         </div>
         <div class="tw-text-right tw-mt-5">
-        <Button
-        v-if="route.name=='customerInfo'"
-          @click="
-            router.push({
-              name: 'consentTypes',
-              query: { isWithdraw: 'true', cid: route.params.id },
-            })
-          "
-          :label="t('action.consentWithdraw')"
-          icon="fa-solid fa-times"
-          size="large"
-          class="c-btn-tri-light tw-pl-[0.6rem]"
-        />
-      </div>
+          <Button
+            v-if="route.name == 'customerInfo'"
+            @click="
+              router.push({
+                name: 'consentTypes',
+                query: { isWithdraw: 'true', cid: route.params.id },
+              })
+            "
+            :label="t('action.consentWithdraw')"
+            icon="fa-solid fa-times"
+            size="large"
+            class="c-btn-tri-light tw-pl-[0.6rem]"
+          />
+        </div>
       </div>
     </AccordionTab>
-    <AccordionTab>
+    <AccordionTab v-if="regPartnerInfo.file_path">
       <template #header>
         <div class="tw-w-full tw-flex tw-justify-between">
           <div class="tw-flex tw-items-center">
@@ -117,7 +117,7 @@
           />
         </div>
       </template>
-      <div v-if="regPartnerInfo.file_path">
+      <div v-if="!isLoading">
         <iframe
           id="reg_partner"
           :src="getConsentFileUrl(regPartnerInfo.file_path)"
@@ -138,7 +138,7 @@
           <object :data="regPartnerInfo.file_path" type="application/pdf" width="100%"></object>
         </div>
       </div>
-      <ProgressSpinner class="tw-w-full" v-else />
+      <LoadingScreen v-else />
       <div class="tw-mt-6">
         <div class="tw-grid sm:tw-grid-cols-2 tw-gap-6">
           <InputBox
@@ -172,7 +172,7 @@
         </div>
       </div>
     </AccordionTab>
-    <AccordionTab>
+    <AccordionTab v-if="parentRegPartnerInfo.file_path">
       <template #header
         ><div class="tw-w-full tw-flex tw-justify-between">
           <div class="tw-flex tw-items-center">
@@ -192,7 +192,7 @@
           />
         </div>
       </template>
-      <div v-if="parentRegPartnerInfo.file_path">
+      <div v-if="!isLoading">
         <iframe
           id="consent"
           :src="getConsentFileUrl(parentRegPartnerInfo.file_path)"
@@ -217,7 +217,7 @@
           ></object>
         </div>
       </div>
-      <ProgressSpinner class="tw-w-full" v-else />
+      <LoadingScreen v-else />
       <div class="tw-mt-6">
         <div class="tw-grid sm:tw-grid-cols-2 tw-gap-6">
           <InputBox
@@ -259,7 +259,7 @@ import dayjs from 'dayjs'
 
 import Accordion from 'primevue/accordion'
 import AccordionTab from 'primevue/accordiontab'
-import ProgressSpinner from 'primevue/progressspinner'
+import LoadingScreen from '@/components/built-in/LoadingScreen.vue'
 import InputBox from '@/components/InputBox.vue'
 
 import { IConsentInfo, IRegPartnerInfo } from '@/types/data'
@@ -274,6 +274,7 @@ defineProps<{
   consentInfo: IConsentInfo
   regPartnerInfo: IRegPartnerInfo
   parentRegPartnerInfo: IRegPartnerInfo
+  isLoading: boolean
 }>()
 
 function getConsentFileUrl(file_path: string) {
