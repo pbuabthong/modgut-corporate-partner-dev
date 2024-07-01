@@ -197,7 +197,7 @@ async function getKitPackage(hash_code: string) {
   isChecking.value = true
   try {
     displayMessage.value.isShown = false
-    const params = { hash_code }
+    const params = { hash_code, user_id: route.query.cid }
     const result = await axios.get('/api/kit/package', { params })
     havePackageName.value = result.data.package_name ? true : false
     kit.package_name = result.data.package_name
