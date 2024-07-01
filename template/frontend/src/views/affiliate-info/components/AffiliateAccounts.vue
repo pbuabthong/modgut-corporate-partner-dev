@@ -118,7 +118,6 @@ import AdditionalRolesBadge from '@/views/accounts/components/AdditionalRolesBad
 
 import headers from '@/views/account-form/configs/headers.json'
 import { getStatusClasses } from '@/utils/style'
-import { getFullname } from '@/utils/profile'
 import { IAccount, IAccountDT, IAffiliate, IMaximumAccounts } from '@/types/data'
 
 import { useI18n } from 'vue-i18n'
@@ -126,4 +125,7 @@ const { t } = useI18n()
 
 import { useRouter } from 'vue-router'
 const router = useRouter()
+
+import { useName } from '@/composables/name'
+const { getFullname } = useName()
 </script>

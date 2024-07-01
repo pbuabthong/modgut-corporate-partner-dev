@@ -72,8 +72,6 @@ import { ref, PropType } from 'vue'
 import InputBox from '@/components/InputBox.vue'
 import Dialog from '@/components/Dialog.vue'
 
-import { getFullname } from '@/utils/profile'
-
 const props = defineProps({
   customer: { type: Object as PropType<ICustomerProfile>, require: true },
   parent: { type: Object as PropType<IParentProfile>, require: true },
@@ -85,6 +83,9 @@ const route = useRoute()
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
+
+import { useName } from '@/composables/name'
+const { getFullname } = useName()
 
 const visible = ref(false)
 defineExpose({ visible })

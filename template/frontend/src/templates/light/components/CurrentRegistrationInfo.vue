@@ -31,9 +31,6 @@ const route = useRoute()
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
 
-import { useFormatter } from '@/composables/formatter'
-const { appendNameTitle } = useFormatter()
-
 // Customer Info --------------------------------------------------
 
 import {
@@ -61,7 +58,7 @@ const data = computed(() =>
   [
     [
       identifier.value.parent_fullname ? t('title.minorName') : t('title.customerName'),
-      appendNameTitle(identifier.value.fullname, identifier.value.titleI18N),
+      identifier.value.fullname,
     ],
     [t('title.birthDate'), formatDate(identifier.value.dob) || ''],
     [
@@ -75,12 +72,7 @@ const data = computed(() =>
 )
 
 const parentData = computed(() =>
-  [
-    [
-      t('title.parentName'),
-      appendNameTitle(identifier.value.parent_fullname, identifier.value.parent_titleI18N),
-    ],
-  ].filter((item) => item[1])
+  [[t('title.parentName'), identifier.value.parent_fullname]].filter((item) => item[1])
 )
 
 // ----------------------------------------------------------------
