@@ -2,10 +2,10 @@ import { IChoice } from '@/types'
 import {
   ICustomerProfile,
   IParentProfile,
-  ICustomerIdentifier,
   ICustomerRegistrationIdentifier,
   ITitleGenderMap,
   IConsentInfo,
+  ICustomerIdentifier,
 } from '@/types/data'
 
 import UNDERLYING_DISEASES_LIST from '@/assets/json/underlying-diseases.json'
@@ -71,22 +71,17 @@ export const CUSTOMER_PROFILE_FORM_INIT_STATE: ICustomerProfile = {
 
 export const CUSTOMER_IDENTIFIER_INIT_STATE: ICustomerIdentifier = {
   hn: '',
-  titleI18N: '',
   fullname: '',
   dob: '',
-  parent_titleI18N: '',
-  parent_fullname: '',
 }
 
 export const CUSTOMER_REGISTRATION_STORE_INIT_STATE: ICustomerRegistrationIdentifier = {
   id: undefined,
   hn: '',
-  titleI18N: '',
   fullname: '',
   dob: '',
   parent_identification_card_number: undefined,
-  parent_titleI18N: undefined,
-  parent_fullname: undefined,
+  parent_fullname: '',
 }
 
 export const PROFILE_NATIONALITY_OTHER_CHOICES: IChoice[] = NATIONALITY_LIST.map((nation) => ({

@@ -18,9 +18,12 @@ import {
   IRelatedAffiliate,
   IRelatedAffiliateDT,
 } from '@/types/data'
-import { getFullname, getTitleI18N } from '@/utils/profile'
+
+import { useName } from '@/composables/name'
 
 export function useCustomer() {
+  const { getFullname } = useName()
+
   const customerProfile = ref<ICustomerProfile>({ ...CUSTOMER_PROFILE_FORM_INIT_STATE })
   const customerRegistrationIdentifier = ref<ICustomerRegistrationIdentifier>({
     ...CUSTOMER_REGISTRATION_STORE_INIT_STATE,
@@ -107,7 +110,6 @@ export function useCustomer() {
   function formatRegistrationIdentifier(customer: ICustomerProfile) {
     const identifier = {
       hn: customer.hn,
-      titleI18N: getTitleI18N(customer),
       fullname: getFullname(customer),
       dob: customer.dob,
     } as ICustomerRegistrationIdentifier
@@ -119,7 +121,6 @@ export function useCustomer() {
     return {
       ...identifier,
       parent_identification_card_number: customer.parent_profile.identification_card_number,
-      parent_titleI18N: getTitleI18N(customer.parent_profile),
       parent_fullname: getFullname(customer.parent_profile),
     }
   }
@@ -157,8 +158,6 @@ export function useCustomer() {
     const result = await axios.get('/api/partner-customer/is-permitted', { params })
     return result.data as ICustomerPermissionStatus
   }
-
-
 
   return {
     customerProfile,

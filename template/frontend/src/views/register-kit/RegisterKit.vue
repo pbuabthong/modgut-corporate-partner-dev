@@ -160,8 +160,10 @@ const showKitInfo = ref(false)
 
 // Doctors ------------------------------------------------------
 
-import { getFullname } from '@/utils/profile'
 import { ROLE_IDS } from '@/modules/role'
+
+import { useName } from '@/composables/name'
+const { getFullname } = useName()
 
 const doctors = ref<IChoice[]>([])
 

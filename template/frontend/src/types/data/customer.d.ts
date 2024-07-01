@@ -90,22 +90,14 @@ export interface ICustomerProfile extends IParentProfile {
 
 export interface ICustomerIdentifier {
   hn: string
-  titleI18N: string
   fullname: string
   dob: string
-  parent_titleI18N: string | null | undefined
-  parent_fullname: string | null | undefined
 }
 
-export interface ICustomerRegistrationIdentifier {
+export interface ICustomerRegistrationIdentifier extends ICustomerIdentifier {
   id: number | undefined
-  hn: string
-  titleI18N: string
-  fullname: string
-  dob: string
   parent_identification_card_number: string | null | undefined
-  parent_titleI18N: string | null | undefined
-  parent_fullname: string | null | undefined
+  parent_fullname: string
 }
 
 export interface IExistingCustomerDT {

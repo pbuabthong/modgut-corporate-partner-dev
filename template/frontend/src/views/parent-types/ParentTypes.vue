@@ -22,12 +22,7 @@
           <template #label>
             <div>
               <p>
-                {{
-                  appendNameTitle(
-                    storedCustomerIdentifier.parent_fullname,
-                    storedCustomerIdentifier.parent_titleI18N
-                  )
-                }}
+                {{ storedCustomerIdentifier.parent_fullname }}
               </p>
               <div class="tw-text-base tw-mt-2">
                 <p>{{ t('title.citizenId') }}</p>
@@ -61,9 +56,6 @@ const { t } = useI18n()
 import { useRouter, useRoute } from 'vue-router'
 const router = useRouter()
 const route = useRoute()
-
-import { useFormatter } from '@/composables/formatter'
-const { appendNameTitle } = useFormatter()
 
 // Customer Information --------------------------------------------------
 

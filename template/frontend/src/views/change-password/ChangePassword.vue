@@ -121,11 +121,13 @@ function handleGoingBack() {
 import { fields } from './configs/passwordConfig'
 
 import { accountAuthStore } from '@/stores/auth'
-import { getFullname } from '@/utils/profile'
 
 import { CHANGE_PASSWORD_INIT_STATE } from '@/defaults'
 import { InputBoxType } from '@/types'
 import { IPassword } from '@/types/data'
+
+import { useName } from '@/composables/name'
+const { getFullname } = useName()
 
 const data = ref<IPassword>({ ...CHANGE_PASSWORD_INIT_STATE })
 

@@ -55,9 +55,8 @@ import HealthDetail from './components/HealthDetail.vue'
 import InlineDisplay from '@/components/InlineDisplay.vue'
 import SelectButton from '@/components/SelectButton.vue'
 
-import { ICustomerProfile } from '@/types/data'
+import { ICustomerIdentifier, ICustomerProfile } from '@/types/data'
 import { CUSTOMER_IDENTIFIER_INIT_STATE, CUSTOMER_PROFILE_FORM_INIT_STATE } from '@/defaults'
-import { getFullname, getTitleI18N } from '@/utils/profile'
 
 import { onBeforeRouteLeave, useRoute } from 'vue-router'
 const route = useRoute()
@@ -71,25 +70,22 @@ const { getResponseErrorMessage } = useError()
 import { useDisplayMessage } from '@/composables/displayMessage'
 const { displayMessage } = useDisplayMessage()
 
+import { useName } from '@/composables/name'
+const { getFullname } = useName()
+
 // Customer Info --------------------------------------------------
 
 import { refreshCustomerStore, clearCustomerStore } from '@/stores/customer'
 
-interface ICustomer {
-  hn: string
-  fullname: string
-  dob: string
-}
-
 const customer = ref<ICustomerProfile>({ ...CUSTOMER_PROFILE_FORM_INIT_STATE })
-const identifier = ref<ICustomer>({ ...CUSTOMER_IDENTIFIER_INIT_STATE })
+const identifier = ref<ICustomerIdentifier>({ ...CUSTOMER_IDENTIFIER_INIT_STATE })
 
 async function initCustomerInfo() {
   try {
     customer.value = await refreshCustomerStore(parseInt(route.params.id as string))
     identifier.value = {
       hn: customer.value.hn,
-      fullname: `${t(`${getTitleI18N(customer.value)}`)} ${getFullname(customer.value)}`,
+      fullname: getFullname(customer.value),
       dob: customer.value.dob,
     }
   } catch (error) {

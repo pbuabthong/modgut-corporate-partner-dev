@@ -48,7 +48,6 @@ import { PropType, ref } from 'vue'
 import Dialog from '@/components/Dialog.vue'
 
 import { IAffiliate, ICustomerProfile, IParentProfile } from '@/types/data'
-import { getFullname } from '@/utils/profile'
 
 import { useRoute } from 'vue-router'
 const route = useRoute()
@@ -62,6 +61,9 @@ const emit = defineEmits(['confirm'])
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
+
+import { useName } from '@/composables/name'
+const { getFullname } = useName()
 
 const visible = ref(false)
 

@@ -139,7 +139,8 @@ const sortOrderingMap = ref({
 
 // Get kits --------------------------------------------------
 
-import { getTestKits } from '@/modules/kit'
+import { useKit } from '@/composables/kit'
+const { getTestKits } = useKit()
 
 const kits = ref<ITestKitDT[]>([])
 

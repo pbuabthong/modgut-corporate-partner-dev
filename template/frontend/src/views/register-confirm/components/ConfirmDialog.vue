@@ -48,7 +48,6 @@ import { PropType, ref } from 'vue'
 
 import Dialog from '@/components/Dialog.vue'
 
-import { getFullname } from '@/utils/profile'
 import { ICustomerProfile, ITestKitPackage, ITestKitRegistration } from '@/types/data'
 
 defineProps({
@@ -60,6 +59,9 @@ const emit = defineEmits(['confirm'])
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
+
+import { useName } from '@/composables/name'
+const { getFullname } = useName()
 
 const visible = ref(false)
 

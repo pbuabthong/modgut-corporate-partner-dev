@@ -42,6 +42,7 @@
 import { ref, computed } from 'vue'
 
 import Container from '@/components/Container.vue'
+import InlineDisplay from '@/components/InlineDisplay.vue'
 import Tab from '@/components/Tab.vue'
 import Detail from './components/Detail.vue'
 import Questionnaire from './components/Questionnaire.vue'
@@ -82,12 +83,6 @@ if (!route.query.section) changeTab('detail')
 
 import { AxiosError } from 'axios'
 
-import {
-  getTestKit,
-  formatTestKitInfo,
-  formatTestOrder,
-  formatTestKitAffiliateInfo,
-} from '@/modules/kit'
 import { ICustomerProfile, ITestKitInfo, ITestOrderInfo, ITestKitAffiliateInfo } from '@/types/data'
 import {
   CUSTOMER_PROFILE_FORM_INIT_STATE,
@@ -95,6 +90,9 @@ import {
   TEST_ORDER_INFO_INIT_STATE,
   TEST_KIT_AFFILIATE_INFO_INIT_STATE,
 } from '@/defaults'
+
+import { useKit } from '@/composables/kit'
+const { getTestKit, formatTestKitInfo, formatTestOrder, formatTestKitAffiliateInfo } = useKit()
 
 const order = ref<ITestOrderInfo>({ ...TEST_ORDER_INFO_INIT_STATE })
 const kit = ref<ITestKitInfo>(JSON.parse(JSON.stringify(TEST_KIT_INFO_INIT_STATE)))
@@ -123,18 +121,20 @@ initKitDetail()
 // --------------------------------------------------
 
 // Card Info ----------------------------------------
-import { getFullname, getTitleI18N } from '@/utils/profile'
+
 import { ITestKitCard } from '@/types/data'
 import { TEST_KIT_CARD_INIT_STATE } from '@/defaults'
-import InlineDisplay from '@/components/InlineDisplay.vue'
 import { cardConfig } from './configs/kitCardConfig'
+
+import { useName } from '@/composables/name'
+const { getFullname } = useName()
 
 const cardInfo = ref<ITestKitCard>({ ...TEST_KIT_CARD_INIT_STATE })
 
 function setCardInfo(lab_test: any, customer: ICustomerProfile) {
   cardInfo.value = {
     hn: customer.hn,
-    customer: t(`${getTitleI18N(customer)}`) + ' ' + getFullname(customer),
+    customer: getFullname(customer),
     lab_number: lab_test.lab_number,
     doctor_partner: getFullname(lab_test.doctor_partner),
     affiliate: { th: lab_test.affiliate.name_th, en: lab_test.affiliate.name_en },

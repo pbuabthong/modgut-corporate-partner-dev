@@ -136,7 +136,6 @@ import MinorPermissionPlainText from '../consent-give/components/MinorPermission
 import PermissionPlaintext from '../consent-give/components/PermissionPlainText.vue'
 
 import { getCSRFConfig } from '@/utils/auth'
-import { getFullname } from '@/utils/profile'
 import { scrollToBottom } from '@/utils/screen'
 
 import i18n from '@/i18n'
@@ -155,6 +154,9 @@ const { displayMessage } = useDisplayMessage()
 
 import { useLoading } from '@/composables/loading'
 const { isLoading, setLoading } = useLoading(false)
+
+import { useName } from '@/composables/name'
+const { getFullname } = useName()
 
 // States ------------------------------------
 
