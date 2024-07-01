@@ -41,7 +41,7 @@ class partner(models.Model):
     location = models.TextField(null=True)
     primary_email = models.EmailField(null=True)
     inter_call_code = models.CharField(max_length=30, null=True)
-    primary_mobile = models.CharField(max_length=15, null=True)
+    primary_mobile = models.CharField(max_length=20, null=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 

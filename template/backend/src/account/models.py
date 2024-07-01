@@ -34,7 +34,7 @@ class User(AbstractUser):
     last_name = models.CharField('last name', max_length=150, blank=True)
     email = models.EmailField('email', null=True, unique=True)
     inter_call_code = models.CharField(max_length=30,null=True)
-    account_mobile = models.CharField('account mobile', max_length=15, null=True, unique=True)
+    account_mobile = models.CharField('account mobile', max_length=20, null=True, unique=True)
     partner =  models.ForeignKey(partner, null=True, on_delete=models.CASCADE)
     affiliate =  models.ForeignKey(affiliate, null=True, on_delete=models.CASCADE)
     belong_admin_unit = models.BooleanField(default=False)

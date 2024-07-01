@@ -454,7 +454,7 @@ def reg_partner_minor_create_pdf(
     parent_title_name = (
         parent_custom_user_obj.title
         if format_lang == "eng"
-        else mapper_thai_title_name(custom_user_obj.title)
+        else mapper_thai_title_name(parent_custom_user_obj.title)
     )
     partner_obj = partner.objects.get(id=settings.PARTNER_ID)
     partner_name = (

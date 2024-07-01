@@ -88,6 +88,7 @@ function handleCustomerUpdate(update: ICustomerProfile) {
   // Convert from ICustomerProfile to IParentProfile
   const updatedParent = convertCustomerToParentProfile(update)
   Object.assign(parent, updatedParent)
+  clearDirty()
 }
 
 // Set dirty state when customer information is updated

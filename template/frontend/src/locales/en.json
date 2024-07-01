@@ -153,6 +153,10 @@
       "and",
       "Consent"
     ],
+    "addOrSelectParent": [
+      "Create/Select",
+      "New Parent Account"
+    ],
     "adult": "Adult",
     "minor": "Minor",
     "minorInfo": "Minor Information",
@@ -160,6 +164,7 @@
     "parentInfo": "Parent Information",
     "relation": "The minor's relationship is",
     "parent": "Parent",
+    "ofMinor": "of Minor",
     "previewLogoBanner": "Preview logo on the email banner",
     "previewLogoWebsite": "Preview logo on the web application",
     "kitStatuses": "Sample Collection Kit Statuses",
@@ -357,7 +362,7 @@
     },
     "format": {
       "thaiMobile": "Must be numeric (0-9) and length 9-10 digits only.",
-      "otherMobile": "Must be numeric (0-9) only.",
+      "otherMobile": "Must be numeric (0-9) and length 5-20 digits only.",
       "thaiMobileOrEmail": "Must be numeric (0-9) or email address.",
       "thaiCitizenId": "Must be numeric (0-9) and length 13 digits only.",
       "englishName": "Must be English characters (A-Z, a-z) only.",
@@ -522,7 +527,7 @@
       "Confirm to delete this display role?",
       "The deleted data cannot be recovered."
     ],
-    "mobileWithoutZero": "Don't include the leading 0. (For example, 912345678)",
+    "mobileWithZero": "For example, 0912345678",
     "maximumAccounts": "Maximum number of active and usable accounts for each role",
     "undergoingTestKit": {
       "title": "A new sample collection kit cannot be registered with the account of this customer because this customer still has a test order that is undergoing testing.",
@@ -534,6 +539,10 @@
     },
     "confirmAddExistingCustomer": {
       "title": "Confirm adding new customer information",
+      "subtitle": "Will be added to the affiliate"
+    },
+    "confirmAddNewParent": {
+      "title": "Confirm adding new parent",
       "subtitle": "Will be added to the affiliate"
     },
     "cannotAddDisplayRole": "{role} can have only one display role.",
@@ -685,6 +694,10 @@
     "warningWhileChangeLocaleOnConsent": [
       "Your consent document is still in ",
       " language as set during account creation."
+    ],
+    "selectParentType": [
+      "Please select a parent who has the authority to give consent for the test",
+      "and provide information about the minor to the service provider"
     ],
     "adultAgeRange": "Age 18 years and older",
     "minorAgeRange": "Age 6 - 17 years",

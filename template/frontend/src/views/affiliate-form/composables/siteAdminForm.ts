@@ -50,7 +50,7 @@ export function useSiteAdminForm() {
       label: 'title.mobile',
       required: false,
       span: '2xl:tw-col-span-3 tw-col-span-12',
-      helpText: t('instruction.mobileWithoutZero'),
+      helpText: t('instruction.mobileWithZero'),
     },
     affiliate: {
       dataKey: 'affiliate',
