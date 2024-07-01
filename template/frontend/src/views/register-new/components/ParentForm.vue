@@ -130,7 +130,7 @@ async function submit() {
     parent.id = generateTemporaryIDNumber()
 
     // Validate customer information
-    const validation = validateParent(parent)
+    const validation = validateParent(parent, storedCustomer.value.pref_lang)
     if (validation.error) throw validation.error
 
     // Check minor and parent ID card duplication
