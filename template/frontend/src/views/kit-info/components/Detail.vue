@@ -101,7 +101,7 @@ import InlineDisplay from '@/components/InlineDisplay.vue'
 import Container from '@/components/Container.vue'
 
 import { ITestKitInfo, ITestOrderInfo, ICustomerProfile, ITestKitAffiliateInfo } from '@/types/data'
-import { getFullname, getTitleI18N } from '@/utils/profile'
+import { tabConfig } from '../configs/kitConfig'
 
 defineOptions({ inheritAttrs: false })
 
@@ -119,13 +119,10 @@ const { t } = useI18n()
 import { useRouter } from 'vue-router'
 const router = useRouter()
 
-import { tabConfig } from '../configs/kitConfig'
+import { useName } from '@/composables/name'
+const { getFullname } = useName()
 
-const displayName = computed(() => {
-  const title = props.customer.title && t(getTitleI18N(props.customer))
-  const fullname = getFullname(props.customer)
-  return title ? `${title} ${fullname}` : fullname
-})
+const displayName = computed(() => getFullname(props.customer))
 
 // Timeline -------------------------------------------
 
@@ -168,12 +165,15 @@ const timeline = computed(() => {
 
 // ----------------------------------------------------
 
-// Check Account Role -----------------------------------
+// Check Account Role ---------------------------------
+
 import { accountAuthStore } from '@/stores/auth'
 import { PARTNER_ROLES } from '@/defaults/account'
 const isPartnerRole = ref(false)
 const accountRoles = ref(accountAuthStore.roles)
+
 // Check if any account system_role role is included in partner role
 isPartnerRole.value = accountRoles.value.some((role) => PARTNER_ROLES.includes(role.system_role))
+
 // ----------------------------------------------------
 </script>

@@ -57,13 +57,16 @@ import { reactive } from 'vue'
 import axios from 'axios'
 
 import { accountAuthStore, cleanAccountAuthStore } from '@/stores/auth'
-import { getFullname, getDisplayRoles } from '@/utils/profile'
+import { getDisplayRoles } from '@/utils/profile'
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
 
 import { useRouter } from 'vue-router'
 const router = useRouter()
+
+import { useName } from '@/composables/name'
+const { getFullname } = useName()
 
 const menus = reactive([
   { title: 'navbar.dropdown.profile', icon: 'fa-solid fa-id-card-clip', pathName: 'profile' },

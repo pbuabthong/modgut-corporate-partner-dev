@@ -116,7 +116,6 @@ import InputBox from '@/components/InputBox.vue'
 import { accountAuthStore } from '@/stores/auth'
 import { scrollToBottom } from '@/utils/screen'
 import { IConsentInfo, ICustomerProfile } from '@/types/data'
-import { getFullname } from '@/utils/profile'
 import { getCSRFConfig } from '@/utils/auth'
 import { CONSENT_INFO_INIT_STATE, CUSTOMER_PROFILE_FORM_INIT_STATE } from '@/defaults'
 
@@ -135,6 +134,9 @@ const { displayMessage } = useDisplayMessage()
 
 import { useLoading } from '@/composables/loading'
 const { isLoading, setLoading } = useLoading(false)
+
+import { useName } from '@/composables/name'
+const { getFullname } = useName()
 
 // Customer -----------------------------------------
 

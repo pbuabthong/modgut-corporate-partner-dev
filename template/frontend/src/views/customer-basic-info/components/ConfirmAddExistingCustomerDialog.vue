@@ -68,39 +68,48 @@ import axios, { AxiosError } from 'axios'
 import Dialog from '@/components/Dialog.vue'
 import Message from 'primevue/message'
 
-import { getFullname } from '@/utils/profile'
+import { ICustomerProfile } from '@/types/data'
+
+const props = defineProps({
+  customer: { type: Object as PropType<ICustomerProfile> },
+})
+const emit = defineEmits(['success'])
+
 import { useLoading } from '@/composables/loading'
 const { isLoading, setLoading } = useLoading(false)
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
 
-import { ICustomerProfile } from '@/types/data'
+import { useName } from '@/composables/name'
+const { getFullname } = useName()
 
 const visible = ref(false)
+
 defineExpose({ visible })
 
-const props = defineProps({
-  customer: { type: Object as PropType<ICustomerProfile> },
-})
+// Data -----------------------------------------------------------------------
+
+import { accountAuthStore } from '@/stores/auth'
 
 const hn = ref()
 
-// get affiliate
-import { accountAuthStore } from '@/stores/auth'
 const affiliate = computed(() => accountAuthStore.affiliate)
 
-// validate
+// ----------------------------------------------------------------------------
+
+// Validation -----------------------------------------------------------------
+
 import { ValidationError } from 'joi'
 import { validateHN } from '@/views/customer-info/validators/customer'
+
 import { useDisplayMessage } from '@/composables/displayMessage'
 const { displayMessage } = useDisplayMessage()
-const validationError = ref<ValidationError>()
 
 import { useError } from '@/composables/error'
 const { getResponseErrorMessage } = useError()
 
-const emit = defineEmits(['success'])
+const validationError = ref<ValidationError>()
 
 async function validation() {
   try {
@@ -139,4 +148,6 @@ async function validation() {
     setLoading(false)
   }
 }
+
+// ----------------------------------------------------------------------------
 </script>

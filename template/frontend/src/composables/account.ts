@@ -3,11 +3,14 @@ import axios from 'axios'
 
 import { IFilters, IGroupChoice } from '@/types'
 import { IAccount, IAccountDT, IAccountRole, IMaximumAccounts } from '@/types/data'
-import { getFullname } from '@/utils/profile'
 import { S1_RESERVED_ROLES } from '@/defaults/account'
 import { createRoleChoices } from '@/utils/form'
 
+import { useName } from '@/composables/name'
+
 export function useAccount() {
+  const { getFullname } = useName()
+
   const hasAffiliate = ref(false)
   const choices = ref<IGroupChoice[]>([]) // All role choices
   const ACCOUNT_ROLE_CHOICES = ref<IGroupChoice[]>([]) // Filtered role choices

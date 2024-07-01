@@ -4,26 +4,10 @@ import { IAccountRole, NameTitle } from '@/types/data'
 
 import defaultAbnormalities from '@/assets/json/abnormalities.json'
 import defaultUnderlyingDiseases from '@/assets/json/underlying-diseases.json'
-interface SeparatedName {
-  first_name: string
-  middle_name: string
-  last_name: string
-  [key: string]: any
-}
 
 interface AccountWithRole {
   roles: IAccountRole[]
   [key: string]: any
-}
-
-export function getFullname(customer: SeparatedName) {
-  if (!customer) return ''
-  const fn = customer.first_name
-  const mn = customer.middle_name
-  const ln = customer.last_name
-  if (!fn && !mn && !ln) return ''
-  if ([null, undefined, ''].includes(mn)) return `${fn} ${ln}`
-  return `${fn} ${mn} ${ln}`
 }
 
 export function getDisplayRoles(account: AccountWithRole) {
@@ -41,11 +25,6 @@ export function getBMI(weight: number, height: number) {
 
 export function getGender(title: NameTitle) {
   return TITLE_GENDER_MAP[title]
-}
-
-export function getTitleI18N(customer: SeparatedName) {
-  if (!customer.title) return ''
-  return `nameTitle.${customer.title.toLowerCase().replaceAll('.', '')}`
 }
 
 export function checkValidThaiCitizenId(cid: string) {

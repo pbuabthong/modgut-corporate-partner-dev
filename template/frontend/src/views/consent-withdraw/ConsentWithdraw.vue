@@ -86,7 +86,6 @@ import Message from 'primevue/message'
 import Checkbox from 'primevue/checkbox'
 
 import { getCSRFConfig } from '../../utils/auth'
-import { getFullname } from '../../utils/profile'
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
@@ -99,6 +98,9 @@ const { getResponseErrorMessage } = useError()
 
 import { useDisplayMessage } from '@/composables/displayMessage'
 const { displayMessage } = useDisplayMessage()
+
+import { useName } from '@/composables/name'
+const { getFullname } = useName()
 
 // States ------------------------------------
 

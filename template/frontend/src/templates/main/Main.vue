@@ -229,7 +229,7 @@
 <script setup lang="ts">
 import { watch, onMounted, ref, computed } from 'vue'
 import { accountAuthStore } from '@/stores/auth'
-import { getFullname, getDisplayRoles, getSystemRoles } from '@/utils/profile'
+import { getDisplayRoles, getSystemRoles } from '@/utils/profile'
 
 import './js/demo'
 import './js/scrollbar'
@@ -262,6 +262,9 @@ const { t } = useI18n()
 import { useRoute, useRouter } from 'vue-router'
 const route = useRoute()
 const router = useRouter()
+
+import { useName } from '@/composables/name'
+const { getFullname } = useName()
 
 onMounted(() => {
   app()

@@ -54,7 +54,7 @@ from .utils import (
 
 from .validators import validate_customer_data
 
-from datetime import datetime
+from datetime import datetime, date
 
 import logging
 import random
@@ -414,6 +414,10 @@ class User(APIView):
                     customer_id=customer_account_user.id,
                     partner=request.user.partner,
                     permission_requester=request.user,
+                    permission_date=date.today().strftime("%Y-%m-%d"),
+                    permission_provider=parent_id
+                    if parent_id is not None
+                    else customer_account_user.id,
                 )
                 customer_register_with_partner.save()
 
@@ -498,8 +502,13 @@ class User(APIView):
                 customer_register_with_partner = register_with_partner(
                     customer_id=customer_account_user.id,
                     partner=request.user.partner,
-                    permission_requester=request.user,
                     clientship_status="unregistered",
+                    permission_requester=request.user,
+                    permission_method=None,
+                    permission_destination=None,
+                    permission_provider=parent_id
+                    if parent_id is not None
+                    else customer_account_user.id,
                 )
                 customer_register_with_partner.save()
 

@@ -109,7 +109,8 @@ function handleSearch({ searches, limit }: IFilters) {
 
 // Kits ------------------------------------------------------
 
-import { getTestKits } from '@/modules/kit'
+import { useKit } from '@/composables/kit'
+const { getTestKits } = useKit()
 
 async function getRegisteredTestKits() {
   const cid = parseInt(route.params.id as string)
