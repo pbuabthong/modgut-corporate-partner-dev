@@ -15,6 +15,7 @@ def update_unregistered_to_active(
     key,
     real_path,
     hash_path,
+    owner_pwd
 ):
     customer_register_with_partner = register_with_partner.objects.get(
         customer_id=customer_id, partner_id=settings.PARTNER_ID
@@ -33,5 +34,6 @@ def update_unregistered_to_active(
     customer_register_with_partner.key = key
     customer_register_with_partner.hash_path = hash_path
     customer_register_with_partner.real_path = real_path
+    customer_register_with_partner.protected_pwd = owner_pwd
 
     customer_register_with_partner.save()
