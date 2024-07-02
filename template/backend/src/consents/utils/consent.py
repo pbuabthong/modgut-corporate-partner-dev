@@ -193,14 +193,23 @@ class PDFRegPartner(PDFConsent):
             },
         }
 
+    def id_card_number(self, id_card_number):
+        self.add_element(
+            "id_card_number",
+            id_card_number,
+        )
+
+    def birthdate(self, birthdate):
+        self.add_element("birthdate", birthdate)
+
     def partner_name(self, partner_name):
         self.add_element("partner_name", partner_name)
 
 
 def generate_real_path(folder_path, customer_id, version, consent_date, running_number):
     customer_part = f"{format(customer_id, '08d')}_cfv{version}_{consent_date.strftime('%d%m%Y')}_{running_number}.pdf"
-    if folder_path.split('/')[1] == 'reg_partner':
-        customer_part = f"{format(customer_id, '08d')}_p{settings.PARTNER_ID}_" + customer_part
+    if folder_path.split("/")[1] == "reg_partner":
+        customer_part = f"{format(customer_id, '08d')}_p{settings.PARTNER_ID}_cfv{version}_{consent_date.strftime('%d%m%Y')}_{running_number}.pdf"
     return f"{folder_path}/{customer_part}"
 
 
@@ -222,8 +231,10 @@ def create_pdf(
         writer.addpage(page)
         PageMerge(writer.pagearray[i]).add(reader.pages[i]).render()
 
-    real_path = generate_real_path(folder_path, customer_id, version, consent_date, running_number)
-    
+    real_path = generate_real_path(
+        folder_path, customer_id, version, consent_date, running_number
+    )
+
     writer.write(os.path.join(PROJECT_DIR, f"protected/client/{real_path}"))
     return real_path
 
@@ -519,4 +530,14 @@ def reg_partner_minor_create_pdf(
         version,
         consent_date,
         running_number,
+    )
+
+
+def check_is_store_in_system(real_path):
+    return os.path.exists(
+        os.path.join(
+            settings.BASE_DIR,
+            "protected/client/",
+            real_path,
+        )
     )
