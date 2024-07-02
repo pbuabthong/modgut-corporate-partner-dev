@@ -1257,7 +1257,7 @@ class ConsentInfo(APIView):
             is_minor_customer = customer_obj.parent is not None
             reg_partner_data = None
             parent_reg_partner_data = None
-            # TODO: ต้องไม่ใช้พาร์ทเนอร์ที่ลงทะเบียนเจ้าแรกด้วย
+
             if check_active_client(user_id):
                 active_permission_obj = register_with_partner.objects.get(
                     customer_id=user_id, partner_id=settings.PARTNER_ID
