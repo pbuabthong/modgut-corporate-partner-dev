@@ -411,6 +411,9 @@ class User(APIView):
                     permission_provider=parent_id
                     if parent_id is not None
                     else customer_account_user.id,
+                    version=(
+                        "TH01" if customer_custom_user.pref_lang == "thai" else "ENG01"
+                    ),
                 )
                 customer_register_with_partner.save()
 

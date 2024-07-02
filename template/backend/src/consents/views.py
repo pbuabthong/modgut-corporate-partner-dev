@@ -360,7 +360,9 @@ class ConsentResponse(APIView):
 
             # Get customer object
             customer_obj = customer.objects.get(id=uid)
-            customer_data = UserInfoSerializer(customer_obj, context={ "request": request }).data
+            customer_data = UserInfoSerializer(
+                customer_obj, context={"request": request}
+            ).data
 
             logging.info(f"Customer ({customer_obj.id}) was going to give consent.")
             return JsonResponse(
@@ -746,6 +748,9 @@ class ConsentResponse(APIView):
                     permission_provider_id=parent_id
                     if is_minor_customer
                     else customer_id,
+                    version=(
+                        "TH01" if custom_user_obj.pref_lang == "thai" else "ENG01"
+                    ),
                 )
                 logging.info(
                     f"Customer (id:{customer_id}) has successfully update permission for partner."
@@ -759,6 +764,9 @@ class ConsentResponse(APIView):
                     permission_method=consent_method,
                     permission_destination=consent_destination,
                     permission_provider_id=parent_id,
+                    version=(
+                        "TH01" if custom_user_obj_parent.pref_lang == "thai" else "ENG01"
+                    ),
                 )
                 logging.info(
                     f"Parent of Minor customer (parent_id:{parent_id} customer_id:{customer_id}) has successfully update permission for partner."
