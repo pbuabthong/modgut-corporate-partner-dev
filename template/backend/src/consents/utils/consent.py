@@ -197,6 +197,13 @@ class PDFRegPartner(PDFConsent):
         self.add_element("partner_name", partner_name)
 
 
+def generate_real_path(folder_path, customer_id, version, consent_date, running_number):
+    customer_part = f"{format(customer_id, '08d')}_cfv{version}_{consent_date.strftime('%d%m%Y')}_{running_number}.pdf"
+    if folder_path.split('/')[1] == 'reg_partner':
+        customer_part = f"{format(customer_id, '08d')}_p{settings.PARTNER_ID}_" + customer_part
+    return f"{folder_path}/{customer_part}"
+
+
 def create_pdf(
     folder_path,
     template_file,
@@ -215,7 +222,8 @@ def create_pdf(
         writer.addpage(page)
         PageMerge(writer.pagearray[i]).add(reader.pages[i]).render()
 
-    real_path = f"{folder_path}/{format(customer_id, '08d')}_cfv{version}_{consent_date.strftime('%d%m%Y')}_{running_number}.pdf"
+    real_path = generate_real_path(folder_path, customer_id, version, consent_date, running_number)
+    
     writer.write(os.path.join(PROJECT_DIR, f"protected/client/{real_path}"))
     return real_path
 

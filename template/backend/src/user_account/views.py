@@ -409,18 +409,6 @@ class User(APIView):
                 customer_address.save()
                 customer_account_setting.save()
 
-                # First Registration : Create customer_register_with_partner with clientship_status as active
-                customer_register_with_partner = register_with_partner(
-                    customer_id=customer_account_user.id,
-                    partner=request.user.partner,
-                    permission_requester=request.user,
-                    permission_date=date.today().strftime("%Y-%m-%d"),
-                    permission_provider=parent_id
-                    if parent_id is not None
-                    else customer_account_user.id,
-                )
-                customer_register_with_partner.save()
-
                 # First Registration : Create reg_partner PDF
                 try:
                     # Create Reg Partner PDF for Adult and Minor customer
@@ -462,6 +450,22 @@ class User(APIView):
                         },
                         status=status.HTTP_500_INTERNAL_SERVER_ERROR,
                     )
+                
+                # First Registration : Create customer_register_with_partner with clientship_status as active
+                customer_register_with_partner = register_with_partner(
+                    customer_id=customer_account_user.id,
+                    partner=request.user.partner,
+                    permission_requester=request.user,
+                    permission_date=date.today().strftime("%Y-%m-%d"),
+                    permission_provider=parent_id
+                    if parent_id is not None
+                    else customer_account_user.id,
+                    hash_path=use_hash,
+                    key=key,
+                    protected_pwd=LIST_PROTECTED_PDF_PWD.index(owner_pwd),
+                    real_path=real_path
+                )
+                customer_register_with_partner.save()
 
             # Check if customer is an affiliate customer
             affiliate_customer_objs = affiliate_customer.objects.filter(
@@ -506,9 +510,6 @@ class User(APIView):
                     permission_requester=request.user,
                     permission_method=None,
                     permission_destination=None,
-                    permission_provider=parent_id
-                    if parent_id is not None
-                    else customer_account_user.id,
                 )
                 customer_register_with_partner.save()
 

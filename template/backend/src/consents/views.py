@@ -662,46 +662,46 @@ class ConsentResponse(APIView):
                     status=status.HTTP_500_INTERNAL_SERVER_ERROR,
                 )
 
-            try:
-                # Create Reg Partner PDF for Adult and Minor customer
-                if not customer_is_partner_customer:
-                    if is_minor_customer:
-                        real_path = reg_partner_minor_create_pdf(
-                            request,
-                            customer_id,
-                            custom_user_obj,
-                            custom_user_obj_parent,
-                            "01",
-                        )
-                    else:
-                        real_path = reg_partner_adult_create_pdf(
-                            request,
-                            customer_id,
-                            custom_user_obj,
-                            "01",
-                        )
-
-                    use_hash, key = hash_route_to_view_pdf_consent(real_path)
-                    owner_pwd = LIST_PROTECTED_PDF_PWD[random.randint(0, 4)]
-
-                    system_process_and_encrypt_pdf(
-                        real_path=real_path,
-                        folder_name="reg_partner",
-                        customer_id=customer_id,
-                        owner_pwd=owner_pwd,
+        try:
+            # Create Reg Partner PDF for Adult and Minor customer
+            if not customer_is_partner_customer:
+                if is_minor_customer:
+                    real_path = reg_partner_minor_create_pdf(
+                        request,
+                        customer_id,
+                        custom_user_obj,
+                        custom_user_obj_parent,
+                        "01",
                     )
-            except Exception as error:
-                logging.error(
-                    f"customer({customer_id}) failed to give consent while encrypting reg partner pdf: Error occurred, {error}."
+                else:
+                    real_path = reg_partner_adult_create_pdf(
+                        request,
+                        customer_id,
+                        custom_user_obj,
+                        "01",
+                    )
+
+                use_hash, key = hash_route_to_view_pdf_consent(real_path)
+                owner_pwd = LIST_PROTECTED_PDF_PWD[random.randint(0, 4)]
+
+                system_process_and_encrypt_pdf(
+                    real_path=real_path,
+                    folder_name="reg_partner",
+                    customer_id=customer_id,
+                    owner_pwd=owner_pwd,
                 )
-                return JsonResponse(
-                    {
-                        "error": "Internal server error.",
-                        "error_i18n": "error500",
-                        "info": str(error),
-                    },
-                    status=status.HTTP_500_INTERNAL_SERVER_ERROR,
-                )
+        except Exception as error:
+            logging.error(
+                f"customer({customer_id}) failed to give consent while encrypting reg partner pdf: Error occurred, {error}."
+            )
+            return JsonResponse(
+                {
+                    "error": "Internal server error.",
+                    "error_i18n": "error500",
+                    "info": str(error),
+                },
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            )
 
         # Updated Partner Petmission
         try:
