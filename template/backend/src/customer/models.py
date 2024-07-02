@@ -1,7 +1,6 @@
 from django.db import models
 from partner.models import partner
 from account.models import User
-from user_account.models import customer
 
 SECRET_KEY = (
     ("1", "This is a Key!!!"),
@@ -35,6 +34,8 @@ class register_with_partner(models.Model):
     hash_path = models.CharField(max_length=32, null=True)
     real_path = models.CharField(max_length=100, null=True)
     key = models.CharField(max_length=1, choices=SECRET_KEY, null=True)
+
+    version = models.CharField(max_length=10, null=True)
 
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)

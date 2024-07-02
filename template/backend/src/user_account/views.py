@@ -463,7 +463,10 @@ class User(APIView):
                     hash_path=use_hash,
                     key=key,
                     protected_pwd=LIST_PROTECTED_PDF_PWD.index(owner_pwd),
-                    real_path=real_path
+                    real_path=real_path,
+                    version=(
+                        "TH01" if customer_custom_user.pref_lang == "thai" else "ENG01"
+                    ),
                 )
                 customer_register_with_partner.save()
 

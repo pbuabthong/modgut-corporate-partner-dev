@@ -19,6 +19,7 @@ import {
 let CUSTOMER_PROFILE_TYPE: ProfileType = 'adult'
 
 export const basicSchema = Joi.object({
+  pref_lang: Joi.string().allow('thai', 'english'),
   nationality: Joi.string()
     .required()
     .allow('Thai', ...nation),
@@ -80,11 +81,11 @@ export const basicSchema = Joi.object({
       .max(20)
       .pattern(/^[0-9]{5,20}$/)
       .allow('', null)
-      .messages({ 
+      .messages({
         'string.min': 'validation.format.otherMobile',
         'string.max': 'validation.format.otherMobile',
-        'string.pattern.base': 'validation.format.otherMobile'
-       }),
+        'string.pattern.base': 'validation.format.otherMobile',
+      }),
   }),
 }).unknown(true)
 
@@ -103,7 +104,6 @@ export const customerSchema = basicSchema
     hn: Joi.string()
       .required()
       .pattern(/^[a-zA-Z0-9]{1,32}$/),
-    pref_lang: Joi.string().allow('thai', 'english'),
     notify_lang: Joi.string().allow('thai', 'english'),
     dob: Joi.date().required().custom(validateAge).messages({
       'date.base': 'validation.empty.any',
@@ -242,8 +242,9 @@ export function validateCustomer(customer: ICustomerProfile, isMinor: boolean = 
   return customerSchema.validate(customer, { abortEarly: false })
 }
 
-export function validateParent(parent: IParentProfile) {
-  return parentSchema.validate(parent, { abortEarly: false })
+export function validateParent(parent: IParentProfile, minorPrefLang: string) {
+  const dataToValidate = { ...parent, pref_lang: minorPrefLang }
+  return parentSchema.validate(dataToValidate, { abortEarly: false })
 }
 
 export function validateHN(hn: string) {

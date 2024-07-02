@@ -777,6 +777,9 @@ class ConsentResponse(APIView):
                     hash_path=use_hash,
                     real_path=real_path,
                     owner_pwd=LIST_PROTECTED_PDF_PWD.index(owner_pwd),
+                    version=(
+                        "TH01" if custom_user_obj_parent.pref_lang == "thai" else "ENG01"
+                    ),
                 )
                 logging.info(
                     f"Parent of Minor customer (parent_id:{parent_id} customer_id:{customer_id}) has successfully update permission for partner."
