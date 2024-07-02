@@ -504,6 +504,7 @@
     "chooseExistingCustomer": "The user account corresponding to the above information already exists. Please select the account you want to import data from.",
     "alreadyHaveActiveConsent": "Consent has already been given.",
     "noActiveConsent": "No customer consent found in the system. Please ask your customer to provide their consent.",
+    "customerNoActiveConsent": "Your consent could not be found in the system. Please contact the nurse to provide consent.",
     "confirmKitRegistration": [
       "You are registering a sample collection kit number",
       "whose test package is",

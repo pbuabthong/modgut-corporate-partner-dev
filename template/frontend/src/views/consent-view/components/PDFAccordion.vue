@@ -1,8 +1,4 @@
 <template>
-  <div>
-    <Message v-if="displayMessage.isShown" :severity="displayMessage.severity" :closable="false">
-      {{ displayMessage.message }}
-    </Message>
     <Accordion :activeIndex="0" expandIcon="pi pi-chevron-up">
       <AccordionTab>
         <template #header>
@@ -27,7 +23,7 @@
             />
           </div>
         </template>
-        <div v-if="!isLoading">
+        <div v-if="consentInfo.file_path">
           <iframe
             id="consent"
             :src="getConsentFileUrl(consentInfo.file_path)"
@@ -124,7 +120,7 @@
             />
           </div>
         </template>
-        <div v-if="!isLoading">
+        <div v-if="regPartnerInfo.file_path">
           <iframe
             id="reg_partner"
             :src="getConsentFileUrl(regPartnerInfo.file_path)"
@@ -199,7 +195,7 @@
             />
           </div>
         </template>
-        <div v-if="!isLoading">
+        <div v-if="parentRegPartnerInfo.file_path">
           <iframe
             id="consent"
             :src="getConsentFileUrl(parentRegPartnerInfo.file_path)"
@@ -259,76 +255,30 @@
         </div>
       </AccordionTab>
     </Accordion>
-  </div>
 </template>
 
 <script lang="ts" setup>
-import { ref } from 'vue'
-import { AxiosError } from 'axios'
-
 import dayjs from 'dayjs'
 
-import Message from 'primevue/message'
 import Accordion from 'primevue/accordion'
 import AccordionTab from 'primevue/accordiontab'
 import LoadingScreen from '@/components/built-in/LoadingScreen.vue'
 import InputBox from '@/components/InputBox.vue'
 
 import { IConsentInfo, IRegPartnerInfo } from '@/types/data'
-import { CONSENT_INFO_INIT_STATE, REG_PARTNER_INFO_INIT_STATE } from '@/defaults'
 
 import { useI18n } from 'vue-i18n'
+const { t } = useI18n()
+
 import { useRoute, useRouter } from 'vue-router'
 const route = useRoute()
 const router = useRouter()
-const { t } = useI18n()
 
-import { useLoading } from '@/composables/loading'
-const { isLoading, setLoading } = useLoading()
-
-import { useDisplayMessage } from '@/composables/displayMessage'
-const { displayMessage } = useDisplayMessage()
-
-import { useError } from '@/composables/error'
-const { getResponseErrorMessage } = useError()
-
-import { useConsent } from '@/composables/consent'
-const { getConsentInfo } = useConsent()
-
-const props = defineProps<{
-  id: number
+defineProps<{
+  consentInfo: IConsentInfo
+  regPartnerInfo: IRegPartnerInfo
+  parentRegPartnerInfo?: IRegPartnerInfo
 }>()
-
-const consentInfo = ref<IConsentInfo>({ ...CONSENT_INFO_INIT_STATE })
-const regPartnerInfo = ref<IRegPartnerInfo>({ ...REG_PARTNER_INFO_INIT_STATE })
-const parentRegPartnerInfo = ref<IRegPartnerInfo>({ ...REG_PARTNER_INFO_INIT_STATE })
-
-async function getActiveConsent() {
-  try {
-    setLoading(true)
-    const result = await getConsentInfo(props.id)
-
-    consentInfo.value = result.consent
-    regPartnerInfo.value = result.reg_partner
-    parentRegPartnerInfo.value = result.parent_reg_partner
-  } catch (error) {
-    console.error(error)
-    displayMessage.value.severity = 'error'
-    if (error instanceof AxiosError) {
-      const e = getResponseErrorMessage(error)
-      displayMessage.value.message = e.message
-    } else if (error instanceof Error) {
-      displayMessage.value.message = error.message
-    } else {
-      displayMessage.value.message = t('error.unknown')
-    }
-    displayMessage.value.isShown = true
-  } finally {
-    setLoading(false)
-  }
-}
-
-getActiveConsent()
 
 function getConsentFileUrl(file_path: string) {
   console.log(`${window.location.origin}/api/consent/files/${file_path}`)
