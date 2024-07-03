@@ -1,8 +1,11 @@
 import os
 from fpdf import fpdf
 from pdfrw import PageMerge, PdfReader, PdfWriter
+from datetime import datetime, date
+import pytz
+
 from django.conf import settings
-from datetime import date
+
 from app_utils.helpers import strip_whitespace
 from app_utils.mapper_translator import mapper_thai_title_name
 from partner.models import partner
@@ -244,7 +247,7 @@ def consent_adult_create_pdf(
     customer_id,
     custom_user_obj,
     running_number,
-    consent_date=date.today(),
+    consent_date=datetime.now(pytz.timezone('Asia/Bangkok')),
     version=None,
 ):
     version = version or ("ENG02" if custom_user_obj.pref_lang == "english" else "TH02")
@@ -307,7 +310,7 @@ def consent_minor_create_pdf(
     address_obj,
     parent_custom_user_obj,
     running_number,
-    consent_date=date.today(),
+    consent_date=datetime.now(pytz.timezone('Asia/Bangkok')),
     version=None,
 ):
     version = version or ("ENG02" if custom_user_obj.pref_lang == "english" else "TH02")
@@ -393,7 +396,7 @@ def reg_partner_adult_create_pdf(
     customer_id,
     custom_user_obj,
     running_number,
-    consent_date=date.today(),
+    consent_date=datetime.now(pytz.timezone('Asia/Bangkok')),
     version=None,
 ):
     version = version or ("ENG01" if custom_user_obj.pref_lang == "english" else "TH01")
@@ -459,7 +462,7 @@ def reg_partner_minor_create_pdf(
     custom_user_obj,
     parent_custom_user_obj,
     running_number,
-    consent_date=date.today(),
+    consent_date=datetime.now(pytz.timezone('Asia/Bangkok')),
     version=None,
 ):
     version = version or ("ENG01" if custom_user_obj.pref_lang == "english" else "TH01")
