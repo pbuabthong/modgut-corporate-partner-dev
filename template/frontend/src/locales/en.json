@@ -148,15 +148,8 @@
     "siteAdmin": "Site Admin",
     "affiliateInfo": "Affiliate Information",
     "download": "Download",
-    "registrationAndConsent": [
-      "Customer account registration",
-      "and",
-      "Consent"
-    ],
-    "addOrSelectParent": [
-      "Create/Select",
-      "New Parent Account"
-    ],
+    "registrationAndConsent": ["Customer account registration", "and", "Consent"],
+    "addOrSelectParent": ["Create/Select", "New Parent Account"],
     "adult": "Adult",
     "minor": "Minor",
     "minorInfo": "Minor Information",
@@ -466,10 +459,7 @@
     "willNotSaveChange": "If you leave this page, your changes will not be saved.",
     "inputAbnormalities": "Please specify abnormalities.",
     "inputUnderlying": "Please specify underlying diseases.",
-    "fillInCosentChannel": [
-      "Please fill in",
-      "of a customer to send a consent document."
-    ],
+    "fillInCosentChannel": ["Please fill in", "of a customer to send a consent document."],
     "fillInWithdrawCosentChannel": [
       "Please fill in",
       "of a customer to send a consent withdrawal document."
@@ -584,12 +574,13 @@
     "testReportApproval": "Please review the accuracy of the test report and approve sending the test report to the doctor.",
     "hnLength": "HN can be a combination of numbers (0-9), English letters (A-Z, a-z), or a combination of both with a maximum length of 32 characters.",
     "affiliateRequiredToRegisterKit": "Unable to register customer account or sample collection kit because you are not assigned to any affiliate.",
-    "confirmNewCustomer": [
-      "Confirm to create a new customer?",
-      "will be assigned to the affiliate:"
-    ],
-    "confirmNewMinor": "Confirm to create a new minor customer?",
-    "confirmNewParent": "Confirm to create a new parent for the minor customer?",
+    "confirmNewCustomer": {
+      "adult": "You are creating a new customer",
+      "minor": "You are creating a new minor customer?",
+      "parent": "You are creating a new parent for the minor customer?",
+      "affiliate": "will be assigned to the affiliate:",
+      "parent18": "Confirm that the parent of the minor customer is 18 years old or older"
+    },
     "notRequiredQuestionnaire": "The lifestyle questionnaire is not required.",
     "confirmConsented": "Confirm that the customer has given consent and proceed.",
     "confirmCustomerGivenConsent": "Confirm that the customer has given consent.",
@@ -651,9 +642,7 @@
           "The location/branch will be displayed in tables for filtering/searching purposes, so it is recommended to enter it in the same format.",
           "(This information will not be used in email display)"
         ],
-        "list": [
-          "Both Thai and English languages can be used, but it is recommended to use Thai."
-        ]
+        "list": ["Both Thai and English languages can be used, but it is recommended to use Thai."]
       }
     },
     "notAllowThirdPartyToEditCustomerData": "Please inform the customer to edit their own data in the Modgut Retail system (client.modgut.com)",
@@ -838,10 +827,7 @@
   "webSetting": {
     "webSetting": "Website Setting",
     "logoAndInfo": "Logo & Website Information",
-    "logo": [
-      "Logo",
-      "No Logo"
-    ],
+    "logo": ["Logo", "No Logo"],
     "partnerCustomer": "A. Setting about Customers of Main Partner",
     "notification": "B. Define Workflow and Notification",
     "questionnaire": "C. Lifestyle Questionnaire",
