@@ -174,7 +174,9 @@
     "requestToRegisterAdult": "Request to Register Adult Account",
     "consentForMinor": "Consent Document for Minor",
     "consentForAdult": "Consent Document for Adult",
-    "forWithdraw": "Withdraw Consent Document",
+    "requestToWithdraw": "Request to Withdraw Consent",
+    "withdrawConsentForMinor": "Withdrawal of Consent Document for a Minor",
+    "withdrawConsentForAdult": "Withdrawal of Consent Document for an Adult",
     "affiliateStaffInfo": "Affiliate's Staff Information",
     "numberOfAffiliateAccounts": "Number of Accounts in Affiliate",
     "minorName": "Minor Name",
@@ -498,6 +500,12 @@
       "I authorize the registration of an account with the new provider.",
       "I authorize the registration of an account with the new provider and confirm my consent."
     ],
+    "confirmWithdrawConsent": [
+    "Name: ",
+    "confirm that I have printed the withdrawal consent letter and given it to",
+    ", who had already signed the paper withdrawal consent form.",
+    "Please print out this withdrawal consent document for a customer to sign and press the button to confirm after the customer signs it."
+    ],
     "confirmWithdrawConsentByCustomer": "I confirm to withdraw the consent.",
     "findExistingIDCard": "Use to search for an existing customer from an ID card number.",
     "findExistingName": "Use to search for an existing customer from first name and last name.",
@@ -710,7 +718,8 @@
     "disabledSelection": "Cannot select {type} account",
     "partnerCustomer": "Already be a Partner's Customer",
     "affiliateCustomer": "Already be an Affiliate's Customer",
-    "isUnregisteredCustomer": "Waiting for permission to access profile data"
+    "isUnregisteredCustomer": "Waiting for permission to access profile data",
+    "haveToPrintComplete": "All documents must be printed completely."
   },
   "common": {
     "removeAll": "Remove All",
