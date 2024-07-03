@@ -1,7 +1,7 @@
 <template>
   <div>
     <Container
-      v-if="formData.id"
+      v-if="hasID(formData.id)"
       :title="parentFormData.id ? t('title.basicMinorInfo') : t('title.basicCustomerInfo')"
       bordered
     >
@@ -195,6 +195,7 @@ import ConfirmAddExistingCustomerDialog from './components/ConfirmAddExistingCus
 import ConfirmAddExistingParent from './components/ConfirmAddExistingParent.vue'
 
 import { CUSTOMER_PROFILE_FORM_INIT_STATE, PARENT_PROFILE_FORM_INIT_STATE } from '@/defaults'
+import { hasID } from '@/utils/form'
 
 import axios, { AxiosError } from 'axios'
 import { getCSRFConfig } from '@/utils/auth'
