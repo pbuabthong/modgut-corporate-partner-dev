@@ -16,12 +16,16 @@
     </Header>
   </div>
   <div v-if="templateFileAccordions.length == 0 && permissionStatus">
-    <Message v-if="isWithdraw" severity="warn" :closable="false"> {{ t('error.alreadyHasWithdrawConsent') }}</Message>
-    <Message v-else severity="warn" :closable="false"> {{ t('error.alreadyHasActiveConsent') }}</Message>
+    <Message v-if="isWithdraw" severity="warn" :closable="false">
+      {{ t('error.alreadyHasWithdrawConsent') }}</Message
+    >
+    <Message v-else severity="warn" :closable="false">
+      {{ t('error.alreadyHasActiveConsent') }}</Message
+    >
   </div>
   <Accordion
     v-if="route.name === 'consentPrint'"
-    :activeIndex="isWithdraw ? 0 : undefined"
+    :activeIndex="templateFileAccordions.length == 1 ? 0 : undefined"
     expandIcon="pi pi-chevron-up"
   >
     <AccordionTab v-for="(templateFileAccordion, index) in templateFileAccordions" :key="index">
@@ -73,6 +77,7 @@
       class="c-btn-slate"
     />
     <Button
+      v-if="!isWithdraw"
       @click="handleNext"
       buttonType="rightSlash"
       :label="t('common.next')"
@@ -118,8 +123,20 @@
       </div>
     </div>
   </Dialog>
-  <Dialog v-if="isWithdraw" v-model:visible="success" type="success">
-    <p class="tw-text-center">{{ withdrawResponseMessage }}</p>
+  <Dialog v-if="isWithdraw" v-model:visible="successWithdrawDialog" type="success"
+    ><p class="tw-text-center">{{ withdrawResponseMessage }}</p>
+    <template #action>
+      <div class="tw-flex tw-items-center tw-justify-center tw-gap-2 tw-mt-6">
+        <Button
+          @click="toggleSuccessWithdrawDialog()"
+          :label="t('common.close')"
+          icon="fa-solid fa-xmark"
+          rounded
+          buttonType="leftSlash"
+          class="c-btn-slate"
+        />
+      </div>
+    </template>
   </Dialog>
 </template>
 
@@ -166,10 +183,10 @@ import { ICustomerPermissionStatus } from '@/types/data'
 
 const templateFileAccordions = ref<
   Array<{
-    templatePath: string;
-    accordion: { id: string; label: string; icon: string; printed: boolean };
+    templatePath: string
+    accordion: { id: string; label: string; icon: string; printed: boolean }
   }>
->([]);
+>([])
 
 const enableGoingNext = computed(
   () =>
@@ -327,6 +344,7 @@ async function createConsent() {
 
 // withdraw consent --------------------------------
 const withdrawResponseMessage = ref('')
+const successWithdrawDialog = ref(false)
 
 async function withdrawConsent() {
   try {
@@ -344,6 +362,7 @@ async function withdrawConsent() {
     const result = await axios.put('/api/consent/withdraw', body, getCSRFConfig())
     let responseMessageI18n = result.data.message_i18n
     success.value = responseMessageI18n == 'success.withdrawenConsent'
+    successWithdrawDialog.value = true
     withdrawResponseMessage.value = t(`${responseMessageI18n}`)
   } catch (error) {
     console.error(error)
@@ -359,12 +378,12 @@ async function withdrawConsent() {
 }
 
 // Handle going to previous page
-function handleBack() {
+async function handleBack() {
   switch (route.name) {
     case 'consentPrint':
       return router.push({ name: 'consentAlternative', query: route.query })
     case 'consentPreview':
-      initTemplateFile()
+      await initTemplateFile()
       return router.push({ name: 'consentPrint', query: route.query })
   }
 }
@@ -440,5 +459,9 @@ if (route.name === 'consentPrint') {
   initTemplateFile()
 } else if (route.name === 'consentPreview') {
   getActiveConsent()
+}
+
+function toggleSuccessWithdrawDialog() {
+  successWithdrawDialog.value = !successWithdrawDialog.value
 }
 </script>
