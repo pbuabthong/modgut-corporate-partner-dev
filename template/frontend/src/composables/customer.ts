@@ -84,7 +84,8 @@ export function useCustomer() {
     })) as ICustomerDT[]
   }
 
-  function formatRelatedAffiliatesDT(relatedAffiliates: IRelatedAffiliate[]) {
+  function formatRelatedAffiliatesDT(relatedAffiliates: IRelatedAffiliate[] | undefined) {
+    if (!relatedAffiliates) return []
     return relatedAffiliates.map((related) => ({
       hn: related.hn,
       affiliate: { th: related.affiliate.name_th, en: related.affiliate.name_en },

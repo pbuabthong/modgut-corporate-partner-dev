@@ -57,6 +57,7 @@ import SelectButton from '@/components/SelectButton.vue'
 
 import { ICustomerIdentifier, ICustomerProfile } from '@/types/data'
 import { CUSTOMER_IDENTIFIER_INIT_STATE, CUSTOMER_PROFILE_FORM_INIT_STATE } from '@/defaults'
+import { hasID } from '@/utils/form'
 
 import { onBeforeRouteLeave, useRoute } from 'vue-router'
 const route = useRoute()
@@ -82,7 +83,12 @@ const identifier = ref<ICustomerIdentifier>({ ...CUSTOMER_IDENTIFIER_INIT_STATE 
 
 async function initCustomerInfo() {
   try {
+    // Get customer info if ID is provided
+    const cid = parseInt(route.params.id as string)
+    if (!hasID(cid)) return
     customer.value = await refreshCustomerStore(parseInt(route.params.id as string))
+
+    // Set identifier
     identifier.value = {
       hn: customer.value.hn,
       fullname: getFullname(customer.value),
@@ -112,8 +118,9 @@ initCustomerInfo()
 
 // ------------------------------------------------------------------
 
-import { useSection } from '@/composables/section'
 import { AxiosError } from 'axios'
+
+import { useSection } from '@/composables/section'
 const { section } = useSection('info')
 
 // Section selector

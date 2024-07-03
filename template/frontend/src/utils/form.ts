@@ -45,6 +45,10 @@ export function isDiffer(beforeChange: any, afterChange: any) {
   return dataBeforeChange != dataAfterChange
 }
 
+export function hasID(id: any) {
+  return !ALLOW_EMPTY.includes(id as any)
+}
+
 export function generateTemporaryID(prefix: string = '') {
   return `TEMP_${prefix}${dayjs().unix()}`
 }
