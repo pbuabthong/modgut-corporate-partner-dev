@@ -35,6 +35,7 @@
     </div>
     <div class="tw-flex tw-justify-between tw-items-center tw-mt-6">
       <Button
+        v-if="checkDisabledGoingBack()"
         @click="router.go(-1)"
         buttonType="leftSlash"
         :label="t('common.previous')"
@@ -101,6 +102,19 @@ async function handleExistingParent() {
   if (permissionStatus.__is_fully_active)
     return router.push({ name: 'registerKit', query: { ...route.query } })
   router.push({ name: 'consentTypes', query: { ...route.query } })
+}
+
+// -----------------------------------------------------------------------
+
+// Navigator -------------------------------------------------------------
+
+import { useRouteMetadata } from '@/composables/routeMetadata'
+const { lastRouteName } = useRouteMetadata()
+
+function checkDisabledGoingBack() {
+  // Disable going back if coming from registerCustomerBasicInfo
+  if (lastRouteName.value === 'registerCustomerBasicInfo') return false
+  return true
 }
 
 // -----------------------------------------------------------------------
