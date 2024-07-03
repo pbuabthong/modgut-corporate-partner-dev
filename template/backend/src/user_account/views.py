@@ -23,6 +23,12 @@ from app_utils.datetime import convert_date
 from app_utils.client_noti_utils import prepare_recipient
 from app_utils.send_email_partner import send_email_corp
 from app_utils.send_sms_partner import send_sms_corp
+from app_utils.encode import hash_route_to_view_pdf_consent
+from consents.utils.encrypt import system_process_and_encrypt_pdf
+from consents.utils.consent import (
+    reg_partner_adult_create_pdf,
+    reg_partner_minor_create_pdf,
+)
 
 from user_account.serializers import (
     AffiliateCustomerDetailedSerializer,
@@ -51,9 +57,10 @@ from .validators import validate_customer_data
 from datetime import datetime, date
 
 import logging
+import random
 
 logging = logging.getLogger(__name__)
-
+LIST_PROTECTED_PDF_PWD = settings.LIST_PROTECTED_PDF_PWD
 
 class UserList(APIView):
     permission_classes = [IsAuthenticated]
@@ -402,6 +409,48 @@ class User(APIView):
                 customer_address.save()
                 customer_account_setting.save()
 
+                # First Registration : Create reg_partner PDF
+                try:
+                    # Create Reg Partner PDF for Adult and Minor customer
+                    if parent_id is not None:
+                        parent_custom_user = custom_user.objects.get(user_id=parent_id)
+                        real_path = reg_partner_minor_create_pdf(
+                            request,
+                            customer_account_user.id,
+                            customer_custom_user,
+                            parent_custom_user,
+                            "01",
+                        )
+                    else:
+                        real_path = reg_partner_adult_create_pdf(
+                            request,
+                            customer_account_user.id,
+                            customer_custom_user,
+                            "01",
+                        )
+
+                    use_hash, key = hash_route_to_view_pdf_consent(real_path)
+                    owner_pwd = LIST_PROTECTED_PDF_PWD[random.randint(0, 4)]
+
+                    system_process_and_encrypt_pdf(
+                        real_path=real_path,
+                        folder_name="reg_partner",
+                        customer_id=customer_account_user.id,
+                        owner_pwd=owner_pwd,
+                    )
+                except Exception as error:
+                    logging.error(
+                        f"customer({customer_account_user.id}) failed while create and encrypting reg partner pdf: Error occurred, {error}."
+                    )
+                    return JsonResponse(
+                        {
+                            "error": "Internal server error.",
+                            "error_i18n": "error500",
+                            "info": str(error),
+                        },
+                        status=status.HTTP_500_INTERNAL_SERVER_ERROR,
+                    )
+                
                 # First Registration : Create customer_register_with_partner with clientship_status as active
                 customer_register_with_partner = register_with_partner(
                     customer_id=customer_account_user.id,
@@ -411,6 +460,13 @@ class User(APIView):
                     permission_provider=parent_id
                     if parent_id is not None
                     else customer_account_user.id,
+                    hash_path=use_hash,
+                    key=key,
+                    protected_pwd=LIST_PROTECTED_PDF_PWD.index(owner_pwd),
+                    real_path=real_path,
+                    version=(
+                        "TH01" if customer_custom_user.pref_lang == "thai" else "ENG01"
+                    ),
                 )
                 customer_register_with_partner.save()
 
@@ -457,9 +513,6 @@ class User(APIView):
                     permission_requester=request.user,
                     permission_method=None,
                     permission_destination=None,
-                    permission_provider=parent_id
-                    if parent_id is not None
-                    else customer_account_user.id,
                 )
                 customer_register_with_partner.save()
 

@@ -1,4 +1,4 @@
-from consents.serializers import ConsentSerializer
+from consents.serializers import ConsentSerializer, RegPartnerSerializer
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404
 from django.utils.decorators import method_decorator
@@ -18,7 +18,6 @@ from rest_framework import status
 
 from app_utils.encode import hash_route_to_view_pdf_consent
 from app_utils.create_url_for_account import generate_url_consent_slug
-from app_utils.encrypt_pdf import encrypt_pdf
 from app_utils.send_email_partner import send_email_corp
 from app_utils.send_sms_partner import send_sms_corp
 from app_utils.error import CustomErrorAsDict, get_custom_error_dict
@@ -30,6 +29,7 @@ from consents.utils.consent import (
     consent_minor_create_pdf,
     reg_partner_adult_create_pdf,
     reg_partner_minor_create_pdf,
+    check_is_store_in_system,
 )
 from consents.utils.permission import update_unregistered_to_active
 from authentication.utils import generate_token_from_uid
@@ -360,7 +360,9 @@ class ConsentResponse(APIView):
 
             # Get customer object
             customer_obj = customer.objects.get(id=uid)
-            customer_data = UserInfoSerializer(customer_obj, context={ "request": request }).data
+            customer_data = UserInfoSerializer(
+                customer_obj, context={"request": request}
+            ).data
 
             logging.info(f"Customer ({customer_obj.id}) was going to give consent.")
             return JsonResponse(
@@ -661,34 +663,34 @@ class ConsentResponse(APIView):
                     status=status.HTTP_500_INTERNAL_SERVER_ERROR,
                 )
 
-        # Create Reg Partner PDF for Adult and Minor customer
-        if not customer_is_partner_customer:
-            if is_minor_customer:
-                real_path = reg_partner_minor_create_pdf(
-                    request,
-                    customer_id,
-                    custom_user_obj,
-                    custom_user_obj_parent,
-                    "01",
-                )
-            else:
-                real_path = reg_partner_adult_create_pdf(
-                    request,
-                    customer_id,
-                    custom_user_obj,
-                    "01",
-                )
-
-        use_hash, key = hash_route_to_view_pdf_consent(real_path)
-        owner_pwd = LIST_PROTECTED_PDF_PWD[random.randint(0, 4)]
-
         try:
-            system_process_and_encrypt_pdf(
-                real_path=real_path,
-                folder_name="reg_partner",
-                customer_id=customer_id,
-                owner_pwd=owner_pwd,
-            )
+            # Create Reg Partner PDF for Adult and Minor customer
+            if not customer_is_partner_customer:
+                if is_minor_customer:
+                    real_path = reg_partner_minor_create_pdf(
+                        request,
+                        customer_id,
+                        custom_user_obj,
+                        custom_user_obj_parent,
+                        "01",
+                    )
+                else:
+                    real_path = reg_partner_adult_create_pdf(
+                        request,
+                        customer_id,
+                        custom_user_obj,
+                        "01",
+                    )
+
+                use_hash, key = hash_route_to_view_pdf_consent(real_path)
+                owner_pwd = LIST_PROTECTED_PDF_PWD[random.randint(0, 4)]
+
+                system_process_and_encrypt_pdf(
+                    real_path=real_path,
+                    folder_name="reg_partner",
+                    customer_id=customer_id,
+                    owner_pwd=owner_pwd,
+                )
         except Exception as error:
             logging.error(
                 f"customer({customer_id}) failed to give consent while encrypting reg partner pdf: Error occurred, {error}."
@@ -702,25 +704,56 @@ class ConsentResponse(APIView):
                 status=status.HTTP_500_INTERNAL_SERVER_ERROR,
             )
 
-        # Create Reg Partner PDF for Parent
-        if is_minor_customer and not parent_is_partner_customer:
-            real_path = reg_partner_adult_create_pdf(
-                request,
-                parent_id,
-                custom_user_obj_parent,
-                "01",
+        # Updated Partner Permission
+        try:
+            # For Adult and Minor Customer
+            if not customer_is_partner_customer:
+                update_unregistered_to_active(
+                    staff_obj=staff_obj,
+                    customer_id=customer_id,
+                    permission_method=consent_method,
+                    permission_destination=consent_destination,
+                    permission_provider_id=parent_id
+                    if is_minor_customer
+                    else customer_id,
+                    key=key,
+                    hash_path=use_hash,
+                    real_path=real_path,
+                    owner_pwd=LIST_PROTECTED_PDF_PWD.index(owner_pwd),
+                    version=(
+                        "TH01" if custom_user_obj.pref_lang == "thai" else "ENG01"
+                    ),
+                )
+                logging.info(
+                    f"Customer (id:{customer_id}) has successfully update permission for partner."
+                )
+        except Exception as error:
+            logging.error(f"Can't update permission for partner: {error}")
+            return JsonResponse(
+                {
+                    "error": str(error),
+                },
             )
-
-        use_hash, key = hash_route_to_view_pdf_consent(real_path)
-        owner_pwd = LIST_PROTECTED_PDF_PWD[random.randint(0, 4)]
 
         try:
-            system_process_and_encrypt_pdf(
-                real_path=real_path,
-                folder_name="reg_partner",
-                customer_id=parent_id,
-                owner_pwd=owner_pwd,
-            )
+            # Create Reg Partner PDF for Parent
+            if is_minor_customer and not parent_is_partner_customer:
+                real_path = reg_partner_adult_create_pdf(
+                    request,
+                    parent_id,
+                    custom_user_obj_parent,
+                    "01",
+                )
+
+                use_hash, key = hash_route_to_view_pdf_consent(real_path)
+                owner_pwd = LIST_PROTECTED_PDF_PWD[random.randint(0, 4)]
+
+                system_process_and_encrypt_pdf(
+                    real_path=real_path,
+                    folder_name="reg_partner",
+                    customer_id=parent_id,
+                    owner_pwd=owner_pwd,
+                )
         except Exception as error:
             logging.error(
                 f"Parent of Minor customer (parent_id:{parent_id} customer_id:{customer_id}) failed to give consent while encrypting reg partner pdf: Error occurred, {error}."
@@ -734,23 +767,8 @@ class ConsentResponse(APIView):
                 status=status.HTTP_500_INTERNAL_SERVER_ERROR,
             )
 
-        # Updated Partner Petmission
+        # Updated Partner Permission
         try:
-            # For Adult and Minor Customer
-            if not customer_is_partner_customer:
-                update_unregistered_to_active(
-                    staff_obj=staff_obj,
-                    customer_id=customer_id,
-                    permission_method=consent_method,
-                    permission_destination=consent_destination,
-                    permission_provider_id=parent_id
-                    if is_minor_customer
-                    else customer_id,
-                )
-                logging.info(
-                    f"Customer (id:{customer_id}) has successfully update permission for partner."
-                )
-
             # Parent
             if is_minor_customer and not parent_is_partner_customer:
                 update_unregistered_to_active(
@@ -759,6 +777,15 @@ class ConsentResponse(APIView):
                     permission_method=consent_method,
                     permission_destination=consent_destination,
                     permission_provider_id=parent_id,
+                    key=key,
+                    hash_path=use_hash,
+                    real_path=real_path,
+                    owner_pwd=LIST_PROTECTED_PDF_PWD.index(owner_pwd),
+                    version=(
+                        "TH01"
+                        if custom_user_obj_parent.pref_lang == "thai"
+                        else "ENG01"
+                    ),
                 )
                 logging.info(
                     f"Parent of Minor customer (parent_id:{parent_id} customer_id:{customer_id}) has successfully update permission for partner."
@@ -1143,25 +1170,11 @@ class ConsentInfo(APIView):
             customer_obj = customer.objects.get(id=user_id)
             custom_user_obj = custom_user.objects.get(user_id=customer_obj)
 
-            # lastest consent is archive already ?
-            try:
-                latest_conset_status_is_archive = (
-                    consent_objs.first().status == "archive"
-                )
-            except AttributeError:
-                logging.info("Unable to retrieve the first object from consent_objs")
-            except Exception as e:
-                logging.info(f"An error occurred: {str(e)}")
-
             # If customer has active consent, return consent info
             if active_consent_obj:
                 # Check if consent file is store in this system
-                is_consent_store_in_sys = os.path.exists(
-                    os.path.join(
-                        settings.BASE_DIR,
-                        "protected/client/",
-                        active_consent_obj.real_path,
-                    )
+                is_consent_store_in_sys = check_is_store_in_system(
+                    active_consent_obj.real_path
                 )
 
                 # If not store in this system, create and encrypt pdf
@@ -1205,42 +1218,25 @@ class ConsentInfo(APIView):
                         )
                     )
 
-                    # Encrypt PDF
-                    pdf_file_name = real_path.split("/")[2]
-
-                    logging.info(
-                        f'{pdf_file_name} is using "{owner_pwd}" for encryption.'
-                    )
-
-                    consent_file = os.path.join(
-                        PROJECT_DIR, f"protected/client/{real_path}"
-                    )
-                    renamed_consent_file = os.path.join(
-                        PROJECT_DIR,
-                        f"protected/client/u_{format(user_id, '08d')}/consent/renamed.pdf",
-                    )
-                    protected_file = os.path.join(
-                        PROJECT_DIR,
-                        f"protected/client/u_{format(user_id, '08d')}/consent/{pdf_file_name}",
-                    )
-
-                    os.rename(consent_file, renamed_consent_file)
-
-                    # Retry the file operation after a short delay if it fails due to a PermissionError
-
-                    while True:
-                        try:
-                            encrypt_pdf(renamed_consent_file, owner_pwd, protected_file)
-                            break
-                        except PermissionError:
-                            time.sleep(0.1)
-
-                    while True:
-                        try:
-                            os.remove(renamed_consent_file)
-                            break
-                        except PermissionError:
-                            time.sleep(0.1)
+                    try:
+                        system_process_and_encrypt_pdf(
+                            real_path=real_path,
+                            folder_name="consent",
+                            customer_id=user_id,
+                            owner_pwd=owner_pwd,
+                        )
+                    except Exception as error:
+                        logging.error(
+                            f"customer({user_id}) failed to give consent while encrypting modgut consent pdf: Error occurred, {error}."
+                        )
+                        return JsonResponse(
+                            {
+                                "error": "Internal server error.",
+                                "error_i18n": "error500",
+                                "info": str(error),
+                            },
+                            status=status.HTTP_500_INTERNAL_SERVER_ERROR,
+                        )
 
                 if request.user:
                     logging.info(
@@ -1250,22 +1246,6 @@ class ConsentInfo(APIView):
                     logging.info(
                         f"Response the consent information to the customer({user_id})"
                     )
-
-                consent_data = ConsentSerializer(active_consent_obj).data
-                consent_data["file_path"] = os.path.join(
-                    active_consent_obj.hash_path, active_consent_obj.real_path
-                )
-
-                if latest_conset_status_is_archive:
-                    consent_data["is_archived"] = True
-
-                # ! Replace `\\` to `/` for Windows
-                if os.name == "nt":
-                    consent_data["file_path"] = consent_data["file_path"].replace(
-                        "\\", "/"
-                    )
-
-                return JsonResponse(consent_data)
 
             # If customer does not have active consent, return `None`
             else:
@@ -1278,6 +1258,177 @@ class ConsentInfo(APIView):
                     },
                     status=status.HTTP_404_NOT_FOUND,
                 )
+
+            is_minor_customer = customer_obj.parent is not None
+            reg_partner_data = None
+            parent_reg_partner_data = None
+
+            if check_active_client(user_id):
+                active_permission_obj = register_with_partner.objects.get(
+                    customer_id=user_id, partner_id=settings.PARTNER_ID
+                )
+
+                # Check if reg partner file is store in this system
+                is_reg_partner_store_in_sys = check_is_store_in_system(
+                    active_permission_obj.real_path
+                )
+
+                # If not store in this system, create and encrypt pdf
+                if not is_reg_partner_store_in_sys:
+                    logging.info(
+                        "Creating reg partner PDF file which not store in this system ..."
+                    )
+
+                    # Get owner password
+                    owner_pwd = LIST_PROTECTED_PDF_PWD[
+                        int(active_permission_obj.protected_pwd)
+                    ]
+
+                    # Create PDF reg partner for adult and minor customer
+                    if is_minor_customer:
+                        real_path = reg_partner_minor_create_pdf(
+                            request,
+                            user_id,
+                            custom_user_obj,
+                            custom_user.objects.get(user_id=customer_obj.parent_id),
+                            "01",
+                        )
+                    else:
+                        real_path = reg_partner_adult_create_pdf(
+                            request,
+                            user_id,
+                            custom_user_obj,
+                            "01",
+                        )
+
+                    try:
+                        system_process_and_encrypt_pdf(
+                            real_path=real_path,
+                            folder_name="reg_partner",
+                            customer_id=user_id,
+                            owner_pwd=owner_pwd,
+                        )
+                    except Exception as error:
+                        logging.error(
+                            f"customer({user_id}) failed to give consent while encrypting modgut consent pdf: Error occurred, {error}."
+                        )
+                        return JsonResponse(
+                            {
+                                "error": "Internal server error.",
+                                "error_i18n": "error500",
+                                "info": str(error),
+                            },
+                            status=status.HTTP_500_INTERNAL_SERVER_ERROR,
+                        )
+
+                if request.user:
+                    logging.info(
+                        f"Response the reg partner information to the nurse({request.user.id})"
+                    )
+                else:
+                    logging.info(
+                        f"Response the reg partner information to the customer({user_id})"
+                    )
+
+                reg_partner_data = RegPartnerSerializer(active_permission_obj).data
+
+            # If not active client
+            else:
+                logging.error(
+                    f"customer({user_id}) Customer is not an active client of this partner."
+                )
+                return JsonResponse(
+                    {
+                        "error": "Customer is not an active client of this partner",
+                        "error_i18n": "isNotActiveClient",
+                    },
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+
+            if is_minor_customer and check_active_client(customer_obj.parent.id):
+                parent_active_permission_obj = register_with_partner.objects.get(
+                    customer_id=customer_obj.parent.id, partner_id=settings.PARTNER_ID
+                )
+
+                # Check if reg partner file is store in this system
+                is_parent_reg_partner_store_in_sys = check_is_store_in_system(
+                    parent_active_permission_obj.real_path
+                )
+
+                # If not store in this system, create and encrypt pdf
+                if not is_parent_reg_partner_store_in_sys:
+                    logging.info(
+                        "Creating reg partner PDF (for parent) file which not store in this system ..."
+                    )
+
+                    # Get owner password
+                    owner_pwd = LIST_PROTECTED_PDF_PWD[
+                        int(parent_active_permission_obj.protected_pwd)
+                    ]
+
+                    # Create PDF reg partner for adult and minor customer
+                    real_path = reg_partner_adult_create_pdf(
+                        request,
+                        customer_obj.parent.id,
+                        custom_user.objects.get(user_id=customer_obj.parent_id),
+                        "01",
+                    )
+
+                    try:
+                        system_process_and_encrypt_pdf(
+                            real_path=real_path,
+                            folder_name="reg_partner",
+                            customer_id=customer_obj.parent.id,
+                            owner_pwd=owner_pwd,
+                        )
+                    except Exception as error:
+                        logging.error(
+                            f"parent({customer_obj.parent.id}) of customer({user_id}) failed to give consent while encrypting modgut consent pdf: Error occurred, {error}."
+                        )
+                        return JsonResponse(
+                            {
+                                "error": "Internal server error.",
+                                "error_i18n": "error500",
+                                "info": str(error),
+                            },
+                            status=status.HTTP_500_INTERNAL_SERVER_ERROR,
+                        )
+
+                if request.user:
+                    logging.info(
+                        f"Response the reg partner information to the nurse({request.user.id})"
+                    )
+                else:
+                    logging.info(
+                        f"Response the reg partner information to the customer({user_id})"
+                    )
+
+                parent_reg_partner_data = RegPartnerSerializer(
+                    parent_active_permission_obj
+                ).data
+
+            # If parent not active client
+            elif is_minor_customer and not check_active_client(customer_obj.parent.id):
+                logging.error(
+                    f"parent({customer_obj.parent.id}) of customer({user_id}) is not an active client of this partner."
+                )
+                return JsonResponse(
+                    {
+                        "error": "Customer is not an active client of this partner",
+                        "error_i18n": "isNotActiveClient",
+                    },
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+
+            consent_data = ConsentSerializer(active_consent_obj).data
+
+            return JsonResponse(
+                {
+                    "consent": consent_data,
+                    "reg_partner": reg_partner_data,
+                    "parent_reg_partner": parent_reg_partner_data,
+                }
+            )
 
         except lab_test.DoesNotExist:
             logging.error(
@@ -1361,6 +1512,27 @@ def get_report_consent(request, report_hash, report_name):
     if request.method == "GET":
         pdf_obj = get_object_or_404(
             consent, hash_path=report_hash, real_path=report_name
+        )
+        pdf_path = pdf_obj.real_path
+
+        if settings.DEBUG:
+            # Serve file directly
+            f = open(
+                os.path.join(settings.BASE_DIR, "protected/client/", pdf_path), "rb"
+            )
+            return FileResponse(f)
+
+        # Tell NGINX to serve file
+        response = HttpResponse()
+        response["X-Accel-Redirect"] = "/protected/client/" + pdf_path
+        response["Content-Type"] = "application/pdf"
+        return response
+
+
+def get_report_reg_partner(request, report_hash, report_name):
+    if request.method == "GET":
+        pdf_obj = get_object_or_404(
+            register_with_partner, hash_path=report_hash, real_path=report_name
         )
         pdf_path = pdf_obj.real_path
 

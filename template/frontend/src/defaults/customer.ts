@@ -4,8 +4,9 @@ import {
   IParentProfile,
   ICustomerRegistrationIdentifier,
   ITitleGenderMap,
-  IConsentInfo,
   ICustomerIdentifier,
+  IConsentInfo,
+  IRegPartnerInfo
 } from '@/types/data'
 
 import UNDERLYING_DISEASES_LIST from '@/assets/json/underlying-diseases.json'
@@ -133,4 +134,15 @@ export const CONSENT_INFO_INIT_STATE: IConsentInfo = {
   consent_method: '',
   consent_requester: null,
   consent_type: '',
+  file_path: ''
+}
+
+export const REG_PARTNER_INFO_INIT_STATE: IRegPartnerInfo = {
+  amount: 0,
+  permission_date: '',
+  permission_destination: '',
+  permission_method: '',
+  permission_requester: null,
+  permission_type: '',
+  file_path: ''
 }

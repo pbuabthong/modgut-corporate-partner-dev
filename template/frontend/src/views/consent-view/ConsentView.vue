@@ -1,85 +1,35 @@
 <template>
   <div>
-    <Message v-if="alreadyGiven" severity="warn" :closable="false">
+    <Message v-if="displayMessage.isShown" :severity="displayMessage.severity" :closable="false">
+      <p v-if="noActiveConsent">{{ t('instruction.customerNoActiveConsent') }}</p>
+      <p v-else>{{ displayMessage.message }}</p>
+    </Message>
+    <Message v-else-if="alreadyGiven" severity="warn" :closable="false">
       {{ t('instruction.alreadyGivenConsent') }}
     </Message>
     <Message v-else severity="success" :closable="false">
       {{ t('instruction.givenConsentSuccessful') }}
     </Message>
-    <Message v-if="displayMessage.isShown" :severity="displayMessage.severity" :closable="false">
-      {{ displayMessage.message }}
-    </Message>
-    <div class="tw-relative sm:tw-block md:tw-hidden">
-      <div
-        class="tw-w-full tw-aspect-a4 lg:tw-aspect-video tw-bg-black tw-absolute tw-bg-opacity-50 tw-flex tw-items-center tw-justify-center"
-      >
-        <Button
-          :label="t('title.download')"
-          icon="fa-solid fa-download"
-          size="large"
-          class="c-btn-emerald"
-          @click="downloadPDF"
-        />
-      </div>
-      <object :data="consentFile" type="application/pdf" width="100%"></object>
-    </div>
-    <iframe
-      id="consent"
-      :src="`${consentFile}`"
-      class="tw-w-full tw-aspect-a4 lg:tw-aspect-video tw-hidden md:tw-block"
-    ></iframe>
-    <PDFViewer />
-    <div class="tw-mt-6">
-      <div class="tw-grid sm:tw-grid-cols-2 tw-gap-6">
-        <InputBox
-          id="consent-number-given"
-          :modelValue="consentInfo.amount"
-          :label="t('title.consentNumberGiven')"
-          :disabled="true"
-          readOnly
-        />
-        <InputBox
-          id="consent-method"
-          :modelValue="consentInfo.consent_method"
-          :label="t('title.consentMethod')"
-          :disabled="true"
-          readOnly
-        />
-        <InputBox
-          id="consent-date"
-          :modelValue="consentInfo.consent_date"
-          :label="t('date.consent')"
-          :disabled="true"
-          readOnly
-        />
-        <InputBox
-          id="consent-advisor"
-          :modelValue="consentInfo.consent_requester"
-          :label="t('title.consentRequester')"
-          :disabled="true"
-          readOnly
-        />
-      </div>
-    </div>
+    <PDFAccordion
+      v-if="!displayMessage.isShown"
+      :consentInfo="consentInfo"
+      :regPartnerInfo="regPartnerInfo"
+      :parentRegPartnerInfo="parentRegPartnerInfo"
+    />
   </div>
 </template>
 
 <script lang="ts" setup>
 import { ref } from 'vue'
-import axios, { AxiosError } from 'axios'
+import { AxiosError } from 'axios'
 
-import { IConsentInfo } from '@/types/data'
-import { CONSENT_INFO_INIT_STATE } from '@/defaults'
-
-import InputBox from '@/components/InputBox.vue'
+import PDFAccordion from '../consent-view/components/PDFAccordion.vue'
 import Message from 'primevue/message'
-import Button from '@/components/Button.vue'
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
 
 import { useRoute } from 'vue-router'
-import dayjs from 'dayjs'
 const route = useRoute()
 
 import { useDisplayMessage } from '@/composables/displayMessage'
@@ -88,27 +38,39 @@ const { displayMessage } = useDisplayMessage()
 import { useError } from '@/composables/error'
 const { getResponseErrorMessage } = useError()
 
-const consentInfo = ref<IConsentInfo>({ ...CONSENT_INFO_INIT_STATE })
-const consentFile = ref()
+// Already Given Consent -----------------------------
 
-// Active Consent ------------------------------------
+const alreadyGiven = ref(!!(route.query.given as string))
+
+// ---------------------------------------------------
+
+// Consent -------------------------------------------
+
+import { useConsent } from '@/composables/consent'
+const { getConsentInfo } = useConsent()
+
+import { IConsentInfo, IRegPartnerInfo } from '@/types/data'
+import { CONSENT_INFO_INIT_STATE, REG_PARTNER_INFO_INIT_STATE } from '@/defaults'
+
+const consentInfo = ref<IConsentInfo>({ ...CONSENT_INFO_INIT_STATE })
+const regPartnerInfo = ref<IRegPartnerInfo>({ ...REG_PARTNER_INFO_INIT_STATE })
+const parentRegPartnerInfo = ref<IRegPartnerInfo>({ ...REG_PARTNER_INFO_INIT_STATE })
+
+const noActiveConsent = ref(false)
 
 async function getActiveConsent() {
   try {
-    const result = await axios({
-      method: 'GET',
-      url: `/api/consent/info`,
-      params: { user_id: route.params.customer_id },
-    })
-    consentInfo.value = result.data as IConsentInfo
-    
-    consentInfo.value.consent_date = dayjs(consentInfo.value.consent_date).format('DD/MM/YYYY')
-    consentFile.value = `${window.location.origin}/api/consent/files/${result.data.file_path}`
+    const result = await getConsentInfo(Number(route.params.customer_id))
+
+    consentInfo.value = result.consent
+    regPartnerInfo.value = result.reg_partner
+    parentRegPartnerInfo.value = result.parent_reg_partner
   } catch (error) {
     console.error(error)
     displayMessage.value.severity = 'error'
     if (error instanceof AxiosError) {
       const e = getResponseErrorMessage(error)
+      if (e.key === 'noActiveConsent') noActiveConsent.value = true
       displayMessage.value.message = e.message
     } else if (error instanceof Error) {
       displayMessage.value.message = error.message
@@ -120,14 +82,4 @@ async function getActiveConsent() {
 }
 
 getActiveConsent()
-
-// Already Given Consent -----------------------------
-
-const alreadyGiven = ref(!!(route.query.given as string))
-
-// ---------------------------------------------------
-
-function downloadPDF() {
-  window.open(consentFile.value, '_blank')
-}
 </script>
