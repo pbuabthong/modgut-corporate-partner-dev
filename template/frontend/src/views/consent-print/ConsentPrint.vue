@@ -1,123 +1,140 @@
 <template>
-  <div>
-    <Message v-if="displayMessage.isShown" :severity="displayMessage.severity" :closable="false">
-      {{ displayMessage.message }}
-    </Message>
-    <div class="tw-flex tw-justify-between tw-items-center tw-mb-6">
-      <Button
-        @click="handleBack"
-        buttonType="leftSlash"
-        :label="t('common.previous')"
-        icon="fa-solid fa-caret-left"
-        rounded
-        class="c-btn-slate"
-      />
-      <Button
-        @click="print()"
-        :label="t('common.print')"
-        size="large"
-        icon="fa-solid fa-print"
-        :disabled="!getFoundActiveConsentStatus(true)"
-        class="c-btn-pri"
-      />
-      <Button
-        @click="handleNext"
-        buttonType="rightSlash"
-        :label="t('common.next')"
-        icon="fa-solid fa-caret-right"
-        rounded
-        :isLoading="isLoading"
-        :disabled="isLoading || !getFoundActiveConsentStatus(true) || enableGoingNext"
-        class="c-btn-pri"
-      />
-    </div>
-    <iframe
-      v-if="getFoundActiveConsentStatus(true)"
-      id="consent"
-      :src="consentFile"
-      class="tw-w-full tw-aspect-a4 lg:tw-aspect-video"
-    ></iframe>
-    <div v-if="route.name === 'consentPreview'" class="tw-mt-6">
-      <Message v-if="success" severity="success" :closable="false">
-        {{ t('success.givenConsent') }}
-      </Message>
-      <div class="tw-grid sm:tw-grid-cols-2 tw-grid-cols-1 tw-gap-6">
-        <InputBox
-          id="consent-number-given"
-          :modelValue="consentInfo.amount"
-          :label="t('title.consentNumberGiven')"
-          :disabled="true"
-        />
-        <InputBox
-          id="consent-method"
-          :modelValue="consentInfo.consent_method"
-          :label="t('title.consentMethod')"
-          :disabled="true"
-        />
-        <InputBox
-          id="consent-date"
-          :modelValue="consentInfo.consent_date"
-          :label="t('date.consent')"
-          :disabled="true"
-        />
-        <InputBox
-          id="consent-advisor"
-          :modelValue="consentInfo.consent_requester"
-          :label="t('title.consentRequester')"
-          :disabled="true"
-        />
-      </div>
-      <div class="tw-text-right tw-mt-6">
-        <Button
-          v-if="getFoundActiveConsentStatus(false)"
-          @click=""
-          :label="t('action.consentWithdraw')"
-          icon="fa-solid fa-times"
-          size="large"
-          class="c-btn-tri-light"
-        />
-      </div>
-    </div>
-    <Dialog
-      v-model:visible="confirming"
-      type="warn"
-      noLabel="common.cancel"
-      yesLabel="common.save"
-      :disabled="isLoading || !confirmSent"
-      @confirm="createConsent"
-    >
-      <div class="tw-text-center">
-        <div class="tw-mb-6">
-          {{ t('instruction.confirmConsent[0]') }}
-          <span class="tw-font-medium">{{ getFullname(accountAuthStore) }}</span
-          ><br />
-          {{ t('instruction.confirmConsent[1]') }}<br />
-          <div class="tw-font-medium tw-text-lg tw-my-3">{{ getFullname(customer) }}</div>
-          {{ t('instruction.confirmConsent[2]') }}
-        </div>
-        <div class="tw-text-slate-500">{{ t('instruction.confirmConsent[3]') }}</div>
-        <div class="tw-mt-6">
-          <Checkbox inputId="confirm-sent" v-model="confirmSent" :binary="true" class="tw-mr-2" />
-          <label for="confirm-sent" class="tw-mb-0">{{ t('common.confirm') }}</label>
-        </div>
-      </div>
-    </Dialog>
+  <Message v-if="displayMessage.isShown" :severity="displayMessage.severity" :closable="false">
+    {{ displayMessage.message }}
+  </Message>
+  <Message v-if="success && route.name === 'consentPreview'" severity="success" :closable="false">
+    {{ t('success.givenConsent') }}
+  </Message>
+  <div
+    v-if="route.name === 'consentPrint'"
+    class="tw-flex tw-justify-between tw-items-center tw-mb-6"
+  >
+    <Header :title="t('common.print')" icon="fa-solid fa-print" class="tw-w-fit">
+      <template #subtitle>
+        <p>{{ t('instruction.haveToPrintComplete') }}</p>
+      </template>
+    </Header>
   </div>
+  <div v-if="templateFileAccordions.length == 0">
+    <Message v-if="isWithdraw" severity="warn" :closable="false"> {{ t('error.alreadyHasWithdrawConsent') }}</Message>
+    <Message v-else severity="warn" :closable="false"> {{ t('error.alreadyHasActiveConsent') }}</Message>
+  </div>
+  <Accordion
+    v-if="route.name === 'consentPrint'"
+    :activeIndex="isWithdraw ? 0 : undefined"
+    expandIcon="pi pi-chevron-up"
+  >
+    <AccordionTab v-for="(templateFileAccordion, index) in templateFileAccordions" :key="index">
+      <template #header>
+        <div class="tw-w-full tw-flex tw-justify-between">
+          <div class="tw-flex tw-items-center">
+            <div class="tw-w-10 tw-text-center">
+              <p :class="templateFileAccordion.accordion.icon"></p>
+            </div>
+            <p>{{ templateFileAccordion.accordion.label }}</p>
+            <div v-if="templateFileAccordion.accordion.printed">
+              <span class="fa-solid fa-circle-check tw-text-lg tw-text-emerald-500 tw-w-10"></span>
+            </div>
+            <div v-else>
+              <span
+                class="fa-solid fa-circle-exclamation tw-text-lg tw-text-yellow-500 tw-w-10"
+              ></span>
+            </div>
+          </div>
+          <Button
+            :label="t('common.print')"
+            icon="fa-solid fa-print"
+            size="large"
+            class="c-btn-pri tw-mr-2"
+            @click="print($event, index, templateFileAccordion.templatePath)"
+          />
+        </div>
+      </template>
+      <iframe
+        id="consent"
+        :src="templateFileAccordion.templatePath + '#toolbar=0'"
+        class="tw-w-full tw-aspect-a4 lg:tw-aspect-video tw-hidden md:tw-block"
+      ></iframe>
+    </AccordionTab>
+  </Accordion>
+  <PDFAccordion
+    v-else
+    :consentInfo="consentInfo"
+    :regPartnerInfo="regPartnerInfo"
+    :parentRegPartnerInfo="parentRegPartnerInfo"
+  />
+  <div class="tw-flex tw-justify-between tw-items-center tw-mt-6">
+    <Button
+      @click="handleBack"
+      buttonType="leftSlash"
+      :label="t('common.previous')"
+      icon="fa-solid fa-caret-left"
+      rounded
+      class="c-btn-slate"
+    />
+    <Button
+      @click="handleNext"
+      buttonType="rightSlash"
+      :label="t('common.next')"
+      icon="fa-solid fa-caret-right"
+      rounded
+      :isLoading="isLoading"
+      :disabled="isLoading || enableGoingNext || templateFileAccordions.length == 0"
+      class="c-btn-pri"
+    />
+  </div>
+  <Dialog
+    v-model:visible="confirming"
+    type="warn"
+    noLabel="common.cancel"
+    yesLabel="common.save"
+    :disabled="isLoading || !confirmSent"
+    @confirm="handleConsentRequest"
+  >
+    <div class="tw-text-center">
+      <div class="tw-mb-6">
+        <span v-if="!isWithdraw">{{ t('instruction.confirmConsent[0]') }}</span>
+        <span v-else>{{ t('instruction.confirmWithdrawConsent[0]') }}</span>
+        <span class="tw-font-medium">{{ getFullname(accountAuthStore) }}</span
+        ><br />
+        <span v-if="!isWithdraw">{{ t('instruction.confirmConsent[1]') }}</span>
+        <span v-else>{{ t('instruction.confirmWithdrawConsent[1]') }}</span>
+        <div class="tw-font-medium tw-text-lg tw-my-3">
+          <p v-if="storedCustomer.parent_id && storedCustomer.parent_profile">
+            {{ getFullname(storedCustomer.parent_profile) }}
+          </p>
+          <p v-else>{{ getFullname(storedCustomer) }}</p>
+        </div>
+        <span v-if="!isWithdraw">{{ t('instruction.confirmConsent[2]') }}</span>
+        <span v-else>{{ t('instruction.confirmWithdrawConsent[2]') }}</span>
+      </div>
+      <div class="tw-text-slate-500">
+        <span v-if="!isWithdraw">{{ t('instruction.confirmConsent[3]') }}</span>
+        <span v-else>{{ t('instruction.confirmWithdrawConsent[3]') }}</span>
+      </div>
+      <div class="tw-mt-6">
+        <Checkbox inputId="confirm-sent" v-model="confirmSent" :binary="true" class="tw-mr-2" />
+        <label for="confirm-sent" class="tw-mb-0">{{ t('common.confirm') }}</label>
+      </div>
+    </div>
+  </Dialog>
+  <Dialog v-if="isWithdraw" v-model:visible="success" type="success">
+    <p class="tw-text-center">{{ withdrawResponseMessage }}</p>
+  </Dialog>
 </template>
-<script lang="ts" setup>
-import { computed, ref } from 'vue'
 
+<script lang="ts" setup>
+import { ref, computed } from 'vue'
+import axios, { AxiosError } from 'axios'
+
+import Header from '@/components/Header.vue'
+import Accordion from 'primevue/accordion'
+import AccordionTab from 'primevue/accordiontab'
 import Message from 'primevue/message'
 import Checkbox from 'primevue/checkbox'
 import Dialog from '@/components/Dialog.vue'
 import Button from '@/components/Button.vue'
-import InputBox from '@/components/InputBox.vue'
-
-import { accountAuthStore } from '@/stores/auth'
-import { scrollToBottom } from '@/utils/screen'
-import { IConsentInfo, ICustomerProfile } from '@/types/data'
-import { getCSRFConfig } from '@/utils/auth'
-import { CONSENT_INFO_INIT_STATE, CUSTOMER_PROFILE_FORM_INIT_STATE } from '@/defaults'
+import PDFAccordion from '../consent-view/components/PDFAccordion.vue'
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
@@ -135,57 +152,274 @@ const { displayMessage } = useDisplayMessage()
 import { useLoading } from '@/composables/loading'
 const { isLoading, setLoading } = useLoading(false)
 
+import { accountAuthStore } from '@/stores/auth'
+import { storedCustomer } from '@/stores/kitRegistration'
+import { getCSRFConfig } from '@/utils/auth'
+
 import { useName } from '@/composables/name'
 const { getFullname } = useName()
 
-// Customer -----------------------------------------
-
 import { useCustomer } from '@/composables/customer'
-const { getCustomerInfo } = useCustomer()
+const { getPermissionStatus } = useCustomer()
 
-const customer = ref<ICustomerProfile>({ ...CUSTOMER_PROFILE_FORM_INIT_STATE })
+import { ICustomerPermissionStatus } from '@/types/data'
 
-async function initCustomer() {
-  const cid = parseInt(route.query.cid as string)
-  customer.value = await getCustomerInfo(cid)
+const templateFileAccordions = ref<
+  Array<{
+    templatePath: string
+    accordion: { id: string; label: string; icon: string; printed: boolean }
+  }>
+>([])
+
+const enableGoingNext = computed(
+  () =>
+    !templateFileAccordions.value.every(
+      (templateFileAccordion) => templateFileAccordion.accordion.printed
+    )
+)
+
+const permissionStatus = ref<ICustomerPermissionStatus | null>(null)
+const isWithdraw = ref(false)
+
+// init template pdf file -------------------------------
+async function initTemplateFile() {
+  permissionStatus.value = await getPermissionStatus(Number(route.query.cid))
+  const {
+    __is_minor,
+    __is_fully_active,
+    is_active,
+    is_partner_customer,
+    parent_is_partner_customer,
+  } = permissionStatus.value
+  const accountType = __is_minor ? 'minor' : 'adult'
+  const language = storedCustomer.value.pref_lang === 'english' ? 'eng' : 'th'
+  isWithdraw.value = route.query.isWithdraw === 'true'
+
+  if (isWithdraw.value && is_active) {
+    templateFileAccordions.value = [
+      {
+        templatePath: `/withdraw_consent/v1/${accountType}_${language}.pdf`,
+        accordion: {
+          id: accountType === 'minor' ? 'withdrawConsentForMinor' : 'withdrawConsentForAdult',
+          label:
+            accountType === 'minor'
+              ? t('title.withdrawConsentForMinor')
+              : t('title.withdrawConsentForAdult'),
+          icon: 'fa-solid fa-file-circle-xmark',
+          printed: false,
+        },
+      },
+    ]
+  } else if (!isWithdraw.value && !__is_fully_active) {
+    const minorAccordions = [
+      {
+        condition: !is_partner_customer,
+        templatePath: `/reg_partner/v1/${accountType}_${language}.pdf`,
+        accordion: {
+          id: 'requestToRegisterMinor',
+          label: t('title.requestToRegisterMinor'),
+          icon: 'fa-solid fa-children',
+          printed: false,
+        },
+      },
+      {
+        condition: !parent_is_partner_customer,
+        templatePath: `/reg_partner/v1/adult_${language}.pdf`,
+        accordion: {
+          id: 'requestToRegisterAdult',
+          label: t('title.requestToRegisterAdult'),
+          icon: 'fa-solid fa-user',
+          printed: false,
+        },
+      },
+      {
+        condition: !is_active,
+        templatePath: `/consent/v2/${accountType}_${language}.pdf`,
+        accordion: {
+          id: 'consentForMinor',
+          label: t('title.consentForMinor'),
+          icon: 'fa-solid fa-signature',
+          printed: false,
+        },
+      },
+    ]
+
+    const adultAccordions = [
+      {
+        condition: !is_partner_customer,
+        templatePath: `/reg_partner/v1/${accountType}_${language}.pdf`,
+        accordion: {
+          id: 'requestToRegisterAdult',
+          label: t('title.requestToRegisterAdult'),
+          icon: 'fa-solid fa-user',
+          printed: false,
+        },
+      },
+      {
+        condition: !is_active,
+        templatePath: `/consent/v2/${accountType}_${language}.pdf`,
+        accordion: {
+          id: 'consentForAdult',
+          label: t('title.consentForAdult'),
+          icon: 'fa-solid fa-signature',
+          printed: false,
+        },
+      },
+    ]
+
+    const accordions = __is_minor ? minorAccordions : adultAccordions
+
+    accordions.forEach(({ condition, templatePath, accordion }) => {
+      if (condition) {
+        templateFileAccordions.value.push({ templatePath, accordion })
+      }
+    })
+  }
 }
-initCustomer()
+// ------------------------------------------------------
 
-// --------------------------------------------------
+function handleConsentRequest() {
+  if (route.name === 'consentPrint') {
+    if (isWithdraw.value) {
+      withdrawConsent()
+    } else {
+      createConsent()
+    }
+  }
+}
 
-// Consent ------------------------------------------
+// create active consent --------------------------------
+const success = ref(false)
 
-import axios, { AxiosError } from 'axios'
-import dayjs from 'dayjs'
+async function createConsent() {
+  try {
+    // Prevent multiple submission
+    if (isLoading.value) return
+    setLoading(true)
+
+    // Send consent response
+    const body = {
+      customer_id: route.query.cid,
+      consent_method: 'partner_paper',
+      consent_destination: null,
+      staff_id: accountAuthStore.id,
+    }
+    await axios.post('/api/consent/response', body, getCSRFConfig())
+    success.value = true
+
+    // route to Consent Preview
+    if (!isWithdraw.value) {
+      router.push({ name: 'consentPreview', query: route.query })
+      getActiveConsent()
+    }
+  } catch (error) {
+    console.error(error)
+    displayMessage.value.severity = 'error'
+    if (error instanceof AxiosError) {
+      const e = getResponseErrorMessage(error)
+      displayMessage.value.message = e.message
+    }
+    displayMessage.value.isShown = true
+  } finally {
+    setLoading(false)
+  }
+}
+
+// withdraw consent --------------------------------
+const withdrawResponseMessage = ref('')
+
+async function withdrawConsent() {
+  try {
+    // Prevent multiple submission
+    if (isLoading.value) return
+    setLoading(true)
+
+    // Send consent response
+    const body = {
+      cid: route.query.cid,
+      staff_id: accountAuthStore.id,
+      withdrawal_type: 'partner_paper',
+      withdrawal_destination: null,
+    }
+    const result = await axios.put('/api/consent/withdraw', body, getCSRFConfig())
+    let responseMessageI18n = result.data.message_i18n
+    success.value = responseMessageI18n == 'success.withdrawenConsent'
+    withdrawResponseMessage.value = t(`${responseMessageI18n}`)
+  } catch (error) {
+    console.error(error)
+    displayMessage.value.severity = 'error'
+    if (error instanceof AxiosError) {
+      const e = getResponseErrorMessage(error)
+      displayMessage.value.message = e.message
+    }
+    displayMessage.value.isShown = true
+  } finally {
+    setLoading(false)
+  }
+}
+
+// Handle going to previous page
+function handleBack() {
+  switch (route.name) {
+    case 'consentPrint':
+      return router.push({ name: 'consentAlternative', query: route.query })
+    case 'consentPreview':
+      return router.push({ name: 'consentPrint', query: route.query })
+  }
+}
+
+// Handle going to next page
+import { storedRegistration } from '@/stores/kitRegistration'
+const confirming = ref(false)
+const confirmSent = ref(false)
+
+function handleNext() {
+  switch (route.name) {
+    case 'consentPrint':
+      confirming.value = true
+      break
+    case 'consentPreview':
+      // check user already fill kit form
+      if (storedRegistration.value.hash_code)
+        return router.push({ name: 'registerKitConfirmProfile' })
+      else router.push({ name: 'registerKit', query: route.query })
+  }
+}
+
+function print(event: any, index: number, templatePath: string) {
+  // Prevent expand tab on click print button
+  event.stopPropagation()
+
+  var iframeElement = document.createElement('iframe')
+  iframeElement.style.display = 'none'
+  iframeElement.src = templatePath
+  iframeElement.onload = function () {
+    iframeElement.contentWindow?.focus()
+    iframeElement.contentWindow?.print()
+  }
+  document.body.appendChild(iframeElement)
+  templateFileAccordions.value[index].accordion.printed = true
+}
+
+// get Active Consent -------------------------------------------
+
+import { useConsent } from '@/composables/consent'
+const { getConsentInfo } = useConsent()
+
+import { IConsentInfo, IRegPartnerInfo } from '@/types/data'
+import { CONSENT_INFO_INIT_STATE, REG_PARTNER_INFO_INIT_STATE } from '@/defaults'
 
 const consentInfo = ref<IConsentInfo>({ ...CONSENT_INFO_INIT_STATE })
-const consentFile = ref()
-const filePath = ref('')
+const regPartnerInfo = ref<IRegPartnerInfo>({ ...REG_PARTNER_INFO_INIT_STATE })
+const parentRegPartnerInfo = ref<IRegPartnerInfo>({ ...REG_PARTNER_INFO_INIT_STATE })
 
-// States
-const confirming = ref(false)
-const printed = ref(false)
-const confirmSent = ref(false)
-const foundActiveConsent = ref(false)
-
-const enableGoingNext = computed(() => route.name === 'consentPrint' && !printed.value)
-
-function getFoundActiveConsentStatus(defaultStatus: boolean) {
-  // If the route is consentPreview, return the value of foundActiveConsent
-  if (route.name === 'consentPreview') return foundActiveConsent.value
-  return defaultStatus
-}
-
-async function getActiveConsentPreview() {
+async function getActiveConsent() {
   try {
-    const params = { params: { user_id: route.query.cid } }
-    const result = await axios.get('/api/consent/info', params)
-    consentInfo.value = result.data as IConsentInfo
-    consentInfo.value.consent_date = dayjs(consentInfo.value.consent_date).format('DD/MM/YYYY')
-    // Get partner info
-    consentFile.value = `${window.location.origin}/api/consent/files/${result.data.file_path}`
-    filePath.value = result.data.file_path
-    foundActiveConsent.value = true
+    const result = await getConsentInfo(Number(route.query.cid))
+
+    consentInfo.value = result.consent
+    regPartnerInfo.value = result.reg_partner
+    parentRegPartnerInfo.value = result.parent_reg_partner
   } catch (error) {
     console.error(error)
     displayMessage.value.severity = 'error'
@@ -201,84 +435,9 @@ async function getActiveConsentPreview() {
   }
 }
 
-function print() {
-  const iframeElement = document.getElementById('consent') as HTMLIFrameElement
-  iframeElement.contentWindow?.print()
-  printed.value = true
-}
-
-// Get active consent preview on previewing consent
-if (route.name === 'consentPreview') getActiveConsentPreview()
-// On printing consent, set to the template consent file
-else if (route.name === 'consentPrint') {
-  consentFile.value =
-    customer.value.pref_lang == 'english' ? '/consent/v2/adult_eng.pdf' : '/consent/v2/adult_th.pdf'
-}
-
-// -------------------------------------------------
-
-// On success consent ------------------------------
-
-const success = ref(false)
-
-async function createConsent() {
-  try {
-    // Prevent multiple submission
-    if (isLoading.value) return
-    setLoading(true)
-
-    // Send consent response
-    const body = {
-      customer_id: route.query.cid,
-      consent_type: 'partner_paper',
-      consent_destination: null,
-      staff_id: accountAuthStore.id,
-    }
-    await axios.post('/api/consent/response', body, getCSRFConfig())
-
-    // Preview
-    router.push({ name: 'consentPreview', query: route.query })
-    setTimeout(() => scrollToBottom(), 500)
-    getActiveConsentPreview()
-  } catch (error) {
-    console.error(error)
-    displayMessage.value.severity = 'error'
-    if (error instanceof AxiosError) {
-      const e = getResponseErrorMessage(error)
-      displayMessage.value.message = e.message
-    }
-    displayMessage.value.isShown = true
-  } finally {
-    setLoading(false)
-  }
-}
-
-// -------------------------------------------------
-
-// Handle going to previous page
-
-function handleBack() {
-  switch (route.name) {
-    case 'consentPrint':
-      return router.push({ name: 'consentAlternative', query: route.query })
-    case 'consentPreview':
-      return router.push({ name: 'consentPrint', query: route.query })
-  }
-}
-
-// Handle going to next page
-import { storedRegistration } from '@/stores/kitRegistration'
-
-function handleNext() {
-  switch (route.name) {
-    case 'consentPrint':
-      confirming.value = true
-      success.value = true
-      break
-    case 'consentPreview':
-      // check user already fill kit form
-      if (storedRegistration.value.hash_code) return router.push({ name: 'registerKitConfirmProfile' })
-      else router.push({ name: 'registerKit', query: route.query })
-  }
+if (route.name === 'consentPrint') {
+  initTemplateFile()
+} else if (route.name === 'consentPreview') {
+  getActiveConsent()
 }
 </script>

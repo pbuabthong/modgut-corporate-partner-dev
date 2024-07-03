@@ -2,13 +2,20 @@
   <div class="tw-relative">
     <div class="tw-py-12">
       <div class="sm:tw-text-2xl tw-text-xl tw-font-medium tw-text-center tw-mb-12">
-        {{ t('instruction.chooseConsentAlternativeMethods') }}
+        <span v-if="route.query.isWithdraw === 'true'">{{
+          t('instruction.chooseConsentWithdrawalAlternativeMethods')
+        }}</span>
+        <span v-else>{{ t('instruction.chooseConsentAlternativeMethods') }}</span>
       </div>
       <div class="tw-flex tw-items-stretch tw-justify-center tw-gap-12">
         <JumboButton
           @click="router.push({ name: 'consentPrint', query: route.query })"
           :label="t('title.consentPaper')"
-          :sublabel="t('instruction.paperConsent')"
+          :sublabel="
+            route.query.isWithdraw === 'true'
+              ? t('instruction.paperWithdrawConsent')
+              : t('instruction.paperConsent')
+          "
         >
           <i class="fa-solid fa-print tw-text-6xl"></i>
         </JumboButton>
