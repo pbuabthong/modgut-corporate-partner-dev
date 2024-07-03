@@ -374,6 +374,7 @@ class ExistingUserSerializer(serializers.ModelSerializer):
     is_unregistered = serializers.SerializerMethodField()
     is_partner_customer = serializers.SerializerMethodField()
     is_affiliate_customer = serializers.SerializerMethodField()
+    has_hn = serializers.SerializerMethodField()
     account_type = serializers.SerializerMethodField()
     parent_id = serializers.SerializerMethodField()
 
@@ -386,6 +387,7 @@ class ExistingUserSerializer(serializers.ModelSerializer):
             "is_unregistered",
             "is_partner_customer",
             "is_affiliate_customer",
+            "has_hn",
             "account_type",
             "parent_id"
         ]
@@ -430,6 +432,15 @@ class ExistingUserSerializer(serializers.ModelSerializer):
         if not request:
             return False
         return check_is_affiliate_customer(obj.id, request.user.affiliate)
+    
+    def get_has_hn(self, obj):
+        """
+        Return flag if user has HN
+        """
+        request = self.context.get("request", None)
+        if not request:
+            return False
+        return affiliate_customer.objects.filter(customer_id=obj.id, affiliate_id=request.user.affiliate).exclude(hn="").exists()
     
     def get_account_type(self, obj):
         if obj.parent:

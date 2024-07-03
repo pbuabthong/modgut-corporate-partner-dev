@@ -341,8 +341,8 @@ async function navigateNextRegistration() {
   // Store profile
   await storeProfile()
 
-  // If customer is an unregistered customer of current partner, go to consent types page directly
-  if (selected.value.is_unregistered) {
+  // If customer is an unregistered customer of current partner but already has HN, go to consent types page directly
+  if (selected.value.is_unregistered && selected.value.has_hn) {
     return router.push({
       name: 'consentTypes',
       query: { ...route.query, cid: selected.value.id },
