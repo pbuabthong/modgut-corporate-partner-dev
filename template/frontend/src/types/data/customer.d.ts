@@ -53,7 +53,7 @@ export interface IParentProfile {
   first_name: string
   middle_name: string
   last_name: string
-  affiliates: IRelatedAffiliate[]
+  affiliates?: IRelatedAffiliate[]
   nationality: string
   identification_card_number: string
   inter_call_code: string | null
