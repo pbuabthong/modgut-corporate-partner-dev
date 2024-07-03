@@ -349,10 +349,10 @@ def consent_minor_create_pdf(
 
     if format_version == 1:
         pdf.id_card_number(
-            strip_whitespace(parent_custom_user_obj.identification_card_number)
+            strip_whitespace(custom_user_obj.identification_card_number)
         )
     else:
-        pdf.id_card_number(strip_whitespace(custom_user_obj.identification_card_number))
+        pdf.id_card_number(strip_whitespace(parent_custom_user_obj.identification_card_number))
 
     pdf.name(
         title_name,
