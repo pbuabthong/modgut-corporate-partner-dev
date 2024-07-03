@@ -15,7 +15,7 @@
       </template>
     </Header>
   </div>
-  <div v-if="templateFileAccordions.length == 0">
+  <div v-if="templateFileAccordions.length == 0 && permissionStatus">
     <Message v-if="isWithdraw" severity="warn" :closable="false"> {{ t('error.alreadyHasWithdrawConsent') }}</Message>
     <Message v-else severity="warn" :closable="false"> {{ t('error.alreadyHasActiveConsent') }}</Message>
   </div>
@@ -166,10 +166,10 @@ import { ICustomerPermissionStatus } from '@/types/data'
 
 const templateFileAccordions = ref<
   Array<{
-    templatePath: string
-    accordion: { id: string; label: string; icon: string; printed: boolean }
+    templatePath: string;
+    accordion: { id: string; label: string; icon: string; printed: boolean };
   }>
->([])
+>([]);
 
 const enableGoingNext = computed(
   () =>
@@ -364,6 +364,7 @@ function handleBack() {
     case 'consentPrint':
       return router.push({ name: 'consentAlternative', query: route.query })
     case 'consentPreview':
+      initTemplateFile()
       return router.push({ name: 'consentPrint', query: route.query })
   }
 }
