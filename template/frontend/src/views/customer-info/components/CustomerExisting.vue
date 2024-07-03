@@ -341,14 +341,6 @@ async function navigateNextRegistration() {
   // Store profile
   await storeProfile()
 
-  // If customer is an unregistered customer of current partner but already has HN, go to consent types page directly
-  if (selected.value.is_unregistered && selected.value.has_hn) {
-    return router.push({
-      name: 'consentTypes',
-      query: { ...route.query, cid: selected.value.id },
-    })
-  }
-
   /**
    * CASE: ADULT REGISTRATION
    */
@@ -357,6 +349,14 @@ async function navigateNextRegistration() {
     // case: เคยลงทะเบียนกับ partner เจ้านี้ + เคยลงทะเบียนกับ aff นี้
     if (selected.value.is_partner_customer && selected.value.is_affiliate_customer) {
       return handleSelectExisting() // เข้าหน้าผูกหลอดเลย
+    }
+
+    // If customer is an unregistered customer of current partner but already has HN, go to consent types page directly
+    if (selected.value.is_unregistered && selected.value.has_hn) {
+      return router.push({
+        name: 'consentTypes',
+        query: { ...route.query, cid: selected.value.id },
+      })
     }
 
     // case: เคยลงทะเบียนกับ partner เจ้านี้ + ยังไม่เคยลงทะเบียนกับ aff นี้
@@ -375,7 +375,11 @@ async function navigateNextRegistration() {
    */
   if (isMinorCustomer) {
     // Is an active customer of current partner and affiliate
-    if (selected.value.is_partner_customer && selected.value.is_affiliate_customer) {
+    // Or, customer is an unregistered customer of current partner but already has HN
+    const isActiveCustomer =
+      selected.value.is_partner_customer && selected.value.is_affiliate_customer
+    const isUnregisteredCustomerWithHN = selected.value.is_unregistered && selected.value.has_hn
+    if (isActiveCustomer || isUnregisteredCustomerWithHN) {
       return router.push({
         name: 'parentTypes',
         query: { ...route.query, cid: selected.value.id },
