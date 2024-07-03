@@ -474,19 +474,21 @@
     ],
     "fillInWithdrawCosentChannel": [
       "Please fill in",
-      "of a customer to send a consent withdrawal document."
+      "of a customer to send a consent withdrawal request."
     ],
     "onlyForConsentSending": "Use for sending the consent document this time only.",
-    "onlyForWithdrawConsentSending": "Use for sending the consent withdrawal document this time only.",
+    "onlyForWithdrawConsentSending": "Use for sending the consent withdrawal request this time only.",
     "paperConsent": "Use paper consent",
+    "paperWithdrawConsent": "Use paper withdrawal consent",
     "chooseconsentTypes": [
       "Please choose a method for sending a consent document",
       "Please select a method for sending a request",
       "to register a customer account with a new service provider",
       "and a consent document"
     ],
-    "chooseWithdrawConsentTypes": "Choose methods to send consent withdrawal document",
+    "chooseWithdrawConsentTypes": "Choose methods to send a consent withdrawal request",
     "chooseConsentAlternativeMethods": "Choose alternative methods to send a consent document",
+    "chooseConsentWithdrawalAlternativeMethods": "Choose alternative methods to send a consent withdrawal request",
     "thaiName": "Name must be in Thai",
     "englishName": "Name must be in English",
     "confirmConsent": [
@@ -608,8 +610,8 @@
         "email": "The system will send details to an email of a customer."
       },
       "withdraw": {
-        "mobile": "Send the consent withdrawal document to a phone number.",
-        "email": "Send the consent withdrawal document to an email."
+        "mobile": "Send the consent withdrawal request to a phone number.",
+        "email": "Send the consent withdrawal request to an email."
       }
     },
     "waitForConsentResponse": "Please wait for {counter} seconds after the customer has received and accepted their consent.",
