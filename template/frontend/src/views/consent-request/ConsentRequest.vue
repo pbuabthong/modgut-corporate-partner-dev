@@ -57,7 +57,10 @@
           :class="{ 'tw-hidden': (!state.sent || !state.success) && hiddenNextButton }"
           class="c-btn-slate-text"
         >
-          {{ t('instruction.confirmConsented') }}
+          <span v-if="route.query.isWithdraw === 'true'">{{
+            t('instruction.confirmWithdrawConsented')
+          }}</span>
+          <span v-else>{{ t('instruction.confirmConsented') }}</span>
           <i class="fa-solid fa-chevron-right"></i>
         </span>
       </div>
@@ -390,13 +393,20 @@ function openConfirmConsentedDialog() {
 }
 
 function confirmConsented() {
-  // check user already fill kit form
-  if (storedRegistration.value.hash_code) router.push({ name: 'registerKitConfirmProfile' })
-  else
-    router.push({
-      name: 'registerKit',
-      query: { cid: route.query.cid, consented: 1, htid: route.query.htid },
+  if (route.query.isWithdraw === 'true') {
+    return router.push({
+      name: 'customerInfo',
+      params: { id: route.query.cid as string },
     })
+  } else {
+    // check user already fill kit form
+    if (storedRegistration.value.hash_code) router.push({ name: 'registerKitConfirmProfile' })
+    else
+      router.push({
+        name: 'registerKit',
+        query: { cid: route.query.cid, consented: 1, htid: route.query.htid },
+      })
+  }
 }
 
 // ---------------------------------------------------------------------------

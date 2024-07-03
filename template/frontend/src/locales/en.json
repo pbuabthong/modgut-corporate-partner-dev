@@ -602,7 +602,9 @@
     "confirmNewParent": "Confirm to create a new parent for the minor customer?",
     "notRequiredQuestionnaire": "The lifestyle questionnaire is not required.",
     "confirmConsented": "Confirm that the customer has given consent and proceed.",
+    "confirmWithdrawConsented": "Confirm that the customer has withdrawn consent and proceed.",
     "confirmCustomerGivenConsent": "Confirm that the customer has given consent.",
+    "confirmCustomerWithdrawnConsent": "Confirm that the customer has withdrawn consent.",
     "confirmSendConsentRequest": {
       "confirm": "Please confirm that the information below is correct",
       "give": {

@@ -603,7 +603,9 @@
     "confirmNewParent": "ยืนยันการเพิ่มข้อมูลผู้ปกครองใหม่ของลูกค้าผู้เยาว์",
     "notRequiredQuestionnaire": "ไม่จำเป็นต้องทำแบบสอบถาม",
     "confirmConsented": "ยืนยันว่าลูกค้าได้ให้คำยินยอมแล้วและดำเนินการต่อ",
+    "confirmWithdrawConsented":"ยืนยันว่าลูกค้าได้ถอนคำยินยอมแล้วและดำเนินการต่อ",
     "confirmCustomerGivenConsent": "ยืนยันว่าลูกค้าได้ให้คำยินยอมแล้ว",
+    "confirmCustomerWithdrawnConsent": "ยืนยันว่าลูกค้าได้ถอนคำยินยอมแล้ว",
     "confirmSendConsentRequest": {
       "confirm": "กรุณายืนยันความถูกต้องของข้อมูล",
       "give": {
