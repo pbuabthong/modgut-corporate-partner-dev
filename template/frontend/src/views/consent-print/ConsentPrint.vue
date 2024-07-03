@@ -77,7 +77,7 @@
       class="c-btn-slate"
     />
     <Button
-      v-if="!isWithdraw"
+      v-if="!isWithdraw || (isWithdraw && !success)"
       @click="handleNext"
       buttonType="rightSlash"
       :label="t('common.next')"
