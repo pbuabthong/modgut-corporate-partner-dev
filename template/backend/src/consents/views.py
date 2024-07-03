@@ -704,7 +704,7 @@ class ConsentResponse(APIView):
                 status=status.HTTP_500_INTERNAL_SERVER_ERROR,
             )
 
-        # Updated Partner Petmission
+        # Updated Partner Permission
         try:
             # For Adult and Minor Customer
             if not customer_is_partner_customer:
@@ -767,7 +767,7 @@ class ConsentResponse(APIView):
                 status=status.HTTP_500_INTERNAL_SERVER_ERROR,
             )
 
-        # Updated Partner Petmission
+        # Updated Partner Permission
         try:
             # Parent
             if is_minor_customer and not parent_is_partner_customer:
