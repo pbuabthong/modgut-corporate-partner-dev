@@ -330,7 +330,8 @@ watch(
   () => formData.value.nationality,
   () => {
     formData.value.pref_lang = formData.value.nationality === 'Thai' ? 'thai' : 'english'
-  }
+  },
+  { immediate: true }
 )
 
 // [BMI] from weight and height

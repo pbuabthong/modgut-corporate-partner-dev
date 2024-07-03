@@ -63,4 +63,5 @@ class CustomUserBasicInfoSerializer(serializers.ModelSerializer):
             "dob",
             "age_at_reg",
             "gender",
+            "pref_lang"
         ]

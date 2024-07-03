@@ -243,7 +243,9 @@ export function validateCustomer(customer: ICustomerProfile, isMinor: boolean = 
 }
 
 export function validateParent(parent: IParentProfile, minorPrefLang: string) {
-  const dataToValidate = { ...parent, pref_lang: minorPrefLang }
+  // Set preferred language to English if parent is not Thai, otherwise use minor's preferred language
+  const preferredLanguage = parent.nationality !== 'Thai' ? 'english' : minorPrefLang
+  const dataToValidate = { ...parent, pref_lang: preferredLanguage }
   return parentSchema.validate(dataToValidate, { abortEarly: false })
 }
 
