@@ -108,6 +108,7 @@ watch(
 import {
   validateDuplicateIDCard,
   validateDuplicateHN,
+  validateAgeMatchRegistration,
 } from '@/views/customer-info/validators/customer'
 
 const customer = reactive<ICustomerProfile>(
@@ -124,12 +125,16 @@ function handleCustomerUpdate(update: ICustomerProfile) {
 async function handleBlurInputBox(key: string) {
   switch (key) {
     case 'identification_card_number':
-      const result = await validateDuplicateIDCard(customer.identification_card_number)
-      if (typeof result === 'object') {
-        console.error(result)
-        const ve = convertToValidationError(result, key)
+      const idResult = await validateDuplicateIDCard(customer.identification_card_number)
+      if (typeof idResult === 'object') {
+        console.error(idResult)
+        const ve = convertToValidationError(idResult, key)
         validationError.value = ve
       }
+      break
+    case 'dob':
+      const ageResult = validateAgeMatchRegistration(customer.dob, route.name as string)
+      if (ageResult.error) validationError.value = ageResult.error
   }
 }
 
@@ -218,7 +223,6 @@ async function submit() {
 
 // On register minor profile, go to create parent profile
 async function goCreateParentProfile() {
-
   // Check if HN and ID card number is unique
   const isUniqueHN = await validateDuplicateHN(customer.hn)
   const isUniqueIDCard = await validateDuplicateIDCard(customer.identification_card_number)
