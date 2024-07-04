@@ -20,9 +20,7 @@
     </Header>
   </div>
   <div
-    v-if="
-      templateFileAccordions.length == 0 && permissionStatus && route.name === 'consentPrint'
-    "
+    v-if="templateFileAccordions.length == 0 && permissionStatus && route.name === 'consentPrint'"
   >
     <Message v-if="isWithdraw" severity="warn" :closable="false">
       {{ t('error.alreadyHasWithdrawConsent') }}</Message
@@ -311,9 +309,10 @@ async function initTemplateFile() {
 function handleConsentRequest() {
   if (route.name === 'consentPrint') {
     if (isWithdraw.value) {
-      withdrawConsent()
+      if (permissionStatus.value?.is_active) withdrawConsent()
     } else {
-      createConsent()
+      if (!permissionStatus.value?.__is_fully_active) createConsent()
+      else return router.push({ name: 'consentPreview', query: route.query })
     }
   }
 }
