@@ -279,9 +279,31 @@ onBeforeMount(() => {
   Object.assign(parent, JSON.parse(JSON.stringify(storedParent.value)))
 })
 
+import { useRouteMetadata } from '@/composables/routeMetadata'
+const { lastRouteName } = useRouteMetadata()
+
 function handleGoBack() {
-  updateStoredParent(parent)
-  clearDirty()
+
+  const requiredFields = ['first_name', 'last_name', 'identification_card_number', 'relation', 'title']
+  const isParentFilledCompletely = requiredFields.every(field => !!parent[field as keyof IParentProfile])
+  if (lastRouteName.value === 'parentTypes') {
+    // always set dirty state when go back to parentTypes because it's the page that will always clear form
+    setDirty()
+  }
+  else {
+    // registerNewMinor route is the only route that can have 2 cases
+    if (isParentFilledCompletely){
+      // clear dirty state and update stored parent 
+      // (case: new minor, new parent with all required fields filled then click back)
+      clearDirty()
+      updateStoredParent(parent)
+    }
+    else{
+      // set dirty state 
+      // (case: new minor, new parent with some fields filled then click back)
+      setDirty()
+    }
+  }
   router.go(-1)
 }
 
