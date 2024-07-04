@@ -2,7 +2,11 @@
   <Message v-if="displayMessage.isShown" :severity="displayMessage.severity" :closable="false">
     {{ displayMessage.message }}
   </Message>
-  <Message v-if="success && route.name === 'consentPreview'" severity="success" :closable="false">
+  <Message
+    v-else-if="success && route.name === 'consentPreview'"
+    severity="success"
+    :closable="false"
+  >
     {{ t('success.givenConsent') }}
   </Message>
   <div
@@ -15,7 +19,11 @@
       </template>
     </Header>
   </div>
-  <div v-if="templateFileAccordions.length == 0 && permissionStatus">
+  <div
+    v-if="
+      templateFileAccordions.length == 0 && permissionStatus && route.name === 'consentPrint'
+    "
+  >
     <Message v-if="isWithdraw" severity="warn" :closable="false">
       {{ t('error.alreadyHasWithdrawConsent') }}</Message
     >
@@ -146,6 +154,7 @@
 
 <script lang="ts" setup>
 import { ref, computed } from 'vue'
+import { onBeforeMount } from 'vue'
 import axios, { AxiosError } from 'axios'
 
 import Header from '@/components/Header.vue'
@@ -459,11 +468,13 @@ async function getActiveConsent() {
   }
 }
 
-if (route.name === 'consentPrint') {
-  initTemplateFile()
-} else if (route.name === 'consentPreview') {
-  getActiveConsent()
-}
+onBeforeMount(async () => {
+  if (route.name === 'consentPrint') {
+    initTemplateFile()
+  } else if (route.name === 'consentPreview') {
+    getActiveConsent()
+  }
+})
 
 function toggleSuccessWithdrawDialog() {
   successWithdrawDialog.value = !successWithdrawDialog.value
