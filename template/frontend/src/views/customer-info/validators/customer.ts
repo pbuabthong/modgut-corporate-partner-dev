@@ -158,6 +158,14 @@ export const customerSchema = basicSchema
   .unknown(true)
   .messages({ 'string.empty': 'validation.empty.any' })
 
+const ageMatchRegistrationSchema = Joi.object({
+  dob: Joi.date().required().custom(validateAge).messages({
+    'date.base': 'validation.empty.any',
+    'custom.invalid.age': 'validation.invalid.age',
+    'custom.invalid.minorAge': 'validation.invalid.minorAge',
+  }),
+})
+
 function validateThaiCitizenId(value: string, helpers: Joi.CustomHelpers) {
   const valid = checkValidThaiCitizenId(value)
   if (valid) return true
@@ -235,6 +243,11 @@ export async function validateDuplicateHN(hn: string | null) {
     .custom(checkDuplicateHN)
     .messages({ 'custom.invalid.hnIsAlreadyUsed': 'error.hnIsAlreadyUsed' })
   return (await schema.validateAsync(hn)) as unknown as boolean | ErrorReport
+}
+
+export function validateAgeMatchRegistration(dob: string, routeName: string) {
+  CUSTOMER_PROFILE_TYPE = routeName === 'registerNewMinor' ? 'minor' : 'adult'
+  return ageMatchRegistrationSchema.validate({ dob }, { abortEarly: false })
 }
 
 export function validateCustomer(customer: ICustomerProfile, isMinor: boolean = false) {

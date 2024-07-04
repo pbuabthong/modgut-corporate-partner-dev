@@ -189,6 +189,7 @@
           :input-id="id"
           :modelValue="formatDate(data)"
           @update:modelValue="(val:any) => (data = val)"
+          @blur="emit('blur')"
           :dateFormat="DEFAULT_DATE_PRIMEVUE_FORMAT"
           :maxDate="lqPresent ? new Date() : undefined"
           showIcon
