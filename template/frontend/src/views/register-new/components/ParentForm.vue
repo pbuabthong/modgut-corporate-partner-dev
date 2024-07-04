@@ -279,9 +279,19 @@ onBeforeMount(() => {
   Object.assign(parent, JSON.parse(JSON.stringify(storedParent.value)))
 })
 
+import { useRouteMetadata } from '@/composables/routeMetadata'
+const { lastRouteName } = useRouteMetadata()
+
 function handleGoBack() {
-  updateStoredParent(parent)
-  clearDirty()
+  if (lastRouteName.value === 'parentTypes') {
+    // always set dirty state when go back to parentTypes because it's the page that will always clear form
+    setDirty()
+  }
+  else {
+    // always clear dirty state when go back to registerMinor and store the parent data
+    clearDirty()
+    updateStoredParent(parent) 
+  }
   router.go(-1)
 }
 
