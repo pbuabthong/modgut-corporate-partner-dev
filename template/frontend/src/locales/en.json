@@ -167,7 +167,9 @@
     "requestToRegisterAdult": "Request to Register Adult Account",
     "consentForMinor": "Consent Document for Minor",
     "consentForAdult": "Consent Document for Adult",
-    "forWithdraw": "Withdraw Consent Document",
+    "requestToWithdraw": "Request to Withdraw Consent",
+    "withdrawConsentForMinor": "Withdrawal of Consent Document for a Minor",
+    "withdrawConsentForAdult": "Withdrawal of Consent Document for an Adult",
     "affiliateStaffInfo": "Affiliate's Staff Information",
     "numberOfAffiliateAccounts": "Number of Accounts in Affiliate",
     "minorName": "Minor Name",
@@ -462,19 +464,21 @@
     "fillInCosentChannel": ["Please fill in", "of a customer to send a consent document."],
     "fillInWithdrawCosentChannel": [
       "Please fill in",
-      "of a customer to send a consent withdrawal document."
+      "of a customer to send a consent withdrawal request."
     ],
     "onlyForConsentSending": "Use for sending the consent document this time only.",
-    "onlyForWithdrawConsentSending": "Use for sending the consent withdrawal document this time only.",
+    "onlyForWithdrawConsentSending": "Use for sending the consent withdrawal request this time only.",
     "paperConsent": "Use paper consent",
+    "paperWithdrawConsent": "Use paper withdrawal consent",
     "chooseconsentTypes": [
       "Please choose a method for sending a consent document",
       "Please select a method for sending a request",
       "to register a customer account with a new service provider",
       "and a consent document"
     ],
-    "chooseWithdrawConsentTypes": "Choose methods to send consent withdrawal document",
+    "chooseWithdrawConsentTypes": "Choose methods to send a consent withdrawal request",
     "chooseConsentAlternativeMethods": "Choose alternative methods to send a consent document",
+    "chooseConsentWithdrawalAlternativeMethods": "Choose alternative methods to send a consent withdrawal request",
     "thaiName": "Name must be in Thai",
     "englishName": "Name must be in English",
     "confirmConsent": [
@@ -487,6 +491,12 @@
       "I confirm to provide the consent.",
       "I authorize the registration of an account with the new provider.",
       "I authorize the registration of an account with the new provider and confirm my consent."
+    ],
+    "confirmWithdrawConsent": [
+    "Name: ",
+    "confirm that I have printed the withdrawal consent letter and given it to",
+    ", who had already signed the paper withdrawal consent form.",
+    "Please print out this withdrawal consent document for a customer to sign and press the button to confirm after the customer signs it."
     ],
     "confirmWithdrawConsentByCustomer": "I confirm to withdraw the consent.",
     "findExistingIDCard": "Use to search for an existing customer from an ID card number.",
@@ -583,7 +593,9 @@
     },
     "notRequiredQuestionnaire": "The lifestyle questionnaire is not required.",
     "confirmConsented": "Confirm that the customer has given consent and proceed.",
+    "confirmWithdrawConsented": "Confirm that the customer has withdrawn consent and proceed.",
     "confirmCustomerGivenConsent": "Confirm that the customer has given consent.",
+    "confirmCustomerWithdrawnConsent": "Confirm that the customer has withdrawn consent.",
     "confirmSendConsentRequest": {
       "confirm": "Please confirm that the information below is correct",
       "give": {
@@ -591,8 +603,8 @@
         "email": "The system will send details to an email of a customer."
       },
       "withdraw": {
-        "mobile": "Send the consent withdrawal document to a phone number.",
-        "email": "Send the consent withdrawal document to an email."
+        "mobile": "Send the consent withdrawal request to a phone number.",
+        "email": "Send the consent withdrawal request to an email."
       }
     },
     "waitForConsentResponse": "Please wait for {counter} seconds after the customer has received and accepted their consent.",
@@ -699,7 +711,8 @@
     "disabledSelection": "Cannot select {type} account",
     "partnerCustomer": "Already be a Partner's Customer",
     "affiliateCustomer": "Already be an Affiliate's Customer",
-    "isUnregisteredCustomer": "Waiting for permission to access profile data"
+    "isUnregisteredCustomer": "Waiting for permission to access profile data",
+    "haveToPrintComplete": "All documents must be printed completely."
   },
   "common": {
     "removeAll": "Remove All",

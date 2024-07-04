@@ -281,8 +281,6 @@ defineProps<{
 }>()
 
 function getConsentFileUrl(file_path: string) {
-  console.log(`${window.location.origin}/api/consent/files/${file_path}`)
-
   return `${window.location.origin}/api/consent/files/${file_path}`
 }
 

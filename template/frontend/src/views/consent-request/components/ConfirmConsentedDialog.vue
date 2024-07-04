@@ -7,12 +7,18 @@
     @confirm="emit('confirm')"
   >
     <div class="tw-text-center tw-text-lg tw-font-medium">
-      {{ t('instruction.confirmCustomerGivenConsent') }}
+      <span v-if="route.query.isWithdraw === 'true'">{{
+        t('instruction.confirmCustomerWithdrawnConsent')
+      }}</span>
+      <span v-else>{{ t('instruction.confirmCustomerGivenConsent') }}</span>
     </div>
   </Dialog>
 </template>
 <script lang="ts" setup>
 import { ref } from 'vue'
+
+import { useRoute } from 'vue-router';
+const route = useRoute()
 
 import Dialog from '@/components/Dialog.vue'
 
