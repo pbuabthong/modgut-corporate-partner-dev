@@ -84,7 +84,11 @@
       icon="fa-solid fa-caret-right"
       rounded
       :isLoading="isLoading"
-      :disabled="isLoading || enableGoingNext || templateFileAccordions.length == 0"
+      :disabled="
+        isLoading ||
+        (disableGoingNext && route.name === 'consentPrint') ||
+        (templateFileAccordions.length == 0 && route.name === 'consentPrint')
+      "
       class="c-btn-pri"
     />
   </div>
@@ -188,7 +192,7 @@ const templateFileAccordions = ref<
   }>
 >([])
 
-const enableGoingNext = computed(
+const disableGoingNext = computed(
   () =>
     !templateFileAccordions.value.every(
       (templateFileAccordion) => templateFileAccordion.accordion.printed
