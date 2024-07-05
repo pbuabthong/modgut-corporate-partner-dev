@@ -1,4 +1,5 @@
 import { ILocaleLabel } from '..'
+import { IAffiliate } from '.'
 
 export type AccountStatus = 'active' | 'inactive'
 
@@ -75,8 +76,8 @@ export interface IAccountAuthStore {
   roles: IAccountRole[]
   partner_id: number | null
   affiliate: IAffiliate | null
-  permissions: string[],
-  has_password: boolean,
+  permissions: string[]
+  has_password: boolean
   belong_admin_unit: boolean
 }
 

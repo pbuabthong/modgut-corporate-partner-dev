@@ -397,7 +397,7 @@ const additional = computed(() => newAffiliates.value.length)
 // Remove new affiliate and site admin from the table (unsave)
 function removeNewAffiliate(id: string) {
   newAffiliates.value = newAffiliates.value.filter((affiliate) => affiliate.id !== id)
-  newSiteAdmins.value = newSiteAdmins.value.filter((account) => account.affiliate.id !== id)
+  newSiteAdmins.value = newSiteAdmins.value.filter((account) => account.affiliate?.id !== id)
 }
 
 async function initAffiliates() {
@@ -569,7 +569,7 @@ function confirmEditAffiliate() {
   if (!id) return
   // Apply specific affiliate and admin account to the form
   const affiliate = newAffiliates.value.find((affiliate) => affiliate.id === id)
-  const account = newSiteAdmins.value.find((account) => account.affiliate.id === id)
+  const account = newSiteAdmins.value.find((account) => account.affiliate?.id === id)
   if (!affiliate || !account) return
   Object.entries(affiliate).forEach(([key, val]) => {
     // Prevent adding TH name if it's the same as EN name
@@ -749,7 +749,7 @@ async function saveNewAffiliate() {
       account_mobile: sa.account_mobile,
       roles: sa.roles,
       is_active: sa.is_active,
-      affiliate: sa.affiliate.name_en,
+      affiliate: sa.affiliate?.name_en,
     }))
     if (newAffiliatesList.length <= 0) return
     const body = { affiliates: newAffiliatesList, site_admins: newSiteAdminsList }

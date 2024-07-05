@@ -71,7 +71,7 @@
                   v-if="showDescription(key as string)"
                   :class="{
                     'tw-text-slate-500': question.descriptionType === 'info',
-                    'tw-text-rose-500 tw-border-rose-500': question.descriptionType === 'warning',
+                    'tw-text-rose-500 tw-border-rose-500': question.descriptionType === 'warn',
                   }"
                   class="tw-border-l-2 tw-pl-6 tw-py-2 tw-mb-6 tw-italic"
                 >
