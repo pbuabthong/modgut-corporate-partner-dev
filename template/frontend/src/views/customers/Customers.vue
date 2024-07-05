@@ -77,9 +77,9 @@
               @click="
                 router.push({ name: 'consentTypes', query: { cid: slotProps.datatable.data.id } })
               "
-              :disabled="checkDisabledConsentRequest(slotProps.datatable.data.affiliate.en)"
+              :disabled="checkDisabledConsentRequest(slotProps.datatable.data.affiliate.id)"
               v-tooltip.left="
-                getNoRightTooltipMessage(slotProps.datatable.data.affiliate.en) ||
+                getNoRightTooltipMessage(slotProps.datatable.data.affiliate.id) ||
                 t('action.consentGive')
               "
               class="c-btn-slate-light c-btn-square tw-rounded-lg tw-shadow"
@@ -194,15 +194,15 @@ function formatConsentType(consentType: string) {
   return CONSENT_TYPE_DISPLAY[consentType as keyof typeof CONSENT_TYPE_DISPLAY]
 }
 
-function checkDisabledConsentRequest(customerAffiliateEN: string) {
+function checkDisabledConsentRequest(customerAffiliateID: string) {
   if (!hasRightToRequestConsent.value) return true
   // Check if the customer's affiliate and the user's affiliate are different
-  return customerAffiliateEN !== accountAuthStore.affiliate?.name_en
+  return customerAffiliateID !== accountAuthStore.affiliate?.id
 }
 
-function getNoRightTooltipMessage(customerAffiliateEN: string) {
+function getNoRightTooltipMessage(customerAffiliateID: string) {
   if (!accountAuthStore.affiliate) return t('instruction.noRightToAccess')
-  if (hasRightToRequestConsent.value && customerAffiliateEN !== accountAuthStore.affiliate?.name_en)
+  if (hasRightToRequestConsent.value && customerAffiliateID !== accountAuthStore.affiliate?.id)
     return t('instruction.noRightToRequestConsent')
   return
 }

@@ -6,6 +6,7 @@
       :consentInfo="consentInfo"
       :regPartnerInfo="regPartnerInfo"
       :parentRegPartnerInfo="parentRegPartnerInfo"
+      :isDifferentAffiliate="isDifferentAffiliate"
     />
   </Container>
   <ConsentWarningDialog
@@ -24,8 +25,9 @@ import ConsentWarningDialog from '../../register-kit/components/ConsentWarningDi
 
 defineOptions({ inheritAttrs: false })
 
-defineProps({
+const props = defineProps({
   customer_name: { type: String, default: '' },
+  isDifferentAffiliate: { type: Boolean, default: true },
 })
 
 import { useI18n } from 'vue-i18n'
@@ -67,7 +69,8 @@ async function getActiveConsent() {
     displayMessage.value.severity = 'error'
     if (error instanceof AxiosError) {
       const e = getResponseErrorMessage(error)
-      if (e.key === 'noActiveConsent') consentWarningDialog.value.visible = true
+      if (e.key === 'noActiveConsent' && !props.isDifferentAffiliate)
+        consentWarningDialog.value.visible = true
       displayMessage.value.message = e.message
     } else if (error instanceof Error) {
       displayMessage.value.message = error.message

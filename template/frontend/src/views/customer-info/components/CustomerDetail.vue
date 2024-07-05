@@ -54,9 +54,12 @@
               icon="fa-solid fa-edit"
               buttonType="rightSlash"
               rounded
-              :disabled="disabledButton || disabledEditButton"
+              :disabled="disabledButton || disabledEditButton || isDifferentAffiliate"
               :class="{ 'tw-hidden': isHiddenButton }"
               class="c-btn-pri"
+              v-tooltip.top="
+                isDifferentAffiliate ? t('instruction.noRightToEditCustomer') : undefined
+              "
             ></Button>
           </div>
         </slot>
@@ -226,6 +229,7 @@ const props = defineProps({
   isConfirm: { type: Boolean, default: false },
   isEdit: { type: Boolean, default: false },
   profileType: { type: String as PropType<ProfileType>, default: 'adult' },
+  isDifferentAffiliate: { type: Boolean, default: true },
 })
 const emit = defineEmits(['update:data', 'checkExisting', 'selectExisting', 'inputBlur'])
 

@@ -89,6 +89,10 @@
               icon="fa-solid fa-times"
               size="large"
               class="c-btn-tri-light tw-pl-[0.6rem]"
+              :disabled="!!isDifferentAffiliate"
+              v-tooltip.top="
+                isDifferentAffiliate ? t('instruction.noRightToRequestWithdrawConsent') : undefined
+              "
             />
           </div>
         </div>
@@ -278,6 +282,7 @@ defineProps<{
   consentInfo: IConsentInfo
   regPartnerInfo: IRegPartnerInfo
   parentRegPartnerInfo?: IRegPartnerInfo
+  isDifferentAffiliate?: Boolean,
 }>()
 
 function getConsentFileUrl(file_path: string) {
@@ -293,4 +298,5 @@ function downloadPDF(event: any, file_path: string) {
   event.stopPropagation()
   window.open(getConsentFileUrl(file_path), '_blank')
 }
+
 </script>

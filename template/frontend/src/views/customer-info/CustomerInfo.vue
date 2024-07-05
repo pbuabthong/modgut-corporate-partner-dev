@@ -31,14 +31,18 @@
         :data="customer.parent_profile"
       />
       <CustomerAffiliate :profileType="customer.parent_id ? 'minor' : 'adult'" />
-      <CustomerDetail :key="(customer.id as number)" :data="customer" />
+      <CustomerDetail
+        :key="(customer.id as number)"
+        :data="customer"
+        :isDifferentAffiliate="isDifferentAffiliate"
+      />
       <HealthDetail :key="(customer.id as number)" :data="customer" />
     </template>
     <template v-else-if="section === 'kits'">
       <RegisteredKits />
     </template>
     <template v-else-if="section === 'consent'">
-      <ConsentInfo />
+      <ConsentInfo :isDifferentAffiliate="isDifferentAffiliate" />
     </template>
   </div>
 </template>
@@ -76,10 +80,13 @@ const { getFullname } = useName()
 
 // Customer Info --------------------------------------------------
 
+import { accountAuthStore } from '@/stores/auth'
+
 import { refreshCustomerStore, clearCustomerStore } from '@/stores/customer'
 
 const customer = ref<ICustomerProfile>({ ...CUSTOMER_PROFILE_FORM_INIT_STATE })
 const identifier = ref<ICustomerIdentifier>({ ...CUSTOMER_IDENTIFIER_INIT_STATE })
+const isDifferentAffiliate = ref(true)
 
 async function initCustomerInfo() {
   try {
@@ -93,6 +100,15 @@ async function initCustomerInfo() {
       hn: customer.value.hn,
       fullname: getFullname(customer.value),
       dob: customer.value.dob,
+    }
+
+    // Set is differentAffiliate
+    if (customer.value.affiliates) {
+      isDifferentAffiliate.value = !customer.value.affiliates.some(
+        (item) => item.affiliate.id === accountAuthStore.affiliate.id
+      )
+    } else {
+      isDifferentAffiliate.value = true // or handle the undefined case as needed
     }
   } catch (error) {
     console.error(error)

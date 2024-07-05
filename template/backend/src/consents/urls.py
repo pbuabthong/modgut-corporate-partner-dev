@@ -1,20 +1,10 @@
 from django.urls import path, re_path
 
-from consents.views import (
-    ConsentRequest,
-    ConsentResponse,
-    Consent,
-    get_report_consent,
-    get_report_reg_partner,
-    ConsentInfo,
-    ActiveConsent,
-    ConsentWithdraw,
-)
+from consents.views import *
 
 urlpatterns = [
     path("request", ConsentRequest.as_view()),
     path("response", ConsentResponse.as_view()),
-    path("consent", Consent.as_view()),
     path("is_active", ActiveConsent.as_view()),
     path("info", ConsentInfo.as_view()),
     path("withdraw", ConsentWithdraw.as_view()),
