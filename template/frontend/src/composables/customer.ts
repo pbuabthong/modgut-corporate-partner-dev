@@ -75,7 +75,7 @@ export function useCustomer() {
       id: user.id,
       hn: user.hn,
       fullname: getFullname(user),
-      affiliate: { th: user.affiliate.name_th, en: user.affiliate.name_en },
+      affiliate: { id: user.affiliate.id, th: user.affiliate.name_th, en: user.affiliate.name_en },
       location: user.affiliate.location,
       number_of_registered_kit: user.number_of_registered_kit,
       status: user.status,
@@ -130,9 +130,9 @@ export function useCustomer() {
     const parentProfile: IParentProfile = JSON.parse(JSON.stringify(PARENT_PROFILE_FORM_INIT_STATE))
     Object.keys(parentProfile).forEach(
       (key) =>
-        (parentProfile[key as keyof IParentProfile] = customer[
-          key as keyof ICustomerProfile
-        ] as never)
+      (parentProfile[key as keyof IParentProfile] = customer[
+        key as keyof ICustomerProfile
+      ] as never)
     )
     return parentProfile
   }
@@ -143,9 +143,9 @@ export function useCustomer() {
     )
     Object.keys(parent).forEach(
       (key) =>
-        (customerProfile[key as keyof ICustomerProfile] = parent[
-          key as keyof IParentProfile
-        ] as never)
+      (customerProfile[key as keyof ICustomerProfile] = parent[
+        key as keyof IParentProfile
+      ] as never)
     )
     return customerProfile
   }
