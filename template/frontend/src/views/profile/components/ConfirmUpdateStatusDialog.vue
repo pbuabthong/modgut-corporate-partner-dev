@@ -33,10 +33,10 @@ import { PropType, computed, ref } from 'vue'
 
 import Dialog from '@/components/Dialog.vue'
 
-import { IAccount } from '@/types/data'
+import { IAccountProfile } from '@/types/data'
 
 const props = defineProps({
-  account: { type: Object as PropType<IAccount> },
+  account: { type: Object as PropType<IAccountProfile> },
 })
 
 const emit = defineEmits(['confirm'])

@@ -32,8 +32,8 @@
       </div>
       <div class="tw-my-3">{{ t('instruction.confirmAddExistingCustomer.subtitle') }}</div>
       <div class="tw-bg-slate-100 tw-mx-auto tw-rounded-lg tw-py-3 tw-font-medium">
-        {{ affiliate.name_en }}
-        <span v-if="affiliate.name_th">({{ affiliate.name_th }})</span>
+        {{ affiliate?.name_en }}
+        <span v-if="affiliate?.name_th">({{ affiliate.name_th }})</span>
       </div>
     </div>
     <template #action>
