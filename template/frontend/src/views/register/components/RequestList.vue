@@ -12,6 +12,26 @@
 
     <div v-else>
       <div
+        v-if="!isActive && isMinorCustomer"
+        class="tw-bg-slate-200 tw-flex tw-items-center tw-pr-4 tw-py-2 tw-rounded-full tw-my-2"
+      >
+        <div class="tw-w-10 tw-text-center">
+          <i class="fa-solid fa-signature tw-text-slate-500"></i>
+        </div>
+        <p>{{ t('title.consentForMinor') }}</p>
+      </div>
+
+      <div
+        v-if="!isActive && !isMinorCustomer"
+        class="tw-bg-slate-200 tw-flex tw-items-center tw-pr-4 tw-py-2 tw-rounded-full tw-my-2"
+      >
+        <div class="tw-w-10 tw-text-center">
+          <i class="fa-solid fa-signature tw-text-slate-500"></i>
+        </div>
+        <p>{{ t('title.consentForAdult') }}</p>
+      </div>
+
+      <div
         v-if="!isPartnerCustomer && isMinorCustomer"
         class="tw-bg-slate-200 tw-flex tw-items-center tw-pr-4 tw-py-2 tw-rounded-full tw-my-2"
       >
@@ -31,26 +51,6 @@
           <i class="fa-solid fa-user tw-text-slate-500"></i>
         </div>
         <p>{{ t('title.requestToRegisterAdult') }}</p>
-      </div>
-
-      <div
-        v-if="!isActive && isMinorCustomer"
-        class="tw-bg-slate-200 tw-flex tw-items-center tw-pr-4 tw-py-2 tw-rounded-full tw-my-2"
-      >
-        <div class="tw-w-10 tw-text-center">
-          <i class="fa-solid fa-signature tw-text-slate-500"></i>
-        </div>
-        <p>{{ t('title.consentForMinor') }}</p>
-      </div>
-
-      <div
-        v-if="!isActive && !isMinorCustomer"
-        class="tw-bg-slate-200 tw-flex tw-items-center tw-pr-4 tw-py-2 tw-rounded-full tw-my-2"
-      >
-        <div class="tw-w-10 tw-text-center">
-          <i class="fa-solid fa-signature tw-text-slate-500"></i>
-        </div>
-        <p>{{ t('title.consentForAdult') }}</p>
       </div>
 
       <div
