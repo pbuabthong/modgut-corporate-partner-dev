@@ -29,8 +29,16 @@
       {{ t('error.alreadyHasActiveConsent') }}</Message
     >
   </div>
+  <!-- <div v-else-if="isDifferentAffiliate">
+    <Message v-if="isWithdraw" severity="error" :closable="false">
+      {{ t('instruction.noRightToRequestWithdrawConsent') }}</Message
+    >
+    <Message v-else severity="error" :closable="false">
+      {{ t('instruction.noRightToRequestConsent') }}</Message
+    >
+  </div> -->
   <Accordion
-    v-if="route.name === 'consentPrint'"
+    v-else-if="route.name === 'consentPrint'"
     :activeIndex="templateFileAccordions.length == 1 ? 0 : undefined"
     expandIcon="pi pi-chevron-up"
   >
@@ -151,7 +159,7 @@
 </template>
 
 <script lang="ts" setup>
-import { ref, computed } from 'vue'
+import { ref, computed, watch } from 'vue'
 import { onBeforeMount } from 'vue'
 import axios, { AxiosError } from 'axios'
 
@@ -181,7 +189,7 @@ import { useLoading } from '@/composables/loading'
 const { isLoading, setLoading } = useLoading(false)
 
 import { accountAuthStore } from '@/stores/auth'
-import { storedCustomer } from '@/stores/kitRegistration'
+import { storedCustomer, initCustomerStore } from '@/stores/kitRegistration'
 import { getCSRFConfig } from '@/utils/auth'
 
 import { useName } from '@/composables/name'
@@ -208,9 +216,22 @@ const disableGoingNext = computed(
 
 const permissionStatus = ref<ICustomerPermissionStatus | null>(null)
 const isWithdraw = ref(false)
+// const isDifferentAffiliate = ref(true)
 
 // init template pdf file -------------------------------
 async function initTemplateFile() {
+  console.log('route.query.cid', route.query.cid)
+  console.log('storedCustomer.value.id', storedCustomer.value.id)
+
+  // Set is differentAffiliate
+  // if (storedCustomer.value.affiliates) {
+  //   isDifferentAffiliate.value = !storedCustomer.value.affiliates.some(
+  //     (item) => item.affiliate.id === accountAuthStore.affiliate.id
+  //   )
+  // } else {
+  //   isDifferentAffiliate.value = true // or handle the undefined case as needed
+  // }
+
   permissionStatus.value = await getPermissionStatus(Number(route.query.cid))
   const {
     __is_minor,
@@ -467,13 +488,25 @@ async function getActiveConsent() {
   }
 }
 
-onBeforeMount(async () => {
-  if (route.name === 'consentPrint') {
-    initTemplateFile()
-  } else if (route.name === 'consentPreview') {
-    getActiveConsent()
-  }
-})
+watch(
+  () => storedCustomer.value.id,
+  async () => {
+    if (route.name === 'consentPrint') {
+      await initTemplateFile()
+    } else if (route.name === 'consentPreview') {
+      await getActiveConsent()
+    }
+  },
+  { immediate: true }
+)
+
+// watch(async () => {
+//   if (route.name === 'consentPrint') {
+//     await initTemplateFile()
+//   } else if (route.name === 'consentPreview') {
+//     await getActiveConsent()
+//   }
+// })
 
 function toggleSuccessWithdrawDialog() {
   successWithdrawDialog.value = !successWithdrawDialog.value
