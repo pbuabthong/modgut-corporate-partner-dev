@@ -105,7 +105,7 @@ async function initCustomerInfo() {
     // Set is differentAffiliate
     if (customer.value.affiliates) {
       isDifferentAffiliate.value = !customer.value.affiliates.some(
-        (item) => item.affiliate.name_en === accountAuthStore.affiliate.name_en
+        (item) => item.affiliate.id === accountAuthStore.affiliate.id
       )
     } else {
       isDifferentAffiliate.value = true // or handle the undefined case as needed
