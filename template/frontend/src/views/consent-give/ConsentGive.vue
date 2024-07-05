@@ -15,6 +15,8 @@
     ></p>
     <div v-if="consentPlainText">
       <div v-if="is_minor_customer">
+        <MinorConsentPlainText v-if="!is_active" :consent-plain-text="consentPlainText" />
+        <hr v-if="!is_partner_customer && !is_active" class="tw-my-10" />
         <MinorPermissionPlainText
           v-if="!is_partner_customer"
           :consent-plain-text="consentPlainText"
@@ -24,13 +26,11 @@
           v-if="!parent_is_partner_customer"
           :consent-plain-text="consentPlainText"
         />
-        <hr v-if="!parent_is_partner_customer && !is_active" class="tw-my-10" />
-        <MinorConsentPlainText v-if="!is_active" :consent-plain-text="consentPlainText" />
       </div>
       <div v-else>
-        <PermissionPlaintext v-if="!is_partner_customer" :consent-plain-text="consentPlainText" />
-        <hr v-if="!is_partner_customer && !is_active" class="tw-my-10" />
         <ConsentPlainText v-if="!is_active" :consent-plain-text="consentPlainText" />
+        <hr v-if="!is_partner_customer && !is_active" class="tw-my-10" />
+        <PermissionPlaintext v-if="!is_partner_customer" :consent-plain-text="consentPlainText" />
       </div>
     </div>
     <hr class="tw-my-10" />
@@ -209,7 +209,7 @@ async function decryptURL() {
     }
 
     const result = await axios.get(`/api/consent/response`, params)
-    
+
     customer_id.value = result.data.uid
 
     parent_id.value = result.data.customer_info.parent_id
@@ -293,7 +293,7 @@ async function createConsent() {
       ws_token: ws_token.value,
     }
     const result = await axios.post('/api/consent/response', body, getCSRFConfig())
-    
+
     // Display success message
     let responseMessageI18n = result.data.message_i18n
     success.value = responseMessageI18n == 'success.givenConsent'

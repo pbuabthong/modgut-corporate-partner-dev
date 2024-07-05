@@ -110,22 +110,6 @@
     <div class="tw-mt-2 tw-mb-6">
       <p>I affirm that I have read and fully understood the statement above before consenting.</p>
     </div>
-
-    <div class="tw-flex tw-justify-end tw-mt-6">
-      <div class="tw-w-4/5 md:tw-w-1/4 tw-flex">
-        <p>Signature</p>
-        <div class="tw-overflow-hidden">
-          <p>
-            _________________________________________________________________________________________________
-          </p>
-        </div>
-      </div>
-    </div>
-    <div class="tw-flex tw-justify-end tw-mb-6">
-      <div class="tw-w-4/5 md:tw-w-1/4 tw-flex tw-justify-center">
-        <p>(Legal Representative of the Minor)</p>
-      </div>
-    </div>
   </div>
 
   <div v-else-if="props.consentPlainText == 'th'" class="tw-leading-loose">
@@ -215,22 +199,6 @@
       <p>
         ข้าพเจ้าได้อ่านข้อความข้างต้นแล้วมีความเข้าใจดีทุกประการก่อนลงนามให้ความยินยอมตามหนังสือฉบับนี้
       </p>
-    </div>
-
-    <div class="tw-flex tw-justify-end tw-mt-6">
-      <div class="tw-w-4/5 md:tw-w-1/4 tw-flex">
-        <p>ลงชื่อ</p>
-        <div class="tw-overflow-hidden">
-          <p>
-            _________________________________________________________________________________________________
-          </p>
-        </div>
-      </div>
-    </div>
-    <div class="tw-flex tw-justify-end tw-mb-6">
-      <div class="tw-w-4/5 md:tw-w-1/4 tw-flex tw-justify-center">
-        <p>(ผู้แทนโดยชอบธรรมของผู้เยาว์)</p>
-      </div>
     </div>
   </div>
 </template>

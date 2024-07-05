@@ -79,18 +79,6 @@
     <div class="tw-my-3">
       <p>I affirm that I have read and fully understood the statement above before consenting.</p>
     </div>
-
-    <div class="tw-flex tw-justify-end tw-mt-6">
-      <div class="tw-w-4/5 md:tw-w-1/4 tw-flex">
-        <p>Signature</p>
-        <div class="tw-overflow-hidden tw-text-center">
-          <p>
-            _________________________________________________________________________________________________
-          </p>
-          <p>(Consenter)</p>
-        </div>
-      </div>
-    </div>
   </div>
 
   <div v-else-if="props.consentPlainText == 'th'" class="tw-leading-loose">
@@ -160,18 +148,6 @@
       <p>
         ข้าพเจ้าได้อ่านข้อความข้างต้นแล้วมีความเข้าใจดีทุกประการก่อนลงนามให้ความยินยอมตามหนังสือฉบับนี้
       </p>
-    </div>
-
-    <div class="tw-flex tw-justify-end tw-mt-6">
-      <div class="tw-w-4/5 md:tw-w-1/4 tw-flex">
-        <p>ลงชื่อ</p>
-        <div class="tw-overflow-hidden tw-text-center">
-          <p>
-            _________________________________________________________________________________________________
-          </p>
-          <p>(ผู้ให้ความยินยอม)</p>
-        </div>
-      </div>
     </div>
   </div>
 </template>
