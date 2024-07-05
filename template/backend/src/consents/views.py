@@ -864,26 +864,6 @@ class ConsentResponse(APIView):
             )
 
 
-class Consent(APIView):
-    @method_decorator(csrf_protect)
-    def put(self, request):
-        customer_id = int(request.query_params.get("customer_id"))
-        consent_obj = (
-            consent.objects.filter(user_id=customer_id)
-            .filter(status="active")
-            .order_by("created_at")
-        )
-        if len(consent_obj):
-            consent_obj[0].status = "archived"
-            consent_obj[0].withdrawn_at = datetime.now()
-            consent_obj[0].save()
-            logging.info(
-                f"Customer (id: {customer_id}) consent are withdrawn by {request.user}."
-            )
-            return JsonResponse({"msg": "Withdraw consent success."})
-        return JsonResponse({"msg": "Withdraw consent failed."})
-
-
 class ConsentWithdraw(APIView):
     @method_decorator(csrf_protect)
     def put(self, request):
