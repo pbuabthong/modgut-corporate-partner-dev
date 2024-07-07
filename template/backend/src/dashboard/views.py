@@ -27,7 +27,8 @@ class Overview(APIView):
         try:
             
             # Filter affiliate
-            affiliate_id = request.query_params.get("affiliate_id", None)
+            affiliate_id = request.query_params.get("affiliate_id", None) if request.user.belong_admin_unit else request.user.affiliate.id
+            package = request.query_params.get("package", None)
             
             # Check if the user belongs to an admin unit
             if request.user.belong_admin_unit:
@@ -67,11 +68,11 @@ class Overview(APIView):
             test_package = count_test_package(affiliate_ids)
 
             # time series data
-            ts_data, filter_choices = timeseries_data(affiliate_ids)
+            ts_data, filter_choices = timeseries_data(affiliate_ids, package)
 
             # return data
             data = dict(
-                affiliate_id                = request.user.affiliate_id,
+                affiliate_id                = affiliate_id,
                 affiliate_list              = list_affiliate_name,
                 current_month               = f"{current_month.month_name()} {current_month.year}",
                 customer                    = dict(previous_6_months=previous_6_month_customer, previous_month=previous_month_customer, all=all_customer),
