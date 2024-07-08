@@ -16,12 +16,10 @@
     <div v-if="consentPlainText">
       <div v-if="is_minor_customer">
         <MinorConsentPlainText v-if="!is_active" :consent-plain-text="consentPlainText" />
-        <hr v-if="!is_partner_customer && !is_active" class="tw-my-10" />
         <MinorPermissionPlainText
           v-if="!is_partner_customer"
           :consent-plain-text="consentPlainText"
         />
-        <hr v-if="!is_partner_customer && !parent_is_partner_customer" class="tw-my-10" />
         <PermissionPlaintext
           v-if="!parent_is_partner_customer"
           :consent-plain-text="consentPlainText"
@@ -29,11 +27,9 @@
       </div>
       <div v-else>
         <ConsentPlainText v-if="!is_active" :consent-plain-text="consentPlainText" />
-        <hr v-if="!is_partner_customer && !is_active" class="tw-my-10" />
         <PermissionPlaintext v-if="!is_partner_customer" :consent-plain-text="consentPlainText" />
       </div>
     </div>
-    <hr class="tw-my-10" />
     <div class="tw-mt-6">
       <Message v-if="displayMessage.isShown" :severity="displayMessage.severity" :closable="false">
         {{ displayMessage.message }}

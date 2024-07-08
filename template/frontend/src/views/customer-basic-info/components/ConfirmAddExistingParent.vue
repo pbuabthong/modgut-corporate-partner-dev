@@ -56,7 +56,8 @@
           @click="handleAddExistingParent"
           :label="t('common.confirm')"
           icon="fa-solid fa-caret-right"
-          :disabled="!relation"
+          :disabled="!relation || isLoading"
+          :isLoading="isLoading"
           buttonType="rightSlash"
           rounded
           class="c-btn-pri"
@@ -78,6 +79,9 @@ const props = defineProps({
 })
 const emit = defineEmits(['success'])
 
+import { useLoading } from '@/composables/loading'
+const { isLoading, setLoading } = useLoading(false)
+
 import { useRoute } from 'vue-router'
 const route = useRoute()
 
@@ -98,6 +102,10 @@ import { ICustomerProfile, IParentProfile } from '@/types/data'
 const relation = ref()
 
 async function handleAddExistingParent() {
+  // Prevent multiple submission
+  if (isLoading.value) return
+  setLoading(true)
+
   // For new minor and parent with existing account
   if (route.name === 'registerNewMinorBasicInfo') {
     return emit('success', {

@@ -280,6 +280,8 @@
       </p>
     </div>
   </div>
+
+  <hr class="tw-my-10">
 </template>
 
 <script setup lang="ts">
