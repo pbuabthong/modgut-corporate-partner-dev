@@ -49,7 +49,7 @@
             v-model="formData[field.dataKey]"
             :id="key"
             :label="formatLabel(field)"
-            :type="formatType(field)"
+            :type="formData['dob'] == '-' ? 'text' : formatType(field)"
             :options="field.options"
             :showFilter="field.showFilter"
             :isI18n="field.isI18n"
@@ -250,6 +250,10 @@ onBeforeMount(async () => {
   // Otherwise, assign stored data
   loadRegistrationPersist()
   formData.value = storedCustomer.value
+  if (!formData.value.dob) {
+    formData.value.age_at_reg = '-'
+    formData.value.dob = '-'
+  }
   if (storedParent.value?.id) parentFormData.value = storedParent.value
   else if (formData.value.parent_id)
     parentFormData.value = formData.value.parent_profile as IParentProfile

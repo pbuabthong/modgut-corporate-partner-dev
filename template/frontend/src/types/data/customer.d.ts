@@ -66,7 +66,7 @@ export interface ICustomerProfile extends IParentProfile {
   pref_lang: string
   notify_lang: string
   dob: string
-  age_at_reg: number
+  age_at_reg: number | '-'
   gender: string
   religion: string | null
   weight: number
