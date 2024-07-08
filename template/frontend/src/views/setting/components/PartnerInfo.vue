@@ -2,7 +2,7 @@
   <Container :title="t('webSetting.logoAndInfo')" type="2Columns" bordered>
     <template #left>
       <PartnerNameCard
-        :name="t('template', { th: partnerInfo.name_th, en: partnerInfo.name_en })"
+        :name="partnerInfo.name_en"
         :logoUrl="logoUrl"
         disabled
       />
