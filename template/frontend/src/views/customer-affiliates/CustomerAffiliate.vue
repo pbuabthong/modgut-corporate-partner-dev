@@ -59,7 +59,10 @@ const affiliates = ref<IRelatedAffiliateDT[]>([])
 
 watch(
   () => customerStore.value.id,
-  () => (affiliates.value = formatRelatedAffiliatesDT(customerStore.value.affiliates)),
+  () => {
+    affiliates.value = formatRelatedAffiliatesDT(customerStore.value.affiliates)
+    affiliates.value = affiliates.value.filter(affiliate => affiliate.hn)
+  },
   { immediate: true }
 )
 
