@@ -395,7 +395,7 @@ function countGroupMembers(raw: ISuccessStatusVisualizer) {
   let closeCount = 0
   raw.task_group.forEach((group, index) => {
     if (group === 'Successful') successCount += raw.count[index]
-    else if (group === 'Closed') closeCount += raw.count[index]
+    else if (group === 'Close') closeCount += raw.count[index]
   })
   return { successCount, closeCount }
 }
@@ -404,7 +404,7 @@ const successStatusData = computed<ISunBurstVisualizer>(() => {
   const raw = data.value.success_status
   const { successCount, closeCount } = countGroupMembers(raw)
   return {
-    labels: ['Successful', 'Closed', ...raw.status],
+    labels: ['Successful', 'Close', ...raw.status],
     parents: ['', '', ...raw.task_group],
     values: [successCount, closeCount, ...raw.count],
   }
