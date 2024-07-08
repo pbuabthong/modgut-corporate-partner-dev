@@ -47,8 +47,8 @@ success_n_closed = {
     "Successful Report & To See Doctor": "Successful",
     "Consulted Doctor": "Successful",
 
-    "Closed": "Closed",
-    "Closed w Send Replc": "Closed", 
-    "Closed with Refund": "Closed", 
-    "Canceled": "Closed", 
+    "Closed": "Close",
+    "Closed w Send Replc": "Close", 
+    "Closed with Refund": "Close", 
+    "Canceled": "Close", 
 }

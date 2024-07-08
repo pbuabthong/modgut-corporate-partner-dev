@@ -144,30 +144,29 @@ def count_test_package(affiliate_ids):
 
 
 
-def timeseries_data(affiliate_ids, specific_package=None):
-    
+def timeseries_data(affiliate_ids, specific_package):
+
     # query time series lab_test
-    lab_test_objs = lab_test.objects.filter(affiliate_id__in=affiliate_ids)
     if specific_package:
-        lab_test_objs = lab_test_objs.filter(test_package=specific_package)
-    lab_test_ts = lab_test_objs.values('register_date', 'affiliate_id', 'test_package').annotate(count=Count('test_package')).order_by('register_date')
+        lab_test_ts = lab_test.objects.filter(affiliate_id__in=affiliate_ids, test_package=specific_package)
+    else:
+        lab_test_ts = lab_test.objects.filter(affiliate_id__in=affiliate_ids)
+
+    # aggregation
+    lab_test_ts = lab_test_ts.values('register_date', 'affiliate_id').annotate(count=Count('id')).order_by('register_date')
 
     # Convert the queryset to a Pandas DataFrame, if empty create empty DataFrame
     lab_test_ts = pd.DataFrame.from_records(lab_test_ts)
     if lab_test_ts.empty:
         lab_test_ts = pd.DataFrame(columns=['register_date', 'affiliate_id', 'test_package', 'count'])
 
-    # calculate for all packages
-    if len(affiliate_ids) > 1:
-        lab_test_ts = lab_test_ts.groupby(by=['register_date', 'affiliate_id'])['count'].sum().reset_index()
-
     # look up affiliate name
     name_mapper = {item['id']: item['name_en'] for item in affiliate.objects.filter(id__in=affiliate_ids).values('id', 'name_en')}
-    lab_test_ts['affiliate_id'] = lab_test_ts.affiliate_id.map(name_mapper)
+    lab_test_ts['affiliate_id'] = lab_test_ts.affiliate_id.apply(lambda x: name_mapper.get(x, x))
     lab_test_ts.rename(columns = {'affiliate_id':'affiliate_name'}, inplace = True)
 
     # choices for filter
-    filter_choices = list(lab_test_ts.test_package.unique()) if "test_package" in lab_test_ts.columns else list(lab_test_ts.affiliate_name.unique())
+    filter_choices = list(lab_test.objects.filter(affiliate_id__in=affiliate_ids).values_list('test_package', flat=True).distinct())
 
     return lab_test_ts.to_dict('list'), filter_choices
 
