@@ -98,7 +98,7 @@ class KitTimeSeries(APIView):
     permission_classes = [IsAuthenticated]
 
     @method_decorator(csrf_protect)
-    @method_decorator(permission_required("view_dashboard"))
+    @method_decorator(permission_required("custom_view_dashboard"))
     def get(self, request):
         """
         Get time series data for registered kits

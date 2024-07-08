@@ -164,7 +164,6 @@ def timeseries_data(affiliate_ids, specific_package):
     name_mapper = {item['id']: item['name_en'] for item in affiliate.objects.filter(id__in=affiliate_ids).values('id', 'name_en')}
     lab_test_ts['affiliate_id'] = lab_test_ts.affiliate_id.apply(lambda x: name_mapper.get(x, x))
     lab_test_ts.rename(columns = {'affiliate_id':'affiliate_name'}, inplace = True)
-    print(lab_test_ts)
 
     # choices for filter
     filter_choices = list(lab_test.objects.filter(affiliate_id__in=affiliate_ids).values_list('test_package', flat=True).distinct())
