@@ -201,7 +201,7 @@ const { getFullname } = useName()
 import { useCustomer } from '@/composables/customer'
 const { getPermissionStatus } = useCustomer()
 
-import { ICustomerPermissionStatus } from '@/types/data'
+import { ICustomerPermissionStatus, IRelatedAffiliate } from '@/types/data'
 
 const templateFileAccordions = ref<
   Array<{
@@ -226,7 +226,7 @@ async function initTemplateFile() {
   // Set is differentAffiliate
   if (storedCustomer.value.affiliates) {
     isDifferentAffiliate.value = !storedCustomer.value.affiliates.some(
-      (item) => item.affiliate.id === accountAuthStore.affiliate.id
+      (item: IRelatedAffiliate) => item.affiliate.id === accountAuthStore.affiliate?.id
     )
   } else {
     isDifferentAffiliate.value = true // or handle the undefined case as needed
