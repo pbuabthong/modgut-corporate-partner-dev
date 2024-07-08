@@ -62,6 +62,7 @@ import random
 logging = logging.getLogger(__name__)
 LIST_PROTECTED_PDF_PWD = settings.LIST_PROTECTED_PDF_PWD
 
+
 class UserList(APIView):
     permission_classes = [IsAuthenticated]
 
@@ -450,7 +451,7 @@ class User(APIView):
                         },
                         status=status.HTTP_500_INTERNAL_SERVER_ERROR,
                     )
-                
+
                 # First Registration : Create customer_register_with_partner with clientship_status as active
                 customer_register_with_partner = register_with_partner(
                     customer_id=customer_account_user.id,
@@ -503,9 +504,12 @@ class User(APIView):
                 affiliate_customer_obj.save()
 
             # Check if customer is an active client of this partner
+            is_register_with_partner_exist = register_with_partner.objects.filter(
+                customer_id=customer_account_user.id, partner_id=settings.PARTNER_ID
+            ).exists()
             is_active_client = check_active_client(customer_account_user.id)
 
-            if not is_active_client:
+            if not is_register_with_partner_exist and not is_active_client:
                 customer_register_with_partner = register_with_partner(
                     customer_id=customer_account_user.id,
                     partner=request.user.partner,

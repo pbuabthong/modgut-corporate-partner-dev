@@ -363,14 +363,12 @@ const getTitle = computed(() => {
 })
 
 const getCheckBox = computed(() => {
-  if (is_active.value && !is_partner_customer.value) {
-    return t('instruction.confirmConsentByCustomer[1]')
-  } else if (!is_active.value && !is_partner_customer.value) {
+  if (!is_active.value && (!is_partner_customer.value || !parent_is_partner_customer.value)) {
     return t('instruction.confirmConsentByCustomer[2]')
-  } else if (!is_active.value && is_partner_customer.value) {
-    return t('instruction.confirmConsentByCustomer[0]')
+  } else if (is_active.value && (!is_partner_customer.value || !parent_is_partner_customer.value)) {
+    return t('instruction.confirmConsentByCustomer[1]')
   }
-  return ''
+  return t('instruction.confirmConsentByCustomer[0]')
 })
 
 onMounted(() => {
