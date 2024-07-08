@@ -2,8 +2,17 @@ from rest_framework import serializers
 from partner.models import partner
 from qr_code.models import master_qr_table
 
+class PartnerPublicSerializer(serializers.ModelSerializer):
 
-class PartnerSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = partner
+        fields = [
+            "name_th",
+            "name_en",
+            "domain_slug",
+        ]
+
+class PartnerSerializer(PartnerPublicSerializer):
     B3_noti_from_partner_to_affiliate_email = serializers.SerializerMethodField()
     accepted_test_kits = serializers.SerializerMethodField()
 
@@ -11,8 +20,6 @@ class PartnerSerializer(serializers.ModelSerializer):
         model = partner
         fields = [
             "id",
-            "name_th",
-            "name_en",
             "type",
             "location",
             "primary_email",
@@ -33,7 +40,6 @@ class PartnerSerializer(serializers.ModelSerializer):
             "C1_1_is_lifestyle_questionnaire_mandatory",
             # Web Configuration
             "status",
-            "domain_slug",
             # Accepted Businesses and Distributors
             "accepted_test_kits",
         ]

@@ -13,7 +13,7 @@ from partner.models import partner
 
 from authentication.decorators import permission_required
 
-from .serializers import PartnerSerializer
+from .serializers import PartnerPublicSerializer, PartnerSerializer
 
 import os
 import logging
@@ -22,7 +22,8 @@ logging = logging.getLogger(__name__)
 
 
 class PartnerInfo(APIView):
-    permission_classes = [IsAuthenticated]
+    # ! This APIView is not protected by IsAuthenticated permission
+    # ! You need to check if the user is authenticated for the confidential information
 
     @method_decorator(csrf_protect)
     def get(self, request):
@@ -31,9 +32,18 @@ class PartnerInfo(APIView):
         """
         try:
             partner_obj = partner.objects.get(id=settings.PARTNER_ID)
+            
+            # Return all partner information if the user is authenticated
+            if request.user and request.user.is_authenticated:
+                return JsonResponse(
+                    PartnerSerializer(partner_obj).data, status=status.HTTP_200_OK
+                )
+            
+            # Return only public information if the user is not authenticated
             return JsonResponse(
-                PartnerSerializer(partner_obj).data, status=status.HTTP_200_OK
+                PartnerPublicSerializer(partner_obj).data, status=status.HTTP_200_OK
             )
+
 
         except partner.DoesNotExist:
             logging.error(f"Partner id:{settings.PARTNER_ID} does not exist")
@@ -57,6 +67,7 @@ class PartnerInfo(APIView):
 
 
 class WebConfig(APIView):
+    permission_classes = [IsAuthenticated]
 
     @method_decorator(csrf_protect)
     def get(self, request):
