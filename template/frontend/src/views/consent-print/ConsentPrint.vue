@@ -19,18 +19,30 @@
       </template>
     </Header>
   </div>
+  <!-- different affiliate case -->
+  <div v-if="isDifferentAffiliate">
+    <Message v-if="isWithdraw" severity="error" :closable="false">
+      {{ t('instruction.noRightToRequestWithdrawConsent') }}</Message
+    >
+    <Message v-else severity="error" :closable="false">
+      {{ t('instruction.noRightToRequestConsent') }}</Message
+    >
+  </div>
+  <!-- already active consent and already withdrawn consent case -->
   <div
-    v-if="templateFileAccordions.length == 0 && permissionStatus && route.name === 'consentPrint'"
+    v-else-if="
+      templateFileAccordions.length == 0 && permissionStatus && route.name === 'consentPrint'
+    "
   >
     <Message v-if="isWithdraw" severity="warn" :closable="false">
-      {{ t('error.alreadyHasWithdrawConsent') }}</Message
+      {{ t('error.noActiveConsent') }}</Message
     >
     <Message v-else severity="warn" :closable="false">
       {{ t('error.alreadyHasActiveConsent') }}</Message
     >
   </div>
   <Accordion
-    v-if="route.name === 'consentPrint'"
+    v-else-if="route.name === 'consentPrint'"
     :activeIndex="templateFileAccordions.length == 1 ? 0 : undefined"
     expandIcon="pi pi-chevron-up"
   >
@@ -151,8 +163,7 @@
 </template>
 
 <script lang="ts" setup>
-import { ref, computed } from 'vue'
-import { onBeforeMount } from 'vue'
+import { ref, computed, watch } from 'vue'
 import axios, { AxiosError } from 'axios'
 
 import Header from '@/components/Header.vue'
@@ -190,7 +201,7 @@ const { getFullname } = useName()
 import { useCustomer } from '@/composables/customer'
 const { getPermissionStatus } = useCustomer()
 
-import { ICustomerPermissionStatus } from '@/types/data'
+import { ICustomerPermissionStatus, IRelatedAffiliate } from '@/types/data'
 
 const templateFileAccordions = ref<
   Array<{
@@ -208,9 +219,19 @@ const disableGoingNext = computed(
 
 const permissionStatus = ref<ICustomerPermissionStatus | null>(null)
 const isWithdraw = ref(false)
+const isDifferentAffiliate = ref(true)
 
 // init template pdf file -------------------------------
 async function initTemplateFile() {
+  // Set is differentAffiliate
+  if (storedCustomer.value.affiliates) {
+    isDifferentAffiliate.value = !storedCustomer.value.affiliates.some(
+      (item: IRelatedAffiliate) => item.affiliate.id === accountAuthStore.affiliate?.id
+    )
+  } else {
+    isDifferentAffiliate.value = true // or handle the undefined case as needed
+  }
+
   permissionStatus.value = await getPermissionStatus(Number(route.query.cid))
   const {
     __is_minor,
@@ -222,6 +243,9 @@ async function initTemplateFile() {
   const accountType = __is_minor ? 'minor' : 'adult'
   const language = storedCustomer.value.pref_lang === 'english' ? 'eng' : 'th'
   isWithdraw.value = route.query.isWithdraw === 'true'
+
+  // clear templateFileAccordions
+  templateFileAccordions.value = []
 
   if (isWithdraw.value && is_active) {
     templateFileAccordions.value = [
@@ -467,13 +491,17 @@ async function getActiveConsent() {
   }
 }
 
-onBeforeMount(async () => {
-  if (route.name === 'consentPrint') {
-    initTemplateFile()
-  } else if (route.name === 'consentPreview') {
-    getActiveConsent()
-  }
-})
+watch(
+  () => storedCustomer.value.id,
+  async () => {
+    if (route.name === 'consentPrint') {
+      await initTemplateFile()
+    } else if (route.name === 'consentPreview') {
+      await getActiveConsent()
+    }
+  },
+  { immediate: true }
+)
 
 function toggleSuccessWithdrawDialog() {
   successWithdrawDialog.value = !successWithdrawDialog.value

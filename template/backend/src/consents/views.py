@@ -77,6 +77,23 @@ class ConsentRequest(APIView):
 
             customer_obj = customer.objects.get(id=cid)
 
+            # Validation must ensure the customer belongs to the same affiliate as the staff sending the request
+            is_different_affiliate = not affiliate_customer.objects.filter(
+                customer_id=cid, affiliate=request.user.affiliate
+            ).exists()
+
+            if is_different_affiliate:
+                logging.info(
+                    f"Customer (id:{cid}) does not belong to the same affiliate as the staff."
+                )
+                return JsonResponse(
+                    {
+                        "error": "Customer does not belong to the same affiliate as the staff.",
+                        "key": "isDifferentAffiliate",
+                    },
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+
             # check customer clientship status
             customer_is_partner_customer = check_customer_clientship_status(
                 cid, request.user.partner
@@ -981,7 +998,6 @@ class ConsentWithdraw(APIView):
             channel = request.data.get("channel")
 
             customer_obj = customer.objects.get(pk=cid)
-            consent_obj = consent.objects.filter(user=customer_obj)
 
             # Validation
             try:
@@ -990,8 +1006,44 @@ class ConsentWithdraw(APIView):
                 elif channel == "email":
                     consent_method = "partner_email"
 
+                # Validation must ensure the customer belongs to the same affiliate as the staff sending the request
+                is_different_affiliate = not affiliate_customer.objects.filter(
+                    customer_id=cid, affiliate=request.user.affiliate
+                ).exists()
+
+                if is_different_affiliate:
+                    logging.info(
+                        f"Customer (id:{cid}) does not belong to the same affiliate as the staff."
+                    )
+                    return JsonResponse(
+                        {
+                            "error": "Customer does not belong to the same affiliate as the staff.",
+                            "key": "isDifferentAffiliate",
+                        },
+                        status=status.HTTP_400_BAD_REQUEST,
+                    )
+
+                # Get related objects
+                consent_objs = consent.objects.filter(user_id=cid).order_by(
+                    "-created_at"
+                )
+
+                # Not has any consent but try to request withdraw
+                if len(consent_objs) == 0:
+                    logging.info(
+                        f"Customer (id:{cid}) does not have active consent but request withdraw."
+                    )
+                    return JsonResponse(
+                        {
+                            "error": "Customer does not have active consent.",
+                            "error_i18n": "noActiveConsent",
+                            "key": "noActiveConsent",
+                        },
+                        status=status.HTTP_404_NOT_FOUND,
+                    )
+
                 # Check if customer has withdraw consent already
-                latest_consent = consent_obj.order_by("-created_at").first()
+                latest_consent = consent_objs.first()
 
                 if latest_consent.status == "archived":
                     logging.info(f"Customer (id:{cid}) already has withdraw consent.")

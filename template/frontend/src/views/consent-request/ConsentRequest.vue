@@ -3,9 +3,9 @@
     <div class="tw-flex tw-flex-col xl:tw-flex-row">
       <Header :title="getTitle" :icon="detail.icon">
         <template #subtitle>
-          {{ t('instruction.fillInCosentChannel[0]') }}
+          {{ route.query.isWithdraw === 'true' ? t('instruction.fillInWithdrawCosentChannel[0]') : t('instruction.fillInCosentChannel[0]') }}
           <span class="tw-font-medium tw-underline tw-lowercase">{{ detail.channel }}</span>
-          {{ t('instruction.fillInCosentChannel[1]') }}
+          {{ route.query.isWithdraw === 'true' ? t('instruction.fillInWithdrawCosentChannel[1]') : t('instruction.fillInCosentChannel[1]') }}
         </template>
       </Header>
     </div>
@@ -362,6 +362,10 @@ async function sendConsentRequest() {
       const e = getResponseErrorMessage(error)
       state.failCount++
       displayMessage.value.message = e.message
+      if (e.key === 'isDifferentAffiliate') {
+        if (route.query.isWithdraw === 'true') displayMessage.value.message = t('instruction.noRightToRequestWithdrawConsent')
+        else displayMessage.value.message = t('instruction.noRightToRequestConsent')
+      }
     } else {
       state.failCount++
       console.error(error)
