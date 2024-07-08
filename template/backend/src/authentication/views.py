@@ -164,6 +164,9 @@ class LoginRequestOtp(APIView):
             if identifier:
                 account_user_obj = get_object_or_404(User, email=identifier, is_superuser=True, is_staff=True, belong_admin_unit=True)
 
+            if not account_user_obj:
+                raise Http404("This email is not registered in the system.")
+
             # Check if user is active
             if not check_active_user(account_user_obj):
                 raise CustomErrorAsDict(
