@@ -1,5 +1,5 @@
-import { extend } from 'joi'
 import { ILocaleLabel } from '..'
+import { IAffiliate, IRelatedAffiliate } from '.'
 
 export type ProfileType = 'adult' | 'minor' | 'parent'
 

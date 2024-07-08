@@ -1,3 +1,5 @@
+import { Severity, ILocaleChoice, ILocaleLabel } from '..'
+
 export interface IQuestionnaire {
   [key: string]: IQuestion
 }

@@ -1074,7 +1074,7 @@
         }
       ],
       "answer": null,
-      "descriptionType": "warning",
+      "descriptionType": "warn",
       "description": {
         "th": "คำเตือน: คุณรับประทานยาปฏิชีวนะ ภายใน 1 เดือนที่ผ่านมา ซึ่งอาจทำให้ความหลากหลายของจุลินทรีย์ลดลงและผลตรวจที่ได้ไม่สัมพันธ์กับภาวะปกติที่ควรจะเป็นของคุณ",
         "en": "Warning: You took antibiotics within a month, which may reduce the diversity of bacteria and the result may not reflect your normal condition."

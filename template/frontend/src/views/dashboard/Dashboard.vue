@@ -169,7 +169,7 @@ const options = computed(() => {
 async function initAffiliates() {
   affiliates.value = await getAffiliates(DEFAULT_FILTERS_ALL)
   setAffiliateOptions(affiliates.value, 'id')
-  currentAffiliate.value = route.query.affiliate || accountAuthStore.affiliate.id || -1
+  currentAffiliate.value = (route.query.affiliate as string) || accountAuthStore.affiliate?.id || -1
 }
 initAffiliates()
 

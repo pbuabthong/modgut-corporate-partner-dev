@@ -1,5 +1,5 @@
 import { ILocaleLabel } from '..'
-import { IConsentInfo } from './consent'
+import { IAffiliate, IConsentInfo, IAccountProfile, ICustomerProfile, IParentProfile } from '.'
 
 export interface ITestKit {
   lab_number: string
@@ -38,7 +38,7 @@ export interface ITestKitRegistration {
 export interface ITestKitRegistrationStore {
   registration: ITestKitRegistration
   customer: ICustomerProfile
-  parent: ICustomerProfile
+  parent: IParentProfile | null
   kitPackage: ITestKitPackage
 }
 

@@ -208,7 +208,7 @@ const editableFields = computed(() => {
       !hasBothRole ||
       (hasBothRole &&
         AFFILIATE_ROLES.includes(sr) &&
-        data.affiliate === accountAuthStore.affiliate.id)
+        data.affiliate === accountAuthStore.affiliate?.id)
     ) {
       editableFields.forEach((ef) => currentEditableFields.add(ef))
     }
@@ -332,9 +332,8 @@ watch(
 )
 
 const availableAccounts = computed(() => {
-
   const available = { ...initialAvailableAccounts.value }
-  
+
   // Do not remove current staff's role from available if staff is inactive
   if (!data.is_active) return available
 
@@ -342,7 +341,7 @@ const availableAccounts = computed(() => {
   // If staff is changed from inactive to active, Do not count roles before change
   const isChangedToActive = dataBeforeChange.value.is_active !== data.is_active && data.is_active
   const systemRolesBeforeChanged = isChangedToActive ? [] : getSystemRoles(dataBeforeChange.value)
-  
+
   // Remove current staff's role from available
   systemRolesBeforeChanged.forEach((role) => {
     const count = available[role as keyof IMaximumAccounts] || 0

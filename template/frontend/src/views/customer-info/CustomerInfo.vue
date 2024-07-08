@@ -59,7 +59,7 @@ import HealthDetail from './components/HealthDetail.vue'
 import InlineDisplay from '@/components/InlineDisplay.vue'
 import SelectButton from '@/components/SelectButton.vue'
 
-import { ICustomerIdentifier, ICustomerProfile } from '@/types/data'
+import { ICustomerIdentifier, ICustomerProfile, IRelatedAffiliate } from '@/types/data'
 import { CUSTOMER_IDENTIFIER_INIT_STATE, CUSTOMER_PROFILE_FORM_INIT_STATE } from '@/defaults'
 import { hasID } from '@/utils/form'
 
@@ -105,7 +105,7 @@ async function initCustomerInfo() {
     // Set is differentAffiliate
     if (customer.value.affiliates) {
       isDifferentAffiliate.value = !customer.value.affiliates.some(
-        (item) => item.affiliate.id === accountAuthStore.affiliate.id
+        (item: IRelatedAffiliate) => item.affiliate.id === accountAuthStore.affiliate?.id
       )
     } else {
       isDifferentAffiliate.value = true // or handle the undefined case as needed
