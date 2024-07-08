@@ -20,6 +20,8 @@ class PartnerSerializer(PartnerPublicSerializer):
         model = partner
         fields = [
             "id",
+            "name_th",
+            "name_en",
             "type",
             "location",
             "primary_email",
@@ -40,6 +42,7 @@ class PartnerSerializer(PartnerPublicSerializer):
             "C1_1_is_lifestyle_questionnaire_mandatory",
             # Web Configuration
             "status",
+            "domain_slug",
             # Accepted Businesses and Distributors
             "accepted_test_kits",
         ]
