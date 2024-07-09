@@ -17,7 +17,7 @@ services:
 
   partner_backend:
     user: "0:9999" # run as a root user and partner group
-    container_name: partner_backend_container
+    container_name: asia-southeast1-docker.pkg.dev/modgut-production/modgut/portal/backend:latest
     image: partner_img
     restart: unless-stopped
     build: ./backend
