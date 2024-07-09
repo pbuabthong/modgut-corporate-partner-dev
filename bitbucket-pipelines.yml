@@ -413,7 +413,6 @@ pipelines:
       - step:
           name: Authenticate to Google Artifact Registry
           image: google/cloud-sdk
-          deployment: Production
           clone:
             enabled: false
           condition:
@@ -424,7 +423,7 @@ pipelines:
                 - "template/docker-compose.yml"
           script:
             # Authenticate with gcloud and Artifacts Registry
-            - echo $GCLOUD_API_KEY > `pwd`/gcloud-api-key.json
+            - echo $GCLOUD_API_KEY_PROD > `pwd`/gcloud-api-key.json
             - gcloud auth activate-service-account --key-file `pwd`/gcloud-api-key.json
             - gcloud auth configure-docker asia-southeast1-docker.pkg.dev --quiet
             # Keep gcloud and docker config files
