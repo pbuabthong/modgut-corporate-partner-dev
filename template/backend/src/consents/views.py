@@ -946,7 +946,7 @@ class ConsentWithdraw(APIView):
                         sender_id=staff_id,
                         affiliate_name=affiliate_name,
                         partner_name=partner_name,
-                        partner_domain_slug=request.user.partner.domain_slug,
+                        partner_domain_slug=staff_obj.partner.domain_slug,
                         destination=withdrawal_destination,
                     )
 
