@@ -77,16 +77,6 @@
           <template v-else>—</template>
         </div>
       </div>
-      <div
-        class="tw-text-right tw-text-slate-500 tw-flex tw-flex-col tw-justify-center sm:tw-order-6 tw-order-4"
-      >
-        {{ t('title.kitCustomer') }}:
-      </div>
-      <div
-        class="sm:tw-col-span-6 tw-col-span-12 tw-flex tw-flex-col tw-justify-center sm:tw-order-7 tw-order-5 sm:tw-ml-5 tw-ml-0 lg:tw-ml-0"
-      >
-        {{ getFullname(storedCustomer) }}
-      </div>
     </div>
     <div class="tw-flex tw-justify-between tw-items-center tw-mt-6">
       <Button

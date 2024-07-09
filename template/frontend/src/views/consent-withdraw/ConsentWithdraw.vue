@@ -28,7 +28,13 @@
         <p v-else>{{ displayMessage.message }}</p>
       </Message>
       <div class="tw-my-6 tw-flex">
-        <Checkbox :disabled="noActiveConsent" inputId="confirm-sent" v-model="confirmSent" :binary="true" class="tw-mr-2" />
+        <Checkbox
+          :disabled="noActiveConsent || disableAction"
+          inputId="confirm-sent"
+          v-model="confirmSent"
+          :binary="true"
+          class="tw-mr-2"
+        />
         <label :class="{ 'tw-font-bold': confirmSent }" for="confirm-sent" class="tw-mb-0">
           {{ t('instruction.confirmWithdrawConsentByCustomer') }}
         </label>
@@ -167,6 +173,7 @@ async function decryptURL() {
       console.error(error)
     }
     displayMessage.value.isShown = true
+    disableAction.value = true
   }
 }
 
@@ -239,8 +246,12 @@ async function withdrawConsent() {
     disableAction.value = true
     responseMessage.value = t(`${responseMessageI18n}`)
   } catch (error) {
-    // TODO: Handle error
-    console.log(`Error withdraw consent.`)
+    console.error(error)
+    if (error instanceof AxiosError) {
+      const e = getResponseErrorMessage(error)
+      displayMessage.value.message = e.message
+    }
+    displayMessage.value.isShown = true
   }
 }
 

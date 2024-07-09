@@ -28,6 +28,8 @@ class partner(models.Model):
         # Activating
         ("pending_to_active", "Pending to Active"),
         ("vm_created", "VM Created"),
+        ("disk_backed_up", "Disk Backed Up"),
+        ("dns_created", "DNS Created"),
         ("active", "Active"),
         # Deactivating
         ("pending_to_inactive", "Pending to Inactive"),
