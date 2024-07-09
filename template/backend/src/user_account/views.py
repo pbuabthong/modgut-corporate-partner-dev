@@ -747,7 +747,11 @@ class Parent(APIView):
                 )
                 # Unconsent the current active consent
                 if current_active_consents.exists():
-                    current_active_consents.update(status="archived")
+                    current_active_consents.update(
+                        status="archived",
+                        withdrawn_at=make_aware(datetime.now()),
+                        withdrawal_requester=request.user.id,
+                    )
 
                 logging.info(
                     f"customer({id}) parent was updated and consent was archived."
