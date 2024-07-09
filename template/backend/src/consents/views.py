@@ -338,6 +338,8 @@ class ConsentResponse(APIView):
 
             customer_obj = customer.objects.get(id=uid)
             partner_obj = partner.objects.get(id=settings.PARTNER_ID)
+            staff_obj = User.objects.get(id=sid)
+            affiliate_obj = staff_obj.affiliate
 
             is_partner_customer = check_customer_clientship_status(uid, partner_obj)
 
@@ -378,7 +380,8 @@ class ConsentResponse(APIView):
             # Get customer object
             customer_obj = customer.objects.get(id=uid)
             customer_data = UserInfoSerializer(
-                customer_obj, context={"request": request}
+                customer_obj,
+                context={"request": request, "affiliate_obj": affiliate_obj},
             ).data
 
             logging.info(f"Customer ({customer_obj.id}) was going to give consent.")
@@ -1324,7 +1327,7 @@ class ConsentInfo(APIView):
                             custom_user_obj,
                             custom_user.objects.get(user_id=customer_obj.parent_id),
                             "01",
-                            active_permission_obj.permission_date
+                            active_permission_obj.permission_date,
                         )
                     else:
                         real_path = reg_partner_adult_create_pdf(
@@ -1332,7 +1335,7 @@ class ConsentInfo(APIView):
                             user_id,
                             custom_user_obj,
                             "01",
-                            active_permission_obj.permission_date
+                            active_permission_obj.permission_date,
                         )
 
                     try:
@@ -1406,7 +1409,7 @@ class ConsentInfo(APIView):
                         customer_obj.parent.id,
                         custom_user.objects.get(user_id=customer_obj.parent_id),
                         "01",
-                        parent_active_permission_obj.permission_date
+                        parent_active_permission_obj.permission_date,
                     )
 
                     try:

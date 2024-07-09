@@ -202,7 +202,8 @@ class UserInfoSerializer(UserAccountSerializer):
     def get_parent_profile(self, obj):
         # Get request from context, if not exist, return None
         request = self.context["request"] if "request" in self.context else None
-        if not request:
+        affiliate_obj = self.context["affiliate_obj"] if "affiliate_obj" in self.context else None
+        if not request.user.is_authenticated and not affiliate_obj:
             return None
         
         # If user is not minor, return None
@@ -211,7 +212,7 @@ class UserInfoSerializer(UserAccountSerializer):
 
         parent_data = ParentUserSerializer(
             obj.parent,
-            context={ "affiliate_id": request.user.affiliate.id, "minor_relation": obj.relation }
+            context={ "affiliate_id": request.user.affiliate.id if request.user.is_authenticated else affiliate_obj, "minor_relation": obj.relation }
         ).data
 
         return parent_data
@@ -224,17 +225,18 @@ class UserInfoSerializer(UserAccountSerializer):
         """
         # Get request from context
         request = self.context["request"] if "request" in self.context else None
-        if not request:
+        affiliate_obj = self.context["affiliate_obj"] if "affiliate_obj" in self.context else None
+        if not request.user.is_authenticated and not affiliate_obj:
             return []
 
         # Get affiliate_customer objects
-        if request.user.belong_admin_unit:
+        if request.user.is_authenticated and request.user.belong_admin_unit:
             affiliate_customer_objs = affiliate_customer.objects.filter(
                 customer_id=obj.id, affiliate__partner=request.user.partner
             )
         else:
             affiliate_customer_objs = affiliate_customer.objects.filter(
-                customer_id=obj.id, affiliate=request.user.affiliate
+                customer_id=obj.id, affiliate=request.user.affiliate if request.user.is_authenticated else affiliate_obj
             )
 
         if not len(affiliate_customer_objs):
