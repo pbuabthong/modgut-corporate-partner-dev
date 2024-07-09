@@ -928,9 +928,12 @@ class ConsentWithdraw(APIView):
             # customer
             customer_obj = consent_obj.user
 
+            # query staff
+            staff_obj = User.objects.get(id=staff_id)
+
             # prepare recipient
             pref_lang, partner_name, affiliate_name, recipient = prepare_recipient(
-                requester=request, customer_obj=customer_obj
+                requester=None, customer_obj=customer_obj, staff_obj=staff_obj
             )
 
             try:
@@ -940,7 +943,7 @@ class ConsentWithdraw(APIView):
                         mail_template_no="G2-8" if customer_obj.parent else "G2-7",
                         recipient_email_list=[recipient],
                         pref_lang=pref_lang,
-                        sender_id=request.user.id,
+                        sender_id=staff_id,
                         affiliate_name=affiliate_name,
                         partner_name=partner_name,
                         partner_domain_slug=request.user.partner.domain_slug,
@@ -951,13 +954,13 @@ class ConsentWithdraw(APIView):
                     # Send SMS to customer using celery
                     sms_recipient = dict(
                         id=customer_obj.custom_user.id,
-                        partner=request.user.partner.id,
+                        partner=staff_obj.partner.id,
                     )
                     send_sms_corp(
                         mail_template_no="G2-8" if customer_obj.parent else "G2-7",
                         recipient=sms_recipient,
                         pref_lang=pref_lang,
-                        sender_id=request.user.id,
+                        sender_id=staff_id,
                         affiliate_name=affiliate_name,
                         destination=str(withdrawal_destination),
                     )
