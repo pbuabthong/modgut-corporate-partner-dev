@@ -1,41 +1,118 @@
 definitions:
   caches:
-    node-modules: ./node_modules
+    node-modules: template/frontend/node_modules
     yarn: /usr/local/share/.cache/yarn
   steps:
-    - step: &build-vue-app
-        name: Build Vue app
-        image: node:14
-        deployment: Build Vue app
+
+    - step: &check-ts-build
+        name: Check TypeScript Build
+        image: node:20
         caches:
           - node-modules
           - yarn
         script:
-          - cd frontend
+          - apt-get update && apt-get -y install jq
+          - cd template/frontend
+          - yarn install
           - yarn --frozen-lockfile
+          - |
+              if yarn ts_check; then
+                echo "TypeScript build check succeeded."
+                RESPONSE=$(curl -s -X GET "https://api.bitbucket.org/2.0/repositories/${BITBUCKET_REPO_FULL_NAME}/pullrequests/${BITBUCKET_PR_ID}" -H "Authorization: Bearer ${PR_ACCESS_TOKEN}")
+                PARTICIPANTS=$(echo $RESPONSE | jq -r '.participants | map(select(.role == "PARTICIPANT" and .state == "changes_requested" and .approved == false).user.display_name) | join(", ")')
+                if [ -n "$PARTICIPANTS" ]; then
+                  echo "PARTICIPANTS requesting changes: $PARTICIPANTS";
+                  echo "Case: Pass then remove requesting changes.";
+                  curl --request DELETE \
+                  --url "https://api.bitbucket.org/2.0/repositories/${BITBUCKET_REPO_FULL_NAME}/pullrequests/${BITBUCKET_PR_ID}/request-changes" \
+                  -H "Authorization: Bearer ${PR_ACCESS_TOKEN}"
+                else
+                  echo "No requested changes found. Go to next step."
+                fi
+              else
+                echo "TypeScript build check failed. Requesting changes..."              
+                # Request changes
+                curl -X POST "https://api.bitbucket.org/2.0/repositories/${BITBUCKET_REPO_FULL_NAME}/pullrequests/${BITBUCKET_PR_ID}/request-changes" \
+                -H "Authorization: Bearer ${PR_ACCESS_TOKEN}" \
+                -H "Accept: application/json"
+                # Comment
+                curl -X POST "https://api.bitbucket.org/2.0/repositories/${BITBUCKET_REPO_FULL_NAME}/pullrequests/${BITBUCKET_PR_ID}/comments" \
+                -H "Authorization: Bearer ${PR_ACCESS_TOKEN}" \
+                -H "Content-Type: application/json" \
+                -H "Accept: application/json" \
+                -d '{
+                  "content": {
+                  "raw":"Please run `yarn ts_check` locally to fix the TypeScript build issues."
+                  }
+                }'
+              fi
+        artifacts:
+          - "template/frontend/**"
+
+    - step: &build-vue-app
+        name: Build Vue app
+        image: node:20
+        caches:
+          - node-modules
+          - yarn
+        script:
+          - cd template/frontend
+          - yarn install
           - yarn build
         artifacts:
-          - "frontend/**"
+          - "template/frontend/**"
 
     - step: &pushback
         name: Pushback changes to repository
         clone:
           enabled: false
         script:
-          - git add -fA frontend/dist/**
+          - git add -fA template/frontend/dist/**
           - git commit -m "[skip ci] Build Vue app" || true
           - git push
         artifacts:
-          - "frontend/**"
-    
-    - step: &clone-vm-and-update-template
-        name: Clone VM Image and Update Instance Group
+          - "template/frontend/**"
+   
+    - step: &create-s2-instance-template
+        name: Update S2 Instance Template
         image: google/cloud-sdk
         script:
+          # Install rsync
+          - apt-get update && apt-get install -y rsync
+          
+          # Activate the service account with the API key
           - echo $GCLOUD_API_KEY > gcp-key.json
           - gcloud auth activate-service-account --key-file=gcp-key.json
 
-          # Get the latest image version
+          #  Get the public key from the environment variable and decode it
+          - DECODED_PUBLIC_KEY=$(echo "$PUBLIC_KEY_ANSIBLE_USER" | base64 -d)
+
+          #  Start VM (modgut-s2-partner-template) if it is TERMINATED
+          - |
+            if gcloud compute instances describe $VM_NAME --project=$GCLOUD_PROJECT --zone=$GCLOUD_SRC_DISK_ZONE | grep -q "status: TERMINATED"; then
+              gcloud compute instances start $VM_NAME --project=$GCLOUD_PROJECT --zone=$GCLOUD_SRC_DISK_ZONE
+            fi
+          
+          # Get the latest instance template version from version.txt
+          - APP_VERSION=$(cat template/frontend/public/version.txt)
+
+          # Format the version to major-minor-patch to use it as a name for the new instance template
+          - |
+              IFS='.' read -r -a version <<< "${APP_VERSION}"
+              major="${version[0]}"
+              minor="${version[1]}"
+              patch="${version[2]}"
+              NEW_VM_LABEL="${major}-${minor}-${patch}"
+              echo "${NEW_VM_LABEL}"
+          - NEW_TEMPLATE_NAME="modgut-partner-template-v$NEW_VM_LABEL"
+
+          #  Check VM (modgut-s2-partner-template) status and stop it if it is RUNNING
+          - |
+            if gcloud compute instances describe $VM_NAME --project=$GCLOUD_PROJECT --zone=$GCLOUD_SRC_DISK_ZONE | grep -q "status: RUNNING"; then
+              gcloud compute instances stop $VM_NAME --project=$GCLOUD_PROJECT --zone=$GCLOUD_SRC_DISK_ZONE
+            fi
+
+          # Create a new image and instance template
           - LATEST_IMAGE_VERSION=$(gcloud compute images list --project=$GCLOUD_PROJECT --filter="name~^partner-v[0-9]*$" --format="value(NAME)" | awk -F 'v' '{print $2}' | sort -n | tail -n 1)
           - |
             if [ -z "$LATEST_IMAGE_VERSION" ]; then
@@ -45,54 +122,373 @@ definitions:
             fi
           - NEW_IMAGE_NAME="partner-v$NEW_IMAGE_VERSION"
           - gcloud compute images create "$NEW_IMAGE_NAME" --source-disk=$GCLOUD_SRC_DISK --source-disk-zone=$GCLOUD_SRC_DISK_ZONE --project=$GCLOUD_PROJECT
+          - gcloud compute instance-templates create "$NEW_TEMPLATE_NAME" \
+            --image="$NEW_IMAGE_NAME" \
+            --project="$GCLOUD_PROJECT" \
+            --machine-type="n1-standard-1" \
+            --boot-disk-size="20GB" \
+            --boot-disk-type="pd-balanced" \
+            --network="default" \
+            --network-tier="premium" \
+            --tags="http-server,https-server,test-web,test-8100,web" \
+            --metadata "ansible-public-key=$DECODED_PUBLIC_KEY" \
+            --metadata-from-file startup-script=./startup_script.sh
 
-          # Get the latest instance template version
-          - LATEST_TEMPLATE_VERSION=$(gcloud compute instance-templates list --project=$GCLOUD_PROJECT --filter="name~^template-v[0-9]*$" --format="value(NAME)" | awk -F 'v' '{print $2}' | sort -n | tail -n 1)
+    - step: &update-s2-instance-template-update-code-update-label-and-update-app-ver
+        name: Clone S2 VM Image, Create new Instance Template, Update Code, Label and app version (For Running Instances)
+        image: google/cloud-sdk
+        script:
+          # Install rsync
+          - apt-get update && apt-get install -y rsync
+
+          # Activate the service account with the API key
+          - echo $GCLOUD_API_KEY > gcp-key.json
+          - gcloud auth activate-service-account --key-file=gcp-key.json
+
+          #  Get the public key from the environment variable and decode it
+          - DECODED_PUBLIC_KEY=$(echo "$PUBLIC_KEY_ANSIBLE_USER" | base64 -d)
+
+          # Snapshot the source disk of S2 Template VM
+          - gcloud compute disks snapshot $GCLOUD_SRC_DISK --snapshot-names=v-update-$GCLOUD_SRC_DISK-$(date +%Y-%m-%d-%H-%M-%S) --project=$GCLOUD_PROJECT --zone=$GCLOUD_SRC_DISK_ZONE --storage-location=asia-east2
+
+          # Additional steps to delete old snapshots if there are more than 5
+          # Get the list of all snapshots sorted by creation timestamp (ascending)
+          - snapshots=$(gcloud compute snapshots list --project="$GCLOUD_PROJECT" --format="value(name)" --sort-by=creationTimestamp --filter="name~^v-update-$GCLOUD_SRC_DISK")
+          - echo "$snapshots"
+          
+          # Convert the list of snapshots to an array
           - |
-            if [ -z "$LATEST_TEMPLATE_VERSION" ]; then
-              NEW_TEMPLATE_VERSION=1
+            snap_arrays=()
+            while IFS= read -r line; do
+              snap_arrays+=("$line")
+            done <<< "$snapshots"
+          
+          # Get the number of snapshots that should be deleted
+          - num_snapshots_to_delete=$((${#snap_arrays[@]} - 5))
+          - echo "$num_snapshots_to_delete"
+
+          # If there are more than 5 snapshots, delete the older ones
+          - |
+            if [ "$num_snapshots_to_delete" -gt 0 ]; then
+              for ((i = 0; i < num_snapshots_to_delete; i++)); do
+                each_snap=${snap_arrays[i]} 
+                echo "Snapshot that should be delete: $each_snap"
+                gcloud compute snapshots delete $each_snap --project="$GCLOUD_PROJECT" --quiet
+              done
             else
-              NEW_TEMPLATE_VERSION=$((LATEST_TEMPLATE_VERSION + 1))
+              echo "There are 5 or fewer snapshots. No deletion needed."
             fi
-          - NEW_TEMPLATE_NAME="template-v$NEW_TEMPLATE_VERSION"
-          - |-
-            gcloud compute instance-templates create "$NEW_TEMPLATE_NAME" \
-              --image="$NEW_IMAGE_NAME" \
-              --project=$GCLOUD_PROJECT \
-              --machine-type="e2-medium" \
-              --boot-disk-size="20GB" \
-              --boot-disk-type="pd-balanced" \
-              --network="default" \
-              --network-tier="premium" \
-              --tags="http-server,https-server,test-web,test-8100,web" \
-            --metadata="startup-script='#!/bin/bash
-                sudo apt-get update
-                sudo apt-get install -y jq
-                WEBHOOK_URL=\"http://34.142.241.45:8080/api/webhook/webhook_callback\"
-                VM_NAME=\$(curl -H \"Metadata-Flavor: Google\" http://metadata.google.internal/computeMetadata/v1/instance/name)
-                echo \"\$VM_NAME\"
-                JSON_DATA='{\"vm_name\":\"'\"\$VM_NAME\"'\"}'
-                echo \"\$JSON_DATA\" | jq '.' > /tmp/webhook_data.json
-                if curl -X POST -H \"Content-Type: application/json\" --data @/tmp/webhook_data.json \"\$WEBHOOK_URL\"; then
-                    echo \"Webhook message sent successfully.\"
+
+          #  Start VM (modgut-s2-partner-template) if it is TERMINATED
+          - |
+            if gcloud compute instances describe $VM_NAME --project=$GCLOUD_PROJECT --zone=$GCLOUD_SRC_DISK_ZONE | grep -q "status: TERMINATED"; then
+              gcloud compute instances start $VM_NAME --project=$GCLOUD_PROJECT --zone=$GCLOUD_SRC_DISK_ZONE
+            fi
+          
+          # Update the code in the VM (modgut-s2-partner-template) before creating a new instance template
+          - rsync -ru --chmod=ugo=rwX --delete-after --exclude=.env --exclude=**/__pycache__/ $SOURCE_PATHS $REMOTE_USER@$TEMPLATE_IP:$REMOTE_PATH
+          - ssh -A $REMOTE_USER@$TEMPLATE_IP "cd $REMOTE_PATH && $DEPLOY_COMMAND"
+
+          # Get the latest instance template version from version.txt and export it
+          - APP_VERSION=$(cat template/frontend/public/version.txt)
+          - export APP_VERSION="${APP_VERSION}"
+
+          # Format the version to major-minor-patch to use it as a name for the new instance template and export it
+          - |
+              IFS='.' read -r -a version <<< "${APP_VERSION}"
+              major="${version[0]}"
+              minor="${version[1]}"
+              patch="${version[2]}"
+              NEW_VM_LABEL="${major}-${minor}-${patch}"
+              echo "${NEW_VM_LABEL}"
+          - NEW_TEMPLATE_NAME="modgut-partner-template-v$NEW_VM_LABEL"
+          - export NEW_TEMPLATE_NAME="${NEW_TEMPLATE_NAME}"
+          # Check destination branch if it is master or staging then create a new image and instance template
+          - |
+            if [[ "$BITBUCKET_PR_DESTINATION_BRANCH" == "master" || "$BITBUCKET_PR_DESTINATION_BRANCH" == "staging" ]]; then
+              echo "The destination branch is $BITBUCKET_PR_DESTINATION_BRANCH"
+              if gcloud compute instances describe $VM_NAME --project=$GCLOUD_PROJECT --zone=$GCLOUD_SRC_DISK_ZONE | grep -q "status: RUNNING"; then
+                gcloud compute instances stop $VM_NAME --project=$GCLOUD_PROJECT --zone=$GCLOUD_SRC_DISK_ZONE
+              fi
+              LATEST_IMAGE_VERSION=$(gcloud compute images list --project=$GCLOUD_PROJECT --filter="name~^partner-v[0-9]*$" --format="value(NAME)" | awk -F 'v' '{print $2}' | sort -n | tail -n 1)
+              if [ -z "$LATEST_IMAGE_VERSION" ]; then
+                NEW_IMAGE_VERSION=1
+              else
+                NEW_IMAGE_VERSION=$((LATEST_IMAGE_VERSION + 1))
+              fi
+              NEW_IMAGE_NAME="partner-v$NEW_IMAGE_VERSION"
+              gcloud compute images create "$NEW_IMAGE_NAME" --source-disk=$GCLOUD_SRC_DISK --source-disk-zone=$GCLOUD_SRC_DISK_ZONE --project=$GCLOUD_PROJECT
+              gcloud compute instance-templates create "$NEW_TEMPLATE_NAME" \
+                --image="$NEW_IMAGE_NAME" \
+                --project="$GCLOUD_PROJECT" \
+                --machine-type="n1-standard-1" \
+                --boot-disk-size="20GB" \
+                --boot-disk-type="pd-balanced" \
+                --network="default" \
+                --network-tier="premium" \
+                --tags="http-server,https-server,test-web,test-8100,web" \
+                --metadata "ansible-public-key=$DECODED_PUBLIC_KEY" \
+                --metadata-from-file startup-script=./startup_script.sh
+            fi
+
+          # Additional steps to delete old instance templates if there are more than 5
+          # Get the list of all instance templates sorted by creation timestamp (ascending)
+          - instance_templates=$(gcloud compute instance-templates list --project="$GCLOUD_PROJECT" --format="value(name)" --sort-by=creationTimestamp --filter="name~^modgut-partner-template-v[0-9]*$")
+          - echo "$instance_templates"
+          
+          # Convert the list of instance templates to an array
+          - |
+            templates_array=()
+            while IFS= read -r line; do
+              templates_array+=("$line")
+            done <<< "$instance_templates"
+          
+          # Get the number of instance templates that should be deleted
+          - num_templates_to_delete=$((${#templates_array[@]} - 5))
+          - echo "$num_templates_to_delete"
+
+          # If there are more than 5 templates, delete the older ones
+          - |
+            if [ "$num_templates_to_delete" -gt 0 ]; then
+              for ((i = 0; i < num_templates_to_delete; i++)); do
+                template_name=${templates_array[i]} 
+                echo "Instance template that should be delete: $template_name"
+                gcloud compute instance-templates delete $template_name --project="$GCLOUD_PROJECT" --quiet
+              done
+            else
+              echo "There are 5 or fewer instance templates. No deletion needed."
+            fi
+          
+          # Update the running instances with the new code updated and add labels to them
+          - IP_LIST=$(gcloud compute instances list --project=$GCLOUD_PROJECT --filter="name~^modgut-s2-partner AND status=RUNNING" --format="value(networkInterfaces[0].accessConfigs[0].natIP)")
+          - >
+            IP_LIST="${REMOTE_IP}
+            ${IP_LIST}"
+          - echo "$IP_LIST"
+          
+          # We need to add {REMOTE_IP} to the IP_LIST because in the development environment {REMOTE_IP}'s VM name is different from the production environment. 
+          # so in production if we use this script {REMOTE_IP} will be duplicated.
+          # so we need to make IP_LIST to an array ip_list first
+          - |
+            ip_list=()
+            for IP in $IP_LIST; do
+              ip_list+=("$IP")
+            done
+          - echo "${ip_list[@]}"
+
+          # Remove duplicate IPs from the ip_list
+          # Declare an associative array to store seen IPs
+          - declare -A seen  
+          - |
+            unique_ips=()
+            for ip in "${ip_list[@]}"; do
+              if [[ ! ${seen[$ip]} ]]; then
+                seen[$ip]=1
+                unique_ips+=("$ip")
+              fi
+            done
+          
+          # Now we have a unique list of IPs
+          - |
+            instance_list=()
+            for IP in  "${unique_ips[@]}"; do
+              each_app_version=$(ssh -A $REMOTE_USER@$IP "cat /opt/partner-template-web/template/frontend/public/version.txt")
+              echo "App version on $IP is $each_app_version"
+              each_instance_name=$(gcloud compute instances list --project="$GCLOUD_PROJECT" --filter="networkInterfaces.accessConfigs[0].natIP=$IP" --format="value(name)")
+              if [[ "$BITBUCKET_PR_DESTINATION_BRANCH" == "master" || "$BITBUCKET_PR_DESTINATION_BRANCH" == "staging" ]]; then
+                if [ "$each_app_version" != "$APP_VERSION" ]; then
+                  echo "$IP need to update app version."
+                  instance_list+=("$each_instance_name")
+                  echo "Deploying to $IP"
+                  rsync -ru --chmod=ugo=rwX --delete-after --exclude=.env --exclude=**/__pycache__/ $SOURCE_PATHS $REMOTE_USER@$IP:$REMOTE_PATH
+                  ssh -A $REMOTE_USER@$IP "cd $REMOTE_PATH && $DEPLOY_COMMAND"
+                  gcloud compute instances add-labels $each_instance_name --labels=app_version="$NEW_VM_LABEL",template_version="$NEW_TEMPLATE_NAME" --zone=$GCLOUD_SRC_DISK_ZONE --project=$GCLOUD_PROJECT
                 else
-                    echo \"Failed to send webhook message.\"
-                fi'"
-          - gcloud compute instance-groups managed set-instance-template "partner-group" --template="$NEW_TEMPLATE_NAME" --project=$GCLOUD_PROJECT --zone=$GCLOUD_SRC_DISK_ZONE
+                  echo "App version on $IP is already up-to-date."
+                fi
+              else
+                echo "The destination branch is $BITBUCKET_PR_DESTINATION_BRANCH"
+                echo "We are not updating the app version on $IP. But we will always update code."
+                echo "Deploying to $IP"
+                rsync -ru --chmod=ugo=rwX --delete-after --exclude=.env --exclude=**/__pycache__/ $SOURCE_PATHS $REMOTE_USER@$IP:$REMOTE_PATH
+                ssh -A $REMOTE_USER@$IP "cd $REMOTE_PATH && $DEPLOY_COMMAND"
+              fi
+            done
+          - export INSTANCE_LIST="${instance_list[@]}"
+          # If INSTANCE_LIST is empty, exit the script else update the app version of all running instances that are not up-to-date
+          # Use the first IP as a representative ip in the list to update the app version of all running instances that are not up-to-date
+          - |
+            if [ -z "$INSTANCE_LIST" ]; then exit 0; 
+            else
+              representative_ip=$(echo $IP_LIST | cut -d ' ' -f 1)
+              ssh -A $REMOTE_USER@$representative_ip "cd /opt/partner-template-web/template/backend/src && pip install -r requirements.txt && python3 update_app_version_pipeline.py $INSTANCE_LIST $APP_VERSION $NEW_TEMPLATE_NAME"
+            fi
 
     - step: &rsync-update-and-ssh-run
         name: Update files and run deploy commands
-        deployment: Test
         script:
           - rsync -ru --chmod=ugo=rwX --delete-after --exclude=.env --exclude=**/__pycache__/ $SOURCE_PATHS $REMOTE_USER@$REMOTE_IP:$REMOTE_PATH
           - ssh -A $REMOTE_USER@$REMOTE_IP "cd $REMOTE_PATH && $DEPLOY_COMMAND"
 
+    - step: &bump-and-tag-app-ver
+        name: Bump app version and tag commit for master branch
+        script:
+          - echo "The destination branch is $BITBUCKET_PR_DESTINATION_BRANCH"
+          - if [ "$BITBUCKET_PR_DESTINATION_BRANCH" != master ]; then exit 0 ; fi
+          # This will only run on PRs to main branch (main)
+          - apt-get update && apt-get -y install jq
+          # REPO_ACCESS_TOKEN from Repository Settings > Access tokens
+          - |
+            export APP_VERSION=$(curl -fsS -H 'Content-Type: application/json' -H "Authorization: Bearer ${REPO_ACCESS_TOKEN}" \
+            "https://api.bitbucket.org/2.0/repositories/${BITBUCKET_REPO_FULL_NAME}/pullrequests/${BITBUCKET_PR_ID}" \
+            | jq -r '.title' | cut -d" " -f1)
+          - echo "App version=${APP_VERSION}"
+          - echo "v${APP_VERSION}_$(date +%d%m%Y)"
+          - echo "${APP_VERSION}" > template/frontend/public/version.txt
+          - git add template/frontend/public/version.txt
+          - git commit -m "[skip ci] Bump version" && git push || true
+          - git tag $APP_VERSION && git push origin refs/tags/${APP_VERSION} || true
+
+    - step: &add-gcp-labels-via-startup-script
+        name: Add GCP labels via startup script for Single VM
+        image: google/cloud-sdk
+        script:
+          - echo $GCLOUD_API_KEY > gcp-key.json
+          - gcloud auth activate-service-account --key-file=gcp-key.json
+          - gcloud compute instances add-labels $TARGET_VM_NAME --labels=app_version="$APP_VERSION",template_version="$TEMPLATE_VERSION" --zone=$GCLOUD_SRC_DISK_ZONE --project=$GCLOUD_PROJECT
 
 pipelines:
-  custom:
-    deploy:
+  pull-requests:
+    develop:
       - step:
-          <<: *clone-vm-and-update-template
-    test-gg:
+          <<: *check-ts-build
+          condition:
+            changesets:
+              includePaths:
+                - "template/frontend/**"
+      - step:
+          <<: *bump-and-tag-app-ver
+    'hotfix/*':
+      - step:
+          <<: *check-ts-build
+          condition:
+            changesets:
+              includePaths:
+                - "template/frontend/**"
+      - step:
+          <<: *bump-and-tag-app-ver
+    '**':
+      - step:
+          <<: *check-ts-build
+          condition:
+            changesets:
+              includePaths:
+                - "template/frontend/**"
+
+  branches:
+    develop:
+      - step:
+          <<: *build-vue-app
+          deployment: Build Vue app
+          artifacts:
+            - ".git/**"
+            - ".gitignore"
+            - "template/frontend/**"
+          condition:
+            changesets:
+              includePaths:
+                - "template/frontend/**"
+
+      - step: 
+          <<: *pushback
+          condition:
+            changesets:
+              includePaths:
+                - "template/frontend/**"
+
+      - step:
+          <<: *update-s2-instance-template-update-code-update-label-and-update-app-ver
+          deployment: Test
+    master:
+      - step:
+          name: Authenticate to Google Artifact Registry
+          image: google/cloud-sdk
+          deployment: Production
+          clone:
+            enabled: false
+          condition:
+            changesets:
+              includePaths:
+                - "template/backend/**"
+                - "template/frontend/**"
+                - "template/docker-compose.yml"
+          script:
+            # Authenticate with gcloud and Artifacts Registry
+            - echo $GCLOUD_API_KEY > `pwd`/gcloud-api-key.json
+            - gcloud auth activate-service-account --key-file `pwd`/gcloud-api-key.json
+            - gcloud auth configure-docker asia-southeast1-docker.pkg.dev --quiet
+            # Keep gcloud and docker config files
+            - cp -r ~/{.config,.docker} `pwd`/
+          artifacts:
+            - .config/**
+            - .docker/**
+      - step:
+          name: Build and push docker image
+          image: google/cloud-sdk
+          clone:
+            depth: full
+          condition:
+            changesets:
+              includePaths:
+                - "template/backend/**"
+                - "template/frontend/**"
+                - "template/docker-compose.yml"
+          script:
+            # Restore gcloud and docker config files
+            - cp -r `pwd`/{.config,.docker} ~/
+            # Get app version from version.txt
+            - export APP_VERSION=$(cat template/frontend/public/version.txt | cut -d"v" -f2 | cut -d"_" -f1)
+            # we set the path to /usr/bin to ensure we are using the Pipeline provided Docker client
+            # since the default PATH is /usr/local/bin and the Docker client use buildx as a builder
+            # when the docker build command executed it will use --privileged flag which is restricted in Bitbucket Pipeline
+            # For more information: https://community.atlassian.com/t5/Bitbucket-questions/Docker-build-failing-for-buildkit-with-error-authorization/qaq-p/2377667#M94515
+            - export PATH=/usr/bin:$PATH
+            # Build docker image
+            # backend
+            - docker build -t ${BACKEND_IMAGE_NAME}:latest -t ${BACKEND_IMAGE_NAME}:${APP_VERSION} template/backend/
+            - docker push --all-tags $BACKEND_IMAGE_NAME
+          caches:
+            - docker
+          services:
+            - docker
+
+      - step:
+          <<: *update-s2-instance-template-update-code-update-label-and-update-app-ver
+          deployment: Production
+
+  custom:
+    label-vm:
+      - step:
+          <<: *add-gcp-labels-via-startup-script
+          deployment: Test
+    deploy-dev:
       - step:
           <<: *rsync-update-and-ssh-run
+          deployment: Test
+    manual-create-s2-instance-template-dev:
+      - step:
+          <<: *create-s2-instance-template
+          deployment: Test
+    re-build-and-deploy-dev:
+      - step:
+          <<: *build-vue-app
+          deployment: Build Vue app
+          artifacts:
+            - ".git/**"
+            - ".gitignore"
+            - "template/frontend/**"
+      - step:
+          <<: *pushback
+      - step:
+          <<: *rsync-update-and-ssh-run
+          deployment: Test

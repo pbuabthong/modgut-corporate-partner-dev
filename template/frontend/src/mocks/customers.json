@@ -1,0 +1,34 @@
+[
+  {
+    "hn": "01-02-123456",
+    "first_name": "Olga",
+    "middle_name": "Carrie",
+    "last_name": "Mable",
+    "number_of_registered_kit": 1,
+    "affiliate": {
+      "id": 1,
+      "name": "โรงพยาบาลกรุงเทพ ซอยศูนย์วิจัย",
+      "location": "กรุงเทพฯ",
+      "type": "Hospital",
+      "email": "test@hospital.com",
+      "status": "active"
+    },
+    "status": "Consented"
+  },
+  {
+    "hn": "01-02-999999",
+    "first_name": "Nathaniel",
+    "middle_name": "Thomas",
+    "last_name": "Alexander",
+    "number_of_registered_kit": 0,
+    "affiliate": {
+      "id": 1,
+      "name": "โรงพยาบาลกรุงเทพ ซอยศูนย์วิจัย",
+      "location": "กรุงเทพฯ",
+      "type": "Hospital",
+      "email": "test@hospital.com",
+      "status": "active"
+    },
+    "status": "Unconsented"
+  }
+]

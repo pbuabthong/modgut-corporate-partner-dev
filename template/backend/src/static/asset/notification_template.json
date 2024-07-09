@@ -1,0 +1,18 @@
+{
+  "G1-4B": {
+    "en": "Your profile has been edited by an officer of {0}.",
+    "th": "ข้อมูลของคุณได้ถูกแก้ไขโดยเจ้าหน้าที่ของ {1}"
+  },
+  "G1-5B": {
+    "en": "Your email has been changed to {2} by an officer of {0}",
+    "th": "อีเมลของคุณได้ถูกเปลี่ยนแปลงเป็น {2} โดยเจ้าหน้าที่ของ {1}"
+  },
+  "G5-2B": {
+    "en": "Your account has been assigned as a site admin of {2} by an officer of {0}.",
+    "th": "บัญชีของคุณถูกกำหนดเป็นผู้ดูแลระบบของ {3} โดยเจ้าหน้าที่ของ {1}"
+  },
+  "G5-3B": {
+    "en": "The profile of your business unit has been edited by an officer of {0}.",
+    "th": "ข้อมูลของหน่วยงานย่อยของคุณได้ถูกแก้ไขโดยเจ้าหน้าที่ของ {1}"
+  }
+}

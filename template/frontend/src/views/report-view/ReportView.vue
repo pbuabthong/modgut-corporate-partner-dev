@@ -1,0 +1,61 @@
+<template>
+  <LoadingScreen v-if="isLoading" />
+  <div v-else-if="reportFile">
+    <Message v-if="displayMessage.isShown" :severity="displayMessage.severity" :closable="false">
+      {{ displayMessage.message }}
+    </Message>
+    <iframe id="report" :src="reportFile" class="tw-w-full tw-aspect-a4 lg:tw-aspect-video"></iframe>
+  </div>
+  <div v-else>
+    <NoReportAvailable />
+  </div>
+</template>
+<script lang="ts" setup>
+import { ref } from 'vue'
+import axios from 'axios'
+
+import Message from 'primevue/message'
+import LoadingScreen from '@/components/built-in/LoadingScreen.vue'
+import NoReportAvailable from './components/NoReportAvailable.vue'
+
+import { scrollToBottom } from '@/utils/screen'
+
+const emit = defineEmits(['loaded'])
+
+import { useLoading } from '@/composables/loading'
+const { isLoading, setLoading } = useLoading(true)
+
+import { useRoute } from 'vue-router'
+const route = useRoute()
+
+import { useI18n } from 'vue-i18n'
+const { t } = useI18n()
+
+import { useDisplayMessage } from '@/composables/displayMessage'
+const { displayMessage } = useDisplayMessage()
+
+const reportFile = ref()
+
+async function getReport() {
+  try {
+    const params = { params: { test_kit_code: route.params.code } }
+    const result = await axios.get(`/api/report/response`, params)
+    reportFile.value = `${window.location.origin}/api/report/files/${result.data.file_path}`
+    scrollToBottom()
+    emit('loaded', reportFile.value)
+  } catch (error) {
+    console.error(error)
+    displayMessage.value.severity = 'error'
+    if (error instanceof Error) {
+      displayMessage.value.message = error.message
+    } else {
+      displayMessage.value.message = t('error.unknown')
+    }
+    displayMessage.value.isShown = true
+  } finally {
+    setLoading(false)
+  }
+}
+
+getReport()
+</script>

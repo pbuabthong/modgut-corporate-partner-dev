@@ -1,0 +1,64 @@
+{
+  "addTable": {
+    "name_en": {
+      "titleKey": "title.affiliateName",
+      "sortable": false,
+      "scale": 2
+    },
+    "type": {
+      "titleKey": "title.type",
+      "sortable": false,
+      "scale": 1.5
+    },
+    "primary_email": {
+      "titleKey": "title.email",
+      "sortable": false,
+      "scale": 1
+    },
+    "is_active": {
+      "titleKey": "title.status",
+      "sortable": false,
+      "scale": 1
+    }
+  },
+  "editDisplay": {
+    "id": {
+      "titleKey": "id.partner"
+    },
+    "name_en": {
+      "titleKey": "title.affiliateNameEN"
+    },
+    "name_th": {
+      "titleKey": "title.affiliateNameTH"
+    },
+    "location": {
+      "titleKey": "title.affiliateLocation"
+    },
+    "type": {
+      "titleKey": "title.type"
+    },
+    "primary_email": {
+      "titleKey": "title.email"
+    },
+    "is_active": {
+      "titleKey": "title.status"
+    }
+  },
+  "accountTable": {
+    "fullname": {
+      "titleKey": "title.fullname",
+      "sortable": true,
+      "scale": 3
+    },
+    "roles": {
+      "titleKey": "title.role",
+      "sortable": true,
+      "scale": 2
+    },
+    "email": {
+      "titleKey": "title.email",
+      "sortable": true,
+      "scale": 2
+    }
+  }
+}

@@ -1,0 +1,65 @@
+version: '3.9'
+services:
+  partner_frontend:
+    user: "0:1010" # run as root user and tbi-dev group
+    container_name: partner_frontend_container
+    image: nginx:1.21.4
+    restart: unless-stopped
+    ports:
+      - '8080:80'
+      - '443:443' # https
+    volumes:
+      - ./nginx_conf.d/:/etc/nginx/conf.d/
+      - ./frontend/dist/:/var/www/partner/
+      - ./certs/:/etc/ssl/nginx/
+    environment:
+      - TZ=Asia/Bangkok
+
+  partner_backend:
+    user: "0:9999" # run as a root user and partner group
+    container_name: partner_backend_container
+    image: asia-southeast1-docker.pkg.dev/modgut-production/modgut/portal/backend:latest
+    restart: unless-stopped
+    build: ./backend
+    command: >
+      /bin/sh -c "cd /app/backend/src; gunicorn corp_backend.wsgi:application --bind=0.0.0.0:8000;"
+    ports:
+      - 8000:8000
+    volumes:
+      - ./backend/:/app/backend/
+      - ./logs/:/app/backend/src/logs
+      - /mnt/partner-filestore/:/app/backend/src/protected
+    environment:
+      - TZ=Asia/Bangkok
+    env_file:
+      - ./backend/src/.env
+
+  websocket:
+    user: "9001:1010" # run as python (docker) user and tbi-dev group
+    container_name: websocket_container
+    image: partner_img
+    restart: unless-stopped
+    build: ./backend
+    command: >
+      /bin/sh -c "cd /app/backend/src; python3 ws.py;"
+    expose: 
+      - "8100"
+    ports:
+      - 8100:8100
+    
+    volumes:
+      - ./backend/:/app/backend/
+    environment:
+    - TZ=Asia/Bangkok
+    env_file:
+      - ./backend/src/.env
+    depends_on:
+      - redis
+
+  redis:
+    user: "0:1010" # run as root user and tbi-dev group
+    container_name: redis_container
+    image: "redis:latest"
+    restart: unless-stopped
+    expose: 
+      - "6379"

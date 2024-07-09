@@ -1,0 +1,36 @@
+[tool.poetry]
+name = "corp-backend"
+version = "0.1.0"
+description = ""
+authors = ["Tasanai Srisawat <tasanai.srisawat@gmail.com>"]
+readme = "README.md"
+
+[tool.poetry.dependencies]
+python = "^3.11"
+django = "^4.2.4"
+djangorestframework = "^3.14.0"
+django-environ = "^0.10.0"
+psycopg2 = "^2.9.7"
+websockets = "^11.0.3"
+django-sesame = "^3.2.1"
+django-redis = "^5.3.0"
+redis = "^5.0.0"
+watchdog = "^3.0.0"
+fpdf2 = "2.4.3"
+pdfrw = "0.4"
+siphash = "0.0.1"
+pypdf2 = "2.11.2"
+six = "1.16.0"
+gunicorn = "^21.2.0"
+
+numpy = "1.24.3"
+pandas = "2.0.1"
+faker = "^20.1.0"
+celery = "^5.3.6"
+requests = "^2.31.0"
+sqlalchemy = "2.0.25"
+django-notifications-hq = "^1.8.3"
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"

@@ -1,0 +1,42 @@
+[
+  {
+    "title": "navbar.title.user",
+    "menus": [
+      {
+        "title": "title.dashboard",
+        "routeName": "dashboard",
+        "icon": "fa-solid fa-chart-line"
+      },
+      {
+        "title": "title.accounts",
+        "routeName": "accounts",
+        "icon": "fa-solid fa-user-doctor"
+      },
+      {
+        "title": "title.affiliates",
+        "routeName": "affiliates",
+        "icon": "fa-solid fa-building"
+      },
+      {
+        "title": "common.setting",
+        "routeName": "setting",
+        "icon": "fa-solid fa-globe"
+      },
+      {
+        "title": "title.customers",
+        "routeName": "customers",
+        "icon": "fa-solid fa-users"
+      },
+      {
+        "title": "navbar.menus.kits",
+        "routeName": "kits",
+        "icon": "fa-solid fa-vial"
+      },
+      {
+        "title": "navbar.menus.kitRegister",
+        "routeName": "register",
+        "icon": "fa-solid fa-qrcode"
+      }
+    ]
+  }
+]

@@ -1,0 +1,62 @@
+[
+  {
+    "lab_number": "123-123-1234",
+    "customer": {
+      "hn": "01-02-123454",
+      "first_name": "Iva",
+      "middle_name": "Francis",
+      "last_name": "Lily"
+    },
+    "affiliate": {
+      "id": 1,
+      "name": "Lillian Wellness",
+      "location": "Italy",
+      "type": "Clinic",
+      "primary_email": "fu@wes.ly",
+      "is_active": true
+    },
+    "status": "Received to Lab",
+    "estimate_date": "2023-08-31",
+    "register_date": "2023-05-23"
+  },
+  {
+    "lab_number": "223-123-1234",
+    "customer": {
+      "hn": "01-02-123456",
+      "first_name": "Randall",
+      "middle_name": "Stephen",
+      "last_name": "Leona"
+    },
+    "affiliate": {
+      "id": 2,
+      "name": "Curtis Wellness",
+      "location": "Martinique",
+      "type": "Clinic",
+      "primary_email": "bu@tati.sc",
+      "is_active": true
+    },
+    "status": "In Process of Analysis",
+    "estimate_date": "2023-08-30",
+    "register_date": "2023-05-23"
+  },
+  {
+    "lab_number": "999-999-9999",
+    "customer": {
+      "hn": "01-02-999999",
+      "first_name": "Eleanor",
+      "middle_name": "Glenn",
+      "last_name": "Franklin"
+    },
+    "affiliate": {
+      "id": 3,
+      "name": "Lawrence Wellness",
+      "location": "Tajikistan",
+      "type": "Clinic",
+      "primary_email": "fu@for.bf",
+      "is_active": true
+    },
+    "status": "In Process of Analysis",
+    "estimate_date": "2023-09-03",
+    "register_date": "2023-05-23"
+  }
+]

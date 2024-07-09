@@ -1,0 +1,94 @@
+{
+  "data": [
+    {
+      "id": 1,
+      "name": "Flora Carlson",
+      "email": "dece@nulo.km",
+      "phone": "(908) 555-5555",
+      "address": "1234 Main St, Anytown, USA",
+      "company": "Company A",
+      "department": "Department A",
+      "position": "Position A",
+      "status": "Active"
+    },
+    {
+      "id": 2,
+      "name": "Lucille Shaw",
+      "email": "ahood@waife.nc",
+      "phone": "(908) 555-6666",
+      "address": "1234 Main St, Anytown, USA",
+      "company": "Company B",
+      "department": "Department B",
+      "position": "Position B",
+      "status": "Active"
+    },
+    {
+      "id": 3,
+      "name": "Lily Mccormick",
+      "email": "bi@da.su",
+      "phone": "(908) 555-7777",
+      "address": "1234 Main St, Anytown, USA",
+      "company": "Company C",
+      "department": "Department C",
+      "position": "Position C",
+      "status": "Deactive"
+    }
+  ],
+  "headers": {
+    "id": {
+      "title": { "th": "ID", "en": "ID"},
+      "sortable": true,
+      "scale": 1
+    },
+    "name": {
+      "title": { "th": "ชื่อ-สกุล", "en": "Fullname"},
+      "sortable": true,
+      "scale": 2
+    },
+    "email": {
+      "title": { "th": "อีเมล", "en": "E-Mail"},
+      "sortable": true,
+      "scale": 2
+    },
+    "phone": {
+      "title": { "th": "เบอร์โทร", "en": "Mobile Phone"},
+      "sortable": true,
+      "scale": 2
+    },
+    "address": {
+      "title": { "th": "ที่อยู่", "en": "Address"},
+      "sortable": true,
+      "scale": 3
+    },
+    "company": {
+      "title": { "th": "บริษัท", "en": "Company"},
+      "sortable": true,
+      "scale": 2
+    },
+    "department": {
+      "title": { "th": "แผนก", "en": "Department"},
+      "sortable": true,
+      "scale": 2
+    },
+    "position": {
+      "title": { "th": "ตำแหน่ง", "en": "Position"},
+      "sortable": true,
+      "scale": 2
+    },
+    "status": {
+      "title": { "th": "สถานะ", "en": "Status"},
+      "sortable": true,
+      "scale": 1
+    }
+  },
+  "headersShort": {
+    "name": {
+      "title": { "th": "ชื่อ-สกุล", "en": "Fullname"},
+      "sortable": false
+    },
+    "email": {
+      "title": { "th": "อีเมล", "en": "E-Mail"},
+      "sortable": false
+    }
+  }
+}

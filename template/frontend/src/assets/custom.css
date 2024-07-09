@@ -1,0 +1,179 @@
+body {
+  font-size: 16px;
+}
+
+/* Loading State Prop */
+
+.loading-tag {
+  @apply tw-rounded-full tw-w-24 tw-h-6 tw-bg-slate-300 tw-animate-pulse;
+}
+
+/* Button */
+
+.c-btn {
+  @apply enabled:active:tw-scale-95 tw-duration-150 tw-shadow;
+}
+
+.c-btn-square {
+  @apply tw-w-8 tw-h-8;
+}
+
+.c-btn-border-thick {
+  @apply tw-border-2;
+}
+
+.c-btn:disabled {
+  @apply tw-opacity-50 tw-cursor-not-allowed;
+}
+
+.c-btn-text {
+  @apply tw-underline tw-underline-offset-1 tw-cursor-pointer tw-duration-150;
+}
+
+.c-btn-text:disabled {
+  @apply tw-opacity-50 tw-cursor-not-allowed;
+}
+
+/* Primary */
+
+.c-btn-pri {
+  @apply c-btn tw-border-pri-800 tw-text-white tw-bg-pri-800 enabled:hover:tw-text-pri-100 enabled:hover:tw-bg-pri-900 enabled:hover:tw-border-pri-900;
+}
+
+.c-btn-pri-outline {
+  @apply c-btn tw-text-pri-800 tw-border-pri-800 tw-border enabled:hover:tw-text-pri-900 enabled:hover:tw-border-pri-900;
+}
+
+.c-btn-pri-text {
+  @apply c-btn-text tw-text-pri-800 hover:tw-text-pri-900;
+}
+
+/* Secondary */
+
+.c-btn-sec {
+  @apply c-btn tw-border-sec-800 tw-text-white tw-bg-sec-800 enabled:hover:tw-text-sec-100 enabled:hover:tw-bg-sec-900 enabled:hover:tw-border-sec-900;
+}
+
+.c-btn-sec-light {
+  @apply c-btn tw-bg-sec-200 enabled:hover:tw-bg-sec-300;
+}
+
+.c-btn-sec-outline {
+  @apply c-btn tw-text-sec-800 tw-border-sec-800 tw-border enabled:hover:tw-text-sec-900 enabled:hover:tw-border-sec-900;
+}
+
+.c-btn-sec-text {
+  @apply c-btn-text tw-text-sec-800 enabled:hover:tw-text-sec-900;
+}
+
+/* Tertiary */
+
+.c-btn-tri {
+  @apply c-btn tw-border-tri-400 tw-text-white tw-bg-tri-400 enabled:hover:tw-text-tri-100 enabled:hover:tw-bg-tri-900 enabled:hover:tw-border-tri-900;
+}
+
+.c-btn-tri-light {
+  @apply c-btn tw-text-tri-900 tw-bg-tri-200 enabled:hover:tw-bg-tri-300;
+}
+
+.c-btn-tri-outline {
+  @apply c-btn tw-text-tri-800 tw-border-tri-800 tw-border enabled:hover:tw-text-tri-900 enabled:hover:tw-border-tri-900;
+}
+
+.c-btn-tri-text {
+  @apply c-btn-text tw-text-tri-800 enabled:hover:tw-text-tri-900;
+}
+
+/* Tetra */
+
+.c-btn-tet {
+  @apply c-btn tw-border-tet-800 tw-text-white tw-bg-tet-800 enabled:hover:tw-text-tet-100 enabled:hover:tw-bg-tet-900 enabled:hover:tw-border-tet-900;
+}
+
+.c-btn-tet-light {
+  @apply c-btn tw-bg-tet-200 enabled:hover:tw-bg-tet-300;
+}
+
+.c-btn-tet-outline {
+  @apply c-btn tw-text-tet-800 tw-border-tet-800 tw-border enabled:hover:tw-text-tet-900 enabled:hover:tw-border-tet-900;
+}
+
+.c-btn-tet-text {
+  @apply c-btn-text tw-text-tet-800 enabled:hover:tw-text-tet-900;
+}
+
+/* Pen */
+
+.c-btn-pen {
+  @apply c-btn tw-border-pen-800 tw-text-white tw-bg-pen-800 enabled:hover:tw-text-pen-100 enabled:hover:tw-bg-pen-900 enabled:hover:tw-border-pen-900;
+}
+
+.c-btn-pen-light {
+  @apply c-btn tw-text-slate-800 tw-bg-pen-200 enabled:hover:tw-bg-pen-300;
+}
+
+.c-btn-pen-outline {
+  @apply c-btn tw-text-pen-800 tw-border-pen-800 tw-border enabled:hover:tw-text-pen-900 enabled:hover:tw-border-pen-900;
+}
+
+.c-btn-pen-text {
+  @apply c-btn-text tw-text-pen-800 enabled:hover:tw-text-pen-900;
+}
+
+/* Slate */
+
+.c-btn-slate {
+  @apply c-btn tw-text-white tw-border-slate-500 tw-bg-slate-500 enabled:hover:tw-border-slate-700 enabled:hover:tw-bg-slate-700;
+}
+
+.c-btn-slate-light {
+  @apply c-btn tw-text-slate-500 tw-bg-slate-100 enabled:hover:tw-text-slate-900 enabled:hover:tw-bg-slate-300;
+}
+
+.c-btn-slate-text {
+  @apply c-btn-text tw-text-slate-500 enabled:hover:tw-text-slate-900;
+}
+
+/* White */
+
+.c-btn-white {
+  @apply c-btn tw-text-pri-700 tw-bg-white enabled:hover:tw-bg-slate-300;
+}
+
+.c-btn-white-text {
+  @apply c-btn tw-text-white enabled:hover:tw-text-slate-300;
+}
+
+.c-btn-white-outline {
+  @apply c-btn tw-text-white tw-border-white tw-border enabled:hover:tw-text-slate-300 enabled:hover:tw-border-slate-300;
+}
+
+/* Rose */
+
+.c-btn-rose {
+  @apply c-btn tw-text-white tw-bg-rose-500 enabled:hover:tw-bg-rose-700;
+}
+
+.c-btn-rose-text {
+  @apply c-btn-text tw-text-rose-500 enabled:hover:tw-text-rose-700;
+}
+
+/* Amber */
+
+.c-btn-amber {
+  @apply c-btn tw-text-white tw-bg-amber-500 enabled:hover:tw-bg-amber-600;
+}
+
+.c-btn-amber-light {
+  @apply c-btn tw-text-amber-900 tw-bg-amber-200 enabled:hover:tw-bg-amber-300;
+}
+
+/* Emerald */
+
+.c-btn-emerald {
+  @apply c-btn tw-text-white tw-bg-emerald-500 enabled:hover:tw-bg-emerald-600;
+}
+
+.c-btn-emerald-light {
+  @apply c-btn tw-text-emerald-900 tw-bg-emerald-200 enabled:hover:tw-bg-emerald-300;
+}

@@ -1,0 +1,51 @@
+{
+  "registeredKits": {
+    "register_date": {
+      "titleKey": "date.kitRegister",
+      "sortable": false,
+      "scale": 1.5
+    },
+    "hash_code": {
+      "titleKey": "id.kit",
+      "sortable": false,
+      "scale": 2
+    },
+    "lab_number": {
+      "titleKey": "title.labNumber",
+      "sortable": false,
+      "scale": 2
+    },
+    "status": {
+      "titleKey": "title.status",
+      "sortable": false,
+      "scale": 2
+    },
+    "affiliate": {
+      "titleKey": "title.affiliate",
+      "sortable": false,
+      "scale": 2
+    }
+  },
+  "existingCustomers": {
+    "identification_card_number": {
+      "titleKey": "title.citizenId",
+      "sortable": false,
+      "scale": 1
+    },
+    "fullname": {
+      "titleKey": "title.fullname",
+      "sortable": false,
+      "scale": 1
+    },
+    "account_type": {
+      "titleKey": "title.accountType",
+      "sortable": false,
+      "scale": 1
+    },
+    "is_partner_customer": {
+      "titleKey": "",
+      "sortable": false,
+      "scale": 0.5
+    }
+  }
+}

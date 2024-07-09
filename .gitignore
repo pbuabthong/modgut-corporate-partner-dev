@@ -3,9 +3,14 @@
 # Learn more about .gitignore:
 #     https://www.atlassian.com/git/tutorials/saving-changes/gitignore
 
+# VS Code
+.vscode/
+!.vscode/extensions.json
+
 # Node artifact files
 node_modules/
 dist/
+!frontend/dist/
 
 # Compiled Java class files
 *.class
@@ -47,3 +52,16 @@ Thumbs.db
 *.flv
 *.mov
 *.wmv
+
+# Environment file
+.env*
+!.env.example
+
+# Django
+*.log
+*.pot
+*.pyc
+**/__pycache__
+
+# font
+*.pkl
