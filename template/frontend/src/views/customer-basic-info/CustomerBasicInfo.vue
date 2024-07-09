@@ -49,7 +49,7 @@
             v-model="formData[field.dataKey]"
             :id="key"
             :label="formatLabel(field)"
-            :type="formData['dob'] == '-' ? 'text' : formatType(field)"
+            :type="formatType(field)"
             :options="field.options"
             :showFilter="field.showFilter"
             :isI18n="field.isI18n"
