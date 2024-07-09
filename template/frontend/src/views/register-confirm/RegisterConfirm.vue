@@ -79,7 +79,6 @@ import {
   storedCustomer,
   storedRegistration,
   storedKitPackage,
-  clearRegistrationStoreAndPersist,
 } from '@/stores/kitRegistration'
 
 const customer = ref<ICustomerProfile>(JSON.parse(JSON.stringify(storedCustomer.value)))
@@ -130,7 +129,6 @@ function handleComplete() {
     name: 'registerKitComplete',
     query: { htid: storedRegistration.value.hash_code },
   })
-  clearRegistrationStoreAndPersist()
 }
 
 // Store edited customer profile
@@ -157,7 +155,7 @@ async function submit() {
     const body = JSON.parse(JSON.stringify({ ...storedRegistration.value, ...customer.value }))
     await axios.post('/api/kit/register', body, getCSRFConfig())
 
-    // Show complete dialog and clear persisted data
+    // Show complete dialog
     completeDialog.value.visible = true
   } catch (error) {
     displayMessage.value.severity = 'error'
@@ -169,7 +167,6 @@ async function submit() {
       const e = getResponseErrorMessage(error)
       // Handle no active consent, route to consent page
       if (e.key === 'noActiveConsent') {
-        //TODO: go to give consent modal
         storeCustomerProfile()
         if (customer.value.id) refreshCustomerStore(customer.value.id)
         clearDirty()
