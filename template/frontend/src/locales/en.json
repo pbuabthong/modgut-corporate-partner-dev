@@ -514,7 +514,8 @@
     ],
     "confirmKitAndProfileOnKitRegister": [
       "Confirm that the above information and the given customer information is correct",
-      "This registration and customer information will be part of the sample collection kit information and cannot be changed later."
+      "This registration and customer information will be part of the sample collection kit information and cannot be changed later.",
+      "Customer need to provide a new consent after update a title, first name, middle name, last name or Citizen ID/Passport number."
     ],
     "confirmSubmitQuestionnaire": [
       "You are submitting the questionnaire.",
