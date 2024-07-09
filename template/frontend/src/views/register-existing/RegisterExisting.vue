@@ -22,12 +22,6 @@
       <template #col(hn)="slotProps">
         {{ slotProps.datatable.data.hn }}
       </template>
-      <template #col(affiliate)="slotProps">
-        <RichCell>
-          <template #title>{{ t('template', slotProps.datatable.data.affiliate) }}</template>
-          <template #subtitle>{{ slotProps.datatable.data.location }}</template>
-        </RichCell>
-      </template>
       <template #col(status)="slotProps">
         <div class="tw-grid tw-grid-cols-12 tw-gap-4">
           <div class="tw-col-span-2 tw-flex tw-items-center tw-justify-center tw-align-middle">
@@ -130,7 +124,6 @@ import { DEFAULT_FILTERS } from '@/defaults/filtering'
 
 import FilterPanel from '@/components/FilterPanel.vue'
 import DataTable from '@/components/DataTable.vue'
-import RichCell from '@/components/RichCell.vue'
 
 import { useI18n } from 'vue-i18n'
 const { t, locale: currentLocale } = useI18n()

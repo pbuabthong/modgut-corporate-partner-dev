@@ -15,11 +15,6 @@ export function useExistingCustomerTable() {
       sortable: true,
       scale: 2,
     },
-    affiliate: {
-      titleKey: 'title.affiliate',
-      sortable: true,
-      scale: 2,
-    },
     number_of_registered_kit: {
       titleKey: 'title.kitRegisteredNumber',
       sortable: true,
