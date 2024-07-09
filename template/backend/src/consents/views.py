@@ -1324,6 +1324,7 @@ class ConsentInfo(APIView):
                             custom_user_obj,
                             custom_user.objects.get(user_id=customer_obj.parent_id),
                             "01",
+                            active_permission_obj.permission_date
                         )
                     else:
                         real_path = reg_partner_adult_create_pdf(
@@ -1331,6 +1332,7 @@ class ConsentInfo(APIView):
                             user_id,
                             custom_user_obj,
                             "01",
+                            active_permission_obj.permission_date
                         )
 
                     try:
@@ -1404,6 +1406,7 @@ class ConsentInfo(APIView):
                         customer_obj.parent.id,
                         custom_user.objects.get(user_id=customer_obj.parent_id),
                         "01",
+                        parent_active_permission_obj.permission_date
                     )
 
                     try:
