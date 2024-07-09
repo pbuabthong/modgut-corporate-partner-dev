@@ -826,7 +826,7 @@ class ConsentResponse(APIView):
 
             # prepare recipient
             pref_lang, partner_name, affiliate_name, recipient = prepare_recipient(
-                requester=None, customer_obj=customer_obj
+                requester=None, customer_obj=customer_obj, staff_obj=staff_obj
             )
 
             try:
