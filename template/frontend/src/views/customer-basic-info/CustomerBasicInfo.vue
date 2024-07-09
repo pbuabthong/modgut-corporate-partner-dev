@@ -250,11 +250,6 @@ onBeforeMount(async () => {
   // Otherwise, assign stored data
   loadRegistrationPersist()
   formData.value = storedCustomer.value
-  // Handle dob is empty
-  if (!formData.value.dob) {
-    formData.value.dob = '-'
-    formData.value.age_at_reg = '-'
-  }
   if (storedParent.value?.id) parentFormData.value = storedParent.value
   else if (formData.value.parent_id)
     parentFormData.value = formData.value.parent_profile as IParentProfile
@@ -431,12 +426,6 @@ async function handleSuccessfulLeave(data: IEmitData) {
     // Prevent multiple submission
     if (isLoading.value) return
     setLoading(true)
-
-    // Formatting dob and age_at_reg when it is empty
-    if (formData.value.dob == '-') {
-      formData.value.dob = ''
-      formData.value.age_at_reg = 0
-    }
 
     /**
      * Handle emit from ConfirmAddExistingParent dialog

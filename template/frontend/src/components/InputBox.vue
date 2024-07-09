@@ -44,7 +44,9 @@
         {{ label }}
         <span v-if="required" class="tw-text-rose-500">*</span>
       </label>
+      <ReadOnlyInput v-if="!modelValue && readOnly" :id="id" :data="data" :invalid="invalid" />
       <Dropdown
+        v-else
         v-model="data"
         :inputId="id"
         :options="formatI18nOptions(options)"
@@ -174,75 +176,81 @@
       </label>
       <InputGroup>
         <InputGroupAddon v-if="prefixAddon" class="tw-px-6">{{ prefixAddon }}</InputGroupAddon>
-        <InputNumber
-          v-if="type === 'number'"
-          :id="id"
-          type="number"
-          v-model="data"
-          :disabled="disabled"
-          :class="{ 'p-invalid': invalid }"
-          class="p-w-full"
-          :allowEmpty="allowEmpty"
-        />
-        <Calendar
-          v-else-if="type === 'date'"
-          :input-id="id"
-          :modelValue="formatDate(data)"
-          @update:modelValue="(val:any) => (data = val)"
-          @blur="emit('blur')"
-          :dateFormat="DEFAULT_DATE_PRIMEVUE_FORMAT"
-          :maxDate="lqPresent ? new Date() : undefined"
-          showIcon
-          :disabled="disabled"
-          :class="{ 'p-invalid': invalid }"
-          class="tw-flex-1"
-        />
-        <InputMask
-          v-else-if="type === 'mask'"
-          :id="id"
-          v-model="data"
-          :mask="mask"
-          :placeholder="placeholder"
-          :disabled="disabled"
-          unmask
-          @keydown="(e) => ((e as KeyboardEvent).key === 'Enter') ? emit('onPressEnter', e) : undefined"
-          @blur="emit('blur')"
-          :class="{ 'p-invalid': invalid }"
-          class="tw-flex-1"
-        />
-        <div v-else-if="type === 'password'" class="p-inputgroup tw-flex-1">
-          <InputText
+        <ReadOnlyInput v-if="!modelValue && readOnly" :id="id" :data="data" :invalid="invalid" />
+        <template v-else>
+          <InputNumber
+            v-if="type === 'number'"
             :id="id"
+            type="number"
             v-model="data"
-            :type="showPassword ? 'text' : 'password'"
-            :placeholder="placeholder"
             :disabled="disabled"
-            @keypress.enter="(e) => emit('onPressEnter', e)"
+            :class="{ 'p-invalid': invalid }"
+            class="p-w-full"
+            :allowEmpty="allowEmpty"
+          />
+          <Calendar
+            v-else-if="type === 'date'"
+            :input-id="id"
+            :modelValue="formatDate(data)"
+            @update:modelValue="(val:any) => (data = val)"
+            @blur="emit('blur')"
+            :dateFormat="DEFAULT_DATE_PRIMEVUE_FORMAT"
+            :maxDate="lqPresent ? new Date() : undefined"
+            showIcon
+            :disabled="disabled"
             :class="{ 'p-invalid': invalid }"
             class="tw-flex-1"
           />
-          <span @click="showPassword = !showPassword" class="p-inputgroup-addon tw-cursor-pointer">
-            <span v-show="showPassword">
-              <i class="fa-solid fa-eye-slash"></i>
+          <InputMask
+            v-else-if="type === 'mask'"
+            :id="id"
+            v-model="data"
+            :mask="mask"
+            :placeholder="placeholder"
+            :disabled="disabled"
+            unmask
+            @keydown="(e) => ((e as KeyboardEvent).key === 'Enter') ? emit('onPressEnter', e) : undefined"
+            @blur="emit('blur')"
+            :class="{ 'p-invalid': invalid }"
+            class="tw-flex-1"
+          />
+          <div v-else-if="type === 'password'" class="p-inputgroup tw-flex-1">
+            <InputText
+              :id="id"
+              v-model="data"
+              :type="showPassword ? 'text' : 'password'"
+              :placeholder="placeholder"
+              :disabled="disabled"
+              @keypress.enter="(e) => emit('onPressEnter', e)"
+              :class="{ 'p-invalid': invalid }"
+              class="tw-flex-1"
+            />
+            <span
+              @click="showPassword = !showPassword"
+              class="p-inputgroup-addon tw-cursor-pointer"
+            >
+              <span v-show="showPassword">
+                <i class="fa-solid fa-eye-slash"></i>
+              </span>
+              <span v-show="!showPassword">
+                <i class="fa-solid fa-eye"></i>
+              </span>
             </span>
-            <span v-show="!showPassword">
-              <i class="fa-solid fa-eye"></i>
-            </span>
-          </span>
-        </div>
-        <InputText
-          v-else
-          :id="id"
-          type="text"
-          v-model="data"
-          :placeholder="placeholder"
-          :maxlength="maxLength"
-          :disabled="disabled"
-          @keypress.enter="(e) => emit('onPressEnter', e)"
-          @blur="emit('blur')"
-          :class="{ 'p-invalid': invalid }"
-          class="tw-flex-1"
-        />
+          </div>
+          <InputText
+            v-else
+            :id="id"
+            type="text"
+            v-model="data"
+            :placeholder="placeholder"
+            :maxlength="maxLength"
+            :disabled="disabled"
+            @keypress.enter="(e) => emit('onPressEnter', e)"
+            @blur="emit('blur')"
+            :class="{ 'p-invalid': invalid }"
+            class="tw-flex-1"
+          />
+        </template>
         <InputGroupAddon v-if="suffixAddon" class="tw-px-6">{{ suffixAddon }}</InputGroupAddon>
         <slot name="suffixButton"></slot>
         <template v-if="caseConverter && !disabled">
@@ -261,7 +269,6 @@
     </div>
   </div>
 </template>
-
 <script lang="ts" setup>
 import { PropType, computed, onMounted, ref } from 'vue'
 import { formatDate } from '@/utils/date'
@@ -275,9 +282,10 @@ import RadioButton from 'primevue/radiobutton'
 import Calendar from 'primevue/calendar'
 import Dropdown from 'primevue/dropdown'
 import Checkbox from 'primevue/checkbox'
-import Tags from './Tags.vue'
 import MultiSelect from 'primevue/multiselect'
 import Button from 'primevue/button'
+import ReadOnlyInput from './built-in/ReadOnlyInput.vue'
+import Tags from './Tags.vue'
 
 import { IChoice, IGroupChoice, InputBoxType, LabelCaseType } from '@/types'
 import { DEFAULT_DATE_PRIMEVUE_FORMAT, DEFAULT_LIMIT_CHOICES } from '@/defaults'
@@ -347,9 +355,11 @@ const { t } = useI18n()
 import { useLocaleFormatter } from '@/composables/localeFormatter'
 const { formatLocaleLabel } = useLocaleFormatter()
 
-const data = computed({
+const data = computed<any>({
   get() {
-    return props.modelValue === undefined ? props.default : props.modelValue
+    if (![undefined, null, 0, ''].includes(props.modelValue as any)) return props.modelValue
+    if (props.readOnly) return '—'
+    return props.default
   },
   set(val: any) {
     emit('update:modelValue', val)
