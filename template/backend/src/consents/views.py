@@ -821,9 +821,12 @@ class ConsentResponse(APIView):
         # Send Email or SMS (G2-3 / G2-4)
         # * BYPASS-ABLE FOR DEVELOPMENT
         if not settings.BYPASS_EXTERNAL_SERVICE:
+            # query staff
+            staff_obj = User.objects.get(id=staff_id)
+
             # prepare recipient
             pref_lang, partner_name, affiliate_name, recipient = prepare_recipient(
-                requester=request, customer_obj=customer_obj
+                requester=None, customer_obj=customer_obj
             )
 
             try:
@@ -833,7 +836,7 @@ class ConsentResponse(APIView):
                         mail_template_no="G2-4" if consent_type == "minor" else "G2-3",
                         recipient_email_list=[recipient],
                         pref_lang=pref_lang,
-                        sender_id=request.user.id,
+                        sender_id=staff_id,
                         affiliate_name=affiliate_name,
                         partner_name=partner_name,
                         destination=contact_account_obj.email,
@@ -843,13 +846,13 @@ class ConsentResponse(APIView):
                     # Send SMS to customer using celery
                     sms_recipient = dict(
                         id=customer_obj.custom_user.id,
-                        partner=request.user.partner.id,
+                        partner=staff_obj.partner.id,
                     )
                     send_sms_corp(
                         mail_template_no="G2-4" if consent_type == "minor" else "G2-3",
                         recipient=sms_recipient,
                         pref_lang=pref_lang,
-                        sender_id=request.user.id,
+                        sender_id=staff_id,
                         affiliate_name=affiliate_name,
                         destination=contact_account_obj.account_mobile,
                     )
