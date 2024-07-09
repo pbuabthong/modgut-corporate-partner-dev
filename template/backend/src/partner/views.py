@@ -22,7 +22,7 @@ logging = logging.getLogger(__name__)
 
 
 class PartnerInfo(APIView):
-    # ! This APIView is not protected by IsAuthenticated permission
+    # ! This APIView is not protected by IsAuthenticated permission.
     # ! You need to check if the user is authenticated for the confidential information
 
     @method_decorator(csrf_protect)
