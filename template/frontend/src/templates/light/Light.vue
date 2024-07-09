@@ -16,7 +16,9 @@
           </div>
           <div v-if="isShown" class="lg:tw-border-l lg:tw-ml-6 lg:tw-pl-6 tw-pl-3">
             <Button
-              @click="router.push({ name: 'dashboard' })"
+              @click="
+                router.push({ name: getDefaultLandingRoute(getSystemRoles(accountAuthStore)[0]) })
+              "
               buttonType="rightSlash"
               :label="t('common.leave')"
               icon="fa-solid fa-xmark"
@@ -49,6 +51,10 @@ import BothLogo from '@/components/built-in/BothLogo.vue'
 import CurrentAffiliateTag from '@/components/built-in/CurrentAffiliateTag.vue'
 import LocaleSwitch from '@/components/built-in/LocaleSwitch.vue'
 import CurrentRegistrationInfo from './components/CurrentRegistrationInfo.vue'
+
+import { getDefaultLandingRoute } from '@/utils/route'
+import { getSystemRoles } from '@/utils/profile'
+import { accountAuthStore } from '@/stores/auth'
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
