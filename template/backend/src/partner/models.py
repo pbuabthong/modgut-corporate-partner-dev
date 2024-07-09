@@ -27,7 +27,7 @@ class partner(models.Model):
     STATUS_OF_PARTNERS = [
         # Activating
         ("pending_to_active", "Pending to Active"),
-        ("vm_created", "VM Ceated"),
+        ("vm_created", "VM Created"),
         ("disk_backed_up", "Disk Backed Up"),
         ("dns_created", "DNS Created"),
         ("active", "Active"),
