@@ -203,6 +203,8 @@ class UserInfoSerializer(UserAccountSerializer):
         # Get request from context, if not exist, return None
         request = self.context["request"] if "request" in self.context else None
         affiliate_obj = self.context["affiliate_obj"] if "affiliate_obj" in self.context else None
+        if not request:
+            return None
         if not request.user.is_authenticated and not affiliate_obj:
             return None
         
@@ -226,6 +228,8 @@ class UserInfoSerializer(UserAccountSerializer):
         # Get request from context
         request = self.context["request"] if "request" in self.context else None
         affiliate_obj = self.context["affiliate_obj"] if "affiliate_obj" in self.context else None
+        if not request:
+            return []
         if not request.user.is_authenticated and not affiliate_obj:
             return []
 
