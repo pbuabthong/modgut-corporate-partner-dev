@@ -661,7 +661,7 @@ class KitInfo(APIView):
                 id=lab_test_obj.affiliate_id
             ).first()
             lab_test_related_info_data = TestKitRelatedInfoSerializer(
-                lab_test_obj, context={"affiliate_obj": affiliate_obj}
+                lab_test_obj, context={"affiliate_obj": affiliate_obj, "request": request}
             ).data
 
             logging.info(
