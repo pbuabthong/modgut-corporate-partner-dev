@@ -105,6 +105,7 @@ export function useCustomer() {
       number_of_registered_kit: customer.number_of_registered_kit,
       status: customer.status,
       account_type: customer.account_type,
+      register_status: customer.register_status
     })) as ICustomerExistingDT[]
   }
 

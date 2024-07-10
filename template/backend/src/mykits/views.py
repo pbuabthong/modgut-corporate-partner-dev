@@ -20,7 +20,7 @@ from account.utils import is_exactly_doctor
 from affiliate.models import affiliate, affiliate_customer
 from test_order.models import test_order
 from qr_code.models import qr_table, MINOR_PACKAGES, ALLOW_PACKAGES
-from mykits.models import lab_test
+from mykits.models import lab_test, UNDERGOING_STATUS
 from user_profile.models import custom_user
 from questionnaire.models import questionnaire_v2
 from affiliate.models import affiliate, affiliate_customer
@@ -84,7 +84,7 @@ class KitPackage(APIView):
             partner_obj = partner.objects.get(id=settings.PARTNER_ID)
             accepted = get_accepted_biz_dis(partner_obj, target_biz)
 
-            # If bussiness is rp (replacement)
+            # If business is rp (replacement)
             if target_biz == 'RP':
                 # Get custom_user_id of who registing
                 user_id = request.GET.get("user_id", None)
@@ -198,13 +198,6 @@ class KitRegistration(APIView):
         - There is a kit that already registered and in status UNDERGOING_STATUS
         - There is a kit with same lab number, same affiliate id
         """
-        UNDERGOING_STATUS = [
-            "PREP",
-            "SAMP",
-            "DLVR",
-            "Received to Lab",
-            "In Process of Analysis",
-        ]
         try:
             user_id = request.GET.get("user_id", None)
             custom_user_obj = get_object_or_404(custom_user, user_id=user_id)

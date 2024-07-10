@@ -4,7 +4,7 @@ from rest_framework import serializers
 
 from user_account.models import customer
 from user_profile.models import custom_user
-from mykits.models import lab_test
+from mykits.models import lab_test, UNDERGOING_STATUS
 from affiliate.models import affiliate_customer
 from consents.models import consent
 from customer.models import register_with_partner
@@ -125,6 +125,7 @@ class AffiliateCustomerDetailedSerializer(AffiliateCustomerSerializer):
     status = serializers.SerializerMethodField()
     parent_id = serializers.SerializerMethodField()
     account_type = serializers.SerializerMethodField()
+    register_status = serializers.SerializerMethodField()
 
     class Meta:
         model = affiliate_customer
@@ -138,7 +139,8 @@ class AffiliateCustomerDetailedSerializer(AffiliateCustomerSerializer):
             "number_of_registered_kit",
             "status",
             "account_type",
-            "parent_id"
+            "parent_id",
+            "register_status"
         ]
 
     def get_id(self, obj):
@@ -176,6 +178,11 @@ class AffiliateCustomerDetailedSerializer(AffiliateCustomerSerializer):
     def get_parent_id(self, obj):
         customer_obj = self.context["customers"].get(obj.customer_id)
         return customer_obj.parent_id
+    
+    def get_register_status(self, obj):
+        return not lab_test.objects.filter(
+                custom_user=obj.customer_id, status__in=UNDERGOING_STATUS
+            ).exists()
 
 class UserInfoSerializer(UserAccountSerializer):
     custom_user = serializers.SerializerMethodField()

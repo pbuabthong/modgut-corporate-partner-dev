@@ -20,6 +20,11 @@ export function useExistingCustomerTable() {
       sortable: true,
       scale: 0.5,
     },
+    number_of_registered_kit: {
+      titleKey: 'title.kitRegisteredNumber',
+      sortable: true,
+      scale: 0.5,
+    },
     status: {
       titleKey: 'title.consentStatus',
       sortable: true,
