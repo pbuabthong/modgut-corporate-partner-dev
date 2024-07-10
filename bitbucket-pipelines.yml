@@ -144,6 +144,7 @@ definitions:
           # Activate the service account with the API key
           - echo $GCLOUD_API_KEY > gcp-key.json
           - gcloud auth activate-service-account --key-file=gcp-key.json
+          - gcloud auth configure-docker asia-southeast1-docker.pkg.dev --quiet
 
           #  Get the public key from the environment variable and decode it
           - DECODED_PUBLIC_KEY=$(echo "$PUBLIC_KEY_ANSIBLE_USER" | base64 -d)
