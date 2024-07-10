@@ -23,17 +23,19 @@
           class="tw-w-full tw-my-0"
         />
       </div>
-      <div class="tw-flex tw-items-center">
-        <label class="tw-mr-2 tw-pr-2 tw-mb-0 tw-mt-2 tw-w-24 tw-justify-end tw-flex">
+      <div class="tw-flex">
+        <label class="tw-mr-2 tw-pr-2 tw-mb-0 tw-mt-6 tw-w-24 tw-justify-end tw-flex">
           <div>HN</div>
           <span class="tw-text-red-500">*</span>
         </label>
-        <InputBox id="hn" type="text" class="tw-w-full tw-my-0" v-model="hn" />
+        <div class="tw-flex tw-flex-col tw-gap-3">
+          <InputBox id="hn" type="text" class="tw-w-full tw-my-0" v-model="hn" />
+          <div class="tw-text-xs tw-text-slate-500">{{ t('instruction.hnLength') }}</div>
+        </div>
       </div>
       <div class="tw-my-3">{{ t('instruction.confirmAddExistingCustomer.subtitle') }}</div>
       <div class="tw-bg-slate-100 tw-mx-auto tw-rounded-lg tw-py-3 tw-font-medium">
-        {{ affiliate?.name_en }}
-        <span v-if="affiliate?.name_th">({{ affiliate.name_th }})</span>
+        {{ t('template', { en: affiliate?.name_en, th: affiliate?.name_th }) }}
       </div>
     </div>
     <template #action>
