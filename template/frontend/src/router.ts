@@ -397,7 +397,6 @@ const NO_AUTH_ROUTE_NAMES = [
 
 // Before the route is resolved (Global)
 router.beforeEach(async (to, from, next) => {
-  console.log(from, to)
 
   /**
    * Setup web configuration
@@ -452,22 +451,30 @@ router.beforeEach(async (to, from, next) => {
     return next()
   }
 
-  // U2: For Page that need to authenticate.
   const accountInfo = await getAccountInfo()
   if (accountInfo) Object.assign(accountAuthStore, accountInfo)
+  const defaultLandingRoute = accountInfo ? getDefaultLandingRoute(getSystemRoles(accountAuthStore)[0]) : '404'
+  
+  // U2: For Page that need to authenticate.
   const destination = to.path === '/home' ? undefined : to.fullPath
   if (!accountInfo && !['login', 'loginOTP'].includes(to.name as string)) {
     return next({ name: 'login', query: { next: destination } })
   }
   if (accountInfo && ['login', 'loginOTP'].includes(to.name as string)) {
-    return next({ name: getDefaultLandingRoute(getSystemRoles(accountAuthStore)[0]) })
+    return next({ name: defaultLandingRoute })
   }
 
   // U3: Check if the user has the required permission
   const requiredPermissions = (to.meta.permissions as string[]) || []
   const allowAccess = checkRightToAccess(requiredPermissions)
 
-  allowAccess ? next() : next({ name: '404' })
+  if (allowAccess) {
+    if (to.path === '/') return next({ name: defaultLandingRoute })
+    next()
+  } else {
+    next({ name: '404' })
+  }
+
 })
 
 export default router
