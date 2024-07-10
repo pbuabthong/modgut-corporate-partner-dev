@@ -1,6 +1,6 @@
 <template>
   <div>
-    <div v-if="consentInfo.file_path">
+    <div v-if="consentInfo.file_path && !success && !confirmSecond">
       <iframe
         id="consent"
         :src="getConsentFileUrl(consentInfo.file_path)"
@@ -220,9 +220,6 @@ const confirmSent = ref(false)
 
 function toggleConfirmSecondDialog() {
   confirmSecond.value = !confirmSecond.value
-  if (success.value) {
-    window.close()
-  }
 }
 
 // On success consent
@@ -245,6 +242,10 @@ async function withdrawConsent() {
     confirmSecond.value = true
     disableAction.value = true
     responseMessage.value = t(`${responseMessageI18n}`)
+
+    displayMessage.value.message = responseMessage.value
+    displayMessage.value.isShown = true
+    displayMessage.value.severity = "success"
   } catch (error) {
     console.error(error)
     if (error instanceof AxiosError) {
