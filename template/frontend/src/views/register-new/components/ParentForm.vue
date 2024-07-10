@@ -286,11 +286,10 @@ function handleGoBack() {
   if (lastRouteName.value === 'parentTypes') {
     // always set dirty state when go back to parentTypes because it's the page that will always clear form
     setDirty()
-  }
-  else {
+  } else {
     // always clear dirty state when go back to registerMinor and store the parent data
     clearDirty()
-    updateStoredParent(parent) 
+    updateStoredParent(parent)
   }
   router.go(-1)
 }
