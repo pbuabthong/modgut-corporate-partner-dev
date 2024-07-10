@@ -1,5 +1,6 @@
 # Import
 from account.models     import user_display_role, User
+from affiliate.models   import affiliate_customer
 
 # Functions
 def get_affiliation(requester_id, partner_obj):
@@ -46,30 +47,57 @@ def dynamic_consent_case(customer_is_partner_customer, customer_has_active_conse
             return "other_partner_w_consent" if customer_has_active_consent else "other_partner_wo_consent"
         
 
-def prepare_recipient(requester, customer_obj):
+def prepare_recipient(requester, customer_obj, **kwargs):
     # assign notificatin language
     pref_lang = customer_obj.custom_user.notify_lang[:2].upper()
 
-    # query partner and affiliate name
-    if pref_lang == "TH":
-        affiliate_name  = requester.user.affiliate.name_th
-        partner_name    = requester.user.partner.name_th
+    if requester:
+
+        # query partner and affiliate name
+        if pref_lang == "TH":
+            affiliate_name  = requester.user.affiliate.name_th
+            partner_name    = requester.user.partner.name_th
+        
+        else:
+            affiliate_name  = requester.user.affiliate.name_en
+            partner_name    = requester.user.partner.name_en
+        
+        # recipient
+        recipient = dict(
+            id                      = None,
+            partner                 = requester.user.partner.id,
+            client_receiver         = customer_obj.custom_user.id,
+            customer_title          = customer_obj.custom_user.title,
+            customer_first_name     = customer_obj.custom_user.first_name,
+            customer_middle_name    = customer_obj.custom_user.middle_name,
+            customer_last_name      = customer_obj.custom_user.last_name,
+            partner_name            = partner_name
+        )
     
     else:
-        affiliate_name  = requester.user.affiliate.name_en
-        partner_name    = requester.user.partner.name_en
-    
-    # recipient
-    recipient = dict(
-        id                      = None,
-        partner                 = requester.user.partner.id,
-        client_receiver         = customer_obj.custom_user.id,
-        customer_title          = customer_obj.custom_user.title,
-        customer_first_name     = customer_obj.custom_user.first_name,
-        customer_middle_name    = customer_obj.custom_user.middle_name,
-        customer_last_name      = customer_obj.custom_user.last_name,
-        partner_name            = partner_name
-    )
+        # get staff object
+        staff_obj = kwargs["staff_obj"]
+
+        # query partner and affiliate name
+        if pref_lang == "TH":
+            affiliate_name  = staff_obj.affiliate.name_th
+            partner_name    = staff_obj.partner.name_th
+        
+        else:
+            affiliate_name  = staff_obj.affiliate.name_en
+            partner_name    = staff_obj.partner.name_en
+        
+        # recipient
+        recipient = dict(
+            id                      = None,
+            partner                 = staff_obj.partner.id,
+            client_receiver         = customer_obj.custom_user.id,
+            customer_title          = customer_obj.custom_user.title,
+            customer_first_name     = customer_obj.custom_user.first_name,
+            customer_middle_name    = customer_obj.custom_user.middle_name,
+            customer_last_name      = customer_obj.custom_user.last_name,
+            partner_name            = partner_name
+        )
 
     # recipient parent data
     if customer_obj.parent:

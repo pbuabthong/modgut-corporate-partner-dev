@@ -8,7 +8,7 @@
       <div
         class="tw-flex sm:tw-flex-row tw-flex-col tw-items-center sm:tw-items-stretch tw-justify-center sm:tw-gap-12 tw-gap-6"
       >
-        <JumboButton @click="handleRegisterNewParent">
+        <JumboButton v-if="checkRightToAccess(['create_customer'])" @click="handleRegisterNewParent">
           <i class="fa-solid fa-children tw-text-6xl"></i>
           <template #label>
             <div>
@@ -50,6 +50,8 @@
 import { computed, onBeforeMount } from 'vue'
 
 import JumboButton from '@/components/JumboButton.vue'
+
+import { checkRightToAccess } from '@/utils/auth'
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
