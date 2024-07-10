@@ -333,7 +333,7 @@ import { getAge, getBMI, getGender } from '@/utils/profile'
 watch(
   () => formData.value.nationality,
   () => {
-    formData.value.pref_lang = formData.value.nationality === 'Thai' ? 'thai' : 'english'
+    if (formData.value.nationality !== 'Thai') formData.value.pref_lang = 'english'
   },
   { immediate: true }
 )
