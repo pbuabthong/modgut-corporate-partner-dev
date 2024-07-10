@@ -4,6 +4,13 @@ from questionnaire.models import questionnaire_v2
 from user_profile.models import custom_user
 from consents.models import consent
 
+UNDERGOING_STATUS = [
+    "PREP",
+    "SAMP",
+    "DLVR",
+    "Received to Lab",
+    "In Process of Analysis",
+]
 
 def get_default_underlying_diseases():
     return {

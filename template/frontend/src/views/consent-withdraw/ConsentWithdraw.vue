@@ -18,7 +18,7 @@
             @click="downloadPDF($event, consentInfo.file_path)"
           />
         </div>
-        <object :data="consentInfo.file_path" type="application/pdf" width="100%"></object>
+        <object :data="consentInfo.file_path" type="application/pdf" width="100%" class="tw-aspect-a4"></object>
       </div>
     </div>
     <LoadingScreen v-else-if="!consentInfo.file_path && !displayMessage.isShown" />

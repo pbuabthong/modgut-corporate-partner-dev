@@ -333,7 +333,7 @@ import { getAge, getBMI, getGender } from '@/utils/profile'
 watch(
   () => formData.value.nationality,
   () => {
-    formData.value.pref_lang = formData.value.nationality === 'Thai' ? 'thai' : 'english'
+    if (formData.value.nationality !== 'Thai') formData.value.pref_lang = 'english'
   },
   { immediate: true }
 )
@@ -424,13 +424,19 @@ async function handleSelectedExisting(id: number) {
 // -----------------------------------------------------------
 
 // Utility ---------------------------------------------------
-
+import { storedCustomer } from '@/stores/kitRegistration'
 function getHelpText(key: keyof ICustomerProfile) {
   if (key == 'hn') return t('instruction.hnLength')
   if (key == 'mobile') return t('instruction.mobileWithZero')
   if (!NAME_KEYS.includes(key)) return
-  if (formData.value.pref_lang === 'thai') return t('instruction.thaiName')
-  return t('instruction.englishName')
+  if (
+    (formData.value.pref_lang === 'thai' && props.profileType !== 'parent') ||
+    (storedCustomer.value.pref_lang === 'thai' &&
+      props.profileType == 'parent' &&
+      formData.value.nationality == 'Thai')
+  )
+    return t('instruction.thaiNameCauseMinor')
+  return t('instruction.englishNameCauseMinor')
 }
 
 const isHiddenButton = computed(() => {

@@ -10,10 +10,10 @@
       v-model:selected="selected"
       :data="customers"
       dataKey="hn"
+      sortField="register_status"
       :headers="headers"
       :filters="filters"
       :sortOrdering="sortOrderingMap"
-      :sortKeysForValue="sortKeysForValue"
       :isLoading="isLoading"
       :actionHeader="t('action.action')"
       selectable
@@ -21,12 +21,6 @@
     >
       <template #col(hn)="slotProps">
         {{ slotProps.datatable.data.hn }}
-      </template>
-      <template #col(affiliate)="slotProps">
-        <RichCell>
-          <template #title>{{ t('template', slotProps.datatable.data.affiliate) }}</template>
-          <template #subtitle>{{ slotProps.datatable.data.location }}</template>
-        </RichCell>
       </template>
       <template #col(status)="slotProps">
         <div class="tw-grid tw-grid-cols-12 tw-gap-4">
@@ -66,6 +60,23 @@
       <template #col(account_type)="slotProps">
         <p v-if="slotProps.datatable.data.account_type == 'minor'">{{ t('title.minor') }}</p>
         <p v-else>{{ t('title.adult') }}</p>
+      </template>
+      <template #col(register_status)="slotProps">
+        <div class="tw-flex tw-gap-3 tw-items-center">
+        <i
+          class="tw-text-lg"
+          :class="{
+            'fa-solid fa-circle-check': slotProps.datatable.data.register_status,
+            'tw-text-green-500': slotProps.datatable.data.register_status,
+            'fa-solid fa-circle-xmark': !slotProps.datatable.data.register_status,
+            'tw-text-slate-500': !slotProps.datatable.data.register_status,
+            
+          }"
+        ></i>
+        <p v-if="slotProps.datatable.data.register_status" class="tw-text-green-500">
+          {{ t('title.readyToRegister') }}
+        </p>
+        <p v-else class="tw-text-slate-500">{{ t('title.testKitInTest') }}</p></div>
       </template>
       <template #action="slotProps">
         <div class="tw-text-left">
@@ -130,10 +141,9 @@ import { DEFAULT_FILTERS } from '@/defaults/filtering'
 
 import FilterPanel from '@/components/FilterPanel.vue'
 import DataTable from '@/components/DataTable.vue'
-import RichCell from '@/components/RichCell.vue'
 
 import { useI18n } from 'vue-i18n'
-const { t, locale: currentLocale } = useI18n()
+const { t } = useI18n()
 
 import { useRouter, useRoute } from 'vue-router'
 const router = useRouter()
@@ -263,11 +273,6 @@ import { replaceSearchTexts } from '@/utils/filtering'
 
 const sortOrderingMap = ref({
   status: CONSENT_STATUS_ORDERING,
-  affiliate: [],
-})
-
-const sortKeysForValue = ref({
-  affiliate: [currentLocale.value],
 })
 
 // ----------------------------------------------------------

@@ -13,7 +13,7 @@
         </div>
         <div class="tw-flex tw-items-center tw-justify-center tw-gap-3">
           <Button
-            @click="router.push({ name: 'kits' })"
+            @click="handleSuccessfulLeave()"
             :label="t('common.leavePage')"
             icon="fa-solid fa-xmark"
             buttonType="leftSlash"
@@ -67,4 +67,15 @@ async function checkConfiguration() {
 checkConfiguration()
 
 // -------------------------------------------------------
+
+// Leave register kit procedure and clear registrationStore & persist
+
+import { clearRegistrationStoreAndPersist } from '@/stores/kitRegistration'
+
+function handleSuccessfulLeave() {
+  clearRegistrationStoreAndPersist()
+  router.push({ name: 'kits' })
+}
+
+// --------------------------------------------------------
 </script>
