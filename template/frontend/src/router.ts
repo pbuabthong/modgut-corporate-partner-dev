@@ -2,12 +2,13 @@ import { createRouter, createWebHistory } from 'vue-router'
 
 import i18n from './i18n'
 import { checkRightToAccess, getAccountInfo, getCSRFToken } from './utils/auth'
-import { kitRegistrationRouteGuard, setWebConfig } from './utils/route'
+import { getDefaultLandingRoute, kitRegistrationRouteGuard, setWebConfig } from './utils/route'
 import { checkSinglePartner } from './utils/partner'
 
 import { accountAuthStore } from './stores/auth'
 import { partnerStore, refreshPartnerStore } from './stores/partner'
 import { clearRegistrationStoreAndPersist } from './stores/kitRegistration'
+import { getSystemRoles } from './utils/profile'
 
 const router = createRouter({
   history: createWebHistory(),
@@ -18,7 +19,7 @@ const router = createRouter({
       component: () => import('./templates/main/Main.vue'),
       children: [
         {
-          path: '',
+          path: 'dashboard',
           name: 'dashboard',
           component: () => import('./views/dashboard/Dashboard.vue'),
           meta: { title: 'Dashboard', permissions: ['custom_view_dashboard'] },
@@ -381,7 +382,7 @@ const router = createRouter({
     },
     {
       path: '/:pathMatch(.*)*',
-      redirect: { name: 'dashboard', params: {} },
+      redirect: { name: '404', params: {} },
     },
   ],
 })
@@ -396,6 +397,8 @@ const NO_AUTH_ROUTE_NAMES = [
 
 // Before the route is resolved (Global)
 router.beforeEach(async (to, from, next) => {
+  console.log(from, to)
+
   /**
    * Setup web configuration
    */
@@ -457,7 +460,7 @@ router.beforeEach(async (to, from, next) => {
     return next({ name: 'login', query: { next: destination } })
   }
   if (accountInfo && ['login', 'loginOTP'].includes(to.name as string)) {
-    return next({ name: 'dashboard' })
+    return next({ name: getDefaultLandingRoute(getSystemRoles(accountAuthStore)[0]) })
   }
 
   // U3: Check if the user has the required permission
