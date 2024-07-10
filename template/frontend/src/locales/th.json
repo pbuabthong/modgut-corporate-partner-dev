@@ -177,7 +177,7 @@
     "numberOfAffiliateAccounts": "จำนวนบัญชีผู้ใช้ทั้งหมดในหน่วยงาน",
     "customerRegisterStatus": "สถานะการลงทะเบียน",
     "readyToRegister": "พร้อมลงทะเบียน",
-    "testKitInTest": "มีชุดเก็บตัวอย่างในขั้นตอนการตรวจ"
+    "testKitInTest": "มีคำสั่งส่งตรวจแล้ว"
   },
   "id": {
     "account": "รหัสผู้ใช้",
