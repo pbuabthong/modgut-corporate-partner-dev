@@ -484,6 +484,8 @@
     "chooseConsentWithdrawalAlternativeMethods": "Choose alternative methods to send a consent withdrawal request",
     "thaiName": "Name must be in Thai",
     "englishName": "Name must be in English",
+    "thaiNameCauseMinor": "Name must be in Thai (based on language for test report)",
+    "englishNameCauseMinor": "Name must be in English (based on language for test report)",
     "confirmConsent": [
       "Name: ",
       "confirm that I have printed the consent letter and given it to",
