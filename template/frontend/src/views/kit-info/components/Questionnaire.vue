@@ -276,7 +276,10 @@ async function handleFinishQuestionnaire() {
   success.value = true
 }
 
+import { clearRegistrationStoreAndPersist } from '@/stores/kitRegistration'
+
 function handleSuccessfulLeave() {
+  clearRegistrationStoreAndPersist()
   router.push({ name: 'kits' })
 }
 

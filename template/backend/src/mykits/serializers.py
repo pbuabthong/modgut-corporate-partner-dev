@@ -200,8 +200,9 @@ class TestKitRelatedInfoSerializer(serializers.ModelSerializer):
         affiliate_obj = (
             self.context["affiliate_obj"] if "affiliate_obj" in self.context else None
         )
+        request = self.context["request"] if "request" in self.context else None
         return UserInfoSerializer(
-            obj.custom_user.user_id, context={"affiliate_obj": affiliate_obj}
+            obj.custom_user.user_id, context={"affiliate_obj": affiliate_obj, "request": request }
         ).data
 
     def get_disabled_questionnaire(self, obj):

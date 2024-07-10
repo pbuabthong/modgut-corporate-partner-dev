@@ -14,6 +14,7 @@ export interface ICustomer {
   status: string
   parent_id: number | null
   account_type: string
+  register_status?: boolean
 }
 
 export interface ICustomerDT {
@@ -45,6 +46,7 @@ export interface ICustomerExistingDT {
   location: string
   number_of_registered_kit: number
   account_type: string
+  register_status: boolean
 }
 
 export interface IParentProfile {
