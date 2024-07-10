@@ -174,7 +174,8 @@
     "withdrawConsentForMinor": "คำขอถอนคำยินยอมสำหรับผู้เยาว์",
     "withdrawConsentForAdult": "คำขอถอนคำยินยอมสำหรับผู้ใหญ่",
     "affiliateStaffInfo": "ข้อมูลบุคลากรของหน่วยงาน",
-    "numberOfAffiliateAccounts": "จำนวนบัญชีผู้ใช้ทั้งหมดในหน่วยงาน"
+    "numberOfAffiliateAccounts": "จำนวนบัญชีผู้ใช้ทั้งหมดในหน่วยงาน",
+    "customerRegisterStatus": "สถานะการลงทะเบียน"
   },
   "id": {
     "account": "รหัสผู้ใช้",
@@ -711,7 +712,8 @@
     "partnerCustomer": "เป็นลูกค้าของพาร์ทเนอร์หลักอยู่แล้ว",
     "affiliateCustomer": "เป็นลูกค้าของหน่วยงานย่อยอยู่แล้ว",
     "isUnregisteredCustomer": "รอคำอนุญาตให้เข้าถึงข้อมูลโปรไฟล์",
-    "haveToPrintComplete": "กรุณาพิมพ์เอกสารทั้งหมดให้ครบถ้วน"
+    "haveToPrintComplete": "กรุณาพิมพ์เอกสารทั้งหมดให้ครบถ้วน",
+    "cannotChooseBecausePartnerTypes": "ไม่สามารถเลือกได้เนื่องจากกำหนดประเภทของพาร์ทเนอร์เป็น กลุ่มพาร์ทเนอร์เล็กจัดการโดยมดกัต หรือเป็นหน่วยงานเดี่ยว"
   },
   "common": {
     "removeAll": "นำออกทั้งหมด",

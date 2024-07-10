@@ -173,7 +173,8 @@
     "affiliateStaffInfo": "Affiliate's Staff Information",
     "numberOfAffiliateAccounts": "Number of Accounts in Affiliate",
     "minorName": "Minor Name",
-    "parentName": "Parent Name"
+    "parentName": "Parent Name",
+    "customerRegisterStatus": "Register Status"
   },
   "id": {
     "account": "Account ID",
@@ -515,7 +516,7 @@
     "confirmKitAndProfileOnKitRegister": [
       "Confirm that the above information and the given customer information is correct",
       "This registration and customer information will be part of the sample collection kit information and cannot be changed later.",
-      "Customer need to provide a new consent after update a title, first name, middle name, last name or Citizen ID/Passport number."
+      "A customer needs to provide a new consent if title, first name, middle name, last name or Citizen ID/Passport number is updated."
     ],
     "confirmSubmitQuestionnaire": [
       "You are submitting the questionnaire.",
@@ -715,7 +716,8 @@
     "partnerCustomer": "Already be a Partner's Customer",
     "affiliateCustomer": "Already be an Affiliate's Customer",
     "isUnregisteredCustomer": "Waiting for permission to access profile data",
-    "haveToPrintComplete": "All documents must be printed completely."
+    "haveToPrintComplete": "All documents must be printed completely.",
+    "cannotChooseBecausePartnerTypes": "Cannot choose because the partner types are set as either Group of Small Partners Managed by ModGut or Single Organization"
   },
   "common": {
     "removeAll": "Remove All",

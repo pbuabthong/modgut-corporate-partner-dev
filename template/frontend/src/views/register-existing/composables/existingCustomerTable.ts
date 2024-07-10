@@ -15,8 +15,8 @@ export function useExistingCustomerTable() {
       sortable: true,
       scale: 2,
     },
-    number_of_registered_kit: {
-      titleKey: 'title.kitRegisteredNumber',
+    register_status: {
+      titleKey: 'title.customerRegisterStatus',
       sortable: true,
       scale: 0.5,
     },
