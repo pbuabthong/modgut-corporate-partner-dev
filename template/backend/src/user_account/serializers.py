@@ -1,4 +1,5 @@
 from django.conf import settings
+from django.shortcuts import get_object_or_404
 
 from rest_framework import serializers
 
@@ -180,8 +181,9 @@ class AffiliateCustomerDetailedSerializer(AffiliateCustomerSerializer):
         return customer_obj.parent_id
     
     def get_register_status(self, obj):
+        custom_user_obj = get_object_or_404(custom_user, user_id=obj.customer_id)
         return not lab_test.objects.filter(
-                custom_user=obj.customer_id, status__in=UNDERGOING_STATUS
+                custom_user=custom_user_obj.id, status__in=UNDERGOING_STATUS
             ).exists()
 
 class UserInfoSerializer(UserAccountSerializer):

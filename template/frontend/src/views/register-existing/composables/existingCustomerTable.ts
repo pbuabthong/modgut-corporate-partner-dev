@@ -13,17 +13,12 @@ export function useExistingCustomerTable() {
     account_type: {
       titleKey: 'title.accountType',
       sortable: true,
-      scale: 2,
+      scale: 0.5,
     },
     register_status: {
       titleKey: 'title.customerRegisterStatus',
       sortable: true,
-      scale: 0.5,
-    },
-    number_of_registered_kit: {
-      titleKey: 'title.kitRegisteredNumber',
-      sortable: true,
-      scale: 0.5,
+      scale: 2,
     },
     status: {
       titleKey: 'title.consentStatus',

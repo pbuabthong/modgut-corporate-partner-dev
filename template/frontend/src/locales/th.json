@@ -175,7 +175,9 @@
     "withdrawConsentForAdult": "คำขอถอนคำยินยอมสำหรับผู้ใหญ่",
     "affiliateStaffInfo": "ข้อมูลบุคลากรของหน่วยงาน",
     "numberOfAffiliateAccounts": "จำนวนบัญชีผู้ใช้ทั้งหมดในหน่วยงาน",
-    "customerRegisterStatus": "สถานะการลงทะเบียน"
+    "customerRegisterStatus": "สถานะการลงทะเบียน",
+    "readyToRegister": "พร้อมลงทะเบียน",
+    "testKitInTest": "มีชุดเก็บตัวอย่างในขั้นตอนการตรวจ"
   },
   "id": {
     "account": "รหัสผู้ใช้",
