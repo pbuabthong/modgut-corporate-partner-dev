@@ -94,7 +94,7 @@ definitions:
             fi
           
           # Get the latest instance template version from version.txt
-          - APP_VERSION=$(cat template/frontend/public/version.txt)
+          - APP_VERSION=$(cat template/backend/src/app_version/version.txt)
 
           # Format the version to major-minor-patch to use it as a name for the new instance template
           - |
@@ -191,7 +191,7 @@ definitions:
           - ssh -A $REMOTE_USER@$TEMPLATE_IP "cd $REMOTE_PATH && $DEPLOY_COMMAND"
 
           # Get the latest instance template version from version.txt and export it
-          - APP_VERSION=$(cat template/frontend/public/version.txt)
+          - APP_VERSION=$(cat template/backend/src/app_version/version.txt)
           - export APP_VERSION="${APP_VERSION}"
 
           # Format the version to major-minor-patch to use it as a name for the new instance template and export it
@@ -283,7 +283,7 @@ definitions:
           - |
             instance_list=()
             for IP in  "${ip_list[@]}"; do
-              each_app_version=$(ssh -A $REMOTE_USER@$IP "cat /opt/partner-template-web/template/frontend/public/version.txt")
+              each_app_version=$(ssh -A $REMOTE_USER@$IP "cat /opt/partner-template-web/template/backend/src/app_version/version.txt")
               echo "App version on $IP is $each_app_version"
               each_instance_name=$(gcloud compute instances list --project="$GCLOUD_PROJECT" --filter="networkInterfaces.accessConfigs[0].natIP=$IP" --format="value(name)")
               if ["$BITBUCKET_BRANCH" == "master"]; then
@@ -335,10 +335,8 @@ definitions:
             | jq -r '.title' | cut -d" " -f1)
           - echo "App version=${APP_VERSION}"
           - echo "v${APP_VERSION}_$(date +%d%m%Y)"
-          - echo "${APP_VERSION}" > template/frontend/public/version.txt
-          - echo "${APP_VERSION}" > template/frontend/dist/version.txt
-          - git add template/frontend/public/version.txt
-          - git add template/frontend/dist/version.txt
+          - echo "${APP_VERSION}" > template/backend/src/app_version/version.txt
+          - git add template/backend/src/app_version/version.txt
           - git commit -m "[skip ci] Bump version" && git push || true
           - git tag $APP_VERSION && git push origin refs/tags/${APP_VERSION} || true
 
@@ -439,7 +437,7 @@ pipelines:
             # Restore gcloud and docker config files
             - cp -r `pwd`/{.config,.docker} ~/
             # Get app version from version.txt
-            - export APP_VERSION=$(cat template/frontend/public/version.txt | cut -d"v" -f2 | cut -d"_" -f1)
+            - export APP_VERSION=$(cat template/backend/src/app_version/version.txt | cut -d"v" -f2 | cut -d"_" -f1)
             # we set the path to /usr/bin to ensure we are using the Pipeline provided Docker client
             # since the default PATH is /usr/local/bin and the Docker client use buildx as a builder
             # when the docker build command executed it will use --privileged flag which is restricted in Bitbucket Pipeline
