@@ -1,12 +1,12 @@
 from django.apps import AppConfig
 from django.db.models.signals import post_migrate
 from django.conf import settings
-from partner.models import partner
 
 def assign_group_permission(sender, apps, **kwargs):
     Group = apps.get_model('auth', 'Group')
     Permission = apps.get_model('auth', 'Permission')
     display_role = apps.get_model('account', 'display_role')
+    partner = apps.get_model('partner', 'partner')
 
     def permission_id_from_codename(codename):
         return Permission.objects.get(codename=codename)
