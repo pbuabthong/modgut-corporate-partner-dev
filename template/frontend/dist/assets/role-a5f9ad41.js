@@ -1,2 +1,0 @@
-import{b as r,W as o}from"./index-749fd8a8.js";let t=!1;const s={"Super Super Admin":1,"Super Admin":2,Admin:3,"Site Admin":4,Doctor:5,Nurse:6};async function a(){try{if(t)return;const e=await r.get("/api/staff_account/role/ids",o());Object.assign(s,e.data),t=!0}catch(e){console.error("Cannot get role IDs, default role IDs will be used",e)}}a();export{s as R};
-//# sourceMappingURL=role-a5f9ad41.js.map
