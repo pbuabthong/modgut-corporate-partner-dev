@@ -1,6 +1,7 @@
 from django.apps import AppConfig
 from django.db.models.signals import post_migrate
 from django.conf import settings
+from partner.models import partner
 
 def assign_group_permission(sender, apps, **kwargs):
     Group = apps.get_model('auth', 'Group')
@@ -19,7 +20,11 @@ def assign_group_permission(sender, apps, **kwargs):
         # * Sync group permission with setting
         group_object.permissions.set(permission_ids)
         # * Init display role if not exists
-        display_role.objects.get_or_create(role=group_object, partner_id=settings.PARTNER_ID, deletable=False)
+        if partner.objects.filter(id=settings.PARTNER_ID).exists():
+            display_role.objects.get_or_create(role=group_object, partner_id=settings.PARTNER_ID, deletable=False)
+        else:
+            # Partner doesn't exist, log a message and skip display role creation
+            print("Partner with ID", settings.PARTNER_ID, "does not exist. Skipping display role creation.")
 
 
 class AuthenticationConfig(AppConfig):
