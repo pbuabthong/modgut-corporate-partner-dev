@@ -12,23 +12,36 @@
       >
         {{ displayMessage.message }}
       </Message>
-      <div class="tw-flex tw-items-center">
-        <label class="tw-mr-2 tw-mb-0 tw-mt-2 tw-w-24">{{ t('title.customerName') }}</label>
-        <InputBox
-          id="fullname"
-          disabled
-          readOnly
-          :modelValue="props.customer ? getFullname(props.customer) : ''"
-          type="text"
-          class="tw-w-full tw-my-0"
-        />
-      </div>
-      <div class="tw-flex tw-items-center">
-        <label class="tw-mr-2 tw-pr-2 tw-mb-0 tw-mt-2 tw-w-24 tw-justify-end tw-flex">
-          <div>HN</div>
-          <span class="tw-text-red-500">*</span>
-        </label>
-        <InputBox id="hn" type="text" class="tw-w-full tw-my-0" v-model="hn" />
+      <div class="tw-my-3">
+        <div class="tw-flex tw-items-center">
+          <label class="tw-mr-2 tw-mb-0 tw-mt-2 tw-w-24">{{ t('title.customerName') }}</label>
+          <InputBox
+            id="fullname"
+            disabled
+            readOnly
+            :modelValue="props.customer ? getFullname(props.customer) : ''"
+            type="text"
+            class="tw-w-full tw-my-0"
+          />
+        </div>
+        <div class="tw-flex">
+          <label class="tw-mr-2 tw-pr-2 tw-mb-0 tw-mt-6 tw-w-24 tw-justify-end tw-flex">
+            <div>HN</div>
+            <span class="tw-text-red-500">*</span>
+          </label>
+          <div class="tw-w-full">
+            <InputBox id="hn" type="text" v-model="hn" />
+            <div
+              class="tw-mx-3 tw-my-3 tw-text-left"
+              :class="{
+                'tw-text-slate-500 tw-text-xs': !validationError,
+                'tw-text-red-500 tw-text-sm': validationError,
+              }"
+            >
+              {{ t('instruction.hnLength') }}
+            </div>
+          </div>
+        </div>
       </div>
       <div class="tw-my-3">{{ t('instruction.confirmAddExistingCustomer.subtitle') }}</div>
       <div class="tw-bg-slate-100 tw-mx-auto tw-rounded-lg tw-py-3 tw-font-medium">
