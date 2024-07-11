@@ -261,38 +261,28 @@ definitions:
             fi
           
           # Update the running instances with the new code updated and add labels to them
-          - IP_LIST=$(gcloud compute instances list --project=$GCLOUD_PROJECT --filter="name~^modgut-s2-partner AND status=RUNNING" --format="value(networkInterfaces[0].accessConfigs[0].natIP)")
-          - >
-            IP_LIST="${REMOTE_IP}
-            ${IP_LIST}"
+          - IP_LIST=$(gcloud compute instances list --project=$GCLOUD_PROJECT --filter="name~^modgut-s2-partner AND status=RUNNING AND -name=modgut-s2-partner-template" --format="value(networkInterfaces[0].accessConfigs[0].natIP)")
+          
+          # We need to add {REMOTE_IP} to the IP_LIST because in the development environment {REMOTE_IP}'s VM name is different from the production environment.
+          - |
+            if [ "$BITBUCKET_PR_DESTINATION_BRANCH" == "develop" ]; then
+              IP_LIST="${REMOTE_IP}
+              ${IP_LIST}"
+            fi
           - echo "$IP_LIST"
           
-          # We need to add {REMOTE_IP} to the IP_LIST because in the development environment {REMOTE_IP}'s VM name is different from the production environment. 
-          # so in production if we use this script {REMOTE_IP} will be duplicated.
-          # so we need to make IP_LIST to an array ip_list first
+          # make IP_LIST to an array ip_list first
           - |
             ip_list=()
             for IP in $IP_LIST; do
               ip_list+=("$IP")
             done
           - echo "${ip_list[@]}"
-
-          # Remove duplicate IPs from the ip_list
-          # Declare an associative array to store seen IPs
-          - declare -A seen  
-          - |
-            unique_ips=()
-            for ip in "${ip_list[@]}"; do
-              if [[ ! ${seen[$ip]} ]]; then
-                seen[$ip]=1
-                unique_ips+=("$ip")
-              fi
-            done
           
           # Now we have a unique list of IPs
           - |
             instance_list=()
-            for IP in  "${unique_ips[@]}"; do
+            for IP in  "${ip_list[@]}"; do
               each_app_version=$(ssh -A $REMOTE_USER@$IP "cat /opt/partner-template-web/template/frontend/public/version.txt")
               echo "App version on $IP is $each_app_version"
               each_instance_name=$(gcloud compute instances list --project="$GCLOUD_PROJECT" --filter="networkInterfaces.accessConfigs[0].natIP=$IP" --format="value(name)")

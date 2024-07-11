@@ -6,6 +6,7 @@ def assign_group_permission(sender, apps, **kwargs):
     Group = apps.get_model('auth', 'Group')
     Permission = apps.get_model('auth', 'Permission')
     display_role = apps.get_model('account', 'display_role')
+    partner = apps.get_model('partner', 'partner')
 
     def permission_id_from_codename(codename):
         return Permission.objects.get(codename=codename)
@@ -19,7 +20,11 @@ def assign_group_permission(sender, apps, **kwargs):
         # * Sync group permission with setting
         group_object.permissions.set(permission_ids)
         # * Init display role if not exists
-        display_role.objects.get_or_create(role=group_object, partner_id=settings.PARTNER_ID, deletable=False)
+        if partner.objects.filter(id=settings.PARTNER_ID).exists():
+            display_role.objects.get_or_create(role=group_object, partner_id=settings.PARTNER_ID, deletable=False)
+        else:
+            # Partner doesn't exist, log a message and skip display role creation
+            print("Partner with ID", settings.PARTNER_ID, "does not exist. Skipping display role creation.")
 
 
 class AuthenticationConfig(AppConfig):

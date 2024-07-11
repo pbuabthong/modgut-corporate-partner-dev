@@ -46,8 +46,8 @@ sudo groupadd -g 9999 "$partner_name"
 echo "[info] Group name '$partner_name' with GID '9999' created."
 
 # Declare 2 variables containing remote path to mount
-file_store_share="10.185.59.178:/mg_partner_fs/partner-share"
-file_store_partner="10.185.59.178:/mg_partner_fs/$partner_name"
+file_store_share="10.49.188.82:/mg_partner_fs/partner-share"
+file_store_partner="10.49.188.82:/mg_partner_fs/$partner_name"
 
 # Loop through the directories and create them if they don't exist
 directories=("/mnt/partner-filestore/partner-share" "/mnt/partner-filestore/$partner_name")
@@ -75,7 +75,7 @@ done
 # If any directory is not mounted, remove corresponding rows in /etc/fstab
 if "$is_not_mounted"; then
     # remove all mounting command in /etc/fstab
-    sudo sed -i "/^10.185.59.178:\/mg_partner_fs\//d" /etc/fstab
+    sudo sed -i "/^10.49.188.82:\/mg_partner_fs\//d" /etc/fstab
     sudo umount -q /mnt/partner-filestore/*
     echo "[info] Mounting rows has been removed from '/etc/fstab'"
 
@@ -104,8 +104,8 @@ sudo su
 # change to directory where .git is located
 cd /opt/git-for-pull/modgut_corporate_partner
 
-# checkout the develop branch
-git checkout develop
+# checkout the master branch
+git checkout master
 
 # pull the latest changes from the remote repository
 output=$(git pull)
