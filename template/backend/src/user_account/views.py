@@ -364,6 +364,7 @@ class User(APIView):
                     allow_edit_by_third_party=True,
                     parent_id=parent_id,
                     relation=relation,
+                    password="!" # Set no-password for new customer
                 )
 
                 # Create new d3:custom_user
