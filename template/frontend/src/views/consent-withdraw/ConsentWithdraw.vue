@@ -1,6 +1,6 @@
 <template>
   <div>
-    <div v-if="consentInfo.file_path">
+    <div v-if="consentInfo.file_path && !success">
       <iframe
         id="consent"
         :src="getConsentFileUrl(consentInfo.file_path)"
@@ -27,42 +27,45 @@
         <p v-if="noActiveConsent">{{ t('instruction.customerNoActiveConsent') }}</p>
         <p v-else>{{ displayMessage.message }}</p>
       </Message>
-      <div class="tw-my-6 tw-flex">
-        <Checkbox
-          :disabled="noActiveConsent || disableAction"
-          inputId="confirm-sent"
-          v-model="confirmSent"
-          :binary="true"
-          class="tw-mr-2"
-        />
-        <label :class="{ 'tw-font-bold': confirmSent }" for="confirm-sent" class="tw-mb-0">
-          {{ t('instruction.confirmWithdrawConsentByCustomer') }}
-        </label>
+      <div v-if="!noActiveConsent">
+        <div class="tw-my-6 tw-flex">
+          <Checkbox
+            :disabled="noActiveConsent || disableAction"
+            inputId="confirm-sent"
+            v-model="confirmSent"
+            :binary="true"
+            class="tw-mr-2"
+          />
+          <label :class="{ 'tw-font-bold': confirmSent }" for="confirm-sent" class="tw-mb-0">
+            {{ t('instruction.confirmWithdrawConsentByCustomer') }}
+          </label>
+        </div>
+        <div class="tw-grid sm:tw-grid-cols-2 tw-grid-cols-1 tw-gap-6">
+          <InputBox
+            id="consent-date"
+            :modelValue="preFillConsent.consent_date"
+            :label="t('date.withdrawConsent')"
+            :disabled="true"
+          />
+          <InputBox
+            id="consent-giver"
+            :modelValue="preFillConsent.consent_giver"
+            :label="t('title.sign')"
+            :disabled="true"
+          />
+        </div>
+        <div class="tw-text-right tw-mt-6">
+          <Button
+            @click="withdrawConsent"
+            :label="t('action.consentWithdraw')"
+            icon="fa-solid fa-times"
+            size="large"
+            class="c-btn-tri-light"
+            :disabled="disableAction || !confirmSent || noActiveConsent"
+          />
+        </div>
       </div>
-      <div class="tw-grid sm:tw-grid-cols-2 tw-grid-cols-1 tw-gap-6">
-        <InputBox
-          id="consent-date"
-          :modelValue="preFillConsent.consent_date"
-          :label="t('date.withdrawConsent')"
-          :disabled="true"
-        />
-        <InputBox
-          id="consent-giver"
-          :modelValue="preFillConsent.consent_giver"
-          :label="t('title.sign')"
-          :disabled="true"
-        />
-      </div>
-      <div class="tw-text-right tw-mt-6">
-        <Button
-          @click="withdrawConsent"
-          :label="t('action.consentWithdraw')"
-          icon="fa-solid fa-times"
-          size="large"
-          class="c-btn-tri-light"
-          :disabled="disableAction || !confirmSent || noActiveConsent"
-        />
-      </div>
+
       <!-- Dialiog: Close Success or already have withdraw consent messgage -->
       <Dialog v-model:visible="confirmSecond" type="success" :disabled="!confirmSent">
         <div class="tw-text-center">
@@ -220,9 +223,6 @@ const confirmSent = ref(false)
 
 function toggleConfirmSecondDialog() {
   confirmSecond.value = !confirmSecond.value
-  if (success.value) {
-    window.close()
-  }
 }
 
 // On success consent
@@ -245,6 +245,10 @@ async function withdrawConsent() {
     confirmSecond.value = true
     disableAction.value = true
     responseMessage.value = t(`${responseMessageI18n}`)
+
+    displayMessage.value.message = responseMessage.value
+    displayMessage.value.isShown = true
+    displayMessage.value.severity = 'success'
   } catch (error) {
     console.error(error)
     if (error instanceof AxiosError) {

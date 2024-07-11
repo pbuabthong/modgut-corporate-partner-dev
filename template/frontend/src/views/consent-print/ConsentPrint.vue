@@ -28,6 +28,10 @@
       {{ t('instruction.noRightToRequestConsent') }}</Message
     >
   </div>
+  <!-- withdrawn success case -->
+  <Message v-else-if="isWithdraw && success" severity="success" :closable="false">{{
+    t('success.withdrawenConsent')
+  }}</Message>
   <!-- already active consent and already withdrawn consent case -->
   <div
     v-else-if="
@@ -42,7 +46,7 @@
     >
   </div>
   <Accordion
-    v-else-if="route.name === 'consentPrint'"
+    v-else-if="route.name === 'consentPrint' && !success"
     :activeIndex="templateFileAccordions.length == 1 ? 0 : undefined"
     expandIcon="pi pi-chevron-up"
   >
@@ -359,6 +363,7 @@ async function createConsent() {
     }
     await axios.post('/api/consent/response', body, getCSRFConfig())
     success.value = true
+    templateFileAccordions.value = []
 
     // route to Consent Preview
     if (!isWithdraw.value) {
@@ -400,6 +405,7 @@ async function withdrawConsent() {
     success.value = responseMessageI18n == 'success.withdrawenConsent'
     successWithdrawDialog.value = true
     withdrawResponseMessage.value = t(`${responseMessageI18n}`)
+    templateFileAccordions.value = []
   } catch (error) {
     console.error(error)
     displayMessage.value.severity = 'error'
