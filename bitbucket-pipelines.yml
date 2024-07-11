@@ -298,7 +298,7 @@ definitions:
                   echo "App version on $IP is already up-to-date."
                 fi
               else
-                echo "The destination branch is $BITBUCKET_PR_DESTINATION_BRANCH"
+                echo "This branch is $BITBUCKET_BRANCH"
                 echo "We are not updating the app version on $IP. But we will always update code."
                 echo "Deploying to $IP"
                 rsync -ru --chmod=ugo=rwX --delete-after --exclude=.env --exclude=**/__pycache__/ $SOURCE_PATHS $REMOTE_USER@$IP:$REMOTE_PATH
