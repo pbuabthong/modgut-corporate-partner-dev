@@ -77,6 +77,8 @@ INSTALLED_APPS = [
     "test_order",
     "app_utils",
     "tiny_url",
+    # App Version
+    "app_version",
 ]
 
 MIDDLEWARE = [

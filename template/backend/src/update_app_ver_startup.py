@@ -19,7 +19,7 @@ try:
     password = os.getenv("POSTGRES_PASSWORD")
 
     try:
-        with open("/opt/partner-template-web/template/frontend/public/version.txt", "r") as file:
+        with open("/opt/partner-template-web/template/backend/src/app_version/version.txt", "r") as file:
             app_ver = file.read().strip()
     except Exception as e:
         print("An error occurred:", str(e))
