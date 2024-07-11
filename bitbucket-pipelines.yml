@@ -204,10 +204,10 @@ definitions:
               echo "${NEW_VM_LABEL}"
           - NEW_TEMPLATE_NAME="modgut-partner-template-v$NEW_VM_LABEL"
           - export NEW_TEMPLATE_NAME="${NEW_TEMPLATE_NAME}"
-          # Check destination branch if it is master or staging then create a new image and instance template
+          # Check branch if it is master then create a new image and instance template
           - |
-            if [[ "$BITBUCKET_PR_DESTINATION_BRANCH" == "master" || "$BITBUCKET_PR_DESTINATION_BRANCH" == "staging" ]]; then
-              echo "The destination branch is $BITBUCKET_PR_DESTINATION_BRANCH"
+            echo "This branch is $BITBUCKET_BRANCH"
+            if [ "$BITBUCKET_BRANCH" == "master" ]; then
               if gcloud compute instances describe $VM_NAME --project=$GCLOUD_PROJECT --zone=$GCLOUD_SRC_DISK_ZONE | grep -q "status: RUNNING"; then
                 gcloud compute instances stop $VM_NAME --project=$GCLOUD_PROJECT --zone=$GCLOUD_SRC_DISK_ZONE
               fi
@@ -227,7 +227,7 @@ definitions:
                 --boot-disk-type="pd-balanced" \
                 --network="default" \
                 --network-tier="premium" \
-                --tags="http-server,https-server,test-web,test-8100,web" \
+                --tags="http-server,https-server" \
                 --metadata "ansible-public-key=$DECODED_PUBLIC_KEY" \
                 --metadata-from-file startup-script=./startup_script.sh
             fi
@@ -265,7 +265,7 @@ definitions:
           
           # We need to add {REMOTE_IP} to the IP_LIST because in the development environment {REMOTE_IP}'s VM name is different from the production environment.
           - |
-            if [ "$BITBUCKET_PR_DESTINATION_BRANCH" == "develop" ]; then
+            if [ "$BITBUCKET_BRANCH" == "develop" ]; then
               IP_LIST="${REMOTE_IP}
               ${IP_LIST}"
             fi
@@ -286,7 +286,7 @@ definitions:
               each_app_version=$(ssh -A $REMOTE_USER@$IP "cat /opt/partner-template-web/template/frontend/public/version.txt")
               echo "App version on $IP is $each_app_version"
               each_instance_name=$(gcloud compute instances list --project="$GCLOUD_PROJECT" --filter="networkInterfaces.accessConfigs[0].natIP=$IP" --format="value(name)")
-              if [[ "$BITBUCKET_PR_DESTINATION_BRANCH" == "master" || "$BITBUCKET_PR_DESTINATION_BRANCH" == "staging" ]]; then
+              if ["$BITBUCKET_BRANCH" == "master"]; then
                 if [ "$each_app_version" != "$APP_VERSION" ]; then
                   echo "$IP need to update app version."
                   instance_list+=("$each_instance_name")
