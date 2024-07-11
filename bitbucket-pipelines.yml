@@ -350,6 +350,11 @@ definitions:
 
 pipelines:
   pull-requests:
+    master:
+      - step:
+          name: HELLO
+          script:
+            - echo "HELLO"
     develop:
       - step:
           <<: *check-ts-build
