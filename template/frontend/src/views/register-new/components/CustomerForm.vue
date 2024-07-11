@@ -8,6 +8,7 @@
       :affiliate="affiliate"
       :validationError="validationError"
       @update:data="handleCustomerUpdate"
+      @inputBlur="handleBlurInputBox"
     />
     <CustomerDetail
       :data="customer"
@@ -124,6 +125,14 @@ function handleCustomerUpdate(update: ICustomerProfile) {
 // Handle input box blur event
 async function handleBlurInputBox(key: string) {
   switch (key) {
+    case 'hn':
+      const hnResult = await validateDuplicateHN(customer.hn)
+      if (typeof hnResult === 'object') {
+        console.error(hnResult)
+        const ve = convertToValidationError(hnResult, key)
+        validationError.value = ve
+      }
+      break
     case 'identification_card_number':
       const idResult = await validateDuplicateIDCard(customer.identification_card_number)
       if (typeof idResult === 'object') {
@@ -228,7 +237,7 @@ async function goCreateParentProfile() {
   const isUniqueIDCard = await validateDuplicateIDCard(customer.identification_card_number)
 
   // Not unique, show error message
-  if (!isUniqueHN) {
+  if (typeof isUniqueHN === 'object') {
     displayMessage.value.message = t('error.hnIsAlreadyUsed')
 
     // On existing ID card
