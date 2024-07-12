@@ -478,7 +478,7 @@ const parentRegPartnerInfo = ref<IRegPartnerInfo>({ ...REG_PARTNER_INFO_INIT_STA
 
 async function getActiveConsent() {
   try {
-    const result = await getConsentInfo(route.query.cid as string)
+    const result = await getConsentInfo(Number(route.query.cid as string))
 
     consentInfo.value = result.consent
     regPartnerInfo.value = result.reg_partner

@@ -59,7 +59,7 @@ const consentWarningDialog = ref()
 
 async function getActiveConsent() {
   try {
-    const result = await getConsentInfo(route.params.id as string, route.params.code as string)
+    const result = await getConsentInfo(Number(route.params.id as string), route.params.code as string)
 
     consentInfo.value = result.consent
     regPartnerInfo.value = route.name === 'kitInfo' ? REG_PARTNER_INFO_INIT_STATE : result.reg_partner
