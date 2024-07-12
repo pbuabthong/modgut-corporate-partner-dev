@@ -62,8 +62,8 @@ async function getActiveConsent() {
     const result = await getConsentInfo(route.params.id as string, route.params.code as string)
 
     consentInfo.value = result.consent
-    regPartnerInfo.value = result.reg_partner
-    parentRegPartnerInfo.value = result.parent_reg_partner
+    regPartnerInfo.value = route.name === 'kitInfo' ? REG_PARTNER_INFO_INIT_STATE : result.reg_partner
+    parentRegPartnerInfo.value = route.name === 'kitInfo' ? REG_PARTNER_INFO_INIT_STATE : result.parent_reg_partner
   } catch (error) {
     console.error(error)
     displayMessage.value.severity = 'error'
