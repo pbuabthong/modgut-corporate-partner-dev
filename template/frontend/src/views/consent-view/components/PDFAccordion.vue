@@ -49,6 +49,7 @@
           ></object>
         </div>
       </div>
+      <LoadingScreen v-else />
       <div class="tw-mt-6">
         <div class="tw-grid sm:tw-grid-cols-2 tw-gap-6">
           <InputBox
@@ -151,6 +152,7 @@
           ></object>
         </div>
       </div>
+      <LoadingScreen v-else />
       <div class="tw-mt-6">
         <div class="tw-grid sm:tw-grid-cols-2 tw-gap-6">
           <InputBox
@@ -230,6 +232,7 @@
           ></object>
         </div>
       </div>
+      <LoadingScreen v-else />
       <div class="tw-mt-6">
         <div class="tw-grid sm:tw-grid-cols-2 tw-gap-6">
           <InputBox
