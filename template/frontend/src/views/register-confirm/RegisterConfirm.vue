@@ -90,6 +90,7 @@ onBeforeMount(async () => {
     customer.value = JSON.parse(
       JSON.stringify(refreshedCustomer.value ? refreshedCustomer.value : storedCustomer.value)
     )
+    storeCustomerProfile()
   } else customer.value = { ...CUSTOMER_PROFILE_FORM_INIT_STATE, ...storedCustomer.value }
   isIncompleteProfile.value = customer.value.dob === null
 })
