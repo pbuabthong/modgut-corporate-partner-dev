@@ -328,7 +328,8 @@
       "backToHome": "Back to Home"
     },
     "invalidWebConfig": "Some of the web configuration data is invalid. Please provide complete configuration settings and check again.",
-    "typeOfRegistrableAccountNotMatch": "Type of registrable account does not match this type of customer account."
+    "typeOfRegistrableAccountNotMatch": "Type of registrable account does not match this type of customer account.",
+    "consentGrantedButAccessRestricted":"Although this customer has already given consent for tests, your organization does not have permission to access this customer's information because it also does not have access to the information of the current guardian."
   },
   "validation": {
     "invalid": {
