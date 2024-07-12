@@ -258,7 +258,12 @@ function viewConsent(given: boolean) {
   router.push({
     name: 'viewCustomerConsent',
     params: { customer_id: customer_id.value },
-    query: { given: given ? 1 : undefined },
+    query: {
+      given: given ? 1 : undefined,
+      displayConsentInfo: is_active.value ? undefined : 'true',
+      displayRegPartnerInfo: is_partner_customer ? undefined : 'true',
+      displayParentRegPartnerInfo: parent_is_partner_customer ? undefined : 'true',
+    },
   })
 }
 

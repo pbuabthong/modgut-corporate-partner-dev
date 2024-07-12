@@ -340,7 +340,7 @@ function handleConsentRequest() {
       if (permissionStatus.value?.is_active) withdrawConsent()
     } else {
       if (!permissionStatus.value?.__is_fully_active) createConsent()
-      else return router.push({ name: 'consentPreview', query: route.query })
+      else return viewConsent()
     }
   }
 }
@@ -367,7 +367,7 @@ async function createConsent() {
 
     // route to Consent Preview
     if (!isWithdraw.value) {
-      router.push({ name: 'consentPreview', query: route.query })
+      viewConsent()
       getActiveConsent()
     }
   } catch (error) {
@@ -511,5 +511,19 @@ watch(
 
 function toggleSuccessWithdrawDialog() {
   successWithdrawDialog.value = !successWithdrawDialog.value
+}
+
+function viewConsent() {
+  router.push({
+    name: 'consentPreview',
+    query: {
+      displayConsentInfo: permissionStatus.value?.is_active ? undefined : 'true',
+      displayRegPartnerInfo: permissionStatus.value?.is_partner_customer ? undefined : 'true',
+      displayParentRegPartnerInfo: permissionStatus.value?.parent_is_partner_customer
+        ? undefined
+        : 'true',
+      ...route.query,
+    },
+  })
 }
 </script>
