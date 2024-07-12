@@ -82,16 +82,24 @@ import { CUSTOMER_PROFILE_FORM_INIT_STATE } from '@/defaults/customer'
 const refreshedCustomer = ref<ICustomerProfile>({ ...CUSTOMER_PROFILE_FORM_INIT_STATE })
 const customerId = storedCustomer.value?.id
 const customer = ref<ICustomerProfile>({ ...CUSTOMER_PROFILE_FORM_INIT_STATE })
-const isIncompleteProfile = ref<boolean>()
+const isIncompleteProfile = ref<boolean>(false)
 
 onBeforeMount(async () => {
-  if (customerId && !storedCustomer.value.dob) {
+  // Get customer info
+  if (customerId) {
     refreshedCustomer.value = await refreshCustomerStore(customerId)
+  }
+
+  //Check incomplete profile
+  isIncompleteProfile.value = [null, ''].includes(refreshedCustomer.value.dob)
+
+  if (!('have_underlying_disease' in storedCustomer.value)) {
     customer.value = JSON.parse(
       JSON.stringify(refreshedCustomer.value ? refreshedCustomer.value : storedCustomer.value)
     )
   } else customer.value = { ...CUSTOMER_PROFILE_FORM_INIT_STATE, ...storedCustomer.value }
-  isIncompleteProfile.value = customer.value.dob === null
+
+  storeCustomerProfile()
 })
 
 // Update the customer data from emits
