@@ -1211,6 +1211,10 @@ class ConsentInfo(APIView):
             customer_obj = customer.objects.get(id=user_id)
             custom_user_obj = custom_user.objects.get(user_id=customer_obj)
 
+            # Get consent from lab_test
+            if test_kit_code is not None:
+                active_consent_obj = lab_test_obj.consent
+
             # If customer has active consent, return consent info
             if active_consent_obj:
                 # Check if consent file is store in this system
