@@ -60,7 +60,7 @@ const noActiveConsent = ref(false)
 
 async function getActiveConsent() {
   try {
-    const result = await getConsentInfo(Number(route.params.customer_id))
+    const result = await getConsentInfo(Number(route.params.customer_id as string))
 
     consentInfo.value = result.consent
     regPartnerInfo.value = result.reg_partner
