@@ -19,17 +19,8 @@
       </template>
     </Header>
   </div>
-  <!-- different affiliate case -->
-  <div v-if="isDifferentAffiliate">
-    <Message v-if="isWithdraw" severity="error" :closable="false">
-      {{ t('instruction.noRightToRequestWithdrawConsent') }}</Message
-    >
-    <Message v-else severity="error" :closable="false">
-      {{ t('instruction.noRightToRequestConsent') }}</Message
-    >
-  </div>
   <!-- withdrawn success case -->
-  <Message v-else-if="isWithdraw && success" severity="success" :closable="false">{{
+  <Message v-if="isWithdraw && success" severity="success" :closable="false">{{
     t('success.withdrawenConsent')
   }}</Message>
   <!-- already active consent and already withdrawn consent case -->
@@ -43,6 +34,15 @@
     >
     <Message v-else severity="warn" :closable="false">
       {{ t('error.alreadyHasActiveConsent') }}</Message
+    >
+  </div>
+    <!-- different affiliate case -->
+    <div v-else-if="isDifferentAffiliate && permissionStatus">
+    <Message v-if="isWithdraw" severity="error" :closable="false">
+      {{ t('instruction.noRightToRequestWithdrawConsent') }}</Message
+    >
+    <Message v-else severity="error" :closable="false">
+      {{ t('instruction.noRightToRequestConsent') }}</Message
     >
   </div>
   <Accordion
@@ -227,15 +227,6 @@ const isDifferentAffiliate = ref(true)
 
 // init template pdf file -------------------------------
 async function initTemplateFile() {
-  // Set is differentAffiliate
-  if (storedCustomer.value.affiliates) {
-    isDifferentAffiliate.value = !storedCustomer.value.affiliates.some(
-      (item: IRelatedAffiliate) => item.affiliate.id === accountAuthStore.affiliate?.id
-    )
-  } else {
-    isDifferentAffiliate.value = true // or handle the undefined case as needed
-  }
-
   permissionStatus.value = await getPermissionStatus(Number(route.query.cid))
   const {
     __is_minor,
@@ -331,6 +322,16 @@ async function initTemplateFile() {
       }
     })
   }
+
+  // Set is differentAffiliate
+  if (storedCustomer.value.affiliates) {
+    isDifferentAffiliate.value = !storedCustomer.value.affiliates.some(
+      (item: IRelatedAffiliate) => item.affiliate.id === accountAuthStore.affiliate?.id
+    )
+  } else {
+    if (!is_partner_customer) isDifferentAffiliate.value = false
+    else isDifferentAffiliate.value = true // or handle the undefined case as needed
+  }
 }
 // ------------------------------------------------------
 
@@ -340,7 +341,7 @@ function handleConsentRequest() {
       if (permissionStatus.value?.is_active) withdrawConsent()
     } else {
       if (!permissionStatus.value?.__is_fully_active) createConsent()
-      else return router.push({ name: 'consentPreview', query: route.query })
+      else return viewConsent()
     }
   }
 }
@@ -367,7 +368,7 @@ async function createConsent() {
 
     // route to Consent Preview
     if (!isWithdraw.value) {
-      router.push({ name: 'consentPreview', query: route.query })
+      viewConsent()
       getActiveConsent()
     }
   } catch (error) {
@@ -511,5 +512,19 @@ watch(
 
 function toggleSuccessWithdrawDialog() {
   successWithdrawDialog.value = !successWithdrawDialog.value
+}
+
+function viewConsent() {
+  router.push({
+    name: 'consentPreview',
+    query: {
+      displayConsentInfo: permissionStatus.value?.is_active ? undefined : 'true',
+      displayRegPartnerInfo: permissionStatus.value?.is_partner_customer ? undefined : 'true',
+      displayParentRegPartnerInfo: permissionStatus.value?.parent_is_partner_customer
+        ? undefined
+        : 'true',
+      ...route.query,
+    },
+  })
 }
 </script>

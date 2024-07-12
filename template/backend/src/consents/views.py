@@ -1463,7 +1463,7 @@ class ConsentInfo(APIView):
                 return JsonResponse(
                     {
                         "error": "Customer is not an active client of this partner",
-                        "error_i18n": "isNotActiveClient",
+                        "error_i18n": "consentGrantedButAccessRestricted",
                     },
                     status=status.HTTP_400_BAD_REQUEST,
                 )

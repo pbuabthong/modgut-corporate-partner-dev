@@ -1,6 +1,6 @@
 <template>
   <Accordion :activeIndex="0" expandIcon="pi pi-chevron-up">
-    <AccordionTab>
+    <AccordionTab v-if="displayInfo.consent">
       <template #header>
         <div class="tw-w-full tw-flex tw-justify-between">
           <div class="tw-flex tw-items-center">
@@ -18,7 +18,7 @@
             :label="t('title.download')"
             icon="fa-solid fa-download"
             size="large"
-            class="c-btn-pri tw-mr-2 tw-hidden sm:tw-block"
+            class="c-btn-pri tw-mr-5 tw-hidden sm:tw-block"
             @click="downloadPDF($event, consentInfo.file_path)"
           />
         </div>
@@ -102,7 +102,7 @@
         </div>
       </div>
     </AccordionTab>
-    <AccordionTab v-if="regPartnerInfo?.file_path">
+    <AccordionTab v-if="displayInfo.regPartner">
       <template #header>
         <div class="tw-w-full tw-flex tw-justify-between">
           <div class="tw-flex tw-items-center">
@@ -121,7 +121,7 @@
             :label="t('title.download')"
             icon="fa-solid fa-download"
             size="large"
-            class="c-btn-pri tw-mr-2 tw-hidden sm:tw-block"
+            class="c-btn-pri tw-mr-5 tw-hidden sm:tw-block"
             @click="downloadPDF($event, regPartnerInfo.file_path)"
           />
         </div>
@@ -186,7 +186,7 @@
         </div>
       </div>
     </AccordionTab>
-    <AccordionTab v-if="parentRegPartnerInfo?.file_path">
+    <AccordionTab v-if="displayInfo.parentRegPartner && parentRegPartnerInfo">
       <template #header
         ><div class="tw-w-full tw-flex tw-justify-between">
           <div class="tw-flex tw-items-center">
@@ -201,7 +201,7 @@
             :label="t('title.download')"
             icon="fa-solid fa-download"
             size="large"
-            class="c-btn-pri tw-mr-2 tw-hidden sm:tw-block"
+            class="c-btn-pri tw-mr-5 tw-hidden sm:tw-block"
             @click="downloadPDF($event, parentRegPartnerInfo.file_path)"
           />
         </div>
@@ -270,6 +270,8 @@
 </template>
 
 <script lang="ts" setup>
+import { onMounted, reactive, watch } from 'vue'
+
 import dayjs from 'dayjs'
 
 import Accordion from 'primevue/accordion'
@@ -286,7 +288,7 @@ import { useRoute, useRouter } from 'vue-router'
 const route = useRoute()
 const router = useRouter()
 
-defineProps<{
+const props = defineProps<{
   consentInfo: IConsentInfo
   regPartnerInfo: IRegPartnerInfo
   parentRegPartnerInfo?: IRegPartnerInfo
@@ -306,4 +308,50 @@ function downloadPDF(event: any, file_path: string) {
   event.stopPropagation()
   window.open(getConsentFileUrl(file_path), '_blank')
 }
+
+const displayInfo = reactive({
+  consent: false,
+  regPartner: false,
+  parentRegPartner: false,
+})
+
+async function initDisplay() {
+  const isCustomerInfoRoute = route.name === 'customerInfo'
+  const queryParams = route.query
+  const hasNoQueryParams =
+    !queryParams.displayConsentInfo &&
+    !queryParams.displayRegPartnerInfo &&
+    !queryParams.displayParentRegPartnerInfo
+
+  if (isCustomerInfoRoute || hasNoQueryParams) {
+    setDisplayFromProps()
+  } else {
+    setDisplayFromQueryAndProps()
+  }
+}
+
+function setDisplayFromProps() {
+  displayInfo.consent = !!props.consentInfo.file_path
+  displayInfo.regPartner = !!props.regPartnerInfo.file_path
+  displayInfo.parentRegPartner = !!props.parentRegPartnerInfo?.file_path
+}
+
+function setDisplayFromQueryAndProps() {
+  const query = route.query
+  displayInfo.consent = query.displayConsentInfo === 'true' && !!props.consentInfo.file_path
+  displayInfo.regPartner = query.displayRegPartnerInfo === 'true' && !!props.regPartnerInfo.file_path
+  displayInfo.parentRegPartner = query.displayParentRegPartnerInfo === 'true' && !!props.parentRegPartnerInfo?.file_path
+}
+
+watch(
+  () => [props.consentInfo, props.regPartnerInfo, props.parentRegPartnerInfo],
+  () => {
+    initDisplay()
+  },
+  { immediate: true, deep: true }
+)
+
+onMounted(() => {
+  initDisplay()
+})
 </script>
