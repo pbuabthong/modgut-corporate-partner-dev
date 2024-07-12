@@ -44,7 +44,7 @@
   />
 </template>
 <script setup lang="ts">
-import { ref } from 'vue'
+import { onBeforeMount, ref } from 'vue'
 
 import CustomerDetail from '../customer-info/components/CustomerDetail.vue'
 import HealthDetail from '../customer-info/components/HealthDetail.vue'
@@ -75,14 +75,24 @@ const { isLoading, setLoading } = useLoading(false)
 
 // Kit Registration Data -----------------------------------
 
-import {
-  storedCustomer,
-  storedRegistration,
-  storedKitPackage,
-} from '@/stores/kitRegistration'
+import { storedCustomer, storedRegistration, storedKitPackage } from '@/stores/kitRegistration'
 
-const customer = ref<ICustomerProfile>(JSON.parse(JSON.stringify(storedCustomer.value)))
-const isIncompleteProfile = ref<boolean>(customer.value.dob === null)
+import { CUSTOMER_PROFILE_FORM_INIT_STATE } from '@/defaults/customer'
+
+const refreshedCustomer = ref<ICustomerProfile>({ ...CUSTOMER_PROFILE_FORM_INIT_STATE })
+const customerId = storedCustomer.value?.id
+const customer = ref<ICustomerProfile>({ ...CUSTOMER_PROFILE_FORM_INIT_STATE })
+const isIncompleteProfile = ref<boolean>()
+
+onBeforeMount(async () => {
+  if (customerId && !storedCustomer.value.dob) {
+    refreshedCustomer.value = await refreshCustomerStore(customerId)
+    customer.value = JSON.parse(
+      JSON.stringify(refreshedCustomer.value ? refreshedCustomer.value : storedCustomer.value)
+    )
+  } else customer.value = { ...CUSTOMER_PROFILE_FORM_INIT_STATE, ...storedCustomer.value }
+  isIncompleteProfile.value = customer.value.dob === null
+})
 
 // Update the customer data from emits
 // TODO: use v-model instead, but it's not working for now
