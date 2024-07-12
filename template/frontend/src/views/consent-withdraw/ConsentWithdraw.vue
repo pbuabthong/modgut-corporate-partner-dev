@@ -205,7 +205,7 @@ const noActiveConsent = ref(false)
 
 async function getActiveConsent() {
   try {
-    const result = await getConsentInfo(Number(customer_id.value))
+    const result = await getConsentInfo(customer_id.value)
     consentInfo.value = result.consent
   } catch (error) {
     console.error(error)
