@@ -261,8 +261,8 @@ function viewConsent(given: boolean) {
     query: {
       given: given ? 1 : undefined,
       displayConsentInfo: is_active.value ? undefined : 'true',
-      displayRegPartnerInfo: is_partner_customer ? undefined : 'true',
-      displayParentRegPartnerInfo: parent_is_partner_customer ? undefined : 'true',
+      displayRegPartnerInfo: is_partner_customer.value ? undefined : 'true',
+      displayParentRegPartnerInfo: parent_is_partner_customer.value ? undefined : 'true',
     },
   })
 }
@@ -368,9 +368,15 @@ const getTitle = computed(() => {
 })
 
 const getCheckBox = computed(() => {
-  if (!is_active.value && (!is_partner_customer.value || !parent_is_partner_customer.value)) {
+  if (
+    !is_active.value &&
+    (!is_partner_customer.value || (!parent_is_partner_customer.value && is_minor_customer.value))
+  ) {
     return t('instruction.confirmConsentByCustomer[2]')
-  } else if (is_active.value && (!is_partner_customer.value || !parent_is_partner_customer.value)) {
+  } else if (
+    is_active.value &&
+    (!is_partner_customer.value || (!parent_is_partner_customer.value && is_minor_customer.value))
+  ) {
     return t('instruction.confirmConsentByCustomer[1]')
   }
   return t('instruction.confirmConsentByCustomer[0]')
