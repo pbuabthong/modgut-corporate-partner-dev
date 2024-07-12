@@ -85,17 +85,20 @@ const customer = ref<ICustomerProfile>({ ...CUSTOMER_PROFILE_FORM_INIT_STATE })
 const isIncompleteProfile = ref<boolean>(false)
 
 onBeforeMount(async () => {
-  // Get customer info and store
-  if (customerId) refreshedCustomer.value = await refreshCustomerStore(customerId)
-  if (!('dob' in storedCustomer.value)) {
+  // Get customer info
+  if (customerId) {
+    refreshedCustomer.value = await refreshCustomerStore(customerId)
+  }
+
+  //Check incomplete profile
+  isIncompleteProfile.value = [null, ''].includes(refreshedCustomer.value.dob)
+
+  if (!('have_underlying_disease' in storedCustomer.value)) {
     customer.value = JSON.parse(
       JSON.stringify(refreshedCustomer.value ? refreshedCustomer.value : storedCustomer.value)
     )
-  }
-  if ('dob' in storedCustomer.value)
-    customer.value = JSON.parse(JSON.stringify(storedCustomer.value))
-  //Check incomplete profile
-  isIncompleteProfile.value = [null, ''].includes(refreshedCustomer.value.dob)
+  } else customer.value = { ...CUSTOMER_PROFILE_FORM_INIT_STATE, ...storedCustomer.value }
+
   storeCustomerProfile()
 })
 
