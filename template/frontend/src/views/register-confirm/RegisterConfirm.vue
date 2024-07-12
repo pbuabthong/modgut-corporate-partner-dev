@@ -85,7 +85,7 @@ const customer = ref<ICustomerProfile>({ ...CUSTOMER_PROFILE_FORM_INIT_STATE })
 const isIncompleteProfile = ref<boolean>()
 
 onBeforeMount(async () => {
-  if (customerId && !storedCustomer.value.dob) {
+  if (customerId && !('dob' in storedCustomer.value)) {
     refreshedCustomer.value = await refreshCustomerStore(customerId)
     customer.value = JSON.parse(
       JSON.stringify(refreshedCustomer.value ? refreshedCustomer.value : storedCustomer.value)
