@@ -1456,7 +1456,7 @@ class ConsentInfo(APIView):
                 ).data
 
             # If parent not active client
-            elif is_minor_customer and not check_active_client(customer_obj.parent.id):
+            elif is_minor_customer and not check_active_client(customer_obj.parent.id) and test_kit_code is None:
                 logging.error(
                     f"parent({customer_obj.parent.id}) of customer({user_id}) is not an active client of this partner."
                 )
