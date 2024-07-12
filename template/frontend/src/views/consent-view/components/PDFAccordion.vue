@@ -350,7 +350,5 @@ watch(
 
 onMounted(() => {
   initDisplay()
-  console.log("test");
-  
 })
 </script>
