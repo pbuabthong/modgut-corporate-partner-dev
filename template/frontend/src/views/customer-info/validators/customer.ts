@@ -221,19 +221,15 @@ export async function validateDuplicateIDCard(identification_card_number: string
 }
 
 export async function validateDuplicateHN(hn: string | null) {
-  async function checkDuplicateHN(value: string | null) {
+  async function checkDuplicateHN(value: string | null, helpers: Joi.CustomHelpers) {
     try {
       await axios.get('/api/partner-customer/check-hn', { params: { hn: value } })
       return true
     } catch (error) {
-      if (error instanceof AxiosError) {
-        console.error(error.response)
-        if (error.response?.data.error) {
-          return false
-        }
-        return true
-      }
       console.error(error)
+      if (error instanceof AxiosError) {
+        if (error.response?.data.error) return helpers.error('custom.invalid.hnIsAlreadyUsed')
+      }
       return true
     }
   }

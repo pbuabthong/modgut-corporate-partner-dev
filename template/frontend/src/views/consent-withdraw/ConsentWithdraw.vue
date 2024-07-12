@@ -18,7 +18,12 @@
             @click="downloadPDF($event, consentInfo.file_path)"
           />
         </div>
-        <object :data="consentInfo.file_path" type="application/pdf" width="100%" class="tw-aspect-a4"></object>
+        <object
+          :data="getConsentFileUrl(consentInfo.file_path)"
+          type="application/pdf"
+          width="100%"
+          class="tw-aspect-a4"
+        ></object>
       </div>
     </div>
     <LoadingScreen v-else-if="!consentInfo.file_path && !displayMessage.isShown" />
@@ -200,7 +205,7 @@ const noActiveConsent = ref(false)
 
 async function getActiveConsent() {
   try {
-    const result = await getConsentInfo(Number(customer_id.value))
+    const result = await getConsentInfo(customer_id.value)
     consentInfo.value = result.consent
   } catch (error) {
     console.error(error)

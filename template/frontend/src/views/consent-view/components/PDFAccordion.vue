@@ -42,7 +42,7 @@
             />
           </div>
           <object
-            :data="consentInfo.file_path"
+            :data="getConsentFileUrl(consentInfo.file_path)"
             type="application/pdf"
             width="100%"
             class="tw-aspect-a4"
@@ -144,7 +144,7 @@
             />
           </div>
           <object
-            :data="regPartnerInfo.file_path"
+            :data="getConsentFileUrl(regPartnerInfo.file_path)"
             type="application/pdf"
             width="100%"
             class="tw-aspect-a4"
@@ -223,7 +223,7 @@
             />
           </div>
           <object
-            :data="parentRegPartnerInfo.file_path"
+            :data="getConsentFileUrl(parentRegPartnerInfo.file_path)"
             type="application/pdf"
             width="100%"
             class="tw-aspect-a4"

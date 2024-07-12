@@ -15,6 +15,7 @@
           v-model:errorMessage="validationState.hn.message"
           :disabled="!editable"
           :readOnly="!editable"
+          @blur="emit('inputBlur', 'hn')"
           required
           class="tw-col-span-12"
         />
@@ -59,7 +60,7 @@ const props = defineProps({
   validationError: { type: Object as PropType<ValidationError> },
   editable: { type: Boolean, default: true },
 })
-const emit = defineEmits(['update:data'])
+const emit = defineEmits(['update:data', 'inputBlur'])
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
