@@ -23,9 +23,7 @@
             <template #subtitle>{{ slotProps.datatable.data.location }}</template>
           </RichCell>
         </template>
-        <template #col(status)="slotProps">
-          <StatusCell :data="slotProps.datatable.data" />
-        </template>
+        <template #col(status)="slotProps">{{ slotProps.datatable.data.status }}</template>
         <template #col(register_date)="slotProps">
           {{ formatDate(slotProps.datatable.data.register_date) }}
         </template>
@@ -92,7 +90,6 @@ import RichCell from '@/components/RichCell.vue'
 import DataTable from '@/components/DataTable.vue'
 import FilterPanel from '@/components/FilterPanel.vue'
 import Container from '@/components/Container.vue'
-import StatusCell from './components/StatusCell.vue'
 
 import { IFilters } from '@/types'
 import { ITestKitDT } from '@/types/data'

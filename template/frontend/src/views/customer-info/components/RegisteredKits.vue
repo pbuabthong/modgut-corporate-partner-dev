@@ -12,9 +12,7 @@
             <template #subtitle>{{ slotProps.datatable.data.location }}</template>
           </RichCell>
         </template>
-        <template #col(status)="slotProps">
-          <StatusCell :data="slotProps.datatable.data" />
-        </template>
+        <template #col(status)="slotProps">{{ slotProps.datatable.data.status }}</template>
         <template #action="slotProps">
           <div class="tw-flex tw-items-center tw-justify-end tw-gap-2">
             <button
@@ -77,7 +75,6 @@ import { ref } from 'vue'
 import DataTable from '@/components/DataTable.vue'
 import FilterPanel from '@/components/FilterPanel.vue'
 import RichCell from '@/components/RichCell.vue'
-import StatusCell from '@/views/kits/components/StatusCell.vue'
 
 import { formatDate } from '@/utils/date'
 import { DEFAULT_LIMIT_SELECTED } from '@/defaults/filtering'
