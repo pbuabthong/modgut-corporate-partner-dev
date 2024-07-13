@@ -260,8 +260,15 @@ class UserInfoSerializer(UserAccountSerializer):
     def to_representation(self, instance):
         data = super().to_representation(instance)
         custom_user_data = data.pop("custom_user", {})
+        
+        # Replace custom_user_data values with the historical_user_info if exist
+        historical_user_info = self.context.get("historical_user_info", {})
+        if historical_user_info:
+            custom_user_data.update(historical_user_info)
+
         if custom_user_data: # ! This should be check to prevent NoneType error
             data.update(custom_user_data)
+            
         return data
 
 

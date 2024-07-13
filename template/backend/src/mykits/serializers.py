@@ -201,8 +201,43 @@ class TestKitRelatedInfoSerializer(serializers.ModelSerializer):
             self.context["affiliate_obj"] if "affiliate_obj" in self.context else None
         )
         request = self.context["request"] if "request" in self.context else None
+
+        # Get the historical user info
+        historical_user_info = {
+            "first_name": obj.first_name,
+            "middle_name": obj.middle_name,
+            "last_name": obj.last_name,
+            "dob": obj.dob,
+            "age": obj.age,
+            "gender": obj.gender,
+            "religion": obj.religion,
+            "bmi": obj.bmi,
+            "weight": obj.weight,
+            "height": obj.height,
+            "mobile": obj.mobile,
+            "inter_call_code": obj.inter_call_code,
+            "address": obj.address,
+            "sub_district": obj.sub_district,
+            "district": obj.district,
+            "province": obj.province,
+            "country": obj.country,
+            "zip_code": obj.zip_code,
+            "city": obj.city,
+            "county": obj.county,
+            "loc_state": obj.loc_state,
+            "title": obj.title,
+            "nationality": obj.nationality,
+            "pref_lang": obj.pref_lang,
+            "abnormalities": obj.abnormalities,
+            "have_abnormality": obj.have_abnormality,
+            "have_underlying_disease": obj.have_underlying_disease,
+            "other_abnormalities": obj.other_abnormalities,
+            "other_underlying_diseases": obj.other_underlying_diseases,
+            "underlying_diseases": obj.underlying_diseases,
+        }
+
         return UserInfoSerializer(
-            obj.custom_user.user_id, context={"affiliate_obj": affiliate_obj, "request": request }
+            obj.custom_user.user_id, context={"affiliate_obj": affiliate_obj, "historical_user_info": historical_user_info, "request": request }
         ).data
 
     def get_disabled_questionnaire(self, obj):
