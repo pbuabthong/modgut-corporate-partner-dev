@@ -20,6 +20,7 @@ import {
 } from '@/types/data'
 
 import { useName } from '@/composables/name'
+import { getAge } from '@/utils/profile'
 
 export function useCustomer() {
   const { getFullname } = useName()
@@ -50,6 +51,7 @@ export function useCustomer() {
     const params = { id }
     const result = await axios.get('/api/customer_account/info', { params })
     customerProfile.value = result.data as ICustomerProfile
+    customerProfile.value.age = getAge(result.data.dob)
     customerRegistrationIdentifier.value = formatRegistrationIdentifier(
       result.data as ICustomerProfile
     )
@@ -61,8 +63,9 @@ export function useCustomer() {
     const result = await axios.get('/api/customer_account/info', { params })
     const identifier = formatRegistrationIdentifier(result.data as ICustomerProfile)
     customerProfile.value = result.data as ICustomerProfile
+    customerProfile.value.age = getAge(result.data.dob)
     customerRegistrationIdentifier.value = identifier
-    return { identifier, customer: result.data as ICustomerProfile }
+    return { identifier, customer: customerProfile.value as ICustomerProfile }
   }
 
   function clearCustomerProfile() {
