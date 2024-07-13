@@ -1,3 +1,4 @@
+from app_utils.datetime import convert_date
 from django.conf import settings
 from django.http import JsonResponse, Http404
 from django.shortcuts import get_object_or_404
@@ -360,12 +361,15 @@ class KitRegistration(APIView):
             )
             questionnaire_obj = questionnaire_v2(pk=running_id)
 
-            # Format doctor_partner_id_ from Array MultiSelect to String at index 0
+            # Format doctor_partner_id from Array MultiSelect to String at index 0
             doctor_partner_id_list = data["doctor_partner_id"]
             if doctor_partner_id_list and len(doctor_partner_id_list) > 0:
                 doctor_partner_id = doctor_partner_id_list[0]
             else:
                 doctor_partner_id = None
+
+            # Format the dob to YYYY-MM-DD
+            dob = convert_date(data["dob"])
 
             # Create new lab_test object
             lab_test_obj = lab_test(
@@ -377,26 +381,28 @@ class KitRegistration(APIView):
                 exp_date=batch_obj.exp_date,
                 # Data from custom_user
                 custom_user=custom_user_obj,
-                nationality=custom_user_obj.nationality,
-                title=custom_user_obj.title,
-                first_name=custom_user_obj.first_name,
-                last_name=custom_user_obj.last_name,
-                middle_name=custom_user_obj.middle_name,
-                dob=custom_user_obj.dob,
-                age=custom_user_obj.age_at_reg,
-                gender=custom_user_obj.gender,
-                religion=custom_user_obj.religion,
-                bmi=custom_user_obj.bmi,
-                weight=custom_user_obj.weight,
-                height=custom_user_obj.height,
-                inter_call_code=custom_user_obj.inter_call_code,
-                mobile=custom_user_obj.mobile,
-                pref_lang=custom_user_obj.pref_lang,
-                identification_card_number=custom_user_obj.identification_card_number,
-                abnormalities=custom_user_obj.abnormalities,
-                have_abnormality=custom_user_obj.have_abnormality,
-                have_underlying_disease=custom_user_obj.have_underlying_disease,
-                underlying_diseases=custom_user_obj.underlying_diseases,
+                nationality=data['nationality'],
+                title=data['title'],
+                first_name=data['first_name'],
+                last_name=data['last_name'],
+                middle_name=data['middle_name'],
+                dob=dob,
+                age=data['age'],
+                gender=data['gender'],
+                religion=data['religion'],
+                bmi=data['bmi'],
+                weight=data['weight'],
+                height=data['height'],
+                inter_call_code=data['inter_call_code'],
+                mobile=data['mobile'],
+                pref_lang=data['pref_lang'],
+                identification_card_number=data['identification_card_number'],
+                abnormalities=data['abnormalities'],
+                have_abnormality=data['have_abnormality'],
+                have_underlying_disease=data['have_underlying_disease'],
+                underlying_diseases=data['underlying_diseases'],
+                other_underlying_diseases=data['other_underlying_diseases'],
+                other_abnormalities=data['other_abnormalities'],
                 # Data of coporate
                 affiliate_id=affiliate_id,
                 partner_id=partner_obj.id,
