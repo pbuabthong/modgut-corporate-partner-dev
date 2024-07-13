@@ -77,8 +77,8 @@ export const adultConfig = {
     required: true,
     span: 'sm:tw-col-span-3 tw-col-span-6',
   },
-  age_at_reg: {
-    dataKey: 'age_at_reg',
+  age: {
+    dataKey: 'age',
     label: 'title.age',
     type: 'number',
     span: 'sm:tw-col-span-3 tw-col-span-6',
@@ -211,8 +211,8 @@ export const minorConfig = {
     required: true,
     span: 'sm:tw-col-span-3 tw-col-span-6',
   },
-  age_at_reg: {
-    dataKey: 'age_at_reg',
+  age: {
+    dataKey: 'age',
     label: 'title.age',
     type: 'number',
     span: 'sm:tw-col-span-3 tw-col-span-6',
