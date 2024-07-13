@@ -46,7 +46,7 @@ export const CUSTOMER_PROFILE_FORM_INIT_STATE: ICustomerProfile = {
   middle_name: '',
   last_name: '',
   dob: '',
-  age_at_reg: 0,
+  age: 0,
   gender: '',
   religion: null,
   weight: 0,
