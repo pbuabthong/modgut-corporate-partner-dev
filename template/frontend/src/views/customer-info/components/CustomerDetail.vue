@@ -361,7 +361,7 @@ watch(
   () => formData.value.dob,
   () => {
     if (!formData.value.dob) return 0
-    formData.value.age = getAge(formData.value.dob)
+    formData.value.age = formData.value.age || getAge(formData.value.dob)
   }
 )
 

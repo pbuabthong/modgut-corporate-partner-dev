@@ -67,11 +67,11 @@
     </KitDetail>
     <AffiliateDetail :key="kitAffiliate.hn" :data="kitAffiliate" />
     <CustomerDetail
-        v-if="customer.parent_id && customer.parent_profile"
-        profileType="parent"
-        :key="customer.parent_id"
-        :data="customer.parent_profile"
-      />
+      v-if="customer.parent_id && customer.parent_profile"
+      profileType="parent"
+      :key="customer.parent_id"
+      :data="customer.parent_profile"
+    />
     <CustomerDetail :key="(customer.id as number)" :data="customer">
       <template #headerRight>
         <Button
