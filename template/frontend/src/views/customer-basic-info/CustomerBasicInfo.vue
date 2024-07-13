@@ -45,7 +45,7 @@
             class="tw-col-span-4"
           />
           <InputBox
-            v-else-if="['dob', 'age_at_reg'].includes(key as string)"
+            v-else-if="['dob', 'age'].includes(key as string)"
             v-model="formData[field.dataKey]"
             :id="key"
             :label="formatLabel(field)"
