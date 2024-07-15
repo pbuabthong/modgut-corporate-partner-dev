@@ -108,7 +108,7 @@ export function useCustomer() {
       number_of_registered_kit: customer.number_of_registered_kit,
       status: customer.status,
       account_type: customer.account_type,
-      register_status: customer.register_status
+      register_status: customer.register_status,
     })) as ICustomerExistingDT[]
   }
 
@@ -134,9 +134,9 @@ export function useCustomer() {
     const parentProfile: IParentProfile = JSON.parse(JSON.stringify(PARENT_PROFILE_FORM_INIT_STATE))
     Object.keys(parentProfile).forEach(
       (key) =>
-      (parentProfile[key as keyof IParentProfile] = customer[
-        key as keyof ICustomerProfile
-      ] as never)
+        (parentProfile[key as keyof IParentProfile] = customer[
+          key as keyof ICustomerProfile
+        ] as never)
     )
     return parentProfile
   }
@@ -147,9 +147,9 @@ export function useCustomer() {
     )
     Object.keys(parent).forEach(
       (key) =>
-      (customerProfile[key as keyof ICustomerProfile] = parent[
-        key as keyof IParentProfile
-      ] as never)
+        (customerProfile[key as keyof ICustomerProfile] = parent[
+          key as keyof IParentProfile
+        ] as never)
     )
     return customerProfile
   }

@@ -70,7 +70,7 @@ export interface ITestKitInfo {
   consent_method: string
   consent_requester: string | null
   lab_number: string
-  consent_provider: string
+  consent_provider: string | null
 }
 
 export interface ITestKitAffiliateInfo {

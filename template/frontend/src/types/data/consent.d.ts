@@ -6,6 +6,7 @@ export interface IConsentInfo {
   consent_requester: string | null
   consent_type: string
   file_path: string
+  consent_provider: string | null
 }
 
 export interface IRegPartnerInfo {
