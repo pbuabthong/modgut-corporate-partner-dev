@@ -21,6 +21,7 @@ class ConsentSerializer(serializers.ModelSerializer):
     consent_method = serializers.SerializerMethodField()
     consent_type = serializers.SerializerMethodField()
     file_path = serializers.SerializerMethodField()
+    consent_provider = serializers.SerializerMethodField()
 
     class Meta:
         model = consent
@@ -32,6 +33,7 @@ class ConsentSerializer(serializers.ModelSerializer):
             "consent_requester",
             "amount",
             "file_path",
+            "consent_provider"
         ]
 
     def get_consent_requester(self, obj):
@@ -72,6 +74,16 @@ class ConsentSerializer(serializers.ModelSerializer):
         if os.name == "nt":
             return file_path.replace("\\", "/")
         return file_path
+    
+    def get_consent_provider(self, obj):
+        customer_user_obj = customer.objects.filter(id=obj.consent_provider_id).first()
+        if customer_user_obj:
+            return format_fullname(
+                customer_user_obj.first_name,
+                customer_user_obj.middle_name,
+                customer_user_obj.last_name,
+            )
+        return None
 
 
 class RegPartnerSerializer(serializers.ModelSerializer):

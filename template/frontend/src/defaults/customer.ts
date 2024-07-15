@@ -134,7 +134,8 @@ export const CONSENT_INFO_INIT_STATE: IConsentInfo = {
   consent_method: '',
   consent_requester: null,
   consent_type: '',
-  file_path: ''
+  file_path: '',
+  consent_provider: ''
 }
 
 export const REG_PARTNER_INFO_INIT_STATE: IRegPartnerInfo = {

@@ -45,7 +45,7 @@ export function useKit() {
       partner_report_status: kit.partner_report_status,
       lab_number: kit.lab_number,
       consent_type: kit.consent.consent_type,
-      // consent_provider:
+      consent_provider: kit.consent.consent_provider
     } as ITestKitInfo
   }
 
