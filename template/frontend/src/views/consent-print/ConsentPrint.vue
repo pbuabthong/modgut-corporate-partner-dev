@@ -398,7 +398,7 @@ async function withdrawConsent() {
     const body = {
       cid: route.query.cid,
       staff_id: accountAuthStore.id,
-      withdrawal_type: 'partner_paper',
+      withdrawal_method: 'partner_paper',
       withdrawal_destination: null,
     }
     const result = await axios.put('/api/consent/withdraw', body, getCSRFConfig())

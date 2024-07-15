@@ -894,7 +894,7 @@ class ConsentWithdraw(APIView):
         try:
             cid = request.data.get("cid")
             staff_id = request.data.get("staff_id")
-            withdrawal_type = request.data.get("withdrawal_type")
+            withdrawal_method = request.data.get("withdrawal_method")
             withdrawal_destination = request.data.get("withdrawal_destination")
             consent_obj = consent.objects.get(user_id=cid, status="active")
 
@@ -903,7 +903,7 @@ class ConsentWithdraw(APIView):
                 consent_obj.withdrawn_at = datetime.now()
                 consent_obj.withdrawal_requester = staff_id
                 consent_obj.withdrawal_destination = withdrawal_destination
-                consent_obj.withdrawal_type = withdrawal_type
+                consent_obj.withdrawal_method = withdrawal_method
                 consent_obj.save()
                 logging.info(
                     f"Customer (id: {cid}) consent are withdrawn by {request.user}."
@@ -937,7 +937,7 @@ class ConsentWithdraw(APIView):
             )
 
             try:
-                if withdrawal_type == "partner_email":
+                if withdrawal_method == "partner_email":
                     # Send email to customer using celery
                     send_email_corp(
                         mail_template_no="G2-8" if customer_obj.parent else "G2-7",

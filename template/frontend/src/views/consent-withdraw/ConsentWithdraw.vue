@@ -239,7 +239,7 @@ async function withdrawConsent() {
     const body = {
       cid: customer_id.value,
       staff_id: staff_id.value,
-      withdrawal_type: consent_method.value,
+      withdrawal_method: consent_method.value,
       withdrawal_destination: consent_destination.value,
       ws_token: ws_token.value,
     }
