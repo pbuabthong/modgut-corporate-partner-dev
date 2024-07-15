@@ -120,9 +120,11 @@ class AffiliateCustomerSerializer(serializers.ModelSerializer):
 
 class AffiliateCustomerDetailedSerializer(AffiliateCustomerSerializer):
     id = serializers.SerializerMethodField()
+    title = serializers.SerializerMethodField()
     first_name = serializers.SerializerMethodField()
     middle_name = serializers.SerializerMethodField()
     last_name = serializers.SerializerMethodField()
+    pref_lang = serializers.SerializerMethodField()
     status = serializers.SerializerMethodField()
     parent_id = serializers.SerializerMethodField()
     account_type = serializers.SerializerMethodField()
@@ -132,9 +134,11 @@ class AffiliateCustomerDetailedSerializer(AffiliateCustomerSerializer):
         model = affiliate_customer
         fields = [
             "id",
+            "title",
             "first_name",
             "middle_name",
             "last_name",
+            "pref_lang",
             "affiliate",
             "hn",
             "number_of_registered_kit",
@@ -146,6 +150,10 @@ class AffiliateCustomerDetailedSerializer(AffiliateCustomerSerializer):
 
     def get_id(self, obj):
         return obj.customer_id
+    
+    def get_title(self, obj):
+        custom_user_obj = self.context["custom_users"].get(obj.customer_id)
+        return custom_user_obj.title
 
     def get_first_name(self, obj):
         customer_obj = self.context["customers"].get(obj.customer_id)
@@ -158,6 +166,10 @@ class AffiliateCustomerDetailedSerializer(AffiliateCustomerSerializer):
     def get_last_name(self, obj):
         customer_obj = self.context["customers"].get(obj.customer_id)
         return customer_obj.last_name
+    
+    def get_pref_lang(self, obj):
+        custom_user_obj = self.context["custom_users"].get(obj.customer_id)
+        return custom_user_obj.pref_lang
 
     def get_status(self, obj):
         """

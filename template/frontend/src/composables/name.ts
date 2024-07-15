@@ -5,16 +5,19 @@ interface SeparatedName {
   first_name: string
   middle_name: string
   last_name: string
+  pref_lang?: string
   [key: string]: any
 }
 
-function t(key: string) {
+function t(key: string, locale: string | undefined = undefined) {
   // @ts-ignore
+  if (locale === 'th') return i18n.global.t(key, key, { locale: 'th' })
+  if (locale === 'en') return i18n.global.t(key, key, { locale: 'en' })
   return i18n.global.t(key)
 }
 
 export function useName() {
-  function getFullname(account: SeparatedName) {
+  function getFullname(account: SeparatedName, locale: string | undefined = undefined) {
     // There's no account, return empty string
     if (!account) return ''
 
@@ -35,8 +38,12 @@ export function useName() {
     // If there's no title, return full name
     if (!account.title) return fullname
 
-    // Return title and full name
+    // Return title and full name, if pref_lang exists, return title in that language, else return title in the current locale
     const localizedTitle = account.title.toLowerCase().replaceAll('.', '')
+    const displayLanguage = account.pref_lang || locale
+    if (displayLanguage === 'thai') return `${t(`nameTitle.${localizedTitle}`, 'th')} ${fullname}`
+    if (displayLanguage === 'english')
+      return `${t(`nameTitle.${localizedTitle}`, 'en')} ${fullname}`
     return `${t(`nameTitle.${localizedTitle}`)} ${fullname}`
   }
 
