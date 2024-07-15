@@ -1,5 +1,6 @@
 import { ITestKitForm } from '@/types/form'
 import { partnerStore } from '@/stores/partner'
+import { CONSENT_METHOD_CHOICES } from '@/defaults'
 
 export const config = {
   hash_code: {
@@ -47,6 +48,8 @@ export const config = {
   consent_method: {
     dataKey: 'consent_method',
     label: 'title.consentMethod',
+    type: 'dropdown',
+    options: CONSENT_METHOD_CHOICES,
     span: 'lg:tw-col-span-4 tw-col-span-6',
   },
   consent_destination: {
