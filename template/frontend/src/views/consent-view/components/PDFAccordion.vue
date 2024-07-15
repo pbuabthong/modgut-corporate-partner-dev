@@ -56,28 +56,30 @@
             id="consent-number-given"
             :modelValue="consentInfo.amount"
             :label="t('title.consentNumberGiven')"
-            :disabled="true"
+            disabled
             readOnly
           />
           <InputBox
             id="consent-method"
             :modelValue="consentInfo.consent_method"
             :label="t('title.consentMethod')"
-            :disabled="true"
+            type="dropdown"
+            :options="CONSENT_METHOD_CHOICES"
+            disabled
             readOnly
           />
           <InputBox
             id="consent-date"
             :modelValue="convertDate(consentInfo.consent_date)"
             :label="t('date.consent')"
-            :disabled="true"
+            disabled
             readOnly
           />
           <InputBox
             id="consent-advisor"
             :modelValue="consentInfo.consent_requester"
             :label="t('title.consentRequester')"
-            :disabled="true"
+            disabled
             readOnly
           />
         </div>
@@ -159,28 +161,30 @@
             id="consent-number-given"
             :modelValue="regPartnerInfo.amount"
             :label="t('title.consentNumberGiven')"
-            :disabled="true"
+            disabled
             readOnly
           />
           <InputBox
             id="consent-method"
             :modelValue="regPartnerInfo.permission_method"
             :label="t('title.consentMethod')"
-            :disabled="true"
+            type="dropdown"
+            :options="CONSENT_METHOD_CHOICES"
+            disabled
             readOnly
           />
           <InputBox
             id="consent-date"
             :modelValue="convertDate(regPartnerInfo.permission_date)"
             :label="t('date.consent')"
-            :disabled="true"
+            disabled
             readOnly
           />
           <InputBox
             id="consent-advisor"
             :modelValue="regPartnerInfo.permission_requester"
             :label="t('title.consentRequester')"
-            :disabled="true"
+            disabled
             readOnly
           />
         </div>
@@ -239,28 +243,30 @@
             id="consent-number-given"
             :modelValue="regPartnerInfo.amount"
             :label="t('title.consentNumberGiven')"
-            :disabled="true"
+            disabled
             readOnly
           />
           <InputBox
             id="consent-method"
             :modelValue="regPartnerInfo.permission_method"
             :label="t('title.consentMethod')"
-            :disabled="true"
+            type="dropdown"
+            :options="CONSENT_METHOD_CHOICES"
+            disabled
             readOnly
           />
           <InputBox
             id="consent-date"
             :modelValue="convertDate(regPartnerInfo.permission_date)"
             :label="t('date.consent')"
-            :disabled="true"
+            disabled
             readOnly
           />
           <InputBox
             id="consent-advisor"
             :modelValue="regPartnerInfo.permission_requester"
             :label="t('title.consentRequester')"
-            :disabled="true"
+            disabled
             readOnly
           />
         </div>
@@ -280,6 +286,7 @@ import LoadingScreen from '@/components/built-in/LoadingScreen.vue'
 import InputBox from '@/components/InputBox.vue'
 
 import { IConsentInfo, IRegPartnerInfo } from '@/types/data'
+import { CONSENT_METHOD_CHOICES } from '@/defaults'
 
 import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
@@ -339,8 +346,10 @@ function setDisplayFromProps() {
 function setDisplayFromQueryAndProps() {
   const query = route.query
   displayInfo.consent = query.displayConsentInfo === 'true' && !!props.consentInfo.file_path
-  displayInfo.regPartner = query.displayRegPartnerInfo === 'true' && !!props.regPartnerInfo.file_path
-  displayInfo.parentRegPartner = query.displayParentRegPartnerInfo === 'true' && !!props.parentRegPartnerInfo?.file_path
+  displayInfo.regPartner =
+    query.displayRegPartnerInfo === 'true' && !!props.regPartnerInfo.file_path
+  displayInfo.parentRegPartner =
+    query.displayParentRegPartnerInfo === 'true' && !!props.parentRegPartnerInfo?.file_path
 }
 
 watch(

@@ -29,10 +29,8 @@
               <i
                 class="tw-text-lg"
                 :class="{
-                  'fa-solid fa-circle-check': slotProps.datatable.data.status !== 'Not Consented',
-                  'fa-solid fa-circle-xmark': slotProps.datatable.data.status === 'Not Consented',
-                  'tw-text-green-500': slotProps.datatable.data.status !== 'Not Consented',
-                  'tw-text-red-500': slotProps.datatable.data.status === 'Not Consented',
+                  'fa-solid fa-circle-check tw-text-green-500': slotProps.datatable.data.status !== 'Not Consented',
+                  'fa-solid fa-circle-xmark tw-text-red-500': slotProps.datatable.data.status === 'Not Consented',
                 }"
               ></i>
             </div>
@@ -53,7 +51,7 @@
                 v-if="slotProps.datatable.data.status !== 'Not Consented'"
                 class="tw-text-slate-400 tw-text-xs"
               >
-                {{ formatConsentType(slotProps.datatable.data.status) }}
+                {{ formatConsentMethod(slotProps.datatable.data.status) }}
               </div>
             </div>
           </div>
@@ -181,7 +179,7 @@ initCustomers()
 
 import { accountAuthStore } from '@/stores/auth'
 
-const CONSENT_TYPE_DISPLAY = {
+const CONSENT_METHOD_DISPLAY = {
   client_app: t('title.consentClientApp'),
   partner_sms: t('title.consentPartnerSMS'),
   partner_email: t('title.consentPartnerEmail'),
@@ -190,8 +188,8 @@ const CONSENT_TYPE_DISPLAY = {
 
 const hasRightToRequestConsent = computed(() => checkRightToAccess(['create_test_kit']))
 
-function formatConsentType(consentType: string) {
-  return CONSENT_TYPE_DISPLAY[consentType as keyof typeof CONSENT_TYPE_DISPLAY]
+function formatConsentMethod(consentType: string) {
+  return CONSENT_METHOD_DISPLAY[consentType as keyof typeof CONSENT_METHOD_DISPLAY]
 }
 
 function checkDisabledConsentRequest(customerAffiliateID: string) {

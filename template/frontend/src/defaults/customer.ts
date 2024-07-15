@@ -6,7 +6,7 @@ import {
   ITitleGenderMap,
   ICustomerIdentifier,
   IConsentInfo,
-  IRegPartnerInfo
+  IRegPartnerInfo,
 } from '@/types/data'
 
 import UNDERLYING_DISEASES_LIST from '@/assets/json/underlying-diseases.json'
@@ -135,7 +135,7 @@ export const CONSENT_INFO_INIT_STATE: IConsentInfo = {
   consent_requester: null,
   consent_type: '',
   file_path: '',
-  consent_provider: ''
+  consent_provider: '',
 }
 
 export const REG_PARTNER_INFO_INIT_STATE: IRegPartnerInfo = {
@@ -145,5 +145,12 @@ export const REG_PARTNER_INFO_INIT_STATE: IRegPartnerInfo = {
   permission_method: '',
   permission_requester: null,
   permission_type: '',
-  file_path: ''
+  file_path: '',
 }
+
+export const CONSENT_METHOD_CHOICES = [
+  { label: 'Modgut Client', value: 'client_app' },
+  { label: 'Partner System via SMS', value: 'partner_sms' },
+  { label: 'Partner System via Email', value: 'partner_email' },
+  { label: 'Partner System via Paper', value: 'partner_paper' },
+]

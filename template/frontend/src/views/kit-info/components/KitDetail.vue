@@ -18,6 +18,7 @@
           :type="field.type"
           :label="t(field.label)"
           :modelValue="formatData(data, key as keyof ITestKitInfo)"
+          :options="field.options"
           readOnly
           disabled
           :class="field.span"
