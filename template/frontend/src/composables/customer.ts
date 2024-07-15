@@ -126,7 +126,7 @@ export function useCustomer() {
     return {
       ...identifier,
       parent_identification_card_number: customer.parent_profile.identification_card_number,
-      parent_fullname: getFullname(customer.parent_profile),
+      parent_fullname: getFullname(customer.parent_profile, customer.pref_lang),
     }
   }
 
