@@ -129,6 +129,8 @@ class UserList(APIView):
             )
             customer_objs = customer.objects.filter(id__in=affiliate_customer_ids)
             customers = {obj.id: obj for obj in customer_objs}
+            custom_user_objs = custom_user.objects.filter(user_id__in=affiliate_customer_ids)
+            custom_users = {obj.user_id_id: obj for obj in custom_user_objs}
 
             # Serialize data and filter serialized data by search query and limit
             data_fields = [
@@ -146,7 +148,7 @@ class UserList(APIView):
             affiliate_customer_serialized_data = []
             for affiliate_customer_obj in affiliate_customer_objs:
                 data = AffiliateCustomerDetailedSerializer(
-                    affiliate_customer_obj, context={"customers": customers}
+                    affiliate_customer_obj, context={"customers": customers, "custom_users": custom_users}
                 ).data
                 # Filter by search query
                 if filter_by_parts_single(data, request, data_fields):

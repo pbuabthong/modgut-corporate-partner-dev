@@ -6,9 +6,11 @@ export type ProfileType = 'adult' | 'minor' | 'parent'
 export interface ICustomer {
   id: number
   hn: string
+  title: string
   first_name: string
   middle_name: string
   last_name: string
+  pref_lang: string
   number_of_registered_kit: number
   affiliate: IAffiliate
   status: string
