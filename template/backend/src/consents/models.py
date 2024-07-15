@@ -47,6 +47,6 @@ class consent(models.Model):
     )  # At Partner Sys: which email/mobile number do we sent consent to customer
     consent_requester = models.CharField(max_length=24, null=True)
 
-    withdrawal_type = models.CharField(max_length=15, choices=CONSENT_TYPE, null=True)
+    withdrawal_method = models.CharField(max_length=15, choices=CONSENT_TYPE, null=True)
     withdrawal_destination = models.CharField(max_length=254, null=True)
     withdrawal_requester = models.CharField(max_length=24, null=True)
